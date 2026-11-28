@@ -148,13 +148,13 @@ Reading the table:
 - Below the fit-stats rule, the model-fit block reports **n**,
   **McFadden’s pseudo-\\R^2\\** (the one Stata’s `ologit` prints) and
   **AIC**. McFadden’s \\R^2\\ compares the fitted log-likelihood to the
-  intercept-only model’s, and it rounds to 0.00 here: these four
-  predictors explain almost none of the variation in self-rated health.
-  SPSS PLUM prints Cox & Snell’s and Nagelkerke’s beside it, and
-  `show_fit_stats` can add the latter (`"pseudo_r2_nagelkerke"`). This
-  survey model therefore illustrates table mechanics and interpretation
-  *wording*; read the exemplary sentences below as templates, not as
-  substantive findings. Override the block with `show_fit_stats`
+  intercept-only model’s, and it rounds to 0.00 here: the four
+  predictors add almost nothing to the fit of that model. SPSS PLUM
+  prints Cox & Snell’s and Nagelkerke’s beside it, and `show_fit_stats`
+  can add the latter (`"pseudo_r2_nagelkerke"`). This survey model
+  therefore illustrates table mechanics and interpretation *wording*;
+  read the exemplary sentences below as templates, not as substantive
+  findings. Override the block with `show_fit_stats`
   (e.g. `show_fit_stats = c("nobs", "aic", "bic")`).
 
 ## Odds ratios: `exponentiate = TRUE`
