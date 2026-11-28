@@ -780,13 +780,20 @@ table_regression(fit)
 ```
 
 Read the fit block with care. Neither row is a share of explained
-variance, and neither compares with an OLS R². Tjur's (2009) R² is
-the mean predicted probability of the smokers minus that of the
-non-smokers. McFadden's (1974) is the proportional reduction of the
-log-likelihood from the intercept-only model. Both read 0.02 here.
-Other measures give other numbers on the same fit: Nagelkerke's R²,
-which `show_fit_stats` adds with `"pseudo_r2_nagelkerke"`, is 0.03.
-When reporting one, name it, as the row labels do: a generic
+variance. Tjur's (2009) R² is the mean predicted probability of the
+smokers minus that of the non-smokers. The same difference, taken on
+the fitted values of a linear probability model (an `lm()` of the 0/1
+outcome, with an intercept), is exactly the R² of that model. This
+follows from Tjur's Proposition 2 (2009, p. 369): his coefficient is
+the mean of two R², and under least squares both are the ordinary R².
+Tjur's R² therefore compares with the R² of a linear probability
+model of the same outcome. It does not compare with the R² of a
+continuous outcome. McFadden's (1974) is the proportional reduction
+of the log-likelihood from the intercept-only model, and the OLS R²
+is not a special case of it (Allison 2014, p. 2). Both rows read 0.02
+here. Other measures give other numbers on the same fit: Nagelkerke's
+R², which `show_fit_stats` adds with `"pseudo_r2_nagelkerke"`, is
+0.03. When reporting one, name it, as the row labels do: a generic
 "pseudo-R²" is ambiguous across software (Long & Freese 2014, p. 126).
 A threshold quoted for one measure does not carry over to another
 (Hemmert et al. 2018). Long and Freese (2014, p. 120) find these
@@ -1329,6 +1336,9 @@ Descriptive and reporting companions:
 Aiken, L. S., and West, S. G. (1991).
 *Multiple Regression: Testing and Interpreting Interactions*.
 Sage.
+
+Allison, P. D. (2014). Measures of fit for logistic regression.
+*SAS Global Forum 2014*, Paper 1485-2014. SAS Institute.
 
 American Psychological Association (2020).
 *Publication Manual of the American Psychological Association*
