@@ -2606,11 +2606,7 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
                 f$p_style,
                 signed = isTRUE(f$fit_stat %in% .NESTED_SIGNED_TOKENS),
                 suffix = f$suffix,
-                group = .excel_regression_group(
-                  meta$token,
-                  f$fit_stat,
-                  is_df = meta$is_df
-                )
+                group = .excel_regression_group(meta$token, f$fit_stat)
               )
             }
           },
@@ -2637,7 +2633,7 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
         default_fmt <- .excel_numfmt(
           meta$precision,
           meta$p_style,
-          group = .excel_regression_group(meta$token, is_df = meta$is_df)
+          group = .excel_regression_group(meta$token)
         )
         applied_fmt <- rep(default_fmt, nrow(body))
         wb <- openxlsx2::wb_add_numfmt(

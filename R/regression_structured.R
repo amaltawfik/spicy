@@ -2003,12 +2003,11 @@ build_structured_body <- function(
 
 # The same question for a cell of a regression table: every number but a
 # degree of freedom and a p-value, the body column's token deciding,
-# else the fit-statistic row's. `is_df` is the flag of a df column that
-# stands under another token (the two df of a partial F).
-.excel_regression_group <- function(token, fit_stat = NULL, is_df = FALSE) {
+# else the fit-statistic row's.
+.excel_regression_group <- function(token, fit_stat = NULL) {
   .excel_count_group(
     if (is.null(fit_stat)) {
-      !isTRUE(is_df) && !isTRUE(token %in% c("df", "ame_df", "p", "ame_p"))
+      !isTRUE(token %in% c("df", "ame_df", "p", "ame_p"))
     } else {
       !isTRUE(fit_stat %in% "p_change")
     }
