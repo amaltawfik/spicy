@@ -60,8 +60,8 @@ missing answers to the question are counted (see \code{base} and
 \code{none_row}), as a table that counts does (see \code{drop_na} in
 \code{\link[=table_categorical]{table_categorical()}}), but a missing \code{by} has no group to be counted
 in: rows with a missing \code{by} are removed from the whole table, and
-the note lists \code{by} with their count ("Missing values removed: sex
-(2)."), so this table has no \code{drop_na}; a \code{by}
+the note lists \code{by} with their count ("Missing values removed: 2 for
+sex."), so this table has no \code{drop_na}; a \code{by}
 that no observation holds is an error (class \code{spicy_invalid_data}).
 A level displayed with the label of the \code{Total} margin is an error,
 as in \code{\link[=table_categorical]{table_categorical()}}.}
@@ -219,8 +219,8 @@ in a sentence, in the title and in the notes, in place of the one
 \code{labels} gives it: a named character vector,
 \code{note_labels = c(sex = "sex at birth")}, or a \code{\link[=var_labels]{var_labels()}} object,
 which reads as one. \code{labels} can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of \code{labels}, and so do the title and the notes for a variable
 \code{note_labels} does not name. A name that matches no column warns and
 is left out, as in \code{labels}, and \code{NULL} (the default) renames nothing.

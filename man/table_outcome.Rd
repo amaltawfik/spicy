@@ -98,8 +98,8 @@ in a sentence, in the title and in the notes, in place of the one
 \code{labels} gives it: a named character vector,
 \code{note_labels = c(sex = "sex at birth")}, or a \code{\link[=var_labels]{var_labels()}} object,
 which reads as one. \code{labels} can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of \code{labels}, and so do the title and the notes for a variable
 \code{note_labels} does not name. A name that matches no column warns and
 is left out, as in \code{labels}, and \code{NULL} (the default) renames nothing.
@@ -121,7 +121,7 @@ comparison, and a level displayed with that label is an error, as in
 \code{\link[=table_categorical]{table_categorical()}}; the missing values of the outcome are always
 removed and counted in the note. \code{TRUE} removes those of a \code{select}
 variable from its block, and the note lists the variable after the
-outcome ("Missing values removed: age (3), sex (2)."): a missing
+outcome ("Missing values removed: 3 for age, 2 for sex."): a missing
 outcome takes the row out of every block, a missing \code{select} value
 only out of its own block. Under \code{drop_na = TRUE}, a grouping that
 no observation holds is an error (class \code{spicy_invalid_data}).}

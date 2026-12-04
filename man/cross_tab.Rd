@@ -50,8 +50,8 @@ other.}
 or a combination of multiple variables (e.g. \code{interaction(vs, am)}).
 A row with a missing \code{by} belongs to no group and leaves every table,
 where a missing \code{x} or \code{y} leaves only its own; each note lists \code{by}
-with that count after \code{x} and \code{y} ("Missing values removed: x (2),
-region (3)."). A level that is the empty string names no table
+with that count after \code{x} and \code{y} ("Missing values removed: 2 for x,
+3 for region."). A level that is the empty string names no table
 and is refused.}
 
 \item{weights}{Optional numeric weights. A logical vector is also
@@ -227,7 +227,7 @@ but they are not erased from display. \code{\link[=freq]{freq()}} lists each obs
 declared value as its own row of the Missing block, with its value
 label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
 \code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
-(\verb{Declared missing values removed: x (2).}); \code{\link[=varlist]{varlist()}} counts
+(\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in
 \code{n_declared_missing} and flags them in its \code{values} table.

@@ -93,7 +93,7 @@ variable's statistics, and the exclusion is disclosed in a table
 note ("Missing values removed: ...") rather than silent. If \code{TRUE}
 (the default), rows with \code{NA} in \code{by} are removed from the grouped
 summaries and counted in the same note, \code{by} after the variables
-("Missing values removed: age (3), sex (2)."): a missing \code{by} takes
+("Missing values removed: 3 for age, 2 for sex."): a missing \code{by} takes
 the row out of the whole table, a missing value only out of its own
 variable's statistics. If \code{FALSE}, rows with \code{NA} in \code{by} form a
 dedicated \code{"(Missing)"} group -- the field convention for
@@ -284,8 +284,8 @@ in a sentence, in the title and in the notes, in place of the one
 \code{labels} gives it: a named character vector,
 \code{note_labels = c(sex = "sex at birth")}, or a \code{\link[=var_labels]{var_labels()}} object,
 which reads as one. \code{labels} can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of \code{labels}, and so do the title and the notes for a variable
 \code{note_labels} does not name. A name that matches no column warns and
 is left out, as in \code{labels}, and \code{NULL} (the default) renames nothing.
@@ -879,7 +879,7 @@ but they are not erased from display. \code{\link[=freq]{freq()}} lists each obs
 declared value as its own row of the Missing block, with its value
 label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
 \code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
-(\verb{Declared missing values removed: x (2).}); \code{\link[=varlist]{varlist()}} counts
+(\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in
 \code{n_declared_missing} and flags them in its \code{values} table.

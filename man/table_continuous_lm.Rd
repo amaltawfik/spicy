@@ -103,9 +103,13 @@ Rows with \code{NA} in \code{by} are excluded from the analytic sample for each
 outcome (NAs in \code{y} and \code{weights} are also excluded; see Details), the
 rule of a table that computes (see \code{drop_na} in
 \code{\link[=table_continuous]{table_continuous()}}); this table has no \code{drop_na}. The note lists
-\code{by} after the outcomes and covariates ("Missing values removed: age
-(3), sex (2)."): a missing \code{by} or covariate takes the row out of the
-model of every outcome, a missing outcome only out of its own.
+\code{by} after the outcomes and covariates ("Missing values removed: 2 for
+y, 3 for age, 2 for sex."): a missing \code{by} or covariate takes the row
+out of the model of every outcome, a missing outcome only out of its
+own. Each row is counted once, for the first variable that takes it
+out: a missing or zero weight, then \code{by}, then each covariate in the
+order of the call, then the outcome. N less the counts of the
+covariates and of one outcome is the n of its model.
 
 An outcome with no observed value in a level of a categorical \code{by}
 (typically a question not asked in that group) has no data there: it
@@ -445,8 +449,8 @@ in a sentence, in the title and in the notes, in place of the one
 \code{labels} gives it: a named character vector,
 \code{note_labels = c(sex = "sex at birth")}, or a \code{\link[=var_labels]{var_labels()}} object,
 which reads as one. \code{labels} can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of \code{labels}, and so do the title and the notes for a variable
 \code{note_labels} does not name. A name that matches no column warns and
 is left out, as in \code{labels}, and \code{NULL} (the default) renames nothing.
@@ -1013,7 +1017,7 @@ but they are not erased from display. \code{\link[=freq]{freq()}} lists each obs
 declared value as its own row of the Missing block, with its value
 label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
 \code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
-(\verb{Declared missing values removed: x (2).}); \code{\link[=varlist]{varlist()}} counts
+(\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in
 \code{n_declared_missing} and flags them in its \code{values} table.

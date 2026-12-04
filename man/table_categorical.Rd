@@ -115,8 +115,8 @@ in a sentence, in the title and in the notes, in place of the one
 \code{labels} gives it: a named character vector,
 \code{note_labels = c(sex = "sex at birth")}, or a \code{\link[=var_labels]{var_labels()}} object,
 which reads as one. \code{labels} can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of \code{labels}, and so do the title and the notes for a variable
 \code{note_labels} does not name. A name that matches no column warns and
 is left out, as in \code{labels}, and \code{NULL} (the default) renames nothing.
@@ -194,7 +194,7 @@ another label with
 If \code{TRUE}, rows with \code{NA} in the tabulated variable (and in \code{by},
 when supplied) are removed BEFORE each cross-tabulation, and the
 removal is disclosed in a table note, \code{by} last ("Missing values
-removed: smoking (25), sex (40).") rather than silent: a missing \code{by}
+removed: 25 for smoking, 40 for sex.") rather than silent: a missing \code{by}
 takes the row out of every variable of the table, a missing value
 only out of its own variable. A \code{by} that no observation holds is
 then an error (class \code{spicy_invalid_data}).}
@@ -908,7 +908,7 @@ but they are not erased from display. \code{\link[=freq]{freq()}} lists each obs
 declared value as its own row of the Missing block, with its value
 label; \code{\link[=cross_tab]{cross_tab()}}, \code{\link[=table_categorical]{table_categorical()}}, and
 \code{\link[=table_continuous]{table_continuous()}} disclose the exclusion in the table note
-(\verb{Declared missing values removed: x (2).}); \code{\link[=varlist]{varlist()}} counts
+(\verb{Declared missing values removed: 2 for x.}); \code{\link[=varlist]{varlist()}} counts
 them as missing in \code{N_valid} / \code{NAs} / \code{N_distinct} while still
 listing the declared codes in \code{Values}; \code{\link[=code_book]{code_book()}} counts them in
 \code{n_declared_missing} and flags them in its \code{values} table.

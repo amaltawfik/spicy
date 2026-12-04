@@ -162,24 +162,27 @@ through markdown and keeps the hyphen-minus: for a Word file, use
 \code{output = "word"} (or \code{"flextable"}), or knit the table in a Word
 document.}
 
-\item{big_mark}{The thousands separator of the counts. \code{NULL} (the
+\item{big_mark}{The thousands separator. \code{NULL} (the
 default) writes none: "7846". A single character groups the digits
 of the integer part by three: \code{","} for APA ("7,846"), \code{"\\u202f"} for
 the narrow no-break space of French typography and of the SI ("7 846"),
-\code{"'"} for Swiss usage ("7'846"). It applies to the counts of every
-table that takes a style: n, N, weighted counts, the cells of a
-cross-tabulation, numbers of events and of groups, and the counts of
-the notes and headers ("N = 7,846"). Never to degrees of freedom,
-years, estimates, percentages or fit statistics that are not counts
-(AIC, deviance). A column that aligns its numbers on the decimal mark
-stays aligned. It cannot be a digit, the decimal mark or a minus
-sign. \code{\link[=freq]{freq()}} and \code{\link[=cross_tab]{cross_tab()}}, which take no \code{style}, read it from
+\code{"'"} for Swiss usage ("7'846"). It applies to every number the
+table shows whose integer part has four digits or more: counts,
+means, estimates, interval bounds, test statistics, fit statistics
+("AIC = 1,234.5"), in the cells, the notes and the headers. The
+decimals are never grouped. The exceptions: degrees of freedom,
+p-values, codes and positions (the values of \code{\link[=code_book]{code_book()}}), and
+any text the user writes (labels, notes, titles). A year is grouped
+like any number: a variable of years summarised by
+\code{\link[=table_continuous]{table_continuous()}} shows "2,023". A column that aligns its numbers
+on the decimal mark stays aligned. It cannot be a digit, the decimal
+mark or a minus sign. \code{\link[=freq]{freq()}} and \code{\link[=cross_tab]{cross_tab()}}, which take no \code{style}, read it from
 \code{options(spicy.style)}. No language sets it: under
 \code{options(spicy.language = "fr")}, ask for \code{big_mark = "\\u202f"}. The
 data frames, \code{tidy()} and \code{glance()} keep their numbers; only cells
 already written as text take the separator. \code{output = "excel"} keeps a
-count as a number and groups it through the cell's number format
-(\verb{#,##0}): Excel then shows the separator of its own locale, not the
+number as a number and groups it through the cell's number format
+(\verb{#,##0.00}): Excel then shows the separator of its own locale, not the
 character given here.}
 
 \item{v_digits}{Defunct. Renamed \code{effect_size_digits} in spicy 0.14.0;
@@ -592,7 +595,7 @@ old <- options(spicy.style = "apa")
 table_continuous(mtcars, c(mpg, wt))
 options(old)
 
-# A thousands separator for the counts: "," in English,
+# A thousands separator: "," in English,
 # the narrow no-break space (U+202F) in French.
 df <- data.frame(g = rep(c("a", "b"), c(1500, 2600)))
 table_categorical(df, g, style = spicy_style(big_mark = ","))

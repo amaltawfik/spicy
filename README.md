@@ -315,11 +315,11 @@ cross_tab(sochealth, smoking, education, percent = "col")
 #>  Yes      │              30.4               21.3        15.1 │    21.2 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │             100.0              100.0       100.0 │   100.0 
-#>  N        │               257                527         391 │    1175 
+#>  n        │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 ```
 
 See [Frequency tables and
@@ -369,7 +369,7 @@ table_categorical(
 #>    No                │  650    54.2  
 #>    Yes               │  550    45.8  
 #> 
-#> Note. N = 1200.
+#> Note. N = 1200.
 ```
 
 ``` r
@@ -408,7 +408,7 @@ table_categorical(
 #>    No              │            
 #>    Yes             │            
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 ``` r
@@ -425,7 +425,7 @@ table_continuous(
 #>  bmi             │ 25.93  3.72  16.00  38.90  25.72  26.14  1188 
 #>  life_sat_health │  3.55  1.25   1.00   5.00   3.48   3.62  1192 
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi, 8 for life_sat_health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ``` r
@@ -458,7 +458,7 @@ table_continuous(
 #>                  │ Upper secondary  534        
 #>                  │ Tertiary         399        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ``` r
@@ -497,7 +497,7 @@ table_regression(fit)
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 Regression tables cover 39 model classes with the conventions of each
@@ -524,13 +524,13 @@ table_regression(fit_mixed)
 #>    σ (Residual)                  │   25.59  1.51  [ 22.80,  28.72]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 See [Categorical summary
@@ -573,7 +573,7 @@ table_outcome(
 #>    Yes       │ 25.93  3.58  16.80  35.30  25.48  26.38   248       
 #>    (Missing) │ 24.74  3.63  17.60  32.50  23.24  26.23    25       
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12). P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi. P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
 ```
 
 A “check all that apply” question gets a table of its own, one row per
@@ -604,7 +604,7 @@ table_multiresponse(
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Base               │  599            565            1164                   
 #> 
-#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(4.61) = 18.78, p = .002.
+#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(4.61) = 18.78, p = .002.
 ```
 
 ### Row-wise summaries
