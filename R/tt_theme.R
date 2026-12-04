@@ -701,10 +701,10 @@
 # `where = "cell"` is the rule of `.spicy_minus_sign()`, on the cells as
 # spicy formats them (unescaped). `where = "note"` is stricter, since a
 # note is prose: a hyphen is a sign only at the start of the note or
-# after a space, "=", "(", "[", "," or ";", before a digit (or a mark
-# and a digit). So "-4.16", "= -0.5" and "(-1.2" take the sign, and
-# "2026-10-28", "N-1", "two-sided" and "Holm-adjusted" keep their
-# hyphen. A data frame has its text columns after the `stub` label
+# after a space (no-break included), "=", "(", "[", "," or ";", before
+# a digit (or a mark and a digit). So "-4.16", "= -0.5" and "(-1.2"
+# take the sign, and "2026-10-28", "N-1", "two-sided" and
+# "Holm-adjusted" keep their hyphen. A data frame has its text columns after the `stub` label
 # columns rewritten, the labels left as typed.
 #
 # The outputs whose text is copied or read back (the data frame, the
@@ -737,7 +737,7 @@
   }
   marks <- paste(unique(c(".", ",", decimal_mark)), collapse = "")
   pattern <- paste0(
-    "(?<![^\\s=(\\[,;])-(?=[0-9]|[",
+    "(?<![^\\s\\x{00A0}=(\\[,;])-(?=[0-9]|[",
     gsub("([]\\\\^-])", "\\\\\\1", marks),
     "][0-9])"
   )
