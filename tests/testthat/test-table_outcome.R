@@ -428,7 +428,7 @@ test_that("the note discloses the comparison, the missing and the shape", {
   # sentence that reconciles the Overall count with the raw data.
   expect_match(
     note,
-    "Missing values removed: bmi (12).",
+    "Missing values removed: 12 for bmi.",
     fixed = TRUE
   )
   # Two blocks, two different tests: the note names both.
@@ -450,7 +450,7 @@ test_that("the disclosures follow the arguments that cause them", {
   tbl <- .to_quiet(table_outcome(d, bmi, select = smoking, drop_na = TRUE))
   expect_match(
     attr(tbl, "note"),
-    "Missing values removed: bmi (12), smoking (25).",
+    "Missing values removed: 12 for bmi, 25 for smoking.",
     fixed = TRUE
   )
   # `overall = FALSE`: no sentence about a row that is not there.
@@ -607,7 +607,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   note <- attr(tbl, "note")
   expect_true(startsWith(
     note,
-    "Note. N = 1200. Missing values removed: bmi (12). "
+    "Note. N = 1200. Missing values removed: 12 for bmi. "
   ))
   expect_identical(lengths(gregexpr("Note.", note, fixed = TRUE)), 1L)
   printed <- utils::capture.output(print(tbl))
@@ -616,7 +616,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   withr::local_options(spicy.language = "fr")
   expect_true(startsWith(
     attr(.to_quiet(table_outcome(.to_sh(), bmi, select = sex)), "note"),
-    "Note. N = 1200. Valeurs manquantes retir\u00e9es\u00a0: bmi (12). "
+    "Note. N = 1200. Valeurs manquantes retir\u00e9es\u00a0: 12 pour bmi. "
   ))
 })
 
@@ -688,7 +688,7 @@ test_that("the block compares the levels with data, and the note says why", {
   d$y[[1L]] <- NA
   expect_match(
     attr(table_outcome(d, y, select = c(edu, sex)), "note"),
-    "Note. N = 12. Missing values removed: y (1). No data for y in high.",
+    "Note. N = 12. Missing values removed: 1 for y. No data for y in high.",
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -767,14 +767,14 @@ test_that("the note opens with the sample size, the rows of the data", {
   x <- table_outcome(d, y, c(g, h), output = "long")
   expect_true(startsWith(
     attr(x, "note"),
-    "Note. N = 8. Missing values removed: y (1)."
+    "Note. N = 8. Missing values removed: 1 for y."
   ))
   expect_identical(x$n[x$.row_role == "summary"], 7L)
   # Under drop_na = TRUE each block removes its own rows, which that
   # sentence counts block by block; N stays the rows of the data.
   expect_true(startsWith(
     note(drop_na = TRUE),
-    "Note. N = 8. Missing values removed: y (1), g (1), h (2)."
+    "Note. N = 8. Missing values removed: 1 for y, 1 for g, 2 for h."
   ))
   # Under weights, rows: a row with a missing weight leaves every block.
   expect_true(startsWith(
@@ -833,7 +833,7 @@ test_that("labels names the outcome and the blocks: title, rows, notes", {
     )
     expect_match(
       attr(tbl, "note"),
-      sprintf("Missing values removed: %s (12), %s (25).", outcome, block),
+      sprintf("Missing values removed: 12 for %s, 25 for %s.", outcome, block),
       fixed = TRUE
     )
   }
@@ -1627,7 +1627,7 @@ test_that("a block's missing values leave out the rows the outcome or the weight
   x <- table_outcome(d, y, select = c(x, z), drop_na = TRUE)
   expect_match(
     attr(x, "note"),
-    "N = 60. Missing values removed: y (4), x (2), z (2).",
+    "N = 60. Missing values removed: 4 for y, 2 for x, 2 for z.",
     fixed = TRUE
   )
   expect_identical(block_n(x, "x"), 60L - 4L - 2L)
@@ -1635,7 +1635,11 @@ test_that("a block's missing values leave out the rows the outcome or the weight
   # Under the default, each block keeps a (Missing) level and adds up to
   # N less the outcome's count.
   x <- table_outcome(d, y, select = c(x, z))
-  expect_match(attr(x, "note"), "Missing values removed: y (4).", fixed = TRUE)
+  expect_match(
+    attr(x, "note"),
+    "Missing values removed: 4 for y.",
+    fixed = TRUE
+  )
   expect_identical(block_n(x, "x"), 56L)
   expect_identical(block_n(x, "z"), 56L)
   # A row out of N for its weight is in no count: rows 3 and 10 (a
@@ -1654,7 +1658,7 @@ test_that("a block's missing values leave out the rows the outcome or the weight
   expect_match(note, "N = 55 (unweighted).", fixed = TRUE)
   expect_match(
     note,
-    "Missing values removed: y (3), x (1), z (2).",
+    "Missing values removed: 3 for y, 1 for x, 2 for z.",
     fixed = TRUE
   )
   expect_identical(block_n(x, "x"), 55L - 3L - 1L)

@@ -152,7 +152,7 @@
 #' declared value as its own row of the Missing block, with its value
 #' label; [cross_tab()], [table_categorical()], and
 #' [table_continuous()] disclose the exclusion in the table note
-#' (`Declared missing values removed: x (2).`); [varlist()] counts
+#' (`Declared missing values removed: 2 for x.`); [varlist()] counts
 #' them as missing in `N_valid` / `NAs` / `N_distinct` while still
 #' listing the declared codes in `Values`; [code_book()] counts them in
 #' `n_declared_missing` and flags them in its `values` table.

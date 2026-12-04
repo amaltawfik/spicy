@@ -27,8 +27,8 @@
 #'   or a combination of multiple variables (e.g. `interaction(vs, am)`).
 #'   A row with a missing `by` belongs to no group and leaves every table,
 #'   where a missing `x` or `y` leaves only its own; each note lists `by`
-#'   with that count after `x` and `y` ("Missing values removed: x (2),
-#'   region (3)."). A level that is the empty string names no table
+#'   with that count after `x` and `y` ("Missing values removed: 2 for x,
+#'   3 for region."). A level that is the empty string names no table
 #'   and is refused.
 #' @param weights Optional numeric weights. A logical vector is also
 #'   accepted and coerced to 1/0 (include / exclude).

@@ -306,7 +306,7 @@ resolve_variable_labels <- function(data, cols, labels) {
 # Internal: the counts of the grouping variables appended to a
 # missing-values ledger, after the variables, so that the note lists
 # every variable that lost values in one sentence ("Missing values
-# removed: score (3), sex (2)."). `labels` names each grouping variable
+# removed: 3 for score, 2 for sex.").`labels` names each grouping variable
 # as the table names it, and is read only when a count is positive; a
 # count of 0 drops its entry. By position: two blocks of
 # `table_outcome()` may share a label.
@@ -319,7 +319,7 @@ resolve_variable_labels <- function(data, cols, labels) {
 }
 
 # Internal: join the variable names or labels that a note lists, as in
-# "Missing values removed: sex (2), education (1)." or "Pearson
+# "Missing values removed: 2 for sex, 1 for education." or "Pearson
 # chi-squared test (sex, education)". The items take a comma unless one
 # of them contains a comma ("Internet, websites or apps"): the items of
 # that list then take a semicolon, so the reader can still tell where

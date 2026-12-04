@@ -201,7 +201,7 @@ test_that("the note opens with the sample size, the rows with a `by` value", {
   s <- attr(x, "note")
   expect_true(startsWith(
     s,
-    "Note. N = 9: A (n = 5), B (n = 4). Missing values removed: y (1), g (1)."
+    "Note. N = 9: A (n = 5), B (n = 4). Missing values removed: 1 for y, 1 for g."
   ))
   n <- as.integer(regmatches(
     s,

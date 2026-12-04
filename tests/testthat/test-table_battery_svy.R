@@ -492,7 +492,11 @@ test_that("the pooled percentages that sort under by leave out a missing group",
   # q1: Agree 4 of 18 once the row without a group is out (6 of 20 with it).
   expect_equal(key[[1L]], 100 * 4 / 18)
   expect_identical(df$variable, c("q1", "q2")[order(key)])
-  expect_match(attr(df, "note"), "Missing values removed: g (1).", fixed = TRUE)
+  expect_match(
+    attr(df, "note"),
+    "Missing values removed: 1 for g.",
+    fixed = TRUE
+  )
 })
 
 test_that("percent_base = \"total\" takes the missing answers into the domain", {

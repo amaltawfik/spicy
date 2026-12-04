@@ -5383,14 +5383,14 @@ test_that("rows dropped for missing by / weights are disclosed in the note", {
     paste(
       "Note. N = 6 (unweighted): a (n = 3), b (n = 3).",
       "Statistics weighted by w.",
-      "Missing values removed: grp (1). Rows with missing w removed: 1.",
+      "Missing values removed: 1 for grp. Rows with missing w removed: 1.",
       "P-value: t-test from the linear model.",
       "\u0394 = b \u2212 a.",
       "CI = confidence interval; LL = lower limit; UL = upper limit."
     )
   )
   printed <- paste(utils::capture.output(print(out)), collapse = "\n")
-  expect_match(printed, "Missing values removed: grp (1).", fixed = TRUE)
+  expect_match(printed, "Missing values removed: 1 for grp.", fixed = TRUE)
   expect_match(printed, "Rows with missing w removed: 1.", fixed = TRUE)
   # No missing by / weights -> no ledger line: the note names the test
   # and defines the headers.
@@ -6318,7 +6318,7 @@ test_that("missing values are disclosed in the table note (decision 14)", {
   expect_match(
     txt,
     sprintf(
-      "Missing values removed: Body mass index (%d), Age (years) (%d), Sex (3).",
+      "Missing values removed: %d for Body mass index, %d for Age (years), 3 for Sex.",
       n_bmi,
       n_age
     ),
@@ -6329,7 +6329,7 @@ test_that("missing values are disclosed in the table note (decision 14)", {
   )
   expect_match(
     attr(relabelled, "note"),
-    sprintf("Missing values removed: BMI (%d), sex (3).", n_bmi),
+    sprintf("Missing values removed: %d for BMI, 3 for sex.", n_bmi),
     fixed = TRUE
   )
   # One note, at the bottom -- not repeated.
@@ -6429,11 +6429,11 @@ test_that("declared missing values are disclosed separately (decision 14)", {
     ))),
     collapse = "\n"
   )
-  expect_match(txt, "Missing values removed: y (1).", fixed = TRUE)
+  expect_match(txt, "Missing values removed: 1 for y.", fixed = TRUE)
   expect_match(txt, "y (1)", fixed = TRUE)
   expect_match(
     txt,
-    "Declared missing values removed: y (1).",
+    "Declared missing values removed: 1 for y.",
     fixed = TRUE
   )
 })
@@ -6727,7 +6727,7 @@ test_that("an outcome with no data in a level is fit on the other levels", {
     paste(
       "Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539),",
       "Tertiary (n = 400).",
-      "Missing values removed: bmi (12), wellbeing_score (3).",
+      "Missing values removed: 12 for bmi, 3 for wellbeing_score.",
       "No data for wellbeing_score in Tertiary.",
       "P-values: F-test from the linear model."
     )
@@ -6810,7 +6810,7 @@ test_that("an outcome with data in one level only keeps the mean of that level",
     attr(x, "note"),
     paste(
       "Note. N = 1200: Female (n = 620), Male (n = 580).",
-      "Missing values removed: bmi (12).",
+      "Missing values removed: 12 for bmi.",
       "No data for wellbeing_score in Male.",
       "P-value: t-test from the linear model.",
       "\u0394 = Male \u2212 Female.",
@@ -6953,7 +6953,7 @@ test_that("the note names the test behind the p-values", {
     note_of(by = sex),
     paste(
       n_sex,
-      "Missing values removed: bmi (12).",
+      "Missing values removed: 12 for bmi.",
       "P-values: t-test from the linear model.",
       delta,
       ci_defs
@@ -6963,7 +6963,7 @@ test_that("the note names the test behind the p-values", {
     note_of(by = education),
     paste(
       n_edu,
-      "Missing values removed: bmi (12).",
+      "Missing values removed: 12 for bmi.",
       "P-values: F-test from the linear model."
     )
   )
@@ -6973,7 +6973,7 @@ test_that("the note names the test behind the p-values", {
     note_of(by = age),
     paste(
       "Note. N = 1200.",
-      "Missing values removed: bmi (12).",
+      "Missing values removed: 12 for bmi.",
       "P-values: t-test from the linear model.",
       ci_defs
     )
@@ -7004,7 +7004,7 @@ test_that("the note names the test behind the p-values", {
   # No p-value, no test named; the order of the difference stays.
   expect_identical(
     note_of(by = sex, p_value = FALSE),
-    paste(n_sex, "Missing values removed: bmi (12).", delta, ci_defs)
+    paste(n_sex, "Missing values removed: 12 for bmi.", delta, ci_defs)
   )
   withr::local_options(spicy.language = "fr")
   expect_match(
@@ -7141,7 +7141,7 @@ test_that("the weights are named, and the note is one paragraph", {
       "Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580).",
       "Statistics weighted by weight.",
       "Adjusted for age (proportional).",
-      "Missing values removed: bmi (12).",
+      "Missing values removed: 12 for bmi.",
       "P-values: t-test from the linear model.",
       "Std. errors: heteroskedasticity-robust (HC3).",
       "\u0394 = Male \u2212 Female.",

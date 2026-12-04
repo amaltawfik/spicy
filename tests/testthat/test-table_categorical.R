@@ -2970,7 +2970,7 @@ test_that("clipboard payload carries the console title and notes", {
     paste0(
       "^Note\\. N = 1200: Female \\(n = 620\\), Male \\(n = 580\\)\\. ",
       "Percentages are column percentages\\. ",
-      "Missing values removed: smoking \\(65\\)\\. ",
+      "Missing values removed: 65 for smoking\\. ",
       "P-values: Pearson chi-squared test\\. ",
       "Phi: smoking\\. Cram\u00e9r's V: education\\."
     )
@@ -3682,7 +3682,7 @@ test_that("the by title and the missing-values notes follow labels", {
     expect_match(
       attr(out, "note"),
       sprintf(
-        ". Missing values removed: %s (25), %s (40).",
+        ". Missing values removed: 25 for %s, 40 for %s.",
         row,
         by
       ),
@@ -3959,7 +3959,7 @@ test_that("drop_na = TRUE discloses removals in the note", {
   )
   expect_match(
     printed,
-    "Missing values removed: Household income group (18)",
+    "Missing values removed: 18 for Household income group",
     fixed = TRUE
   )
   relabelled <- table_categorical(
@@ -3970,7 +3970,7 @@ test_that("drop_na = TRUE discloses removals in the note", {
   )
   expect_identical(
     attr(relabelled, "note"),
-    "Note. N = 1200. Missing values removed: Smoker (25)."
+    "Note. N = 1200. Missing values removed: 25 for Smoker."
   )
 })
 
@@ -3997,7 +3997,7 @@ test_that("drop_na = TRUE with by-NAs discloses both removals", {
   out <- table_categorical(d, select = smoking, by = sex_na, drop_na = TRUE)
   expect_match(
     attr(out, "note"),
-    ". Missing values removed: smoking (25), sex_na (40).",
+    ". Missing values removed: 25 for smoking, 40 for sex_na.",
     fixed = TRUE
   )
   expect_null(attr(out, "missing_note"))
@@ -4038,10 +4038,10 @@ test_that("drop_na = TRUE disclosure note names the dropped counts", {
   out <- table_categorical(df, select = v1, drop_na = TRUE, output = "default")
   expect_identical(
     attr(out, "note"),
-    "Note. N = 5. Missing values removed: v1 (2)."
+    "Note. N = 5. Missing values removed: 2 for v1."
   )
   printed <- paste(capture.output(print(out)), collapse = "\n")
-  expect_match(printed, "Missing values removed: v1 (2).", fixed = TRUE)
+  expect_match(printed, "Missing values removed: 2 for v1.", fixed = TRUE)
 
   out_by <- table_categorical(
     df,
@@ -4051,7 +4051,11 @@ test_that("drop_na = TRUE disclosure note names the dropped counts", {
     output = "default"
   )
   note <- attr(out_by, "note")
-  expect_match(note, "Missing values removed: v1 (2), grp (1).", fixed = TRUE)
+  expect_match(
+    note,
+    "Missing values removed: 2 for v1, 1 for grp.",
+    fixed = TRUE
+  )
 
   # Nothing dropped -> no removal sentence, the sample size alone.
   df_full <- data.frame(v1 = factor(c("a", "b", "a")))
@@ -4084,7 +4088,7 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
   whole <- paste(
     "Note. N = 1200: Female (n = 620), Male (n = 580).",
     "Percentages are column percentages.",
-    "Missing values removed: smoking (25).",
+    "Missing values removed: 25 for smoking.",
     "P-values: Pearson chi-squared test.",
     "Phi: smoking. Cram\u00e9r's V: education."
   )
@@ -4115,7 +4119,7 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
   ))
   expect_identical(sum(grepl("Note.", printed, fixed = TRUE)), 1L)
   expect_true(
-    "Note. N = 1200. Missing values removed: smoking (25)." %in% printed
+    "Note. N = 1200. Missing values removed: 25 for smoking." %in% printed
   )
   expect_true(
     "Note. N = 1200." %in%
@@ -4132,7 +4136,7 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
     paste0(
       "Note. N = 1200\u00a0: Female (n = 620), Male (n = 580). ",
       "Pourcentages en colonne. ",
-      "Valeurs manquantes retir\u00e9es\u00a0: smoking (25). "
+      "Valeurs manquantes retir\u00e9es\u00a0: 25 pour smoking. "
     )
   )))
 })
@@ -4221,7 +4225,7 @@ test_that("the missing answers of a variable leave out its groups with no data",
     attr(out, "note"),
     paste(
       "Percentages are column percentages.",
-      "Missing values removed: smoking (25), physical_activity (7).",
+      "Missing values removed: 25 for smoking, 7 for physical_activity.",
       "No data for physical_activity in Tertiary."
     ),
     fixed = TRUE
@@ -5480,7 +5484,7 @@ test_that("the missing disclosure reaches tinytable, one-way and by", {
   )
   expect_identical(
     paste(unlist(x@notes), collapse = " "),
-    "Note. N = 1200. Missing values removed: income_group (18), smoking (25)."
+    "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
   )
   # And it survives rendering, not just the slot.
   expect_match(
@@ -5499,7 +5503,7 @@ test_that("the missing disclosure reaches tinytable, one-way and by", {
   note <- paste(unlist(x_by@notes), collapse = " ")
   expect_match(
     note,
-    "Missing values removed: smoking (25), sex_na (40).",
+    "Missing values removed: 25 for smoking, 40 for sex_na.",
     fixed = TRUE
   )
 
@@ -5529,7 +5533,7 @@ test_that("the missing disclosure reaches gt, one-way and by", {
   expect_s3_class(g, "spicy_gt")
   expect_identical(
     attr(g, "spicy_note"),
-    "Note. N = 1200. Missing values removed: income_group (18), smoking (25)."
+    "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
   )
 
   g_by <- table_categorical(
@@ -5541,7 +5545,7 @@ test_that("the missing disclosure reaches gt, one-way and by", {
   )
   expect_match(
     attr(g_by, "spicy_note"),
-    "Missing values removed: smoking (25), sex_na (40).",
+    "Missing values removed: 25 for smoking, 40 for sex_na.",
     fixed = TRUE
   )
 
@@ -5573,7 +5577,7 @@ test_that("the missing disclosure reaches flextable, one-way and by", {
   expect_identical(nrow(f$footer$dataset), 1L)
   expect_match(
     as.character(flextable::htmltools_value(f)),
-    "Missing values removed: income_group (18), smoking (25).",
+    "Missing values removed: 18 for income_group, 25 for smoking.",
     fixed = TRUE
   )
 
@@ -5586,7 +5590,7 @@ test_that("the missing disclosure reaches flextable, one-way and by", {
   )
   expect_match(
     as.character(flextable::htmltools_value(f_by)),
-    "Missing values removed: smoking (25), sex_na (40).",
+    "Missing values removed: 25 for smoking, 40 for sex_na.",
     fixed = TRUE
   )
 
@@ -5614,7 +5618,7 @@ test_that("the missing disclosure rides along on output = 'data.frame'", {
   )
   expect_identical(
     attr(out, "note"),
-    "Note. N = 1200. Missing values removed: income_group (18), smoking (25)."
+    "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
   )
   expect_null(attr(out, "missing_note"))
 
@@ -5627,7 +5631,7 @@ test_that("the missing disclosure rides along on output = 'data.frame'", {
   )
   expect_match(
     attr(out_by, "note"),
-    "Missing values removed: smoking (25), sex_na (40).",
+    "Missing values removed: 25 for smoking, 40 for sex_na.",
     fixed = TRUE
   )
 
@@ -6968,7 +6972,7 @@ test_that("a label with a comma turns its list in a note to semicolons", {
   )
   expect_match(
     attr(out, "note"),
-    "Missing values removed: smoking (1); Dentist, past 12 months (2).",
+    "Missing values removed: 1 for smoking; 2 for Dentist, past 12 months.",
     fixed = TRUE
   )
   expect_match(
@@ -6989,8 +6993,8 @@ test_that("a label with a comma turns its list in a note to semicolons", {
   expect_match(
     attr(out, "note"),
     paste0(
-      "Valeurs manquantes retir\u00e9es\u00a0: smoking (1)\u00a0; Dentist, ",
-      "past 12 months (2)."
+      "Valeurs manquantes retir\u00e9es\u00a0: 1 pour smoking\u00a0; 2 pour ",
+      "Dentist, past 12 months."
     ),
     fixed = TRUE
   )
@@ -7016,7 +7020,7 @@ test_that("labels without a comma keep the comma join in the notes", {
   )
   expect_match(
     attr(out, "note"),
-    "Missing values removed: smoking (1), Dentist in the past 12 months (2).",
+    "Missing values removed: 1 for smoking, 2 for Dentist in the past 12 months.",
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -7032,8 +7036,8 @@ test_that("labels without a comma keep the comma join in the notes", {
   expect_match(
     attr(out, "note"),
     paste0(
-      "Valeurs manquantes retir\u00e9es\u00a0: smoking (1), Dentist in the ",
-      "past 12 months (2)."
+      "Valeurs manquantes retir\u00e9es\u00a0: 1 pour smoking, 2 pour Dentist ",
+      "in the past 12 months."
     ),
     fixed = TRUE
   )
@@ -7673,7 +7677,7 @@ test_that("the note opens on the sample size, without by", {
   # `(Missing)` row, or in the note under `drop_na = TRUE`.
   expect_identical(
     .ss_note(table_categorical(d, c(x, y), drop_na = TRUE)),
-    "Note. N = 60. Missing values removed: x (6)."
+    "Note. N = 60. Missing values removed: 6 for x."
   )
   # A Total row gives the base of each variable; the sentence stays.
   expect_identical(
@@ -7746,7 +7750,7 @@ test_that("under by, the note gives N and the n of each group column", {
       paste(
         "Note. N = 58: Women (n = %d), Men (n = %d).",
         "Percentages are column percentages.",
-        "Missing values removed: g_na (2)."
+        "Missing values removed: 2 for g_na."
       ),
       sum(d$g_na %in% "Women"),
       sum(d$g_na %in% "Men")

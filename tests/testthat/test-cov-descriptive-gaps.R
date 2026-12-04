@@ -182,7 +182,7 @@ test_that("cross_tab() creates the note from the declared-missing line", {
   ct <- cross_tab(d, xx, yy, include_stats = FALSE)
   expect_identical(
     attr(ct, "note"),
-    "Declared missing values removed: xx (2)."
+    "Declared missing values removed: 2 for xx."
   )
   expect_identical(attr(ct, "n_total"), 4)
   # Contrast: with the statistics on, the same line is appended after
@@ -191,7 +191,7 @@ test_that("cross_tab() creates the note from the declared-missing line", {
   expect_match(attr(ct2, "note"), "\u03c7\u00b2(1)", fixed = TRUE)
   expect_match(
     attr(ct2, "note"),
-    "\nDeclared missing values removed: xx (2).",
+    "\nDeclared missing values removed: 2 for xx.",
     fixed = TRUE
   )
 })
@@ -299,7 +299,7 @@ test_that("table_categorical() discloses declared missing under drop_na", {
   )
   expect_match(
     attr(res, "note"),
-    "percentages. Declared missing values removed: v1 (2).",
+    "percentages. Declared missing values removed: 2 for v1.",
     fixed = TRUE
   )
   # The displayed table: a header row, then one row per level shown.

@@ -64,6 +64,7 @@
   # -- missing values: display level and disclosure notes ------------------
   row_missing_level = "(Manquant)",
   note_missing_removed = "Valeurs manquantes retir\u00E9es\u00A0: ",
+  note_missing_item = "%2$d pour %1$s",
   note_declared_missing_removed = "Valeurs manquantes d\u00E9clar\u00E9es retir\u00E9es\u00A0: ",
   note_missing_rows_total = "\u00A0; %d lignes au total",
   note_rows_missing_weights = "Lignes retir\u00E9es pour valeur manquante sur %s\u00A0: %d.",

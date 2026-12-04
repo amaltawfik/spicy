@@ -53,7 +53,7 @@
 #'   levels keep their declared order; any other column is sorted, as in
 #'   [table_categorical()]. Rows with a missing `by` are removed from the
 #'   whole table, and the note gives their count ("Missing values
-#'   removed: sex (2)."); a `by` that no observation holds is an error
+#'   removed: 2 for sex."); a `by` that no observation holds is an error
 #'   (class `spicy_invalid_data`).
 #' @param levels The scale: the levels to show, in the order of the
 #'   columns. `NULL` (the default) reads the scale from the items (see

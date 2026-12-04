@@ -75,10 +75,10 @@ test_that("PSPP oracle: cross_tab() chi-squared matches SPSS semantics", {
   expect_equal(attr(ct, "df"), 2)
   expect_equal(attr(ct, "p_value"), 0.0866991, tolerance = 1e-6)
   note <- attr(ct, "note")
-  expect_match(note, "Missing values removed: y (3).", fixed = TRUE)
+  expect_match(note, "Missing values removed: 3 for y.", fixed = TRUE)
   expect_match(
     note,
-    "Declared missing values removed: y (13).",
+    "Declared missing values removed: 13 for y.",
     fixed = TRUE
   )
 })
@@ -283,7 +283,7 @@ test_that("cross_tab() by honors user_na for declared-missing group values", {
   # ?cross_tab says: no "Declared missing values removed" for them.
   expect_match(
     attr(res[[1]], "note"),
-    "Missing values removed: byv (4).",
+    "Missing values removed: 4 for byv.",
     fixed = TRUE
   )
   expect_false(grepl("Declared missing", attr(res[[1]], "note"), fixed = TRUE))
@@ -314,12 +314,12 @@ test_that("cross_tab() note discloses declared missing on both variables", {
   note <- attr(cross_tab(x, y2, include_stats = FALSE), "note")
   expect_match(
     note,
-    "Missing values removed: x (1), y2 (1); 2 rows in total.",
+    "Missing values removed: 1 for x, 1 for y2; 2 rows in total.",
     fixed = TRUE
   )
   expect_match(
     note,
-    "Declared missing values removed: x (2), y2 (1); 3 rows in total.",
+    "Declared missing values removed: 2 for x, 1 for y2; 3 rows in total.",
     fixed = TRUE
   )
 })
@@ -363,8 +363,8 @@ test_that("table_categorical(drop_na = TRUE) discloses declared removals", {
   )
   out <- capture.output(table_categorical(d, select = y, drop_na = TRUE))
   txt <- paste(out, collapse = "\n")
-  expect_match(txt, "Missing values removed: y (1).", fixed = TRUE)
-  expect_match(txt, "Declared missing values removed: y (4).", fixed = TRUE)
+  expect_match(txt, "Missing values removed: 1 for y.", fixed = TRUE)
+  expect_match(txt, "Declared missing values removed: 4 for y.", fixed = TRUE)
 })
 
 test_that("table_categorical() grouped honors user_na in by", {
@@ -416,8 +416,8 @@ test_that("table_continuous() excludes declared missing from summaries", {
 
   out <- capture.output(table_continuous(da, select = a))
   txt <- paste(out, collapse = "\n")
-  expect_match(txt, "Missing values removed: a (1).", fixed = TRUE)
-  expect_match(txt, "Declared missing values removed: a (2).", fixed = TRUE)
+  expect_match(txt, "Missing values removed: 1 for a.", fixed = TRUE)
+  expect_match(txt, "Declared missing values removed: 2 for a.", fixed = TRUE)
 
   tc_off <- table_continuous(
     da,

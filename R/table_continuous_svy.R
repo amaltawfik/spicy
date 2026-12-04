@@ -1740,7 +1740,7 @@ table_continuous_svy <- function(
 
 # ---- the footer ------------------------------------------------------------
 
-# One "<something> removed: x (3), y (1)." sentence from a named count
+# One "<something> removed: 3 for x, 1 for y." sentence from a named count
 # vector, empty when nothing was removed. The two kinds of missing
 # value get their own sentence -- the family has two registry keys for
 # exactly that reason. By position: `by`, which closes the list, may

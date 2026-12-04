@@ -89,8 +89,8 @@
 #'   `none_row`), as a table that counts does (see `drop_na` in
 #'   [table_categorical()]), but a missing `by` has no group to be counted
 #'   in: rows with a missing `by` are removed from the whole table, and
-#'   the note lists `by` with their count ("Missing values removed: sex
-#'   (2)."), so this table has no `drop_na`; a `by`
+#'   the note lists `by` with their count ("Missing values removed: 2 for
+#'   sex."),so this table has no `drop_na`; a `by`
 #'   that no observation holds is an error (class `spicy_invalid_data`).
 #'   A level displayed with the label of the `Total` margin is an error,
 #'   as in [table_categorical()].

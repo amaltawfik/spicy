@@ -3751,7 +3751,7 @@ test_that("the missing values of `by` close the list of the values removed", {
   note <- function(tbl) attr(tbl, "note")
   expect_match(
     note(q(table_continuous(d, y, by = g, labels = labs))),
-    "Missing values removed: Well-being (WHO-5) (3), Sex at birth (2).",
+    "Missing values removed: 3 for Well-being (WHO-5), 2 for Sex at birth.",
     fixed = TRUE
   )
   for (lang in c("en", "fr")) {

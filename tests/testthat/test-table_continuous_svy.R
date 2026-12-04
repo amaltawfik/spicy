@@ -782,7 +782,7 @@ test_that("rows with a missing `by` leave the table and the note says so", {
   tbl <- table_continuous_svy(des, select = api00, by = stype)
   expect_match(
     attr(tbl, "note"),
-    "Missing values removed: stype (3).",
+    "Missing values removed: 3 for stype.",
     fixed = TRUE
   )
   # A labelled `by` is named by its label under `labels = TRUE`, as in
@@ -809,7 +809,7 @@ test_that("rows with a missing `by` leave the table and the note says so", {
   )
   expect_match(
     attr(tbl_lab, "note"),
-    "Missing values removed: School type (3).",
+    "Missing values removed: 3 for School type.",
     fixed = TRUE
   )
   # Dropping those rows does not cost the title its label.
@@ -1358,7 +1358,7 @@ test_that("declared missing codes leave the statistics and the note", {
   tbl <- table_continuous_svy(des, select = y)
   expect_match(
     attr(tbl, "note"),
-    "Declared missing values removed: y (1).",
+    "Declared missing values removed: 1 for y.",
     fixed = TRUE
   )
   # `user_na = FALSE` keeps the code as an ordinary number.
@@ -1375,7 +1375,7 @@ test_that("ordinary missing values are counted in the note", {
   tbl <- table_continuous_svy(des, select = y)
   expect_match(
     attr(tbl, "note"),
-    "Missing values removed: y (1).",
+    "Missing values removed: 1 for y.",
     fixed = TRUE
   )
   expect_identical(tbl$n, 3L)
@@ -1437,7 +1437,7 @@ test_that("the comparison of a no-data variable runs on the domains with data", 
   note <- attr(table_continuous_svy(des, select = c(x, y), by = g), "note")
   expect_match(
     note,
-    "Missing values removed: x (1). No data for y in c.",
+    "Missing values removed: 1 for x. No data for y in c.",
     fixed = TRUE
   )
   expect_match(
@@ -1467,7 +1467,7 @@ test_that("without `by`, a variable with no observed value has no data", {
   note <- attr(table_continuous_svy(des, select = c(x, y)), "note")
   expect_match(
     note,
-    "Missing values removed: x (1). No data for y.",
+    "Missing values removed: 1 for x. No data for y.",
     fixed = TRUE
   )
   # Two such variables share the sentence.
@@ -1475,7 +1475,7 @@ test_that("without `by`, a variable with no observed value has no data", {
   des2 <- survey::svydesign(id = ~1, weights = ~w, data = d)
   expect_match(
     attr(table_continuous_svy(des2, select = c(y, x, z)), "note"),
-    "Missing values removed: x (1). No data for y and z.",
+    "Missing values removed: 1 for x. No data for y and z.",
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -1504,7 +1504,7 @@ test_that("the note gives the design, then the missing data, then the inference"
     "N = 12",
     "Design: ",
     "Quantiles: ",
-    "Missing values removed: x (1).",
+    "Missing values removed: 1 for x.",
     "No data for y in c.",
     "Std. errors: ",
     "Confidence intervals and tests use",
@@ -1544,7 +1544,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   )
   note <- attr(tbl, "note")
   expect_true(startsWith(note, "Note. N = 4 (weighted 4). Design: "))
-  expect_match(note, " Missing values removed: y (1). ", fixed = TRUE)
+  expect_match(note, " Missing values removed: 1 for y. ", fixed = TRUE)
   expect_identical(lengths(gregexpr("Note.", note, fixed = TRUE)), 1L)
   printed <- utils::capture.output(print(tbl))
   expect_identical(sum(grepl("Note.", printed, fixed = TRUE)), 1L)
@@ -1571,7 +1571,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   expect_true(startsWith(note_fr, "Note. N = 4 "))
   expect_match(
     note_fr,
-    " Valeurs manquantes retir\u00e9es\u00a0: y (1). ",
+    " Valeurs manquantes retir\u00e9es\u00a0: 1 pour y. ",
     fixed = TRUE
   )
 })
@@ -1602,7 +1602,7 @@ test_that("the missing-values note names each variable by its row label", {
     expect_identical(unique(tbl$label), rows)
     expect_match(
       attr(tbl, "note"),
-      sprintf("Missing values removed: %s (1), %s (1).", row_y, row_z),
+      sprintf("Missing values removed: 1 for %s, 1 for %s.", row_y, row_z),
       fixed = TRUE
     )
     grouped <- build(by = g, ...)
@@ -1610,7 +1610,7 @@ test_that("the missing-values note names each variable by its row label", {
     expect_match(
       attr(grouped, "note"),
       sprintf(
-        "Missing values removed: %s (1), %s (1), %s (1).",
+        "Missing values removed: 1 for %s, 1 for %s, 1 for %s.",
         row_y,
         row_z,
         by

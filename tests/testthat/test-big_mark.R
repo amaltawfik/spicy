@@ -104,7 +104,7 @@ test_that("the counts of a note take the separator, the degrees of freedom do no
   d <- bm_data()
   d$y[1:1234] <- NA
   out <- bm_print(table_continuous(d, y, by = h, style = comma))
-  expect_match(out, "y (1,234)", fixed = TRUE)
+  expect_match(out, "1,234 for y", fixed = TRUE)
   # An F test on 4,098 residual degrees of freedom keeps them whole.
   lm_out <- bm_print(table_continuous_lm(
     bm_data(),

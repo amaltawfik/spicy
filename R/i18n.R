@@ -37,10 +37,13 @@
   # or the `select` variables of `table_outcome()`), each item a
   # `note_missing_item`. A missing grouping value takes the row out of
   # more than its own variable -- the whole table, or a block -- which the
-  # help page of each function states and the n column shows.
+  # help page of each function states and the n column shows. The item
+  # puts the count first, "22 for Height (cm)": a count in parentheses
+  # after a label that ends in one would close two parentheses back to
+  # back. Two holes, the label then the count, written positionally.
   note_missing_removed = "Missing values removed: ",
   note_declared_missing_removed = "Declared missing values removed: ",
-  note_missing_item = "%s (%d)",
+  note_missing_item = "%2$d for %1$s",
   # The distinct rows behind a list whose counts can overlap (a row
   # missing both variables of `cross_tab()`), the rows of a missing `by`
   # included.
@@ -1864,12 +1867,19 @@ spicy_fmt <- function(key, ...) {
   if (key %in% .COUNT_HOLE_KEYS && !is.null(.style_big_mark())) {
     # The `%d` holes of these templates are counts, written as the
     # counts of the table are: with `spicy_style(big_mark = )`.
+    # A positional hole (`%2$d`) names its argument; the others take
+    # theirs in order.
     holes <- regmatches(tpl, gregexpr(.SPICY_FORMAT_SPEC_RX, tpl))[[1L]]
     args <- list(...)
-    for (i in which(endsWith(holes, "d") & seq_along(holes) <= length(args))) {
+    positional <- grepl("^%[0-9]+[$]", holes)
+    arg_of <- seq_along(holes)
+    arg_of[positional] <- as.integer(
+      sub("^%([0-9]+)[$].*$", "\\1", holes[positional])
+    )
+    for (i in unique(arg_of[endsWith(holes, "d") & arg_of <= length(args)])) {
       args[[i]] <- .fmt_count(args[[i]])
     }
-    tpl <- gsub("%d", "%s", tpl, fixed = TRUE)
+    tpl <- gsub("%([0-9]+[$])?d", "%\\1s", tpl)
     return(do.call(sprintf, c(list(tpl), args)))
   }
   sprintf(tpl, ...)

@@ -388,7 +388,7 @@ test_that("missing values are a level of their own by default", {
   expect_identical(nrow(dropped), 4L)
   expect_match(
     attr(dropped, "note"),
-    "Missing values removed: stype (5).",
+    "Missing values removed: 5 for stype.",
     fixed = TRUE
   )
   expect_equal(sum(dropped[["%"]][-1L]), 100, tolerance = 1e-9)
@@ -402,7 +402,7 @@ test_that("missing values are a level of their own by default", {
   )
   expect_match(
     attr(relabelled, "note"),
-    "Missing values removed: School type (5).",
+    "Missing values removed: 5 for School type.",
     fixed = TRUE
   )
   attr(dat$stype, "label") <- "Type of school"
@@ -417,7 +417,7 @@ test_that("missing values are a level of their own by default", {
       table_categorical_svy(des_lab, select = stype, drop_na = TRUE),
       "note"
     ),
-    "Missing values removed: stype (5).",
+    "Missing values removed: 5 for stype.",
     fixed = TRUE
   )
   expect_match(
@@ -430,7 +430,7 @@ test_that("missing values are a level of their own by default", {
       ),
       "note"
     ),
-    "Missing values removed: Type of school (5).",
+    "Missing values removed: 5 for Type of school.",
     fixed = TRUE
   )
 })
@@ -831,7 +831,7 @@ test_that("declared missing codes leave the table and the note", {
   tbl <- table_categorical_svy(des, select = g, drop_na = TRUE)
   expect_match(
     attr(tbl, "note"),
-    "Declared missing values removed: g (1).",
+    "Declared missing values removed: 1 for g.",
     fixed = TRUE
   )
   # Counted once, as declared: the system missing values are the others,
@@ -912,7 +912,7 @@ test_that("`drop_na` also governs the missing-`by` domain", {
       table_categorical_svy(des, select = stype, by = sch.wide, drop_na = TRUE),
       "note"
     ),
-    "Missing values removed: sch.wide (4).",
+    "Missing values removed: 4 for sch.wide.",
     fixed = TRUE
   )
   # A labelled `by` is named by its label under `labels = TRUE`, as in
@@ -933,7 +933,7 @@ test_that("`drop_na` also governs the missing-`by` domain", {
   )
   expect_match(
     attr(tbl_lab, "note"),
-    "Missing values removed: School-wide target met (4).",
+    "Missing values removed: 4 for School-wide target met.",
     fixed = TRUE
   )
   # Dropping those rows does not cost the title its label.
@@ -2213,7 +2213,7 @@ test_that("the missing values of a variable leave out its groups with no data", 
   expect_match(
     attr(tbl, "note"),
     paste(
-      "Missing values removed: smoking (25), physical_activity (7).",
+      "Missing values removed: 25 for smoking, 7 for physical_activity.",
       "No data for physical_activity in Tertiary."
     ),
     fixed = TRUE

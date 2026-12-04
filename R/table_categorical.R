@@ -1163,8 +1163,8 @@
 #'   `labels` gives it: a named character vector,
 #'   `note_labels = c(sex = "sex at birth")`, or a [var_labels()] object,
 #'   which reads as one. `labels` can then name a row with a whole
-#'   question while the note says "Missing values removed: sex at birth
-#'   (2).". The rows, the column headers and the spanners keep the labels
+#'   question while the note says "Missing values removed: 2 for sex
+#'   at birth.".The rows, the column headers and the spanners keep the labels
 #'   of `labels`, and so do the title and the notes for a variable
 #'   `note_labels` does not name. A name that matches no column warns and
 #'   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -1235,7 +1235,7 @@
 #'   If `TRUE`, rows with `NA` in the tabulated variable (and in `by`,
 #'   when supplied) are removed BEFORE each cross-tabulation, and the
 #'   removal is disclosed in a table note, `by` last ("Missing values
-#'   removed: smoking (25), sex (40).") rather than silent: a missing `by`
+#'   removed: 25 for smoking, 40 for sex.") rather than silent: a missing `by`
 #'   takes the row out of every variable of the table, a missing value
 #'   only out of its own variable. A `by` that no observation holds is
 #'   then an error (class `spicy_invalid_data`).

@@ -1125,7 +1125,7 @@ test_that("cross_tab discloses NA rows dropped from x and y", {
   # counts overlap, so the note discloses the deduplicated row total.
   expect_match(
     note,
-    "Missing values removed: x (2), y (1); 2 rows in total.",
+    "Missing values removed: 2 for x, 1 for y; 2 rows in total.",
     fixed = TRUE
   )
   # The disclosure does not change the tabulation itself: counts still
@@ -1140,7 +1140,7 @@ test_that("cross_tab NA disclosure names only variables that lost rows", {
   )
   res <- cross_tab(df, x, y)
   note <- attr(res, "note")
-  expect_match(note, "Missing values removed: y (1).", fixed = TRUE)
+  expect_match(note, "Missing values removed: 1 for y.", fixed = TRUE)
   expect_false(grepl("x (", note, fixed = TRUE))
 
   # Complete data: no disclosure line at all.
@@ -1155,7 +1155,7 @@ test_that("cross_tab NA disclosure names only variables that lost rows", {
 test_that("cross_tab NA disclosure stands alone without a stats note", {
   df <- data.frame(x = c("A", NA, "B", "A"), y = c("Y", "N", "N", "Y"))
   res <- cross_tab(df, x, y, include_stats = FALSE)
-  expect_identical(attr(res, "note"), "Missing values removed: x (1).")
+  expect_identical(attr(res, "note"), "Missing values removed: 1 for x.")
 })
 
 test_that("cross_tab lists the rows dropped for a missing `by` last", {
@@ -1169,12 +1169,12 @@ test_that("cross_tab lists the rows dropped for a missing `by` last", {
   # lives in group g1, so only g1 lists x.
   expect_match(
     attr(res[["g1"]], "note"),
-    "Missing values removed: x (1), g (1).",
+    "Missing values removed: 1 for x, 1 for g.",
     fixed = TRUE
   )
   expect_match(
     attr(res[["g2"]], "note"),
-    "Missing values removed: g (1).",
+    "Missing values removed: 1 for g.",
     fixed = TRUE
   )
 })
@@ -1190,7 +1190,7 @@ test_that("the rows in total of cross_tab count the rows of a missing `by`", {
   # 8 miss g, which took them out before x and y were counted: four rows.
   expect_match(
     attr(res[["g1"]], "note"),
-    "Missing values removed: x (2), y (1), g (2); 4 rows in total.",
+    "Missing values removed: 2 for x, 1 for y, 2 for g; 4 rows in total.",
     fixed = TRUE
   )
 })
@@ -1204,7 +1204,7 @@ test_that("cross_tab joins its missing values as the table functions do", {
   # A name holding a comma: the items take a semicolon (`.join_note_vars()`).
   expect_match(
     attr(suppressWarnings(cross_tab(df, `Region, coded`, y)), "note"),
-    "Missing values removed: Region, coded (1); y (1); 2 rows in total.",
+    "Missing values removed: 1 for Region, coded; 1 for y; 2 rows in total.",
     fixed = TRUE
   )
 })

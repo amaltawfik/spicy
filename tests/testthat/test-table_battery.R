@@ -825,7 +825,7 @@ test_that("auto takes Fisher's exact test where an expected count is below 5", {
   printed <- attr(table_battery(d, c(q1, q2), by = g), "display_df")
   expect_identical(printed$p[[2L]], "")
   note <- attr(df, "note")
-  expect_match(note, "Missing values removed: g (1).", fixed = TRUE)
+  expect_match(note, "Missing values removed: 1 for g.", fixed = TRUE)
   expect_match(note, "No data for q2 in B.", fixed = TRUE)
   # One p-value shown: the sentence of one item.
   expect_match(note, "Item p-value: Fisher exact test by group.", fixed = TRUE)

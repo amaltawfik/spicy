@@ -113,7 +113,7 @@ test_that("declared missing values are honored, and disclosed", {
   expect_identical(tbl$n[tbl$.row_role == "summary"], 7L)
   expect_match(
     attr(tbl, "note"),
-    "Declared missing values removed: y (1).",
+    "Declared missing values removed: 1 for y.",
     fixed = TRUE
   )
   # `user_na = FALSE` drops the declaration and keeps the code.
