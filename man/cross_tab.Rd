@@ -102,7 +102,7 @@ would print \code{6.3}.}
 that family also accepts (\code{"tinytable"}, \code{"gt"}, \code{"flextable"},
 ...) are not available in \code{cross_tab()}.}
 
-\item{show_n}{Logical. If \code{TRUE} (the default), adds marginal N totals when
+\item{show_n}{Logical. If \code{TRUE} (the default), adds marginal n totals when
 \code{percent != "none"}.}
 
 \item{decimal_mark}{Character used as the decimal mark in printed
@@ -160,7 +160,7 @@ read the attributes of the default object, e.g.
 }
 
 Cell columns are the levels of \code{y}; rows are the levels of \code{x}.
-When \code{percent != "none"}, the \code{N} column (or \code{N} row) is added
+When \code{percent != "none"}, the \code{n} column (or \code{n} row) is added
 according to \code{show_n}. When \code{include_stats = TRUE}, the result
 carries a Chi-squared row (statistic, df, \emph{p}) and an
 association-measure row (estimate, optional CI via \code{assoc_ci}).

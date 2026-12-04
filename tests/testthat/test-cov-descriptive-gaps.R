@@ -106,7 +106,7 @@ test_that("cross_tab() reads the column name out of a `df[, \"col\"]` call", {
   # Vector mode: the captured expressions are `d[, "aa"]` / `d[, "bb"]`,
   # whose last argument is a string literal naming the column.
   ct <- cross_tab(d[, "aa"], d[, "bb"], include_stats = FALSE)
-  expect_identical(attr(ct, "title"), "Crosstable: aa x bb (N)")
+  expect_identical(attr(ct, "title"), "Crosstable: aa x bb (n)")
   # Contrast: an inline literal vector carries no column name, so the
   # neutral placeholders are used instead of a deparsed data value.
   ct0 <- cross_tab(
@@ -114,7 +114,7 @@ test_that("cross_tab() reads the column name out of a `df[, \"col\"]` call", {
     factor(rep(c("u", "v"), 15)),
     include_stats = FALSE
   )
-  expect_identical(attr(ct0, "title"), "Crosstable: x x y (N)")
+  expect_identical(attr(ct0, "title"), "Crosstable: x x y (n)")
 })
 
 

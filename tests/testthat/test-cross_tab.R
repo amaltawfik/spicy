@@ -312,27 +312,27 @@ test_that("cross_tab column percent shows column percentages", {
   expect_identical(attr(res, "title"), "Crosstable: cyl x gear (Column %)")
 })
 
-test_that("cross_tab default row percent includes Total and N rows", {
+test_that("cross_tab default row percent includes Total and n rows", {
   res <- cross_tab(mtcars, cyl, gear, percent = "row", output = "default")
-  expect_true("N" %in% names(res))
+  expect_true("n" %in% names(res))
   vals <- res$Values
   expect_true("Total" %in% vals)
 })
 
-test_that("cross_tab default column percent includes Total and N rows", {
+test_that("cross_tab default column percent includes Total and n rows", {
   res <- cross_tab(mtcars, cyl, gear, percent = "column", output = "default")
   vals <- res$Values
   expect_true("Total" %in% vals)
-  expect_true("N" %in% vals)
+  expect_true("n" %in% vals)
 })
 
-test_that("cross_tab show_n = FALSE omits N row/column", {
-  # Positive control: `expect_false("N" %in% ...)` stops asserting
+test_that("cross_tab show_n = FALSE omits n row/column", {
+  # Positive control: `expect_false("n" %in% ...)` stops asserting
   # anything the day the count header is renamed -- it just stops
   # matching. Pin that `show_n = TRUE` DOES put the header where each
   # negative below looks for it.
   kept_row <- cross_tab(mtcars, cyl, gear, percent = "row", output = "default")
-  expect_true("N" %in% names(kept_row))
+  expect_true("n" %in% names(kept_row))
   kept_col <- cross_tab(
     mtcars,
     cyl,
@@ -340,7 +340,7 @@ test_that("cross_tab show_n = FALSE omits N row/column", {
     percent = "column",
     output = "default"
   )
-  expect_true("N" %in% kept_col$Values)
+  expect_true("n" %in% kept_col$Values)
 
   res <- cross_tab(
     mtcars,
@@ -350,7 +350,7 @@ test_that("cross_tab show_n = FALSE omits N row/column", {
     show_n = FALSE,
     output = "default"
   )
-  expect_false("N" %in% names(res))
+  expect_false("n" %in% names(res))
   res2 <- cross_tab(
     mtcars,
     cyl,
@@ -359,7 +359,7 @@ test_that("cross_tab show_n = FALSE omits N row/column", {
     show_n = FALSE,
     output = "default"
   )
-  expect_false("N" %in% res2$Values)
+  expect_false("n" %in% res2$Values)
 })
 
 # ── Association measures ────────────────────────────────────────────────
@@ -738,30 +738,30 @@ test_that("cross_tab adds a note when stats are computed on a pruned sub-table",
   expect_match(attr(res[["g2"]], "note"), pruned_line, fixed = TRUE)
 })
 
-test_that("cross_tab marks N row via attribute (robust to user level 'N')", {
-  # User data with a level literally called "N" -- the old fragile detection
+test_that("cross_tab marks n row via attribute (robust to user level 'n')", {
+  # User data with a level literally called "n" -- the old fragile detection
   # would have treated it as the totals row.
   df <- data.frame(
     x = c("Yes", "No", "Yes", "No", "Yes"),
     y = c("A", "B", "A", "B", "B")
   )
   res <- cross_tab(df, x, y, percent = "column", output = "default")
-  # The N row attribute should point to the LAST row (after Total)
+  # The n row attribute should point to the LAST row (after Total)
   expect_equal(attr(res, "n_row_idx"), nrow(res))
   expect_identical(attr(res, "n_col_name"), NA_character_)
-  # And the user's "No" row should NOT be confused with the N row in the print
+  # And the user's "No" row should NOT be confused with the n row in the print
   out <- capture.output(print(res))
   expect_true(any(grepl("\\bNo\\b", out)))
-  expect_true(any(grepl("\\bN\\b", out)))
+  expect_true(any(grepl("^ n ", out)))
 })
 
-test_that("cross_tab marks N column via attribute in row-percent mode", {
+test_that("cross_tab marks n column via attribute in row-percent mode", {
   df <- data.frame(
     x = c("A", "B", "A", "B", "A"),
     y = c("X", "Y", "X", "Y", "Y")
   )
   res <- cross_tab(df, x, y, percent = "row", output = "default")
-  expect_identical(attr(res, "n_col_name"), "N")
+  expect_identical(attr(res, "n_col_name"), "n")
   expect_true(is.na(attr(res, "n_row_idx")))
 })
 
@@ -835,9 +835,9 @@ test_that("cross_tab 1x1 table omits chi-2 note", {
   expect_null(attr(res, "note"))
 })
 
-test_that("cross_tab percent = 'none' shows N in title", {
+test_that("cross_tab percent = 'none' shows n in title", {
   res <- cross_tab(mtcars, cyl, gear, percent = "none")
-  expect_identical(attr(res, "title"), "Crosstable: cyl x gear (N)")
+  expect_identical(attr(res, "title"), "Crosstable: cyl x gear (n)")
 })
 
 test_that("cross_tab default percent = 'none' with digits", {
@@ -845,23 +845,23 @@ test_that("cross_tab default percent = 'none' with digits", {
   expect_output(print(res))
 })
 
-test_that("print.spicy_cross_table formats N row in column percent", {
+test_that("print.spicy_cross_table formats n row in column percent", {
   res <- cross_tab(mtcars, cyl, gear, percent = "column", output = "default")
   out <- capture.output(print(res))
-  # Pin the full N row (│ is the table's vertical rule); anchored
+  # Pin the full n row (│ is the table's vertical rule); anchored
   # so a wrong label or wrong counts cannot slip through.
-  n_line <- out[grepl("^ N ", out)]
+  n_line <- out[grepl("^ n ", out)]
   expect_length(n_line, 1L)
-  expect_match(n_line, "^ N +\u2502 +15 +12 +5 \u2502 +32 $")
+  expect_match(n_line, "^ n +\u2502 +15 +12 +5 \u2502 +32 $")
 })
 
-test_that("print.spicy_cross_table formats N column in row percent", {
+test_that("print.spicy_cross_table formats n column in row percent", {
   res <- cross_tab(mtcars, cyl, gear, percent = "row", output = "default")
   out <- capture.output(print(res))
-  # Pin the full header row: the N column must sit after Total.
+  # Pin the full header row: the n column must sit after Total.
   header <- out[grepl("^ Values ", out)]
   expect_length(header, 1L)
-  expect_match(header, "^ Values +\u2502 +3 +4 +5 \u2502 +Total +N $")
+  expect_match(header, "^ Values +\u2502 +3 +4 +5 \u2502 +Total +n $")
 })
 
 test_that("cross_tab vector mode errors when only one vector given", {
@@ -975,7 +975,7 @@ test_that("cross_tab print without Values column", {
   res <- cross_tab(d, x, y, output = "data.frame")
   names(res)[names(res) == "Values"] <- "Category"
   class(res) <- c("spicy_cross_table", "spicy_table", "data.frame")
-  attr(res, "title") <- "Test (N)"
+  attr(res, "title") <- "Test (n)"
   out <- capture.output(print(res))
   expect_true(length(out) > 0)
 })
@@ -1024,42 +1024,42 @@ test_that("cross_tab print uses digits=0 for count titles", {
   d <- data.frame(x = c("A", "B", "A"), y = c("X", "Y", "X"))
   res <- cross_tab(d, x, y, output = "data.frame")
   class(res) <- c("spicy_cross_table", "spicy_table", class(res))
-  attr(res, "title") <- "Table (N)"
+  attr(res, "title") <- "Table (n)"
   attr(res, "digits") <- NULL
   out <- capture.output(print(res))
   expect_true(length(out) > 0)
 })
 
-test_that("cross_tab auto-renames internal Total/N margin columns on collision", {
+test_that("cross_tab auto-renames internal Total/n margin columns on collision", {
   # Anti-regression for a silent data-corruption bug: when a y
-  # level was literally named "N" or "Total", `cross_tab(percent
+  # level was literally named "n" or "Total", `cross_tab(percent
   # = "row")` and `percent = "column"` overwrote that user column
   # with row totals, producing a plausible-looking but corrupt
   # table. Now the function auto-picks a non-conflicting margin
-  # column name (e.g. "N_1", "Total_1") and emits a
+  # column name (e.g. "n_1", "Total_1") and emits a
   # `spicy_renamed_column` warning, leaving the user's data
   # intact.
 
-  # Y/N coding: the user's "N" level (% of "No") is preserved;
-  # the sample-size column gets renamed to "N_1".
+  # y/n coding: the user's "n" level (% of "no") is preserved;
+  # the sample-size column gets renamed to "n_1".
   df_yn <- data.frame(
     group = c("A", "A", "A", "B", "B", "B"),
-    answer = c("Y", "N", "Y", "N", "Y", "N")
+    answer = c("y", "n", "y", "n", "y", "n")
   )
   expect_warning(
     res <- cross_tab(df_yn, group, answer, percent = "row"),
     class = "spicy_renamed_column"
   )
-  expect_true("N" %in% names(res)) # user data preserved
-  expect_true("N_1" %in% names(res)) # margin column renamed
+  expect_true("n" %in% names(res)) # user data preserved
+  expect_true("n_1" %in% names(res)) # margin column renamed
   expect_true("Total" %in% names(res)) # default margin name kept
-  # User's "N" column holds the % of "No" answers (not row totals).
-  # Group A: 1 N out of 3 -> 33.3%; Group B: 2 N out of 3 -> 66.7%.
-  expect_equal(res$N[res$Values == "A"], 33.3)
-  expect_equal(res$N[res$Values == "B"], 66.7)
-  # Sample-size column ("N_1") holds the row counts.
-  expect_equal(res$N_1[res$Values == "A"], 3)
-  expect_equal(res$N_1[res$Values == "B"], 3)
+  # User's "n" column holds the % of "no" answers (not row totals).
+  # Group A: 1 n out of 3 -> 33.3%; Group B: 2 n out of 3 -> 66.7%.
+  expect_equal(res$n[res$Values == "A"], 33.3)
+  expect_equal(res$n[res$Values == "B"], 66.7)
+  # Sample-size column ("n_1") holds the row counts.
+  expect_equal(res$n_1[res$Values == "A"], 3)
+  expect_equal(res$n_1[res$Values == "B"], 3)
 
   # User-level "Total": the user's Total level data preserved;
   # the margin column gets renamed to "Total_1".
@@ -1079,8 +1079,8 @@ test_that("cross_tab auto-renames internal Total/N margin columns on collision",
     cross_tab(df_yn, group, answer, percent = "none")
   )
 
-  # `percent = "column"` with a Y/N coding does NOT trigger a
-  # rename: only "Total" is reserved as a column there (the "N"
+  # `percent = "column"` with a y/n coding does NOT trigger a
+  # rename: only "Total" is reserved as a column there (the "n"
   # for sample size is a row label in this layout, not a column).
   expect_no_warning(
     cross_tab(df_yn, group, answer, percent = "column")
@@ -1460,7 +1460,7 @@ test_that("cross_tab() falls back to neutral names for inline expressions", {
     include_stats = FALSE
   )
   # a data value ("g2") must never pose as the variable name
-  expect_identical(attr(ct, "title"), "Crosstable: x x y (N)")
+  expect_identical(attr(ct, "title"), "Crosstable: x x y (n)")
   ct2 <- cross_tab(
     factor(c("a", "a", "b", "b", "b")),
     factor(c("u", "v", "u", "v", "u")),
@@ -1473,7 +1473,7 @@ test_that("cross_tab() falls back to neutral names for inline expressions", {
   bb <- factor(c("u", "u", "v"))
   expect_identical(
     attr(cross_tab(aa, bb, include_stats = FALSE), "title"),
-    "Crosstable: aa x bb (N)"
+    "Crosstable: aa x bb (n)"
   )
 })
 

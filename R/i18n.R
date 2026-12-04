@@ -115,7 +115,7 @@
   title_crosstab_group = "%s | %s\u00A0=\u00A0%s",
   title_percent_row = " (Row %)",
   title_percent_column = " (Column %)",
-  title_percent_none = " (N)",
+  title_percent_none = " (n)",
   title_varlist = "vl: %s",
   title_varlist_anonymous = "vl: <data>",
   title_varlist_empty = "vl: (no columns selected)",

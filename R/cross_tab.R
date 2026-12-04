@@ -70,7 +70,7 @@
 #' @param styled Defunct. `styled = TRUE` is now `output = "default"`
 #'   (the default) and `styled = FALSE` is now `output = "data.frame"`;
 #'   supplying `styled` is an error.
-#' @param show_n Logical. If `TRUE` (the default), adds marginal N totals when
+#' @param show_n Logical. If `TRUE` (the default), adds marginal n totals when
 #'   `percent != "none"`.
 #' @param decimal_mark Character used as the decimal mark in printed
 #'   numeric values (cells, chi-squared, association estimate, CI
@@ -125,7 +125,7 @@
 #' }
 #'
 #' Cell columns are the levels of `y`; rows are the levels of `x`.
-#' When `percent != "none"`, the `N` column (or `N` row) is added
+#' When `percent != "none"`, the `n` column (or `n` row) is added
 #' according to `show_n`. When `include_stats = TRUE`, the result
 #' carries a Chi-squared row (statistic, df, *p*) and an
 #' association-measure row (estimate, optional CI via `assoc_ci`).
@@ -478,7 +478,7 @@ cross_tab <- function(
 
   # Return `base` if it is not in `taken`; otherwise the first
   # `paste0(base, "_", i)` (i = 1, 2, ...) that is unused. Used to
-  # pick a non-conflicting name for the internal "Total" / "N"
+  # pick a non-conflicting name for the internal "Total" / "n"
   # margin columns when the user's y-variable has a level whose
   # name happens to match one of those defaults.
   make_unique_col_name <- function(base, taken) {
@@ -803,15 +803,15 @@ cross_tab <- function(
     # row-identifier or appending margin columns. Three names are
     # spicy-internal: "Values" (the row-identifier column, always
     # added), "Total" (the margin column, added to the console object
-    # only), and "N" (the sample-size column, added to the console
+    # only), and "n" (the sample-size column, added to the console
     # object only when percent = "row" and show_n = TRUE). When a
     # y-variable level already occupies one of those names (e.g.
-    # "N" from a Y/N answer coding, "Total" from a literal "Total"
+    # "n" from a y/n answer coding, "Total" from a literal "Total"
     # category, "Values" from an unusual but possible y-level), the
     # default name would silently overwrite the user's column or
     # the row-identifier label. spicy auto-picks the first
     # non-colliding alternative (`"Values_1"`, `"Total_1"`,
-    # `"N_1"`, then `_2`, `_3`, ...) so the user's data column is
+    # `"n_1"`, then `_2`, `_3`, ...) so the user's data column is
     # preserved intact and the function still produces a usable
     # table. A single `spicy_renamed_column` warning at the end
     # lists every rename that happened so the user can revert by
@@ -822,13 +822,15 @@ cross_tab <- function(
       "Total",
       c(y_level_cols, identifier_col)
     )
+    # The count of cases is lowercase n, the label of the catalog.
+    n_label <- spicy_str("header_n_lower")
     n_col <- if (console_output && percent == "row" && show_n) {
       make_unique_col_name(
-        "N",
+        n_label,
         c(y_level_cols, identifier_col, total_col)
       )
     } else {
-      "N"
+      n_label
     }
 
     df_out <- data.frame(
@@ -856,11 +858,11 @@ cross_tab <- function(
       console_output &&
         percent == "row" &&
         show_n &&
-        n_col != "N"
+        n_col != n_label
     ) {
       renamed <- c(
         renamed,
-        sprintf("\"N\" (sample size) -> \"%s\"", n_col)
+        sprintf("\"%s\" (sample size) -> \"%s\"", n_label, n_col)
       )
     }
     if (length(renamed) > 0L) {
@@ -870,7 +872,7 @@ cross_tab <- function(
             "y-variable level(s) collide with cross_tab() reserved column name(s); auto-renamed: %s.",
             paste(renamed, collapse = "; ")
           ),
-          "i" = "Rename the conflicting y-level(s) (e.g. `factor(y, levels = c(\"Yes\", \"No\"))` instead of `c(\"Y\", \"N\")`) to restore the default labels."
+          "i" = "Rename the conflicting y-level(s) (e.g. `factor(y, levels = c(\"Yes\", \"No\"))` instead of `c(\"y\", \"n\")`) to restore the default labels."
         ),
         class = "spicy_renamed_column"
       )
@@ -898,7 +900,7 @@ cross_tab <- function(
           make_named_row(
             df_out,
             c(
-              stats::setNames(list("N"), identifier_col),
+              stats::setNames(list(n_label), identifier_col),
               as.list(round(n_values, 0)),
               stats::setNames(list(sum(tab_full)), total_col)
             )
@@ -1313,9 +1315,9 @@ cross_tab <- function(
     # title text: a title is a display string and may be translated (or may
     # legitimately contain a "%" coming from a variable name).
     attr(df_out, "percent_mode") <- percent
-    # Mark the N row / N column position robustly (string-matching on
-    # `Values == "N"` would collide with a user-level literally named
-    # "N", e.g. Yes/No factors).
+    # Mark the n row / n column position robustly (string-matching on
+    # `Values == "n"` would collide with a user-level literally named
+    # "n", e.g. y/n factors).
     attr(df_out, "n_row_idx") <- if (
       console_output && percent == "column" && show_n
     ) {
