@@ -76,9 +76,13 @@
 #'   outcome (NAs in `y` and `weights` are also excluded; see Details), the
 #'   rule of a table that computes (see `drop_na` in
 #'   [table_continuous()]); this table has no `drop_na`. The note lists
-#'   `by` after the outcomes and covariates ("Missing values removed: 3 for
-#'   age, 2 for sex."):a missing `by` or covariate takes the row out of the
-#'   model of every outcome, a missing outcome only out of its own.
+#'   `by` after the outcomes and covariates ("Missing values removed: 2 for
+#'   y, 3 for age, 2 for sex."): a missing `by` or covariate takes the row
+#'   out of the model of every outcome, a missing outcome only out of its
+#'   own. Each row is counted once, for the first variable that takes it
+#'   out: a missing or zero weight, then `by`, then each covariate in the
+#'   order of the call, then the outcome. N less the counts of the
+#'   covariates and of one outcome is the n of its model.
 #'
 #'   An outcome with no observed value in a level of a categorical `by`
 #'   (typically a question not asked in that group) has no data there: it
@@ -1757,17 +1761,27 @@ table_continuous_lm <- function(
   # missing `by` value closing the list, then those of a missing weight.
   na_dropped <- integer(0)
   user_na_dropped <- integer(0)
-  # The missing values are counted among the rows of the N of the note
-  # (`size_rows` below): a row missing `by`, or out of the table for its
-  # weight, already left it and is not counted again.
-  .in_size <- !is.na(by_vector) &
-    .weighted_rows_in(weights_vec, length(by_vector))
-  for (.nm in c(numeric_outcomes, covariates_names)) {
-    .col <- data[[.nm]]
+  # Each row is counted once, for the first variable that takes it out:
+  # a missing or zero weight, then `by`, then each covariate in the order
+  # of the call, each among the rows the previous ones left; then each
+  # outcome among the rows complete on all of them. So N less the counts
+  # of the covariates and of one outcome is the n of its model.
+  .weight_in <- .weighted_rows_in(weights_vec, length(by_vector))
+  .kept <- !is.na(by_vector) & .weight_in
+  .count_rows <- list()
+  for (.nm in covariates_names) {
+    .count_rows[[.nm]] <- .kept
+    .kept <- .kept & !is.na(resolve_user_na(data[[.nm]]))
+  }
+  for (.nm in numeric_outcomes) {
     # The rows of a level in which the outcome has no data are not
     # missing answers: they leave its count.
-    .rows <- .in_size &
+    .count_rows[[.nm]] <- .kept &
       !(as.character(by_vector) %in% no_data_levels[[.nm]])
+  }
+  for (.nm in c(numeric_outcomes, covariates_names)) {
+    .col <- data[[.nm]]
+    .rows <- .count_rows[[.nm]]
     .n_user <- if (isTRUE(user_na)) sum(.user_na_mask(.col)[.rows]) else 0L
     if (.n_user > 0L) {
       user_na_dropped[[.nm]] <- .n_user
@@ -1787,7 +1801,7 @@ table_continuous_lm <- function(
   na_dropped <- .with_group_counts(
     .label_counts(na_dropped, label_of),
     by_note,
-    sum(is.na(by_vector))
+    sum(is.na(by_vector) & .weight_in)
   )
   user_na_dropped <- .label_counts(user_na_dropped, label_of)
   missing_parts <- character(0)

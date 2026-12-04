@@ -7214,9 +7214,63 @@ test_that("the missing values removed of an outcome are counted among the rows o
   d$y[c(1, 2, 10, 11)] <- NA
   x <- table_continuous_lm(d, y, by = g)
   note <- attr(x, "note")
-  n_all <- as.integer(sub("^Note\\. N = ([0-9]+):.*$", "\\1", note))
-  n_out <- as.integer(sub("^.*removed: y \\(([0-9]+)\\).*$", "\\1", note))
+  n_all <- as.integer(sub("^Note\\. N.=.([0-9]+):.*$", "\\1", note))
+  n_out <- as.integer(sub("^.*removed: ([0-9]+) for y.*$", "\\1", note))
   expect_identical(n_out, 2L)
   expect_equal(n_all - n_out, as.data.frame(x)$n)
-  expect_match(note, "y (2), g (3).", fixed = TRUE)
+  expect_match(note, "2 for y, 3 for g.", fixed = TRUE)
+})
+
+test_that("a row is counted once, for the first variable that takes it out", {
+  # A missing or zero weight, then `by`, then each covariate in the order
+  # of the call, then each outcome among the rows complete on all of
+  # them: N less the counts of the covariates and of an outcome is the n
+  # of its model.
+  set.seed(5)
+  d <- data.frame(
+    y1 = rnorm(60),
+    y2 = rnorm(60),
+    c1 = rnorm(60),
+    c2 = rnorm(60),
+    g = factor(sample(c("a", "b"), 60, TRUE)),
+    w = runif(60, 0.5, 2)
+  )
+  d$y1[1:4] <- NA
+  d$y2[c(5, 6, 7, 30)] <- NA
+  d$c1[c(3, 4, 10, 11)] <- NA
+  d$c2[c(5, 10, 12)] <- NA
+  d$g[c(20, 21)] <- NA
+  count_of <- function(note, v) {
+    as.integer(sub(paste0("^.* ([0-9]+) for ", v, "[,.].*$"), "\\1", note))
+  }
+  check <- function(x, n_all, removed) {
+    note <- attr(x, "note")
+    expect_match(
+      note,
+      paste0("Missing values removed: ", removed, "."),
+      fixed = TRUE
+    )
+    df <- as.data.frame(x)
+    n_model <- stats::setNames(df$n, df$variable)
+    covs <- count_of(note, "c1") + count_of(note, "c2")
+    for (y in c("y1", "y2")) {
+      expect_equal(n_all - covs - count_of(note, y), n_model[[y]])
+    }
+  }
+  x <- table_continuous_lm(d, c(y1, y2), by = g, covariates = c(c1, c2))
+  expect_match(attr(x, "note"), nb("N = 58:"), fixed = TRUE)
+  check(x, 58L, "2 for y1, 3 for y2, 4 for c1, 2 for c2, 2 for g")
+  # A missing weight (rows 3 and 21) and a zero weight (row 50) take their
+  # rows out first: row 3 is no longer counted for c1, row 21 for g.
+  d$w[c(3, 21)] <- NA
+  d$w[50] <- 0
+  x <- table_continuous_lm(
+    d,
+    c(y1, y2),
+    by = g,
+    covariates = c(c1, c2),
+    weights = w
+  )
+  expect_match(attr(x, "note"), nb("N = 56 (unweighted):"), fixed = TRUE)
+  check(x, 56L, "2 for y1, 3 for y2, 3 for c1, 2 for c2, 1 for g")
 })
