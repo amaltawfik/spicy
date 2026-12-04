@@ -1977,9 +1977,12 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # general note (APA section 7.14: the explanations of abbreviations come at
 # the end of the general note), or opens the note on a line of its own
 # under the rule of "jama" (AMA Manual of Style 11, section 4.1.4.10).
-# `add`, the sentences of `note_add`, close the general note, after the
-# abbreviations wherever these stand: the user's words follow the
-# table's, and the probability note stays the last line.
+# `add`, the sentences of `note_add`, follow the four kinds and stand
+# before the abbreviations: APA section 7.14 puts the explanations of
+# abbreviations at the end of the general note, and its sample tables
+# (7.13, 7.19, 7.21) give the explanatory sentences first. Under "jama",
+# where the abbreviations open the note on a line of their own, `add`
+# closes the general note. The probability note stays the last line.
 #
 # Each builder hands every kind its sentences in their own order (NULL
 # and empty strings drop), so the order of a note is written here once
@@ -2003,16 +2006,18 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     x[!is.na(x) & nzchar(x)]
   }
   first_line <- identical(.abbrev_rule(), "jama")
-  auto <- keep(list(
-    what,
-    missing,
-    inference,
-    definitions,
-    if (!first_line) abbreviations
-  ))
+  # The marks of a sentence end are mended in each run of the table's
+  # sentences: the body, then the block of the abbreviations. A run ends
+  # where a sentence ends, so mending the two apart gives the bytes of
+  # mending them together.
+  mend <- function(x) {
+    x <- keep(x)
+    if (length(x)) .note_end_marks(paste(x, collapse = " "))
+  }
   general <- c(
-    if (length(auto)) .note_end_marks(paste(auto, collapse = " ")),
-    keep(add)
+    mend(list(what, missing, inference, definitions)),
+    keep(add),
+    if (!first_line) mend(abbreviations)
   )
   lines <- c(
     if (first_line) keep(abbreviations),
@@ -2095,8 +2100,9 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   invisible(NULL)
 }
 
-# The note a table prints, from the one it built (`built`, which the
-# sentences of `note_add` already close, see `.compose_note()`) and the two
+# The note a table prints, from the one it built (`built`, which already
+# holds the sentences of `note_add`, before the abbreviations, see
+# `.compose_note()`) and the two
 # arguments (decision of 2026-10-24, point 15 of
 # dev/decisions/2026-10-23-sorties-publiables-fr.md).
 #   * `note = FALSE`: no note at all, the legend of the stars included --

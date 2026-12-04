@@ -221,7 +221,8 @@ print.spicy_continuous_lm_table <- function(x, ...) {
 #       style in force puts them; the glyph of the difference, which (d)
 #       defines, is defined there under no rule;
 #
-# then the sentences of `note_add` (`add`). `outcome_labels`, named by
+# and the sentences of `note_add` (`add`), between (d) and (e)
+# (`.compose_note()`). `outcome_labels`, named by
 # outcome, names the outcomes in the test sentence (their labels in the
 # apparatus); NULL reads the labels of their rows.
 #

@@ -589,8 +589,8 @@ build_regression_footer_from_frames <- function(
       bounds = TRUE
     ),
     probability = build_stars_footer_block(stars, decimal_mark),
-    # The sentences of `note_add`, last in the general note, before the
-    # legend of the stars.
+    # The sentences of `note_add`, before the abbreviations
+    # (`.compose_note()`).
     add = note_add,
     # The item of each model in the two themes kept apart: the prefix of
     # its type (the key the title and the type sentence are worded

@@ -33,7 +33,8 @@
 #' @param note `NULL` (default) merges the notes of the panels; `FALSE`
 #'   removes the note; a string replaces the general note, printed after
 #'   the lead-in ("Note."), with the legend of the stars kept below it.
-#' @param note_add Sentences added at the end of the general note.
+#' @param note_add Sentences added to the general note, before the
+#'   definitions of the abbreviations.
 #' @param output Output format, as in [table_regression()]: `"default"`
 #'   (a printable data frame), `"data.frame"`, `"long"`, `"tinytable"`,
 #'   `"gt"`, `"flextable"`, `"excel"`, `"clipboard"` or `"word"`.

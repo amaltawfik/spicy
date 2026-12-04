@@ -839,11 +839,20 @@ test_that("the ten table functions take `note` and `note_add`, alike", {
     )
     built <- attr(b(), "note")
     expect_true(startsWith(built, "Note. "), info = fn)
-    # The sentences close the note the table builds, as typed.
+    # The sentences join the note the table builds, as typed, after its
+    # own sentences and before the block of its abbreviations, which is
+    # all that may follow them.
     x <- b(note_add = add)
+    typed <- paste0(" ", paste(add, collapse = " "))
     expect_identical(
-      attr(x, "note"),
-      paste(c(built, add), collapse = " "),
+      sub(typed, "", attr(x, "note"), fixed = TRUE),
+      built,
+      info = fn
+    )
+    after <- sub(paste0("^.*", .escape_regex(typed)), "", attr(x, "note"))
+    expect_true(endsWith(built, after), info = fn)
+    expect_true(
+      !nzchar(after) || grepl("^ \\S+( \\S+)? = ", after),
       info = fn
     )
     expect_true(attr(x, "note") %in% utils::capture.output(print(x)), info = fn)

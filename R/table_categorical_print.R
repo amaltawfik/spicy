@@ -276,7 +276,8 @@ print.spicy_categorical_table <- function(x, ...) {
 # each variable, Yates' correction and the adjustment, then the measure
 # each variable carries and the direction of the SMD; `abbrev_note`, the
 # abbreviations of the headers (`.note_abbreviations()`), placed by the
-# rule of the style in force; `add`, the sentences of `note_add`, last.
+# rule of the style in force; `add`, the sentences of `note_add`, before
+# the abbreviations (`.compose_note()`).
 # Any part may be absent; `NULL` when all are.
 #
 # The one place the note is assembled, for every route (console, the

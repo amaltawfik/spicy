@@ -2631,11 +2631,13 @@ test_that("note, note_add: removed, replaced, completed", {
     attr(table_stack(A = t1, B = t2, note = "Custom."), "note"),
     attr(table_regression(.st_lm(), note = "Custom."), "note")
   )
-  # `note_add` closes the general note.
+  # `note_add` joins the general note before the abbreviations.
   merged <- attr(table_stack(A = t1, B = t2), "note")
   added <- attr(table_stack(A = t1, B = t2, note_add = "Data: X."), "note")
-  expect_true(endsWith(added, " Data: X."))
-  expect_identical(added, paste(merged, "Data: X."))
+  expect_identical(
+    added,
+    sub(" CI = ", " Data: X. CI = ", merged, fixed = TRUE)
+  )
 })
 
 test_that("the notes merge as the note of the models side by side", {

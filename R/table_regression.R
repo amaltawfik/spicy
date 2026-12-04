@@ -1364,12 +1364,12 @@
 #'       the model is (its family, design, scale of the coefficients,
 #'       reference categories, ...), the cases a univariable screen fits
 #'       on, the inference (VCV type, p-adjust method, ...), the glosses
-#'       of the blocks, then the abbreviations the column headers and the
-#'       rows of the fit statistics and of the random effects show
-#'       ("AIC = Akaike information criterion"), defined as the style in
-#'       force asks (`spicy_style(abbreviations = )`; under `"jama"` they
-#'       open the note on a line of their own), and the sentences of
-#'       `note_add`.
+#'       of the blocks, the sentences of `note_add`, then the
+#'       abbreviations the column headers and the rows of the fit
+#'       statistics and of the random effects show ("AIC = Akaike
+#'       information criterion"), defined as the style in force asks
+#'       (`spicy_style(abbreviations = )`; under `"jama"` they open the
+#'       note on a line of their own).
 #'       Under `stars`, the legend of the stars follows on a line of its
 #'       own.
 #'     \item `FALSE`: the corresponding banner row is omitted from
@@ -4183,7 +4183,7 @@ table_regression <- function(
   }
 
   # The note the family builds (`footer_main`, the sentences of
-  # `note_add` closing its general note), or the general note `note`
+  # `note_add` before its abbreviations), or the general note `note`
   # types, under the lead-in, `note_add` after it and the legend of the
   # stars below, or none.
   full_footer_str <- .table_note(

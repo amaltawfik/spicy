@@ -1596,8 +1596,8 @@ table_outcome <- function(
 # the blocks were compared, how their p-values were
 # adjusted, and that no block is adjusted for another; what the columns
 # and the Overall row mean; then the abbreviations of the headers, the
-# effect size (`show_es`, `es_ci`) included; last, the sentences of
-# `note_add` (`add`).
+# effect size (`show_es`, `es_ci`) included, which the sentences of
+# `note_add` (`add`) precede (`.compose_note()`).
 .outcome_note <- function(
   sample_size = NULL,
   outcome_name,

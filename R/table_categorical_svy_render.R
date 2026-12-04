@@ -493,7 +493,7 @@
 # standard errors come from, the degrees of freedom of the intervals and
 # tests, how the percentages were bounded, the test, the adjustment
 # (`p_adjust_info`); (d) the glosses of the columns; then the sentences
-# of `note_add` (`add`). `n_p` is the number of p-values the table shows.
+# of `note_add` (`add`) and the abbreviations. `n_p` is the number of p-values the table shows.
 # `not_estimated` is the sentence of the dashes survey left
 # (`.svy_failure_note()`), said with the design; `ci_refused`, that the
 # intervals of a domain whose weights change sign were withheld.

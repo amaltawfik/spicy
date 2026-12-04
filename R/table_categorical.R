@@ -1446,13 +1446,14 @@
 #'   output, the legend included.
 #' @param note_add Sentences to add to the note: a character vector of one
 #'   or more strings, each printed as typed (no period is added) and joined
-#'   to the note by a space. They close its paragraph, after the
-#'   definitions of the abbreviations and before the legend of the stars,
-#'   in every output and in `attr(x, "note")`, and the sentences the table
-#'   writes stay. With a string in `note`, they follow it, so a wrapper can
-#'   add a house sentence to every table while one table replaces its note.
-#'   An `NA` or an empty string is an error, and so is `note_add` with
-#'   `note = FALSE`, which leaves no note to add to.
+#'   to the note by a space. They follow the sentences the table writes and
+#'   stand before the definitions of the abbreviations, in every output and
+#'   in `attr(x, "note")`. Where the style sets the abbreviations on a line
+#'   of their own, they close the general note. With a string in `note`,
+#'   they follow it, so a wrapper can add a house sentence to every table
+#'   while one table replaces its note. An `NA` or an empty string is an
+#'   error, and so is `note_add` with `note = FALSE`, which leaves no note
+#'   to add to.
 #' @param output Output format. One of:
 #'   - `"default"` (an ASCII table object, printed when the call is bare)
 #'   - `"data.frame"` (the displayed table, numeric)

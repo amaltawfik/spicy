@@ -6557,7 +6557,7 @@ test_that("`note` builds the note, replaces it under the lead-in, or removes it"
   )
 })
 
-test_that("`note_add` closes the note the table builds, or follows a typed one", {
+test_that("`note_add` joins the note the table builds, or follows a typed one", {
   skip_on_cran()
   d <- .tc_note_data()
   built <- attr(table_continuous(d, y, by = g), "note")
@@ -6567,15 +6567,21 @@ test_that("`note_add` closes the note the table builds, or follows a typed one",
     by = g,
     note_add = c("Data: survey 2022.", "Weights not applied")
   )
-  # Printed as typed, no period added, after every sentence of the table:
-  # under APA the definitions of the abbreviations close the general note.
+  # Printed as typed, no period added, after every sentence of the table
+  # and before the definitions of the abbreviations, which close the
+  # general note under APA (section 7.14).
   expect_identical(
     attr(added, "note"),
-    paste(built, "Data: survey 2022.", "Weights not applied")
+    sub(
+      " CI = ",
+      " Data: survey 2022. Weights not applied CI = ",
+      built,
+      fixed = TRUE
+    )
   )
   expect_match(
     attr(added, "note"),
-    "UL = upper limit. Data: survey 2022. Weights not applied$"
+    "Welch t-test. Data: survey 2022. Weights not applied CI = "
   )
   expect_true(attr(added, "note") %in% utils::capture.output(print(added)))
   # With a replacement string, the sentences follow it.
@@ -6945,4 +6951,45 @@ test_that("the CI is glossed as that of the mean only when it is the only CI", {
   expect_no_match(note(lm_out), "of the mean", fixed = TRUE)
   out_outcome <- table_outcome(sochealth, outcome = age, select = sex)
   expect_no_match(note(out_outcome), "of the mean", fixed = TRUE)
+})
+
+test_that("the sentences of note_add stand before the abbreviations (APA 7.14)", {
+  base <- attr(table_continuous(sochealth, age), "note")
+  out <- attr(
+    table_continuous(sochealth, age, note_add = "Respondents aged 25 to 64."),
+    "note"
+  )
+  expect_identical(
+    out,
+    sub(
+      " CI = ",
+      " Respondents aged 25 to 64. CI = ",
+      base,
+      fixed = TRUE
+    )
+  )
+  # Under jama the abbreviations open the note: the sentences close it.
+  jama <- attr(
+    table_continuous(
+      sochealth,
+      age,
+      style = "jama",
+      note_add = "Respondents aged 25 to 64."
+    ),
+    "note"
+  )
+  lines <- strsplit(jama, "\n", fixed = TRUE)[[1L]]
+  expect_match(lines[[1L]], "^Abbreviations: ")
+  expect_true(endsWith(lines[[2L]], " Respondents aged 25 to 64."))
+  # A regression table: before its abbreviations, the legend of the stars
+  # still last.
+  fit <- stats::lm(mpg ~ wt, data = mtcars)
+  reg <- attr(
+    table_regression(fit, stars = TRUE, note_add = "Cars of 1974."),
+    "note"
+  )
+  reg_lines <- strsplit(reg, "\n", fixed = TRUE)[[1L]]
+  expect_length(reg_lines, 2L)
+  expect_match(reg_lines[[1L]], "Cars of 1974. CI = ", fixed = TRUE)
+  expect_match(reg_lines[[2L]], "^\\*")
 })

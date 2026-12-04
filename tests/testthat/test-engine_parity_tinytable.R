@@ -1324,7 +1324,12 @@ test_that("the sentences of `note_add` come before the stars legend in Typst and
     fixed = TRUE
   )[[1L]]
   expect_length(lines, 2L)
-  expect_true(endsWith(lines[[1L]], paste0("interval. ", add)))
+  # Before the abbreviations (APA 7.14), the legend of the stars below.
+  expect_match(
+    lines[[1L]],
+    paste0(add, " CI = confidence interval."),
+    fixed = TRUE
+  )
   expect_true(startsWith(lines[[2L]], "*** p"))
   typ <- .pt_typst(table_regression(
     fit,
@@ -1348,7 +1353,7 @@ test_that("the sentences of `note_add` come before the stars legend in Typst and
   at_add <- grep(add, word, fixed = TRUE)
   at_stars <- grep("*** p", word, fixed = TRUE)
   expect_length(at_add, 1L)
-  expect_true(endsWith(word[[at_add]], add))
+  expect_match(word[[at_add]], paste0(add, " CI = "), fixed = TRUE)
   expect_identical(at_stars, at_add + 1L)
 })
 

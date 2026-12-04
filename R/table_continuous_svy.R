@@ -1797,7 +1797,8 @@ table_continuous_svy <- function(
 # the sample is, what design produced them, the negative weights, which
 # quantile rule and which design effect were in force), what left the
 # sample, how the estimates were referred and the groups compared, and
-# what the abbreviations mean, then the sentences of `note_add` (`add`).
+# what the abbreviations mean, the sentences of `note_add` (`add`) before
+# these (`.compose_note()`).
 # `test_labels` is the comparison of each variable, named by column, NA
 # where none ran; `var_labels` is named by column too. `not_estimated` is
 # the sentence of the dashes survey left (`.svy_failure_note()`), said

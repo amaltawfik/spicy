@@ -352,7 +352,7 @@ test_that("`title = \"...\"` and `note = \"...\"` override the auto banners", {
   expect_identical(attr(out, "note"), "Note. Custom note.")
 })
 
-test_that("`note_add` closes the auto note before the stars legend", {
+test_that("`note_add` joins the auto note before its abbreviations and the stars legend", {
   fit <- lm(mpg ~ wt, data = mt)
   auto <- strsplit(
     attr(table_regression(fit, stars = TRUE), "note"),
@@ -362,7 +362,11 @@ test_that("`note_add` closes the auto note before the stars legend", {
   out <- table_regression(fit, stars = TRUE, note_add = c("Data: mtcars.", "B"))
   expect_identical(
     attr(out, "note"),
-    paste0(auto[[1L]], " Data: mtcars. B\n", auto[[2L]])
+    paste0(
+      sub(" CI = ", " Data: mtcars. B CI = ", auto[[1L]], fixed = TRUE),
+      "\n",
+      auto[[2L]]
+    )
   )
   # A typed note replaces the general note; the legend of the stars stays
   # below it, and the sentences follow the typed note.
