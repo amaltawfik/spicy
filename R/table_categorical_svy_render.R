@@ -122,7 +122,7 @@
     if (decimal_mark != ".") {
       out <- sub("\\.", decimal_mark, out)
     }
-    ifelse(is.na(v), spicy_str("cell_undefined"), out)
+    ifelse(is.na(v), spicy_str("cell_undefined"), .group_digits(out))
   }
   for (e in .cat_svy_columns(x)) {
     v <- x[[e$key]]

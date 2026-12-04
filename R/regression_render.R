@@ -1546,7 +1546,7 @@ format_cell_value <- function(
     if (!is.finite(val)) {
       return("")
     }
-    return(format(as.integer(round(val))))
+    return(.fmt_count(round(val)))
   }
   if (field == "rhat") {
     val <- long_row[[field]][1]
@@ -2692,7 +2692,7 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
   if (!identical(decimal_mark, ".")) {
     out <- chartr(".", decimal_mark, out)
   }
-  out
+  .group_digits(out)
 }
 
 

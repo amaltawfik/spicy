@@ -2606,16 +2606,7 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
                 f$p_style,
                 signed = isTRUE(f$fit_stat %in% .NESTED_SIGNED_TOKENS),
                 suffix = f$suffix,
-                # A fit-statistic row is a count by its own token, as in
-                # the column path below: an AIC in the Events/N column
-                # is no count.
-                group = .excel_count_group(
-                  if (is.null(f$fit_stat)) {
-                    meta$token %in% c("n", "n_events")
-                  } else {
-                    f$fit_stat %in% .COUNT_FIT_TOKENS
-                  }
-                )
+                group = .excel_regression_group(meta$token, f$fit_stat)
               )
             }
           },
@@ -2642,7 +2633,7 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
         default_fmt <- .excel_numfmt(
           meta$precision,
           meta$p_style,
-          group = .excel_count_group(meta$token %in% c("n", "n_events"))
+          group = .excel_regression_group(meta$token)
         )
         applied_fmt <- rep(default_fmt, nrow(body))
         wb <- openxlsx2::wb_add_numfmt(
@@ -2660,7 +2651,7 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
               ov$p_style,
               signed = isTRUE(ov$fit_stat %in% .NESTED_SIGNED_TOKENS),
               suffix = ov$suffix,
-              group = .excel_count_group(ov$fit_stat %in% .COUNT_FIT_TOKENS)
+              group = .excel_regression_group(meta$token, ov$fit_stat)
             )
             excel_row <- body_first_row + ov$row - 1L
             applied_fmt[ov$row] <- ov_fmt

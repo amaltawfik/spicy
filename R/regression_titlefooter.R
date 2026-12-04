@@ -3473,7 +3473,9 @@ build_penalized_footer_block_from_frames <- function(
     return(NULL)
   }
   num <- function(v) {
-    trimws(formatC(v, format = "fg", digits = 6L, decimal.mark = decimal_mark))
+    .group_digits(trimws(
+      formatC(v, format = "fg", digits = 6L, decimal.mark = decimal_mark)
+    ))
   }
   txt <- vapply(
     pen[affected],

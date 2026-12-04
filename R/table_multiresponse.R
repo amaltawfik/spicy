@@ -90,7 +90,7 @@
 #'   [table_categorical()]), but a missing `by` has no group to be counted
 #'   in: rows with a missing `by` are removed from the whole table, and
 #'   the note lists `by` with their count ("Missing values removed: 2 for
-#'   sex."),so this table has no `drop_na`; a `by`
+#'   sex."), so this table has no `drop_na`; a `by`
 #'   that no observation holds is an error (class `spicy_invalid_data`).
 #'   A level displayed with the label of the `Total` margin is an error,
 #'   as in [table_categorical()].
@@ -1868,7 +1868,7 @@ table_multiresponse <- function(
         "(",
         num(wide$df, 0L),
         ") = ",
-        num(v, 2L)
+        .group_digits(num(v, 2L))
       ),
       p = vapply(
         v,
@@ -2246,14 +2246,20 @@ table_multiresponse <- function(
   }
   glyph <- spicy_str("symbol_chi_sq")
   if (identical(g$test, "rs2")) {
-    stat <- paste0(glyph, "(", num(g$df), ")\u00A0=\u00A0", num(g$statistic))
+    stat <- paste0(
+      glyph,
+      "(",
+      num(g$df),
+      ")\u00A0=\u00A0",
+      .group_digits(num(g$statistic))
+    )
     p_txt <- .mr_note_p(g$p.value, decimal_mark, p_digits)
     return(spicy_fmt(
       "note_multiresponse_global_rs2",
       paste0(stat, ", ", p_txt)
     ))
   }
-  stat <- paste0(glyph, "\u00A0=\u00A0", num(g$statistic))
+  stat <- paste0(glyph, "\u00A0=\u00A0", .group_digits(num(g$statistic)))
   p_txt <- .mr_note_p(g$p.value, decimal_mark, p_digits, 1 / g$boot_n)
   spicy_fmt(
     "note_multiresponse_global_boot",

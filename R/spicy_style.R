@@ -52,7 +52,8 @@
 # the group headers (`.sample_size_place()`, R/table_helpers.R), for
 # `minus_sign`, by the tinytable builder (`.spicy_tt_bare()`,
 # R/tt_theme.R), for `big_mark`, by the formatter of the counts
-# (`.fmt_count()`, R/table_helpers.R).
+# (`.fmt_count()`) and that of the other numbers (`.group_digits()`),
+# both in R/table_helpers.R.
 .STYLE_FMT_FIELDS <- c(
   "p_style",
   "p_floor",
@@ -557,24 +558,27 @@
 #'   through markdown and keeps the hyphen-minus: for a Word file, use
 #'   `output = "word"` (or `"flextable"`), or knit the table in a Word
 #'   document.
-#' @param big_mark The thousands separator of the counts. `NULL` (the
+#' @param big_mark The thousands separator. `NULL` (the
 #'   default) writes none: "7846". A single character groups the digits
 #'   of the integer part by three: `","` for APA ("7,846"), `"\u202f"` for
 #'   the narrow no-break space of French typography and of the SI ("7 846"),
-#'   `"'"` for Swiss usage ("7'846"). It applies to the counts of every
-#'   table that takes a style: n, N, weighted counts, the cells of a
-#'   cross-tabulation, numbers of events and of groups, and the counts of
-#'   the notes and headers ("N = 7,846"). Never to degrees of freedom,
-#'   years, estimates, percentages or fit statistics that are not counts
-#'   (AIC, deviance). A column that aligns its numbers on the decimal mark
-#'   stays aligned. It cannot be a digit, the decimal mark or a minus
-#'   sign. [freq()] and [cross_tab()], which take no `style`, read it from
+#'   `"'"` for Swiss usage ("7'846"). It applies to every number the
+#'   table shows whose integer part has four digits or more: counts,
+#'   means, estimates, interval bounds, test statistics, fit statistics
+#'   ("AIC = 1,234.5"), in the cells, the notes and the headers. The
+#'   decimals are never grouped. The exceptions: degrees of freedom,
+#'   p-values, codes and positions (the values of [code_book()]), and
+#'   any text the user writes (labels, notes, titles). A year is grouped
+#'   like any number: a variable of years summarised by
+#'   [table_continuous()] shows "2,023". A column that aligns its numbers
+#'   on the decimal mark stays aligned. It cannot be a digit, the decimal
+#'   mark or a minus sign. [freq()] and [cross_tab()], which take no `style`, read it from
 #'   `options(spicy.style)`. No language sets it: under
 #'   `options(spicy.language = "fr")`, ask for `big_mark = "\u202f"`. The
 #'   data frames, `tidy()` and `glance()` keep their numbers; only cells
 #'   already written as text take the separator. `output = "excel"` keeps a
-#'   count as a number and groups it through the cell's number format
-#'   (`#,##0`): Excel then shows the separator of its own locale, not the
+#'   number as a number and groups it through the cell's number format
+#'   (`#,##0.00`): Excel then shows the separator of its own locale, not the
 #'   character given here.
 #' @param v_digits Defunct. Renamed `effect_size_digits` in spicy 0.14.0;
 #'   supplying `v_digits` is an error (class `spicy_defunct`).
@@ -619,7 +623,7 @@
 #' table_continuous(mtcars, c(mpg, wt))
 #' options(old)
 #'
-#' # A thousands separator for the counts: "," in English,
+#' # A thousands separator: "," in English,
 #' # the narrow no-break space (U+202F) in French.
 #' df <- data.frame(g = rep(c("a", "b"), c(1500, 2600)))
 #' table_categorical(df, g, style = spicy_style(big_mark = ","))
@@ -1872,7 +1876,7 @@ print.spicy_style <- function(x, ...) {
   fmt$minus_sign %||% "typographic"
 }
 
-# The thousands separator of the counts, or NULL (the default: none).
+# The thousands separator of the numbers, or NULL (the default: none).
 # Inside a table call, the style in force; outside one, the style of
 # `options(spicy.style)`: `freq()` and `cross_tab()` take no `style`.
 .style_big_mark <- function() {

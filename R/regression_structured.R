@@ -1950,9 +1950,11 @@ build_structured_body <- function(
 #                       value and displays what the console prints
 # `decimal_mark` is irrelevant: Excel format codes always use "."
 # internally; the rendered separator follows the cell's locale.
-#   group = TRUE     -> "#,##0": a count under `spicy_style(big_mark = )`,
-#                       grouped by Excel in the separator of its own
-#                       locale (see `.excel_count_group()`)
+#   group = TRUE     -> "#,##0.00": a number under `spicy_style(big_mark = )`,
+#                       its integer part grouped by Excel in the separator
+#                       of its own locale (see `.excel_count_group()`);
+#                       combines with `signed` and `suffix`, never with a
+#                       p-value
 .excel_numfmt <- function(
   precision,
   p_style,
@@ -1960,37 +1962,52 @@ build_structured_body <- function(
   suffix = NULL,
   group = FALSE
 ) {
-  if (isTRUE(group)) {
-    d <- max(0L, as.integer(precision), na.rm = TRUE)
-    return(if (d > 0L) paste0("#,##0.", strrep("0", d)) else "#,##0")
-  }
   if (length(suffix) == 1L && nzchar(suffix)) {
-    sections <- strsplit(.excel_numfmt(precision, p_style, signed), ";")[[1L]]
+    sections <- strsplit(
+      .excel_numfmt(precision, p_style, signed, group = group),
+      ";"
+    )[[1L]]
     return(paste0(sections, "\"", suffix, "\"", collapse = ";"))
   }
   if (isTRUE(signed)) {
-    fmt <- .excel_numfmt(precision, NULL)
+    fmt <- .excel_numfmt(precision, NULL, group = group)
     return(paste0("+", fmt, ";-", fmt, ";", fmt))
   }
   precision <- as.integer(precision)
   if (is.na(precision) || precision < 0L) {
     precision <- 0L
   }
+  # A p-value is never grouped: it is below 1.
+  int <- if (isTRUE(group) && !identical(p_style, "apa")) "#,##0" else "0"
   if (precision == 0L) {
-    return("0")
+    return(int)
   }
   zeros <- strrep("0", precision)
   if (identical(p_style, "apa")) {
     return(paste0("#.", zeros))
   }
-  paste0("0.", zeros)
+  paste0(int, ".", zeros)
 }
 
-# Whether a count's Excel cell groups its digits: only under
-# `spicy_style(big_mark = )`. The cell stays a number; Excel writes the
-# separator of its own locale, not the character of the style.
+# Whether a number's Excel cell groups its digits: only under
+# `spicy_style(big_mark = )`, and never for a degree of freedom. The
+# cell stays a number; Excel writes the separator of its own locale,
+# not the character of the style.
 .excel_count_group <- function(is_count = TRUE) {
   isTRUE(is_count) && !is.null(.style_big_mark())
+}
+
+# The same question for a cell of a regression table: every number but a
+# degree of freedom and a p-value, the body column's token deciding,
+# else the fit-statistic row's.
+.excel_regression_group <- function(token, fit_stat = NULL) {
+  .excel_count_group(
+    if (is.null(fit_stat)) {
+      !isTRUE(token %in% c("df", "ame_df", "p", "ame_p"))
+    } else {
+      !isTRUE(fit_stat %in% "p_change")
+    }
+  )
 }
 
 # Below-threshold display text used in p-columns when |p| < threshold.
@@ -2109,7 +2126,7 @@ build_structured_body <- function(
     precision <- .style_p_decimals(val, precision)
   }
   # A fit-statistic row is a count by its own token, as in the console:
-  # an AIC in the Events/N column takes no separator.
+  # an AIC in the Events/N column keeps its decimals.
   is_count <- if (is.null(cfmt$fit_stat)) {
     isTRUE(col_meta_entry$token %in% c("n", "n_events"))
   } else {
@@ -2117,8 +2134,14 @@ build_structured_body <- function(
   }
   # A nested-comparison difference (Delta R^2, Delta AIC, ...) carries
   # its sign, as in the console: the token set is the shared one.
+  # A degree of freedom never takes the thousands separator.
+  is_df <- is.null(cfmt$fit_stat) &&
+    (isTRUE(col_meta_entry$token %in% c("df", "ame_df")) ||
+      isTRUE(col_meta_entry$is_df))
   s <- if (isTRUE(cfmt$fit_stat %in% .NESTED_SIGNED_TOKENS)) {
     format_signed(val, precision, decimal_mark)
+  } else if (is_df) {
+    formatC(val, format = "f", digits = precision, decimal.mark = decimal_mark)
   } else if (is_count) {
     .fmt_count(val, precision, decimal_mark)
   } else if (

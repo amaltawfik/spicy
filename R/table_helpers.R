@@ -612,7 +612,45 @@ format_number <- function(
   if (!identical(decimal_mark, ".")) {
     out <- chartr(".", decimal_mark, out)
   }
+  if (!use_scientific) {
+    out <- .group_digits(out)
+  }
   out
+}
+
+# Internal: the thousands separator of `spicy_style(big_mark = )` put
+# into a rendered number whose integer part has four digits or more,
+# "10283.5" giving "10,283.5"; the decimals are never grouped. Called on
+# the text a formatter has finished, its decimal mark in place, so that
+# a separator can be the point of a comma table. The formatters of a
+# displayed number end here, except those of the degrees of freedom, the
+# p-values, and the codes and positions of `code_book()` and
+# `varlist()`; a year is grouped when it is a statistic (the maximum of a
+# variable of years), never when it is a label. NULL by default: the
+# text comes back as it was.
+.group_digits <- function(s) {
+  bm <- .style_big_mark()
+  if (is.null(bm) || !length(s)) {
+    return(s)
+  }
+  rx <- "^([-+\u2212]?)([0-9]{4,})(.*)$"
+  hit <- !is.na(s) & grepl(rx, s, perl = TRUE)
+  if (!any(hit)) {
+    return(s)
+  }
+  int <- sub(rx, "\\2", s[hit], perl = TRUE)
+  int <- gsub(
+    "(?<=[0-9])(?=(?:[0-9]{3})+$)",
+    gsub("\\", "\\\\", bm, fixed = TRUE),
+    int,
+    perl = TRUE
+  )
+  s[hit] <- paste0(
+    sub(rx, "\\1", s[hit], perl = TRUE),
+    int,
+    sub(rx, "\\3", s[hit], perl = TRUE)
+  )
+  s
 }
 
 # Internal: the minus sign of a number whose every displayed digit is
@@ -643,7 +681,7 @@ format_number <- function(
   if (any(bad)) {
     out[bad] <- trimws(out[bad])
   }
-  out
+  .group_digits(out)
 }
 
 # Internal: the shared *p*-value formatter. `digits` controls both

@@ -2180,6 +2180,7 @@ format_signed <- function(x, digits, decimal_mark = ".") {
   if (!identical(decimal_mark, ".")) {
     s <- chartr(".", decimal_mark, s)
   }
+  s <- .group_digits(s)
   # A difference that shows as zero takes no sign, "+" no more than "-".
   if (is.finite(x) && x > 0 && !startsWith(s, "+") && grepl("[1-9]", s)) {
     s <- paste0("+", s)

@@ -1164,7 +1164,7 @@
 #'   `note_labels = c(sex = "sex at birth")`, or a [var_labels()] object,
 #'   which reads as one. `labels` can then name a row with a whole
 #'   question while the note says "Missing values removed: 2 for sex
-#'   at birth.".The rows, the column headers and the spanners keep the labels
+#'   at birth.". The rows, the column headers and the spanners keep the labels
 #'   of `labels`, and so do the title and the notes for a variable
 #'   `note_labels` does not name. A name that matches no column warns and
 #'   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -2810,7 +2810,7 @@ table_categorical <- function(
     if (decimal_mark != ".") {
       out <- sub("\\.", decimal_mark, out)
     }
-    out
+    .group_digits(out)
   }
 
   # Counts DISPLAY as integers -- weighted counts included (rounded

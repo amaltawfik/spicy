@@ -170,7 +170,9 @@ print.spicy_assoc_detail <- function(
         # as `cross_tab()` and the `table_*()` family.
         format_p_value(v, decimal_mark = ".", digits = 3L)
       } else {
-        s <- formatC(v, format = "f", digits = digits, decimal.mark = ".")
+        s <- .group_digits(
+          formatC(v, format = "f", digits = digits, decimal.mark = ".")
+        )
         # A bound keeps the sign of a zero, the other values do not.
         if (nm %in% c("ci_lower", "ci_upper")) s else .unsign_zero(s)
       }
@@ -2025,7 +2027,9 @@ print.spicy_assoc_table <- function(
 ) {
   # `signed_zero = TRUE` for a bound, which keeps the sign of a zero.
   fmt_num <- function(v, signed_zero = FALSE) {
-    s <- formatC(v, format = "f", digits = digits, decimal.mark = ".")
+    s <- .group_digits(
+      formatC(v, format = "f", digits = digits, decimal.mark = ".")
+    )
     ifelse(
       is.na(v),
       spicy_str("cell_undefined"),

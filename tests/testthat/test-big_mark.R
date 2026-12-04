@@ -1,4 +1,5 @@
-# spicy_style(big_mark = ): the thousands separator of the counts.
+# spicy_style(big_mark = ): the thousands separator of every number
+# but df, p-values, codes and user text.
 
 bm_data <- function() {
   set.seed(11)
@@ -78,7 +79,7 @@ test_that("the descriptive tables group their counts, notes and headers", {
   d <- bm_data()
   out <- bm_print(table_categorical(d, g, by = h, style = comma))
   expect_match(out, "1,500", fixed = TRUE)
-  expect_match(out, "N = 4,100", fixed = TRUE)
+  expect_match(out, nb("N = 4,100"), fixed = TRUE)
   hdr <- bm_print(table_categorical(
     d,
     g,
@@ -88,7 +89,7 @@ test_that("the descriptive tables group their counts, notes and headers", {
   # The spaces of "(n = 2,099)" do not break.
   expect_match(hdr, "x [(]n.=.2,[0-9]{3}[)]")
   out <- bm_print(table_continuous(d, y, by = h, style = comma))
-  expect_match(out, "N = 4,100", fixed = TRUE)
+  expect_match(out, nb("N = 4,100"), fixed = TRUE)
   expect_match(out, "2,0[0-9]{2}")
   out <- bm_print(table_outcome(d, y, select = g, style = comma))
   expect_match(out, "1,500", fixed = TRUE)
@@ -97,7 +98,7 @@ test_that("the descriptive tables group their counts, notes and headers", {
   out <- bm_print(table_multiresponse(d, c(m1, m2), style = comma))
   expect_match(out, "[0-9],[0-9]{3}")
   out <- bm_print(table_continuous_lm(d, y, by = g, style = comma))
-  expect_match(out, "N = 4,100", fixed = TRUE)
+  expect_match(out, nb("N = 4,100"), fixed = TRUE)
 })
 
 test_that("the counts of a note take the separator, the degrees of freedom do not", {
@@ -138,7 +139,7 @@ test_that("the note of a univariable screen groups its complete cases", {
   expect_match(out, "(4,000.4,100)")
 })
 
-test_that("years and percentages are no counts", {
+test_that("the levels of a factor of years are user text, never grouped", {
   d <- bm_data()
   out <- bm_print(table_categorical(d, yr, style = comma))
   expect_match(out, "2023", fixed = TRUE)
@@ -215,7 +216,7 @@ test_that("the narrow no-break space groups the counts", {
     style = spicy_style(big_mark = "\u202f")
   ))
   expect_match(out, "1\u202f500", fixed = TRUE)
-  expect_match(out, "N = 4\u202f100", fixed = TRUE)
+  expect_match(out, nb("N = 4\u202f100"), fixed = TRUE)
 })
 
 test_that("a column of 12 and 1,234,567 stays aligned on its units", {
@@ -272,17 +273,17 @@ test_that("the rich engines carry the grouped, aligned counts", {
   expect_match(typ, "4,100", fixed = TRUE)
 })
 
-test_that("a fit statistic in the Events/N column is no count", {
+test_that("a fit statistic in the Events/N column keeps its decimals, grouped", {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("openxlsx2")
   d <- bm_data()
   fit <- glm(bin ~ z, data = d, family = binomial)
-  aic <- sprintf("%.1f", stats::AIC(fit))
   expect_gt(stats::AIC(fit), 1000)
+  aic <- formatC(stats::AIC(fit), format = "f", digits = 1L, big.mark = ",")
   sc <- c("n_events", "b", "p")
   expect_match(
     bm_print(table_regression(fit, style = comma, show_columns = sc)),
-    aic,
+    paste0(" ", aic, " "),
     fixed = TRUE
   )
   tt <- table_regression(
@@ -294,7 +295,8 @@ test_that("a fit statistic in the Events/N column is no count", {
   html <- paste(tinytable::save_tt(tt, "html"), collapse = "\n")
   expect_match(html, aic, fixed = TRUE)
   expect_match(html, "4,100", fixed = TRUE)
-  # Excel, side by side and stacked: the AIC takes no grouped format.
+  # Excel, side by side and stacked: the AIC keeps its decimal under a
+  # grouped format.
   for (layout in c("columns", "stacked")) {
     path <- withr::local_tempfile(fileext = ".xlsx")
     table_regression(
@@ -306,8 +308,157 @@ test_that("a fit statistic in the Events/N column is no count", {
       excel_path = path
     )
     fmts <- openxlsx2::wb_load(path)$styles_mgr$styles$numFmts
-    expect_false(any(grepl("#,##0.0", fmts, fixed = TRUE)))
+    expect_true(any(grepl("\"#,##0.0\"", fmts, fixed = TRUE)))
   }
+})
+
+bm_large <- function() {
+  set.seed(11)
+  n <- 4100
+  d <- data.frame(g = rep(c("a", "b"), c(1500, 2600)), z = rnorm(n))
+  d$inc <- 5000 + 1500 * d$z + rnorm(n, sd = 10)
+  d
+}
+
+test_that("estimates, bounds and statistics are grouped, df and p are not", {
+  d <- bm_large()
+  fit <- lm(inc ~ z + g, data = d)
+  sc <- c("b", "ci", "t", "df", "p")
+  out <- bm_print(table_regression(fit, style = comma, show_columns = sc))
+  # B, both bounds and t; the df of 4097 stays whole, p is below 1.
+  expect_match(
+    out,
+    "5,000.19  [4,999.69, 5,000.69]  19,541.39  4097  <.001",
+    fixed = TRUE
+  )
+  expect_no_match(out, "4,097", fixed = TRUE)
+  # The decimals are never grouped, nor is a number below 1,000.
+  expect_match(out, " -0.16  [   -0.79,     0.47]", fixed = TRUE)
+  # The same in the narrow no-break space of French typography.
+  out_nb <- bm_print(table_regression(
+    fit,
+    style = spicy_style(big_mark = " "),
+    show_columns = sc
+  ))
+  expect_match(
+    out_nb,
+    "5 000.19  [4 999.69, 5 000.69]  19 541.39  4097",
+    fixed = TRUE
+  )
+  # Without the lever nothing changes.
+  out0 <- bm_print(table_regression(fit, show_columns = sc))
+  expect_match(
+    out0,
+    "5000.19  [4999.69, 5000.69]  19541.39  4097",
+    fixed = TRUE
+  )
+  # tidy() keeps its numbers.
+  skip_if_not_installed("broom")
+  td <- broom::tidy(table_regression(fit, style = comma))
+  expect_true(is.numeric(td$estimate))
+})
+
+test_that("the descriptive tables group means, bounds and statistics, not df", {
+  d <- bm_large()
+  out <- bm_print(table_continuous(
+    d,
+    inc,
+    by = g,
+    style = comma,
+    statistic = TRUE
+  ))
+  expect_match(
+    out,
+    "a      5,002.90  1,505.17  -756.92  10,546.95  4,926.67  5,079.13",
+    fixed = TRUE
+  )
+  # The Welch df stays ungrouped: "t(3060.70)".
+  expect_match(out, "t(3060.70) = ", fixed = TRUE)
+  lm_out <- bm_print(table_continuous_lm(
+    d,
+    inc,
+    by = g,
+    style = comma,
+    statistic = TRUE
+  ))
+  expect_match(lm_out, "5,002.90  5,028.31", fixed = TRUE)
+  expect_match(lm_out, "t(4098)", fixed = TRUE)
+  # A variable of years is grouped like any number: spicy cannot tell.
+  d$yr <- rep(2015:2024, length.out = nrow(d))
+  yr_out <- bm_print(table_continuous(d, yr, style = comma))
+  expect_match(yr_out, "2,015.00", fixed = TRUE)
+})
+
+test_that("the statistic of a note is grouped, its df is not", {
+  d <- bm_data()
+  d$h <- rep(c("x", "y"), c(1600, 2500))
+  withr::local_options(spicy.style = comma)
+  out <- bm_print(cross_tab(d, g, h, percent = "none"))
+  expect_match(out, "χ²[(]1[)].=.[0-9],[0-9]{3}[.][0-9],")
+})
+
+test_that("user text and codes keep their digits", {
+  d <- bm_data()
+  d$code <- factor(rep(c("1999", "10000"), c(2000, 2100)))
+  out <- bm_print(table_categorical(
+    d,
+    code,
+    style = comma,
+    labels = c(code = "Code 12345")
+  ))
+  expect_match(out, "   10000 ", fixed = TRUE)
+  expect_match(out, "Code 12345", fixed = TRUE)
+  expect_match(out, "2,100", fixed = TRUE)
+  cb <- code_book(data.frame(id = c(1001, 2500, 12345)))
+  cb_out <- withr::with_options(
+    list(spicy.style = comma),
+    bm_print(cb)
+  )
+  expect_no_match(cb_out, "12,345", fixed = TRUE)
+})
+
+test_that("Excel groups every number but df and p through its format", {
+  skip_if_not_installed("openxlsx2")
+  d <- bm_large()
+  fit <- lm(inc ~ z + g, data = d)
+  sc <- c("b", "ci", "t", "df", "p")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  table_regression(
+    fit,
+    style = comma,
+    show_columns = sc,
+    output = "excel",
+    excel_path = path
+  )
+  wb <- openxlsx2::wb_load(path)
+  df <- openxlsx2::wb_to_df(wb, col_names = FALSE)
+  # The cells stay numbers.
+  expect_equal(as.numeric(df[5L, 2L]), unname(coef(fit)[[1L]]))
+  expect_equal(as.numeric(df[5L, 6L]), 4097)
+  # Each cell's format, read from the sheet.
+  sty <- function(cell) {
+    id <- wb$get_cell_style(dims = cell)
+    xf <- wb$styles_mgr$styles$cellXfs[as.integer(id) + 1L]
+    num <- sub('.*numFmtId="([0-9]+)".*', "\\1", xf)
+    fm <- wb$styles_mgr$styles$numFmts
+    hit <- grepl(paste0('numFmtId="', num, '"'), fm, fixed = TRUE)
+    if (any(hit)) sub('.*formatCode="([^"]*)".*', "\\1", fm[hit]) else num
+  }
+  expect_identical(sty("B5"), "#,##0.00")
+  expect_identical(sty("C5"), "#,##0.00")
+  expect_identical(sty("E5"), "#,##0.00")
+  expect_identical(sty("F5"), "0")
+  expect_identical(sty("G9"), "#.000")
+  # Without the lever, no grouped format at all.
+  path0 <- withr::local_tempfile(fileext = ".xlsx")
+  table_regression(
+    fit,
+    show_columns = sc,
+    output = "excel",
+    excel_path = path0
+  )
+  fmts0 <- openxlsx2::wb_load(path0)$styles_mgr$styles$numFmts
+  expect_false(any(grepl("#,##0", fmts0, fixed = TRUE)))
 })
 
 test_that("Excel keeps a count a number, grouped by its number format", {

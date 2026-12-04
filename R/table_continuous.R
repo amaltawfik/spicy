@@ -3609,7 +3609,7 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
     if (decimal_mark != ".") {
       out <- sub("\\.", decimal_mark, out)
     }
-    ifelse(is.na(v), spicy_str("cell_undefined"), out)
+    ifelse(is.na(v), spicy_str("cell_undefined"), .group_digits(out))
   }
 
   # Delegate p-value formatting to the shared helper from
@@ -3627,6 +3627,8 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
     if (decimal_mark != ".") {
       s <- sub("\\.", decimal_mark, s)
     }
+    # The statistic takes the thousands separator, its df never.
+    s <- .group_digits(s)
     if (test_type == "wilcoxon") {
       paste0("W = ", s)
     } else if (test_type == "design_t") {
@@ -3687,7 +3689,7 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
     if (decimal_mark != ".") {
       v <- sub("\\.", decimal_mark, v)
     }
-    s <- paste0(label, " = ", v)
+    s <- paste0(label, " = ", .group_digits(v))
     if (show_ci && !is.na(ci_lower) && !is.na(ci_upper)) {
       lo <- formatC(
         ci_lower,
@@ -3705,6 +3707,8 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
         lo <- sub("\\.", decimal_mark, lo)
         hi <- sub("\\.", decimal_mark, hi)
       }
+      lo <- .group_digits(lo)
+      hi <- .group_digits(hi)
       # European convention: when the decimal mark is ",", switch the
       # list separator inside [LL, UL] to ";" to avoid the ambiguity
       # of "[0,07, 0,30]" where commas serve two roles.
