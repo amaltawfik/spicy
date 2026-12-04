@@ -2760,3 +2760,26 @@ test_that("a lonely unit at stage 2 takes the general sentence", {
     fixed = TRUE
   ))
 })
+
+test_that("the missing values removed of a variable are counted among the rows of N", {
+  # A row missing `by` leaves N before the variable's own missing values
+  # are counted, and is not counted again: N less the count is the sum of
+  # the n column.
+  skip_if_not_installed("survey")
+  set.seed(101)
+  d <- data.frame(
+    g = sample(c("a", "b"), 60, TRUE),
+    y = rnorm(60),
+    w = runif(60, 1, 2)
+  )
+  d$g[1:3] <- NA
+  d$y[c(1, 2, 10, 11)] <- NA
+  des <- survey::svydesign(ids = ~1, weights = ~w, data = d)
+  x <- table_continuous_svy(des, y, by = g)
+  note <- attr(x, "note")
+  n_all <- as.integer(sub("^Note\\. N = ([0-9]+) .*$", "\\1", note))
+  n_out <- as.integer(sub("^.*removed: y \\(([0-9]+)\\).*$", "\\1", note))
+  expect_identical(n_out, 2L)
+  expect_equal(n_all - n_out, sum(as.data.frame(x)$n))
+  expect_match(note, "y (2), g (3).", fixed = TRUE)
+})

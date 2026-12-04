@@ -6835,3 +6835,20 @@ test_that("the Word header merges the CI spanner and no empty cell", {
   expect_identical(nrow(bot), 11L)
   expect_true(all(bot$col_span[bot$text == ""] == 1L))
 })
+
+test_that("the missing values removed of a variable are counted among the rows of N", {
+  # A row missing `by` leaves N before the variable's own missing values
+  # are counted, and is not counted again: N less the count is the sum of
+  # the n column.
+  set.seed(101)
+  d <- data.frame(g = sample(c("a", "b"), 60, TRUE), y = rnorm(60))
+  d$g[1:3] <- NA
+  d$y[c(1, 2, 10, 11)] <- NA
+  x <- table_continuous(d, y, by = g, drop_na = TRUE)
+  note <- attr(x, "note")
+  n_all <- as.integer(sub("^Note\\. N = ([0-9]+):.*$", "\\1", note))
+  n_out <- as.integer(sub("^.*removed: y \\(([0-9]+)\\).*$", "\\1", note))
+  expect_identical(n_out, 2L)
+  expect_equal(n_all - n_out, sum(as.data.frame(x)$n))
+  expect_match(note, "y (2), g (3).", fixed = TRUE)
+})

@@ -6295,8 +6295,9 @@ test_that("missing values are disclosed in the table note (decision 14)", {
   d$bmi[1:57] <- NA
   d$age[5:16] <- NA
   d$sex[1:3] <- NA
-  n_bmi <- sum(is.na(d$bmi))
-  n_age <- sum(is.na(d$age))
+  # Counted among the rows of N: the three rows missing `sex` are not.
+  n_bmi <- sum(is.na(d$bmi) & !is.na(d$sex))
+  n_age <- sum(is.na(d$age) & !is.na(d$sex))
   # Per-variable counts for outcomes AND covariates, then `by` -- the
   # same ledger wording as table_continuous(). The n column shows the
   # effect of the exclusions; the note shows the cause.
@@ -7202,4 +7203,20 @@ test_that("the Word header merges the spanners and no empty cell", {
   bot <- hd[hd$row_id == 2L, ]
   expect_identical(nrow(bot), 9L)
   expect_true(all(bot$col_span[bot$text == ""] == 1L))
+})
+
+test_that("the missing values removed of an outcome are counted among the rows of N", {
+  # A row missing `by` leaves N before the outcome's own missing values
+  # are counted, and is not counted again: N less the count is the n.
+  set.seed(101)
+  d <- data.frame(g = sample(c("a", "b"), 60, TRUE), y = rnorm(60))
+  d$g[1:3] <- NA
+  d$y[c(1, 2, 10, 11)] <- NA
+  x <- table_continuous_lm(d, y, by = g)
+  note <- attr(x, "note")
+  n_all <- as.integer(sub("^Note\\. N = ([0-9]+):.*$", "\\1", note))
+  n_out <- as.integer(sub("^.*removed: y \\(([0-9]+)\\).*$", "\\1", note))
+  expect_identical(n_out, 2L)
+  expect_equal(n_all - n_out, as.data.frame(x)$n)
+  expect_match(note, "y (2), g (3).", fixed = TRUE)
 })

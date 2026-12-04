@@ -1907,7 +1907,14 @@ table_continuous <- function(
 
   # The rows of a no-data cell are not missing answers: they leave the
   # missing-value ledger, the declared missing values among them its
-  # declared half.
+  # declared half. Nor are the rows out of the N of the note
+  # (`build_size_note()`): a row missing `by` under `drop_na = TRUE`, or
+  # out of the table for its weight, already left it and is not counted
+  # again.
+  out_size <- !.weighted_rows_in(weights_vec, nrow(work))
+  if (has_group && drop_na) {
+    out_size <- out_size | is.na(groups_obs)
+  }
   for (nm in numeric_cols) {
     nd_rows <- if (has_group) {
       !is.na(groups_obs) &
@@ -1915,13 +1922,14 @@ table_continuous <- function(
     } else {
       rep(nm %in% nodata_vars, nrow(work))
     }
-    if (!any(nd_rows)) {
+    gone <- nd_rows | (out_size & is.na(work[[nm]]))
+    if (!any(gone)) {
       next
     }
     declared <- if (user_na) .user_na_mask(data[[nm]]) else FALSE
-    n_declared <- sum(declared & nd_rows)
+    n_declared <- sum(declared & gone)
     user_na_dropped <- .ledger_minus(user_na_dropped, nm, n_declared)
-    na_dropped <- .ledger_minus(na_dropped, nm, sum(nd_rows) - n_declared)
+    na_dropped <- .ledger_minus(na_dropped, nm, sum(gone) - n_declared)
   }
 
   # `p_adjust`: one test per variable, its p-value on the variable's

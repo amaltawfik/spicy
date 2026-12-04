@@ -1755,11 +1755,17 @@ table_continuous_lm <- function(
   # missing `by` value closing the list, then those of a missing weight.
   na_dropped <- integer(0)
   user_na_dropped <- integer(0)
+  # The missing values are counted among the rows of the N of the note
+  # (`size_rows` below): a row missing `by`, or out of the table for its
+  # weight, already left it and is not counted again.
+  .in_size <- !is.na(by_vector) &
+    .weighted_rows_in(weights_vec, length(by_vector))
   for (.nm in c(numeric_outcomes, covariates_names)) {
     .col <- data[[.nm]]
     # The rows of a level in which the outcome has no data are not
     # missing answers: they leave its count.
-    .rows <- !(as.character(by_vector) %in% no_data_levels[[.nm]])
+    .rows <- .in_size &
+      !(as.character(by_vector) %in% no_data_levels[[.nm]])
     .n_user <- if (isTRUE(user_na)) sum(.user_na_mask(.col)[.rows]) else 0L
     if (.n_user > 0L) {
       user_na_dropped[[.nm]] <- .n_user

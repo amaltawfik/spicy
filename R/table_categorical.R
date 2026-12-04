@@ -2915,7 +2915,6 @@ table_categorical <- function(
 
     for (i in seq_along(select_names)) {
       x_raw <- data[[select_names[i]]]
-      n_user <- if (user_na) sum(.user_na_mask(x_raw)) else 0L
       # Factor built BEFORE tabulation (see .tab_factor): declared
       # level order and haven value labels survive end-to-end; the
       # data never round-trips through as.character().
@@ -2969,7 +2968,11 @@ table_categorical <- function(
 
       keep <- if (drop_na) !is.na(x) else rep(TRUE, length(x))
       if (drop_na && sum(!keep) > 0L) {
-        n_sys <- sum(!keep) - n_user
+        # Counted among the rows of the N of the note: a row out of the
+        # table for its weight already left it.
+        in_size <- .weighted_rows_in(w, length(x))
+        n_user <- if (user_na) sum(.user_na_mask(x_raw) & in_size) else 0L
+        n_sys <- sum(!keep & in_size) - n_user
         if (n_sys > 0L) {
           na_dropped[[select_names[i]]] <- n_sys
         }
@@ -4098,10 +4101,19 @@ table_categorical <- function(
     # cells of those groups are NA below.
     nd_i <- .no_data_groups(x, g, real_group_levels)
     nd_rows <- !is.na(g) & as.character(g) %in% nd_i
-    n_user <- if (user_na) sum(.user_na_mask(x_raw) & !nd_rows) else 0L
+    # The missing values removed are counted among the rows of the N of
+    # the note (`size_group_counts()`): a row missing `by`, or out of the
+    # table for its weight, already left it and is not counted again.
+    in_size <- .weighted_rows_in(w, length(x)) & !is.na(g)
+    n_user <- if (user_na) {
+      sum(.user_na_mask(x_raw) & !nd_rows & in_size)
+    } else {
+      0L
+    }
     if (any(nd_rows)) {
       x <- x[!nd_rows]
       g <- g[!nd_rows]
+      in_size <- in_size[!nd_rows]
       if (!is.null(w)) {
         w <- w[!nd_rows]
       }
@@ -4116,7 +4128,7 @@ table_categorical <- function(
     keep <- rep(TRUE, length(x))
     if (drop_na) {
       keep <- !is.na(x) & !is.na(g)
-      nd_x <- sum(is.na(x)) - n_user
+      nd_x <- sum(is.na(x) & in_size) - n_user
       if (nd_x > 0L) {
         na_dropped[[select_names[i]]] <- nd_x
       }

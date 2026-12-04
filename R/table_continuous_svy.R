@@ -1227,6 +1227,11 @@ table_continuous_svy <- function(
     } else {
       FALSE
     }
+    # Nor are the rows a missing `by` took out of the N of the note: they
+    # already left it and are not counted again.
+    if (has_group && drop_na) {
+      nd_rows <- nd_rows | is.na(vars_full[[group_col_name]])
+    }
     if (any(nd_rows)) {
       n_declared <- sum(declared[[nm]] & nd_rows)
       user_na_dropped <- .ledger_minus(user_na_dropped, nm, n_declared)

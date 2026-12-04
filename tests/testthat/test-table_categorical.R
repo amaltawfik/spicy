@@ -8838,3 +8838,25 @@ test_that("a `by` level that is the empty string is refused", {
   x <- table_categorical(d, select = s, by = sex, output = "long")
   expect_equal(sum(x$n[x$level %in% "" & !x$total]), 249)
 })
+
+test_that("the missing values removed of a variable are counted among the rows of N", {
+  # A row missing `by` leaves N before the variable's own missing values
+  # are counted: counted again, N less the count fell short of the Total.
+  set.seed(101)
+  d <- data.frame(
+    g = sample(c("a", "b"), 60, TRUE),
+    x = sample(c("u", "v", "w"), 60, TRUE)
+  )
+  d$g[1:3] <- NA
+  d$x[c(1, 2, 10, 11)] <- NA
+  x <- table_categorical(d, x, by = g, drop_na = TRUE, total_row = TRUE)
+  note <- attr(x, "note")
+  n_all <- as.integer(sub("^Note\\. N = ([0-9]+):.*$", "\\1", note))
+  n_out <- as.integer(sub("^.*removed: x \\(([0-9]+)\\).*$", "\\1", note))
+  df <- as.data.frame(x)
+  expect_identical(n_all, 57L)
+  expect_identical(n_out, 2L)
+  expect_equal(n_all - n_out, df[["Total n"]][df$.row_role == "total"])
+  # The entry of `by` itself is unchanged.
+  expect_match(note, "x (2), g (3).", fixed = TRUE)
+})
