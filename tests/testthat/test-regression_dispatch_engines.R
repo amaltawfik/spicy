@@ -1110,3 +1110,90 @@ test_that("the gt caption of column 1 keeps its left-alignment rule", {
     expect_true(col1 %in% addressed)
   }
 })
+
+test_that("`note_source` closes the auto note after its abbreviations, before the stars legend", {
+  fit <- lm(mpg ~ wt, data = mt)
+  auto <- strsplit(
+    attr(
+      table_regression(fit, stars = TRUE, note_add = "Data: mtcars."),
+      "note"
+    ),
+    "\n",
+    fixed = TRUE
+  )[[1L]]
+  out <- table_regression(
+    fit,
+    stars = TRUE,
+    note_add = "Data: mtcars.",
+    note_source = c("Source: Motor Trend.", "1974")
+  )
+  expect_identical(
+    attr(out, "note"),
+    paste0(auto[[1L]], " Source: Motor Trend. 1974\n", auto[[2L]])
+  )
+  expect_match(
+    attr(out, "note"),
+    "Data: mtcars. CI = confidence interval. Source: Motor Trend. 1974\n",
+    fixed = TRUE
+  )
+  # A typed note, `note_add`, then the source; the legend below.
+  typed <- table_regression(
+    fit,
+    stars = TRUE,
+    note = "Own note.",
+    note_add = "Data: mtcars.",
+    note_source = "Source: Motor Trend."
+  )
+  expect_identical(
+    attr(typed, "note"),
+    paste0("Note. Own note. Data: mtcars. Source: Motor Trend.\n", auto[[2L]])
+  )
+  # The same place in the models of a list and in the screens.
+  two <- table_regression(
+    list(A = fit, B = lm(mpg ~ wt + hp, data = mt)),
+    note_source = "Source: Motor Trend."
+  )
+  expect_identical(
+    attr(two, "note"),
+    paste(
+      attr(
+        table_regression(list(A = fit, B = lm(mpg ~ wt + hp, data = mt))),
+        "note"
+      ),
+      "Source: Motor Trend."
+    )
+  )
+  uv <- suppressMessages(table_regression_uv(
+    mt,
+    outcome = mpg,
+    predictors = c(wt, hp),
+    method = "lm",
+    note_source = "Source: Motor Trend."
+  ))
+  expect_true(endsWith(attr(uv, "note"), " Source: Motor Trend."))
+  outs <- suppressMessages(table_regression_outcomes(
+    mt,
+    outcomes = c(mpg, qsec),
+    exposure = wt,
+    method = "lm",
+    note_source = "Source: Motor Trend."
+  ))
+  expect_true(endsWith(attr(outs, "note"), " Source: Motor Trend."))
+  # Refused as `note_add` is, in the name of the function called.
+  for (bad in list(NA_character_, "", character(0), 1)) {
+    expect_error(
+      table_regression(fit, note_source = bad),
+      class = "spicy_invalid_input"
+    )
+  }
+  err <- expect_error(
+    table_regression(fit, note = FALSE, note_source = "Source: X."),
+    class = "spicy_invalid_input"
+  )
+  expect_identical(rlang::call_name(conditionCall(err)), "table_regression")
+  # French: the source as typed, last.
+  withr::with_options(list(spicy.language = "fr"), {
+    fr <- attr(table_regression(fit, note_source = "Source : MT."), "note")
+  })
+  expect_true(endsWith(fr, " Source : MT."))
+})

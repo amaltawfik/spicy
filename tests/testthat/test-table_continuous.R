@@ -6993,3 +6993,59 @@ test_that("the sentences of note_add stand before the abbreviations (APA 7.14)",
   expect_match(reg_lines[[1L]], "Cars of 1974. CI = ", fixed = TRUE)
   expect_match(reg_lines[[2L]], "^\\*")
 })
+
+test_that("`note_source` is refused when empty, NA, or with `note = FALSE`", {
+  skip_on_cran()
+  d <- .tc_note_data()
+  for (bad in list(NA_character_, "", character(0), 1, c("A.", NA))) {
+    expect_error(
+      table_continuous(d, y, by = g, note_source = bad),
+      class = "spicy_invalid_input"
+    )
+  }
+  err <- expect_error(
+    table_continuous(d, y, by = g, note = FALSE, note_source = "Source: X."),
+    class = "spicy_invalid_input"
+  )
+  expect_identical(rlang::call_name(conditionCall(err)), "table_continuous")
+  expect_match(conditionMessage(err), "note = FALSE", fixed = TRUE)
+  expect_match(
+    conditionMessage(tryCatch(
+      table_continuous(d, y, note_source = ""),
+      error = identity
+    )),
+    "note_source = \"Source: Swiss Health Survey 2022.\"",
+    fixed = TRUE
+  )
+})
+
+test_that("the note reads: the table's sentences, note_add, abbreviations, note_source", {
+  out <- attr(
+    table_continuous(
+      sochealth,
+      age,
+      note_add = "Respondents aged 25 to 64.",
+      note_source = "Source: Swiss Health Survey 2022."
+    ),
+    "note"
+  )
+  expect_identical(
+    out,
+    paste(
+      "Note. N = 1200. Respondents aged 25 to 64.",
+      "CI = confidence interval of the mean; LL = lower limit;",
+      "UL = upper limit. Source: Swiss Health Survey 2022."
+    )
+  )
+  # A note with nothing else to say prints with the source.
+  quiet <- table_continuous(
+    sochealth[!is.na(sochealth$bmi), ],
+    bmi,
+    ci = FALSE,
+    note_source = "Source: Swiss Health Survey 2022."
+  )
+  expect_identical(
+    attr(quiet, "note"),
+    "Note. N = 1188. Source: Swiss Health Survey 2022."
+  )
+})

@@ -939,6 +939,7 @@ table_continuous <- function(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -982,7 +983,7 @@ table_continuous <- function(
   validate_decimal_mark(decimal_mark)
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   for (.lname in c(
     "statistic",
     "effect_size_ci",
@@ -2022,10 +2023,16 @@ table_continuous <- function(
         smd = do_smd
       )
     )),
-    add = note_add
+    add = note_add,
+    source = note_source
   )
   # `note` replaces or removes it, for every route.
-  table_note <- .table_note(table_note, note, note_add)
+  table_note <- .table_note(
+    table_note,
+    note,
+    note_add,
+    note_source = note_source
+  )
 
   if (identical(output, "long")) {
     # The raw frame keeps the note as an attribute: a pipeline that

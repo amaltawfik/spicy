@@ -357,6 +357,7 @@ build_regression_footer_from_frames <- function(
   decimal_mark = ".",
   model_labels = NULL,
   note_add = NULL,
+  note_source = NULL,
   parts = FALSE,
   show_intercept = TRUE,
   intercept_label = "(Intercept)",
@@ -592,6 +593,7 @@ build_regression_footer_from_frames <- function(
     # The sentences of `note_add`, before the abbreviations
     # (`.compose_note()`).
     add = note_add,
+    source = note_source,
     # The item of each model in the two themes kept apart: the prefix of
     # its type (the key the title and the type sentence are worded
     # from) and the label of its standard errors.

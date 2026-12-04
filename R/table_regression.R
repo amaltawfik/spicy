@@ -1808,6 +1808,7 @@ table_regression <- function(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -2684,7 +2685,7 @@ table_regression <- function(
   validate_logical_scalar(show_intercept, "show_intercept")
   validate_logical_scalar(nested, "nested")
   validate_caption_arg(title, "title")
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   validate_digit_arg(digits, "digits")
   # At least one decimal, as in the descriptive tables: a p-value with
   # none printed ".015" in the table and "<1" in `inline()`.
@@ -4132,6 +4133,7 @@ table_regression <- function(
     decimal_mark = decimal_mark,
     model_labels = named_model_labels,
     note_add = note_add,
+    note_source = note_source,
     parts = TRUE,
     show_intercept = show_intercept,
     # The label the intercept row shows, which the note names.
@@ -4190,6 +4192,7 @@ table_regression <- function(
     footer_main,
     note,
     note_add,
+    note_source = note_source,
     probability = build_stars_footer_block(stars, decimal_mark)
   )
   # The same note with the bounds "LL" and "UL" of the intervals defined,
@@ -4200,6 +4203,7 @@ table_regression <- function(
     .compose_note_parts(bounds_parts),
     note,
     note_add,
+    note_source = note_source,
     probability = build_stars_footer_block(stars, decimal_mark)
   )
 

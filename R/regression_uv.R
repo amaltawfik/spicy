@@ -233,7 +233,8 @@ table_regression_uv <- function(
   # `note_labels`.
   note_labels = NULL,
   note = NULL,
-  note_add = NULL
+  note_add = NULL,
+  note_source = NULL
 ) {
   # The frame and the call every error of the screen names, the errors
   # of the `table_regression()` it calls included.
@@ -607,7 +608,8 @@ table_regression_uv <- function(
         labels = labels,
         title = title,
         note = note,
-        note_add = note_add
+        note_add = note_add,
+        note_source = note_source
       ),
       dots
     ),

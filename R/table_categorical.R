@@ -1453,7 +1453,16 @@
 #'   they follow it, so a wrapper can add a house sentence to every table
 #'   while one table replaces its note. An `NA` or an empty string is an
 #'   error, and so is `note_add` with `note = FALSE`, which leaves no note
-#'   to add to.
+#'   to add to. The source of the data goes in `note_source`.
+#' @param note_source The source of the data, or the credit line of a
+#'   table taken from another work: a character vector of one or more
+#'   strings, each printed as typed (`"Source: Swiss Health Survey 2022."`),
+#'   with no word added before it and no period after it. It closes the
+#'   general note, after the definitions of the abbreviations and before
+#'   the legend of the stars, in every output and in `attr(x, "note")`.
+#'   With a string in `note`, it follows that string and the sentences of
+#'   `note_add`. An `NA` or an empty string is an error, and so is
+#'   `note_source` with `note = FALSE`.
 #' @param output Output format. One of:
 #'   - `"default"` (an ASCII table object, printed when the call is bare)
 #'   - `"data.frame"` (the displayed table, numeric)
@@ -2105,6 +2114,7 @@ table_categorical <- function(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -2158,7 +2168,7 @@ table_categorical <- function(
   .check_data_frame(data, "table_categorical")
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   by_quo <- rlang::enquo(by)
   has_group <- !rlang::quo_is_null(by_quo)
   by_name <- NULL
@@ -3165,10 +3175,12 @@ table_categorical <- function(
         .categorical_note(
           build_what_note(),
           build_missing_note(),
-          add = note_add
+          add = note_add,
+          source = note_source
         ),
         note,
-        note_add
+        note_add,
+        note_source = note_source
       )
       attr(long_raw, "percent") <- percent
       attr(long_raw, "percent_base") <- percent_base
@@ -3296,9 +3308,15 @@ table_categorical <- function(
     what_note <- build_what_note()
     missing_note <- build_missing_note()
     oneway_note <- .table_note(
-      .categorical_note(what_note, missing_note, add = note_add),
+      .categorical_note(
+        what_note,
+        missing_note,
+        add = note_add,
+        source = note_source
+      ),
       note,
-      note_add
+      note_add,
+      note_source = note_source
     )
 
     # Typed view of the SAME rows the display frames hold, built from
@@ -4904,10 +4922,12 @@ table_categorical <- function(
         build_missing_note(),
         assoc_note_text,
         abbrev_note,
-        add = note_add
+        add = note_add,
+        source = note_source
       ),
       note,
-      note_add
+      note_add,
+      note_source = note_source
     )
     attr(out, "percent") <- percent
     attr(out, "percent_base") <- percent_base
@@ -5013,10 +5033,12 @@ table_categorical <- function(
         missing_note,
         assoc_note_text,
         abbreviations,
-        add = note_add
+        add = note_add,
+        source = note_source
       ),
       note,
-      note_add
+      note_add,
+      note_source = note_source
     )
   }
   table_note <- note_with(abbrev_note)

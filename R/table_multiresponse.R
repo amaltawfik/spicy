@@ -566,6 +566,7 @@ table_multiresponse <- function(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -632,7 +633,7 @@ table_multiresponse <- function(
     title = title,
     counted = counted
   )
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   .warn_ignored_output_args(output, names(match.call()))
   boot_n <- as.integer(boot_n)
   percent_digits <- as.integer(percent_digits)
@@ -1033,10 +1034,12 @@ table_multiresponse <- function(
       decimal_mark = decimal_mark,
       p_digits = p_digits,
       no_data_note = no_data_note,
-      add = note_add
+      add = note_add,
+      source = note_source
     ),
     note,
-    note_add
+    note_add,
+    note_source = note_source
   )
 
   # The long output, in the vocabulary of the family (decision 1 of the
@@ -2094,7 +2097,8 @@ table_multiresponse <- function(
   decimal_mark,
   p_digits,
   no_data_note = NULL,
-  add = NULL
+  add = NULL,
+  source = NULL
 ) {
   what <- c(
     spicy_str(switch(
@@ -2167,7 +2171,8 @@ table_multiresponse <- function(
     missing = missing,
     inference = inference,
     abbreviations = .note_abbreviations(list()),
-    add = add
+    add = add,
+    source = source
   )
 }
 

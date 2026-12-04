@@ -895,6 +895,96 @@ test_that("the ten table functions take `note` and `note_add`, alike", {
   }
 })
 
+test_that("the ten table functions take `note_source`, alike, last in the general note", {
+  builders <- .fp_note_arg_builders()
+  expect_length(builders, 10L)
+  add <- "Respondents aged 25 to 64."
+  src <- c("Source: a survey.", "Weights not applied")
+  for (fn in names(builders)) {
+    b <- builders[[fn]]$build
+    expect_true(
+      "note_source" %in% names(formals(getExportedValue("spicy", fn))),
+      info = fn
+    )
+    built <- attr(b(), "note")
+    # The source closes the note the table builds, as typed, after the
+    # definitions of the abbreviations.
+    x <- b(note_source = src)
+    expect_identical(
+      attr(x, "note"),
+      paste(c(built, src), collapse = " "),
+      info = fn
+    )
+    expect_true(attr(x, "note") %in% utils::capture.output(print(x)), info = fn)
+    expect_identical(
+      attr(b(note_source = src, output = "data.frame"), "note"),
+      attr(x, "note"),
+      info = fn
+    )
+    # With `note_add`: the table's sentences, `note_add`, the
+    # abbreviations, the source.
+    both <- attr(b(note_add = add, note_source = src), "note")
+    expect_identical(
+      both,
+      paste(c(attr(b(note_add = add), "note"), src), collapse = " "),
+      info = fn
+    )
+    # A typed note, then `note_add`, then the source; the source alone
+    # still prints.
+    expect_identical(
+      attr(b(note = "Own.", note_add = add, note_source = src[[1L]]), "note"),
+      paste("Note. Own.", add, src[[1L]]),
+      info = fn
+    )
+    expect_identical(
+      attr(b(note = "", note_source = src[[1L]]), "note"),
+      paste("Note.", src[[1L]]),
+      info = fn
+    )
+    # One refusal, one class, in the name of the function called.
+    for (bad in list(
+      quote(b(note = FALSE, note_source = "A.")),
+      quote(b(note_source = NA_character_)),
+      quote(b(note_source = "")),
+      quote(b(note_source = 1))
+    )) {
+      err <- tryCatch(eval(bad), error = identity)
+      expect_s3_class(err, "spicy_invalid_input")
+      expect_identical(rlang::call_name(conditionCall(err)), fn, info = fn)
+      expect_match(conditionMessage(err), "note_source", fixed = TRUE)
+    }
+  }
+})
+
+test_that("`note_source` closes the general note under jama and in French", {
+  builders <- .fp_note_arg_builders()
+  src <- "Source: a survey."
+  for (fn in names(builders)) {
+    b <- builders[[fn]]$build
+    withr::with_options(
+      list(spicy.style = spicy_style("jama")),
+      {
+        lines <- strsplit(
+          attr(b(note_add = "Added.", note_source = src), "note"),
+          "\n",
+          fixed = TRUE
+        )[[1L]]
+      }
+    )
+    general <- lines[[length(lines)]]
+    expect_true(endsWith(general, paste("Added.", src)), info = fn)
+    withr::with_options(list(spicy.language = "fr"), {
+      fr <- attr(b(note_source = "Source : une enqu\u00EAte."), "note")
+      fr_built <- attr(b(), "note")
+    })
+    expect_identical(
+      fr,
+      paste(fr_built, "Source : une enqu\u00EAte."),
+      info = fn
+    )
+  }
+})
+
 test_that("the ten table functions take `note_labels`, alike", {
   builders <- .fp_note_arg_builders()
   lab <- .fp_note_labels

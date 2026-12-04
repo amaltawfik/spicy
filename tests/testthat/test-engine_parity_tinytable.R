@@ -2278,3 +2278,38 @@ test_that("save_tt() writes the PNG, and a long note does not widen it", {
   expect_true(file.exists(without_note))
   expect_identical(png_width(with_note), png_width(without_note))
 })
+
+test_that("the source of `note_source` comes last in the general note in Typst and Word", {
+  skip_if_not_installed("tinytable")
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("officer")
+  fit <- .pt_note_add_fit()
+  src <- "Source: simulated for this example."
+  typ <- .pt_typst(table_regression(
+    fit,
+    stars = TRUE,
+    note_add = "Data: added.",
+    note_source = src,
+    output = "tinytable"
+  ))
+  at_add <- regexpr("Data: added.", typ, fixed = TRUE)
+  at_ci <- regexpr("CI \\= confidence interval", typ, fixed = TRUE)
+  at_src <- regexpr(src, typ, fixed = TRUE)
+  at_stars <- regexpr("\\*\\*\\* p", typ, fixed = TRUE)
+  expect_true(at_add > 0L && at_ci > at_add)
+  expect_true(at_src > at_ci && at_stars > at_src)
+  docx <- withr::local_tempfile(fileext = ".docx")
+  table_regression(
+    fit,
+    stars = TRUE,
+    note_source = src,
+    output = "word",
+    word_path = docx
+  )
+  word <- officer::docx_summary(officer::read_docx(docx))$text
+  at_src <- grep(src, word, fixed = TRUE)
+  at_stars <- grep("*** p", word, fixed = TRUE)
+  expect_length(at_src, 1L)
+  expect_true(endsWith(word[[at_src]], src))
+  expect_identical(at_stars, at_src + 1L)
+})

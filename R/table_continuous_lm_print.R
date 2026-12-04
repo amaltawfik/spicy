@@ -236,6 +236,7 @@ print.spicy_continuous_lm_table <- function(x, ...) {
   spec = NULL,
   outcome_labels = NULL,
   add = NULL,
+  source = NULL,
   sample_size = NULL
 ) {
   adjustment <- attr(x, "adjustment") %||% NA_character_
@@ -306,7 +307,8 @@ print.spicy_continuous_lm_table <- function(x, ...) {
     abbreviations = .note_abbreviations(
       .lm_abbrev_items(spec, partial = length(covariates) > 0L)
     ),
-    add = add
+    add = add,
+    source = source
   )
 }
 

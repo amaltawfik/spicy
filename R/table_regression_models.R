@@ -770,6 +770,7 @@
   "title",
   "note",
   "note_add",
+  "note_source",
   "output",
   "excel_path",
   "excel_sheet",

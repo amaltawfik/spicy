@@ -1982,7 +1982,11 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # abbreviations at the end of the general note, and its sample tables
 # (7.13, 7.19, 7.21) give the explanatory sentences first. Under "jama",
 # where the abbreviations open the note on a line of their own, `add`
-# closes the general note. The probability note stays the last line.
+# closes the general note. `source`, the sentences of `note_source`
+# (the source of the data, the credit line of a table taken from another
+# work), is the last sentence of the general note: after the
+# abbreviations, after `add` under "jama". The probability note stays the
+# last line.
 #
 # Each builder hands every kind its sentences in their own order (NULL
 # and empty strings drop), so the order of a note is written here once
@@ -1991,7 +1995,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # "Note.". The lead-in is the one of the style in force
 # (`.note_with_prefix()`). The sentences of the table pass through
 # `.note_end_marks()` here, the one exit every builder shares; those of
-# `add` are printed as typed.
+# `add` and `source` are printed as typed.
 .compose_note <- function(
   what = NULL,
   missing = NULL,
@@ -1999,7 +2003,8 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   definitions = NULL,
   abbreviations = NULL,
   probability = NULL,
-  add = NULL
+  add = NULL,
+  source = NULL
 ) {
   keep <- function(x) {
     x <- unlist(x, use.names = FALSE)
@@ -2017,7 +2022,8 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   general <- c(
     mend(list(what, missing, inference, definitions)),
     keep(add),
-    if (!first_line) mend(abbreviations)
+    if (!first_line) mend(abbreviations),
+    keep(source)
   )
   lines <- c(
     if (first_line) keep(abbreviations),
@@ -2044,7 +2050,8 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     definitions = p$definitions,
     abbreviations = .note_abbreviations(p$abbreviation_items),
     probability = p$probability,
-    add = p$add
+    add = p$add,
+    source = p$source
   )
 }
 
@@ -2060,49 +2067,63 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   gsub("(?<!\\.)\\.\\.(?=\\s|$)", ".", text, perl = TRUE)
 }
 
-# The `note` and `note_add` arguments of the table functions, checked at
-# the top of each so that the errors are the same everywhere. `note` is
-# the caption contract of `table_regression()` (`validate_caption_arg()`):
-# NULL builds the note, FALSE removes it, a string replaces it.
-# `note_add` holds sentences for the note: NULL, or a character vector
-# with no NA and no empty string. With `note = FALSE` there is no note to
-# add them to.
-.check_note_args <- function(note, note_add, call = rlang::caller_env()) {
+# The `note`, `note_add` and `note_source` arguments of the table
+# functions, checked at the top of each so that the errors are the same
+# everywhere. `note` is the caption contract of `table_regression()`
+# (`validate_caption_arg()`): NULL builds the note, FALSE removes it, a
+# string replaces it. `note_add` and `note_source` hold sentences for the
+# note, one check for both: NULL, or a character vector with no NA and no
+# empty string. With `note = FALSE` there is no note to add them to.
+.check_note_args <- function(
+  note,
+  note_add,
+  note_source = NULL,
+  call = rlang::caller_env()
+) {
   validate_caption_arg(note, "note", call = call)
-  if (is.null(note_add)) {
-    return(invisible(NULL))
-  }
-  if (
-    !is.character(note_add) ||
-      length(note_add) == 0L ||
-      anyNA(note_add) ||
-      !all(nzchar(note_add))
-  ) {
-    spicy_abort(
-      c(
-        "`note_add` must be a character vector of one or more sentences, with no `NA` and no empty string.",
-        "i" = "For example `note_add = \"Data: Swiss Health Survey 2022.\"`."
-      ),
-      class = "spicy_invalid_input",
-      call = call
-    )
-  }
-  if (isFALSE(note)) {
-    spicy_abort(
-      c(
-        "`note_add` cannot be used with `note = FALSE`: there is no note to add to.",
-        "i" = "Drop `note = FALSE` to add the sentences to the note the table builds, or give the whole note as a string in `note`."
-      ),
-      class = "spicy_invalid_input",
-      call = call
-    )
+  examples <- c(
+    note_add = "Respondents aged 25 to 64.",
+    note_source = "Source: Swiss Health Survey 2022."
+  )
+  given <- list(note_add = note_add, note_source = note_source)
+  for (arg in names(given)) {
+    x <- given[[arg]]
+    if (is.null(x)) {
+      next
+    }
+    if (!is.character(x) || length(x) == 0L || anyNA(x) || !all(nzchar(x))) {
+      spicy_abort(
+        c(
+          sprintf(
+            "`%s` must be a character vector of one or more sentences, with no `NA` and no empty string.",
+            arg
+          ),
+          "i" = sprintf("For example `%s = \"%s\"`.", arg, examples[[arg]])
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+    if (isFALSE(note)) {
+      spicy_abort(
+        c(
+          sprintf(
+            "`%s` cannot be used with `note = FALSE`: there is no note to add to.",
+            arg
+          ),
+          "i" = "Drop `note = FALSE` to add the sentences to the note the table builds, or give the whole note as a string in `note`."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
   }
   invisible(NULL)
 }
 
 # The note a table prints, from the one it built (`built`, which already
-# holds the sentences of `note_add`, before the abbreviations, see
-# `.compose_note()`) and the two
+# holds the sentences of `note_add`, before the abbreviations, and those
+# of `note_source`, last, see `.compose_note()`) and the two
 # arguments (decision of 2026-10-24, point 15 of
 # dev/decisions/2026-10-23-sorties-publiables-fr.md).
 #   * `note = FALSE`: no note at all, the legend of the stars included --
@@ -2110,7 +2131,8 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 #   * A string replaces the general note. It is printed as typed, after the
 #     lead-in of the style in force ("Note." by default, nothing under
 #     jama and lancet), unless it opens with a lead-in of its own, and the
-#     sentences of `note_add` follow it. The legend of the stars,
+#     sentences of `note_add`, then those of `note_source`, follow it. The
+#     legend of the stars,
 #     `probability`, is no part of the general note: it keeps its line
 #     below. `""` leaves that line alone, and no note without it.
 #   * NULL: the note the table built.
@@ -2118,6 +2140,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   built,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   probability = NULL
 ) {
   if (isFALSE(note)) {
@@ -2126,7 +2149,10 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   if (!is.character(note)) {
     return(built)
   }
-  general <- paste(c(note[nzchar(note)], note_add), collapse = " ")
+  general <- paste(
+    c(note[nzchar(note)], note_add, note_source),
+    collapse = " "
+  )
   if (nzchar(general) && !.note_opens_with_lead(general)) {
     general <- paste0(.note_prefix_text(), general)
   }

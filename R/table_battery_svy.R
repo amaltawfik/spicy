@@ -221,6 +221,7 @@ table_battery_svy <- function(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -295,7 +296,7 @@ table_battery_svy <- function(
   )
   levels_arg <- .bat_check_level_arg(levels, "levels")
   top_arg <- .bat_check_level_arg(top, "top")
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   .warn_ignored_output_args(output, names(match.call()))
   percent_digits <- as.integer(percent_digits)
   p_digits <- as.integer(p_digits)
@@ -624,6 +625,7 @@ table_battery_svy <- function(
       p_adjust_info = p_adjust_info,
       untested = untested,
       add = note_add,
+      source = note_source,
       svy = list(
         design_line = .design_note_lines(meta)[[1L]],
         negative_weights = .design_negative_weights_note(
@@ -643,7 +645,8 @@ table_battery_svy <- function(
       )
     ),
     note,
-    note_add
+    note_add,
+    note_source = note_source
   )
   svy_warns$resignal()
   .warn_negative_weights_no_test(test_refused)

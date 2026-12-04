@@ -376,6 +376,7 @@ table_battery <- function(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -432,7 +433,7 @@ table_battery <- function(
   )
   levels_arg <- .bat_check_level_arg(levels, "levels")
   top_arg <- .bat_check_level_arg(top, "top")
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   .warn_ignored_output_args(output, names(match.call()))
   percent_digits <- as.integer(percent_digits)
   p_digits <- as.integer(p_digits)
@@ -693,10 +694,12 @@ table_battery <- function(
       n_p = sum(!is.na(item_df[["p"]])),
       p_adjust_info = p_adjust_info,
       untested = untested,
-      add = note_add
+      add = note_add,
+      source = note_source
     ),
     note,
-    note_add
+    note_add,
+    note_source = note_source
   )
 
   .bat_render(
@@ -1780,6 +1783,7 @@ table_battery <- function(
   p_adjust_info,
   untested,
   add = NULL,
+  source = NULL,
   svy = NULL
 ) {
   what <- c(
@@ -1870,6 +1874,7 @@ table_battery <- function(
     inference = inference,
     definitions = svy$definitions,
     abbreviations = .note_abbreviations(list()),
-    add = add
+    add = add,
+    source = source
   )
 }

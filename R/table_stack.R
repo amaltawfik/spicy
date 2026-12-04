@@ -35,6 +35,8 @@
 #'   the lead-in ("Note."), with the legend of the stars kept below it.
 #' @param note_add Sentences added to the general note, before the
 #'   definitions of the abbreviations.
+#' @param note_source The source of the data, the last sentence of the
+#'   general note, after the sources of the panels.
 #' @param output Output format, as in [table_regression()]: `"default"`
 #'   (a printable data frame), `"data.frame"`, `"long"`, `"tinytable"`,
 #'   `"gt"`, `"flextable"`, `"excel"`, `"clipboard"` or `"word"`.
@@ -192,6 +194,7 @@ table_stack <- function(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -211,7 +214,7 @@ table_stack <- function(
 ) {
   output <- spicy_match_arg(output)
   validate_caption_arg(title, "title")
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   .warn_ignored_output_args(output, names(match.call()))
   validate_output_resources(output, excel_path, word_path)
   tables <- rlang::list2(...)
@@ -223,6 +226,7 @@ table_stack <- function(
     title = .stack_title(tables, title),
     note = note,
     note_add = note_add,
+    note_source = note_source,
     note_extra = NULL,
     output = output,
     excel_path = excel_path,
@@ -695,6 +699,7 @@ table_stack <- function(
   title,
   note,
   note_add,
+  note_source,
   note_extra,
   output,
   excel_path,
@@ -709,7 +714,14 @@ table_stack <- function(
   pushed <- .style_restore(tables[[1L]])
   on.exit(.style_end(pushed), add = TRUE)
   tables <- .stack_outcome_rows(tables, panel_labels)
-  note_txt <- .stack_note(tables, panel_labels, note, note_add, note_extra)
+  note_txt <- .stack_note(
+    tables,
+    panel_labels,
+    note,
+    note_add,
+    note_source,
+    note_extra
+  )
   st <- .stack_build(tables, panel_labels, title, note_txt)
   # The note of the outputs that head the bounds "LL" and "UL"
   # (`.reg_bounds_note()`).
@@ -718,6 +730,7 @@ table_stack <- function(
     panel_labels,
     note,
     note_add,
+    note_source,
     note_extra,
     bounds = TRUE
   )
@@ -786,6 +799,7 @@ table_stack <- function(
   panel_labels,
   note,
   note_add,
+  note_source = NULL,
   extra = NULL,
   bounds = FALSE
 ) {
@@ -1006,9 +1020,18 @@ table_stack <- function(
       recursive = FALSE
     )),
     probability = probability,
-    add = c(merge_kind(typed_txt), merge_kind(kind("add")), note_add)
+    add = c(merge_kind(typed_txt), merge_kind(kind("add")), note_add),
+    # The source of each panel, a typed note's included, then that of
+    # the stack: last in the general note.
+    source = c(merge_kind(kind("source", live)), note_source)
   )
-  .table_note(built, note, note_add, probability = probability)
+  .table_note(
+    built,
+    note,
+    note_add,
+    note_source = note_source,
+    probability = probability
+  )
 }
 
 # A typed note of a panel without the lead-in it may open with: the note

@@ -201,7 +201,8 @@ table_regression_outcomes <- function(
   # otherwise partially match `note_labels`.
   note_labels = NULL,
   note = NULL,
-  note_add = NULL
+  note_add = NULL,
+  note_source = NULL
 ) {
   oc_env <- rlang::current_env()
   oc_call <- sys.call()
@@ -370,7 +371,8 @@ table_regression_outcomes <- function(
         labels = labels,
         title = title,
         note = note,
-        note_add = note_add
+        note_add = note_add,
+        note_source = note_source
       ),
       dots
     ),

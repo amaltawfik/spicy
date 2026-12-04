@@ -750,6 +750,7 @@ table_categorical_svy <- function(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -815,7 +816,7 @@ table_categorical_svy <- function(
   p_digits <- cfg$p_digits
   df_user <- cfg$df
   .check_note_labels_arg(note_labels)
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
 
   percent_digits <- validate_digit_arg(percent_digits, "percent_digits")
   for (.lname in c(
@@ -1397,10 +1398,12 @@ table_categorical_svy <- function(
       no_data = no_data_note,
       p_adjust_info = p_adjust_info,
       add = note_add,
+      source = note_source,
       percent_column = has_group
     ),
     note,
-    note_add
+    note_add,
+    note_source = note_source
   )
   svy_warns$resignal()
   .warn_negative_weights_no_test(test_refused)

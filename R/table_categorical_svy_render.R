@@ -524,6 +524,7 @@
   no_data = NULL,
   p_adjust_info = NULL,
   add = NULL,
+  source = NULL,
   percent_column = FALSE
 ) {
   # The df span the DOMAINS carry, never the caller's `df`: the design
@@ -621,6 +622,7 @@
     inference = inference,
     definitions = definitions,
     abbreviations = abbreviations,
-    add = add
+    add = add,
+    source = source
   )
 }

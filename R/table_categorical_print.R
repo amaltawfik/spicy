@@ -291,14 +291,16 @@ print.spicy_categorical_table <- function(x, ...) {
   missing_note = NULL,
   assoc_note = NULL,
   abbrev_note = NULL,
-  add = NULL
+  add = NULL,
+  source = NULL
 ) {
   .compose_note(
     what = what_note,
     missing = missing_note,
     inference = assoc_note,
     abbreviations = abbrev_note,
-    add = add
+    add = add,
+    source = source
   )
 }
 

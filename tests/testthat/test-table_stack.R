@@ -3876,3 +3876,49 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
     fixed = TRUE
   )
 })
+
+test_that("note_source: the panels' and the stack's, last in the general note", {
+  t1 <- table_regression(.st_lm())
+  t2 <- table_regression(.st_glm())
+  merged <- attr(table_stack(A = t1, B = t2), "note")
+  out <- attr(table_stack(A = t1, B = t2, note_source = "Source: X."), "note")
+  expect_identical(out, paste(merged, "Source: X."))
+  both <- attr(
+    table_stack(
+      A = t1,
+      B = t2,
+      note_add = "Data: X.",
+      note_source = "Source: X."
+    ),
+    "note"
+  )
+  expect_identical(
+    both,
+    paste(sub(" CI = ", " Data: X. CI = ", merged, fixed = TRUE), "Source: X.")
+  )
+  # The source of the panels merges as their other sentences do: once
+  # when they share it, after its panel's label otherwise.
+  s1 <- table_regression(.st_lm(), note_source = "Source: A.")
+  s2 <- table_regression(.st_glm(), note_source = "Source: A.")
+  expect_true(endsWith(
+    attr(table_stack(A = s1, B = s2), "note"),
+    " Source: A."
+  ))
+  s3 <- table_regression(.st_glm(), note_source = "Source: B.")
+  own <- attr(table_stack(A = s1, B = s3, note_source = "Source: S."), "note")
+  expect_match(own, "Source: A.", fixed = TRUE)
+  expect_match(own, "Source: B.", fixed = TRUE)
+  expect_true(endsWith(own, " Source: S."))
+  # A typed stack note: the source follows it.
+  expect_identical(
+    attr(
+      table_stack(A = t1, B = t2, note = "Own.", note_source = "Source: X."),
+      "note"
+    ),
+    "Note. Own. Source: X."
+  )
+  expect_error(
+    table_stack(A = t1, B = t2, note = FALSE, note_source = "Source: X."),
+    class = "spicy_invalid_input"
+  )
+})

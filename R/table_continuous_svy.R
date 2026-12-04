@@ -869,6 +869,7 @@ table_continuous_svy <- function(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -912,7 +913,7 @@ table_continuous_svy <- function(
   p_digits <- cfg$p_digits
   df_user <- cfg$df
   .check_note_labels_arg(note_labels)
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
 
   # One number of decimals for the table, or one per variable, as in the
   # sibling.
@@ -1423,10 +1424,16 @@ table_continuous_svy <- function(
       .no_data_sentences(note_labs[match(nodata_vars, numeric_cols)])
     },
     p_adjust_info = p_adjust_info,
-    add = note_add
+    add = note_add,
+    source = note_source
   )
   # `note` replaces or removes it, for every route.
-  table_note <- .table_note(table_note, note, note_add)
+  table_note <- .table_note(
+    table_note,
+    note,
+    note_add,
+    note_source = note_source
+  )
   svy_warns$resignal()
   .warn_negative_weights_no_test(test_refused)
   .warn_svy_failures(svy_failures)
@@ -1827,7 +1834,8 @@ table_continuous_svy <- function(
   not_estimated = NULL,
   no_data = NULL,
   p_adjust_info = NULL,
-  add = NULL
+  add = NULL,
+  source = NULL
 ) {
   # The df span the ROWS actually carry, not the design's own: a
   # grouped table refers each interval to its domain's degrees of
@@ -1908,6 +1916,7 @@ table_continuous_svy <- function(
         ci_of_mean = TRUE
       )
     ),
-    add = add
+    add = add,
+    source = source
   )
 }

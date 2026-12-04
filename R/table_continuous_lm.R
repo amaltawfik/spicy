@@ -1222,6 +1222,7 @@ table_continuous_lm <- function(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -1269,7 +1270,7 @@ table_continuous_lm <- function(
   validate_decimal_mark(decimal_mark)
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   # `p_value = NULL` is the family's automatic default: the p-value is
   # shown whenever `by` is supplied, and `by` is required here.
   if (
@@ -1899,10 +1900,12 @@ table_continuous_lm <- function(
       },
       spec = spec,
       outcome_labels = stats::setNames(outcome_notes, numeric_outcomes),
-      add = note_add
+      add = note_add,
+      source = note_source
     ),
     note,
-    note_add
+    note_add,
+    note_source = note_source
   )
   attr(result, "note") <- table_note
 

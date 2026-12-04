@@ -79,6 +79,7 @@
   "title",
   "note",
   "note_add",
+  "note_source",
   "output",
   "excel_path",
   "excel_sheet",
@@ -97,12 +98,13 @@
   stack_title <- arg("title")
   stack_note <- arg("note")
   note_add <- arg("note_add")
+  note_source <- arg("note_source")
   output <- arg("output")
   vcov <- arg("vcov")
   cluster <- arg("cluster")
 
   # ---- The arguments of the list ----------------------------------------
-  .check_note_args(stack_note, note_add, call = env)
+  .check_note_args(stack_note, note_add, note_source, call = env)
   validate_caption_arg(stack_title, "title", call = env)
   validate_logical_scalar(nested, "nested", call = env)
   outcome_labels <- arg("outcome_labels")
@@ -369,6 +371,7 @@
     title = title_txt,
     note = stack_note,
     note_add = note_add,
+    note_source = note_source,
     note_extra = extra,
     output = output,
     excel_path = arg("excel_path"),

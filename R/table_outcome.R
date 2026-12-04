@@ -848,6 +848,7 @@ table_outcome <- function(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c(
     "default",
     "data.frame",
@@ -927,7 +928,7 @@ table_outcome <- function(
   validate_decimal_mark(decimal_mark)
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
-  .check_note_args(note, note_add)
+  .check_note_args(note, note_add, note_source)
   for (.lname in c(
     "overall",
     "drop_na",
@@ -1352,10 +1353,16 @@ table_outcome <- function(
     },
     show_es = has_es_request,
     es_ci = effect_size_ci,
-    add = note_add
+    add = note_add,
+    source = note_source
   )
   # `note` replaces or removes it, for every route.
-  table_note <- .table_note(table_note, note, note_add)
+  table_note <- .table_note(
+    table_note,
+    note,
+    note_add,
+    note_source = note_source
+  )
 
   # The two machine shapes of the family (decision 5 of the ADR of
   # 2026-10-20): `"long"` is the compute frame -- one row per level, plus
@@ -1621,7 +1628,8 @@ table_outcome <- function(
   no_data = NULL,
   show_es = FALSE,
   es_ci = FALSE,
-  add = NULL
+  add = NULL,
+  source = NULL
 ) {
   # The outcome, then each `select` variable that lost rows, in the order
   # of the blocks: the reader must be able to see which block lost which
@@ -1696,7 +1704,8 @@ table_outcome <- function(
       .continuous_abbrev_items(tokens, ci_level, decimal_mark),
       .continuous_abbrev_compare(es = show_es, es_ci = es_ci)
     )),
-    add = add
+    add = add,
+    source = source
   )
 }
 
