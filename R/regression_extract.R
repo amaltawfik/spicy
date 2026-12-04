@@ -594,6 +594,7 @@ detect_factor_terms <- function(fit) {
     return(list())
   }
   cf_names <- .spicy_fixed_coef_names(fit)
+  indicator <- .spicy_indicator_codings(xlevels, .spicy_contrast_specs(fit))
 
   out <- list()
   for (var in names(xlevels)) {
@@ -604,6 +605,26 @@ detect_factor_terms <- function(fit) {
       next
     }
     lvls <- xlevels[[var]]
+    # An indicator coding names its reference in its contrast matrix
+    # (`.spicy_indicator_codings()`), whichever level it is: the row of
+    # zeros, when its columns are the fit's coefficients and the
+    # reference has none (a fit without an intercept codes every level).
+    ind <- indicator[[var]]
+    if (
+      !is.null(ind) &&
+        any(paste0(var, ind$suffix) %in% cf_names) &&
+        !(paste0(var, ind$reference) %in% cf_names)
+    ) {
+      out[[length(out) + 1L]] <- list(
+        factor_term = var,
+        reference_level = ind$reference,
+        reference_dropped = TRUE,
+        contrast_type = "treatment",
+        levels = lvls,
+        poly_suffixes = character(0)
+      )
+      next
+    }
     # First try treatment-contrast detection: at least one coef must
     # follow the canonical `<var><level>` pattern.
     candidate_level_coefs <- paste0(var, lvls)
@@ -677,11 +698,18 @@ detect_factor_term_meta <- function(fit) {
     return(setNames(replicate(length(cf_names), NULL), cf_names))
   }
 
-  contrast_suffixes <- .spicy_contrast_suffixes(fit, xlevels)
+  specs <- .spicy_contrast_specs(fit)
+  contrast_suffixes <- .spicy_contrast_suffixes(fit, xlevels, specs)
+  indicator <- .spicy_indicator_codings(xlevels, specs)
   out <- vector("list", length(cf_names))
   names(out) <- cf_names
   for (cn in cf_names) {
-    out[[cn]] <- match_coef_to_factor(cn, xlevels, contrast_suffixes)
+    out[[cn]] <- match_coef_to_factor(
+      cn,
+      xlevels,
+      contrast_suffixes,
+      indicator = indicator
+    )
   }
   out
 }
@@ -696,7 +724,30 @@ detect_factor_term_meta <- function(fit) {
 # their parent variable the way it already does for treatment and
 # polynomial codings. Returns a named list (possibly empty); every
 # step is guarded, and an unmatched suffix simply never fires.
-.spicy_contrast_suffixes <- function(fit, xlevels) {
+.spicy_contrast_suffixes <- function(
+  fit,
+  xlevels,
+  specs = .spicy_contrast_specs(fit)
+) {
+  if (is.null(specs) || length(specs) == 0L) {
+    return(list())
+  }
+  out <- list()
+  for (var in intersect(names(specs), names(xlevels))) {
+    m <- .spicy_contrast_matrix(specs[[var]], xlevels[[var]], default = FALSE)
+    if (is.null(m) || !is.matrix(m) || ncol(m) == 0L) {
+      next
+    }
+    out[[var]] <- colnames(m) %||% as.character(seq_len(ncol(m)))
+  }
+  out
+}
+
+# The contrast specification of each factor of a fit, by variable: what
+# the fit stores (`fit$contrasts`, a matrix or a function name), else
+# the `contrasts` attribute of its model matrix. NULL when neither is
+# found.
+.spicy_contrast_specs <- function(fit) {
   specs <- tryCatch(fit$contrasts, error = function(e) NULL)
   if (is.null(specs)) {
     specs <- tryCatch(
@@ -704,32 +755,71 @@ detect_factor_term_meta <- function(fit) {
       error = function(e) NULL
     )
   }
-  if (is.null(specs) || length(specs) == 0L) {
-    return(list())
+  specs
+}
+
+# The contrast matrix of one factor from its specification: a matrix as
+# stored, or the function a name gives, applied to the levels (or to
+# their number). `default = FALSE` leaves out R's two defaults, whose
+# coefficient names the matchers read without the matrix. NULL when no
+# matrix comes out.
+.spicy_contrast_matrix <- function(spec, lvls, default = TRUE) {
+  if (is.matrix(spec)) {
+    return(spec)
   }
+  if (!is.character(spec) || length(spec) != 1L) {
+    return(NULL)
+  }
+  if (!default && spec %in% c("contr.treatment", "contr.poly")) {
+    return(NULL)
+  }
+  fn <- tryCatch(match.fun(spec), error = function(e) NULL)
+  if (is.null(fn)) {
+    return(NULL)
+  }
+  tryCatch(fn(lvls), error = function(e) {
+    tryCatch(fn(length(lvls)), error = function(e2) NULL)
+  })
+}
+
+# The factors under an INDICATOR coding, read off their contrast matrix
+# and not off the coefficient names: every column is 0 / 1 with a single
+# 1, and a single row is all zeros. That row is the reference; each
+# column belongs to the level of its 1. Covers R's default
+# (`contr.treatment`, first level), `contr.treatment(k, base = j)` with
+# or without names, and `contr.SAS` (last level). Per variable:
+# `reference`, the level; `suffix`, the column names R appends to the
+# variable to name the coefficients; `level`, the level of each column.
+# Sum, Helmert and polynomial codings are not indicator codings.
+.spicy_indicator_codings <- function(xlevels, specs) {
   out <- list()
+  if (is.null(specs) || length(specs) == 0L) {
+    return(out)
+  }
   for (var in intersect(names(specs), names(xlevels))) {
-    spec <- specs[[var]]
     lvls <- xlevels[[var]]
-    m <- NULL
-    if (is.matrix(spec)) {
-      m <- spec
-    } else if (
-      is.character(spec) &&
-        length(spec) == 1L &&
-        !spec %in% c("contr.treatment", "contr.poly")
+    m <- .spicy_contrast_matrix(specs[[var]], lvls)
+    if (
+      !is.matrix(m) ||
+        !is.numeric(m) ||
+        nrow(m) != length(lvls) ||
+        ncol(m) == 0L
     ) {
-      fn <- tryCatch(match.fun(spec), error = function(e) NULL)
-      if (!is.null(fn)) {
-        m <- tryCatch(fn(lvls), error = function(e) {
-          tryCatch(fn(length(lvls)), error = function(e2) NULL)
-        })
-      }
-    }
-    if (is.null(m) || !is.matrix(m) || ncol(m) == 0L) {
       next
     }
-    out[[var]] <- colnames(m) %||% as.character(seq_len(ncol(m)))
+    ones <- m == 1
+    if (!all(ones | m == 0) || !all(colSums(ones) == 1L)) {
+      next
+    }
+    zero <- which(rowSums(ones) == 0L)
+    if (length(zero) != 1L) {
+      next
+    }
+    out[[var]] <- list(
+      reference = lvls[[zero]],
+      suffix = colnames(m) %||% as.character(seq_len(ncol(m))),
+      level = lvls[apply(ones, 2L, which)]
+    )
   }
   out
 }
@@ -1097,7 +1187,12 @@ detect_factor_term_meta <- function(fit) {
 # For poly contrasts `factor_level` holds the suffix (e.g. ".L") --
 # the renderer treats it as the sub-row label under the factor group
 # header.
-match_coef_to_factor <- function(coef_name, xlevels, contrast_suffixes = NULL) {
+match_coef_to_factor <- function(
+  coef_name,
+  xlevels,
+  contrast_suffixes = NULL,
+  indicator = NULL
+) {
   if (coef_name == "(Intercept)") {
     return(NULL)
   }
@@ -1119,6 +1214,19 @@ match_coef_to_factor <- function(coef_name, xlevels, contrast_suffixes = NULL) {
     }
     suffix <- substring(coef_name, nchar(var) + 1L)
     lvls <- xlevels[[var]]
+    # Indicator coding (`.spicy_indicator_codings()`): the column is the
+    # level of its 1, whatever its name -- `contr.treatment(3, base = 2)`
+    # names its columns "1" and "3", the levels A and C. Under R's default
+    # the column name is the level, and the match below gives the same.
+    ind <- indicator[[var]]
+    if (!is.null(ind) && suffix %in% ind$suffix) {
+      lvl <- ind$level[[match(suffix, ind$suffix)]]
+      return(list(
+        factor_term = var,
+        factor_level = lvl,
+        factor_level_pos = match(lvl, lvls)
+      ))
+    }
     # Treatment-contrast match: suffix equals one of the actual levels.
     # Carry the level's position in the original `levels()` vector so the
     # renderer can sort rows by factor-level order rather than alphabetical
