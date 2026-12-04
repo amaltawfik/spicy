@@ -101,6 +101,10 @@ row-wise summaries.
 - **Univariable screening** with `table_regression_uv()`:
   one-predictor-at-a-time models merged with the multivariable fit,
   per-predictor n and events, for `glm`, `lm`, and Cox outcomes.
+- **One exposure, several outcomes** with
+  `table_regression_outcomes()`: one model per outcome, each with the
+  same exposure and covariates, and p-values adjusted across the
+  outcomes by default.
 - **Journal styles** with `spicy_style()`: `style = "jama"`,
   `"nejm"`, `"lancet"`, `"annals"`, `"apa"`, or `"aer"` restyles any
   table, every rule sourced from each style's published guidelines. For
