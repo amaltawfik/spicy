@@ -388,6 +388,21 @@
   and `"aicc"`: a design-based fit has no likelihood. The row was left
   out. Beside another model, the cell of the design model is a dash.
 
+* No cell shows a signed zero: an estimate of -0.002 at two decimals
+  prints `0.00`, where it printed `-0.00`, and a difference that rounds
+  to zero prints `0.00` rather than `+0.00`. The bound of an interval
+  keeps its sign, which tells on which side of zero the interval ends.
+
+* `note_add` puts its sentences before the definitions of the
+  abbreviations, where it put them after. Under a style that sets the
+  abbreviations on a line of their own (`"jama"`), nothing changes. The
+  source of the data goes in the new `note_source`.
+
+* `table_regression_uv()` heads the sample size of each model `n`, where
+  it wrote `N`, and its note says "n varies by predictor". The column of
+  the data frame is named `"Univariable: n"`. `N` stays the size of the
+  whole sample, in the note.
+
 ## New features
 
 * New `table_regression_outcomes()`, experimental: one exposure across
@@ -679,7 +694,33 @@
   IV, panel, tobit and quantile models; generalized additive, beta and
   sample-selection models; rms fits; regression under a survey design.
 
+* The table functions gain `note_source`, for the source of the data or
+  the credit line of a table taken from another work:
+  `note_source = "Source: Swiss Health Survey 2022."`. It is printed as
+  typed and closes the general note, after the definitions of the
+  abbreviations and before the legend of the stars.
+
 ## Improvements and bug fixes
+
+* The sentence "Missing values removed" of a note counted, for a
+  variable, rows that were already out of the table: a row with a
+  missing `by`, with a missing or zero weight and, in `table_outcome()`,
+  with a missing outcome. Each count now leaves those rows out. This
+  concerns `table_categorical()`, `table_continuous()`,
+  `table_continuous_lm()`, `table_continuous_svy()` and
+  `table_outcome()`.
+
+* In a French note, a range of numbers takes the hyphen ("1163-1175"),
+  not the en dash of English.
+
+* `table_continuous()` defines CI as "confidence interval of the mean"
+  when the interval of the mean is the only interval of the table.
+
+* The summary column of `table_battery()` ("A + B") no longer breaks
+  its header after the "+".
+
+* The help pages of the table functions gain a section *Rounding*: a
+  tie goes to the even digit, so that 6.25 prints as `6.2`.
 
 * The article *Summary tables from a survey design* said that the
   normal interval of `survey::svyby()` is about 3% narrower than the
@@ -1027,8 +1068,9 @@
   console shows it. Excel rounds such a value otherwise than R: a
   percentage of 6.25 at one decimal, printed `6.2`, was a number that
   Excel showed as `6.3`. This concerned `table_categorical()`,
-  `table_regression()` and the workbook of `code_book()`. A negative
-  value printed `-0.00`, which Excel showed as `0.00`, keeps its minus.
+  `table_regression()` and the workbook of `code_book()`. The bound of
+  an interval printed `-0.00`, which Excel showed as `0.00`, keeps its
+  minus.
 
 * `tinytable::save_tt()` writes the PNG of a `table_regression()`,
   `table_regression_uv()` or `table_continuous_lm()` table. It wrote no
