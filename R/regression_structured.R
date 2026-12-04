@@ -674,16 +674,7 @@ build_structured_body <- function(
   }
 
   # --- Body rows (per term) ---
-  term_meta <- unique(coefs[, c(
-    "term",
-    "order_idx",
-    "is_reference",
-    "is_intercept",
-    "factor_term",
-    "factor_level"
-  )])
-  term_meta <- term_meta[order(term_meta$order_idx), , drop = FALSE]
-  rownames(term_meta) <- NULL
+  term_meta <- .reg_term_meta(coefs)
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
   ref_level_map <- aligned$factor_ref_levels %||%
@@ -1422,7 +1413,20 @@ build_structured_body <- function(
     # contrasts against a baseline level while its B / p cells hold
     # polynomial trends, and those were being blanked out.
     if (isTRUE(long_row$is_reference[1L]) && !identical(cs$token, "n_events")) {
-      status[[e$name]] <- "reference"
+      # A row the models disagree on is unmarked: this model's estimate
+      # cell carries the mark, its other cells stay blank, as in
+      # build_body_row().
+      mark <- if (isTRUE(rt$is_reference)) {
+        NA_character_
+      } else {
+        .reg_ref_cell_mark(cs, reference_label)
+      }
+      if (is.na(mark)) {
+        status[[e$name]] <- "reference"
+      } else if (nzchar(mark) && identical(e$source, "estimate")) {
+        status[[e$name]] <- "reference"
+        display[[e$name]] <- mark
+      }
       next
     }
     if (is_events) {

@@ -542,6 +542,45 @@ align_frames <- function(
 }
 
 
+# One display row per term, in canonical order: the row metadata the
+# console body and the structured body both walk. A level that is the
+# reference in one model and a coefficient in another (two models that
+# disagree on the reference of a factor) is ONE row, and an unmarked one:
+# the mark is true of some columns only, so the cell of each model that
+# takes the level as its reference carries it instead
+# (`.reg_ref_cell_mark()`). When the models agree, nothing changes.
+.reg_term_meta <- function(coefs) {
+  meta <- coefs[, c(
+    "term",
+    "order_idx",
+    "is_reference",
+    "is_intercept",
+    "factor_term",
+    "factor_level"
+  )]
+  is_ref <- meta$is_reference %in% TRUE
+  mixed <- meta$term %in% meta$term[is_ref] & meta$term %in% meta$term[!is_ref]
+  meta$is_reference[mixed] <- FALSE
+  meta <- unique(meta)
+  meta <- meta[order(meta$order_idx), , drop = FALSE]
+  rownames(meta) <- NULL
+  meta
+}
+
+# The cell of a model whose reference is a level the row leaves unmarked
+# (`.reg_term_meta()`): the estimate cell carries the reference mark of
+# the table, the others stay blank. The mark is `reference_label`, so it
+# follows the language and the user's wording; a suffix that opens on
+# punctuation (", ref.") loses it, as it no longer follows a level.
+.reg_ref_cell_mark <- function(cs, reference_label) {
+  if (identical(cs$fields, "estimate")) {
+    sub("^[,;:]\\s*", "", reference_label)
+  } else {
+    ""
+  }
+}
+
+
 # Reorder a term sequence so that coefs sharing the same `factor_term`
 # stay contiguous (in factor-level order). Non-factor terms keep their
 # relative order. Reference rows of the group land first within their

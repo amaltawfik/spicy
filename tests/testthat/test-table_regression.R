@@ -751,11 +751,13 @@ test_that("labels - the reference level is named as its coefficient", {
   tbl <- table_regression(lm(mpg ~ cyl, data = mt), labels = lab[1L])
   err <- tryCatch(inline(tbl, cyl, "4", "b"), error = identity)
   expect_match(conditionMessage(err), "reference category")
-  # Two models whose references differ: the row is renamed in both.
+  # Two models whose references differ: one row, renamed, and unmarked;
+  # the mark moves to the cell of the model whose reference it is.
   m4 <- lm(mpg ~ cyl, data = mt)
   m6 <- lm(mpg ~ cyl, data = transform(mt, cyl = relevel(cyl, "6")))
   out <- table_regression(list(m4, m6), labels = lab[1L])
-  expect_true("  Four (ref.)" %in% out$Variable)
+  expect_identical(sum(out$Variable == "  Four"), 1L)
+  expect_false(any(grepl("(ref.)", out$Variable, fixed = TRUE)))
   expect_false(any(grepl("^  4", out$Variable)))
   # A factor with no reference row keeps its unknown-name warning.
   ord <- lm(mpg ~ cyl, data = transform(mt, cyl = factor(cyl, ordered = TRUE)))
@@ -1657,8 +1659,10 @@ test_that("no-intercept formula – works with multi-model nested lookalike", {
   # likelihood sense). Validate that the rendering does not crash.
   out <- table_regression(list(m_with_int, m_no_int))
   expect_s3_class(out, "spicy_regression_table")
-  # Reference-row from M1 still shown for M2 the same factor group
-  expect_true(any(grepl("\\(ref\\.\\)", out$Variable)))
+  # Level 4 is M1's reference and an M2 coefficient: one row, the mark
+  # in M1's estimate cell.
+  expect_identical(sum(trimws(out$Variable) == "4"), 1L)
+  expect_true("(ref.)" %in% trimws(out[["Model 1: B"]]))
 })
 
 

@@ -272,16 +272,7 @@ render_regression_table <- function(
   }
 
   # One render row per unique term (in canonical order).
-  term_meta <- unique(coefs[, c(
-    "term",
-    "order_idx",
-    "is_reference",
-    "is_intercept",
-    "factor_term",
-    "factor_level"
-  )])
-  term_meta <- term_meta[order(term_meta$order_idx), , drop = FALSE]
-  rownames(term_meta) <- NULL
+  term_meta <- .reg_term_meta(coefs)
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
   ref_level_map <- aligned$factor_ref_levels %||%
@@ -1285,7 +1276,13 @@ build_body_row <- function(
       isTRUE(long_row$is_reference[1L]) &&
         !identical(cs$token, "n_events")
     ) {
-      cells[[cs$col_name]] <- spicy_str("cell_undefined")
+      # A row the models disagree on is unmarked; this model's cell says
+      # the level is its reference (`.reg_term_meta()`).
+      cells[[cs$col_name]] <- if (isTRUE(term_row$is_reference)) {
+        spicy_str("cell_undefined")
+      } else {
+        .reg_ref_cell_mark(cs, reference_label)
+      }
       next
     }
     # Variance-component cells no number expresses (see
