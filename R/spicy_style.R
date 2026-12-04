@@ -569,7 +569,7 @@
 #'   decimals are never grouped. The exceptions: degrees of freedom,
 #'   p-values, codes and positions (the values of [code_book()]), and
 #'   any text the user writes (labels, notes, titles). A year is grouped
-#'   like any number: a variable of years summarised by
+#'   like any number: a variable of years summarized by
 #'   [table_continuous()] shows "2,023". A column that aligns its numbers
 #'   on the decimal mark stays aligned. It cannot be a digit, the decimal
 #'   mark or a minus sign. [freq()] and [cross_tab()], which take no `style`, read it from

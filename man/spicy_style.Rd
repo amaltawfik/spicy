@@ -173,7 +173,7 @@ means, estimates, interval bounds, test statistics, fit statistics
 decimals are never grouped. The exceptions: degrees of freedom,
 p-values, codes and positions (the values of \code{\link[=code_book]{code_book()}}), and
 any text the user writes (labels, notes, titles). A year is grouped
-like any number: a variable of years summarised by
+like any number: a variable of years summarized by
 \code{\link[=table_continuous]{table_continuous()}} shows "2,023". A column that aligns its numbers
 on the decimal mark stays aligned. It cannot be a digit, the decimal
 mark or a minus sign. \code{\link[=freq]{freq()}} and \code{\link[=cross_tab]{cross_tab()}}, which take no \code{style}, read it from
