@@ -467,7 +467,13 @@ test_that(".xl_cell() writes a number Excel shows as the console does, or text",
     cell("12.38 (1, 29)", 12.3812, spicy:::.xl_spec(2, suffix = " (1, 29)")),
     list(value = 12.3812, numfmt = "0.00\" (1, 29)\"")
   )
-  # A negative value printed "-0.00": a section for the negative values,
+  # A negative estimate the console prints "0.00": the typed value under
+  # the column's format, which Excel shows "0.00" too.
+  expect_identical(
+    cell("0.00", -0.0038, spec2),
+    list(value = -0.0038, numfmt = "0.00")
+  )
+  # A negative bound printed "-0.00": a section for the negative values,
   # in that cell only; the other cells keep the column's format.
   expect_identical(
     cell("-0.00", -0.0038, spec2),

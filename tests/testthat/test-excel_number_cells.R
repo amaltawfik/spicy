@@ -175,22 +175,32 @@ test_that("a value half way between two displays is written as the console shows
       })
   )
   expect_true(2.67 %in% read(function(...) table_continuous(d, x, ...)))
-  # "-0.00": the typed value, under a format with a negative section.
+  # A mean of -0.001 prints "0.00": the typed value, under a format of one
+  # section, which Excel shows "0.00" too. A bound printed "-0.00" keeps
+  # its sign: the typed value, under a format with a negative section.
   path <- tempfile(fileext = ".xlsx")
   on.exit(unlink(path), add = TRUE)
   table_continuous(d, z, output = "excel", excel_path = path)
   wb <- openxlsx2::wb_load(path)
   cc <- wb$worksheets[[1L]]$sheet_data$cc
+  code_of <- function(m) {
+    xf <- wb$styles_mgr$styles$cellXfs[[as.integer(m$c_s) + 1L]]
+    id <- sub('.*numFmtId="([0-9]+)".*', "\\1", xf)
+    if (identical(id, "2")) {
+      return('formatCode="0.00"')
+    }
+    grep(
+      paste0('numFmtId="', id, '"'),
+      wb$styles_mgr$styles$numFmts,
+      value = TRUE
+    )
+  }
   m <- cc[cc$r == "B5", ]
   expect_equal(as.numeric(m$v), -0.001)
-  xf <- wb$styles_mgr$styles$cellXfs[[as.integer(m$c_s) + 1L]]
-  id <- sub('.*numFmtId="([0-9]+)".*', "\\1", xf)
-  code <- grep(
-    paste0('numFmtId="', id, '"'),
-    wb$styles_mgr$styles$numFmts,
-    value = TRUE
-  )
-  expect_match(code, 'formatCode="0.00;-0.00"', fixed = TRUE)
+  expect_false(grepl(";-0.00", code_of(m), fixed = TRUE))
+  ll <- cc[cc$r == "F5", ]
+  expect_lt(as.numeric(ll$v), 0)
+  expect_match(code_of(ll), 'formatCode="0.00;-0.00"', fixed = TRUE)
 })
 
 test_that("the regression sheets write each one-number cell as a number", {

@@ -170,7 +170,9 @@ print.spicy_assoc_detail <- function(
         # as `cross_tab()` and the `table_*()` family.
         format_p_value(v, decimal_mark = ".", digits = 3L)
       } else {
-        formatC(v, format = "f", digits = digits, decimal.mark = ".")
+        s <- formatC(v, format = "f", digits = digits, decimal.mark = ".")
+        # A bound keeps the sign of a zero, the other values do not.
+        if (nm %in% c("ci_lower", "ci_upper")) s else .unsign_zero(s)
       }
     },
     character(1)
@@ -2021,11 +2023,13 @@ print.spicy_assoc_table <- function(
   digits = attr(x, "digits") %||% 3L,
   ...
 ) {
-  fmt_num <- function(v) {
+  # `signed_zero = TRUE` for a bound, which keeps the sign of a zero.
+  fmt_num <- function(v, signed_zero = FALSE) {
+    s <- formatC(v, format = "f", digits = digits, decimal.mark = ".")
     ifelse(
       is.na(v),
       spicy_str("cell_undefined"),
-      formatC(v, format = "f", digits = digits, decimal.mark = ".")
+      if (signed_zero) s else .unsign_zero(s)
     )
   }
   # APA-style p-value via the shared `format_p_value()` helper:
@@ -2048,8 +2052,8 @@ print.spicy_assoc_table <- function(
     Measure = format(x$measure, justify = "left"),
     Estimate = fmt_num(x$estimate),
     SE = fmt_num(x$se),
-    `CI lower` = fmt_num(x$ci_lower),
-    `CI upper` = fmt_num(x$ci_upper),
+    `CI lower` = fmt_num(x$ci_lower, signed_zero = TRUE),
+    `CI upper` = fmt_num(x$ci_upper, signed_zero = TRUE),
     p = fmt_p(x$p_value)
   )
   widths <- vapply(

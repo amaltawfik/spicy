@@ -2174,11 +2174,14 @@ comparable_nobs <- function(fit_prev, fit_curr) {
 # at the point and the substitution happens after the sign, so the
 # session's `options(OutDec)` reaches neither.
 format_signed <- function(x, digits, decimal_mark = ".") {
-  s <- formatC(x, format = "f", digits = digits, decimal.mark = ".")
+  s <- .unsign_zero(
+    formatC(x, format = "f", digits = digits, decimal.mark = ".")
+  )
   if (!identical(decimal_mark, ".")) {
     s <- chartr(".", decimal_mark, s)
   }
-  if (is.finite(x) && x > 0 && !startsWith(s, "+")) {
+  # A difference that shows as zero takes no sign, "+" no more than "-".
+  if (is.finite(x) && x > 0 && !startsWith(s, "+") && grepl("[1-9]", s)) {
     s <- paste0("+", s)
   }
   s

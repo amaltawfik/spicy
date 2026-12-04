@@ -2294,6 +2294,40 @@ test_that("AUDIT B8: zero stays as 0.00 (no scientific)", {
   expect_equal(spicy:::format_number(0, 2L), "0.00")
 })
 
+test_that("a value that shows as zero shows no sign, except a bound", {
+  fn <- spicy:::format_number
+  expect_identical(fn(-0.002, 2L), "0.00")
+  expect_identical(fn(-0.002, 2L, signed_zero = TRUE), "-0.00")
+  expect_identical(fn(-0.006, 2L), "-0.01")
+  expect_identical(fn(-0.006, 2L, signed_zero = TRUE), "-0.01")
+  expect_identical(fn(0, 2L), "0.00")
+  expect_identical(fn(0, 2L, signed_zero = TRUE), "0.00")
+  # The decimal mark is the one asked for, with or without the sign.
+  expect_identical(fn(-0.002, 2L, ","), "0,00")
+  expect_identical(fn(-0.002, 2L, ",", signed_zero = TRUE), "-0,00")
+  expect_identical(fn(c(-0.002, -0.006), 2L, ","), c("0,00", "-0,01"))
+  # The helper reads the text, whatever the mark or the leading zero.
+  expect_identical(
+    spicy:::.unsign_zero(c("-0.00", "-.00", "-0,000", "-0.01", "-1", NA)),
+    c("0.00", ".00", "0,000", "-0.01", "-1", NA)
+  )
+})
+
+test_that("an estimate that rounds to zero shows no sign, its bound keeps it", {
+  # B = -0.002 and a lower bound of -0.004: a slope of exactly -0.002, the
+  # residual scaled to put the bound there.
+  set.seed(42)
+  n <- 400
+  x <- as.numeric(scale(rnorm(n)))
+  e <- as.numeric(scale(resid(lm(rnorm(n) ~ x))))
+  fit <- lm(y ~ x, data = data.frame(x = x, y = -0.002 * x + 0.02 * e))
+  expect_equal(unname(coef(fit)[["x"]]), -0.002, tolerance = 1e-8)
+  expect_equal(unname(confint(fit)["x", 1L]), -0.004, tolerance = 0.01)
+  out <- capture.output(print(table_regression(fit)))
+  row <- grep("^ x ", out, value = TRUE)
+  expect_match(row, "\u2502 +0\\.00 +0\\.00 +\\[-0\\.00, -0\\.00\\]")
+})
+
 test_that("AUDIT B8: glm exp huge OR display is readable", {
   fit <- glm(am ~ mpg + wt, data = mtcars, family = binomial)
   out <- table_regression(fit, exponentiate = TRUE)

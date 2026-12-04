@@ -2128,7 +2128,13 @@ build_structured_body <- function(
     # Fit statistics and counts never turn scientific (format_fixed()).
     format_fixed(val, precision, decimal_mark)
   } else {
-    format_number(val, precision, decimal_mark)
+    # An interval bound keeps the sign of a zero, as in the console.
+    format_number(
+      val,
+      precision,
+      decimal_mark,
+      signed_zero = isTRUE(cfmt$bound)
+    )
   }
   if (identical(cfmt$p_style, "apa")) {
     s <- sub("^0(?=[\\.,])", "", s, perl = TRUE)
@@ -2455,7 +2461,10 @@ build_structured_body <- function(
     fit_stat = fit_stat,
     signif = col_meta_entry$signif,
     # The df text of a change test, the literal of its Excel format.
-    suffix = suffix
+    suffix = suffix,
+    # An interval bound, which keeps the sign of a zero. Per row, because
+    # a stacked table puts the cells of several panels in one column.
+    bound = !is.null(col_meta_entry$ci_role)
   )
 }
 

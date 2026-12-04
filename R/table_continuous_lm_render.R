@@ -615,12 +615,14 @@ build_wide_display_df_continuous_lm <- function(
           out[[ci_ll_name]][i] <- format_number(
             block$estimate_ci_lower[test_row],
             d_var,
-            decimal_mark
+            decimal_mark,
+            signed_zero = TRUE
           )
           out[[ci_ul_name]][i] <- format_number(
             block$estimate_ci_upper[test_row],
             d_var,
-            decimal_mark
+            decimal_mark,
+            signed_zero = TRUE
           )
         }
         if (any(no_data) && contrast_shown) {
@@ -641,12 +643,14 @@ build_wide_display_df_continuous_lm <- function(
         out[[ci_ll_name]][i] <- format_number(
           block$estimate_ci_lower[1],
           d_var,
-          decimal_mark
+          decimal_mark,
+          signed_zero = TRUE
         )
         out[[ci_ul_name]][i] <- format_number(
           block$estimate_ci_upper[1],
           d_var,
-          decimal_mark
+          decimal_mark,
+          signed_zero = TRUE
         )
       }
     }
@@ -675,12 +679,14 @@ build_wide_display_df_continuous_lm <- function(
         es_lo <- format_number(
           block$es_ci_lower[1],
           effect_size_digits,
-          decimal_mark
+          decimal_mark,
+          signed_zero = TRUE
         )
         es_hi <- format_number(
           block$es_ci_upper[1],
           effect_size_digits,
-          decimal_mark
+          decimal_mark,
+          signed_zero = TRUE
         )
         if (nzchar(es_str) && nzchar(es_lo) && nzchar(es_hi)) {
           sep <- ci_bracket_separator(decimal_mark)

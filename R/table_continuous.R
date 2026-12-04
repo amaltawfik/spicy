@@ -3559,7 +3559,9 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
   p_digits = 3L,
   decimal_mark = "."
 ) {
-  fmt <- function(v, d = digits) {
+  # `signed_zero = TRUE` for an interval bound, which keeps the sign of a
+  # zero (`.unsign_zero()`).
+  fmt <- function(v, d = digits, signed_zero = FALSE) {
     # `d` holds one number of decimals per value under a named `digits`,
     # and `formatC()` takes a single one.
     out <- if (length(d) > 1L) {
@@ -3572,6 +3574,9 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
       )
     } else {
       formatC(v, format = "f", digits = d, decimal.mark = ".")
+    }
+    if (!signed_zero) {
+      out <- .unsign_zero(out)
     }
     if (decimal_mark != ".") {
       out <- sub("\\.", decimal_mark, out)
@@ -3588,7 +3593,9 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
     if (is.na(stat)) {
       return("")
     }
-    s <- formatC(stat, format = "f", digits = 2L, decimal.mark = ".")
+    s <- .unsign_zero(
+      formatC(stat, format = "f", digits = 2L, decimal.mark = ".")
+    )
     if (decimal_mark != ".") {
       s <- sub("\\.", decimal_mark, s)
     }
@@ -3642,12 +3649,13 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
       return("")
     }
     label <- es_labels[[es_type]]
-    v <- formatC(
+    # The bounds below keep the sign of a zero, the estimate does not.
+    v <- .unsign_zero(formatC(
       es_value,
       format = "f",
       digits = effect_size_digits,
       decimal.mark = "."
-    )
+    ))
     if (decimal_mark != ".") {
       v <- sub("\\.", decimal_mark, v)
     }
@@ -3728,11 +3736,13 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
   row_digits = NULL
 ) {
   fmt <- fmts$fmt
+  # An interval bound keeps the sign of a zero.
   fmt_col <- function(v, e) {
+    bound <- !is.null(e$ci_role)
     if (is.null(row_digits) || isTRUE(e$table_digits)) {
-      fmt(v)
+      fmt(v, signed_zero = bound)
     } else {
-      fmt(v, row_digits)
+      fmt(v, row_digits, signed_zero = bound)
     }
   }
   bracket_sep <- fmts$bracket_sep

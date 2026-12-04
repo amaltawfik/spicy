@@ -1094,9 +1094,19 @@ cross_tab <- function(
             assoc_line <- paste0(
               assoc_line,
               spicy_str("note_assoc_ci"),
-              format_number(ci_lo, digits = 2L, decimal_mark = decimal_mark),
+              format_number(
+                ci_lo,
+                digits = 2L,
+                decimal_mark = decimal_mark,
+                signed_zero = TRUE
+              ),
               ci_bracket_separator(decimal_mark),
-              format_number(ci_hi, digits = 2L, decimal_mark = decimal_mark),
+              format_number(
+                ci_hi,
+                digits = 2L,
+                decimal_mark = decimal_mark,
+                signed_zero = TRUE
+              ),
               "]"
             )
           }

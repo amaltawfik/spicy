@@ -2835,7 +2835,9 @@ table_categorical <- function(
     format_p_value(p, decimal_mark, digits = p_digits)
   }
 
-  fmt_v <- function(v) {
+  # `signed_zero = TRUE` for a bound of its interval, which keeps the
+  # sign of a zero (`.unsign_zero()`).
+  fmt_v <- function(v, signed_zero = FALSE) {
     if (is.na(v)) {
       return("")
     }
@@ -2845,6 +2847,9 @@ table_categorical <- function(
       digits = effect_size_digits,
       decimal.mark = "."
     )
+    if (!signed_zero) {
+      s <- .unsign_zero(s)
+    }
     # The association measure is bounded, so it follows the same
     # leading-zero policy as a p-value: dropped under a decimal point,
     # kept under a comma mark or under a style that says so
@@ -2871,12 +2876,12 @@ table_categorical <- function(
     if (is.na(v)) {
       return(undefined_cell)
     }
-    s <- formatC(
+    s <- .unsign_zero(formatC(
       v,
       format = "f",
       digits = effect_size_digits,
       decimal.mark = "."
-    )
+    ))
     if (decimal_mark != ".") {
       s <- sub("\\.", decimal_mark, s)
     }
@@ -5165,8 +5170,18 @@ table_categorical <- function(
       }
       if (show_assoc && assoc_ci) {
         if (mode == "char") {
-          r0[[.CAT_KEY_CI_LL]] <- fmt_stat(sv$ci_lower[1], fmt_v, measure_asked)
-          r0[[.CAT_KEY_CI_UL]] <- fmt_stat(sv$ci_upper[1], fmt_v, measure_asked)
+          # A bound keeps the sign of a zero.
+          fmt_bound <- function(v) fmt_v(v, signed_zero = TRUE)
+          r0[[.CAT_KEY_CI_LL]] <- fmt_stat(
+            sv$ci_lower[1],
+            fmt_bound,
+            measure_asked
+          )
+          r0[[.CAT_KEY_CI_UL]] <- fmt_stat(
+            sv$ci_upper[1],
+            fmt_bound,
+            measure_asked
+          )
         } else {
           r0[[.CAT_KEY_CI_LL]] <- sv$ci_lower[1]
           r0[[.CAT_KEY_CI_UL]] <- sv$ci_upper[1]

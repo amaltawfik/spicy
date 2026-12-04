@@ -553,14 +553,25 @@ resolve_variable_labels <- function(data, cols, labels) {
 # preserves table readability and decimal alignment. Matches the
 # convention used by parameters / modelsummary / Stata, which all
 # auto-switch around the same magnitudes.
-format_number <- function(x, digits = 2L, decimal_mark = ".") {
+#
+# A value that shows as zero at the precision asked shows no sign
+# (`.unsign_zero()`): -0.002 at two decimals is "0.00". An interval bound
+# keeps it (`signed_zero = TRUE`), because there the sign says on which
+# side of zero the bound falls.
+format_number <- function(
+  x,
+  digits = 2L,
+  decimal_mark = ".",
+  signed_zero = FALSE
+) {
   if (length(x) > 1L) {
     return(vapply(
       x,
       format_number,
       character(1),
       digits = digits,
-      decimal_mark = decimal_mark
+      decimal_mark = decimal_mark,
+      signed_zero = signed_zero
     ))
   }
   if (is.na(x)) {
@@ -595,10 +606,25 @@ format_number <- function(x, digits = 2L, decimal_mark = ".") {
   } else {
     out <- formatC(x, digits = digits, format = "f", decimal.mark = ".")
   }
+  if (!signed_zero) {
+    out <- .unsign_zero(out)
+  }
   if (!identical(decimal_mark, ".")) {
     out <- chartr(".", decimal_mark, out)
   }
   out
+}
+
+# Internal: the minus sign of a number whose every displayed digit is
+# zero, taken off ("-0.00" becomes "0.00", "-.00" becomes ".00"). The
+# one rule of every cell formatter of the package: no cell shows a
+# signed zero, except an interval bound, whose caller does not call this.
+# Read on the ASCII text a formatter writes, before any minus becomes
+# U+2212; the decimal mark may already be in place.
+.unsign_zero <- function(s) {
+  zero <- !is.na(s) & grepl("^-[^1-9]*0[^1-9]*$", s)
+  s[zero] <- substring(s[zero], 2L)
+  s
 }
 
 # The sprintf() twin, for the FOOTER SENTENCES that migrated off

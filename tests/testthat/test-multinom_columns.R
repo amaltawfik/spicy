@@ -46,11 +46,16 @@ test_that("columns-layout cells match the summary(fit) oracle", {
   se <- summary(fit)$standard.errors
   z <- b / se
   p <- 2 * pnorm(-abs(z))
-  # trimws(): cells carry decimal-alignment padding.
+  # trimws(): cells carry decimal-alignment padding. An estimate that
+  # shows as zero shows no sign (one category's age, -0.00 to the R print).
   for (cat in c("Student", "Unemployed", "Inactive")) {
     expect_identical(
       trimws(df[df$Variable == "age", paste0(cat, ": B")]),
-      formatC(b[cat, "age"], format = "f", digits = 2)
+      sub(
+        "^-(0\\.00)$",
+        "\\1",
+        formatC(b[cat, "age"], format = "f", digits = 2)
+      )
     )
     expect_identical(
       trimws(df[df$Variable == "age", paste0(cat, ": SE")]),

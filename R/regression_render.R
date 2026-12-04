@@ -1501,11 +1501,12 @@ format_cell_value <- function(
     }
     ci_sep <- ci_bracket_separator(decimal_mark)
     ci_brackets <- .style_ci_brackets()
+    # A bound keeps the sign of a zero: it says which side of zero.
     return(paste0(
       ci_brackets[[1L]],
-      format_number(lo, digits_to_use, decimal_mark),
+      format_number(lo, digits_to_use, decimal_mark, signed_zero = TRUE),
       ci_sep,
-      format_number(hi, digits_to_use, decimal_mark),
+      format_number(hi, digits_to_use, decimal_mark, signed_zero = TRUE),
       ci_brackets[[2L]]
     ))
   }
@@ -2685,7 +2686,9 @@ format_fit_stat_value <- function(
 # 1e7 lost its decimals. Below 1e7 this prints what `format_number()`
 # prints. Shared by the console and the string engines (`.cell_to_string()`).
 format_fixed <- function(x, digits, decimal_mark = ".") {
-  out <- formatC(x, format = "f", digits = digits, decimal.mark = ".")
+  out <- .unsign_zero(
+    formatC(x, format = "f", digits = digits, decimal.mark = ".")
+  )
   if (!identical(decimal_mark, ".")) {
     out <- chartr(".", decimal_mark, out)
   }
