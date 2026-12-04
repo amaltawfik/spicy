@@ -2993,8 +2993,8 @@ build_test_note <- function(
   # itself, so it holds only when no other interval of the table is
   # abbreviated CI: a CI of the median (`med_ci`) or of the effect size
   # (`other_ci`) brings back the registry's bare definition.
-  ci_of_mean <- ci_of_mean && !other_ci && !("med_ci" %in% tokens)
-  ci_items <- if (ci_of_mean) {
+  of_mean <- ci_of_mean && !other_ci && !("med_ci" %in% tokens)
+  ci_items <- if (of_mean) {
     list(.abbr("ci", term = spicy_str("abbrev_ci_mean")), "ll", "ul")
   } else {
     as.list(.abbrev_ci_bounds())
