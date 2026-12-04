@@ -399,6 +399,10 @@
   # the "factor = level" pairs, joined by the separator below.
   note_reference_categories = "Reference categories: %s.",
   note_reference_categories_sep = "; ",
+  # A reference the models of the table do not share: the level, then the
+  # models it is the reference of ("Men (Model 1)"), the items joined by
+  # `note_list_sep_comma`.
+  note_reference_categories_item = "%s (%s)",
   # The base category of a multinomial outcome, and the base alternative
   # of a conditional logit. One hole: the level, DATA.
   note_reference_outcome = "Reference outcome: %s.",

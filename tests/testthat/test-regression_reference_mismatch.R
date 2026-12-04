@@ -197,3 +197,95 @@ test_that("tinytable and Excel print the mark in the estimate cell", {
   expect_identical(x[[5L]][[ib]], "(ref.)")
   expect_true(is.na(x[[6L]][[ib]]))
 })
+
+# The styles that move the reference off the rows: the cell says it, and
+# the annotation or the note asserts nothing a model contradicts.
+.ref_mismatch_three <- function() {
+  dd <- .ref_mismatch_data()
+  d3 <- dd$d
+  d3$g <- stats::relevel(dd$d$g, "B")
+  list(
+    m1 = lm(y ~ sex + g, dd$d),
+    m2 = lm(y ~ sex + g, transform(dd$d, sex = stats::relevel(sex, "Women"))),
+    m3 = lm(y ~ sex + g, d3)
+  )
+}
+
+test_that("annotation: no header annotation for a factor the models disagree on", {
+  withr::local_options(spicy.language = "en")
+  m <- .ref_mismatch_three()
+  out <- capture.output(print(table_regression(
+    list(m$m1, m$m2),
+    reference_style = "annotation"
+  )))
+  # sex: two references, no annotation, the mark in the cells.
+  expect_true(any(grepl("^ sex:\\s+\\S\\s*$", out)))
+  expect_false(any(grepl("[ref: Men]", out, fixed = TRUE)))
+  expect_match(.ref_mismatch_rows(out, "Men"), "(ref.)", fixed = TRUE)
+  expect_match(.ref_mismatch_rows(out, "Women"), "(ref.)", fixed = TRUE)
+  # g: one reference, its annotation kept, no reference row.
+  expect_true(any(grepl("g: [ref: A]", out, fixed = TRUE)))
+  expect_length(.ref_mismatch_rows(out, "A"), 0L)
+
+  # Flat layout, three models: no "[vs ...]" on a factor they disagree on.
+  out <- capture.output(print(table_regression(
+    list(m$m1, m$m2, m$m3),
+    reference_style = "annotation",
+    factor_layout = "flat"
+  )))
+  expect_false(any(grepl("[vs ", out, fixed = TRUE)))
+  expect_length(grep("(ref.)", out, fixed = TRUE), 4L)
+})
+
+test_that("footer: each reference followed by the models it belongs to", {
+  withr::local_options(spicy.language = "en")
+  m <- .ref_mismatch_three()
+  note <- function(tbl) paste(capture.output(print(tbl)), collapse = " ")
+  out <- note(table_regression(list(m$m1, m$m2), reference_style = "footer"))
+  expect_match(
+    out,
+    "Reference categories: sex = Men (Model 1), Women (Model 2); g = A.",
+    fixed = TRUE
+  )
+  out <- note(table_regression(
+    list(m$m1, m$m2, m$m3),
+    reference_style = "footer"
+  ))
+  expect_match(
+    out,
+    paste0(
+      "Reference categories: sex = Men (Model 1, Model 3), Women (Model 2); ",
+      "g = A (Model 1, Model 2), B (Model 3)."
+    ),
+    fixed = TRUE
+  )
+  # The models' own labels name them.
+  out <- note(table_regression(
+    list(Crude = m$m1, Adjusted = m$m2),
+    reference_style = "footer"
+  ))
+  expect_match(out, "sex = Men (Crude), Women (Adjusted)", fixed = TRUE)
+  # A shared reference stays unattributed.
+  out <- note(table_regression(list(m$m1, m$m1), reference_style = "footer"))
+  expect_match(out, "Reference categories: sex = Men; g = A.", fixed = TRUE)
+
+  withr::local_options(spicy.language = "fr")
+  out <- note(table_regression(
+    list(m$m1, m$m2, m$m3),
+    reference_style = "footer"
+  ))
+  expect_match(
+    out,
+    paste0(
+      "sex = Men (Mod\u00E8le 1, Mod\u00E8le 3), Women (Mod\u00E8le 2)",
+      "\u00A0; g = A (Mod\u00E8le 1, Mod\u00E8le 2), B (Mod\u00E8le 3)."
+    ),
+    fixed = TRUE
+  )
+  out <- capture.output(print(table_regression(
+    list(m$m1, m$m2),
+    reference_style = "annotation"
+  )))
+  expect_false(any(grepl("Men]", out, fixed = TRUE)))
+  expect_match(.ref_mismatch_rows(out, "Men"), "(r\u00E9f.)", fixed = TRUE)
+})

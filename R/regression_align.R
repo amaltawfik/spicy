@@ -419,8 +419,25 @@ align_frames <- function(
     }
   }
 
+  # A factor whose reference the models do not share: no header
+  # annotation can name its reference, so it has none, and its reference
+  # rows stay in every style, where the cell of each model says which
+  # level is its own (`.reg_term_meta()`).
+  ref_mixed <- .reg_ref_mixed_factors(
+    coefs_long$term,
+    coefs_long$is_reference,
+    coefs_long$factor_term
+  )
+  factor_ref_levels <- factor_ref_levels[
+    !names(factor_ref_levels) %in% ref_mixed
+  ]
+
   if (!identical(reference_style, "row")) {
-    coefs_long <- coefs_long[!coefs_long$is_reference, , drop = FALSE]
+    coefs_long <- coefs_long[
+      !coefs_long$is_reference | coefs_long$factor_term %in% ref_mixed,
+      ,
+      drop = FALSE
+    ]
     term_order <- intersect(term_order, unique(coefs_long$term))
   }
 
@@ -565,6 +582,18 @@ align_frames <- function(
   meta <- meta[order(meta$order_idx), , drop = FALSE]
   rownames(meta) <- NULL
   meta
+}
+
+# The factors whose reference the models do not share: one of their
+# levels is the reference of one model and a coefficient of another (two
+# references, or a fit without an intercept beside one with). Vectors
+# over the rows of every model; subordinate blocks are never such a
+# factor.
+.reg_ref_mixed_factors <- function(term, is_ref, factor) {
+  is_ref <- is_ref %in% TRUE
+  mixed <- term %in% term[is_ref] & term %in% term[!is_ref]
+  out <- unique(factor[mixed & !is.na(factor)])
+  out[!.reg_is_block(out)]
 }
 
 # The cell of a model whose reference is a level the row leaves unmarked

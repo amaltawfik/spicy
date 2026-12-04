@@ -781,14 +781,19 @@ test_that("labels - the reference label in the header and in the note", {
     "Reference categories: cyl = Four; am = Automatic.",
     fixed = TRUE
   )
-  # Two models whose references differ: each level its label.
+  # Two models whose references differ: each level its label, followed
+  # by the model it is the reference of.
   m6 <- lm(mpg ~ cyl, data = transform(mt, cyl = relevel(cyl, "6")))
   out <- table_regression(
     list(lm(mpg ~ cyl, data = mt), m6),
     labels = c(cyl4 = "Four", cyl6 = "Six"),
     reference_style = "footer"
   )
-  expect_match(attr(out, "note"), "cyl = Four; cyl = Six.", fixed = TRUE)
+  expect_match(
+    attr(out, "note"),
+    "cyl = Four (Model 1), Six (Model 2).",
+    fixed = TRUE
+  )
   withr::local_options(spicy.language = "fr")
   out <- table_regression(fit, labels = lab, reference_style = "footer")
   expect_match(attr(out, "note"), "cyl = Four\u00a0; am = Automatic.")

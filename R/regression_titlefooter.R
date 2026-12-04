@@ -4375,6 +4375,7 @@ build_reference_categories_footer_block_from_frames <- function(
   }
   pairs <- character(0)
   seen <- character(0)
+  ref_mixed <- .reg_ref_mixed_factors_from_frames(frames)
   for (f in frames) {
     coefs <- f$coefs
     if (is.null(coefs) || nrow(coefs) == 0L) {
@@ -4388,6 +4389,24 @@ build_reference_categories_footer_block_from_frames <- function(
       ft <- ref_rows$parent_var[i]
       lvl <- ref_rows$label[i]
       if (is.na(ft) || !nzchar(ft) || is.na(lvl) || !nzchar(lvl)) {
+        next
+      }
+      # A reference the models do not share: each level followed by the
+      # models it is the reference of, "sex = Men (Model 1), Women
+      # (Model 2)", once for the factor.
+      if (ft %in% ref_mixed) {
+        if (ft %in% seen) {
+          next
+        }
+        seen <- c(seen, ft)
+        pairs <- c(
+          pairs,
+          sprintf(
+            "%s = %s",
+            ft,
+            .reg_ref_levels_by_model(frames, ft, labels)
+          )
+        )
         next
       }
       key <- paste0(ft, "=", lvl)
@@ -4426,6 +4445,66 @@ build_reference_categories_footer_block_from_frames <- function(
   )
 }
 
+
+# `.reg_ref_mixed_factors()` over the coefficient rows of `frames`.
+.reg_ref_mixed_factors_from_frames <- function(frames) {
+  rows <- lapply(frames, function(f) {
+    cf <- f$coefs
+    if (
+      is.null(cf) || nrow(cf) == 0L || is.null(cf$is_ref) || is.null(cf$term)
+    ) {
+      return(NULL)
+    }
+    data.frame(
+      term = cf$term,
+      is_ref = cf$is_ref %in% TRUE,
+      factor = cf$parent_var,
+      stringsAsFactors = FALSE
+    )
+  })
+  rows <- do.call(rbind, rows)
+  if (is.null(rows)) {
+    return(character(0))
+  }
+  .reg_ref_mixed_factors(rows$term, rows$is_ref, rows$factor)
+}
+
+# The references of factor `ft` in a table whose models do not share it:
+# each level followed by the models it is the reference of, in the order
+# of the models, "Men (Model 1), Women (Model 2)" -- the item form of the
+# notes that give one value per model ("12 (Model 1), 9 (Model 2)").
+.reg_ref_levels_by_model <- function(frames, ft, labels = NULL) {
+  lvl <- vapply(
+    frames,
+    function(f) {
+      cf <- f$coefs
+      if (is.null(cf) || nrow(cf) == 0L) {
+        return(NA_character_)
+      }
+      hit <- which(isTRUE_vec(cf$is_ref) & cf$parent_var %in% ft)
+      if (length(hit) == 0L) NA_character_ else as.character(cf$label[hit[1L]])
+    },
+    character(1)
+  )
+  items <- vapply(
+    unique(lvl[!is.na(lvl)]),
+    function(l) {
+      refs <- vapply(
+        which(lvl %in% l),
+        function(i) .model_ref(frames, i),
+        character(1)
+      )
+      spicy_fmt(
+        "note_reference_categories_item",
+        .reg_ref_level_label(ft, l, labels),
+        .join_note_vars(refs)
+      )
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+  paste(items, collapse = spicy_str("note_list_sep_comma"))
+}
 
 # Vectorized isTRUE: maps each element to TRUE iff it is TRUE
 # (length-1, non-NA, non-FALSE). Used in the footer collector
