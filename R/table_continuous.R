@@ -902,6 +902,7 @@
 #' )
 #' }
 #'
+#' @inheritSection freq Rounding
 #' @export
 table_continuous <- function(
   data,

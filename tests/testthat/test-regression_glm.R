@@ -3696,3 +3696,35 @@ test_that("a glm.nb refit is standardized at dispersion 1, on z", {
     tolerance = 1e-12
   )
 })
+
+test_that("a tie rounds to the even digit, once, from the value R holds", {
+  x <- c(2.5, 6.25, 0.125, 2.675, -2.5)
+  digits <- c(0L, 1L, 2L, 2L, 0L)
+  want <- c("2", "6.2", "0.12", "2.67", "-2")
+  expect_identical(
+    mapply(function(v, d) format_number(v, d), x, digits, USE.NAMES = FALSE),
+    want
+  )
+  expect_identical(
+    mapply(function(v, d) format_fixed(v, d), x, digits, USE.NAMES = FALSE),
+    want
+  )
+  # The percentages of freq(): 1 in 40, 1 in 16, 1 in 800 and 107 in 4000
+  # are 2.5, 6.25, 0.125 and 2.675 percent.
+  pct <- function(k, n, digits) {
+    x <- factor(c(rep("a", k), rep("b", n - k)))
+    row <- grep(
+      "^ Valid +\u2502 a ",
+      utils::capture.output(print(freq(
+        x,
+        digits = digits
+      ))),
+      value = TRUE
+    )
+    sub("^.* ", "", trimws(row))
+  }
+  expect_identical(pct(1L, 40L, 0L), "2")
+  expect_identical(pct(1L, 16L, 1L), "6.2")
+  expect_identical(pct(1L, 800L, 2L), "0.12")
+  expect_identical(pct(107L, 4000L, 2L), "2.67")
+})

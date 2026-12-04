@@ -828,6 +828,7 @@ order_continuous_svy_tokens <- function(tokens) {
 #' @seealso [table_continuous()] for the data-frame sibling,
 #'   [table_categorical_svy()] for categorical variables,
 #'   [table_regression()] on a `survey::svyglm()` fit for a model.
+#' @inheritSection freq Rounding
 #' @export
 #'
 #' @examplesIf requireNamespace("survey", quietly = TRUE) && utils::packageVersion("survey") >= "4.5"

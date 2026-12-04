@@ -1174,6 +1174,7 @@
 #' )
 #' }
 #'
+#' @inheritSection freq Rounding
 #' @export
 table_continuous_lm <- function(
   data,

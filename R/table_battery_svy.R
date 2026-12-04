@@ -174,6 +174,7 @@
 #'
 #' @seealso [table_battery()] for the data-frame sibling,
 #'   [table_categorical_svy()] for one block of rows per variable.
+#' @inheritSection freq Rounding
 #' @export
 #'
 #' @examplesIf requireNamespace("survey", quietly = TRUE) && utils::packageVersion("survey") >= "4.5"

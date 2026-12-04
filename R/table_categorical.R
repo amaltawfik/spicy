@@ -2082,6 +2082,7 @@
 #' )
 #' }
 #'
+#' @inheritSection freq Rounding
 #' @export
 table_categorical <- function(
   data,

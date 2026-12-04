@@ -1758,6 +1758,7 @@
 #' Venables, W.N. & Ripley, B.D. (2002). *Modern applied statistics with
 #' S* (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}
 #'
+#' @inheritSection freq Rounding
 #' @export
 table_regression <- function(
   models,

@@ -352,6 +352,7 @@
 #' }
 #' }
 #'
+#' @inheritSection freq Rounding
 #' @export
 table_battery <- function(
   data,

@@ -702,6 +702,7 @@
 #'
 #' @seealso [table_categorical()] for the data-frame sibling,
 #'   [table_continuous_svy()] for continuous variables.
+#' @inheritSection freq Rounding
 #' @export
 #'
 #' @examplesIf requireNamespace("survey", quietly = TRUE) && utils::packageVersion("survey") >= "4.5"

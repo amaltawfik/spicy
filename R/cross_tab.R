@@ -185,6 +185,7 @@
 #' # APA-style p-value precision and European decimal mark
 #' cross_tab(sochealth, smoking, education, decimal_mark = ",", p_digits = 4)
 #'
+#' @inheritSection freq Rounding
 #' @export
 cross_tab <- function(
   data,

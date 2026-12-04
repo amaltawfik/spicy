@@ -809,6 +809,7 @@ abort_outcome_by_renamed <- function() {
 #'
 #' @seealso [table_continuous()] for the transposed shape,
 #'   [table_categorical()] for categorical outcomes.
+#' @inheritSection freq Rounding
 #' @export
 #'
 #' @examples

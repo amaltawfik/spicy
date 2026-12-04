@@ -541,6 +541,7 @@
 #' }
 #' }
 #'
+#' @inheritSection freq Rounding
 #' @export
 table_multiresponse <- function(
   data,
