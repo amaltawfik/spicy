@@ -408,7 +408,7 @@
 #' those the base leaves out. An item displayed with the label of a row the
 #' table adds is an error (class `spicy_label_collision`): choose another
 #' label in `labels`, or give the row another label, for example
-#' `options(spicy.labels = list(row_multiresponse_base = "N"))`.
+#' `options(spicy.labels = list(row_multiresponse_base = "n"))`.
 #' Declared missing values of a labelled column (`na_values`, `na_range`)
 #' are missing, as under the `user_na = TRUE` default of
 #' [table_categorical()].
@@ -1234,7 +1234,7 @@ table_multiresponse <- function(
   example <- c(
     row_multiresponse_none = "(None of these)",
     row_multiresponse_nodata = "(Question skipped)",
-    row_multiresponse_base = "N"
+    row_multiresponse_base = "n"
   )
   for (k in keys) {
     hit <- match(spicy_str(k), item_labels)

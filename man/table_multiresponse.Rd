@@ -552,7 +552,7 @@ with their count and percentage in each group, and the note counts only
 those the base leaves out. An item displayed with the label of a row the
 table adds is an error (class \code{spicy_label_collision}): choose another
 label in \code{labels}, or give the row another label, for example
-\code{options(spicy.labels = list(row_multiresponse_base = "N"))}.
+\code{options(spicy.labels = list(row_multiresponse_base = "n"))}.
 Declared missing values of a labelled column (\code{na_values}, \code{na_range})
 are missing, as under the \code{user_na = TRUE} default of
 \code{\link[=table_categorical]{table_categorical()}}.
