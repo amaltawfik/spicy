@@ -94,6 +94,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -153,6 +155,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -185,6 +207,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -328,6 +352,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -387,6 +413,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -419,6 +465,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -565,6 +613,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -624,6 +674,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -656,6 +726,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -805,6 +877,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -864,6 +938,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -896,6 +990,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -1036,6 +1132,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -1095,6 +1193,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -1127,6 +1245,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -1268,6 +1388,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -1327,6 +1449,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -1359,6 +1501,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -1507,6 +1651,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -1566,6 +1712,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -1598,6 +1764,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -1745,6 +1913,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -1804,6 +1974,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -1836,6 +2026,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -1963,6 +2155,8 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -2012,6 +2206,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -2044,6 +2258,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 0 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -2164,6 +2380,8 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -2213,6 +2431,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -2245,6 +2483,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 0 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -2364,6 +2604,8 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -2413,6 +2655,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -2445,6 +2707,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 0 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -2585,6 +2849,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -2644,6 +2910,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -2676,6 +2962,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -2808,6 +3096,8 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -2857,6 +3147,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -2889,6 +3199,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 0 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -3031,6 +3343,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -3090,6 +3404,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -3122,6 +3456,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       
@@ -3267,6 +3603,8 @@
             }
           }
           // spicy: a table wider than the space shrinks by the role of its columns
+          let spicy_hyphen = false
+          let spicy_wide = false
           if tinytable-naturals.sum() > size.width {
             let spicy_nat = tinytable-naturals
             let spicy_floor = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) =>
@@ -3326,6 +3664,26 @@
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_data.sum(default: 0pt), spicy_three, spicy_two) + spicy_data
             } else if spicy_room - spicy_floor_d >= spicy_floor_s {
               tinytable-naturals = spicy_fit(spicy_s, spicy_room - spicy_floor_d, spicy_floor, spicy_two) + spicy_d.map(spicy_k => spicy_floor.at(spicy_k))
+            } else {
+              // spicy: steps 6 and 7, no data column under the width of its cells
+              let spicy_hyph(spicy_c, spicy_w) = measure(width: spicy_w - spicy_inset, text(hyphenate: true, spicy_c)).width < spicy_w - spicy_inset - 0.01pt
+              let spicy_low = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => {
+                let spicy_lo = spicy_inset
+                let spicy_hi = spicy_floor.at(spicy_x)
+                while spicy_hi - spicy_lo > 0.5pt {
+                  let spicy_mid = (spicy_lo + spicy_hi) / 2
+                  if spicy_hyph(spicy_col.first(), spicy_mid) { spicy_hi = spicy_mid } else { spicy_lo = spicy_mid }
+                }
+                calc.min(spicy_floor.at(spicy_x), calc.max(spicy_hi, spicy_width(spicy_x, ([],) + spicy_col.slice(1), false)))
+              })
+              spicy_hyphen = true
+              if spicy_room - spicy_sum(spicy_d, spicy_low) >= spicy_floor_s {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_fit(spicy_d, spicy_room - spicy_floor_s, spicy_low, spicy_floor)
+              } else {
+                tinytable-naturals = spicy_s.map(spicy_k => spicy_floor.at(spicy_k)) + spicy_d.map(spicy_k => spicy_low.at(spicy_k))
+                size.width = tinytable-naturals.sum()
+                spicy_wide = true
+              }
             }
             // spicy: steps 2 to 4, each data column at its narrowest width for its lines
             if spicy_room - spicy_nat_d < spicy_three_s and spicy_room - spicy_floor_d >= spicy_three_s {
@@ -3358,6 +3716,8 @@
               tinytable-naturals = spicy_w
             }
           }
+          show table.cell: it => if spicy_hyphen and it.y <= 1 { set text(hyphenate: true); it } else { it }
+          show: it => if spicy_wide { align(left, it) } else { it }
           let tinytable-total = calc.min(tinytable-naturals.sum(), size.width)
           block(width: tinytable-total)[
       

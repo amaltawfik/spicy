@@ -606,3 +606,110 @@ test_that("a data column keeps only the width of its lines (body 9.5pt, text 379
   expect_gt(unique(words$y[words$text == "tel"]), top)
   expect_gt(unique(words$y[endsWith(words$text, "avis")]), top)
 })
+
+test_that("past the floors the numbers keep their width and the table runs right", {
+  skip_on_cran()
+  skip_on_ci()
+  skip_if_not_installed("tinytable")
+  skip_if_not_installed("pdftools")
+  quarto <- Sys.which("quarto")
+  skip_if(!nzchar(quarto), "the Quarto CLI is not installed")
+  # Two groups with long names over columns of short numbers, invented data.
+  set.seed(7)
+  n <- 240
+  d <- data.frame(
+    groupe = factor(sample(
+      c("Formation en soins infirmiers", "Formation en physiothérapie"),
+      n,
+      TRUE
+    )),
+    v1 = stats::rnorm(n, 50, 10),
+    v2 = stats::rnorm(n, 3.2, 0.8),
+    v3 = stats::rnorm(n, 120, 25),
+    v4 = stats::rnorm(n, 7, 2)
+  )
+  attr(d$v1, "label") <- "Score de bien-être psychologique"
+  attr(d$v2, "label") <- "Satisfaction envers la formation"
+  attr(d$v3, "label") <- "Minutes d'activité physique par jour"
+  attr(d$v4, "label") <- "Heures de sommeil par nuit en semaine"
+  typ <- .tw_typst(table_continuous_lm(
+    d,
+    select = v1:v4,
+    by = groupe,
+    labels = TRUE,
+    output = "tinytable"
+  ))
+  # The widths set, the width of each column's body cells, and the step.
+  total <- "    let tinytable-total = "
+  src <- sub(
+    total,
+    paste0(
+      "    [WIDTHS #tinytable-naturals.map(w => str(calc.round(w.pt(), ",
+      "digits: 3))).join(\" \") BODY #tinytable-coldata.enumerate().map(",
+      "((x, col)) => str(calc.round(spicy_width(x, ([],) + col.slice(1), ",
+      "false).pt(), digits: 3))).join(\" \") HYPHEN #spicy_hyphen WIDE ",
+      "#spicy_wide END]\n",
+      total
+    ),
+    typ,
+    fixed = TRUE
+  )
+  compile <- function(width) {
+    dir <- withr::local_tempdir(.local_envir = parent.frame())
+    typ <- file.path(dir, "wide.typ")
+    pdf <- file.path(dir, "wide.pdf")
+    writeLines(
+      enc2utf8(c(
+        sprintf(
+          "#set page(width: %spt + 4cm, height: auto, margin: 2cm)",
+          width
+        ),
+        "#set text(size: 11pt, lang: \"fr\")",
+        "",
+        src
+      )),
+      typ,
+      useBytes = TRUE
+    )
+    out <- system2(
+      quarto,
+      c("typst", "compile", shQuote(typ), shQuote(pdf)),
+      stdout = TRUE,
+      stderr = TRUE
+    )
+    expect_null(attr(out, "status"))
+    txt <- paste(pdftools::pdf_text(pdf), collapse = " ")
+    read <- function(x) {
+      m <- regmatches(txt, regexpr(paste0(x, "[[:space:]][^A-Z]+"), txt))
+      strsplit(trimws(sub(x, "", m)), "[[:space:]]+")[[1L]]
+    }
+    list(
+      w = as.numeric(read("WIDTHS")),
+      body = as.numeric(read("BODY")),
+      hyphen = read("HYPHEN"),
+      wide = read("WIDE"),
+      words = pdftools::pdf_data(pdf)[[1L]]
+    )
+  }
+  # Step 6, a text block of 379.8pt: the data at or above their body
+  # widths, the table within the block, a header hyphenated.
+  a <- compile(379.8)
+  expect_identical(c(a$hyphen, a$wide), c("true", "false"))
+  expect_length(a$w, 9L)
+  expect_true(all(a$w[-1L] >= a$body[-1L] - 0.01))
+  expect_lte(sum(a$w), 379.8 + 0.05)
+  # A hyphen Typst adds at a break is a soft hyphen in the PDF's text.
+  expect_true(any(endsWith(a$words$text, "­")))
+  # No two numbers of a row touch.
+  row <- a$words[a$words$y == a$words$y[grepl("^118.79$", a$words$text)], ]
+  row <- row[order(row$x), ][-1L, ]
+  expect_true(all(utils::head(row$x + row$width, -1L) < row$x[-1L]))
+  # Step 7, a text block of 200pt: the data at their body widths at least,
+  # the table wider than the block, from its left edge.
+  b <- compile(200)
+  expect_identical(c(b$hyphen, b$wide), c("true", "true"))
+  expect_true(all(b$w[-1L] >= b$body[-1L] - 0.01))
+  expect_gt(sum(b$w), 200)
+  left <- b$words$x[b$words$text == "Variable"]
+  expect_lt(abs(left - a$words$x[a$words$text == "Variable"]), 1)
+})
