@@ -61,11 +61,11 @@
   # each a `note_sample_size_group_item`, the column of missing `by`
   # values included, so their n add up to N. Weighted counts fill the
   # cells, so under `weights` the sentence says that N counts rows.
-  note_sample_size = "N = %s.",
-  note_sample_size_groups = "N = %s: %s.",
-  note_sample_size_unweighted = "N = %s (unweighted).",
-  note_sample_size_groups_unweighted = "N = %s (unweighted): %s.",
-  note_sample_size_group_item = "%s (n = %s)",
+  note_sample_size = "N\u00A0=\u00A0%s.",
+  note_sample_size_groups = "N\u00A0=\u00A0%s: %s.",
+  note_sample_size_unweighted = "N\u00A0=\u00A0%s (unweighted).",
+  note_sample_size_groups_unweighted = "N\u00A0=\u00A0%s (unweighted): %s.",
+  note_sample_size_group_item = "%s (n\u00A0=\u00A0%s)",
   # The direction of the percentages under `by`, said after the sample
   # size in both directions, so that two tables of one report never
   # leave the reader to add up the cells to know which one is which.
@@ -112,7 +112,7 @@
   # cannot live inside this template.
   title_crosstab = "Crosstable: %s%s%s",
   title_crosstab_by = " x %s",
-  title_crosstab_group = "%s | %s = %s",
+  title_crosstab_group = "%s | %s\u00A0=\u00A0%s",
   title_percent_row = " (Row %)",
   title_percent_column = " (Column %)",
   title_percent_none = " (N)",
@@ -184,9 +184,9 @@
   header_assoc_gamma = "\u03B3",
 
   # -- cross_tab() statistics note ------------------------------------------
-  note_p_prefix_lt = "p < %s",
-  note_p_prefix_eq = "p = %s",
-  test_chisq = "\u03C7\u00B2(%s) = %s, %s",
+  note_p_prefix_lt = "p\u00A0<\u00A0%s",
+  note_p_prefix_eq = "p\u00A0=\u00A0%s",
+  test_chisq = "\u03C7\u00B2(%s)\u00A0=\u00A0%s, %s",
   note_chisq_simulated = " (simulated)",
   # The 95 is hardcoded upstream (dev/i18n_string_census.md section 4.7,
   # inconsistency 2); the literal "%" here is why this key is read through
@@ -195,11 +195,11 @@
   note_yates_applied = "Yates continuity correction applied.",
   note_stats_subtable = "Stats computed on %dx%d sub-table after dropping empty rows / columns.",
   note_warning_prefix = "Warning: ",
-  note_expected_lt5 = "%d expected cell%s < 5 (%s%%).",
-  note_expected_lt1 = "%d expected cell%s < 1.",
-  note_min_expected = " Minimum expected = %s",
+  note_expected_lt5 = "%d expected cell%s\u00A0<\u00A05 (%s%%).",
+  note_expected_lt1 = "%d expected cell%s\u00A0<\u00A01.",
+  note_min_expected = " Minimum expected\u00A0=\u00A0%s",
   note_expected_advice = ". Consider %s or set globally via %s.",
-  note_kv_pair = "%s = %s",
+  note_kv_pair = "%s\u00A0=\u00A0%s",
 
   # -- headers shared by more than one family --------------------------------
   # The standard-error header. It lived in the `table_regression()`
@@ -311,7 +311,7 @@
   # The deviance R2 of a glm, 1 - D / D0 (Cameron & Windmeijer 1997).
   label_r2_deviance = "deviance",
   fitstat_theta = "\u03B8 (dispersion)",
-  fitstat_alpha = "\u03B1 (= 1/\u03B8)",
+  fitstat_alpha = "\u03B1 (=\u00A01/\u03B8)",
   # The NB1 dispersion of glmmTMB's nbinom1, V = mu(1 + delta): Stata's
   # name for it (`nbreg, dispersion(constant)`), since alpha is NB2's.
   fitstat_delta = "\u03B4 (NB1 dispersion)",
@@ -362,8 +362,8 @@
   label_block_zero_inflation = "Zero-inflation",
   # The two zero hurdles model opposite events -- pscl's zero part
   # Pr(y > 0), glmmTMB's Pr(y = 0) -- so each caption names its event.
-  label_block_zero_hurdle = "Zero hurdle, Pr(y > 0)",
-  label_block_zero_hurdle_zero = "Zero hurdle, Pr(y = 0)",
+  label_block_zero_hurdle = "Zero hurdle, Pr(y\u00A0>\u00A00)",
+  label_block_zero_hurdle_zero = "Zero hurdle, Pr(y\u00A0=\u00A00)",
   label_block_dispersion = "Dispersion",
   label_block_precision = "Precision",
   # The auxiliary parameters of a sample-selection model, under the
@@ -486,11 +486,11 @@
   # The LR test of the random part. Four holes: the null model (one of
   # the `note_re_null_*` below), the df, the statistic and the p clause
   # (operator and value) -- DATA.
-  note_re_lrt = "LR test vs %s, \u03C7\u0304\u00B2(%d) = %s, p %s",
+  note_re_lrt = "LR test vs %s, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s, p\u00A0%s",
   # The same test when its null has no short name (a glmmTMB fit whose zi
   # or dispersion formula has a random term the null keeps). Three holes:
   # the df, the statistic and the p clause -- DATA.
-  note_re_lrt_unnamed = "LR test, \u03C7\u0304\u00B2(%d) = %s, p %s",
+  note_re_lrt_unnamed = "LR test, \u03C7\u0304\u00B2(%d)\u00A0=\u00A0%s, p\u00A0%s",
   # The null model of that test, named after its family. The families
   # met by default have a key each; any other family passes the engine's
   # own name through `note_re_null_family`. One hole in `_cumulative`:
@@ -530,7 +530,7 @@
   note_re_null_truncated_genpois = "zero-truncated generalized Poisson regression",
   # One hole: the theta of the family, formatted as the statistic of the
   # line (two decimals, the decimal mark of the table).
-  note_re_null_negative_binomial = "negative-binomial regression (\u03B8 = %s)",
+  note_re_null_negative_binomial = "negative-binomial regression (\u03B8\u00A0=\u00A0%s)",
   note_re_null_cumulative = "cumulative %s regression",
   note_re_null_cumulative_cloglog = "cumulative complementary log-log regression",
   note_re_null_cumulative_loglog = "cumulative log-log regression",
@@ -649,7 +649,7 @@
   # The GEE working correlation. The first hole is the name of the
   # structure (`note_gee_structure_*`); then the estimated alpha, or the
   # count of correlation parameters.
-  note_gee_corstr_alpha = "GEE working correlation: %s (alpha = %s).",
+  note_gee_corstr_alpha = "GEE working correlation: %s (alpha\u00A0=\u00A0%s).",
   note_gee_corstr_params = "GEE working correlation: %s (%d correlation parameters).",
   note_gee_corstr_plain = "GEE working correlation: %s.",
   # The name of each of geepack's `corstr` values. The value stays an
@@ -664,10 +664,10 @@
   # The survival footer: the Cox concordance, the parametric
   # distribution (one hole: its display name) and the survreg scale,
   # joined by the separator.
-  note_survival_concordance_se = "Concordance C = %s (SE = %s)",
-  note_survival_concordance = "Concordance C = %s",
+  note_survival_concordance_se = "Concordance C\u00A0=\u00A0%s (SE\u00A0=\u00A0%s)",
+  note_survival_concordance = "Concordance C\u00A0=\u00A0%s",
   note_survival_distribution = "Distribution: %s",
-  note_survival_scale = "scale = %s",
+  note_survival_scale = "scale\u00A0=\u00A0%s",
   note_survival_sep = "; ",
 
   # -- table_regression(): title and type-footer templates -------------------
@@ -724,8 +724,8 @@
   # The footnote of the RMST-difference and risk-difference columns.
   # One hole each: the horizon and the landmark, on the outcome's own
   # time scale. DATA.
-  note_estimand_rmst = "dRMST = difference in restricted mean survival time over [0, %s]",
-  note_estimand_risk_diff = "dRisk = difference in cumulative incidence at %s",
+  note_estimand_rmst = "dRMST\u00A0=\u00A0difference in restricted mean survival time over [0, %s]",
+  note_estimand_risk_diff = "dRisk\u00A0=\u00A0difference in cumulative incidence at %s",
   # The joiner of those two glosses when both columns are shown.
   note_estimand_sep = "; ",
   # The method clause, in two whole sentences rather than one sentence
@@ -863,7 +863,7 @@
   # opened by the lead-in, "Abbreviation:" for one (AMA Manual of Style 11,
   # section 4.1.4.10). The Lancet: one "X=term." sentence each, as its
   # published tables write them. Two holes each: the symbol, the term.
-  note_abbrev_pair = "%s = %s",
+  note_abbrev_pair = "%s\u00A0=\u00A0%s",
   note_abbrev_pair_jama = "%s, %s",
   note_abbrev_pair_lancet = "%s=%s.",
   # One hole: the pairs, joined.
@@ -914,7 +914,7 @@
   note_exp_ci_gloss_hdi_asym = "CI: highest-density interval of the exponentiated draws (asymmetric)",
   # Appended to the sentence for a cumulative-cloglog fit, hence the
   # leading space.
-  note_exp_hr_negated = " HR is the grouped-time hazard ratio exp(\u2212B): the cumulative parametrization cloglog P(Y \u2264 j) = \u03B6_j \u2212 x\u03B2 places the hazard on \u2212B (Prentice & Gloeckler 1978; McCullagh 1980).",
+  note_exp_hr_negated = " HR is the grouped-time hazard ratio exp(\u2212B): the cumulative parametrization cloglog P(Y\u00A0\u2264\u00A0j)\u00A0=\u00A0\u03B6_j \u2212 x\u03B2 places the hazard on \u2212B (Prentice & Gloeckler 1978; McCullagh 1980).",
   # The sentence itself. Holes, in order: the scope, the header (twice
   # in `_with_se_single`; the headers joined in the `_multi` forms), the
   # SE gloss (`_with_se_*` only), the CI gloss, the cloglog sentence
@@ -1114,7 +1114,7 @@
   # as Chicago and APA set a subtraction, is typographic punctuation, not
   # a word, so it stays in the template, and so does the equals sign,
   # spaced as in the definitions (`note_abbrev_pair`).
-  note_lm_delta = "%s = %s \u2212 %s.",
+  note_lm_delta = "%s\u00A0=\u00A0%s \u2212 %s.",
 
   # -- table_categorical() / table_multiresponse(): the tests of a table ---
   # The test behind each p-value, named in `note_p_values_test` (or in
@@ -1215,12 +1215,12 @@
     "Each block compares %s across the levels of one variable, ",
     "without controlling for the other variables."
   ),
-  note_outcome_overall = "Overall = the whole analytic sample.",
+  note_outcome_overall = "Overall\u00A0=\u00A0the whole analytic sample.",
   # The same sentence when `options(spicy.labels)` relabels the row and
   # leaves the sentence alone, as the refusal of a `select` variable
   # displaying the row's label suggests: one hole, the row's label, so the
   # note never names a row the table does not show.
-  note_outcome_overall_relabeled = "%s = the whole analytic sample.",
+  note_outcome_overall_relabeled = "%s\u00A0=\u00A0the whole analytic sample.",
   # The cell of a statistic that applies but has no number (an SD on
   # n = 1, an interval on an empty group) and of a reference level.
   # One glyph for the whole package: U+2013, the Chicago / NEJM / JAMA
@@ -1237,7 +1237,7 @@
   # headers are defined with the others (`abbrev_*`), and these stay under
   # every value of `spicy_style(abbreviations = )`.
   # Two holes: the median-interval header, then the coverage percentage.
-  note_gloss_med_ci = "%1$s = exact order-statistic confidence interval for the median (coverage at least %2$s).",
+  note_gloss_med_ci = "%1$s\u00A0=\u00A0exact order-statistic confidence interval for the median (coverage at least %2$s).",
   note_gloss_med_ci_undefined = "\"%s\" where the sample is too small for this level.",
   # A coverage quoted in a sentence ("at least 95%"). One hole: the
   # percentage, written under the table's decimal mark. French sets a
@@ -1251,7 +1251,7 @@
   # written "0.1" here, because `spicy_fmt()` substitutes no decimal mark.
   # The minus sign (U+2212) between the group labels is punctuation, like
   # `note_lm_delta`'s.
-  note_smd_direction = "%1$s direction: %2$s \u2212 %3$s. The usual imbalance threshold is |%1$s| > %4$s.",
+  note_smd_direction = "%1$s direction: %2$s \u2212 %3$s. The usual imbalance threshold is |%1$s|\u00A0>\u00A0%4$s.",
   # Why one column of the table has no sign while its neighbors do.
   # Only shown when a variable has more than two categories.
   note_gloss_smd_multinomial = "For a variable with more than two categories the %s is the multivariate (Mahalanobis) distance between the two profiles of proportions, and is therefore unsigned.",
@@ -1422,7 +1422,7 @@
   # first is the robustness information, the second is the population
   # the estimates describe. Both are DISPLAYED numbers and therefore
   # arrive already formatted under `decimal_mark`.
-  note_design_n = "N = %s (weighted %s).",
+  note_design_n = "N\u00A0=\u00A0%s (weighted %s).",
   # What replaces `note_design_df_used` when the caller overrode the
   # design's own degrees of freedom. It names the INTERVALS and nothing
   # else, because that is all `df` reaches: `svyttest()`, `svychisq()`
@@ -1521,8 +1521,8 @@
   # quantity and not its computation (ADR of 2026-10-20 on the note
   # abbreviations); the direction sentence says where it is taken
   # (`note_percent_column`, 2026-10-28).
-  note_gloss_pct_svy = "%s = estimated percentage.",
-  note_gloss_n_svy = "%s = observed (unweighted) count.",
+  note_gloss_pct_svy = "%s\u00A0=\u00A0estimated percentage.",
+  note_gloss_n_svy = "%s\u00A0=\u00A0observed (unweighted) count.",
 
   # -- table_regression(): standard-error and interval notes ----------------
   note_adjusted_for = "Adjusted for %s (%s).",
@@ -1679,25 +1679,25 @@
   # every language. Two divergence keys rather than a plural suffix: a
   # language whose noun and adjective both inflect needs them apart.
   note_vcov_stan_mad_sd = "posterior MAD SD (scaled median absolute deviation)",
-  note_stan_problem_rhat = "max R-hat = %s (target < %s)",
-  note_stan_problem_ess = "min ESS = %d (target > %d)",
+  note_stan_problem_rhat = "max R-hat\u00A0=\u00A0%s (target\u00A0<\u00A0%s)",
+  note_stan_problem_ess = "min ESS\u00A0=\u00A0%d (target\u00A0>\u00A0%d)",
   note_stan_problem_divergent_one = "%d divergent transition",
   note_stan_problem_divergent_many = "%d divergent transitions",
-  note_stan_problem_bfmi = "min E-BFMI = %s (target > %s)",
+  note_stan_problem_bfmi = "min E-BFMI\u00A0=\u00A0%s (target\u00A0>\u00A0%s)",
   note_stan_divergent_unavailable = "divergent-transition count unavailable for this fit",
   note_stan_convergence_partial = "Sampler diagnostics: R-hat and ESS within targets; %s.",
   note_stan_convergence_problems = "Sampler diagnostics: %s. Do not report as-is; run longer or reparameterize (Vehtari et al. 2021).",
   note_stan_problems_sep = "; ",
-  note_loo_se_elpd = "SE(ELPD) = %s",
-  note_loo_se_waic = "SE(WAIC) = %s",
+  note_loo_se_elpd = "SE(ELPD)\u00A0=\u00A0%s",
+  note_loo_se_waic = "SE(WAIC)\u00A0=\u00A0%s",
   note_loo_accuracy = "Predictive accuracy by %s; %s.",
   note_loo_sep = "; ",
   # The two reliability caveats state the fact for the reader; the
   # remedies (moment matching, refitting the flagged folds, K-fold CV,
   # PSIS-LOO over WAIC) are for the analyst and live in the
   # `spicy_bayes_diagnostics` warnings that fire with them.
-  note_loo_pareto_k = "PSIS-LOO unreliable for %d of %d observations (Pareto k > %s).",
-  note_loo_waic_unreliable = "WAIC approximation unreliable for %d observation(s) (p_waic > %s).",
+  note_loo_pareto_k = "PSIS-LOO unreliable for %d of %d observations (Pareto k\u00A0>\u00A0%s).",
+  note_loo_waic_unreliable = "WAIC approximation unreliable for %d observation(s) (p_waic\u00A0>\u00A0%s).",
 
   # -- typographic markers: frozen ------------------------------------------
   # R's own spellings for the two missing markers. `varlist-values.R` quotes
@@ -1711,7 +1711,7 @@
   symbol_star_001 = "***",
   symbol_star_01 = "**",
   symbol_star_05 = "*",
-  note_stars_legend_entry = "%s p < %s",
+  note_stars_legend_entry = "%s p\u00A0<\u00A0%s",
 
   # -- varlist() / code_book(): value summaries -----------------------------
   value_summary_matrix = "Matrix(%s)",

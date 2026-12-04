@@ -2246,14 +2246,14 @@ table_multiresponse <- function(
   }
   glyph <- spicy_str("symbol_chi_sq")
   if (identical(g$test, "rs2")) {
-    stat <- paste0(glyph, "(", num(g$df), ") = ", num(g$statistic))
+    stat <- paste0(glyph, "(", num(g$df), ")\u00A0=\u00A0", num(g$statistic))
     p_txt <- .mr_note_p(g$p.value, decimal_mark, p_digits)
     return(spicy_fmt(
       "note_multiresponse_global_rs2",
       paste0(stat, ", ", p_txt)
     ))
   }
-  stat <- paste0(glyph, " = ", num(g$statistic))
+  stat <- paste0(glyph, "\u00A0=\u00A0", num(g$statistic))
   p_txt <- .mr_note_p(g$p.value, decimal_mark, p_digits, 1 / g$boot_n)
   spicy_fmt(
     "note_multiresponse_global_boot",

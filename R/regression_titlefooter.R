@@ -43,7 +43,12 @@
       return(NULL)
     }
     mark <- decimal_mark %||% .spicy_locale_table(lang)$decimal_mark %||% "."
-    return(paste0(rq_head, " (\u03C4 = ", .rq_tau_num(tau, 4L, mark), ")"))
+    return(paste0(
+      rq_head,
+      " (\u03C4\u00A0=\u00A0",
+      .rq_tau_num(tau, 4L, mark),
+      ")"
+    ))
   }
   # The GAM of a family the titles do not know carries the family's own
   # name ("Generalized additive model (GAM, myfam)"), so no fixed key can
@@ -160,9 +165,15 @@
   if (is.null(tau)) {
     return(prefix)
   }
+  # The prefix keeps its plain spaces as a key; the title takes no-break
+  # spaces around the "=", as every symbol and its value.
   sub(
-    "[0-9.]+\\)$",
-    paste0(.rq_tau_num(tau, 4L, decimal_mark %||% "."), ")"),
+    " = [0-9.]+\\)$",
+    paste0(
+      "\u00A0=\u00A0",
+      .rq_tau_num(tau, 4L, decimal_mark %||% "."),
+      ")"
+    ),
     prefix
   )
 }
@@ -2120,7 +2131,7 @@ build_gee_footer_block_from_frames <- function(frames, decimal_mark = ".") {
       # `.footer_num()`, ignores `options(OutDec)` either way. Under a
       # point this is byte-for-byte the `sprintf("%.2f")` it replaces.
       sprintf(
-        "%s = %s",
+        "%s\u00A0=\u00A0%s",
         th$term[i],
         .footer_num(th$estimate[i], 2L, decimal_mark)
       )
@@ -2296,7 +2307,7 @@ build_survival_footer_block_from_frames <- function(
   if (!is.null(aux) && is.numeric(aux) && length(aux) > 0L) {
     aux_str <- paste(
       sprintf(
-        "%s = %s",
+        "%s\u00A0=\u00A0%s",
         names(aux),
         .surv_param_num(unname(aux), decimal_mark)
       ),
@@ -3082,13 +3093,13 @@ build_component_blocks_footer_block_from_frames <- function(
 # in the table above it wrote ".500".
 format_p_value_for_panel <- function(p, decimal_mark = ".") {
   if (!is.finite(p)) {
-    return("= NA")
+    return("=\u00A0NA")
   }
   if (p < 0.001) {
-    return(paste0("< ", format_p_threshold(0.001, decimal_mark)))
+    return(paste0("<\u00A0", format_p_threshold(0.001, decimal_mark)))
   }
   paste0(
-    "= ",
+    "=\u00A0",
     .strip_leading_zero(
       .footer_num(p, 3L, decimal_mark),
       decimal_mark,
@@ -4277,7 +4288,7 @@ build_polynomial_contrasts_footer_block_from_frames <- function(
   legend <- paste(
     vapply(
       poly_suffixes,
-      function(s) sprintf("%s = %s", s, suffix_label(s)),
+      function(s) sprintf("%s\u00A0=\u00A0%s", s, suffix_label(s)),
       character(1)
     ),
     collapse = ", "
@@ -4395,7 +4406,11 @@ build_reference_categories_footer_block_from_frames <- function(
             .reg_component_level_display(lvl, ft)
           )
         } else {
-          sprintf("%s = %s", ft, .reg_ref_level_label(ft, lvl, labels))
+          sprintf(
+            "%s\u00A0=\u00A0%s",
+            ft,
+            .reg_ref_level_label(ft, lvl, labels)
+          )
         }
       )
     }

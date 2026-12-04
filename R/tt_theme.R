@@ -1391,7 +1391,7 @@
 # Cohen's f2 too, so that it reads like the eta2 and the omega2 beside
 # it. The plus-minus sign, which every engine sets, is set in math too,
 # from the font of the minus sign beside it. Every other character spicy
-# writes (accents, the en dash, the no-break space, the middle dot, the
+# writes (accents, the en dash, the middle dot, the
 # multiplication sign, the superscript two of R2) is set by all three
 # engines as it is.
 .spicy_latex_unicode <- function(s) {
@@ -1437,16 +1437,19 @@
     s,
     perl = TRUE
   )
+  # The no-break space takes LaTeX's own tie, `~`, which every engine
+  # and every font sets as a no-break space.
   text <- c(
     "\\hphantom{0}",
     "\\hphantom{,}",
     "\\,",
+    "~",
     "\\ensuremath{-}",
     "\\ensuremath{\\pm}",
     "\\ensuremath{\\leq}"
   )
   names(text) <- intToUtf8(
-    c(0x2007, 0x2008, 0x202F, 0x2212, 0x00B1, 0x2264),
+    c(0x2007, 0x2008, 0x202F, 0x00A0, 0x2212, 0x00B1, 0x2264),
     multiple = TRUE
   )
   for (k in names(text)) {
