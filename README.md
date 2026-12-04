@@ -88,7 +88,7 @@ extraction, and row-wise summaries.
   univariable screen.
 - **Univariable screening** with `table_regression_uv()`:
   one-predictor-at-a-time models merged with the multivariable fit,
-  per-predictor N and events, for `glm`, `lm`, and Cox outcomes.
+  per-predictor n and events, for `glm`, `lm`, and Cox outcomes.
 - **Journal styles** with `spicy_style()`: `style = "jama"`, `"nejm"`,
   `"lancet"`, `"annals"`, `"apa"`, or `"aer"` restyles any table, every
   rule sourced from each style’s published guidelines. For a French
@@ -425,7 +425,7 @@ table_continuous(
 #>  bmi             │ 25.93  3.72  16.00  38.90  25.72  26.14  1188 
 #>  life_sat_health │  3.55  1.25   1.00   5.00   3.48   3.62  1192 
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ``` r
@@ -458,7 +458,7 @@ table_continuous(
 #>                  │ Upper secondary  534        
 #>                  │ Tertiary         399        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ``` r

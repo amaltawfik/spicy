@@ -427,7 +427,7 @@ table_regression_uv(sh, outcome = smoking,
 ```
 
 Reading it: each *Univariable* row is its own simple logistic
-regression — the `N` column is per predictor, because listwise
+regression — the `n` column is per predictor, because listwise
 deletion can differ across candidates — while the *Multivariable*
 column group is the single joint model on the same candidates
 (`multivariable = FALSE` drops it, `complete_cases = TRUE` aligns

@@ -100,7 +100,7 @@ row-wise summaries.
   univariable screen.
 - **Univariable screening** with `table_regression_uv()`:
   one-predictor-at-a-time models merged with the multivariable fit,
-  per-predictor N and events, for `glm`, `lm`, and Cox outcomes.
+  per-predictor n and events, for `glm`, `lm`, and Cox outcomes.
 - **Journal styles** with `spicy_style()`: `style = "jama"`,
   `"nejm"`, `"lancet"`, `"annals"`, `"apa"`, or `"aer"` restyles any
   table, every rule sourced from each style's published guidelines. For

@@ -561,7 +561,7 @@ A number is rounded once, from the value R holds, to the number of
 decimals displayed. An exact tie goes to the even digit: 2.5 prints as
 \code{2}, 6.25 as \code{6.2} and 0.125 as \code{0.12}. This is rule A of ISO 80000-1
 (2022, Annex B), which the standard calls generally preferable. SPSS
-rounds a tie away from zero and prints \code{3}, \code{6.3} and \code{0.13}. Few
+rounds a tie away from zero and prints \code{3}, \code{6.3} and \code{.13}. Few
 decimal numbers are ties, because most have no exact binary form:
 2.675 is held as 2.67499999999999982 and prints as \code{2.67} under either
 rule.
