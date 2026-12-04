@@ -4402,7 +4402,7 @@ build_reference_categories_footer_block_from_frames <- function(
         pairs <- c(
           pairs,
           sprintf(
-            "%s = %s",
+            "%s\u00A0=\u00A0%s",
             ft,
             .reg_ref_levels_by_model(frames, ft, labels)
           )
