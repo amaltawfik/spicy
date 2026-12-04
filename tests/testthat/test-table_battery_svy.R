@@ -1451,3 +1451,98 @@ test_that("the console heads the groups of `by` above their columns", {
   expect_match(out[[at]], "\u2502 +No +Yes +n +No +Yes +n +No +Yes +n +p ")
   expect_true(all(c("E No", "E n") %in% names(as.data.frame(x))))
 })
+
+# ---- short headers (`level_headers`) ----------------------------------------
+# The helpers of table_battery() build the headers and the key: the twin
+# passes the argument through, and these tests check that it does.
+
+.bsvy_headers <- function(x) {
+  unname(vapply(
+    as_structured(x)$col_meta,
+    function(m) m$display_label,
+    ""
+  ))
+}
+
+test_that("level_headers heads the columns of the twin, the key in the note", {
+  des <- .bsvy_built_design()
+  x <- table_battery_svy(des, c(q1, q2), level_headers = "codes")
+  expect_identical(.bsvy_headers(x), c(as.character(1:4), "n"))
+  key <- nb("1 = Agree; 2 = Neutral; 3 = Disagree; 4 = DK.")
+  expect_true(endsWith(attr(x, "note"), key))
+  plain <- table_battery_svy(des, c(q1, q2))
+  expect_identical(names(as.data.frame(x)), names(as.data.frame(plain)))
+  expect_equal(broom::tidy(x), broom::tidy(plain), tolerance = 1e-12)
+  expect_identical(
+    inline(x, q1, "Agree", "pct"),
+    inline(plain, q1, "Agree", "pct")
+  )
+  # By name, under `by` with `top`: the levels of `top` alone are keyed.
+  y <- table_battery_svy(
+    des,
+    c(q1, q2),
+    by = g,
+    top = c("Agree", "Neutral"),
+    level_headers = c(Agree = "A", Neutral = "N", DK = "?")
+  )
+  expect_identical(
+    .bsvy_headers(y),
+    c("A A +\u00a0N", "A n", "B A +\u00a0N", "B n", "p")
+  )
+  expect_true(grepl(
+    nb("A = Agree; N = Neutral."),
+    attr(y, "note"),
+    fixed = TRUE
+  ))
+  expect_false(grepl("DK", attr(y, "note"), fixed = TRUE))
+  expect_true("A Agree + Neutral" %in% names(as.data.frame(y)))
+})
+
+test_that("level_headers of the twin: labelled codes, French, refusals", {
+  skip_on_cran()
+  d <- .bsvy_built()
+  for (v in c("q1", "q2")) {
+    d[[v]] <- labelled::labelled(
+      c(10, 20, 30, 99)[as.integer(d[[v]])],
+      labels = c(Agree = 10, Neutral = 20, Disagree = 30, DK = 99)
+    )
+  }
+  des <- .bsvy_built_design(d)
+  withr::local_options(spicy.language = "fr")
+  x <- table_battery_svy(
+    des,
+    c(q1, q2),
+    level_headers = "codes",
+    style = spicy_style(abbreviations = "none")
+  )
+  expect_identical(.bsvy_headers(x), c("10", "20", "30", "99", "n"))
+  expect_true(endsWith(
+    attr(x, "note"),
+    paste0(
+      "10\u00a0=\u00a0Agree\u00a0; 20\u00a0=\u00a0Neutral\u00a0; ",
+      "30\u00a0=\u00a0Disagree\u00a0; 99\u00a0=\u00a0DK."
+    )
+  ))
+  expect_error(
+    table_battery_svy(des, c(q1, q2), level_headers = c(Agree = "A")),
+    "not among the levels shown",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_battery_svy(des, c(q1, q2), level_headers = 1:4),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("the twin prints its short headers", {
+  skip_on_cran()
+  des <- .bsvy_built_design()
+  expect_snapshot(
+    print(table_battery_svy(
+      des,
+      c(q1, q2),
+      by = g,
+      level_headers = "codes"
+    ))
+  )
+})

@@ -9,6 +9,7 @@ table_battery(
   select,
   by = NULL,
   levels = NULL,
+  level_headers = NULL,
   top = NULL,
   sort = "",
   drop_na = TRUE,
@@ -71,6 +72,27 @@ keeps its column, at 0, with a warning (class \code{spicy_unknown_name}).
 A level that a factor declares and nobody chose does not warn, nor
 does a number within the values the numeric items hold (3 on a 1-5
 scale); a number outside them does.}
+
+\item{level_headers}{Short headers for the columns of the levels, when
+their labels are too long for the width of the table. \code{NULL} (the
+default) heads each column with its level. \code{"codes"} heads it with
+the code of the level: for a labelled column, the value it declares
+(\code{1} for \code{"[1] Strongly disagree"}); for numeric items, the value
+itself; otherwise the rank of the level in the scale (1, 2, ...). A
+named character vector gives the headers by hand, the names written
+as the table shows the levels (as the entries of \code{levels} and \code{top})
+and the values the headers, for example
+\code{c("Strongly agree" = "SA", "Agree" = "A")}; the levels it does not
+name keep their label. The note gives the key of every level whose
+header is not its label ("1 = Strongly disagree; 2 = Disagree."), in
+the order of the columns, under every \code{abbreviations} rule of
+\code{\link[=spicy_style]{spicy_style()}}, and the summary
+column of \code{top} joins the short headers (\code{"4 + 5"}). A name that is
+not a level shown is an error, and so are two columns under one
+header, and, under \code{"codes"}, one code for two labels or two codes
+for one label across the items. Only the headers change: the names of
+the data frames, the long output, \code{\link[=inline]{inline()}}, \code{levels}, \code{top} and
+\code{sort} keep the levels.}
 
 \item{top}{The levels the summary column adds up, for example
 \code{top = c("Strongly agree", "Agree")}. The column follows the levels;
@@ -506,6 +528,14 @@ table_battery(
   select = starts_with("life_sat_"),
   levels = scale_labels[-3],
   drop_na = FALSE
+)
+
+# Long labels: the columns headed by codes, the key in the note.
+table_battery(
+  sat,
+  select = starts_with("life_sat_"),
+  level_headers = "codes",
+  top = c("Satisfied", "Very satisfied")
 )
 
 # The integer items as they are: `levels` gives the scale.

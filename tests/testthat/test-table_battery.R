@@ -1629,3 +1629,374 @@ test_that("the header of the summary column breaks before its +, never after", {
   )
   expect_match(by_typ, "+\u00A0Satisfied", fixed = TRUE)
 })
+
+# ---- short headers (`level_headers`) ----------------------------------------
+
+# The headers the table displays over its columns, from the typed view.
+.bat_headers <- function(x) {
+  unname(vapply(
+    as_structured(x)$col_meta,
+    function(m) m$display_label,
+    ""
+  ))
+}
+
+# The four items as labelled columns whose values are not the ranks of
+# the levels (0 to 4), so that a code cannot be mistaken for a rank.
+.bat_sat_labelled <- function(values = 0:4) {
+  d <- .bat_sat()
+  for (v in .BAT_ITEMS) {
+    d[[v]] <- labelled::labelled(
+      values[sochealth[[v]]],
+      labels = stats::setNames(values, .BAT_SL)
+    )
+  }
+  d
+}
+
+.bat_key <- function(codes, terms = .BAT_SL) {
+  paste0(nb(paste(paste(codes, "=", terms), collapse = "; ")), ".")
+}
+
+test_that("level_headers = \"codes\" heads factor levels with their rank", {
+  x <- .bat_tbl(level_headers = "codes")
+  expect_identical(.bat_headers(x), c(as.character(1:5), "n"))
+  expect_true(endsWith(attr(x, "note"), .bat_key(1:5)))
+  out <- withr::with_options(list(width = 200), capture.output(print(x)))
+  at <- grep("^ Variable ", out)
+  expect_match(out[[at]], "\u2502 +1 +2 +3 +4 +5 +n +$")
+  expect_false(any(grepl("Very dissatisfied ", out[at], fixed = TRUE)))
+  # Only the headers change: the names, the long output, tidy(), inline()
+  # and the typed view keep the levels.
+  plain <- .bat_tbl()
+  expect_identical(names(as.data.frame(x)), names(as.data.frame(plain)))
+  # The long output carries the note, the key included: the rest is equal.
+  long <- .bat_tbl(level_headers = "codes", output = "long")
+  attr(long, "note") <- NULL
+  long0 <- .bat_tbl(output = "long")
+  attr(long0, "note") <- NULL
+  expect_equal(long, long0, tolerance = 1e-12)
+  expect_equal(broom::tidy(x), broom::tidy(plain), tolerance = 1e-12)
+  expect_identical(
+    inline(x, life_sat_health, "Satisfied", "pct"),
+    inline(plain, life_sat_health, "Satisfied", "pct")
+  )
+  expect_identical(
+    unname(vapply(
+      as_structured(x)$col_meta[1:5],
+      function(m) m$scale_level,
+      ""
+    )),
+    .BAT_SL
+  )
+  expect_identical(attr(x, "display_df"), attr(plain, "display_df"))
+})
+
+test_that("level_headers = \"codes\" heads labelled levels with their values", {
+  x <- table_battery(
+    .bat_sat_labelled(),
+    tidyselect::all_of(.BAT_ITEMS),
+    level_headers = "codes"
+  )
+  expect_identical(.bat_headers(x), c(as.character(0:4), "n"))
+  # The key gives the label, not the "[code] label" the table shows.
+  expect_true(endsWith(attr(x, "note"), .bat_key(0:4)))
+  expect_identical(
+    names(as.data.frame(x))[3:7],
+    paste0("[", 0:4, "] ", .BAT_SL)
+  )
+  # Numeric items are their own codes: the headers and the note are those
+  # of the table without `level_headers`.
+  num <- .bat_sat()
+  for (v in .BAT_ITEMS) {
+    num[[v]] <- sochealth[[v]] - 1L
+  }
+  y <- table_battery(
+    num,
+    tidyselect::all_of(.BAT_ITEMS),
+    level_headers = "codes"
+  )
+  expect_identical(.bat_headers(y), c(as.character(0:4), "n"))
+  expect_identical(
+    attr(y, "note"),
+    attr(table_battery(num, tidyselect::all_of(.BAT_ITEMS)), "note")
+  )
+  # A value without a label is its own code: no "9 = 9" in the key.
+  d <- data.frame(
+    a = labelled::labelled(c(1, 2, 9), labels = c(Yes = 1, No = 2)),
+    b = labelled::labelled(c(2, 1, 1), labels = c(Yes = 1, No = 2))
+  )
+  z <- table_battery(
+    d,
+    c(a, b),
+    levels = c("[1] Yes", "[2] No", "[9] 9"),
+    level_headers = "codes"
+  )
+  expect_identical(.bat_headers(z), c("1", "2", "9", "n"))
+  expect_true(endsWith(attr(z, "note"), nb("1 = Yes; 2 = No.")))
+})
+
+test_that("a named level_headers abbreviates the levels it names", {
+  x <- .bat_tbl(
+    level_headers = c("Very satisfied" = "VS", "Very dissatisfied" = "VD")
+  )
+  expect_identical(
+    .bat_headers(x),
+    c("VD", "Dissatisfied", "Neutral", "Satisfied", "VS", "n")
+  )
+  # The key in the order of the scale, the levels it names only.
+  expect_true(endsWith(
+    attr(x, "note"),
+    .bat_key(c("VD", "VS"), c("Very dissatisfied", "Very satisfied"))
+  ))
+  expect_false(grepl("Neutral", attr(x, "note"), fixed = TRUE))
+  # A header equal to its level needs no key.
+  same <- .bat_tbl(level_headers = c(Neutral = "Neutral"))
+  expect_identical(attr(same, "note"), attr(.bat_tbl(), "note"))
+  # A labelled level is keyed by its label.
+  y <- table_battery(
+    .bat_sat_labelled(),
+    tidyselect::all_of(.BAT_ITEMS),
+    level_headers = c("[4] Very satisfied" = "VS")
+  )
+  expect_true(endsWith(attr(y, "note"), .bat_key("VS", "Very satisfied")))
+})
+
+test_that("the summary column of top joins the short headers", {
+  top <- c("Very satisfied", "Satisfied")
+  x <- .bat_tbl(level_headers = "codes", top = top, sort = "Satisfied-")
+  expect_identical(.bat_headers(x)[[6L]], "5 +\u00A04")
+  expect_true("Very satisfied + Satisfied" %in% names(as.data.frame(x)))
+  # `sort` reads the levels: the same rows as without the headers.
+  expect_identical(
+    attr(x, "items"),
+    attr(.bat_tbl(top = top, sort = "Satisfied-"), "items")
+  )
+  # Under `by` with `top`, the levels of `top` alone are displayed, and
+  # keyed.
+  y <- .bat_tbl(by = sex, level_headers = "codes", top = top)
+  expect_identical(
+    .bat_headers(y),
+    c("Female 5 +\u00A04", "Female n", "Male 5 +\u00A04", "Male n", "p")
+  )
+  expect_true(grepl(
+    .bat_key(4:5, c("Satisfied", "Very satisfied")),
+    attr(y, "note"),
+    fixed = TRUE
+  ))
+  expect_false(grepl("Neutral", attr(y, "note"), fixed = TRUE))
+})
+
+test_that("level_headers heads the levels of every group under by", {
+  x <- .bat_tbl(by = sex, level_headers = "codes")
+  hd <- .bat_headers(x)
+  expect_identical(
+    hd[seq_len(6L)],
+    paste0("Female ", c(as.character(1:5), "n"))
+  )
+  out <- withr::with_options(list(width = 200), capture.output(print(x)))
+  at <- grep("^ Variable ", out)
+  expect_match(out[[at - 2L]], "^ +Female +Male +$")
+  expect_match(out[[at]], "\u2502 +1 +2 +3 +4 +5 +n +1 +2 +3 +4 +5 +n +p +$")
+  expect_true(all(
+    c("Female Very satisfied", "Male n") %in% names(as.data.frame(x))
+  ))
+})
+
+test_that("the key stays under every abbreviations rule, and in French", {
+  none <- .bat_tbl(
+    level_headers = "codes",
+    style = spicy_style(abbreviations = "none")
+  )
+  expect_true(endsWith(attr(none, "note"), .bat_key(1:5)))
+  # JAMA: the pair of its definitions, without their lead-in, on the
+  # first line; The Lancet: one sentence a level. The order of the columns
+  # in both, never the alphabetical order of their abbreviations.
+  jama <- .bat_tbl(
+    level_headers = c("Very dissatisfied" = "VD", "Satisfied" = "S"),
+    style = "jama"
+  )
+  expect_true(startsWith(
+    attr(jama, "note"),
+    "VD, Very dissatisfied; S, Satisfied.\n"
+  ))
+  expect_false(grepl("Abbreviation", attr(jama, "note"), fixed = TRUE))
+  lancet <- .bat_tbl(
+    level_headers = c("Very dissatisfied" = "VD", "Satisfied" = "S"),
+    style = "lancet"
+  )
+  expect_true(endsWith(
+    attr(lancet, "note"),
+    "VD=Very dissatisfied. S=Satisfied."
+  ))
+  # Ten levels: "10" after "9".
+  ten <- data.frame(q1 = factor(1:10, labels = paste0("L", 1:10)))
+  ten$q2 <- ten$q1
+  key <- attr(
+    table_battery(ten, c(q1, q2), level_headers = "codes", style = "jama"),
+    "note"
+  )
+  expect_true(startsWith(key, "1, L1; 2, L2; 3, L3;"))
+  expect_match(key, "9, L9; 10, L10.\n", fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  fr <- .bat_tbl(level_headers = c("Very satisfied" = "TS", Neutral = "N"))
+  expect_true(endsWith(
+    attr(fr, "note"),
+    "N\u00A0=\u00A0Neutral\u00A0; TS\u00A0=\u00A0Very satisfied."
+  ))
+})
+
+test_that("level_headers refuses what it cannot display", {
+  expect_error(.bat_tbl(level_headers = "code"), class = "spicy_invalid_input")
+  expect_error(
+    .bat_tbl(level_headers = c("VS", "S")),
+    "named character vector",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    .bat_tbl(level_headers = c(Neutral = NA_character_)),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    .bat_tbl(level_headers = c(Neutral = "N", Neutral = "M")),
+    "names \"Neutral\" more than once",
+    class = "spicy_invalid_input"
+  )
+  # A name that is not a level shown, as `top` refuses it.
+  expect_error(
+    .bat_tbl(level_headers = c(Neutre = "N")),
+    "\"Neutre\", which is not among the levels shown",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    .bat_tbl(levels = .BAT_SL[-3], level_headers = c(Neutral = "N")),
+    "not among the levels shown",
+    class = "spicy_invalid_input"
+  )
+  # Two columns under one header.
+  expect_error(
+    .bat_tbl(level_headers = c(Satisfied = "S", "Very satisfied" = "S")),
+    "header \"S\" to \"Satisfied\" and \"Very satisfied\"",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    .bat_tbl(level_headers = c(Neutral = "n")),
+    "a column the table adds",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    .bat_tbl(level_headers = c(Neutral = "Satisfied")),
+    "header \"Satisfied\"",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("codes that read two ways are an error that names the items", {
+  # One code, two labels.
+  d <- data.frame(
+    a = labelled::labelled(c(1, 2, 1), labels = c(Yes = 1, No = 2)),
+    b = labelled::labelled(c(1, 2, 2), labels = c(Oui = 1, Non = 2))
+  )
+  expect_error(
+    table_battery(
+      d,
+      c(a, b),
+      levels = c("[1] Yes", "[2] No", "[1] Oui", "[2] Non"),
+      level_headers = "codes"
+    ),
+    "code \"1\" to two levels: \"\\[1\\] Yes\" and \"\\[1\\] Oui\"(.|\n)*declared by `a`(.|\n)*declared by `b`",
+    class = "spicy_invalid_input"
+  )
+  # One label, two codes.
+  d <- data.frame(
+    a = labelled::labelled(c(1, 2, 1), labels = c(Yes = 1, No = 2)),
+    b = labelled::labelled(c(2, 3, 2), labels = c(Yes = 2, No = 3))
+  )
+  expect_error(
+    table_battery(
+      d,
+      c(a, b),
+      levels = c("[1] Yes", "[2] No", "[2] Yes", "[3] No"),
+      level_headers = "codes"
+    ),
+    "label \"Yes\" two codes: \"1\" and \"2\"(.|\n)*declared by `a`(.|\n)*declared by `b`",
+    class = "spicy_invalid_input"
+  )
+  # The same codes by name are accepted.
+  x <- table_battery(
+    d,
+    c(a, b),
+    levels = c("[1] Yes", "[2] No", "[2] Yes", "[3] No"),
+    level_headers = c("[1] Yes" = "Y1", "[2] Yes" = "Y2")
+  )
+  expect_identical(.bat_headers(x), c("Y1", "[2] No", "Y2", "[3] No", "n"))
+})
+
+test_that("every engine shows the short headers", {
+  skip_on_cran()
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("gt")
+  skip_if_not_installed("tinytable")
+  skip_if_not_installed("openxlsx2")
+  top <- c("Very satisfied", "Satisfied")
+  hdr <- c(as.character(1:5), "5 +\u00A04", "n")
+  one <- function(output, ...) {
+    .bat_tbl(level_headers = "codes", top = top, output = output, ...)
+  }
+  expect_identical(
+    unname(unlist(one("flextable")$header$dataset[1L, 2:8])),
+    hdr
+  )
+  expect_identical(
+    unname(unlist(one("gt")[["_boxhead"]]$column_label)[2:8]),
+    hdr
+  )
+  expect_identical(one("tinytable")@names[2:8], hdr)
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  one("excel", excel_path = path)
+  sheet <- openxlsx2::read_xlsx(
+    path,
+    col_names = FALSE,
+    skip_empty_rows = FALSE
+  )
+  expect_identical(unname(unlist(sheet[3L, 2:8])), hdr)
+  expect_true(any(grepl(.bat_key(1:5), unlist(sheet), fixed = TRUE)))
+  skip_if_not_installed("officer")
+  docx <- withr::local_tempfile(fileext = ".docx")
+  one("word", word_path = docx)
+  cells <- officer::docx_summary(officer::read_docx(docx))
+  cells <- cells[cells$content_type == "table cell", ]
+  expect_identical(
+    trimws(cells$text[cells$row_id == min(cells$row_id)]),
+    c("Variable", hdr)
+  )
+  skip_if_not_installed("clipr")
+  clip <- NULL
+  testthat::local_mocked_bindings(
+    clipr_available = function(...) TRUE,
+    write_clip = function(x, ...) {
+      clip <<- x
+      invisible(NULL)
+    },
+    .package = "clipr"
+  )
+  suppressMessages(one("clipboard"))
+  expect_match(clip, "5 +\u00A04", fixed = TRUE)
+  expect_false(grepl("Very dissatisfied\t", clip, fixed = TRUE))
+})
+
+test_that("short headers print in the console and in Typst", {
+  skip_on_cran()
+  skip_if_not_installed("tinytable")
+  top <- c("Very satisfied", "Satisfied")
+  expect_snapshot(
+    print(.bat_tbl(by = sex, level_headers = "codes", top = top))
+  )
+  expect_snapshot(
+    print(.bat_tbl(
+      level_headers = c("Very satisfied" = "VS", "Very dissatisfied" = "VD")
+    ))
+  )
+  tt <- .bat_tbl(level_headers = "codes", top = top, output = "tinytable")
+  expect_snapshot(cat(tinytable::save_tt(tt, output = "typst"), sep = "\n"))
+})

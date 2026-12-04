@@ -69,6 +69,26 @@
 #'   A level that a factor declares and nobody chose does not warn, nor
 #'   does a number within the values the numeric items hold (3 on a 1-5
 #'   scale); a number outside them does.
+#' @param level_headers Short headers for the columns of the levels, when
+#'   their labels are too long for the width of the table. `NULL` (the
+#'   default) heads each column with its level. `"codes"` heads it with
+#'   the code of the level: for a labelled column, the value it declares
+#'   (`1` for `"[1] Strongly disagree"`); for numeric items, the value
+#'   itself; otherwise the rank of the level in the scale (1, 2, ...). A
+#'   named character vector gives the headers by hand, the names written
+#'   as the table shows the levels (as the entries of `levels` and `top`)
+#'   and the values the headers, for example
+#'   `c("Strongly agree" = "SA", "Agree" = "A")`; the levels it does not
+#'   name keep their label. The note gives the key of every level whose
+#'   header is not its label ("1 = Strongly disagree; 2 = Disagree."), in
+#'   the order of the columns, under every `abbreviations` rule of
+#'   [spicy_style()], and the summary
+#'   column of `top` joins the short headers (`"4 + 5"`). A name that is
+#'   not a level shown is an error, and so are two columns under one
+#'   header, and, under `"codes"`, one code for two labels or two codes
+#'   for one label across the items. Only the headers change: the names of
+#'   the data frames, the long output, [inline()], `levels`, `top` and
+#'   `sort` keep the levels.
 #' @param top The levels the summary column adds up, for example
 #'   `top = c("Strongly agree", "Agree")`. The column follows the levels;
 #'   its header is the list of the levels joined by `" + "`, in the order
@@ -334,6 +354,14 @@
 #'   drop_na = FALSE
 #' )
 #'
+#' # Long labels: the columns headed by codes, the key in the note.
+#' table_battery(
+#'   sat,
+#'   select = starts_with("life_sat_"),
+#'   level_headers = "codes",
+#'   top = c("Satisfied", "Very satisfied")
+#' )
+#'
 #' # The integer items as they are: `levels` gives the scale.
 #' table_battery(sochealth, select = starts_with("life_sat_"), levels = 1:5)
 #'
@@ -359,6 +387,7 @@ table_battery <- function(
   select,
   by = NULL,
   levels = NULL,
+  level_headers = NULL,
   top = NULL,
   sort = "",
   drop_na = TRUE,
@@ -433,6 +462,7 @@ table_battery <- function(
     sort = sort
   )
   levels_arg <- .bat_check_level_arg(levels, "levels")
+  .bat_check_level_headers_arg(level_headers)
   top_arg <- .bat_check_level_arg(top, "top")
   .check_note_args(note, note_add, note_source)
   .warn_ignored_output_args(output, names(match.call()))
@@ -511,6 +541,14 @@ table_battery <- function(
     .bat_check_top(top_arg, shown, has_group)
   }
   missing_label <- spicy_str("row_missing_level")
+  headers <- .bat_level_headers(
+    level_headers,
+    items,
+    shown,
+    top_arg,
+    has_group,
+    missing_label
+  )
   # Under `percent_base = "valid"`, the column of missing answers counts
   # them, outside the base of the percentages.
   count_missing <- !drop_na && identical(percent_base, "valid")
@@ -696,7 +734,8 @@ table_battery <- function(
       p_adjust_info = p_adjust_info,
       untested = untested,
       add = note_add,
-      source = note_source
+      source = note_source,
+      level_key = headers$key
     ),
     note,
     note_add,
@@ -710,6 +749,7 @@ table_battery <- function(
     blocks = blocks,
     has_group = has_group,
     shown = shown,
+    level_headers = headers$headers,
     top_arg = top_arg,
     drop_na = drop_na,
     show_n = show_n,
@@ -765,7 +805,8 @@ table_battery <- function(
 # already in that order. `tested`: the tests ran and the `p` column shows.
 # `nobs`, one row per item in the order of `items`: the rows of its base
 # (`nobs`) and their weighted count (`weighted_nobs`), for glance(); NULL
-# when the counts of the table are rows.
+# when the counts of the table are rows. `level_headers`: the header of
+# each level shown (`.bat_level_headers()`), NULL for the levels.
 .bat_render <- function(
   items,
   item_labels,
@@ -804,7 +845,8 @@ table_battery <- function(
   by_note,
   class,
   nobs = NULL,
-  percent_base = "total"
+  percent_base = "total",
+  level_headers = NULL
 ) {
   cols <- .bat_columns(
     blocks,
@@ -815,7 +857,8 @@ table_battery <- function(
     show_n,
     show_p,
     missing_label,
-    count_missing = !drop_na && identical(percent_base, "valid")
+    count_missing = !drop_na && identical(percent_base, "valid"),
+    headers = level_headers
   )
   .bat_check_column_keys(cols)
   value_of <- function(e, b) {
@@ -1066,6 +1109,7 @@ table_battery <- function(
     if (declared[[j]]) base::levels(factors[[j]]) else character(0)
   })
   observed <- unique(stats::na.omit(unlist(answers, use.names = FALSE)))
+  codes <- .bat_level_codes(raw, factors, items)
   if (!is.null(levels_arg)) {
     others <- unique(c(unlist(declared_lv, use.names = FALSE), observed))
     # A level no item declares or holds stays a column at 0, a modality
@@ -1110,7 +1154,8 @@ table_battery <- function(
     return(list(
       answers = answers,
       levels = levels_arg,
-      left_out = setdiff(others, levels_arg)
+      left_out = setdiff(others, levels_arg),
+      codes = codes
     ))
   }
   hint_levels <- "Or give the scale in `levels`: every other answer is then left out of the base, and the note names it."
@@ -1185,7 +1230,57 @@ table_battery <- function(
       call = call
     )
   }
-  list(answers = answers, levels = scale, left_out = character(0))
+  list(
+    answers = answers,
+    levels = scale,
+    left_out = character(0),
+    codes = codes
+  )
+}
+
+# The codes of the levels, for `level_headers = "codes"`: each level a
+# labelled item shows (`"[1] Agree"`) with the value it declares (`code`),
+# its label (`term`) and the items that show it (`items`), one entry per
+# item that shows it; and whether every item is numeric (`numeric`), whose
+# values are their own codes. The prefixed, value and label factors of
+# `labelled::to_factor()` list the same values in the same order.
+.bat_level_codes <- function(raw, factors, items) {
+  level <- character(0)
+  code <- character(0)
+  term <- character(0)
+  item <- character(0)
+  for (j in seq_along(raw)) {
+    x <- raw[[j]]
+    if (!labelled::is.labelled(x)) {
+      next
+    }
+    as_f <- function(how) {
+      base::levels(labelled::to_factor(
+        x,
+        levels = how,
+        nolabel_to_na = FALSE
+      ))
+    }
+    lv <- base::levels(factors[[j]])
+    level <- c(level, lv)
+    code <- c(code, as_f("values"))
+    term <- c(term, as_f("labels"))
+    item <- c(item, rep(items[[j]], length(lv)))
+  }
+  list(
+    map = data.frame(
+      level = level,
+      code = code,
+      term = term,
+      item = item,
+      stringsAsFactors = FALSE
+    ),
+    numeric = all(vapply(
+      raw,
+      function(x) is.numeric(x) && !is.factor(x),
+      logical(1)
+    ))
+  )
 }
 
 # `top` adds up levels the table shows. Without `by` the levels have
@@ -1229,6 +1324,235 @@ table_battery <- function(
     )
   }
   invisible(NULL)
+}
+
+# `level_headers`: NULL, "codes", or a named character vector of short
+# headers, named by levels as the table shows them -- the direction of
+# `note_labels` and of the `labels` of table_regression(): the name is
+# what exists, the value what is displayed.
+.bat_check_level_headers_arg <- function(x, call = rlang::caller_env()) {
+  if (is.null(x) || identical(x, "codes")) {
+    return(invisible(NULL))
+  }
+  nms <- names(x)
+  if (
+    !is.character(x) ||
+      length(x) == 0L ||
+      anyNA(x) ||
+      !all(nzchar(x)) ||
+      is.null(nms) ||
+      anyNA(nms) ||
+      !all(nzchar(nms))
+  ) {
+    spicy_abort(
+      c(
+        "`level_headers` must be NULL, \"codes\", or a named character vector of headers.",
+        "i" = "For example `level_headers = c(\"Strongly agree\" = \"SA\", \"Agree\" = \"A\")`: the names are the levels as the table shows them, the values their headers."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  dup <- unique(nms[duplicated(nms)])
+  if (length(dup)) {
+    spicy_abort(
+      sprintf(
+        "`level_headers` names %s more than once.",
+        paste(.quote_val(dup), collapse = ", ")
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+# The headers of the levels under `level_headers`, and the key the note
+# gives of them. Returns `headers`, the header of each level shown, named
+# by the level (NULL without `level_headers`), and `key`, the sentence of
+# the note that pairs each level displayed whose header is not its label
+# with that label, in the order of the columns (`.bat_key_sentence()`). A
+# level is displayed when it heads a column or enters the header of the
+# summary column (under `by` with `top`, the levels of `top` only). The
+# key is a disambiguation: the table is unreadable without it, so it
+# stays under every `abbreviations` rule.
+.bat_level_headers <- function(
+  level_headers,
+  items,
+  shown,
+  top_arg,
+  has_group,
+  missing_label,
+  call = rlang::caller_env()
+) {
+  if (is.null(level_headers)) {
+    return(list(headers = NULL, key = NULL))
+  }
+  map <- items$codes$map
+  first <- match(shown, map$level)
+  # The label of a level: the label a labelled item declares for it
+  # ("Agree" for "[1] Agree"), the level otherwise.
+  term <- ifelse(is.na(first), shown, map$term[first])
+  displayed <- if (has_group && length(top_arg)) {
+    shown %in% top_arg
+  } else {
+    rep(TRUE, length(shown))
+  }
+  if (identical(level_headers, "codes")) {
+    headers <- map$code[first]
+    unmapped <- is.na(first)
+    headers[unmapped] <- if (isTRUE(items$codes$numeric)) {
+      shown[unmapped]
+    } else {
+      as.character(seq_along(shown))[unmapped]
+    }
+    .bat_check_codes(headers, shown, term, displayed, map, call = call)
+  } else {
+    unknown <- setdiff(names(level_headers), shown)
+    if (length(unknown)) {
+      spicy_abort(
+        c(
+          sprintf(
+            "`level_headers` names %s, which %s not among the levels shown.",
+            paste(.quote_val(unknown), collapse = ", "),
+            if (length(unknown) > 1L) "are" else "is"
+          ),
+          "i" = sprintf(
+            "Levels shown: %s. The names of `level_headers` are written as the table shows the levels, as the entries of `levels` and `top`.",
+            paste(.quote_val(shown), collapse = ", ")
+          )
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+    headers <- shown
+    headers[match(names(level_headers), shown)] <- unname(level_headers)
+  }
+  names(headers) <- shown
+  # Two columns under one header, or a level headed like a column the
+  # table adds, would read as one column.
+  seen <- headers[displayed]
+  added <- c(spicy_str("header_n_lower"), spicy_str("header_p"), missing_label)
+  clash <- unique(seen[duplicated(seen) | seen %in% added])
+  if (length(clash)) {
+    h <- clash[[1L]]
+    spicy_abort(
+      c(
+        sprintf(
+          "`level_headers` gives the header %s to %s.",
+          .quote_val(h),
+          if (h %in% added) {
+            "a level and to a column the table adds"
+          } else {
+            paste(.quote_val(names(seen)[seen == h]), collapse = " and ")
+          }
+        ),
+        "i" = "Give each level a header of its own, distinct from `n`, `p` and the column of missing answers."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  # A level whose header is its label has nothing to say in the key.
+  keyed <- displayed & headers != term
+  list(
+    headers = headers,
+    key = .bat_key_sentence(unname(headers[keyed]), term[keyed])
+  )
+}
+
+# The key of the short headers, one sentence in the order of the columns
+# under every style: the pair and the separator of the style's
+# definitions, without the lead-in of JAMA and outside the alphabetical
+# order of its abbreviations, which would put "10" before "2" and break
+# the order of the scale. NULL when no header needs it.
+.bat_key_sentence <- function(sym, term) {
+  if (!length(sym)) {
+    return(NULL)
+  }
+  rule <- .abbrev_rule()
+  if (identical(rule, "lancet")) {
+    return(paste(
+      spicy_fmt("note_abbrev_pair_lancet", sym, term),
+      collapse = " "
+    ))
+  }
+  pair <- if (identical(rule, "jama")) {
+    "note_abbrev_pair_jama"
+  } else {
+    "note_abbrev_pair"
+  }
+  paste0(
+    paste(spicy_fmt(pair, sym, term), collapse = spicy_str("note_abbrev_sep")),
+    "."
+  )
+}
+
+# Under `level_headers = "codes"`, the codes must read one way: two labels
+# under one code, or one label under two codes, across the labelled items,
+# is refused, naming the items that declare them.
+.bat_check_codes <- function(
+  headers,
+  shown,
+  term,
+  displayed,
+  map,
+  call = rlang::caller_env()
+) {
+  declared_by <- function(lv) {
+    paste0("`", unique(map$item[map$level == lv]), "`", collapse = ", ")
+  }
+  h <- headers[displayed]
+  lv <- shown[displayed]
+  t <- term[displayed]
+  pair <- NULL
+  for (i in seq_along(lv)) {
+    j <- which(seq_along(lv) > i & (h == h[[i]] | t == t[[i]]))
+    if (length(j)) {
+      pair <- c(i, j[[1L]])
+      break
+    }
+  }
+  if (is.null(pair)) {
+    return(invisible(NULL))
+  }
+  same_code <- h[[pair[[1L]]]] == h[[pair[[2L]]]]
+  mapped <- lv[pair] %in% map$level
+  spicy_abort(
+    c(
+      if (same_code) {
+        sprintf(
+          "`level_headers = \"codes\"` gives the code %s to two levels: %s and %s.",
+          .quote_val(h[[pair[[1L]]]]),
+          .quote_val(lv[[pair[[1L]]]]),
+          .quote_val(lv[[pair[[2L]]]])
+        )
+      } else {
+        sprintf(
+          "`level_headers = \"codes\"` gives the label %s two codes: %s and %s.",
+          .quote_val(t[[pair[[1L]]]]),
+          .quote_val(h[[pair[[1L]]]]),
+          .quote_val(h[[pair[[2L]]]])
+        )
+      },
+      if (any(mapped)) {
+        stats::setNames(
+          vapply(
+            lv[pair][mapped],
+            function(l) {
+              sprintf("%s: declared by %s.", .quote_val(l), declared_by(l))
+            },
+            ""
+          ),
+          rep("i", sum(mapped))
+        )
+      },
+      "i" = "The items declare their values differently: give the headers by name, for example `level_headers = c(\"[1] Agree\" = \"A\")`."
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
 }
 
 # `sort` read into what it sorts on, in the suffix grammar of the family
@@ -1415,15 +1739,21 @@ table_battery <- function(
   show_n,
   show_p,
   missing_label,
-  count_missing = FALSE
+  count_missing = FALSE,
+  headers = NULL
 ) {
+  # The header of a level: its short header under `level_headers`, the
+  # level otherwise. The key stays the level.
+  header_of <- function(lv) {
+    if (is.null(headers)) lv else unname(headers[[lv]])
+  }
   # The summary column: its key joins the levels with " + " (the column
   # name of the data.frame, the address of `sort` and of `inline()`), and
-  # its header with a no-break space after the "+", so that a narrow
-  # column breaks before the "+" ("5" / "+ 6"), never after it.
+  # its header joins their headers with a no-break space after the "+", so
+  # that a narrow column breaks before the "+" ("5" / "+ 6"), never after.
   top_label <- if (length(top_arg)) paste(top_arg, collapse = " + ")
   top_header <- if (length(top_arg)) {
-    paste(top_arg, collapse = " +\u00A0")
+    paste(vapply(top_arg, header_of, ""), collapse = " +\u00A0")
   }
   stats <- list()
   if (!(has_group && length(top_arg))) {
@@ -1431,7 +1761,7 @@ table_battery <- function(
       stats[[length(stats) + 1L]] <- list(
         kind = "level",
         key = lv,
-        sub = lv,
+        sub = header_of(lv),
         level = lv
       )
     }
@@ -1768,7 +2098,8 @@ table_battery <- function(
 # says beside: the design line, which opens the note, the sentence of
 # negative weights, that of the dashes survey left, the label of the
 # design-based test, and the gloss of the observed count
-# (`table_battery_svy()`).
+# (`table_battery_svy()`). `level_key`: the sentence of the key of the
+# short headers of `level_headers` (`.bat_level_headers()`).
 .bat_note <- function(
   drop_na,
   left_out,
@@ -1785,7 +2116,8 @@ table_battery <- function(
   untested,
   add = NULL,
   source = NULL,
-  svy = NULL
+  svy = NULL,
+  level_key = NULL
 ) {
   what <- c(
     svy$design_line,
@@ -1874,7 +2206,9 @@ table_battery <- function(
     missing = missing,
     inference = inference,
     definitions = svy$definitions,
-    abbreviations = .note_abbreviations(list()),
+    # The key of the short headers, its own sentence, just before the
+    # abbreviations (on the first line under JAMA).
+    abbreviations = c(level_key, .note_abbreviations(list())),
     add = add,
     source = source
   )

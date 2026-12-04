@@ -205,6 +205,7 @@ table_battery_svy <- function(
   select,
   by = NULL,
   levels = NULL,
+  level_headers = NULL,
   top = NULL,
   sort = "",
   drop_na = TRUE,
@@ -296,6 +297,7 @@ table_battery_svy <- function(
     sort = sort
   )
   levels_arg <- .bat_check_level_arg(levels, "levels")
+  .bat_check_level_headers_arg(level_headers)
   top_arg <- .bat_check_level_arg(top, "top")
   .check_note_args(note, note_add, note_source)
   .warn_ignored_output_args(output, names(match.call()))
@@ -380,6 +382,14 @@ table_battery_svy <- function(
     .bat_check_top(top_arg, shown, has_group)
   }
   missing_label <- spicy_str("row_missing_level")
+  headers <- .bat_level_headers(
+    level_headers,
+    items,
+    shown,
+    top_arg,
+    has_group,
+    missing_label
+  )
   # Under `percent_base = "valid"`, the missing answers stay out of the
   # domain, as under `drop_na = TRUE`, and their column counts them.
   count_missing <- !drop_na && identical(percent_base, "valid")
@@ -643,7 +653,8 @@ table_battery_svy <- function(
         definitions = if (show_n) {
           spicy_fmt("note_gloss_n_svy", spicy_str("header_n_lower"))
         }
-      )
+      ),
+      level_key = headers$key
     ),
     note,
     note_add,
@@ -671,6 +682,7 @@ table_battery_svy <- function(
     blocks = blocks,
     has_group = has_group,
     shown = shown,
+    level_headers = headers$headers,
     top_arg = top_arg,
     drop_na = drop_na,
     show_n = show_n,
