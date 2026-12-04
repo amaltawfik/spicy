@@ -37,7 +37,7 @@ table_continuous(
 #>  wellbeing_score │ 69.04  15.62  18.70  100.00  68.16  69.93  1200 
 #>  life_sat_health │  3.55   1.25   1.00    5.00   3.48   3.62  1192 
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi, 8 for life_sat_health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 If you omit `select`,
@@ -78,7 +78,7 @@ table_continuous(sochealth)
 #>  life_sat_standard      │ 1192 
 #>  weight                 │ 1200 
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12), political_position (15), life_sat_health (8), life_sat_work (8), life_sat_relationships (8), life_sat_standard (8). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi, 15 for political_position, 8 for life_sat_health, 8 for life_sat_work, 8 for life_sat_relationships, 8 for life_sat_standard. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ## Grouped summaries
@@ -125,7 +125,7 @@ table_continuous(
 #>                  │ Upper secondary  534        
 #>                  │ Tertiary         399        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 This is the main pattern for reporting continuous variables across
@@ -165,7 +165,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 1200 
 #>  life_sat_health │ 1192 
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).
 ```
 
 ## Add test statistics and effect sizes
@@ -229,7 +229,7 @@ table_continuous(
 #>                  │ Upper secondary                         
 #>                  │ Tertiary                                
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
 ```
 
 Use `test = "student"` for equal-variance parametric tests or
@@ -269,7 +269,7 @@ table_continuous(
 #>                  │ Upper secondary  539                                  
 #>                  │ Tertiary         400                                  
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12). P-values: Kruskal-Wallis test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: Kruskal-Wallis test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; ES = effect size.
 ```
 
 `effect_size = "auto"` selects the canonical measure for the chosen
@@ -301,7 +301,7 @@ table_continuous(
 #>  wellbeing_score │ Female  <.001  g = -0.25 [-0.36, -0.14] 
 #>                  │ Male                                    
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
 ```
 
 Allowed values are `"none"` (default), `"auto"`, `"hedges_g"`, `"eta2"`,
@@ -395,7 +395,7 @@ table_continuous(
 #>  wellbeing_score │ Female  -0.25 
 #>                  │ Male          
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
 ```
 
 The two arguments are independent — turning the SMD on turns nothing
@@ -441,7 +441,7 @@ table_continuous(
 #>  bmi      │ Female  g = -1.3057  -1.5194 
 #>           │ Male                         
 #> 
-#> Note. N = 10: Female (n = 7), Male (n = 3). P-value: Welch t-test. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size; SMD = standardized mean difference.
+#> Note. N = 10: Female (n = 7), Male (n = 3). P-value: Welch t-test. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; ES = effect size; SMD = standardized mean difference.
 ```
 
 Both standardize a mean difference, but by different denominators.
@@ -490,7 +490,7 @@ table_continuous(
 #>  life_sat_standard      │ Female  3.37  1.16  1.00  5.00  3.28  3.46  615  .453 
 #>                         │ Male    3.42  1.17  1.00  5.00  3.33  3.52  577       
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: life_sat_health (8), life_sat_work (8), life_sat_relationships (8), life_sat_standard (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for life_sat_health, 8 for life_sat_work, 8 for life_sat_relationships, 8 for life_sat_standard. P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 For more programmatic selection, set `regex = TRUE`:
@@ -569,7 +569,7 @@ table_continuous(
 #>  life_sat_health │ Female   .267 
 #>                  │ Male          
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ## Handling missing values
@@ -593,7 +593,7 @@ table_continuous(
 #>  bmi             │ 25.93  3.72  16.00  38.90  25.72  26.14  1188 
 #>  life_sat_health │  3.55  1.25   1.00   5.00   3.48   3.62  1192 
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi, 8 for life_sat_health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 Missing values in `by` are removed by default (`drop_na = TRUE`), and
@@ -618,7 +618,7 @@ table_continuous(
 #>           │ Upper middle  25.66  3.89  16.00  37.70  25.24  26.09  325        
 #>           │ High          25.15  3.43  16.00  35.00  24.68  25.61  214        
 #> 
-#> Note. N = 1182: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219). Missing values removed: bmi (12), income_group (18). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1182: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219). Missing values removed: 12 for bmi, 18 for income_group. P-value: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 Set `drop_na = FALSE` to display those rows as a dedicated “(Missing)”
@@ -646,7 +646,7 @@ table_continuous(
 #>           │ High          25.15  3.43  16.00  35.00  24.68  25.61  214        
 #>           │ (Missing)     25.83  4.08  18.50  31.80  23.80  27.86   18        
 #> 
-#> Note. N = 1200: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219), (Missing) (n = 18). Missing values removed: bmi (12). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219), (Missing) (n = 18). Missing values removed: 12 for bmi. P-value: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ## Weights
@@ -672,7 +672,7 @@ table_continuous(
 #>  bmi             │ 25.72   3.69  16.00   38.90  25.51  25.94  1188 
 #>  wellbeing_score │ 68.78  15.54  18.70  100.00  67.90  69.66  1200 
 #> 
-#> Note. N = 1200 (unweighted). Statistics weighted by weight. Missing values removed: bmi (12). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200 (unweighted). Statistics weighted by weight. Missing values removed: 12 for bmi. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 Two conventions coexist for weighted statistics, and spicy makes the
@@ -739,7 +739,7 @@ table_continuous(
 #>  bmi      │ Female  25.51   3.75  16.00  38.90  25.22  25.80  616  -0.13 
 #>           │ Male    25.98   3.61  16.00  37.70  25.67  26.29  572        
 #> 
-#> Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: bmi (12). SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
+#> Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
 ```
 
 It is a descriptive balance diagnostic with no *p* and no interval —
@@ -791,7 +791,7 @@ table_continuous(
 #>  life_sat_health          │ Female  616   .267 
 #>                           │ Male    576        
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: life_sat_health (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for life_sat_health. P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
@@ -826,7 +826,7 @@ table_continuous(
 #>  Satisfaction with health (1-5) │ Female   3.41   3.61  616   .267 
 #>                                 │ Male     3.49   3.69  576        
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: Satisfaction with health (1-5) (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for Satisfaction with health (1-5). P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ## Choosing the statistics
@@ -857,7 +857,7 @@ table_continuous(
 #>  wellbeing_score │ Female  68.20  57.30  77.53  67.16  14.80  620  <.001 
 #>                  │ Male    72.30  61.27  81.58  71.05  16.23  580        
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: Welch t-test. Q1 = first quartile; Q3 = third quartile.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: Welch t-test. Q1 = first quartile; Q3 = third quartile.
 ```
 
 An interval comes after the statistic it bounds, `"ci"` after `"m"` and
@@ -912,7 +912,7 @@ table_continuous(
 #>  wellbeing_score   │ Female     67.16    14.80    19.60    100.00    <.0001  
 #>                    │ Male       71.05    16.23    18.70    100.00            
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: Welch t-test.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: Welch t-test.
 ```
 
 ## Tidying for downstream pipelines
@@ -1020,7 +1020,7 @@ table_continuous(
 
 [TABLE]
 
-Descriptive statistics by education {#tinytable_p5c8iko8taxc3qu6u9su
+Descriptive statistics by education {#tinytable_7mi29mmms8n8tjed2wu0
 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}

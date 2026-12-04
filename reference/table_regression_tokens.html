@@ -188,10 +188,10 @@ fit-statistics rows instead (the <code>"r2"</code> / <code>"adj_r2"</code> token
 with no least-squares variance partition (<code>glm</code>, <code>coxph</code>,
 ...), where only competing pseudo-\(R^2\) measures
 exist: name the one you want in <code>show_fit_stats</code>.</p></li>
-<li><p>Sample columns: <code>"n"</code> – per-row N, populated by
+<li><p>Sample columns: <code>"n"</code> – per-row n, headed "n", populated by
 <code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens (each predictor block is its
-own fit); models without per-row N data drop the column.
-<code>"n_events"</code> – outcome event counts as <code>events/N</code>, per
+own fit); models without per-row n data drop the column.
+<code>"n_events"</code> – outcome event counts as <code>events/total</code>, per
 factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
 sample (STROBE item 16's "data behind the measures of association";
@@ -367,7 +367,7 @@ estimated scale (dispersion) parameter, shown only when the
 fit estimated it (blank under <code>scale.fix = TRUE</code>, matching
 geepack's own summary); <code>"max_cluster_size"</code> – the largest
 cluster in the estimation sample (on by default with
-<code>"n_groups"</code>, which renders the <code>N (&lt;id&gt;)</code> cluster count).
+<code>"n_groups"</code>, which renders the <code>Groups (&lt;id&gt;)</code> cluster count).
 Cluster statistics count the clusters geepack itself used
 (<code>geese$clusz</code>, consecutive runs of <code>id =</code> values), so they
 always describe the displayed sandwich inference.
@@ -582,7 +582,7 @@ in <code><a href="table_regression.html">table_regression()</a></code>.</p></div
 <span class="r-out co"><span class="r-pr">#&gt;</span>  σ̂           <span style="color: #9E9E9E;">│</span>   2.59                                     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC         <span style="color: #9E9E9E;">│</span> 156.7                                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

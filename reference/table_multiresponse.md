@@ -45,6 +45,7 @@ table_multiresponse(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   excel_path = NULL,
@@ -86,8 +87,8 @@ table_multiresponse(
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)),
   but a missing `by` has no group to be counted in: rows with a missing
   `by` are removed from the whole table, and the note lists `by` with
-  their count ("Missing values removed: sex (2)."), so this table has no
-  `drop_na`; a `by` that no observation holds is an error (class
+  their count ("Missing values removed: 2 for sex."), so this table has
+  no `drop_na`; a `by` that no observation holds is an error (class
   `spicy_invalid_data`). A level displayed with the label of the `Total`
   margin is an error, as in
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
@@ -287,8 +288,8 @@ table_multiresponse(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -349,13 +350,26 @@ table_multiresponse(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 - output:
 
@@ -636,7 +650,7 @@ percentage in each group, and the note counts only those the base leaves
 out. An item displayed with the label of a row the table adds is an
 error (class `spicy_label_collision`): choose another label in `labels`,
 or give the row another label, for example
-`options(spicy.labels = list(row_multiresponse_base = "N"))`. Declared
+`options(spicy.labels = list(row_multiresponse_base = "n"))`. Declared
 missing values of a labelled column (`na_values`, `na_range`) are
 missing, as under the `user_na = TRUE` default of
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
@@ -653,6 +667,16 @@ and the count of the respondents with no data for the question.
 A percentage carries no more digits than its denominator, so a base of
 fewer than 100 respondents takes whole percentages (American Medical
 Association, 2020, section 4.1.8): `percent_digits = 0` prints them.
+
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
 
 ## References
 
@@ -782,7 +806,7 @@ table_multiresponse(
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌
 #>  Base             │       
 #> 
-#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(14.40) = 203.03, p < .001.
+#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(14.40) = 203.03, p < .001.
 
 # A descriptive table by sex, on the respondents who chose at least one
 # source: percentages of cases and of responses, no tests.
@@ -879,7 +903,7 @@ table_multiresponse(
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Base               │  599            565            1164                   
 #> 
-#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: bootstrap test of multiple marginal independence (999 resamples), χ² = 20.38, p = .002.
+#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: bootstrap test of multiple marginal independence (999 resamples), χ² = 20.38, p = .002.
 
 # Wide data frame.
 table_multiresponse(

@@ -70,6 +70,7 @@ table_regression(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   excel_path = NULL,
@@ -847,8 +848,8 @@ table_regression(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -868,13 +869,13 @@ table_regression(
     every table of the package: what the model is (its family, design,
     scale of the coefficients, reference categories, ...), the cases a
     univariable screen fits on, the inference (VCV type, p-adjust
-    method, ...), the glosses of the blocks, then the abbreviations the
-    column headers and the rows of the fit statistics and of the random
-    effects show ("AIC = Akaike information criterion"), defined as the
-    style in force asks (`spicy_style(abbreviations = )`; under `"jama"`
-    they open the note on a line of their own), and the sentences of
-    `note_add`. Under `stars`, the legend of the stars follows on a line
-    of its own.
+    method, ...), the glosses of the blocks, the sentences of
+    `note_add`, then the abbreviations the column headers and the rows
+    of the fit statistics and of the random effects show ("AIC = Akaike
+    information criterion"), defined as the style in force asks
+    (`spicy_style(abbreviations = )`; under `"jama"` they open the note
+    on a line of their own). Under `stars`, the legend of the stars
+    follows on a line of its own.
 
   - `FALSE`: the corresponding banner row is omitted from every output
     engine, for `note` the legend of the stars included. Use when the
@@ -896,13 +897,26 @@ table_regression(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 - output:
 
@@ -1889,6 +1903,16 @@ Specific leaves used by this function include `spicy_invalid_input`,
 [`spicy`](https://amaltawfik.github.io/spicy/reference/spicy-package.md)
 for the full taxonomy.
 
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
+
 ## References
 
 American Psychological Association (2020). *Publication manual of the
@@ -2078,7 +2102,7 @@ table_regression(fit)
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 
 # \donttest{
 # Standardized coefficients (beta) injected next to B. "refit"
@@ -2102,7 +2126,7 @@ table_regression(fit, standardized = "refit")
 #>  R²              │    0.02                                     
 #>  Adj. R²         │    0.02                                     
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
 # }
 
 # \donttest{
@@ -2132,7 +2156,7 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
 #>  R²              │    0.02                                     
 #>  Adj. R²         │    0.02                                     
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
 # }
 
 # \donttest{
@@ -2169,7 +2193,7 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
 #>    No (ref.)     │       –           –    
 #>    Yes           │ [-3.89, 0.45]     .121 
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
+#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
 # }
 
 # ---- Cluster-robust variance -------------------------------------
@@ -2198,7 +2222,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = "region")
 }
@@ -2219,7 +2243,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = ~region:age_group)
 }
@@ -2240,7 +2264,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
 # }
 
 # \donttest{
@@ -2299,7 +2323,7 @@ table_regression(
 #>  n               │ 1175                           
 #>  R²              │    0.02                        
 #>  Adj. R²         │    0.02                        
-#>  ΔR²             │   +0.00                        
+#>  ΔR²             │    0.00                        
 #>  F-change        │    2.41 (1, 1171)              
 #>  p (change)      │     .121                       
 #> 
@@ -2318,7 +2342,7 @@ table_regression(
 #>  n          │ 1175     1175               1175              
 #>  R²         │    0.00     0.02               0.02           
 #>  Adj. R²    │    0.00     0.02               0.02           
-#>  ΔR²        │     –      +0.02              +0.00           
+#>  ΔR²        │     –      +0.02               0.00           
 #>  F-change   │     –      18.26 (1, 1172)     2.41 (1, 1171) 
 #>  p (change) │     –       <.001               .121          
 #> 

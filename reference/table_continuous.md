@@ -59,6 +59,7 @@ table_continuous(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   excel_path = NULL,
@@ -134,9 +135,9 @@ table_continuous(
   ("Missing values removed: ...") rather than silent. If `TRUE` (the
   default), rows with `NA` in `by` are removed from the grouped
   summaries and counted in the same note, `by` after the variables
-  ("Missing values removed: age (3), sex (2)."): a missing `by` takes
-  the row out of the whole table, a missing value only out of its own
-  variable's statistics. If `FALSE`, rows with `NA` in `by` form a
+  ("Missing values removed: 3 for age, 2 for sex."): a missing `by`
+  takes the row out of the whole table, a missing value only out of its
+  own variable's statistics. If `FALSE`, rows with `NA` in `by` form a
   dedicated `"(Missing)"` group – the field convention for descriptive
   tables (gtsummary's "Unknown" row; see the Epidemiologist R Handbook,
   Descriptive tables) – while the group-comparison test and effect size
@@ -361,8 +362,8 @@ table_continuous(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -476,13 +477,26 @@ table_continuous(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 - output:
 
@@ -993,7 +1007,7 @@ its value label;
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md),
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
 and `table_continuous()` disclose the exclusion in the table note
-(`Declared missing values removed: x (2).`);
+(`Declared missing values removed: 2 for x.`);
 [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
 counts them as missing in `N_valid` / `NAs` / `N_distinct` while still
 listing the declared codes in `Values`;
@@ -1034,6 +1048,16 @@ the family size in `p_adjust_m`) in
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 Without `by`, or with `p_value = FALSE`, the table shows no p-value to
 adjust, and a `p_adjust` other than `"none"` is an error.
+
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
 
 ## References
 
@@ -1098,7 +1122,7 @@ table_continuous(
 #>  bmi             │ 25.93   3.72  16.00   38.90  25.72  26.14  1188 
 #>  wellbeing_score │ 69.04  15.62  18.70  100.00  68.16  69.93  1200 
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # Grouped by education (Welch p-value added by default).
 table_continuous(
@@ -1130,7 +1154,7 @@ table_continuous(
 #>                  │ Upper secondary  539        
 #>                  │ Tertiary         400        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # Test statistic alongside the p-value.
 table_continuous(
@@ -1163,7 +1187,7 @@ table_continuous(
 #>                  │ Upper secondary  539                               
 #>                  │ Tertiary         400                               
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # --- Choosing the statistics --------------------------------------------
 
@@ -1180,7 +1204,7 @@ table_continuous(
 #>  bmi               │  25.90 [23.40, 28.60]    1188  
 #>  wellbeing_score   │  70.25 [58.90, 79.23]    1200  
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12). Q1 = first quartile; Q3 = third quartile.
+#> Note. N = 1200. Missing values removed: 12 for bmi. Q1 = first quartile; Q3 = third quartile.
 
 # Median with its exact (order-statistic) confidence interval.
 table_continuous(
@@ -1196,7 +1220,7 @@ table_continuous(
 #> ────────────┼───────────────────────────────────────────
 #>  bmi        │  25.90    5.20    25.70    26.20    1188  
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12). Mdn 95% CI = exact order-statistic confidence interval for the median (coverage at least 95%). IQR = interquartile range (Q3 − Q1); CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi. Mdn 95% CI = exact order-statistic confidence interval for the median (coverage at least 95%). IQR = interquartile range (Q3 − Q1); CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # One selection per variable. A skewed variable that a scoring
 # protocol requires in median and IQR (the IPAQ case) sits next to
@@ -1224,7 +1248,7 @@ table_continuous(
 #>  wellbeing_score │ Female  67.16  14.80                     620  <.001 
 #>                  │ Male    71.05  16.23                     580        
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch t-test (bmi, wellbeing_score); Wilcoxon rank-sum test (life_sat_health). Q1 = first quartile; Q3 = third quartile.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch t-test (bmi, wellbeing_score); Wilcoxon rank-sum test (life_sat_health). Q1 = first quartile; Q3 = third quartile.
 
 # --- Effect sizes -------------------------------------------------------
 
@@ -1251,7 +1275,7 @@ table_continuous(
 #>  wellbeing_score │ Female  <.001  g = -0.25 [-0.36, -0.14] 
 #>                  │ Male                                    
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
 
 # Explicit effect-size measure.
 table_continuous(
@@ -1278,7 +1302,7 @@ table_continuous(
 #>                  │ Upper secondary  539                                   
 #>                  │ Tertiary         400                                   
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
 
 # --- Selection helpers --------------------------------------------------
 
@@ -1299,7 +1323,7 @@ table_continuous(
 #>  life_sat_relationships │ 3.72  1.10  1.00  5.00  3.66  3.79  1192 
 #>  life_sat_standard      │ 3.40  1.16  1.00  5.00  3.33  3.46  1192 
 #> 
-#> Note. N = 1200. Missing values removed: life_sat_health (8), life_sat_work (8), life_sat_relationships (8), life_sat_standard (8). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 8 for life_sat_health, 8 for life_sat_work, 8 for life_sat_relationships, 8 for life_sat_standard. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # Pretty labels keyed by column name.
 table_continuous(
@@ -1319,7 +1343,7 @@ table_continuous(
 #>  Body mass index          │ 25.93  3.72  16.00  38.90  25.72  26.14  1188 
 #>  Satisfaction with health │  3.55  1.25   1.00   5.00   3.48   3.62  1192 
 #> 
-#> Note. N = 1200. Missing values removed: Body mass index (12), Satisfaction with health (8). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for Body mass index, 8 for Satisfaction with health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # --- Output formats -----------------------------------------------------
 

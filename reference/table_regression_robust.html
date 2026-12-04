@@ -278,7 +278,7 @@ twin with the fixed effects as dummies; see
 partialed out, a default for <code>feols</code> except an IV one, on request
 for <code>estimatr</code>. GLM-family <code>fixest</code> fits report fixest's McFadden
 <code>pr2</code> instead.</p></li>
-<li><p><code>"n_groups"</code>: one <code>N (&lt;factor&gt;)</code> row per absorbed factor, on
+<li><p><code>"n_groups"</code>: one <code>Groups (&lt;factor&gt;)</code> row per absorbed factor, on
 request.</p></li>
 </ul><p>Named in the call, <code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code>
 are refused when no model of the table absorbs fixed effects, a
@@ -339,7 +339,7 @@ article.</p></div>
 <span class="r-in"><span>  <span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, vcov <span class="op">=</span> <span class="st">"iid"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span></span></span>
 <span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>Solution may be nonunique</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Quantile regression (τ = 0.50): wellbeing_score</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Quantile regression (τ = 0.50): wellbeing_score</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>    B       SE       95% CI        p   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼───────────────────────────────────────</span></span>
@@ -352,8 +352,8 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n               <span style="color: #9E9E9E;">│</span>  1200                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 10082.1                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50). Std. errors: quantile sandwich (nid, Hall-Sheather). CI = confidence interval; AIC = Akaike information criterion.</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Quantile regression (τ = 0.50): wellbeing_score</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50). Std. errors: quantile sandwich (nid, Hall-Sheather). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Quantile regression (τ = 0.50): wellbeing_score</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>    B       SE       95% CI        p   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼───────────────────────────────────────</span></span>
@@ -366,7 +366,7 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n               <span style="color: #9E9E9E;">│</span>  1200                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 10082.1                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50). Std. errors: quantile (iid). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50). Std. errors: quantile (iid). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

@@ -113,7 +113,8 @@ or <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats:
 <span>  <span class="va">...</span>,</span>
 <span>  note_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  note_add <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  note_add <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  note_source <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -175,7 +176,7 @@ across the exposure rows of all the models: <code>"holm"</code> (default),
 <dd><p>Passed to <code><a href="table_regression.html">table_regression()</a></code>. Default
 <code>c("n", "b", "ci", "p")</code>; <code>"n"</code> is the sample size of each model.
 <code>"r2"</code> and <code>"adj_r2"</code> give each outcome's own model R-squared (linear
-models), next to its N. The AME columns and <code>"none"</code> are refused.</p></dd>
+models), next to its n. The AME columns and <code>"none"</code> are refused.</p></dd>
 
 
 <dt id="arg-show-intercept">show_intercept<a class="anchor" aria-label="anchor" href="#arg-show-intercept"></a></dt>
@@ -234,13 +235,26 @@ output, the legend included.</p></dd>
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>
 <dd><p>Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined
-to the note by a space. They close its paragraph, after the
-definitions of the abbreviations and before the legend of the stars,
-in every output and in <code>attr(x, "note")</code>, and the sentences the table
-writes stay. With a string in <code>note</code>, they follow it, so a wrapper can
-add a house sentence to every table while one table replaces its note.
-An <code>NA</code> or an empty string is an error, and so is <code>note_add</code> with
-<code>note = FALSE</code>, which leaves no note to add to.</p></dd>
+to the note by a space. They follow the sentences the table writes and
+stand before the definitions of the abbreviations, in every output and
+in <code>attr(x, "note")</code>. Where the style sets the abbreviations on a line
+of their own, they close the general note. With a string in <code>note</code>,
+they follow it, so a wrapper can add a house sentence to every table
+while one table replaces its note. An <code>NA</code> or an empty string is an
+error, and so is <code>note_add</code> with <code>note = FALSE</code>, which leaves no note
+to add to. The source of the data goes in <code>note_source</code>.</p></dd>
+
+
+<dt id="arg-note-source">note_source<a class="anchor" aria-label="anchor" href="#arg-note-source"></a></dt>
+<dd><p>The source of the data, or the credit line of a
+table taken from another work: a character vector of one or more
+strings, each printed as typed (<code>"Source: Swiss Health Survey 2022."</code>),
+with no word added before it and no period after it. It closes the
+general note, after the definitions of the abbreviations and before
+the legend of the stars, in every output and in <code>attr(x, "note")</code>.
+With a string in <code>note</code>, it follows that string and the sentences of
+<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
+<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -278,11 +292,11 @@ hold a t for some rows and a z for others.</p>
     <div class="section level2">
     <h2 id="sample-sizes">Sample sizes<a class="anchor" aria-label="anchor" href="#sample-sizes"></a></h2>
     <p>By default each model is fit on its <strong>own complete cases</strong> (its
-outcome, the exposure and the covariates), so N can vary across
-outcomes. The <code>N</code> column shows each model's N on the row of its
+outcome, the exposure and the covariates), so n can vary across
+outcomes. The <code>n</code> column shows each model's n on the row of its
 outcome, or on the header of its block (the line that names the
 outcome) when the outcome has several rows, and the note gives the
-range whenever the Ns differ. The R-squared columns are placed the same
+range whenever the sample sizes differ. The R-squared columns are placed the same
 way. Pass <code>complete_cases = TRUE</code> to fit every model on the rows
 complete on all the outcomes, the exposure and the covariates; the
 note then gives that common N.</p>
@@ -335,13 +349,13 @@ predictors, <code><a href="table_regression.html">table_regression()</a></code> 
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Linear regression of each outcome on age</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome         <span style="color: #9E9E9E;">│</span>  N     B       95% CI        p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome         <span style="color: #9E9E9E;">│</span>  n     B       95% CI        p   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  wellbeing_score <span style="color: #9E9E9E;">│</span> 1200  0.04  [-0.02, 0.10]   .327 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi             <span style="color: #9E9E9E;">│</span> 1188  0.04  [ 0.02, 0.05]  &lt;.001 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  life_sat_health <span style="color: #9E9E9E;">│</span> 1192  0.00  [-0.00, 0.01]   .647 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. One model per outcome, fitted separately. Adjusted for sex. Each model is fit on its own complete cases; N varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. One model per outcome, fitted separately. Adjusted for sex. Each model is fit on its own complete cases; n varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A factor exposure: one block of levels per outcome.</span></span></span>
 <span class="r-in"><span><span class="fu">table_regression_outcomes</span><span class="op">(</span></span></span>
@@ -353,7 +367,7 @@ predictors, <code><a href="table_regression.html">table_regression()</a></code> 
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Linear regression of each outcome on Employment status</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome                        <span style="color: #9E9E9E;">│</span>  N      B        95% CI        p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome                        <span style="color: #9E9E9E;">│</span>  n      B        95% CI        p   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">────────────────────────────────┼────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  WHO-5 wellbeing index (0-100): <span style="color: #9E9E9E;">│</span> 1200                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Employed (ref.)              <span style="color: #9E9E9E;">│</span>         –          –          –    </span>
@@ -366,7 +380,7 @@ predictors, <code><a href="table_regression.html">table_regression()</a></code> 
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Unemployed                   <span style="color: #9E9E9E;">│</span>        0.14  [-0.48,  0.75]  1.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Inactive                     <span style="color: #9E9E9E;">│</span>        0.16  [-0.55,  0.88]  1.000 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. One model per outcome, fitted separately. Adjusted for Age (years) and Sex. Each model is fit on its own complete cases; N varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 2 outcomes for 6 tests (Holm method). CI = confidence interval.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. One model per outcome, fitted separately. Adjusted for Age (years) and Sex. Each model is fit on its own complete cases; n varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 2 outcomes for 6 tests (Holm method). CI = confidence interval.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A binary outcome in a logistic model, beside two linear ones: its</span></span></span>
 <span class="r-in"><span><span class="co"># odds ratio next to their coefficients.</span></span></span>
@@ -380,13 +394,13 @@ predictors, <code><a href="table_regression.html">table_regression()</a></code> 
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Regression of each outcome on age</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome             <span style="color: #9E9E9E;">│</span>  N    Estimate     95% CI        p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome             <span style="color: #9E9E9E;">│</span>  n    Estimate     95% CI        p   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────────┼──────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  wellbeing_score (B) <span style="color: #9E9E9E;">│</span> 1200      0.04  [-0.02, 0.10]   .327 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi (B)             <span style="color: #9E9E9E;">│</span> 1188      0.04  [ 0.02, 0.05]  &lt;.001 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smoking (OR)        <span style="color: #9E9E9E;">│</span> 1175      1.01  [ 1.00, 1.01]   .327 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. wellbeing_score, bmi: linear regression; smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; N varies by outcome (1175–1200). Std. errors: wellbeing_score, bmi: classical (OLS); smoking: classical (Fisher information). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. wellbeing_score, bmi: linear regression; smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; n varies by outcome (1175–1200). Std. errors: wellbeing_score, bmi: classical (OLS); smoking: classical (Fisher information). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

@@ -88,7 +88,7 @@ table_regression(fit_lin)
 #>  R² (McFadden) │   0.29                               
 #>  AIC           │ 491.1                                
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The coefficients and the standard errors are those of `print(fit_lin)`,
@@ -131,7 +131,7 @@ table_regression(
 #>  R² (McFadden) │   0.29                     0.29                  
 #>  AIC           │ 491.1                    491.1                   
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 The two columns agree to four decimals, and so do the fit statistics:
@@ -176,7 +176,7 @@ table_regression(fit_rcs)
 #>  R² (McFadden) │   0.31                               
 #>  AIC           │ 480.7                                
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 With four knots, rms places them at the 5th, 35th, 65th and 95th
@@ -228,7 +228,7 @@ table_regression(
 #>  Δχ²         │    –            18.57 (3)        
 #>  p (change)  │    –             <.001           
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 
 table_regression(
   list(Linear = fit_lin, Spline = fit_rcs),
@@ -257,7 +257,7 @@ table_regression(
 #>  Δχ²         │    –            14.46 (2)        
 #>  p (change)  │    –             <.001           
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 The first table tests the three age coefficients together: Δχ² = 18.57
@@ -320,7 +320,7 @@ table_regression(
 #>  R² (McFadden) │   0.31                                 
 #>  AIC           │ 480.7                                  
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The AME of age appears once, on the first of its three rows, and it
@@ -397,7 +397,7 @@ table_regression(
 #>  R² (Nagelkerke)  │   0.43           0.44           0.45        
 #>  AIC              │ 491.1          487.7          480.7         
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 Four classes and a spline with four knots both spend three coefficients
@@ -441,7 +441,7 @@ table_regression(
 #>  Deviance        │  466.7                          
 #>  Log-likelihood  │ -233.3                          
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 rms also computes indexes of discrimination and accuracy, kept in
@@ -474,7 +474,7 @@ table_regression(
 #>  R² (Nagelkerke) │   0.45                               
 #>  AIC             │ 480.7                                
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion. C index = 0.857; Brier score = 0.143 (apparent, not validated).
+#> Note. Logistic regression. Std. errors: classical (Fisher information). C index = 0.857; Brier score = 0.143 (apparent, not validated). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 These indexes are apparent: computed on the data that fitted the model,
@@ -511,7 +511,7 @@ table_regression(
 #>  R² (McFadden) │   0.31                      
 #>  AIC           │ 480.7                       
 #> 
-#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 For age, [`summary()`](https://rdrr.io/r/base/summary.html) of rms
@@ -580,7 +580,7 @@ table_regression(
 #>  R² (McFadden) │   0.31              
 #>  AIC           │ 480.7               
 #> 
-#> Note. Logistic regression. Std. errors: cluster-robust (Huber), clusters by id. AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: cluster-robust (Huber), clusters by id. AIC = Akaike information criterion.
 ```
 
 The second is to pass a fit that already carries its variance.
@@ -615,7 +615,7 @@ table_regression(
 #>  R² (McFadden) │   0.31          0.31          0.31       
 #>  AIC           │ 480.7         480.7         480.7        
 #> 
-#> Note. Logistic regression models. Std. errors: Model: classical (Fisher information), Sandwich: robust (Huber), Bootstrap: nonparametric bootstrap (200 replicates). AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: Model: classical (Fisher information), Sandwich: robust (Huber), Bootstrap: nonparametric bootstrap (200 replicates). AIC = Akaike information criterion.
 ```
 
 The sandwich of [`robcov()`](https://rdrr.io/pkg/rms/man/robcov.html) is
@@ -669,7 +669,7 @@ table_regression(
 #>  R² (Nagelkerke) │   0.45                 0.44              
 #>  AIC             │ 480.7                479.6               
 #> 
-#> Note. Logistic regression models. PMLE: Penalized estimates (penalty: 2). Fit statistics of the penalized model: log-likelihood without the penalty term, effective degrees of freedom. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logistic regression models. PMLE: Penalized estimates (penalty: 2). Fit statistics of the penalized model: log-likelihood without the penalty term, effective degrees of freedom. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 The penalty chosen is 2. The second column holds the penalized maximum
@@ -755,7 +755,7 @@ table_regression(fit_G, exponentiate = TRUE)
 #>  R² (McFadden) │    0.19                            
 #>  AIC           │ 2460.1                             
 #> 
-#> Note. Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ## `cph()`
@@ -794,10 +794,10 @@ table_regression(fit_cph, exponentiate = TRUE)
 #>    1        │    3.05  0.93  [1.67, 5.56]  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n          │  312                               
-#>  N events   │  125                               
+#>  Events     │  125                               
 #>  AIC        │ 1100.4                             
 #> 
-#> Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The row of bilirubin is labelled `log(bili)`, the term of the formula,

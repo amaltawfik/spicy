@@ -560,6 +560,44 @@
   design-based fit has no likelihood. The row was left out. Beside
   another model, the cell of the design model is a dash.
 
+- No cell shows a signed zero: an estimate of -0.002 at two decimals
+  prints `0.00`, where it printed `-0.00`, and a difference that rounds
+  to zero prints `0.00` rather than `+0.00`. The bound of an interval
+  keeps its sign, which tells on which side of zero the interval ends.
+
+- `note_add` puts its sentences before the definitions of the
+  abbreviations, where it put them after. Under a style that sets the
+  abbreviations on a line of their own (`"jama"`), nothing changes. The
+  source of the data goes in the new `note_source`.
+
+- [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
+  heads the sample size of each model `n`, where it wrote `N`, and its
+  note says “n varies by predictor”. The column of the data frame is
+  named `"Univariable: n"`. `N` stays the size of the whole sample, in
+  the note.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  heads the column of events over their total “Events/total”, where it
+  read “Events/N”. The fit-statistic row of the events reads “Events”
+  (“N events”) and that of the groups of a mixed model “Groups (site)”
+  (“N (site)”). The columns of the data frame are named `"Events/total"`
+  and `"Events/total: total"`. `N` and `n` now count cases only: `N` the
+  whole sample, `n` a part of it.
+
+- [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  names its row or column of counts `n`, where it wrote `N`, and a table
+  of counts is titled “(n)”. The data frame follows.
+
+- The sentence “Missing values removed” of a note gives each count
+  before its label, “Missing values removed: 22 for Height (cm), 3 for
+  Sex.”, where it read “Height (cm) (22), Sex (3)”.
+
+- Notes, titles and headers set a no-break space on each side of “=”,
+  “\<” and “\>” between a symbol and its value (“N = 159”, “p \< .05”,
+  “CI = confidence interval”), so that a line never breaks there. Code
+  that searches a note for `"N = "` with plain spaces no longer finds
+  it. LaTeX output writes the space as `~`.
+
 ### New features
 
 - New
@@ -735,11 +773,12 @@
   long output gain a `partial_type` column.
 
 - [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  gains `big_mark`, a thousands separator for the counts of every table:
-  n, N, weighted counts, events, groups, and the counts of headers and
-  notes. `big_mark = ","` prints “7,846”, and `big_mark = "\u202f"` the
-  thin space of French typography. It is off by default. Degrees of
-  freedom, years and estimates are not grouped, and in Excel a count
+  gains `big_mark`, a thousands separator for every number of four
+  digits or more that a table shows: counts, means, estimates, interval
+  bounds, test and fit statistics, in the cells, the notes and the
+  headers. `big_mark = ","` prints “7,846”, and `big_mark = "\u202f"`
+  the thin space of French typography. It is off by default. Degrees of
+  freedom, p-values and codes are not grouped, and in Excel a number
   stays a number, with a grouping format.
 
 - [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
@@ -958,7 +997,60 @@
   panel, tobit and quantile models; generalized additive, beta and
   sample-selection models; rms fits; regression under a survey design.
 
+- The table functions gain `note_source`, for the source of the data or
+  the credit line of a table taken from another work:
+  `note_source = "Source: Swiss Health Survey 2022."`. It is printed as
+  typed and closes the general note, after the definitions of the
+  abbreviations and before the legend of the stars.
+
 ### Improvements and bug fixes
+
+- The sentence “Missing values removed” of a note counted, for a
+  variable, rows that were already out of the table: a row with a
+  missing `by`, with a missing or zero weight and, in
+  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
+  with a missing outcome. Each count now leaves those rows out. This
+  concerns
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
+  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
+  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
+  [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
+  and
+  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md).
+  With covariates,
+  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
+  counts a row with several missing values once, so that N less the
+  counts is the n of each model.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  with models that take different reference levels of one factor printed
+  the level twice, once as a reference and once with its coefficient.
+  The table has one row per level, each model marks its own reference in
+  its estimate cell, and the note names the models of each reference:
+  “sex = Men (Model 1), Women (Model 2)”.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  gives a factor coded with
+  [`contr.SAS()`](https://rdrr.io/r/stats/contrast.html) or
+  `contr.treatment(base = )` its reference row, at its place among the
+  levels, and the names of its levels. The table had no reference row,
+  and a coding without names showed “g1” and “g3” for the levels. The
+  AME of such a factor, which compares each level with the first, marks
+  the first level as its reference.
+
+- In a French note, a range of numbers takes the hyphen (“1163-1175”),
+  not the en dash of English.
+
+- [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
+  defines CI as “confidence interval of the mean” when the interval of
+  the mean is the only interval of the table.
+
+- The summary column of
+  [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md)
+  (“A + B”) no longer breaks its header after the “+”.
+
+- The help pages of the table functions gain a section *Rounding*: a tie
+  goes to the even digit, so that 6.25 prints as `6.2`.
 
 - The article *Summary tables from a survey design* said that the normal
   interval of
@@ -1456,8 +1548,8 @@
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   and the workbook of
   [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md).
-  A negative value printed `-0.00`, which Excel showed as `0.00`, keeps
-  its minus.
+  The bound of an interval printed `-0.00`, which Excel showed as
+  `0.00`, keeps its minus.
 
 - [`tinytable::save_tt()`](https://vincentarelbundock.github.io/tinytable/man/save_tt.html)
   writes the PNG of a

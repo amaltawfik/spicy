@@ -60,6 +60,7 @@ table_continuous_lm(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   excel_path = NULL,
@@ -146,9 +147,13 @@ table_continuous_lm(
   rule of a table that computes (see `drop_na` in
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md));
   this table has no `drop_na`. The note lists `by` after the outcomes
-  and covariates ("Missing values removed: age (3), sex (2)."): a
-  missing `by` or covariate takes the row out of the model of every
-  outcome, a missing outcome only out of its own.
+  and covariates ("Missing values removed: 2 for y, 3 for age, 2 for
+  sex."): a missing `by` or covariate takes the row out of the model of
+  every outcome, a missing outcome only out of its own. Each row is
+  counted once, for the first variable that takes it out: a missing or
+  zero weight, then `by`, then each covariate in the order of the call,
+  then the outcome. N less the counts of the covariates and of one
+  outcome is the n of its model.
 
   An outcome with no observed value in a level of a categorical `by`
   (typically a question not asked in that group) has no data there: it
@@ -564,8 +569,8 @@ table_continuous_lm(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -679,13 +684,26 @@ table_continuous_lm(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 - output:
 
@@ -1149,7 +1167,7 @@ its value label;
 and
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 disclose the exclusion in the table note
-(`Declared missing values removed: x (2).`);
+(`Declared missing values removed: 2 for x.`);
 [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
 counts them as missing in `N_valid` / `NAs` / `N_distinct` while still
 listing the declared codes in `Values`;
@@ -1162,6 +1180,16 @@ Every function involved offers the same escape hatch: set
 as valid values (the behavior of spicy before 0.13.0). Tagged missing
 values are genuine `NA`s either way; for them, `user_na = FALSE` only
 collapses the per-tag breakdown back into the regular `NA` count.
+
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
 
 ## References
 
@@ -1320,7 +1348,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67.16   71.05  3.89  2.13  5.64  <.001  0.02  1200 
 #>  bmi             │ 25.69   26.20  0.51  0.09  0.93   .018  0.00  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # --- Effect sizes -------------------------------------------------------
 
@@ -1340,7 +1368,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67.16   71.05  3.89  2.13  5.64  <.001  0.02  0.25  1200 
 #>  bmi             │ 25.69   26.20  0.51  0.09  0.93   .018  0.00  0.14  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # Hedges's g with weighted analysis and weighted n column.
 table_continuous_lm(
@@ -1366,7 +1394,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 1200   1196.47   
 #>  bmi             │ 1188   1183.32   
 #> 
-#> Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # Hedges's g with noncentral t confidence interval (bracket notation).
 table_continuous_lm(
@@ -1390,7 +1418,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 0.25 [0.14, 0.36]  1200 
 #>  bmi             │ 0.14 [0.02, 0.25]  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # Cohen's f-squared alongside R-squared (familiar power-analysis effect size).
 table_continuous_lm(
@@ -1408,7 +1436,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67.16   71.05  3.89  2.13  5.64  <.001  0.02  0.02  1200 
 #>  bmi             │ 25.69   26.20  0.51  0.09  0.93   .018  0.00  0.00  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit; f² = Cohen's f².
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit; f² = Cohen's f².
 
 # Hays's omega squared for a 3-level predictor ("cohens_d" and
 # "hedges_g" need two groups).
@@ -1432,7 +1460,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 0.21  1200 
 #>  bmi             │ 0.13  1188 
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12). P-values: F-test from the linear model.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: F-test from the linear model.
 
 # --- Robust SE for a numeric predictor ----------------------------------
 
@@ -1451,7 +1479,7 @@ table_continuous_lm(
 #>  wellbeing_score   │  0.04     .176    0.00    1200  
 #>  bmi               │  0.04    <.001    0.02    1188  
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).
+#> Note. N = 1200. Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).
 
 # Cluster-robust SE for repeated-measures data: the `sleep` dataset
 # has 10 subjects measured twice (one observation per group).
@@ -1476,7 +1504,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #> ────────────┼──────────────────────────────────────────────────────────────
 #>  extra      │  0.75    2.33    1.58    0.70    2.46    .003    0.16    20  
 #> 
-#> Note. N = 20: 1 (n = 10), 2 (n = 10). P-value: Satterthwaite t-test, cluster-robust df. Std. errors: cluster-robust (CR2), clusters by ID. Δ = 2 − 1. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 20: 1 (n = 10), 2 (n = 10). P-value: Satterthwaite t-test, cluster-robust df. Std. errors: cluster-robust (CR2), clusters by ID. Δ = 2 − 1. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # --- Covariate adjustment ----------------------------------------------
 
@@ -1499,7 +1527,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67.27   70.93  3.65  2.08  5.23  <.001  0.22  1200 
 #>  bmi             │ 25.65   26.23  0.58  0.19  0.97   .004  0.16  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (proportional). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (proportional). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # Same model with the emmeans / SPSS UNIANOVA convention (equal-weight
 # marginal means on a synthetic covariate grid).
@@ -1520,7 +1548,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 65.90   69.56  3.65  2.08  5.23  <.001  0.22  1200 
 #>  bmi             │ 25.89   26.46  0.58  0.19  0.97   .004  0.16  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (balanced). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (balanced). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # Effect sizes adjust automatically: f2 / omega2 become partial
 # effect sizes via the partial F restricted to the focal `by`.
@@ -1547,7 +1575,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 0.02 [0.01, 0.04]  1200 
 #>  bmi             │ 0.01 [0.00, 0.02]  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (proportional). Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit; f² = Cohen's partial f².
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (proportional). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit; f² = Cohen's partial f².
 
 # --- Article-style polish -----------------------------------------------
 
@@ -1576,7 +1604,7 @@ table_continuous_lm(
 #>  WHO-5 wellbeing (0-100)  │ 1200 
 #>  Body-mass index (kg/m^2) │ 1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: Body-mass index (kg/m^2) (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for Body-mass index (kg/m^2). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # European decimal comma.
 table_continuous_lm(
@@ -1594,7 +1622,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67,16   71,05  3,89  2,13  5,64  <0,001  0,02  1200 
 #>  bmi             │ 25,69   26,20  0,51  0,09  0,93   0,018  0,00  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # Regex selection of all columns starting with "life_sat".
 table_continuous_lm(
@@ -1614,7 +1642,7 @@ table_continuous_lm(
 #>  life_sat_relationships │  3.71   3.74  0.04  -0.09  0.16  .570  0.00  1192 
 #>  life_sat_standard      │  3.37   3.42  0.05  -0.08  0.18  .453  0.00  1192 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: life_sat_health (8), life_sat_work (8), life_sat_relationships (8), life_sat_standard (8). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for life_sat_health, 8 for life_sat_work, 8 for life_sat_relationships, 8 for life_sat_standard. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # --- Output formats -----------------------------------------------------
 

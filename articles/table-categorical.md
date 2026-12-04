@@ -66,7 +66,7 @@ table_categorical(
 #>    No              │            
 #>    Yes             │            
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 The default output is `"default"`, which prints a styled ASCII table to
@@ -118,7 +118,7 @@ table_categorical(
 #> ───────────────────┼──────────────────────────────────────────────────────────
 #>    Total           │ 926  77.2  249  20.8  25   2.1   1200  100.0             
 #> 
-#> Note. N = 1200: No (n = 926), Yes (n = 249), (Missing) (n = 25). Percentages are row percentages. P-value: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: No (n = 926), Yes (n = 249), (Missing) (n = 25). Percentages are row percentages. P-value: Pearson chi-squared test. V = Cramér's V.
 ```
 
 ## One-way tables
@@ -144,7 +144,7 @@ table_categorical(
 #>    No                │  650    54.2  
 #>    Yes               │  550    45.8  
 #> 
-#> Note. N = 1200.
+#> Note. N = 1200.
 ```
 
 `select` itself is optional: when omitted, the table includes every
@@ -301,7 +301,7 @@ table_categorical(
 #>    No                      │ 650  54.2             
 #>    Yes                     │ 550  45.8             
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 ## Association measures and confidence intervals
@@ -360,7 +360,7 @@ table_categorical(
 #>    Yes       │        
 #>    (Missing) │        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test.
 ```
 
 A significant chi-squared *p*-value next to a lambda of exactly .00 is
@@ -419,7 +419,7 @@ table_categorical(
 #>    Very good       │                    
 #>    (Missing)       │                    
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. Cramér's V: smoking. Goodman-Kruskal Gamma: self_rated_health.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. Cramér's V: smoking. Goodman-Kruskal Gamma: self_rated_health.
 ```
 
 `smoking` keeps its automatic Cramér’s V (.14) while `self_rated_health`
@@ -495,7 +495,7 @@ table_categorical(
 #>    No                │  11    50.0     8    44.4    19    47.5                 
 #>    Yes               │  11    50.0    10    55.6    21    52.5                 
 #> 
-#> Note. N = 40: Female (n = 22), Male (n = 18). Percentages are column percentages. P-values: Pearson chi-squared test (physical_activity); Fisher exact test (smoking).
+#> Note. N = 40: Female (n = 22), Male (n = 18). Percentages are column percentages. P-values: Pearson chi-squared test (physical_activity); Fisher exact test (smoking).
 ```
 
 `test = "chisq"` tests every variable by the chi-squared, as before
@@ -538,7 +538,7 @@ table_categorical(
 #>    Upper secondary │ 10  45.5   9  50.0  19  47.5                    
 #>    Tertiary        │  6  27.3   7  38.9  13  32.5                    
 #> 
-#> Note. N = 40: Female (n = 22), Male (n = 18). Percentages are column percentages. P-values: Fisher exact test (education); Fisher mid-p test (smoking). Phi: smoking. Cramér's V: education.
+#> Note. N = 40: Female (n = 22), Male (n = 18). Percentages are column percentages. P-values: Fisher exact test (education); Fisher mid-p test (smoking). Phi: smoking. Cramér's V: education.
 ```
 
 ## Descriptive tables without tests
@@ -573,7 +573,7 @@ table_categorical(
 #>    No                │  334    53.9    316    54.5    650    54.2  
 #>    Yes               │  286    46.1    264    45.5    550    45.8  
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages.
 ```
 
 ## Balance: the standardized mean difference
@@ -608,7 +608,7 @@ table_categorical(
 #>    Very good       │ 154  25.2  141  24.7  295  25.0                          
 #>    (Missing)       │  10         10         20                                
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. Phi: smoking. Cramér's V: self_rated_health. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. For a variable with more than two categories the SMD is the multivariate (Mahalanobis) distance between the two profiles of proportions, and is therefore unsigned. SMD = standardized mean difference.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. Phi: smoking. Cramér's V: self_rated_health. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. For a variable with more than two categories the SMD is the multivariate (Mahalanobis) distance between the two profiles of proportions, and is therefore unsigned. SMD = standardized mean difference.
 ```
 
 Two categories give the Bernoulli form, **signed**, group 1 minus group
@@ -677,7 +677,7 @@ table_categorical(
 #>    No              │            
 #>    Yes             │            
 #> 
-#> Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. Statistics weighted by weight. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. Statistics weighted by weight. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 ## Handling missing values
@@ -722,7 +722,7 @@ table_categorical(
 #>    Upper middle │     
 #>    High         │     
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. Missing values removed: income_group (18). P-value: Pearson chi-squared test.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. Missing values removed: 18 for income_group. P-value: Pearson chi-squared test.
 ```
 
 With several selected variables the note lists each variable’s removals
@@ -774,7 +774,7 @@ table_categorical(
 #>    Low        │     
 #>    High       │     
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test.
 ```
 
 `levels_keep` filters the display only: counts, percentages, the
@@ -820,7 +820,7 @@ table_categorical(
 #>    Yes       │      
 #>    (Missing) │      
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test. V = Cramér's V.
 ```
 
 `p_digits` drives both the displayed precision of the `p` column and the
@@ -876,7 +876,7 @@ table_categorical(
 #>    No              │ 334  53.9  316  54.5  650  54.2            
 #>    Yes             │ 286  46.1  264  45.5  550  45.8            
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test.
 ```
 
 ## Tidying for downstream pipelines
@@ -1002,7 +1002,7 @@ table_categorical(
 
 [TABLE]
 
-Categorical table by sex {#tinytable_o1jrew9960iqy2wno4g5 .table
+Categorical table by sex {#tinytable_02d424ymnc8edzvzeih8 .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

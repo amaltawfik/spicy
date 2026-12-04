@@ -169,7 +169,7 @@ gives age a smooth term.</p>
 <span><span class="co">#&gt;  R² (McFadden)       <span style="color: #9E9E9E;">│</span>   0.29                 0.32              </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 491.1                479.2               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_gam</span><span class="op">)</span><span class="op">$</span><span class="va">s.table</span></span>
 <span><span class="co">#&gt;             edf   Ref.df   Chi.sq     p-value</span></span>
 <span><span class="co">#&gt; s(age) 3.630771 4.561711 19.24352 0.001747507</span></span></code></pre></div>
@@ -218,7 +218,7 @@ table.</p>
 <span><span class="co">#&gt;  Δχ²                 <span style="color: #9E9E9E;">│</span>    –                  19.01 (2.6)              </span></span>
 <span><span class="co">#&gt;  p (change)          <span style="color: #9E9E9E;">│</span>    –                   &lt;.001                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Change test of an additive model: approximate, on the difference in effective degrees of freedom. Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Change test of an additive model: approximate, on the difference in effective degrees of freedom. Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova</a></span><span class="op">(</span><span class="va">fit_glm</span>, <span class="va">fit_gam</span>, test <span class="op">=</span> <span class="st">"Chisq"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Analysis of Deviance Table</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -261,7 +261,7 @@ help of mgcv says that these p-values “must be used with care”
 <span><span class="co">#&gt;  R² (McFadden)       <span style="color: #9E9E9E;">│</span>   0.36                              </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 465.7                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_gam3</span><span class="op">)</span><span class="op">$</span><span class="va">s.table</span></span>
 <span><span class="co">#&gt;                  edf    Ref.df   Chi.sq      p-value</span></span>
 <span><span class="co">#&gt; s(age)      3.544690  4.444677 37.53214 5.616457e-07</span></span>
@@ -293,7 +293,7 @@ name mgcv gives them.</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.32                              </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 479.2                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_gam</span>, keep <span class="op">=</span> <span class="st">"s(age)"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic GAM: type</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -309,7 +309,7 @@ name mgcv gives them.</p>
 <span><span class="co">#&gt;  R² (McFadden)       <span style="color: #9E9E9E;">│</span>   0.32                              </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 479.2                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_gam</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"s(age)"</span> <span class="op">=</span> <span class="st">"Age (smooth)"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic GAM: type</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -328,7 +328,7 @@ name mgcv gives them.</p>
 <span><span class="co">#&gt;  R² (McFadden)       <span style="color: #9E9E9E;">│</span>   0.32                              </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 479.2                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p><code>drop</code> and <code>keep</code> take regular expressions, and
 also the exact name of a term, written as it is: <code>"s(age)"</code>
 needs no escaping. When no smooth row is left, the block and its
@@ -360,7 +360,7 @@ table does.</p>
 <span><span class="co">#&gt;  R² (McFadden)       <span style="color: #9E9E9E;">│</span>   0.32                              </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 479.2                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: cluster-robust (CR1), clusters by npreg. Smooth terms: effective degrees of freedom (edf). The test of the smooth terms is not computed under a robust variance. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: cluster-robust (CR1), clusters by npreg. Smooth terms: effective degrees of freedom (edf). The test of the smooth terms is not computed under a robust variance. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The test of a smooth term rests on the covariance matrix of mgcv. It
 is not computed under a robust variance: the row keeps its degrees of
 freedom, and its p-value is empty.</p>
@@ -391,7 +391,7 @@ probability with respect to age, averaged over the sample.</p>
 <span><span class="co">#&gt;  R² (McFadden)       <span style="color: #9E9E9E;">│</span>   0.32                     </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 479.2                      </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). AME of a continuous predictor: average slope (dY/dX). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). AME of a continuous predictor: average slope (dY/dX). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>One more year of age goes with a probability of diabetes higher by
 about one percentage point on average. The row of age comes after the
 parametric terms, with an empty <code>B</code>, since the curve has no
@@ -456,7 +456,7 @@ their wage, with a smooth of experience.</p>
 <span><span class="co">#&gt;  R² (deviance)       <span style="color: #9E9E9E;">│</span>     0.46                              </span></span>
 <span><span class="co">#&gt;  AIC                 <span style="color: #9E9E9E;">│</span> 43582.2                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Generalized additive model (GAM). Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Generalized additive model (GAM). Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary</a></span><span class="op">(</span><span class="va">fit_bam</span><span class="op">)</span><span class="op">$</span><span class="va">s.table</span></span>
 <span><span class="co">#&gt;                    edf   Ref.df        F p-value</span></span>
 <span><span class="co">#&gt; s(experience) 8.188189 8.693827 837.2108       0</span></span></code></pre></div>
@@ -520,7 +520,7 @@ income is small, and the tables of this section show three decimals.</p>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  38                     38                   </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> -82.7                  -88.4                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The coefficients of the first column are those of Table 2 of Ferrari
 and Cribari-Neto. In the second, the submodel of the precision has its
 own block, <code>Precision</code>, with a coefficient, a standard error
@@ -569,7 +569,7 @@ negative: the shares of the larger households are more dispersed.</p>
 <span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span>  38                                     </span></span>
 <span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> -88.4                                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="odds-ratios">Odds ratios<a class="anchor" aria-label="anchor" href="#odds-ratios"></a>
@@ -594,7 +594,7 @@ shows the odds ratio.</p>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  38                                     </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> -88.4                                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). Precision component: log scale. The component rows stay on the link scale (not exponentiated). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). Precision component: log scale. The component rows stay on the link scale (not exponentiated). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>One more person in the household multiplies the odds of the expected
 food share by 1.10, 95% CI [1.02, 1.17]. The precision block is not
 exponentiated: its coefficients are not log odds, and its rows stay on
@@ -625,7 +625,7 @@ model.</p>
 <span><span class="co">#&gt;  R² (Ferrari &amp; Cribari-Neto) <span style="color: #9E9E9E;">│</span>   0.39                   0.40                </span></span>
 <span><span class="co">#&gt;  AIC                         <span style="color: #9E9E9E;">│</span> -82.7                  -82.2                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logit: beta regression; Probit: probit beta regression. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logit: beta regression; Probit: probit beta regression. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_probit</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Probit beta regression: share</span></span></span>
 <span><span class="co">#&gt; </span></span>
@@ -638,7 +638,7 @@ model.</p>
 <span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span>  38                                     </span></span>
 <span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> -82.2                                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Probit beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Probit beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>logit <span class="op">=</span> <span class="va">fit_beta</span><span class="op">$</span><span class="va">pseudo.r.squared</span>, probit <span class="op">=</span> <span class="va">fit_probit</span><span class="op">$</span><span class="va">pseudo.r.squared</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     logit    probit </span></span>
 <span><span class="co">#&gt; 0.3878327 0.3989190</span></span></code></pre></div>
@@ -678,7 +678,7 @@ likelihood-ratio test.</p>
 <span><span class="co">#&gt;  Δχ²           <span style="color: #9E9E9E;">│</span>    –                     7.703 (1)               </span></span>
 <span><span class="co">#&gt;  p (change)    <span style="color: #9E9E9E;">│</span>    –                      .006                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.</span></span></span>
 <span><span class="fu">lmtest</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/lmtest/man/lrtest.html" class="external-link">lrtest</a></span><span class="op">(</span><span class="va">fit_beta</span>, <span class="va">fit_beta2</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Likelihood ratio test</span></span>
 <span><span class="co">#&gt; </span></span>
@@ -717,7 +717,7 @@ proportion.</p>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  38                             </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> -88.4                           </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Precision component: log scale. AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Beta regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Precision component: log scale. AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>One more person goes with an expected food share higher by 1.9
 percentage points on average. The precision block has no AME: the
 effects are those of the mean submodel.</p>
@@ -753,7 +753,7 @@ in thousands of dollars here, and the tables show three decimals.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────────────┼──────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)             <span style="color: #9E9E9E;">│</span>   -1.963  1.198   .102  -4.120  1.401   .003 </span></span>
 <span><span class="co">#&gt;  exper                   <span style="color: #9E9E9E;">│</span>    0.028  0.062   .651                       </span></span>
-<span><span class="co">#&gt;  I(exper^2)              <span style="color: #9E9E9E;">│</span>   -0.000  0.002   .955                       </span></span>
+<span><span class="co">#&gt;  I(exper^2)              <span style="color: #9E9E9E;">│</span>    0.000  0.002   .955                       </span></span>
 <span><span class="co">#&gt;  educ                    <span style="color: #9E9E9E;">│</span>    0.457  0.073  &lt;.001   0.095  0.023  &lt;.001 </span></span>
 <span><span class="co">#&gt;  city                    <span style="color: #9E9E9E;">│</span>    0.447  0.316   .158                       </span></span>
 <span><span class="co">#&gt;  age                     <span style="color: #9E9E9E;">│</span>                          0.184  0.066   .005 </span></span>
@@ -770,7 +770,7 @@ in thousands of dollars here, and the tables show three decimals.</p>
 <span><span class="co">#&gt;  n                       <span style="color: #9E9E9E;">│</span>  753                                         </span></span>
 <span><span class="co">#&gt;  AIC                     <span style="color: #9E9E9E;">│</span> 3188.5                                       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>A model alone sets its two equations side by side: the wage equation
 under <code>Outcome</code>, then the probit of participation under
 <code>Selection</code>. A variable fills the cells of the equations it
@@ -814,7 +814,7 @@ set the two estimators of a coefficient on one line: each variable has a
 <span><span class="co">#&gt;  exper:                    <span style="color: #9E9E9E;">│</span>                                               </span></span>
 <span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>    0.028  0.062   .651    0.021  0.062   .736 </span></span>
 <span><span class="co">#&gt;  I(exper^2):               <span style="color: #9E9E9E;">│</span>                                               </span></span>
-<span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>   -0.000  0.002   .955    0.000  0.002   .942 </span></span>
+<span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>    0.000  0.002   .955    0.000  0.002   .942 </span></span>
 <span><span class="co">#&gt;  city:                     <span style="color: #9E9E9E;">│</span>                                               </span></span>
 <span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>    0.447  0.316   .158    0.444  0.316   .160 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
@@ -826,7 +826,7 @@ set the two estimators of a coefficient on one line: each variable has a
 <span><span class="co">#&gt;  n                         <span style="color: #9E9E9E;">│</span>  753                    753                   </span></span>
 <span><span class="co">#&gt;  AIC                       <span style="color: #9E9E9E;">│</span> 3188.5                     –                  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: Likelihood: classical (Fisher information), Heckit: classical (two-step). P-values and CIs: t distribution with 740 df. Error terms: λ, coefficient of the inverse Mills ratio, an estimate of ρσ; σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. In a two-step fit, σ and ρ are derived from the estimates and have no standard error. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: Likelihood: classical (Fisher information), Heckit: classical (two-step). P-values and CIs: t distribution with 740 df. Error terms: λ, coefficient of the inverse Mills ratio, an estimate of ρσ; σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. In a two-step fit, σ and ρ are derived from the estimates and have no standard error. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The two-step method does not estimate ρ directly. It adds a regressor
 to the wage equation, the inverse Mills ratio, whose coefficient λ
 estimates ρσ, and it is the test of λ that plays this role (p = .386). σ
@@ -872,11 +872,11 @@ columns, and the rows align term by term.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────────────┼────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)             <span style="color: #9E9E9E;">│</span>  -2.56  0.93     -1.96    1.20      -4.12     1.40 </span></span>
 <span><span class="co">#&gt;  exper                   <span style="color: #9E9E9E;">│</span>   0.03  0.06      0.03    0.06                     </span></span>
-<span><span class="co">#&gt;  I(exper^2)              <span style="color: #9E9E9E;">│</span>  -0.00  0.00     -0.00    0.00                     </span></span>
+<span><span class="co">#&gt;  I(exper^2)              <span style="color: #9E9E9E;">│</span>   0.00  0.00      0.00    0.00                     </span></span>
 <span><span class="co">#&gt;  educ                    <span style="color: #9E9E9E;">│</span>   0.48  0.07      0.46    0.07       0.10     0.02 </span></span>
 <span><span class="co">#&gt;  city                    <span style="color: #9E9E9E;">│</span>   0.45  0.32      0.45    0.32                     </span></span>
 <span><span class="co">#&gt;  age                     <span style="color: #9E9E9E;">│</span>                                      0.18     0.07 </span></span>
-<span><span class="co">#&gt;  I(age^2)                <span style="color: #9E9E9E;">│</span>                                     -0.00     0.00 </span></span>
+<span><span class="co">#&gt;  I(age^2)                <span style="color: #9E9E9E;">│</span>                                      0.00     0.00 </span></span>
 <span><span class="co">#&gt;  faminc                  <span style="color: #9E9E9E;">│</span>                                      0.01     0.00 </span></span>
 <span><span class="co">#&gt;  kids:                   <span style="color: #9E9E9E;">│</span>                                                    </span></span>
 <span><span class="co">#&gt;    FALSE (ref.)          <span style="color: #9E9E9E;">│</span>                                       –        –   </span></span>
@@ -929,7 +929,7 @@ likelihood-ratio test.</p>
 <span><span class="co">#&gt;  exper:                    <span style="color: #9E9E9E;">│</span>                                                    </span></span>
 <span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>    0.032  0.062   .605     0.028      0.062   .651 </span></span>
 <span><span class="co">#&gt;  I(exper^2):               <span style="color: #9E9E9E;">│</span>                                                    </span></span>
-<span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>   -0.000  0.002   .908    -0.000      0.002   .955 </span></span>
+<span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>    0.000  0.002   .908     0.000      0.002   .955 </span></span>
 <span><span class="co">#&gt;  city:                     <span style="color: #9E9E9E;">│</span>                                                    </span></span>
 <span><span class="co">#&gt;    outcome                 <span style="color: #9E9E9E;">│</span>                            0.447      0.316   .158 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
@@ -942,7 +942,7 @@ likelihood-ratio test.</p>
 <span><span class="co">#&gt;  Δχ²                       <span style="color: #9E9E9E;">│</span>     –                      1.993 (1)               </span></span>
 <span><span class="co">#&gt;  p (change)                <span style="color: #9E9E9E;">│</span>     –                       .158                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution; degrees of freedom: 741 (Without city), 740 (With city). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution; degrees of freedom: 741 (Without city), 740 (With city). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Living in a city does not improve the wage equation: 1.99 on 1 degree
 of freedom, p = .158. The comparison is refused for a two-step fit,
 which has no likelihood.</p>
@@ -975,7 +975,7 @@ title and the note state, and the model has no σ.</p>
 <span><span class="co">#&gt;  n                       <span style="color: #9E9E9E;">│</span>  753                                     </span></span>
 <span><span class="co">#&gt;  AIC                     <span style="color: #9E9E9E;">│</span> 1324.4                                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection model (binary outcome). Outcome observed for 428 of 753. Outcome equation: probit. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 744 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection model (binary outcome). Outcome observed for 428 of 753. Outcome equation: probit. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 744 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="treatment-effects-models">Treatment-effects models<a class="anchor" aria-label="anchor" href="#treatment-effects-models"></a>
@@ -1014,7 +1014,7 @@ the family income.</p>
 <span><span class="co">#&gt;  n                       <span style="color: #9E9E9E;">│</span>  753                                     </span></span>
 <span><span class="co">#&gt;  AIC                     <span style="color: #9E9E9E;">│</span> 1711.5                                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Treatment-effects model. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 742 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Treatment-effects model. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 742 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="dropping-an-error-term">Dropping an error term<a class="anchor" aria-label="anchor" href="#dropping-an-error-term"></a>
@@ -1034,7 +1034,7 @@ and <code>drop</code> select them by their name in <code><a href="https://rdrr.i
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────────────┼──────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)             <span style="color: #9E9E9E;">│</span>   -1.963  1.198   .102  -4.120  1.401   .003 </span></span>
 <span><span class="co">#&gt;  exper                   <span style="color: #9E9E9E;">│</span>    0.028  0.062   .651                       </span></span>
-<span><span class="co">#&gt;  I(exper^2)              <span style="color: #9E9E9E;">│</span>   -0.000  0.002   .955                       </span></span>
+<span><span class="co">#&gt;  I(exper^2)              <span style="color: #9E9E9E;">│</span>    0.000  0.002   .955                       </span></span>
 <span><span class="co">#&gt;  educ                    <span style="color: #9E9E9E;">│</span>    0.457  0.073  &lt;.001   0.095  0.023  &lt;.001 </span></span>
 <span><span class="co">#&gt;  city                    <span style="color: #9E9E9E;">│</span>    0.447  0.316   .158                       </span></span>
 <span><span class="co">#&gt;  age                     <span style="color: #9E9E9E;">│</span>                          0.184  0.066   .005 </span></span>
@@ -1050,7 +1050,7 @@ and <code>drop</code> select them by their name in <code><a href="https://rdrr.i
 <span><span class="co">#&gt;  n                       <span style="color: #9E9E9E;">│</span>  753                                         </span></span>
 <span><span class="co">#&gt;  AIC                     <span style="color: #9E9E9E;">│</span> 3188.5                                       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="what-is-refused-1">What is refused<a class="anchor" aria-label="anchor" href="#what-is-refused-1"></a>
@@ -1103,7 +1103,7 @@ table of one outcome cannot show it, and it is refused.</p>
 <span><span class="co">#&gt;  Δχ²                             <span style="color: #9E9E9E;">│</span>    –                   19,01 (2,6)               </span></span>
 <span><span class="co">#&gt;  p (variation)                   <span style="color: #9E9E9E;">│</span>    –                   &lt;0,001                    </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear : régression logistique ; GAM : GAM logistique. Erreurs standards : Linear : classiques (information de Fisher), GAM : bayésiennes (covariance a posteriori). Test de variation d'un modèle additif : approché, sur la différence des degrés de liberté effectifs. Termes lissés : degrés de liberté effectifs et test approché de chaque terme. AIC = critère d'information d'Akaike.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear : régression logistique ; GAM : GAM logistique. Erreurs standards : Linear : classiques (information de Fisher), GAM : bayésiennes (covariance a posteriori). Test de variation d'un modèle additif : approché, sur la différence des degrés de liberté effectifs. Termes lissés : degrés de liberté effectifs et test approché de chaque terme. AIC = critère d'information d'Akaike.</span></span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>spicy.language <span class="op">=</span> <span class="cn">NULL</span>, width <span class="op">=</span> <span class="fl">80</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -1115,23 +1115,23 @@ first table as a gt object, with odds ratios.</p>
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Linear <span class="op">=</span> <span class="va">fit_glm</span>, GAM <span class="op">=</span> <span class="va">fit_gam</span><span class="op">)</span>,</span>
 <span>                                 exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                                 show_intercept <span class="op">=</span> <span class="cn">FALSE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmp5qPcte-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmp5qPcte-1 table {
+<div id="spicy-gt-RtmpEPuTwf-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpEPuTwf-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmp5qPcte-1 thead, #spicy-gt-Rtmp5qPcte-1 tbody, #spicy-gt-Rtmp5qPcte-1 tfoot, #spicy-gt-Rtmp5qPcte-1 tr, #spicy-gt-Rtmp5qPcte-1 td, #spicy-gt-Rtmp5qPcte-1 th {
+#spicy-gt-RtmpEPuTwf-1 thead, #spicy-gt-RtmpEPuTwf-1 tbody, #spicy-gt-RtmpEPuTwf-1 tfoot, #spicy-gt-RtmpEPuTwf-1 tr, #spicy-gt-RtmpEPuTwf-1 td, #spicy-gt-RtmpEPuTwf-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmp5qPcte-1 p {
+#spicy-gt-RtmpEPuTwf-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_table {
+#spicy-gt-RtmpEPuTwf-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1157,12 +1157,12 @@ first table as a gt object, with odds ratios.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_caption {
+#spicy-gt-RtmpEPuTwf-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_title {
+#spicy-gt-RtmpEPuTwf-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1174,7 +1174,7 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_subtitle {
+#spicy-gt-RtmpEPuTwf-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1186,7 +1186,7 @@ first table as a gt object, with odds ratios.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_heading {
+#spicy-gt-RtmpEPuTwf-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1198,13 +1198,13 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_bottom_border {
+#spicy-gt-RtmpEPuTwf-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_col_headings {
+#spicy-gt-RtmpEPuTwf-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1219,7 +1219,7 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_col_heading {
+#spicy-gt-RtmpEPuTwf-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1239,7 +1239,7 @@ first table as a gt object, with odds ratios.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpEPuTwf-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1251,15 +1251,15 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpEPuTwf-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpEPuTwf-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_column_spanner {
+#spicy-gt-RtmpEPuTwf-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1271,11 +1271,11 @@ first table as a gt object, with odds ratios.</p>
   width: 100%;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_spanner_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_group_heading {
+#spicy-gt-RtmpEPuTwf-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1301,7 +1301,7 @@ first table as a gt object, with odds ratios.</p>
   text-align: left;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_empty_group_heading {
+#spicy-gt-RtmpEPuTwf-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1316,15 +1316,15 @@ first table as a gt object, with odds ratios.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpEPuTwf-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpEPuTwf-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1343,7 +1343,7 @@ first table as a gt object, with odds ratios.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_stub {
+#spicy-gt-RtmpEPuTwf-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1356,7 +1356,7 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_stub_row_group {
+#spicy-gt-RtmpEPuTwf-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1370,15 +1370,15 @@ first table as a gt object, with odds ratios.</p>
   vertical-align: top;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_row_group_first td {
+#spicy-gt-RtmpEPuTwf-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_row_group_first th {
+#spicy-gt-RtmpEPuTwf-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_summary_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1388,16 +1388,16 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_first_summary_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpEPuTwf-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_last_summary_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1407,7 +1407,7 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_grand_summary_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1417,7 +1417,7 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1427,7 +1427,7 @@ first table as a gt object, with odds ratios.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpEPuTwf-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1437,11 +1437,11 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_striped {
+#spicy-gt-RtmpEPuTwf-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_table_body {
+#spicy-gt-RtmpEPuTwf-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1450,7 +1450,7 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_footnotes {
+#spicy-gt-RtmpEPuTwf-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1464,7 +1464,7 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_footnote {
+#spicy-gt-RtmpEPuTwf-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1473,7 +1473,7 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_sourcenotes {
+#spicy-gt-RtmpEPuTwf-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1487,7 +1487,7 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_sourcenote {
+#spicy-gt-RtmpEPuTwf-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1495,112 +1495,112 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_left {
+#spicy-gt-RtmpEPuTwf-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_center {
+#spicy-gt-RtmpEPuTwf-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_right {
+#spicy-gt-RtmpEPuTwf-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_font_normal {
+#spicy-gt-RtmpEPuTwf-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_font_bold {
+#spicy-gt-RtmpEPuTwf-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_font_italic {
+#spicy-gt-RtmpEPuTwf-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_super {
+#spicy-gt-RtmpEPuTwf-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_footnote_marks {
+#spicy-gt-RtmpEPuTwf-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_asterisk {
+#spicy-gt-RtmpEPuTwf-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_indent_1 {
+#spicy-gt-RtmpEPuTwf-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_indent_2 {
+#spicy-gt-RtmpEPuTwf-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_indent_3 {
+#spicy-gt-RtmpEPuTwf-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_indent_4 {
+#spicy-gt-RtmpEPuTwf-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_indent_5 {
+#spicy-gt-RtmpEPuTwf-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .katex-display {
+#spicy-gt-RtmpEPuTwf-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpEPuTwf-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_sourcenote {
+#spicy-gt-RtmpEPuTwf-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_sourcenote {
+#spicy-gt-RtmpEPuTwf-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpEPuTwf-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpEPuTwf-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp5qPcte-1 .gt_spanner_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpEPuTwf-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_col_heading {
+#spicy-gt-RtmpEPuTwf-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpEPuTwf-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_column_spanner {
+#spicy-gt-RtmpEPuTwf-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpEPuTwf-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1609,12 +1609,12 @@ first table as a gt object, with odds ratios.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp5qPcte-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpEPuTwf-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmp5qPcte-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpEPuTwf-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1765,7 +1765,7 @@ first table as a gt object, with odds ratios.</p>
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="7"><span class="gt_from_md"><em>Note.</em> Linear: logistic regression; GAM: logistic GAM. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method). Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.</span></td>
+<td class="gt_sourcenote" colspan="7"><span class="gt_from_md"><em>Note.</em> Linear: logistic regression; GAM: logistic GAM. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method). Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.</span></td>
     </tr></tfoot>
 </table>
 </div>

@@ -224,7 +224,7 @@ table_battery(
 #>  Satisfaction with standard of living (1-5) │       19       
 #>  Satisfaction with work (1-5)               │       19       
 #> 
-#>  Variable                                   │ Very satisfied + Satisfied   n   
+#>  Variable                                   │ Very satisfied + Satisfied   n   
 #> ────────────────────────────────────────────┼──────────────────────────────────
 #>  Satisfaction with relationships (1-5)      │             60              1192 
 #>  Satisfaction with health (1-5)             │             54              1192 
@@ -296,7 +296,7 @@ table_battery(
 #> 
 #>                                                            25-34              
 #>                                               ─────────────────────────────── 
-#>  Variable                                   │ Very satisfied + Satisfied   n  
+#>  Variable                                   │ Very satisfied + Satisfied   n  
 #> ────────────────────────────────────────────┼─────────────────────────────────
 #>  Satisfaction with health (1-5)             │            54.1             242 
 #>  Satisfaction with work (1-5)               │            47.3             241 
@@ -305,7 +305,7 @@ table_battery(
 #> 
 #>                                                            35-49              
 #>                                               ─────────────────────────────── 
-#>  Variable                                   │ Very satisfied + Satisfied   n  
+#>  Variable                                   │ Very satisfied + Satisfied   n  
 #> ────────────────────────────────────────────┼─────────────────────────────────
 #>  Satisfaction with health (1-5)             │            52.9             382 
 #>  Satisfaction with work (1-5)               │            49.7             380 
@@ -314,7 +314,7 @@ table_battery(
 #> 
 #>                                                            50-64              
 #>                                               ─────────────────────────────── 
-#>  Variable                                   │ Very satisfied + Satisfied   n  
+#>  Variable                                   │ Very satisfied + Satisfied   n  
 #> ────────────────────────────────────────────┼─────────────────────────────────
 #>  Satisfaction with health (1-5)             │            55.3             322 
 #>  Satisfaction with work (1-5)               │            52.8             326 
@@ -323,7 +323,7 @@ table_battery(
 #> 
 #>                                                            65-75              
 #>                                               ─────────────────────────────── 
-#>  Variable                                   │ Very satisfied + Satisfied   n  
+#>  Variable                                   │ Very satisfied + Satisfied   n  
 #> ────────────────────────────────────────────┼─────────────────────────────────
 #>  Satisfaction with health (1-5)             │            56.1             246 
 #>  Satisfaction with work (1-5)               │            48.2             245 
@@ -368,7 +368,7 @@ table_battery(
 #>  life_sat_relationships │        3.1             10.3       26.9      29.4    
 #>  life_sat_standard      │        6.2             17.3       26.1      31.4    
 #> 
-#>  Variable               │ Very satisfied  Very satisfied + Satisfied   n   
+#>  Variable               │ Very satisfied  Very satisfied + Satisfied   n   
 #> ────────────────────────┼──────────────────────────────────────────────────
 #>  life_sat_health        │      28.6                  53.7             1191 
 #>  life_sat_work          │      20.0                  49.7             1189 

@@ -151,9 +151,11 @@ spicy_style_names()
   field. `"none"` defines none, but keeps the disambiguations, the
   definitions without which the symbol is ambiguous (partial eta
   squared, the IQR as the width Q3 - Q1, the method of a standardized
-  \\\beta\\, the design-based standard error). Either way the
-  definitions take the form and the place of the theme in force. A
-  `note` you type is printed as typed.
+  \\\beta\\, the design-based standard error, the interval of the mean
+  in
+  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)).
+  Either way the definitions take the form and the place of the theme in
+  force. A `note` you type is printed as typed.
 
 - sample_size:
 
@@ -213,26 +215,30 @@ spicy_style_names()
 
 - big_mark:
 
-  The thousands separator of the counts. `NULL` (the default) writes
-  none: "7846". A single character groups the digits of the integer part
-  by three: `","` for APA ("7,846"), `"\u202f"` for the narrow no-break
-  space of French typography and of the SI ("7 846"), `"'"` for Swiss
-  usage ("7'846"). It applies to the counts of every table that takes a
-  style: n, N, weighted counts, the cells of a cross-tabulation, numbers
-  of events and of groups, and the counts of the notes and headers ("N =
-  7,846"). Never to degrees of freedom, years, estimates, percentages or
-  fit statistics that are not counts (AIC, deviance). A column that
-  aligns its numbers on the decimal mark stays aligned. It cannot be a
-  digit, the decimal mark or a minus sign.
+  The thousands separator. `NULL` (the default) writes none: "7846". A
+  single character groups the digits of the integer part by three: `","`
+  for APA ("7,846"), `"\u202f"` for the narrow no-break space of French
+  typography and of the SI ("7 846"), `"'"` for Swiss usage ("7'846").
+  It applies to every number the table shows whose integer part has four
+  digits or more: counts, means, estimates, interval bounds, test
+  statistics, fit statistics ("AIC = 1,234.5"), in the cells, the notes
+  and the headers. The decimals are never grouped. The exceptions:
+  degrees of freedom, p-values, codes and positions (the values of
+  [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)),
+  and any text the user writes (labels, notes, titles). A year is
+  grouped like any number: a variable of years summarised by
+  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
+  shows "2,023". A column that aligns its numbers on the decimal mark
+  stays aligned. It cannot be a digit, the decimal mark or a minus sign.
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) and
   [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md),
   which take no `style`, read it from `options(spicy.style)`. No
   language sets it: under `options(spicy.language = "fr")`, ask for
   `big_mark = "\u202f"`. The data frames, `tidy()` and `glance()` keep
   their numbers; only cells already written as text take the separator.
-  `output = "excel"` keeps a count as a number and groups it through the
-  cell's number format (`#,##0`): Excel then shows the separator of its
-  own locale, not the character given here.
+  `output = "excel"` keeps a number as a number and groups it through
+  the cell's number format (`#,##0.00`): Excel then shows the separator
+  of its own locale, not the character given here.
 
 - v_digits:
 
@@ -671,7 +677,7 @@ table_regression(fit, style = spicy_style(decimal_mark = ",",
 #>  R²          │  0,83                               
 #>  Adj. R²     │  0,81                               
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 
 # A theme with one rule changed.
 table_regression(fit, style = spicy_style("lancet", ci_sep = " to "))
@@ -701,10 +707,10 @@ table_continuous(mtcars, c(mpg, wt))
 #>  mpg        │  20.09    6.03    10.40    33.90    17.92    22.26    32  
 #>  wt         │   3.22    0.98     1.51     5.42     2.86     3.57    32  
 #> 
-#> Note. N = 32. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 32. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 options(old)
 
-# A thousands separator for the counts: "," in English,
+# A thousands separator: "," in English,
 # the narrow no-break space (U+202F) in French.
 df <- data.frame(g = rep(c("a", "b"), c(1500, 2600)))
 table_categorical(df, g, style = spicy_style(big_mark = ","))
@@ -716,7 +722,7 @@ table_categorical(df, g, style = spicy_style(big_mark = ","))
 #>    a        │  1,500    36.6  
 #>    b        │  2,600    63.4  
 #> 
-#> Note. N = 4,100.
+#> Note. N = 4,100.
 
 # Every abbreviation defined, for readers outside the field.
 table_continuous(mtcars, c(mpg, wt),
@@ -730,7 +736,7 @@ table_continuous(mtcars, c(mpg, wt),
 #>  mpg        │  20.09    6.03    10.40    33.90    17.92    22.26    32  
 #>  wt         │   3.22    0.98     1.51     5.42     2.86     3.57    32  
 #> 
-#> Note. N = 32. M = mean; SD = standard deviation; Min = minimum; Max = maximum; CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 32. M = mean; SD = standard deviation; Min = minimum; Max = maximum; CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # What a theme encodes, and where it comes from.
 spicy_style("lancet")

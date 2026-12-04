@@ -40,6 +40,7 @@ table_outcome(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   indent_text = "  ",
@@ -122,8 +123,8 @@ table_outcome(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -151,10 +152,10 @@ table_outcome(
   the missing values of the outcome are always removed and counted in
   the note. `TRUE` removes those of a `select` variable from its block,
   and the note lists the variable after the outcome ("Missing values
-  removed: age (3), sex (2)."): a missing outcome takes the row out of
-  every block, a missing `select` value only out of its own block. Under
-  `drop_na = TRUE`, a grouping that no observation holds is an error
-  (class `spicy_invalid_data`).
+  removed: 3 for age, 2 for sex."): a missing outcome takes the row out
+  of every block, a missing `select` value only out of its own block.
+  Under `drop_na = TRUE`, a grouping that no observation holds is an
+  error (class `spicy_invalid_data`).
 
 - weights:
 
@@ -348,13 +349,26 @@ table_outcome(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 - output:
 
@@ -649,6 +663,16 @@ the family size in `p_adjust_m`) in
 Without `by`, or with `p_value = FALSE`, the table shows no p-value to
 adjust, and a `p_adjust` other than `"none"` is an error.
 
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
+
 ## References
 
 American Psychological Association. (2020). *Publication manual of the
@@ -690,7 +714,7 @@ table_outcome(sochealth, bmi, select = c(sex, smoking))
 #>    Yes       │ 25.93  3.58  16.80  35.30  25.48  26.38   248       
 #>    (Missing) │ 24.74  3.63  17.60  32.50  23.24  26.23    25       
 #> 
-#> Note. N = 1200. Missing values removed: bmi (12). P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for bmi. P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
 table_outcome(sochealth, wellbeing_score, select = where(is.factor))
 #> Descriptive statistics of wellbeing_score
 #> 
@@ -775,5 +799,5 @@ table_outcome(sochealth, wellbeing_score, select = where(is.factor))
 #>    High              │ 67.92  16.17  19.60  100.00  65.83  70.00   234        
 #>    Very high         │ 67.69  16.15  18.70  100.00  64.87  70.51   128        
 #> 
-#> Note. N = 1200. P-values: Welch t-test (sex, smoking, physical_activity, dentist_12m); Welch one-way ANOVA (age_group, education, social_class, region, employment_status, income_group, self_rated_health, bmi_category, institutional_trust). Each block compares wellbeing_score across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. P-values: Welch t-test (sex, smoking, physical_activity, dentist_12m); Welch one-way ANOVA (age_group, education, social_class, region, employment_status, income_group, self_rated_health, bmi_category, institutional_trust). Each block compares wellbeing_score across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
 ```

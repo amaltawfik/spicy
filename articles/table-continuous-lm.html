@@ -158,7 +158,7 @@ every rule.</p>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.69   26.20  0.51   0.09  0.93   .018  0.00  1188 </span></span>
 <span><span class="co">#&gt;  life_sat_health <span style="color: #9E9E9E;">│</span>  3.51    3.59  0.08  -0.06  0.22   .267  0.00  1192 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12), life_sat_health (8). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>For categorical predictors, the table reports estimated means by
 level. When the predictor is dichotomous, it can also show a single mean
 difference and confidence interval.</p>
@@ -185,7 +185,7 @@ heteroskedasticity-consistent standard errors and tests:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 67.16   71.05  3.89  2.12  5.65  4.32  &lt;.001  0.02  1200 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.69   26.20  0.51  0.09  0.93  2.38   .018  0.00  1188 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>The <code>HC*</code> family is computed via
 <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html" class="external-link">sandwich::vcovHC()</a></code> and includes <code>"HC0"</code>,
 <code>"HC1"</code>, <code>"HC2"</code>, <code>"HC3"</code> (the
@@ -222,7 +222,7 @@ dispatched to <code>clubSandwich</code>:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  extra    <span style="color: #9E9E9E;">│</span> 0.75  2.33  1.58  0.70  2.46  4.06  .003  0.16  20 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 20: 1 (n = 10), 2 (n = 10). P-value: Satterthwaite t-test, cluster-robust df. Std. errors: cluster-robust (CR2), clusters by ID. Δ = 2 − 1. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 20: 1 (n = 10), 2 (n = 10). P-value: Satterthwaite t-test, cluster-robust df. Std. errors: cluster-robust (CR2), clusters by ID. Δ = 2 − 1. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p><code>"CR2"</code> is the bias-reduced estimator of Bell &amp;
 McCaffrey (2002), which with its Satterthwaite degrees of freedom keeps
 tests close to their nominal level when clusters are few (Pustejovsky
@@ -263,7 +263,7 @@ estimators in pure base R (no dependency added):</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 67.16   71.05  3.89  2.12  5.66  4.30  &lt;.001  0.02  1200 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). P-value: z-test from the linear model. Std. errors: nonparametric bootstrap (1000 replicates). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). P-value: z-test from the linear model. Std. errors: nonparametric bootstrap (1000 replicates). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>When <code>cluster</code> is supplied, bootstrap switches to a
 cluster bootstrap (Cameron, Gelbach &amp; Miller 2008) and jackknife to
 leave-one-cluster-out (Quenouille 1956; Tukey 1958). Both estimators use
@@ -300,7 +300,7 @@ slopes in the same model-based table:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 1200   1196.47   </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 1188   1183.32   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Statistics weighted by weight. Missing values removed: bmi (12). P-values: F-test from the linear model.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Statistics weighted by weight. Missing values removed: 12 for bmi. P-values: F-test from the linear model.</span></span></span></code></pre></div>
 <p>This is often the most natural summary-table function when your
 reporting workflow already relies on weighted linear models.</p>
 </div>
@@ -325,7 +325,7 @@ reports the slope rather than group means:</p>
 <span><span class="co">#&gt;  wellbeing_score   <span style="color: #9E9E9E;">│</span>  0.04    -0.02    0.10     .176    0.00    1200  </span></span>
 <span><span class="co">#&gt;  bmi               <span style="color: #9E9E9E;">│</span>  0.04     0.02    0.05    &lt;.001    0.02    1188  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>When you need the underlying returned data for further processing,
 use <code>output = "data.frame"</code> for the displayed table with its
 numbers, one row per outcome, or <code>output = "long"</code> for the
@@ -361,7 +361,7 @@ which estimand they are reading.</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 67.27   70.93  3.65  2.08  5.23  &lt;.001  0.22  1200 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.65   26.23  0.58  0.19  0.97   .004  0.16  1188 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (proportional). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (proportional). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p><code>covariates</code> accepts the full tidyselect vocabulary
 (<code>c(age, sex)</code>,
 <code>tidyselect::starts_with("life_sat_")</code>,
@@ -434,7 +434,7 @@ equally.</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 65.90   69.56  3.65  2.08  5.23  &lt;.001  0.22  1200 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.89   26.46  0.58  0.19  0.97   .004  0.16  1188 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (balanced). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Adjusted for age, education (balanced). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="effect-sizes-under-adjustment">Effect sizes under adjustment<a class="anchor" aria-label="anchor" href="#effect-sizes-under-adjustment"></a>
@@ -505,7 +505,7 @@ require <code>by</code> to have exactly two non-empty levels:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 69.36  67.65  -1.72  -3.91  0.47  .124  0.00  -0.11  1175 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.96  25.93  -0.03  -0.55  0.49  .905  0.00  -0.01  1163 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1175: No (n = 926), Yes (n = 249). Missing values removed: bmi (12), smoking (25). P-values: t-test from the linear model. Δ = Yes − No. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1175: No (n = 926), Yes (n = 249). Missing values removed: 12 for bmi, 25 for smoking. P-values: t-test from the linear model. Δ = Yes − No. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>Hedges’s <em>g</em> applies the small-sample correction
 <code>J = 1 - 3/(4·df_resid - 1)</code>. It is generally preferred over
 raw <em>d</em> in published reports (Goulet-Pelletier and Cousineau
@@ -526,7 +526,7 @@ raw <em>d</em> in published reports (Goulet-Pelletier and Cousineau
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 69.36  67.65  -1.72  -3.91  0.47  .124  0.00  -0.11  1175 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.96  25.93  -0.03  -0.55  0.49  .905  0.00  -0.01  1163 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1175: No (n = 926), Yes (n = 249). Missing values removed: bmi (12), smoking (25). P-values: t-test from the linear model. Δ = Yes − No. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1175: No (n = 926), Yes (n = 249). Missing values removed: 12 for bmi, 25 for smoking. P-values: t-test from the linear model. Δ = Yes − No. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>For categorical predictors with three or more levels (or numeric
 predictors), use Hays’s <code>omega²</code> for a less biased estimate
 of the population variance explained (Hays 1963; Olejnik and Algina
@@ -552,7 +552,7 @@ of the population variance explained (Hays 1963; Olejnik and Algina
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 0.21  1200 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 0.13  1188 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12). P-values: F-test from the linear model.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: F-test from the linear model.</span></span></span></code></pre></div>
 <p>Cohen’s <code>f²</code> (= <code>R² / (1 - R²)</code>) is the effect
 size familiar from power-analysis frameworks (e.g. G*Power) and is
 defined for any predictor type:</p>
@@ -572,7 +572,7 @@ defined for any predictor type:</p>
 <span><span class="co">#&gt;  wellbeing_score   <span style="color: #9E9E9E;">│</span>  0.04    -0.02    0.10     .177    0.00    0.00    1200  </span></span>
 <span><span class="co">#&gt;  bmi               <span style="color: #9E9E9E;">│</span>  0.04     0.02    0.05    &lt;.001    0.02    0.02    1188  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: bmi (12). P-values: t-test from the linear model. CI = confidence interval; LL = lower limit; UL = upper limit; f² = Cohen's f².</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: 12 for bmi. P-values: t-test from the linear model. CI = confidence interval; LL = lower limit; UL = upper limit; f² = Cohen's f².</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="confidence-intervals-for-effect-sizes">Confidence intervals for effect sizes<a class="anchor" aria-label="anchor" href="#confidence-intervals-for-effect-sizes"></a>
@@ -620,7 +620,7 @@ with the bracketed CI (article-ready):</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> -0.11 [-0.25, 0.03]  1175 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> -0.01 [-0.15, 0.13]  1163 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1175: No (n = 926), Yes (n = 249). Missing values removed: bmi (12), smoking (25). P-values: t-test from the linear model. Δ = Yes − No. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1175: No (n = 926), Yes (n = 249). Missing values removed: 12 for bmi, 25 for smoking. P-values: t-test from the linear model. Δ = Yes − No. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>The CI level follows <code>ci_level</code> (default
 <code>0.95</code>). For programmatic access,
 <code>output = "data.frame"</code> keeps the bounds beside the effect
@@ -692,7 +692,7 @@ European reporting):</p>
 <span><span class="co">#&gt;  WHO-5 wellbeing (0-100) <span style="color: #9E9E9E;">│</span> 0,25 [0,14; 0,36]  1200 </span></span>
 <span><span class="co">#&gt;  Body-mass index (kg/m²) <span style="color: #9E9E9E;">│</span> 0,14 [0,02; 0,25]  1188 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: Body-mass index (kg/m²) (12). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for Body-mass index (kg/m²). P-values: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="publication-ready-output">Publication-ready output<a class="anchor" aria-label="anchor" href="#publication-ready-output"></a>
@@ -712,23 +712,23 @@ summary-table helpers, including <code>tinytable</code>,
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpITnd3C-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpITnd3C-1 table {
+<div id="spicy-gt-RtmpkW4UGA-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpkW4UGA-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpITnd3C-1 thead, #spicy-gt-RtmpITnd3C-1 tbody, #spicy-gt-RtmpITnd3C-1 tfoot, #spicy-gt-RtmpITnd3C-1 tr, #spicy-gt-RtmpITnd3C-1 td, #spicy-gt-RtmpITnd3C-1 th {
+#spicy-gt-RtmpkW4UGA-1 thead, #spicy-gt-RtmpkW4UGA-1 tbody, #spicy-gt-RtmpkW4UGA-1 tfoot, #spicy-gt-RtmpkW4UGA-1 tr, #spicy-gt-RtmpkW4UGA-1 td, #spicy-gt-RtmpkW4UGA-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpITnd3C-1 p {
+#spicy-gt-RtmpkW4UGA-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_table {
+#spicy-gt-RtmpkW4UGA-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -754,12 +754,12 @@ summary-table helpers, including <code>tinytable</code>,
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_caption {
+#spicy-gt-RtmpkW4UGA-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_title {
+#spicy-gt-RtmpkW4UGA-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -771,7 +771,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_subtitle {
+#spicy-gt-RtmpkW4UGA-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -783,7 +783,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_heading {
+#spicy-gt-RtmpkW4UGA-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -795,13 +795,13 @@ summary-table helpers, including <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_bottom_border {
+#spicy-gt-RtmpkW4UGA-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_col_headings {
+#spicy-gt-RtmpkW4UGA-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -816,7 +816,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_col_heading {
+#spicy-gt-RtmpkW4UGA-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -836,7 +836,7 @@ summary-table helpers, including <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpkW4UGA-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -848,15 +848,15 @@ summary-table helpers, including <code>tinytable</code>,
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpkW4UGA-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpkW4UGA-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_column_spanner {
+#spicy-gt-RtmpkW4UGA-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -868,11 +868,11 @@ summary-table helpers, including <code>tinytable</code>,
   width: 100%;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_spanner_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_group_heading {
+#spicy-gt-RtmpkW4UGA-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -898,7 +898,7 @@ summary-table helpers, including <code>tinytable</code>,
   text-align: left;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_empty_group_heading {
+#spicy-gt-RtmpkW4UGA-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -913,15 +913,15 @@ summary-table helpers, including <code>tinytable</code>,
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpkW4UGA-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpkW4UGA-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -940,7 +940,7 @@ summary-table helpers, including <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_stub {
+#spicy-gt-RtmpkW4UGA-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -953,7 +953,7 @@ summary-table helpers, including <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_stub_row_group {
+#spicy-gt-RtmpkW4UGA-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -967,15 +967,15 @@ summary-table helpers, including <code>tinytable</code>,
   vertical-align: top;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_row_group_first td {
+#spicy-gt-RtmpkW4UGA-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_row_group_first th {
+#spicy-gt-RtmpkW4UGA-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_summary_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -985,16 +985,16 @@ summary-table helpers, including <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_first_summary_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpkW4UGA-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_last_summary_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1004,7 +1004,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_grand_summary_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1014,7 +1014,7 @@ summary-table helpers, including <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1024,7 +1024,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpkW4UGA-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1034,11 +1034,11 @@ summary-table helpers, including <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_striped {
+#spicy-gt-RtmpkW4UGA-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_table_body {
+#spicy-gt-RtmpkW4UGA-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1047,7 +1047,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_footnotes {
+#spicy-gt-RtmpkW4UGA-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1061,7 +1061,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_footnote {
+#spicy-gt-RtmpkW4UGA-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1070,7 +1070,7 @@ summary-table helpers, including <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_sourcenotes {
+#spicy-gt-RtmpkW4UGA-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1084,7 +1084,7 @@ summary-table helpers, including <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_sourcenote {
+#spicy-gt-RtmpkW4UGA-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1092,112 +1092,112 @@ summary-table helpers, including <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_left {
+#spicy-gt-RtmpkW4UGA-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_center {
+#spicy-gt-RtmpkW4UGA-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_right {
+#spicy-gt-RtmpkW4UGA-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_font_normal {
+#spicy-gt-RtmpkW4UGA-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_font_bold {
+#spicy-gt-RtmpkW4UGA-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_font_italic {
+#spicy-gt-RtmpkW4UGA-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_super {
+#spicy-gt-RtmpkW4UGA-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_footnote_marks {
+#spicy-gt-RtmpkW4UGA-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_asterisk {
+#spicy-gt-RtmpkW4UGA-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_indent_1 {
+#spicy-gt-RtmpkW4UGA-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_indent_2 {
+#spicy-gt-RtmpkW4UGA-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_indent_3 {
+#spicy-gt-RtmpkW4UGA-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_indent_4 {
+#spicy-gt-RtmpkW4UGA-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_indent_5 {
+#spicy-gt-RtmpkW4UGA-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .katex-display {
+#spicy-gt-RtmpkW4UGA-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpkW4UGA-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_sourcenote {
+#spicy-gt-RtmpkW4UGA-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_sourcenote {
+#spicy-gt-RtmpkW4UGA-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpkW4UGA-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpkW4UGA-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpITnd3C-1 .gt_spanner_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpkW4UGA-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_col_heading {
+#spicy-gt-RtmpkW4UGA-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpkW4UGA-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_column_spanner {
+#spicy-gt-RtmpkW4UGA-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpkW4UGA-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1206,12 +1206,12 @@ summary-table helpers, including <code>tinytable</code>,
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpITnd3C-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpkW4UGA-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpITnd3C-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpkW4UGA-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1345,7 +1345,7 @@ summary-table helpers, including <code>tinytable</code>,
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="10"><span class="gt_from_md"><em>Note.</em> N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12), life_sat_health (8). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></td>
+<td class="gt_sourcenote" colspan="10"><span class="gt_from_md"><em>Note.</em> N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></td>
     </tr></tfoot>
 </table>
 </div>

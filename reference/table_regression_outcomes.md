@@ -28,7 +28,8 @@ table_regression_outcomes(
   ...,
   note_labels = NULL,
   note = NULL,
-  note_add = NULL
+  note_add = NULL,
+  note_source = NULL
 )
 ```
 
@@ -93,7 +94,7 @@ table_regression_outcomes(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
   Default `c("n", "b", "ci", "p")`; `"n"` is the sample size of each
   model. `"r2"` and `"adj_r2"` give each outcome's own model R-squared
-  (linear models), next to its N. The AME columns and `"none"` are
+  (linear models), next to its n. The AME columns and `"none"` are
   refused.
 
 - show_intercept:
@@ -162,13 +163,26 @@ table_regression_outcomes(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 ## Value
 
@@ -222,13 +236,14 @@ t for some rows and a z for others.
 ## Sample sizes
 
 By default each model is fit on its **own complete cases** (its outcome,
-the exposure and the covariates), so N can vary across outcomes. The `N`
-column shows each model's N on the row of its outcome, or on the header
+the exposure and the covariates), so n can vary across outcomes. The `n`
+column shows each model's n on the row of its outcome, or on the header
 of its block (the line that names the outcome) when the outcome has
-several rows, and the note gives the range whenever the Ns differ. The
-R-squared columns are placed the same way. Pass `complete_cases = TRUE`
-to fit every model on the rows complete on all the outcomes, the
-exposure and the covariates; the note then gives that common N.
+several rows, and the note gives the range whenever the sample sizes
+differ. The R-squared columns are placed the same way. Pass
+`complete_cases = TRUE` to fit every model on the rows complete on all
+the outcomes, the exposure and the covariates; the note then gives that
+common N.
 
 ## Multiplicity
 
@@ -284,13 +299,13 @@ table_regression_outcomes(
 )
 #> Linear regression of each outcome on age
 #> 
-#>  Outcome         │  N     B       95% CI        p   
+#>  Outcome         │  n     B       95% CI        p   
 #> ─────────────────┼──────────────────────────────────
 #>  wellbeing_score │ 1200  0.04  [-0.02, 0.10]   .327 
 #>  bmi             │ 1188  0.04  [ 0.02, 0.05]  <.001 
 #>  life_sat_health │ 1192  0.00  [-0.00, 0.01]   .647 
 #> 
-#> Note. Linear regression models. One model per outcome, fitted separately. Adjusted for sex. Each model is fit on its own complete cases; N varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.
+#> Note. Linear regression models. One model per outcome, fitted separately. Adjusted for sex. Each model is fit on its own complete cases; n varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.
 
 # A factor exposure: one block of levels per outcome.
 table_regression_outcomes(
@@ -302,7 +317,7 @@ table_regression_outcomes(
 )
 #> Linear regression of each outcome on Employment status
 #> 
-#>  Outcome                        │  N      B        95% CI        p   
+#>  Outcome                        │  n      B        95% CI        p   
 #> ────────────────────────────────┼────────────────────────────────────
 #>  WHO-5 wellbeing index (0-100): │ 1200                               
 #>    Employed (ref.)              │         –          –          –    
@@ -315,7 +330,7 @@ table_regression_outcomes(
 #>    Unemployed                   │        0.14  [-0.48,  0.75]  1.000 
 #>    Inactive                     │        0.16  [-0.55,  0.88]  1.000 
 #> 
-#> Note. Linear regression models. One model per outcome, fitted separately. Adjusted for Age (years) and Sex. Each model is fit on its own complete cases; N varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 2 outcomes for 6 tests (Holm method). CI = confidence interval.
+#> Note. Linear regression models. One model per outcome, fitted separately. Adjusted for Age (years) and Sex. Each model is fit on its own complete cases; n varies by outcome (1188–1200). Std. errors: classical (OLS). P-values adjusted across the 2 outcomes for 6 tests (Holm method). CI = confidence interval.
 
 # A binary outcome in a logistic model, beside two linear ones: its
 # odds ratio next to their coefficients.
@@ -329,11 +344,11 @@ table_regression_outcomes(
 )
 #> Regression of each outcome on age
 #> 
-#>  Outcome             │  N    Estimate     95% CI        p   
+#>  Outcome             │  n    Estimate     95% CI        p   
 #> ─────────────────────┼──────────────────────────────────────
 #>  wellbeing_score (B) │ 1200      0.04  [-0.02, 0.10]   .327 
 #>  bmi (B)             │ 1188      0.04  [ 0.02, 0.05]  <.001 
 #>  smoking (OR)        │ 1175      1.01  [ 1.00, 1.01]   .327 
 #> 
-#> Note. wellbeing_score, bmi: linear regression; smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; N varies by outcome (1175–1200). Std. errors: wellbeing_score, bmi: classical (OLS); smoking: classical (Fisher information). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.
+#> Note. wellbeing_score, bmi: linear regression; smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; n varies by outcome (1175–1200). Std. errors: wellbeing_score, bmi: classical (OLS); smoking: classical (Fisher information). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.
 ```

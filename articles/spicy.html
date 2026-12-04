@@ -176,7 +176,7 @@ the quarto package and Quarto 1.7 or later).</p>
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/code_book.html">code_book</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">sex</span>, <span class="va">age</span>, <span class="va">smoking</span>, <span class="va">bmi</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Codebook</span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Date: 2026-11-28</span></span>
+<span><span class="co">#&gt; Date: 2026-12-04</span></span>
 <span><span class="co">#&gt; Observations: 1200</span></span>
 <span><span class="co">#&gt; Variables: 4</span></span>
 <span><span class="co">#&gt; Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.</span></span>
@@ -236,7 +236,7 @@ N:</p>
 default it shows counts, a chi-squared test, and Cramér’s V:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -245,9 +245,9 @@ default it shows counts, a chi-squared test, and Cramér’s V:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 <p>Add percentages with <code>percent</code>:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, percent <span class="op">=</span> <span class="st">"column"</span><span class="op">)</span></span>
@@ -259,15 +259,15 @@ default it shows counts, a chi-squared test, and Cramér’s V:</p>
 <span><span class="co">#&gt;  Yes      <span style="color: #9E9E9E;">│</span>              30.4               21.3        15.1 <span style="color: #9E9E9E;">│</span>    21.2 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>             100.0              100.0       100.0 <span style="color: #9E9E9E;">│</span>   100.0 </span></span>
-<span><span class="co">#&gt;  N        <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
+<span><span class="co">#&gt;  n        <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 <p>Group by a third variable with <code>by</code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, by <span class="op">=</span> <span class="va">sex</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex = Female</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex = Female</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -276,11 +276,11 @@ default it shows counts, a chi-squared test, and Cramér’s V:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               133                282         191 <span style="color: #9E9E9E;">│</span>     606 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 7.1, p = .029</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (14).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 7.1, p = .029</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 14 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex = Male</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex = Male</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -289,15 +289,15 @@ default it shows counts, a chi-squared test, and Cramér’s V:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               124                245         200 <span style="color: #9E9E9E;">│</span>     569 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 15.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.17</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (11).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 15.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.17</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 11 for smoking.</span></span></span></code></pre></div>
 <p>When both variables are ordered factors, <code><a href="../reference/cross_tab.html">cross_tab()</a></code>
 automatically selects an ordinal measure (Kendall’s Tau-b) instead of
 Cramér’s V:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">self_rated_health</span>, <span class="va">education</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values      <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -308,9 +308,9 @@ Cramér’s V:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total       <span style="color: #9E9E9E;">│</span>               260                527         393 <span style="color: #9E9E9E;">│</span>    1180 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 73.2, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.20</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: self_rated_health (20).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 73.2, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.20</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 20 for self_rated_health.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="association-measures">Association measures<a class="anchor" aria-label="anchor" href="#association-measures"></a>
@@ -390,7 +390,7 @@ tables for categorical variables:</p>
 <span><span class="co">#&gt;    No              <span style="color: #9E9E9E;">│</span>            </span></span>
 <span><span class="co">#&gt;    Yes             <span style="color: #9E9E9E;">│</span>            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.</span></span></span></code></pre></div>
 <p><code><a href="../reference/table_continuous.html">table_continuous()</a></code> summarizes continuous variables,
 either overall or by a categorical <code>by</code> variable; when
 <code>by</code> is supplied it also reports a group-comparison test (a
@@ -425,7 +425,7 @@ Welch test by default):</p>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Upper secondary  534        </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Tertiary         399        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p><code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code> covers the same reporting
 territory when you want to stay in a linear-model framework, for example
 with robust or cluster-robust standard errors, case weights, or additive
@@ -446,7 +446,7 @@ covariate adjustment:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 67.16   71.05  3.89  2.12  5.65  &lt;.001  0.02  1200 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.69   26.20  0.51  0.09  0.93   .018  0.00  1188 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>By default every <code>table_*</code> helper formats to APA
 conventions. To match a journal instead, pass <code>style =</code> —
 <code>"jama"</code>, <code>"nejm"</code>, <code>"lancet"</code>,
@@ -562,7 +562,7 @@ layouts:</p>
 <span><span class="co">#&gt;  R²              <span style="color: #9E9E9E;">│</span>    0.02                              </span></span>
 <span><span class="co">#&gt;  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                              </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
 <p>For detailed guidance, start with the core
 <code><a href="../reference/table_regression.html">table_regression()</a></code> article; the Learn more section below
 lists the companion articles by model family.</p>

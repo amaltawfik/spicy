@@ -104,7 +104,7 @@ table_regression(fit)
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 Reading the table:
@@ -152,7 +152,7 @@ table_regression(fit, style = "nejm")
 #>  R²              │    0.02                               
 #>  Adj. R²         │    0.02                               
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 The complete tour of the named styles — what each journal specifies,
@@ -224,7 +224,7 @@ table_regression(fit, standardized = "refit")
 #>  R²              │    0.02                                     
 #>  Adj. R²         │    0.02                                     
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
 ```
 
 On the standardized scale the predictors become directly comparable:
@@ -313,7 +313,7 @@ table_regression(
 #>    Upper secondary        │              
 #>    Tertiary               │              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). η² = partial eta squared (Type II); CI = confidence interval; ω² = partial omega squared (Type II).
+#> Note. Linear regression. Std. errors: classical (OLS). η² = partial eta squared (Type II); CI = confidence interval; ω² = partial omega squared (Type II).
 ```
 
 Methodology notes:
@@ -399,7 +399,7 @@ table_regression(
 #>  R²              │    0.02                                           
 #>  Adj. R²         │    0.02                                           
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
 ```
 
 Reading conventions:
@@ -533,7 +533,7 @@ table_regression(
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
@@ -584,7 +584,7 @@ table_stack(
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1421.8                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: the (Intercept) row estimates the baseline odds. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: the (Intercept) row estimates the baseline odds. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The notes of the panels are merged as the note of the same models side
@@ -617,7 +617,7 @@ table_regression_uv(sh, outcome = smoking,
 #> 
 #>                                       Univariable            Multivariable 
 #>                             ───────────────────────────────  ───────────── 
-#>  Variable                 │  N     OR      95% CI       p            OR    
+#>  Variable                 │  n     OR      95% CI       p            OR    
 #> ──────────────────────────┼────────────────────────────────────────────────
 #>  sex:                     │ 1175                                           
 #>    Female (ref.)          │        –         –         –               –   
@@ -646,11 +646,11 @@ table_regression_uv(sh, outcome = smoking,
 #>    Upper secondary        │ [0.44, 0.87]    .005 
 #>    Tertiary               │ [0.27, 0.59]   <.001 
 #> 
-#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Reading it: each *Univariable* row is its own simple logistic regression
-— the `N` column is per predictor, because listwise deletion can differ
+— the `n` column is per predictor, because listwise deletion can differ
 across candidates — while the *Multivariable* column group is the single
 joint model on the same candidates (`multivariable = FALSE` drops it,
 `complete_cases = TRUE` aligns every fit on the common complete cases).
@@ -711,7 +711,7 @@ table_regression(list(m1, m2, m3), nested = TRUE)
 #>  n               │ 1163                  1163                           
 #>  R²              │    0.02                  0.02                        
 #>  Adj. R²         │    0.02                  0.02                        
-#>  ΔR²             │     –                   +0.00                        
+#>  ΔR²             │     –                    0.00                        
 #>  F-change        │     –                    2.28 (1, 1159)              
 #>  p (change)      │     –                     .132                       
 #> 
@@ -807,7 +807,7 @@ table_regression(list(m1, m2, m3), nested = TRUE, vcov = "HC3")
 #>  n               │ 1163                  1163                           
 #>  R²              │    0.02                  0.02                        
 #>  Adj. R²         │    0.02                  0.02                        
-#>  ΔR²             │     –                   +0.00                        
+#>  ΔR²             │     –                    0.00                        
 #>  Wald F-change   │     –                    2.24 (1, 1159)              
 #>  p (change)      │     –                     .135                       
 #> 
@@ -860,11 +860,11 @@ table_regression(
 #>  Adj. R²    │    0.02     0.02               0.04           
 #>  AIC        │ 9683.9   9683.6             9657.7            
 #>  BIC        │ 9704.2   9708.9             9688.1            
-#>  ΔR²        │     –      +0.00              +0.02           
+#>  ΔR²        │     –       0.00              +0.02           
 #>  F-change   │     –       2.28 (1, 1159)    28.13 (1, 1158) 
 #>  p (change) │     –        .132              <.001          
 #> 
-#> Note. Linear regression models. Each change statistic compares a model with the previous one. AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear regression models. Each change statistic compares a model with the previous one. AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The title still names the outcome, and the note keeps what describes the
@@ -914,7 +914,7 @@ table_regression(fit, vcov = "HC3")
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC3). CI = confidence interval.
+#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC3). CI = confidence interval.
 ```
 
 The footer reads “*Std. errors: heteroskedasticity-robust (HC3)*”; the
@@ -971,7 +971,7 @@ table_regression(
 #>  R²              │    0.02                                            
 #>  Adj. R²         │    0.02                                            
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. AME inference: t-test with Satterthwaite df. AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. AME inference: t-test with Satterthwaite df. AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
 ```
 
 `CR2` (the Bell-McCaffrey adjustment) is the recommended default under
@@ -1029,7 +1029,7 @@ table_regression(fit, p_adjust = "bonferroni")
 #>  R²                       │    0.22                              
 #>  Adj. R²                  │    0.22                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). P-values adjusted for 5 tests (Bonferroni method). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). P-values adjusted for 5 tests (Bonferroni method). CI = confidence interval.
 ```
 
 The footer documents the chosen method and the family size; the SE
@@ -1091,7 +1091,7 @@ table_regression(fit, keep = c("^smoking", "^bmi$"))
 #>  R²          │    0.23                              
 #>  Adj. R²     │    0.22                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 ``` r
@@ -1115,7 +1115,7 @@ table_regression(fit, drop = "^education")
 #>  R²              │    0.23                              
 #>  Adj. R²         │    0.22                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 Together with `p_adjust`, this is the article-ready workflow: adjust on
@@ -1152,8 +1152,8 @@ table_regression(fit, stars = TRUE)
 #>  R²              │    0.02                                 
 #>  Adj. R²         │    0.02                                 
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
-#> *** p < .001, ** p < .01, * p < .05.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> *** p < .001, ** p < .01, * p < .05.
 ```
 
 Stars suffix the `B` column (or `β` when standardization is requested);
@@ -1206,7 +1206,7 @@ table_regression(
 #>  R²                                │    0,22                               
 #>  Adj. R²                           │    0,22                               
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 ## Generalized linear models (glm)
@@ -1259,7 +1259,7 @@ table_regression(fit)
 #>  R² (McFadden)            │    0.02                              
 #>  AIC                      │ 1200.9                               
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Read the fit block with care. Neither row is a share of explained
@@ -1328,7 +1328,7 @@ table_regression(fit, exponentiate = TRUE)
 #>  R² (McFadden)            │    0.02                            
 #>  AIC                      │ 1200.9                             
 #> 
-#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Read exponentiated rows with the factor-change template (Long and Freese
@@ -1364,7 +1364,7 @@ predictors and the intercept row:
 table_regression(fit, show_columns = c("n_events", "b", "ci", "p"))
 #> Logistic regression: smoking
 #> 
-#>  Variable                 │   Events/N       B        95% CI        p   
+#>  Variable                 │ Events/total     B        95% CI        p   
 #> ──────────────────────────┼─────────────────────────────────────────────
 #>  (Intercept)              │      249/1175  -1.11  [-1.67, -0.55]  <.001 
 #>  sex:                     │                                             
@@ -1381,13 +1381,13 @@ table_regression(fit, show_columns = c("n_events", "b", "ci", "p"))
 #>  R² (McFadden)            │          0.02                               
 #>  AIC                      │       1200.9                                
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The token is off by default and *deliberately narrow*: it is defined for
 binomial models with an ungrouped 0/1 response and for right-censored
-Cox models (events per factor level; Cox tables also carry `N events` as
-a default fit statistic — see [*Survival regression
+Cox models (events per factor level; Cox tables also carry `Events` as a
+default fit statistic — see [*Survival regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.md)).
 Requesting it anywhere else is a hard, classed error rather than a
 silently empty column.
@@ -1423,7 +1423,7 @@ table_regression(fit2, show_columns = c("b", "partial_chi2", "p"))
 #>  R² (McFadden)            │    0.02                   
 #>  AIC                      │ 1198.9                    
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). χ² = partial likelihood-ratio chi-squared (Type II); AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). χ² = partial likelihood-ratio chi-squared (Type II); AIC = Akaike information criterion.
 ```
 
 The `p` column and the `χ²` column answer different questions. Each
@@ -1501,7 +1501,7 @@ table_regression(fit, standardized = "pseudo")
 #>  R² (McFadden)            │    0.02                                     
 #>  AIC                      │ 1200.9                                      
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). β = standardized coefficient ("pseudo": latent-scale SD(X)/SD(Y*) for numeric predictors, 1/SD(Y*) for factor dummies); CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). β = standardized coefficient ("pseudo": latent-scale SD(X)/SD(Y*) for numeric predictors, 1/SD(Y*) for factor dummies); CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ### Average marginal effects: probability units, not log-odds
@@ -1541,7 +1541,7 @@ table_regression(fit, show_columns = c("b", "p", "ame", "ame_ci", "ame_p"))
 #>  R² (McFadden)            │    0.02                                      
 #>  AIC                      │ 1200.9                                       
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Point estimate and inference are delegated to
@@ -1610,7 +1610,7 @@ table_stack(
 #>  SD:      │                       
 #>  income_k │ 0.098  [0.079, 0.118] 
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). Slope: AME of a continuous predictor: average slope (dY/dX). Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase. SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase. AME = average marginal effect; CI = confidence interval.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). Slope: AME of a continuous predictor: average slope (dY/dX). Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase. SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase. AME = average marginal effect; CI = confidence interval.
 ```
 
 The slope says the probability rises at a rate of 0.080 per thousand
@@ -1691,7 +1691,7 @@ table_regression(fit, ci_method = "profile")
 #>  R² (McFadden)            │    0.02                              
 #>  AIC                      │ 1200.9                               
 #> 
-#> Note. Logistic regression. Std. errors: classical (Fisher information). 95% CIs: profile likelihood. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Std. errors: classical (Fisher information). 95% CIs: profile likelihood. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 One consequence worth naming when combining with `exponentiate = TRUE`:
@@ -1765,7 +1765,7 @@ table_regression(list(m1, m2, m3), nested = TRUE)
 #>  Δχ²                      │   21.64 (2)              
 #>  p (change)               │    <.001                 
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). Each change statistic compares a model with the previous one. AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). Each change statistic compares a model with the previous one. AIC = Akaike information criterion.
 ```
 
 ### Gaussian glm caveat
@@ -1794,10 +1794,10 @@ fixed-effects section of the table follows the same conventions as `lm`
 variance components as rows — one per random standard deviation (σ),
 correlation (ρ), and the residual — each with its estimate, SE, and CI
 in the shared coefficient columns. The number of groups — one
-`N (<grouping factor>)` row per grouping factor, here `N (Subject)` —
-and the Nakagawa marginal / conditional R² (Nakagawa & Schielzeth 2013)
-join the fit-statistic rows, so they align per model in a comparison
-table:
+`Groups (<grouping factor>)` row per grouping factor, here
+`Groups (Subject)` — and the Nakagawa marginal / conditional R²
+(Nakagawa & Schielzeth 2013) join the fit-statistic rows, so they align
+per model in a comparison table:
 
 ``` r
 
@@ -1818,13 +1818,13 @@ table_regression(fit)
 #>    σ (Residual)                  │   25.59  1.51  [ 22.80,  28.72]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 No `ICC` row appears here: a random-slope fit has no single intra-class
@@ -1911,7 +1911,7 @@ str(out)
 #>  $ 95% CI LL: num  61.9504 -0.0137 NA NA 2.0796 ...
 #>  $ 95% CI UL: num  68.451 0.107 NA NA 5.632 ...
 #>  $ p        : num  1.59e-216 1.30e-01 NA NA 2.22e-05 ...
-#>  - attr(*, "note")= chr "Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval."
+#>  - attr(*, "note")= chr "Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval."
 ```
 
 ``` r

@@ -49,7 +49,7 @@ table_continuous_svy(dclus1, select = c(api00, api99))
 #>  api00      │  644.17    105.75    411.00    905.00    593.68    694.66    183  
 #>  api99      │  606.98    112.85    365.00    890.00    555.02    658.94    183  
 #> 
-#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 After the sample size, three sentences of the note describe the design.
@@ -111,7 +111,7 @@ table_continuous_svy(
 #> ──────────┼──────────────────
 #>  api00    │  6194.00    9.35 
 #> 
-#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Quantiles: Hyndman-Fan type 1. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. SE = design-based standard error of the mean; CI = confidence interval; LL = lower limit; UL = upper limit; Q1 = first quartile; Q3 = third quartile; DEff = design effect.
+#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Quantiles: Hyndman-Fan type 1. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. SE = design-based standard error of the mean; CI = confidence interval of the mean; LL = lower limit; UL = upper limit; Q1 = first quartile; Q3 = third quartile; DEff = design effect.
 ```
 
 The design effect is 9.35: the variance of this cluster sample is nine
@@ -151,7 +151,7 @@ table_continuous_svy(dclus1, select = api00, by = stype, statistic = TRUE)
 #>           │ H                            
 #>           │ M                            
 #> 
-#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (7–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Wald test. The group comparison uses 12 degrees of freedom (observed groups only). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (7–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Wald test. The group comparison uses 12 degrees of freedom (observed groups only). CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 The comparison is a single design-based test on the whole design:
@@ -190,7 +190,7 @@ table_categorical_svy(dclus1, select = c(stype, awards))
 #>    No       │   53    29.0  
 #>    Yes      │  130    71.0  
 #> 
-#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. % = estimated percentage. n = observed (unweighted) count.
+#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. % = estimated percentage. n = observed (unweighted) count.
 ```
 
 `n` is the observed count: 144 schools of type E were sampled. The
@@ -217,7 +217,7 @@ table_categorical_svy(
 #>    H        │   14     7.7     3.5    15.8    1.91  
 #>    M        │   25    13.7     8.4    21.3    1.40  
 #> 
-#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. Percentage CIs: Wald on the logit scale (logistic regression). % = estimated percentage. n = observed (unweighted) count. CI = confidence interval; LL = lower limit; UL = upper limit; DEff = design effect.
+#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. Percentage CIs: Wald on the logit scale (logistic regression). % = estimated percentage. n = observed (unweighted) count. CI = confidence interval; LL = lower limit; UL = upper limit; DEff = design effect.
 ```
 
 The percentage comes from
@@ -243,7 +243,7 @@ table_categorical_svy(dclus1, select = stype, by = sch.wide)
 #>    H        │   3    13.0     11     6.9     14     7.7          
 #>    M        │   8    34.8     17    10.6     25    13.7          
 #> 
-#> Note. N = 183 (weighted 6194). Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (9–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
+#> Note. N = 183 (weighted 6194). Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (9–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
 ```
 
 The `p` is [`svychisq()`](https://rdrr.io/pkg/survey/man/svychisq.html):
@@ -291,7 +291,7 @@ table_battery_svy(
 #>  comp.imp │ 22.2  77.8  144  50.0  50.0  14  44.0  56.0  25  .123 
 #>  both     │ 22.2  77.8  144  50.0  50.0  14  44.0  56.0  25  .123 
 #> 
-#> Note. Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Percentages are row percentages estimated under the design. Base: respondents who answered the item. Item p-values, each item by group: design-based Pearson chi-squared (Rao-Scott second-order correction). Adjusted for 4 tests (Holm method). n = observed (unweighted) count.
+#> Note. Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Percentages are row percentages estimated under the design. Base: respondents who answered the item. Item p-values, each item by group: design-based Pearson chi-squared (Rao-Scott second-order correction). Adjusted for 4 tests (Holm method). n = observed (unweighted) count.
 ```
 
 The base of a row is the schools that answered the item, `n` their
@@ -332,7 +332,7 @@ table_continuous_svy(lonely, select = api00, by = sch.wide)
 #>  api00    │ No        –       –    398.00  778.00     –       –     25  – 
 #>           │ Yes    678.42  121.28  421.00  893.00  655.85  700.99  126    
 #> 
-#> Note. N = 151 (weighted 5454). Design: stratified (stype); degrees of freedom vary by group (22–124). A dash marks an estimate the design could not provide: a stratum has a single primary sampling unit. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 151 (weighted 5454). Design: stratified (stype); degrees of freedom vary by group (22–124). A dash marks an estimate the design could not provide: a stratum has a single primary sampling unit. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 The values `"adjust"`, `"average"`, `"remove"` and `"certainty"` of that
@@ -360,7 +360,7 @@ table_continuous_svy(rclus1, select = api00)
 #> ────────────┼───────────────────────────────────────────────────────────────────
 #>  api00      │  644.17    105.75    411.00    905.00    587.70    700.64    183  
 #> 
-#> Note. N = 183 (weighted 6194). Design: replicate weights (JK1), 15 replicates; 14 degrees of freedom. Std. errors: design-based (replicate weights, JK1). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 183 (weighted 6194). Design: replicate weights (JK1), 15 replicates; 14 degrees of freedom. Std. errors: design-based (replicate weights, JK1). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ## Weights, or a design?
@@ -470,7 +470,7 @@ table_regression(gl)
 #>  Weighted n  │ 6194                                      
 #>  AIC         │ 2197.8                                    
 #> 
-#> Note. Survey-weighted linear regression. Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted linear regression. Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The note states the design and the residual degrees of freedom of the

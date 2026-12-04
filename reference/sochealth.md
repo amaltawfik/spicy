@@ -215,7 +215,7 @@ freq(sochealth, education)
 #> Class: ordered, factor
 #> Data: sochealth
 cross_tab(sochealth, education, self_rated_health)
-#> Crosstable: education x self_rated_health (N)
+#> Crosstable: education x self_rated_health (n)
 #> 
 #>  Values            │   Poor    Fair    Good    Very good │   Total 
 #> ───────────────────┼─────────────────────────────────────┼─────────
@@ -225,9 +225,9 @@ cross_tab(sochealth, education, self_rated_health)
 #> ───────────────────┼─────────────────────────────────────┼─────────
 #>  Total             │     61     266     558          295 │    1180 
 #> 
-#> χ²(6) = 73.2, p < .001
-#> Kendall's Tau-b = 0.20
-#> Missing values removed: self_rated_health (20).
+#> χ²(6) = 73.2, p < .001
+#> Kendall's Tau-b = 0.20
+#> Missing values removed: 20 for self_rated_health.
 table_multiresponse(
   sochealth,
   select = starts_with("info_"),
@@ -259,5 +259,5 @@ table_multiresponse(
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌
 #>  Base             │       
 #> 
-#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(14.40) = 203.03, p < .001.
+#> Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(14.40) = 203.03, p < .001.
 ```

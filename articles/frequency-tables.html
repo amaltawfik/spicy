@@ -428,7 +428,7 @@ full contract.</p>
 test and effect size:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -437,9 +437,9 @@ test and effect size:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="row-and-column-percentages">Row and column percentages<a class="anchor" aria-label="anchor" href="#row-and-column-percentages"></a>
@@ -456,25 +456,25 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt;  Yes      <span style="color: #9E9E9E;">│</span>              30.4               21.3        15.1 <span style="color: #9E9E9E;">│</span>    21.2 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>             100.0              100.0       100.0 <span style="color: #9E9E9E;">│</span>   100.0 </span></span>
-<span><span class="co">#&gt;  N        <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
+<span><span class="co">#&gt;  n        <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, percent <span class="op">=</span> <span class="st">"row"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (Row %)</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total       N </span></span>
+<span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total       n </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────────────</span></span></span>
 <span><span class="co">#&gt;  No       <span style="color: #9E9E9E;">│</span>              19.3               44.8        35.9 <span style="color: #9E9E9E;">│</span>   100.0     926 </span></span>
 <span><span class="co">#&gt;  Yes      <span style="color: #9E9E9E;">│</span>              31.3               45.0        23.7 <span style="color: #9E9E9E;">│</span>   100.0     249 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>              21.9               44.9        33.3 <span style="color: #9E9E9E;">│</span>   100.0    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="grouping-with-by">Grouping with by<a class="anchor" aria-label="anchor" href="#grouping-with-by"></a>
@@ -482,7 +482,7 @@ to display percentages instead of raw counts:</p>
 <p>Stratify the table by a third variable:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, by <span class="op">=</span> <span class="va">sex</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex = Female</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex = Female</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -491,11 +491,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               133                282         191 <span style="color: #9E9E9E;">│</span>     606 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 7.1, p = .029</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (14).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 7.1, p = .029</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 14 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex = Male</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex = Male</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -504,15 +504,15 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               124                245         200 <span style="color: #9E9E9E;">│</span>     569 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 15.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.17</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (11).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 15.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.17</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 11 for smoking.</span></span></span></code></pre></div>
 <p>For more than one grouping variable, use
 <code><a href="https://rdrr.io/r/base/interaction.html" class="external-link">interaction()</a></code>:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>,</span>
 <span>          by <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/interaction.html" class="external-link">interaction</a></span><span class="op">(</span><span class="va">sex</span>, <span class="va">age_group</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Female.25-34</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Female.25-34</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -521,11 +521,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                32                 58          36 <span style="color: #9E9E9E;">│</span>     126 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.1, p = .356</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (4).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.1, p = .356</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 4 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Male.25-34</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Male.25-34</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -534,11 +534,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                20                 53          36 <span style="color: #9E9E9E;">│</span>     109 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 14.2, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.36</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (3).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 14.2, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.36</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 3 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Female.35-49</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Female.35-49</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -547,11 +547,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                34                 93          56 <span style="color: #9E9E9E;">│</span>     183 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 3.0, p = .223</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (7).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 3.0, p = .223</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 7 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Male.35-49</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Male.35-49</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -560,11 +560,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                47                 76          67 <span style="color: #9E9E9E;">│</span>     190 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 6.9, p = .032</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.19</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (3).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 6.9, p = .032</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.19</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 3 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Female.50-64</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Female.50-64</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -573,11 +573,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                36                 79          51 <span style="color: #9E9E9E;">│</span>     166 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.0, p = .360</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (3).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.0, p = .360</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 3 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Male.50-64</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Male.50-64</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -586,11 +586,11 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                36                 71          47 <span style="color: #9E9E9E;">│</span>     154 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.1, p = .343</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.12</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (4).</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.1, p = .343</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.12</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 4 for smoking.</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Female.65-75</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Female.65-75</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -599,10 +599,10 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                31                 52          48 <span style="color: #9E9E9E;">│</span>     131 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.5, p = .282</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 2.5, p = .282</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N) | sex x age_group = Male.65-75</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n) | sex x age_group = Male.65-75</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -611,9 +611,9 @@ to display percentages instead of raw counts:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>                21                 45          50 <span style="color: #9E9E9E;">│</span>     116 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 1.4, p = .499</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (1).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 1.4, p = .499</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.11</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 1 for smoking.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="ordinal-variables">Ordinal variables<a class="anchor" aria-label="anchor" href="#ordinal-variables"></a>
@@ -622,7 +622,7 @@ to display percentages instead of raw counts:</p>
 automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">self_rated_health</span>, <span class="va">education</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values      <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -633,14 +633,14 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total       <span style="color: #9E9E9E;">│</span>               260                527         393 <span style="color: #9E9E9E;">│</span>    1180 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 73.2, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.20</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: self_rated_health (20).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 73.2, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.20</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 20 for self_rated_health.</span></span></span></code></pre></div>
 <p>You can override the automatic selection with
 <code>assoc_measure</code>:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">self_rated_health</span>, <span class="va">education</span>, assoc_measure <span class="op">=</span> <span class="st">"gamma"</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values      <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -651,9 +651,9 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total       <span style="color: #9E9E9E;">│</span>               260                527         393 <span style="color: #9E9E9E;">│</span>    1180 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 73.2, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Goodman-Kruskal Gamma = 0.31</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: self_rated_health (20).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 73.2, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Goodman-Kruskal Gamma = 0.31</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 20 for self_rated_health.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="confidence-intervals-for-effect-sizes">Confidence intervals for effect sizes<a class="anchor" aria-label="anchor" href="#confidence-intervals-for-effect-sizes"></a>
@@ -662,7 +662,7 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <code>assoc_ci = TRUE</code>:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, assoc_ci <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -671,9 +671,9 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               257                527         391 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14, 95% CI [0.08, 0.19]</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.6, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.14, 95% CI [0.08, 0.19]</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="weighted-cross-tabulations">Weighted cross-tabulations<a class="anchor" aria-label="anchor" href="#weighted-cross-tabulations"></a>
@@ -683,7 +683,7 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <code>rescale = FALSE</code> (raw weighted counts).</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, weights <span class="op">=</span> <span class="va">weight</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -692,15 +692,15 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               254                531         384 <span style="color: #9E9E9E;">│</span>    1170 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.3, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.3, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
 <span><span class="co"><span style="color: #9E9E9E;">#&gt; Weight: weight</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 <p>Pass <code>rescale = TRUE</code> to make the weighted total match the
 unweighted sample size:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, <span class="va">education</span>, weights <span class="op">=</span> <span class="va">weight</span>, rescale <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: smoking x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values   <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -709,10 +709,10 @@ unweighted sample size:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total    <span style="color: #9E9E9E;">│</span>               256                534         386 <span style="color: #9E9E9E;">│</span>    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.4, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(2) = 21.4, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Cramér's V = 0.13</span></span></span>
 <span><span class="co"><span style="color: #9E9E9E;">#&gt; Weight: weight (rescaled)</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: smoking (25).</span></span></span></code></pre></div>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 25 for smoking.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="monte-carlo-simulation">Monte Carlo simulation<a class="anchor" aria-label="anchor" href="#monte-carlo-simulation"></a>
@@ -724,7 +724,7 @@ student subsample:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">students</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">employment_status</span> <span class="op">==</span> <span class="st">"Student"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">students</span>, <span class="va">self_rated_health</span>, <span class="va">education</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values      <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -735,10 +735,10 @@ student subsample:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total       <span style="color: #9E9E9E;">│</span>                22                 72          46 <span style="color: #9E9E9E;">│</span>     140 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 23.4, p &lt; .001</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.28</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Warning: 5 expected cells &lt; 5 (41.7%). 1 expected cell &lt; 1. Minimum expected = 0.79. Consider `simulate_p = TRUE` or set globally via `options(spicy.simulate_p = TRUE)`.</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: self_rated_health (3).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(6) = 23.4, p &lt; .001</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.28</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Warning: 5 expected cells &lt; 5 (41.7%). 1 expected cell &lt; 1. Minimum expected = 0.79. Consider `simulate_p = TRUE` or set globally via `options(spicy.simulate_p = TRUE)`.</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 3 for self_rated_health.</span></span></span></code></pre></div>
 <p>The warning itself names the remedy: <code>simulate_p = TRUE</code>
 replaces the asymptotic p-value with one estimated by Monte Carlo
 simulation (<code>simulate_B</code> random tables). A simulated test has
@@ -747,7 +747,7 @@ no degrees of freedom, which is why the statistic prints as
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/cross_tab.html">cross_tab</a></span><span class="op">(</span><span class="va">students</span>, <span class="va">self_rated_health</span>, <span class="va">education</span>,</span>
 <span>          simulate_p <span class="op">=</span> <span class="cn">TRUE</span>, simulate_B <span class="op">=</span> <span class="fl">5000</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (N)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Crosstable: self_rated_health x education (n)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Values      <span style="color: #9E9E9E;">│</span>   Lower secondary    Upper secondary    Tertiary <span style="color: #9E9E9E;">│</span>   Total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
@@ -758,9 +758,9 @@ no degrees of freedom, which is why the statistic prints as
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────┼─────────</span></span></span>
 <span><span class="co">#&gt;  Total       <span style="color: #9E9E9E;">│</span>                22                 72          46 <span style="color: #9E9E9E;">│</span>     140 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(NA) = 23.4, p &lt; .001 (simulated)</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.28</span></span></span>
-<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: self_rated_health (3).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">χ²(NA) = 23.4, p &lt; .001 (simulated)</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Kendall's Tau-b = 0.28</span></span></span>
+<span><span class="co"><span style="color: #9E9E9E;">#&gt; Missing values removed: 3 for self_rated_health.</span></span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="data-frame-output">Data frame output<a class="anchor" aria-label="anchor" href="#data-frame-output"></a>

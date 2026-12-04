@@ -81,7 +81,7 @@ tbl
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 Every display trait named above is visible here: `(ref.)` markers and
@@ -417,9 +417,10 @@ marker attached to a cell. Both travel in the contract, so a renderer
 never has to reconstruct them from the printed table.
 
 The event counts requested with `show_columns = "n_events"` print as
-`events/N`. The body keeps the numerator as a number, and the column’s
-`display_cells` carries the string of each cell – `NA` where the number
-formats normally, as on the fit-statistics rows in that same column:
+`events/total`. The body keeps the numerator as a number, and the
+column’s `display_cells` carries the string of each cell – `NA` where
+the number formats normally, as on the fit-statistics rows in that same
+column:
 
 ``` r
 
@@ -428,10 +429,10 @@ counts <- table_regression(
   show_columns = c("n_events", "b", "p")
 )
 sc <- as_structured(counts)
-sc$body[["Events/N"]]
+sc$body[["Events/total"]]
 #> [1] 8.460000e+02 8.460000e+02           NA 4.370000e+02 4.090000e+02
 #> [6] 1.200000e+03 3.410272e-03 2.791201e-03 1.457700e+03
-sc$col_meta[["Events/N"]]$display_cells
+sc$col_meta[["Events/total"]]$display_cells
 #> [1] "846/1200" "846/1200" NA         "437/620"  "409/580"  NA         NA        
 #> [8] NA         NA
 ```

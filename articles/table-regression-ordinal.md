@@ -102,7 +102,7 @@ table_regression(fit)
 #> 
 #>  Variable           │    B      SE       95% CI        p   
 #> ────────────────────┼──────────────────────────────────────
-#>  age                │   -0.00  0.00  [-0.01,  0.01]   .831 
+#>  age                │    0.00  0.00  [-0.01,  0.01]   .831 
 #>  sex:               │                                      
 #>    Female (ref.)    │     –     –          –          –    
 #>    Male             │    0.02  0.11  [-0.20,  0.23]   .874 
@@ -122,7 +122,7 @@ table_regression(fit)
 #>  R² (McFadden)      │    0.00                              
 #>  AIC                │ 2761.2                               
 #> 
-#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Reading the table:
@@ -199,7 +199,7 @@ table_regression(fit, exponentiate = TRUE)
 #>  R² (McFadden)      │    0.00                              
 #>  AIC                │ 2761.2                               
 #> 
-#> Note. Cumulative logit regression (proportional odds). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The OR here is a *cumulative* odds ratio: it multiplies the odds of
@@ -240,16 +240,16 @@ table_regression(fit, show_columns = c("b", "ame"))
 #> 
 #>  Variable           │    B     AME Poor  AME Fair  AME Good  AME Very good 
 #> ────────────────────┼──────────────────────────────────────────────────────
-#>  age                │   -0.00      0.00      0.00     -0.00          -0.00 
+#>  age                │    0.00      0.00      0.00      0.00           0.00 
 #>  sex:               │                                                      
 #>    Female (ref.)    │     –         –         –         –              –   
-#>    Male             │    0.02     -0.00     -0.00      0.00           0.00 
+#>    Male             │    0.02      0.00      0.00      0.00           0.00 
 #>  smoking:           │                                                      
 #>    No (ref.)        │     –         –         –         –              –   
 #>    Yes              │   -0.27      0.01      0.04     -0.01          -0.05 
 #>  physical_activity: │                                                      
 #>    No (ref.)        │     –         –         –         –              –   
-#>    Yes              │    0.03     -0.00     -0.00      0.00           0.01 
+#>    Yes              │    0.03      0.00      0.00      0.00           0.01 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Thresholds:        │                                                      
 #>    Poor | Fair      │   -2.98                                              
@@ -260,7 +260,7 @@ table_regression(fit, show_columns = c("b", "ame"))
 #>  R² (McFadden)      │    0.00                                              
 #>  AIC                │ 2761.2                                               
 #> 
-#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
 ```
 
 How to read it, with the `smoking = Yes` row:
@@ -323,22 +323,22 @@ table_regression(fit, show_columns = "ame")
 #> 
 #>  Variable           │ AME Poor  AME Fair  AME Good  AME Very good 
 #> ────────────────────┼─────────────────────────────────────────────
-#>  age                │     0.00      0.00     -0.00          -0.00 
+#>  age                │     0.00      0.00      0.00           0.00 
 #>  sex:               │                                             
 #>    Female (ref.)    │      –         –         –              –   
-#>    Male             │    -0.00     -0.00      0.00           0.00 
+#>    Male             │     0.00      0.00      0.00           0.00 
 #>  smoking:           │                                             
 #>    No (ref.)        │      –         –         –              –   
 #>    Yes              │     0.01      0.04     -0.01          -0.05 
 #>  physical_activity: │                                             
 #>    No (ref.)        │      –         –         –              –   
-#>    Yes              │    -0.00     -0.00      0.00           0.01 
+#>    Yes              │     0.00      0.00      0.00           0.01 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                  │  1156                                       
 #>  R² (McFadden)      │     0.00                                    
 #>  AIC                │  2761.2                                     
 #> 
-#> Note. Cumulative logit regression (proportional odds). Thresholds: Poor|Fair = -2.98, Fair|Good = -1.02, Good|Very good = 1.04. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Thresholds: Poor|Fair = -2.98, Fair|Good = -1.02, Good|Very good = 1.04. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
 ```
 
 Marginal effects are the response-scale (probability) output of
@@ -373,16 +373,16 @@ table_regression(
 #> 
 #>  Variable           │    B     AME Poor  AME Fair  AME Good  AME Very good 
 #> ────────────────────┼──────────────────────────────────────────────────────
-#>  age                │   -0.00      0.00      0.00     -0.00          -0.00 
+#>  age                │    0.00      0.00      0.00      0.00           0.00 
 #>  sex:               │                                                      
 #>    Female (ref.)    │     –         –         –         –              –   
-#>    Male             │    0.02     -0.00     -0.00      0.00           0.00 
+#>    Male             │    0.02      0.00      0.00      0.00           0.00 
 #>  smoking:           │                                                      
 #>    No (ref.)        │     –         –         –         –              –   
 #>    Yes              │   -0.27      0.01      0.04     -0.01          -0.05 
 #>  physical_activity: │                                                      
 #>    No (ref.)        │     –         –         –         –              –   
-#>    Yes              │    0.03     -0.00     -0.00      0.00           0.01 
+#>    Yes              │    0.03      0.00      0.00      0.00           0.01 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Thresholds:        │                                                      
 #>    Poor | Fair      │   -2.98                                              
@@ -393,7 +393,7 @@ table_regression(
 #>  R² (McFadden)      │    0.00                                              
 #>  AIC                │ 2761.2                                               
 #> 
-#> Note. Cumulative logit regression (proportional odds). Std. errors: cluster-robust (CR1), clusters by region. AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Std. errors: cluster-robust (CR1), clusters by region. AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
 ```
 
 The footer switches to name the estimator and the clustering variable.
@@ -439,7 +439,7 @@ table_regression(fit, ci_method = "profile", show_columns = c("b", "ci", "p"))
 #> 
 #>  Variable           │    B         95% CI        p   
 #> ────────────────────┼────────────────────────────────
-#>  age                │   -0.00  [-0.01,  0.01]   .831 
+#>  age                │    0.00  [-0.01,  0.01]   .831 
 #>  sex:               │                                
 #>    Female (ref.)    │     –          –          –    
 #>    Male             │    0.02  [-0.20,  0.23]   .874 
@@ -459,7 +459,7 @@ table_regression(fit, ci_method = "profile", show_columns = c("b", "ci", "p"))
 #>  R² (McFadden)      │    0.00                        
 #>  AIC                │ 2761.2                         
 #> 
-#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). 95% CIs: profile likelihood. Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). 95% CIs: profile likelihood. Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ## The `ordinal::clm()` engine
@@ -480,16 +480,16 @@ table_regression(clm_fit, show_columns = c("b", "ame"))
 #> 
 #>  Variable           │    B     AME Poor  AME Fair  AME Good  AME Very good 
 #> ────────────────────┼──────────────────────────────────────────────────────
-#>  age                │   -0.00      0.00      0.00     -0.00          -0.00 
+#>  age                │    0.00      0.00      0.00      0.00           0.00 
 #>  sex:               │                                                      
 #>    Female (ref.)    │     –         –         –         –              –   
-#>    Male             │    0.02     -0.00     -0.00      0.00           0.00 
+#>    Male             │    0.02      0.00      0.00      0.00           0.00 
 #>  smoking:           │                                                      
 #>    No (ref.)        │     –         –         –         –              –   
 #>    Yes              │   -0.27      0.01      0.04     -0.01          -0.05 
 #>  physical_activity: │                                                      
 #>    No (ref.)        │     –         –         –         –              –   
-#>    Yes              │    0.03     -0.00     -0.00      0.00           0.01 
+#>    Yes              │    0.03      0.00      0.00      0.00           0.01 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Thresholds:        │                                                      
 #>    Poor | Fair      │   -2.98                                              
@@ -500,7 +500,7 @@ table_regression(clm_fit, show_columns = c("b", "ame"))
 #>  R² (McFadden)      │    0.00                                              
 #>  AIC                │ 2761.2                                               
 #> 
-#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
 ```
 
 ### Testing proportional odds
@@ -583,7 +583,7 @@ table_regression(clm_npo)
 #> 
 #>  Variable                        │    B      SE       95% CI        p   
 #> ─────────────────────────────────┼──────────────────────────────────────
-#>  age                             │   -0.00  0.00  [-0.01,  0.01]   .844 
+#>  age                             │    0.00  0.00  [-0.01,  0.01]   .844 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Non-proportional effects:       │                                      
 #>    smokingYes @ Poor | Fair      │    0.82  0.28  [ 0.28,  1.37]   .003 
@@ -599,7 +599,7 @@ table_regression(clm_npo)
 #>  R² (McFadden)                   │    0.00                              
 #>  AIC                             │ 2756.1                               
 #> 
-#> Note. Cumulative logit regression (partial proportional odds). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (partial proportional odds). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The freed structure is read *within* the block: the smoking effect is
@@ -676,7 +676,7 @@ table_regression(clm_scale)
 #> 
 #>  Variable           │    B      SE       95% CI        p   
 #> ────────────────────┼──────────────────────────────────────
-#>  age                │   -0.00  0.00  [-0.01,  0.01]   .884 
+#>  age                │    0.00  0.00  [-0.01,  0.01]   .884 
 #>  smoking:           │                                      
 #>    No (ref.)        │     –     –          –          –    
 #>    Yes              │   -0.27  0.14  [-0.55,  0.01]   .060 
@@ -693,7 +693,7 @@ table_regression(clm_scale)
 #>  R² (McFadden)      │    0.00                              
 #>  AIC                │ 2757.8                               
 #> 
-#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. Scale effects: covariate effects on the log standard deviation of the latent response. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds). Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points. Scale effects: covariate effects on the log standard deviation of the latent response. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Cluster-robust SEs are not available for scale fits: `sandwich`’s
@@ -778,7 +778,7 @@ table_regression(
 #>  smoking:           │                                                  
 #>    No (ref.)        │            –         –          –           –    
 #>    Yes              │            .037    -0.27        .069        .052 
-#>  age                │                    -0.00        .831        .831 
+#>  age                │                     0.00        .831        .831 
 #>  sex:               │                                                  
 #>    Female (ref.)    │                      –          –           –    
 #>    Male             │                     0.02        .874        .874 
@@ -815,7 +815,7 @@ table_regression(
 #>    Fair | Good      │                             
 #>    Good | Very good │                             
 #> 
-#> Note. Cumulative logit regression (proportional odds) models. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+#> Note. Cumulative logit regression (proportional odds) models. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
 ```
 
 ## Output formats

@@ -190,7 +190,7 @@ pointer to the fit options. Coefficients are population-averaged
 (marginal) effects; the footer discloses the working correlation
 structure with its estimated alpha. Wald z inference; `exponentiate`
 follows the usual link gates (OR / IRR / RR). Default fit statistics
-report the cluster structure (n, `N (<id>)`, largest cluster); the
+report the cluster structure (n, `Groups (<id>)`, largest cluster); the
 quasi-likelihood information criteria `"qic"` / `"qicu"` (Pan 2001) and
 the `"scale"` (dispersion) parameter are opt-in – there is no
 likelihood, so AIC, pseudo-R-squared, `nested = TRUE`, and

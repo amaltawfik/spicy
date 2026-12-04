@@ -89,7 +89,7 @@ table_regression(fit_pois, exponentiate = TRUE)
 #>  R² (McFadden)   │    0.05                            
 #>  AIC             │ 3312.3                             
 #> 
-#> Note. Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Each IRR multiplies the expected article count, holding the other
@@ -157,10 +157,10 @@ table_regression(fit_nb, exponentiate = TRUE,
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n               │  915                               
 #>  θ (dispersion)  │    2.26                            
-#>  α (= 1/θ)       │    0.44                            
+#>  α (= 1/θ)       │    0.44                            
 #>  AIC             │ 3134.1                             
 #> 
-#> Note. Negative-binomial regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Negative-binomial regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The dispersion estimate sits in the table itself: the opt-in
@@ -260,7 +260,7 @@ table_regression(fit_zip, exponentiate = TRUE)
 #>  n               │  915                               
 #>  AIC             │ 3225.5                             
 #> 
-#> Note. Zero-inflated Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Zero-inflated Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ``` r
@@ -282,14 +282,14 @@ table_regression(fit_hur, exponentiate = TRUE)
 #>  kid5                    │    0.87  0.04  [0.79, 0.95]   .003 
 #>  ment                    │    1.02  0.00  [1.01, 1.02]  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  Zero hurdle, Pr(y > 0): │                                    
+#>  Zero hurdle, Pr(y > 0): │                                    
 #>    (Intercept)           │    1.28  0.14  [1.04, 1.58]   .021 
 #>    ment                  │    1.08  0.01  [1.06, 1.11]  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                       │  915                               
 #>  AIC                     │ 3233.8                             
 #> 
-#> Note. Poisson hurdle regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero hurdle, Pr(y > 0) component: log-odds of a nonzero count. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Poisson hurdle regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero hurdle, Pr(y > 0) component: log-odds of a nonzero count. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Compare the `ment` row in the two zero blocks — the same predictor, the
@@ -383,7 +383,7 @@ table_regression(
 #>  R² (McFadden)   │    0.05      –       0.03      –   
 #>  AIC             │ 3312.3   3225.5   3134.1   3122.5  
 #> 
-#> Note. Poisson: Poisson regression; ZIP: zero-inflated Poisson regression; NB: negative-binomial regression; ZINB: zero-inflated negative-binomial regression. Coefficients exponentiated and displayed as IRR. The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; AIC = Akaike information criterion.
+#> Note. Poisson: Poisson regression; ZIP: zero-inflated Poisson regression; NB: negative-binomial regression; ZINB: zero-inflated negative-binomial regression. Coefficients exponentiated and displayed as IRR. The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; AIC = Akaike information criterion.
 ```
 
 Read the AIC row across. The ZIP’s entire inflation component buys less
@@ -440,7 +440,7 @@ table_regression(fit_zip, show_columns = c("b", "ame", "p"))
 #>  n               │  915                  
 #>  AIC             │ 3225.5                
 #> 
-#> Note. Zero-inflated Poisson regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Zero-inflation component: log-odds of a structural (excess) zero. AME = average marginal effect; AIC = Akaike information criterion.
+#> Note. Zero-inflated Poisson regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Zero-inflation component: log-odds of a structural (excess) zero. AME = average marginal effect; AIC = Akaike information criterion.
 ```
 
 Averaged over the sample’s covariate values, women are expected to
@@ -489,7 +489,7 @@ table_stack(
 #>  kid5     │ -0.22  [-0.31, -0.13] 
 #>  ment     │  0.47  [ 0.39,  0.55] 
 #> 
-#> Note. Poisson regression models. Std. errors: classical (Fisher information). Slope: AME of a continuous predictor: average slope (dY/dX). Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase. SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase. AME = average marginal effect; CI = confidence interval.
+#> Note. Poisson regression models. Std. errors: classical (Fisher information). Slope: AME of a continuous predictor: average slope (dY/dX). Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase. SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase. AME = average marginal effect; CI = confidence interval.
 ```
 
 In a Poisson model without interactions the three have closed forms. For
@@ -559,7 +559,7 @@ table_regression(fit_zip, vcov = "CR1", cluster = bioChemists$lab,
 #>  n               │  915                 
 #>  AIC             │ 3225.5               
 #> 
-#> Note. Zero-inflated Poisson regression. Std. errors: cluster-robust (CR1), clusters by lab. Zero-inflation component: log-odds of a structural (excess) zero. AIC = Akaike information criterion.
+#> Note. Zero-inflated Poisson regression. Std. errors: cluster-robust (CR1), clusters by lab. Zero-inflation component: log-odds of a structural (excess) zero. AIC = Akaike information criterion.
 ```
 
 Do not read the shift here as the effect of clustering. The labs are
@@ -640,13 +640,13 @@ table_regression(fit_mix, exponentiate = TRUE)
 #>    σ site (Intercept) │    0.37  0.15  [0.16, 0.81]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                    │  644                               
-#>  N (site)             │   23                               
+#>  Groups (site)        │   23                               
 #>  R² (marginal)        │    0.44                            
 #>  R² (conditional)     │    0.56                            
 #>  AIC                  │ 1741.4                             
 #>  BIC                  │ 1768.2                             
 #> 
-#> Note. Zero-inflated negative-binomial mixed-effects regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs zero-inflated negative-binomial regression, χ̄²(1) = 5.37, p = .010. Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Zero-inflated negative-binomial mixed-effects regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs zero-inflated negative-binomial regression, χ̄²(1) = 5.37, p = .010. Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Among streams not in the structural-zero state, unmined ones host
@@ -705,7 +705,7 @@ table_regression(fp, exponentiate = TRUE)
 #>  R² (McFadden)  │            0.60                            
 #>  AIC            │ 539817933271.0                             
 #> 
-#> Note. Poisson regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Poisson regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Distance cuts trade hard: the IRR of 0.22 says a one-log-unit increase
@@ -745,7 +745,7 @@ table_regression(fp_cl, exponentiate = TRUE)
 #>  R² (McFadden)  │            0.60                            
 #>  AIC            │ 539817933271.0                             
 #> 
-#> Note. Poisson regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust, clusters by Origin. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Poisson regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust, clusters by Origin. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Same coefficient, honest interval: \[0.18, 0.28\] under clustering by

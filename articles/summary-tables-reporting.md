@@ -154,7 +154,7 @@ table_categorical(
 #>    No                      │ 650  54.2             
 #>    Yes                     │ 550  45.8             
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 ``` r
@@ -201,7 +201,7 @@ table_continuous(
 #>                           │ Upper secondary   3.43   3.63  534        
 #>                           │ Tertiary          4.01   4.21  399        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: Body mass index (12), Satisfaction with health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for Body mass index, 8 for Satisfaction with health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 ``` r
@@ -229,7 +229,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 1200 
 #>  life_sat_health │ 1192 
 #> 
-#> Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Statistics weighted by weight. Missing values removed: bmi (12), life_sat_health (8). P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).
+#> Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Statistics weighted by weight. Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).
 ```
 
 Two words on the weighted example. `weights` supplies **case weights**,
@@ -293,7 +293,7 @@ table_regression(
 #>  R²                         │    0.03                              
 #>  Adj. R²                    │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 This split is intentional. The descriptive functions report the *data* —
@@ -361,7 +361,7 @@ table_categorical(
 #>    No                                    │  67  16.8  354  29.5             
 #>    Yes                                   │ 333  83.2  846  70.5             
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 ### Continuous variables
@@ -426,7 +426,7 @@ table_continuous(
 #>                           │ Upper secondary            
 #>                           │ Tertiary                   
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: Body mass index (12), Satisfaction with health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for Body mass index, 8 for Satisfaction with health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; ES = effect size.
 ```
 
 This keeps the reporting structure consistent while still using the
@@ -453,7 +453,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67.16   71.05  3.89   2.12  5.65  4.32  <.001  0.02  1200 
 #>  life_sat_health │  3.51    3.59  0.08  -0.06  0.22  1.11   .267  0.00  1192 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12), life_sat_health (8). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 ```
 
 This is the better summary-table path when the article is already
@@ -503,7 +503,7 @@ table_continuous(
 #>  wellbeing_score │ Female  -0.25 
 #>                  │ Male          
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
 ```
 
 ``` r
@@ -530,7 +530,7 @@ table_categorical(
 #>    No              │ 334  53.9  316  54.5  650  54.2            
 #>    Yes             │ 286  46.1  264  45.5  550  45.8            
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. SMD = standardized mean difference.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. SMD = standardized mean difference.
 ```
 
 Exactly two groups, no confidence interval and no *p*-value on the
@@ -578,7 +578,7 @@ table_regression(
 #>  R²                 │    0.03                               
 #>  Adj. R²            │    0.02                               
 #> 
-#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC3). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
+#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC3). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
 ```
 
 The default footer documents the variance estimator, defines the
@@ -640,7 +640,7 @@ table_regression(
 #>    No (ref.)        │     –    
 #>    Yes              │     .003 
 #> 
-#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 For binary or count outcomes, swap
@@ -678,7 +678,7 @@ table_regression(
 #>  R² (McFadden)      │    0.00                                                   
 #>  AIC                │ 1220.5                                                    
 #> 
-#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.
 ```
 
 Average marginal effects (`ame`) are useful next to the odds ratio
@@ -759,7 +759,7 @@ table_categorical(sochealth, select = smoking, by = sex, style = "jama")
 #>    (Missing) │    14               11               25                      
 #> 
 #> Abbreviation: φ, phi coefficient.
-#> N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
+#> N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
 ```
 
 Four things change here. JAMA rounds *p* values to two decimals (`.71`),
@@ -800,7 +800,7 @@ table_continuous(sochealth, select = bmi, by = sex)
 #>  bmi      │ Female  25,69  3,78  16,00  38,90  25,39  25,98  616  0,018 
 #>           │ Male    26,20  3,64  16,00  37,70  25,90  26,50  572        
 #> 
-#> Note. N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : bmi (12). Valeur p : test t de Welch. IC = intervalle de confiance ; LI = limite inférieure ; LS = limite supérieure.
+#> Note. N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch. IC = intervalle de confiance de la moyenne ; LI = limite inférieure ; LS = limite supérieure.
 ```
 
 One gesture, one coherent table. A language brings its typography with
@@ -834,8 +834,8 @@ table_continuous(sochealth, select = bmi, by = sex, style = "jama")
 #>  bmi      │ Female   25,69   3,78  16,00  38,90  25,39  25,98  616  ,02 
 #>           │ Male     26,20   3,64  16,00  37,70  25,90  26,50  572      
 #> 
-#> Abréviations : LI, limite inférieure ; LS, limite supérieure.
-#> N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : bmi (12). Valeur p : test t de Welch.
+#> Abréviations : IC, intervalle de confiance de la moyenne ; LI, limite inférieure ; LS, limite supérieure.
+#> N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch.
 ```
 
 Where the two do meet, the theme wins — you asked for it by name. JAMA’s
@@ -862,7 +862,7 @@ table_continuous(sochealth, select = bmi, by = sex, decimal_mark = ".")
 #>  bmi      │ Female  25.69  3.78  16.00  38.90  25.39  25.98  616  0.018 
 #>           │ Male    26.20  3.64  16.00  37.70  25.90  26.50  572        
 #> 
-#> Note. N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : bmi (12). Valeur p : test t de Welch. IC = intervalle de confiance ; LI = limite inférieure ; LS = limite supérieure.
+#> Note. N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch. IC = intervalle de confiance de la moyenne ; LI = limite inférieure ; LS = limite supérieure.
 ```
 
 When one word has to change and a language does not — a questionnaire
@@ -884,7 +884,7 @@ table_categorical(sochealth, select = sex, by = smoking)
 #>    Female │ 475  51.3  131  52.6   14   56.0   620  51.7            
 #>    Male   │ 451  48.7  118  47.4   11   44.0   580  48.3            
 #> 
-#> Note. N = 1200: No (n = 926), Yes (n = 249), (No answer) (n = 25). Percentages are column percentages. P-value: Pearson chi-squared test.
+#> Note. N = 1200: No (n = 926), Yes (n = 249), (No answer) (n = 25). Percentages are column percentages. P-value: Pearson chi-squared test.
 options(spicy.labels = NULL)
 ```
 
@@ -1006,7 +1006,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_shrkwpnuvz4q84e3pibr .table
+Categorical table by education {#tinytable_29g99qto8n12gsld2fhq .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

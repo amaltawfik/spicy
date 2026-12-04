@@ -162,7 +162,7 @@ a factor header / level / reference row, the term otherwise, and
 the fit-statistic token (<code>"nobs"</code>, <code>"r2"</code>, <code>"fixed_effects"</code>,
 ...) on a fit-statistic row.</p></li>
 <li><p><code>body$.level</code> – the factor level (or the absorbed factor of a
-fixed-effects block, or the grouping factor of an <code>"N (...)"</code>
+fixed-effects block, or the grouping factor of a <code>"Groups (...)"</code>
 row, or the outcome category of a multinomial model's row under the
 header of its term); <code>NA</code> outside a factor.</p></li>
 <li><p><code>body$.row_role</code> – what the row <em>is</em>: <code>"coef"</code>,
@@ -197,7 +197,7 @@ display label keyed by each model's first structured column name.</p></li>
 <li><p><code>col_meta</code> – per-column metadata keyed by structured column
 name (token, model_id, precision, p-style, below-threshold,
 CI pair / role / label). A column whose cells cannot be
-reconstructed from one number – the <code>"events/N"</code> counts of
+reconstructed from one number – the <code>"events/total"</code> counts of
 <code>show_columns = "n_events"</code>, a change test with its degrees of
 freedom (<code>"12.38 (1, 29)"</code>, the statistic in <code>body</code>), a partial
 chi-square or partial F with its degrees of freedom (<code>"4.52 (2)"</code>,

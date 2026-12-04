@@ -214,7 +214,7 @@ side.</p>
 <span><span class="co">#&gt;  R²              <span style="color: #9E9E9E;">│</span>     0.33                                0.33                           </span></span>
 <span><span class="co">#&gt;  Adj. R²         <span style="color: #9E9E9E;">│</span>     0.33                                0.33                           </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS), HC3: heteroskedasticity-robust (HC3). CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS), HC3: heteroskedasticity-robust (HC3). CI = confidence interval.</span></span></span></code></pre></div>
 <p>The coefficients are the same in both columns. The robust standard
 errors are larger, by 24% for the square of experience and by 8% for
 education.</p>
@@ -283,7 +283,7 @@ table.</p>
 <span><span class="co">#&gt;  R²          <span style="color: #9E9E9E;">│</span>   0.09                            </span></span>
 <span><span class="co">#&gt;  Adj. R²     <span style="color: #9E9E9E;">│</span>   0.09                            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (robust SE). Std. errors: heteroskedasticity-robust (HC2). CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (robust SE). Std. errors: heteroskedasticity-robust (HC2). CI = confidence interval.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="clustered-standard-errors">Clustered standard errors<a class="anchor" aria-label="anchor" href="#clustered-standard-errors"></a>
@@ -325,7 +325,7 @@ small. A cluster-robust variance takes the state as the unit.</p>
 <span><span class="co">#&gt;  R²          <span style="color: #9E9E9E;">│</span>                        0.09                            </span></span>
 <span><span class="co">#&gt;  Adj. R²     <span style="color: #9E9E9E;">│</span>                        0.09                            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR1: cluster-robust (CR1), clusters by state; CR2: cluster-robust (CR2), clusters by state. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR1: cluster-robust (CR1), clusters by state; CR2: cluster-robust (CR2), clusters by state. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.</span></span></span></code></pre></div>
 <p>The coefficient of the beer tax keeps its value, and its p-value
 moves from below .001 to .019 under CR1 and .036 under CR2. Correcting
 for heteroskedasticity alone (HC3) changes little: the trouble here is
@@ -430,7 +430,7 @@ take minutes.</p>
 <span><span class="co">#&gt;  R²            <span style="color: #9E9E9E;">│</span>                                     0.30                                 </span></span>
 <span><span class="co">#&gt;  Adj. R²       <span style="color: #9E9E9E;">│</span>                                     0.30                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.</span></span></span></code></pre></div>
 <p>For the wage gap of African-American men, the three clustered columns
 give p = .044, .029 and .099. They differ by their standard error and by
 their reference distribution: 2.4 Satterthwaite degrees of freedom under
@@ -474,7 +474,7 @@ for state and year do that, either as dummy variables in an
 <span><span class="co">#&gt;  R² (within)    <span style="color: #9E9E9E;">│</span>    –                     –                   0.04             </span></span>
 <span><span class="co">#&gt;  AIC            <span style="color: #9E9E9E;">│</span> 548.1                -118.1               -118.1              </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The sign reverses: 0.36 in the pooled model, −0.64 within states. The
 dummy-variable model and <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols()</a></code> are one estimator computed
 two ways, and they agree on the coefficient and on its classical
@@ -504,12 +504,12 @@ models, the number of groups and the within R².</p>
 <span><span class="co">#&gt;    state        <span style="color: #9E9E9E;">│</span>   Yes                              </span></span>
 <span><span class="co">#&gt;    year         <span style="color: #9E9E9E;">│</span>   Yes                              </span></span>
 <span><span class="co">#&gt;  n              <span style="color: #9E9E9E;">│</span> 336                                </span></span>
-<span><span class="co">#&gt;  N (state)      <span style="color: #9E9E9E;">│</span>  48                                </span></span>
-<span><span class="co">#&gt;  N (year)       <span style="color: #9E9E9E;">│</span>   7                                </span></span>
+<span><span class="co">#&gt;  Groups (state) <span style="color: #9E9E9E;">│</span>  48                                </span></span>
+<span><span class="co">#&gt;  Groups (year)  <span style="color: #9E9E9E;">│</span>   7                                </span></span>
 <span><span class="co">#&gt;  R²             <span style="color: #9E9E9E;">│</span>   0.91                             </span></span>
 <span><span class="co">#&gt;  R² (within)    <span style="color: #9E9E9E;">│</span>   0.04                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (fixed effects). Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (fixed effects). Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
 <p>The model explains 91% of the variance of the death rate, almost all
 of it through the fixed effects: the beer tax accounts for 4% of the
 variation left within states and years.</p>
@@ -557,7 +557,7 @@ The table reports it and names it.</p>
 <span><span class="co">#&gt;  R² (within)    <span style="color: #9E9E9E;">│</span>    0.04                 0.04                 0.04                 0.04             </span></span>
 <span><span class="co">#&gt;  AIC            <span style="color: #9E9E9E;">│</span> -118.1               -118.1               -118.1               -118.1              </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (fixed effects) models. Std. errors: IID: classical (OLS); Cluster state: cluster-robust, clusters by state; Two-way: cluster-robust, clusters by state &amp; year; Driscoll-Kraay: Driscoll-Kraay (L=1). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (fixed effects) models. Std. errors: IID: classical (OLS); Cluster state: cluster-robust, clusters by state; Two-way: cluster-robust, clusters by state &amp; year; Driscoll-Kraay: Driscoll-Kraay (L=1). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The coefficient is the same in the four columns, and its p-value is
 .001, .080, .092 and .012. The estimators of
 <code><a href="../reference/table_regression.html">table_regression()</a></code> are refused for a fixest fit, with the
@@ -618,7 +618,7 @@ fixest:</p>
 <span><span class="co">#&gt;  R² (within)    <span style="color: #9E9E9E;">│</span>                                    0.04                                </span></span>
 <span><span class="co">#&gt;  AIC            <span style="color: #9E9E9E;">│</span>                                 -118.1                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>fixest counts fewer parameters than Stata’s formula applied to the
 dummy-variable model, since it leaves out the fixed effects nested in
 the clusters (<code><a href="https://lrberge.github.io/fixest/reference/ssc.html" class="external-link">?fixest::ssc</a></code>). With
@@ -663,7 +663,7 @@ relaxes the equality of mean and variance.</p>
 <span><span class="co">#&gt;  R² (McFadden)  <span style="color: #9E9E9E;">│</span>    0.98                 0.33             </span></span>
 <span><span class="co">#&gt;  AIC            <span style="color: #9E9E9E;">│</span> 4279.4               3644.8              </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Poisson: Poisson regression (fixed effects); Negative binomial: negative-binomial regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust, clusters by state. IRR = incidence rate ratio; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Poisson: Poisson regression (fixed effects); Negative binomial: negative-binomial regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust, clusters by state. IRR = incidence rate ratio; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p><code>exponentiate = TRUE</code> gives incidence rate ratios: one
 more unit of the tax on a case of beer goes with a death rate multiplied
 by 0.71 in the Poisson model, 95% CI [0.52, 0.96].</p>
@@ -715,7 +715,7 @@ ordinary <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">l
 <span><span class="co">#&gt;  R²          <span style="color: #9E9E9E;">│</span>   0.21                                </span></span>
 <span><span class="co">#&gt;  Adj. R²     <span style="color: #9E9E9E;">│</span>   0.20                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: heteroskedasticity-robust (HC1). CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: heteroskedasticity-robust (HC1). CI = confidence interval.</span></span></span></code></pre></div>
 <p>Both parents’ education predict the daughter’s. The tests of weak
 instruments, of endogeneity and of overidentification have no place in
 the table. They come from <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of the fit, and
@@ -860,7 +860,7 @@ p. 284).</p>
 <span><span class="co">#&gt;  σ̂               <span style="color: #9E9E9E;">│</span>   750.18                 1122.02                </span></span>
 <span><span class="co">#&gt;  AIC             <span style="color: #9E9E9E;">│</span> 12117.1                  7656.2                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. OLS (zeros included): linear regression; Tobit: Tobit regression. Std. errors: OLS (zeros included): classical (OLS), Tobit: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. OLS (zeros included): linear regression; Tobit: Tobit regression. Std. errors: OLS (zeros included): classical (OLS), Tobit: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The tobit coefficient of education is 80.65 hours per year of
 schooling, against 28.76 by least squares. The two do not measure the
 same thing. A tobit coefficient is a slope of the latent variable. The
@@ -888,7 +888,7 @@ says so.</p>
 <span><span class="co">#&gt;  n               <span style="color: #9E9E9E;">│</span>  753                                  </span></span>
 <span><span class="co">#&gt;  AIC             <span style="color: #9E9E9E;">│</span> 7656.2                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Tobit regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of a tobit model: computed on the latent (uncensored) outcome. AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Tobit regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of a tobit model: computed on the latent (uncensored) outcome. AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>For education the AME repeats the coefficient, and for experience it
 takes the squared term into account. <code>vcov = "CR1"</code> with a
 <code>cluster</code> is the one robust estimator of a tobit fit.</p>
@@ -933,7 +933,7 @@ several quantiles takes a list of fits, one per <code>tau</code>.</p>
 <span><span class="co">#&gt;  R²              <span style="color: #9E9E9E;">│</span>     0.33               –                 –                 –           </span></span>
 <span><span class="co">#&gt;  Adj. R²         <span style="color: #9E9E9E;">│</span>     0.33               –                 –                 –           </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Mean: linear regression; Q10: quantile regression (τ = 0.10); Median: quantile regression (τ = 0.50); Q90: quantile regression (τ = 0.90). Std. errors: Mean: heteroskedasticity-robust (HC3); Q10, Median, Q90: quantile sandwich (nid, Hall-Sheather).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Mean: linear regression; Q10: quantile regression (τ = 0.10); Median: quantile regression (τ = 0.50); Q90: quantile regression (τ = 0.90). Std. errors: Mean: heteroskedasticity-robust (HC3); Q10, Median, Q90: quantile sandwich (nid, Hall-Sheather).</span></span></span></code></pre></div>
 <p>The wage gap of African-American men is −0.283 at the first decile
 and −0.207 at the ninth: it narrows toward the top. The return to
 experience falls from 0.102 to 0.056. The return to education changes
@@ -960,7 +960,7 @@ unequal densities.</p>
 <span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span>, <span class="st">"ci"</span><span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Quantile regression (τ = 0.50) comparison: log(wage)</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Quantile regression (τ = 0.50) comparison: log(wage)</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                                 nid                                iid                       ker       </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ─────────────────────────────────  ─────────────────────────────────  ─────────────── </span></span></span>
@@ -988,7 +988,7 @@ unequal densities.</p>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>                   2000                              </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>                   3616.4                            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); iid: quantile (iid); ker: quantile kernel (ker); bootstrap: bootstrap (xy pairs, 500 replicates). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); iid: quantile (iid); ker: quantile kernel (ker); bootstrap: bootstrap (xy pairs, 500 replicates). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p><code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of quantreg does not default to
 <code>"nid"</code> on a small sample: below 1,001 rows it inverts a rank
 test (<code><a href="https://rdrr.io/pkg/quantreg/man/summary.rq.html" class="external-link">?summary.rq</a></code>). That method gives confidence intervals
@@ -1010,7 +1010,7 @@ the standard errors and the p-values of the table stay empty.</p>
 <span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span><span class="op">)</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">3</span></span>
 <span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Quantile regression (τ = 0.50) comparison: frate</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Quantile regression (τ = 0.50) comparison: frate</span></span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;                                 nid                             Cluster bootstrap           </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">               ─────────────────────────────────────  ───────────────────────────────────── </span></span></span>
@@ -1022,7 +1022,7 @@ the standard errors and the p-values of the table stay empty.</p>
 <span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span> 336                                    336                                   </span></span>
 <span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> 550.8                                  550.8                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); Cluster bootstrap: wild gradient cluster bootstrap (500 replicates), clusters by state. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); Cluster bootstrap: wild gradient cluster bootstrap (500 replicates), clusters by state. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The standard error of the beer tax is more than three times larger
 once the states are taken as clusters. The method assumes many clusters.
 Hagemann (2017) reports that with very few of them, inference from
@@ -1048,23 +1048,23 @@ models of the beer tax, with standard errors clustered by state, as a
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmpr0VWPg-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmpr0VWPg-1 table {
+<div id="spicy-gt-RtmpUO8Hrp-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpUO8Hrp-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 thead, #spicy-gt-Rtmpr0VWPg-1 tbody, #spicy-gt-Rtmpr0VWPg-1 tfoot, #spicy-gt-Rtmpr0VWPg-1 tr, #spicy-gt-Rtmpr0VWPg-1 td, #spicy-gt-Rtmpr0VWPg-1 th {
+#spicy-gt-RtmpUO8Hrp-1 thead, #spicy-gt-RtmpUO8Hrp-1 tbody, #spicy-gt-RtmpUO8Hrp-1 tfoot, #spicy-gt-RtmpUO8Hrp-1 tr, #spicy-gt-RtmpUO8Hrp-1 td, #spicy-gt-RtmpUO8Hrp-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 p {
+#spicy-gt-RtmpUO8Hrp-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_table {
+#spicy-gt-RtmpUO8Hrp-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1090,12 +1090,12 @@ models of the beer tax, with standard errors clustered by state, as a
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_caption {
+#spicy-gt-RtmpUO8Hrp-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_title {
+#spicy-gt-RtmpUO8Hrp-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1107,7 +1107,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_subtitle {
+#spicy-gt-RtmpUO8Hrp-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1119,7 +1119,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_heading {
+#spicy-gt-RtmpUO8Hrp-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1131,13 +1131,13 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_bottom_border {
+#spicy-gt-RtmpUO8Hrp-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_col_headings {
+#spicy-gt-RtmpUO8Hrp-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1152,7 +1152,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_col_heading {
+#spicy-gt-RtmpUO8Hrp-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1172,7 +1172,7 @@ models of the beer tax, with standard errors clustered by state, as a
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpUO8Hrp-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1184,15 +1184,15 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpUO8Hrp-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpUO8Hrp-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_column_spanner {
+#spicy-gt-RtmpUO8Hrp-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1204,11 +1204,11 @@ models of the beer tax, with standard errors clustered by state, as a
   width: 100%;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_spanner_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_group_heading {
+#spicy-gt-RtmpUO8Hrp-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1234,7 +1234,7 @@ models of the beer tax, with standard errors clustered by state, as a
   text-align: left;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_empty_group_heading {
+#spicy-gt-RtmpUO8Hrp-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1249,15 +1249,15 @@ models of the beer tax, with standard errors clustered by state, as a
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpUO8Hrp-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpUO8Hrp-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1276,7 +1276,7 @@ models of the beer tax, with standard errors clustered by state, as a
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_stub {
+#spicy-gt-RtmpUO8Hrp-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1289,7 +1289,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_stub_row_group {
+#spicy-gt-RtmpUO8Hrp-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1303,15 +1303,15 @@ models of the beer tax, with standard errors clustered by state, as a
   vertical-align: top;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_row_group_first td {
+#spicy-gt-RtmpUO8Hrp-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_row_group_first th {
+#spicy-gt-RtmpUO8Hrp-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_summary_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1321,16 +1321,16 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_first_summary_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpUO8Hrp-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_last_summary_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1340,7 +1340,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_grand_summary_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1350,7 +1350,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1360,7 +1360,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpUO8Hrp-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1370,11 +1370,11 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_striped {
+#spicy-gt-RtmpUO8Hrp-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_table_body {
+#spicy-gt-RtmpUO8Hrp-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1383,7 +1383,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_footnotes {
+#spicy-gt-RtmpUO8Hrp-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1397,7 +1397,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_footnote {
+#spicy-gt-RtmpUO8Hrp-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1406,7 +1406,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_sourcenotes {
+#spicy-gt-RtmpUO8Hrp-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1420,7 +1420,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_sourcenote {
+#spicy-gt-RtmpUO8Hrp-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1428,112 +1428,112 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_left {
+#spicy-gt-RtmpUO8Hrp-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_center {
+#spicy-gt-RtmpUO8Hrp-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_right {
+#spicy-gt-RtmpUO8Hrp-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_font_normal {
+#spicy-gt-RtmpUO8Hrp-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_font_bold {
+#spicy-gt-RtmpUO8Hrp-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_font_italic {
+#spicy-gt-RtmpUO8Hrp-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_super {
+#spicy-gt-RtmpUO8Hrp-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_footnote_marks {
+#spicy-gt-RtmpUO8Hrp-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_asterisk {
+#spicy-gt-RtmpUO8Hrp-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_indent_1 {
+#spicy-gt-RtmpUO8Hrp-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_indent_2 {
+#spicy-gt-RtmpUO8Hrp-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_indent_3 {
+#spicy-gt-RtmpUO8Hrp-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_indent_4 {
+#spicy-gt-RtmpUO8Hrp-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_indent_5 {
+#spicy-gt-RtmpUO8Hrp-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .katex-display {
+#spicy-gt-RtmpUO8Hrp-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpUO8Hrp-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_sourcenote {
+#spicy-gt-RtmpUO8Hrp-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_sourcenote {
+#spicy-gt-RtmpUO8Hrp-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpUO8Hrp-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpUO8Hrp-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmpr0VWPg-1 .gt_spanner_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpUO8Hrp-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_col_heading {
+#spicy-gt-RtmpUO8Hrp-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpUO8Hrp-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_column_spanner {
+#spicy-gt-RtmpUO8Hrp-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpUO8Hrp-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1542,12 +1542,12 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpUO8Hrp-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmpr0VWPg-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpUO8Hrp-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1743,7 +1743,7 @@ models of the beer tax, with standard errors clustered by state, as a
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="10"><span class="gt_from_md"><em>Note.</em> Linear regression models. Std. errors: Pooled, Dummies (LSDV): cluster-robust (CR2), clusters by state; Within: cluster-robust, clusters by state. Pooled, Dummies (LSDV): P-values: Satterthwaite t-test, cluster-robust df. AIC = Akaike information criterion.</span></td>
+<td class="gt_sourcenote" colspan="10"><span class="gt_from_md"><em>Note.</em> Linear regression models. Std. errors: Pooled, Dummies (LSDV): cluster-robust (CR2), clusters by state; Within: cluster-robust, clusters by state. Pooled, Dummies (LSDV): P-values: Satterthwaite t-test, cluster-robust df. AIC = Akaike information criterion.</span></td>
     </tr></tfoot>
 </table>
 </div>

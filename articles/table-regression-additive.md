@@ -59,7 +59,7 @@ table_regression(list(Linear = fit_glm, GAM = fit_gam))
 #>  R² (McFadden)       │   0.29                 0.32              
 #>  AIC                 │ 491.1                479.2               
 #> 
-#> Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.
+#> Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.
 summary(fit_gam)$s.table
 #>             edf   Ref.df   Chi.sq     p-value
 #> s(age) 3.630771 4.561711 19.24352 0.001747507
@@ -114,7 +114,7 @@ table_regression(list(Linear = fit_glm, GAM = fit_gam), nested = TRUE)
 #>  Δχ²                 │    –                  19.01 (2.6)              
 #>  p (change)          │    –                   <.001                   
 #> 
-#> Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Change test of an additive model: approximate, on the difference in effective degrees of freedom. Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.
+#> Note. Linear: logistic regression; GAM: logistic GAM. Std. errors: Linear: classical (Fisher information), GAM: Bayesian (posterior covariance). Change test of an additive model: approximate, on the difference in effective degrees of freedom. Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.
 anova(fit_glm, fit_gam, test = "Chisq")
 #> Analysis of Deviance Table
 #> 
@@ -161,7 +161,7 @@ table_regression(fit_gam3)
 #>  R² (McFadden)       │   0.36                              
 #>  AIC                 │ 465.7                               
 #> 
-#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
 summary(fit_gam3)$s.table
 #>                  edf    Ref.df   Chi.sq      p-value
 #> s(age)      3.544690  4.444677 37.53214 5.616457e-07
@@ -195,7 +195,7 @@ table_regression(fit_gam, drop = "^s\\(")
 #>  R² (McFadden) │   0.32                              
 #>  AIC           │ 479.2                               
 #> 
-#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). CI = confidence interval; AIC = Akaike information criterion.
 table_regression(fit_gam, keep = "s(age)")
 #> Logistic GAM: type
 #> 
@@ -211,7 +211,7 @@ table_regression(fit_gam, keep = "s(age)")
 #>  R² (McFadden)       │   0.32                              
 #>  AIC                 │ 479.2                               
 #> 
-#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
 table_regression(fit_gam, labels = c("s(age)" = "Age (smooth)"))
 #> Logistic GAM: type
 #> 
@@ -230,7 +230,7 @@ table_regression(fit_gam, labels = c("s(age)" = "Age (smooth)"))
 #>  R² (McFadden)       │   0.32                              
 #>  AIC                 │ 479.2                               
 #> 
-#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 `drop` and `keep` take regular expressions, and also the exact name of a
@@ -263,7 +263,7 @@ table_regression(fit_gam, vcov = "CR1", cluster = ~npreg)
 #>  R² (McFadden)       │   0.32                              
 #>  AIC                 │ 479.2                               
 #> 
-#> Note. Logistic GAM. Std. errors: cluster-robust (CR1), clusters by npreg. Smooth terms: effective degrees of freedom (edf). The test of the smooth terms is not computed under a robust variance. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic GAM. Std. errors: cluster-robust (CR1), clusters by npreg. Smooth terms: effective degrees of freedom (edf). The test of the smooth terms is not computed under a robust variance. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The test of a smooth term rests on the covariance matrix of mgcv. It is
@@ -297,7 +297,7 @@ table_regression(fit_gam, show_columns = c("b", "p", "ame", "ame_p"))
 #>  R² (McFadden)       │   0.32                     
 #>  AIC                 │ 479.2                      
 #> 
-#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). AME of a continuous predictor: average slope (dY/dX). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AME = average marginal effect; AIC = Akaike information criterion.
+#> Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). AME of a continuous predictor: average slope (dY/dX). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AME = average marginal effect; AIC = Akaike information criterion.
 ```
 
 One more year of age goes with a probability of diabetes higher by about
@@ -366,7 +366,7 @@ table_regression(fit_bam)
 #>  R² (deviance)       │     0.46                              
 #>  AIC                 │ 43582.2                               
 #> 
-#> Note. Generalized additive model (GAM). Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Generalized additive model (GAM). Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
 summary(fit_bam)$s.table
 #>                    edf   Ref.df        F p-value
 #> s(experience) 8.188189 8.693827 837.2108       0
@@ -436,7 +436,7 @@ table_regression(list("Constant precision" = fit_beta,
 #>  n             │  38                     38                   
 #>  AIC           │ -82.7                  -88.4                 
 #> 
-#> Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.
+#> Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.
 ```
 
 The coefficients of the first column are those of Table 2 of Ferrari and
@@ -495,7 +495,7 @@ table_regression(fit_beta2, show_components = FALSE, digits = 3)
 #>  n           │  38                                     
 #>  AIC         │ -88.4                                   
 #> 
-#> Note. Beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ### Odds ratios
@@ -522,7 +522,7 @@ table_regression(fit_beta2, exponentiate = TRUE, digits = 3)
 #>  n             │  38                                     
 #>  AIC           │ -88.4                                   
 #> 
-#> Note. Beta regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). Precision component: log scale. The component rows stay on the link scale (not exponentiated). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Beta regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). Precision component: log scale. The component rows stay on the link scale (not exponentiated). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 One more person in the household multiplies the odds of the expected
@@ -556,7 +556,7 @@ table_regression(list(Logit = fit_beta, Probit = fit_probit), digits = 3,
 #>  R² (Ferrari & Cribari-Neto) │   0.39                   0.40                
 #>  AIC                         │ -82.7                  -82.2                 
 #> 
-#> Note. Logit: beta regression; Probit: probit beta regression. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logit: beta regression; Probit: probit beta regression. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 table_regression(fit_probit, digits = 3)
 #> Probit beta regression: share
 #> 
@@ -569,7 +569,7 @@ table_regression(fit_probit, digits = 3)
 #>  n           │  38                                     
 #>  AIC         │ -82.2                                   
 #> 
-#> Note. Probit beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Probit beta regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 c(logit = fit_beta$pseudo.r.squared, probit = fit_probit$pseudo.r.squared)
 #>     logit    probit 
 #> 0.3878327 0.3989190
@@ -611,7 +611,7 @@ table_regression(list("Constant precision" = fit_beta,
 #>  Δχ²           │    –                     7.703 (1)               
 #>  p (change)    │    –                      .006                   
 #> 
-#> Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.
+#> Note. Beta regression models. Std. errors: classical (Fisher information). Precision component: log scale. AIC = Akaike information criterion.
 lmtest::lrtest(fit_beta, fit_beta2)
 #> Likelihood ratio test
 #> 
@@ -654,7 +654,7 @@ table_regression(fit_beta2, show_columns = c("b", "p", "ame", "ame_p"),
 #>  n             │  38                             
 #>  AIC           │ -88.4                           
 #> 
-#> Note. Beta regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Precision component: log scale. AME = average marginal effect; AIC = Akaike information criterion.
+#> Note. Beta regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Precision component: log scale. AME = average marginal effect; AIC = Akaike information criterion.
 ```
 
 One more person goes with an expected food share higher by 1.9
@@ -695,7 +695,7 @@ table_regression(fit_ml, digits = 3)
 #> ─────────────────────────┼──────────────────────────────────────────────
 #>  (Intercept)             │   -1.963  1.198   .102  -4.120  1.401   .003 
 #>  exper                   │    0.028  0.062   .651                       
-#>  I(exper^2)              │   -0.000  0.002   .955                       
+#>  I(exper^2)              │    0.000  0.002   .955                       
 #>  educ                    │    0.457  0.073  <.001   0.095  0.023  <.001 
 #>  city                    │    0.447  0.316   .158                       
 #>  age                     │                          0.184  0.066   .005 
@@ -712,7 +712,7 @@ table_regression(fit_ml, digits = 3)
 #>  n                       │  753                                         
 #>  AIC                     │ 3188.5                                       
 #> 
-#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 A model alone sets its two equations side by side: the wage equation
@@ -761,7 +761,7 @@ table_regression(list(Likelihood = fit_ml, Heckit = fit_2s), digits = 3)
 #>  exper:                    │                                               
 #>    outcome                 │    0.028  0.062   .651    0.021  0.062   .736 
 #>  I(exper^2):               │                                               
-#>    outcome                 │   -0.000  0.002   .955    0.000  0.002   .942 
+#>    outcome                 │    0.000  0.002   .955    0.000  0.002   .942 
 #>  city:                     │                                               
 #>    outcome                 │    0.447  0.316   .158    0.444  0.316   .160 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -773,7 +773,7 @@ table_regression(list(Likelihood = fit_ml, Heckit = fit_2s), digits = 3)
 #>  n                         │  753                    753                   
 #>  AIC                       │ 3188.5                     –                  
 #> 
-#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: Likelihood: classical (Fisher information), Heckit: classical (two-step). P-values and CIs: t distribution with 740 df. Error terms: λ, coefficient of the inverse Mills ratio, an estimate of ρσ; σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. In a two-step fit, σ and ρ are derived from the estimates and have no standard error. AIC = Akaike information criterion.
+#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: Likelihood: classical (Fisher information), Heckit: classical (two-step). P-values and CIs: t distribution with 740 df. Error terms: λ, coefficient of the inverse Mills ratio, an estimate of ρσ; σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. In a two-step fit, σ and ρ are derived from the estimates and have no standard error. AIC = Akaike information criterion.
 ```
 
 The two-step method does not estimate ρ directly. It adds a regressor to
@@ -831,11 +831,11 @@ table_regression(list(OLS = fit_ols, Heckman = fit_ml),
 #> ─────────────────────────┼────────────────────────────────────────────────────
 #>  (Intercept)             │  -2.56  0.93     -1.96    1.20      -4.12     1.40 
 #>  exper                   │   0.03  0.06      0.03    0.06                     
-#>  I(exper^2)              │  -0.00  0.00     -0.00    0.00                     
+#>  I(exper^2)              │   0.00  0.00      0.00    0.00                     
 #>  educ                    │   0.48  0.07      0.46    0.07       0.10     0.02 
 #>  city                    │   0.45  0.32      0.45    0.32                     
 #>  age                     │                                      0.18     0.07 
-#>  I(age^2)                │                                     -0.00     0.00 
+#>  I(age^2)                │                                      0.00     0.00 
 #>  faminc                  │                                      0.01     0.00 
 #>  kids:                   │                                                    
 #>    FALSE (ref.)          │                                       –        –   
@@ -891,7 +891,7 @@ table_regression(list("Without city" = fit_ml0, "With city" = fit_ml),
 #>  exper:                    │                                                    
 #>    outcome                 │    0.032  0.062   .605     0.028      0.062   .651 
 #>  I(exper^2):               │                                                    
-#>    outcome                 │   -0.000  0.002   .908    -0.000      0.002   .955 
+#>    outcome                 │    0.000  0.002   .908     0.000      0.002   .955 
 #>  city:                     │                                                    
 #>    outcome                 │                            0.447      0.316   .158 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
@@ -904,7 +904,7 @@ table_regression(list("Without city" = fit_ml0, "With city" = fit_ml),
 #>  Δχ²                       │     –                      1.993 (1)               
 #>  p (change)                │     –                       .158                   
 #> 
-#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution; degrees of freedom: 741 (Without city), 740 (With city). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution; degrees of freedom: 741 (Without city), 740 (With city). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 Living in a city does not improve the wage equation: 1.99 on 1 degree of
@@ -940,7 +940,7 @@ table_regression(fit_bin)
 #>  n                       │  753                                     
 #>  AIC                     │ 1324.4                                   
 #> 
-#> Note. Heckman selection model (binary outcome). Outcome observed for 428 of 753. Outcome equation: probit. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 744 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection model (binary outcome). Outcome observed for 428 of 753. Outcome equation: probit. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 744 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 ### Treatment-effects models
@@ -981,7 +981,7 @@ table_regression(fit_tr)
 #>  n                       │  753                                     
 #>  AIC                     │ 1711.5                                   
 #> 
-#> Note. Treatment-effects model. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 742 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Treatment-effects model. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 742 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 ### Dropping an error term
@@ -1003,7 +1003,7 @@ table_regression(fit_ml, drop = "sigma", show_columns = c("b", "se", "p"),
 #> ─────────────────────────┼──────────────────────────────────────────────
 #>  (Intercept)             │   -1.963  1.198   .102  -4.120  1.401   .003 
 #>  exper                   │    0.028  0.062   .651                       
-#>  I(exper^2)              │   -0.000  0.002   .955                       
+#>  I(exper^2)              │    0.000  0.002   .955                       
 #>  educ                    │    0.457  0.073  <.001   0.095  0.023  <.001 
 #>  city                    │    0.447  0.316   .158                       
 #>  age                     │                          0.184  0.066   .005 
@@ -1019,7 +1019,7 @@ table_regression(fit_ml, drop = "sigma", show_columns = c("b", "se", "p"),
 #>  n                       │  753                                         
 #>  AIC                     │ 3188.5                                       
 #> 
-#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 ### What is refused
@@ -1074,7 +1074,7 @@ table_regression(list(Linear = fit_glm, GAM = fit_gam), nested = TRUE)
 #>  Δχ²                             │    –                   19,01 (2,6)               
 #>  p (variation)                   │    –                   <0,001                    
 #> 
-#> Note. Linear : régression logistique ; GAM : GAM logistique. Erreurs standards : Linear : classiques (information de Fisher), GAM : bayésiennes (covariance a posteriori). Test de variation d'un modèle additif : approché, sur la différence des degrés de liberté effectifs. Termes lissés : degrés de liberté effectifs et test approché de chaque terme. AIC = critère d'information d'Akaike.
+#> Note. Linear : régression logistique ; GAM : GAM logistique. Erreurs standards : Linear : classiques (information de Fisher), GAM : bayésiennes (covariance a posteriori). Test de variation d'un modèle additif : approché, sur la différence des degrés de liberté effectifs. Termes lissés : degrés de liberté effectifs et test approché de chaque terme. AIC = critère d'information d'Akaike.
 options(spicy.language = NULL, width = 80)
 ```
 

@@ -265,7 +265,7 @@ the Missing block, with its value label;
 and
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 disclose the exclusion in the table note
-(`Declared missing values removed: x (2).`);
+(`Declared missing values removed: 2 for x.`);
 [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
 counts them as missing in `N_valid` / `NAs` / `N_distinct` while still
 listing the declared codes in `Values`;
@@ -278,6 +278,16 @@ Every function involved offers the same escape hatch: set
 as valid values (the behavior of spicy before 0.13.0). Tagged missing
 values are genuine `NA`s either way; for them, `user_na = FALSE` only
 collapses the per-tag breakdown back into the regular `NA` count.
+
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
 
 ## See also
 

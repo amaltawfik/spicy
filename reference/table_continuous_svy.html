@@ -135,6 +135,7 @@ every test is referred to <code>survey::degf(design)</code>.</p>
 <span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decimal"</span>, <span class="st">"center"</span>, <span class="st">"right"</span><span class="op">)</span>,</span>
 <span>  note <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note_add <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  note_source <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  output <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"default"</span>, <span class="st">"data.frame"</span>, <span class="st">"long"</span>, <span class="st">"tinytable"</span>, <span class="st">"gt"</span>, <span class="st">"flextable"</span>, <span class="st">"excel"</span>,</span>
 <span>    <span class="st">"clipboard"</span>, <span class="st">"word"</span><span class="op">)</span>,</span>
 <span>  excel_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -327,8 +328,8 @@ in a sentence, in the title and in the notes, in place of the one
 <code>labels</code> gives it: a named character vector,
 <code>note_labels = c(sex = "sex at birth")</code>, or a <code><a href="var_labels.html">var_labels()</a></code> object,
 which reads as one. <code>labels</code> can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of <code>labels</code>, and so do the title and the notes for a variable
 <code>note_labels</code> does not name. A name that matches no column warns and
 is left out, as in <code>labels</code>, and <code>NULL</code> (the default) renames nothing.
@@ -426,13 +427,26 @@ output, the legend included.</p></dd>
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>
 <dd><p>Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined
-to the note by a space. They close its paragraph, after the
-definitions of the abbreviations and before the legend of the stars,
-in every output and in <code>attr(x, "note")</code>, and the sentences the table
-writes stay. With a string in <code>note</code>, they follow it, so a wrapper can
-add a house sentence to every table while one table replaces its note.
-An <code>NA</code> or an empty string is an error, and so is <code>note_add</code> with
-<code>note = FALSE</code>, which leaves no note to add to.</p></dd>
+to the note by a space. They follow the sentences the table writes and
+stand before the definitions of the abbreviations, in every output and
+in <code>attr(x, "note")</code>. Where the style sets the abbreviations on a line
+of their own, they close the general note. With a string in <code>note</code>,
+they follow it, so a wrapper can add a house sentence to every table
+while one table replaces its note. An <code>NA</code> or an empty string is an
+error, and so is <code>note_add</code> with <code>note = FALSE</code>, which leaves no note
+to add to. The source of the data goes in <code>note_source</code>.</p></dd>
+
+
+<dt id="arg-note-source">note_source<a class="anchor" aria-label="anchor" href="#arg-note-source"></a></dt>
+<dd><p>The source of the data, or the credit line of a
+table taken from another work: a character vector of one or more
+strings, each printed as typed (<code>"Source: Swiss Health Survey 2022."</code>),
+with no word added before it and no period after it. It closes the
+general note, after the definitions of the abbreviations and before
+the legend of the stars, in every output and in <code>attr(x, "note")</code>.
+With a string in <code>note</code>, it follows that string and the sentences of
+<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
+<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -684,6 +698,19 @@ shows no p-value to adjust, and a <code>p_adjust</code> other than <code>"none"<
 error.</p>
     </div>
     <div class="section level2">
+    <h2 id="rounding">Rounding<a class="anchor" aria-label="anchor" href="#rounding"></a></h2>
+
+
+<p>A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+<code>2</code>, 6.25 as <code>6.2</code> and 0.125 as <code>0.12</code>. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints <code>3</code>, <code>6.3</code> and <code>.13</code>. Few
+decimal numbers are ties, because most have no exact binary form:
+2.675 is held as 2.67499999999999982 and prints as <code>2.67</code> under either
+rule.</p>
+    </div>
+    <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
     <p>American Psychological Association. (2020). <em>Publication manual of the
 American Psychological Association</em> (7th ed.).
@@ -717,7 +744,7 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span>  api00      <span style="color: #9E9E9E;">│</span>  644.17    105.75    411.00    905.00    593.68    694.66    183  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  api99      <span style="color: #9E9E9E;">│</span>  606.98    112.85    365.00    890.00    555.02    658.94    183  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span><span class="fu">table_continuous_svy</span><span class="op">(</span><span class="va">dclus1</span>, select <span class="op">=</span> <span class="va">api00</span>, by <span class="op">=</span> <span class="va">stype</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Descriptive statistics by stype</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
@@ -729,7 +756,7 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span>           <span style="color: #9E9E9E;">│</span> H      618.57   96.74  443.00  724.00  528.67  708.48   14       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>           <span style="color: #9E9E9E;">│</span> M      631.44  109.06  411.00  847.00  561.87  701.01   25       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (7–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Wald test. The group comparison uses 12 degrees of freedom (observed groups only). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (7–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Wald test. The group comparison uses 12 degrees of freedom (observed groups only). CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span><span class="fu">table_continuous_svy</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">dclus1</span>,</span></span>
 <span class="r-in"><span>  select <span class="op">=</span> <span class="va">api00</span>,</span></span>
@@ -744,7 +771,7 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">────────────┼──────────────────────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  api00      <span style="color: #9E9E9E;">│</span>  644.17    23.54    593.68    694.66    9.35    183  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. SE = design-based standard error of the mean; CI = confidence interval; LL = lower limit; UL = upper limit; DEff = design effect.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. SE = design-based standard error of the mean; CI = confidence interval of the mean; LL = lower limit; UL = upper limit; DEff = design effect.</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

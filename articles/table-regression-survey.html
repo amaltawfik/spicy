@@ -221,7 +221,7 @@ school (<code>mobility</code>).</p>
 <span><span class="co">#&gt;  Weighted n  <span style="color: #9E9E9E;">│</span> 6194                                    </span></span>
 <span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> 2004.7                                  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted linear regression. Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted linear regression. Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The coefficients, the standard errors and the p-values are those of
 <code>summary(gl)</code>: <code><a href="../reference/table_regression.html">table_regression()</a></code> reads a
 design-based fit and computes none of its inference. What it adds is in
@@ -309,7 +309,7 @@ same model, both ways:</p>
 <span><span class="co">#&gt;  Adj. R²     <span style="color: #9E9E9E;">│</span>    0.71                    –                 </span></span>
 <span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> 2002.9                 2004.7                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The two columns of coefficients are identical. The standard error of
 the intercept doubles under the design, from 10.45 to 21.39, and that of
 <code>meals</code> goes from 0.21 to 0.28. <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> treats the
@@ -364,7 +364,7 @@ for <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()
 <span><span class="co">#&gt;  Weighted n        <span style="color: #9E9E9E;">│</span> 7846                  255345910                 </span></span>
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span>     –                      5166.0               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survey/man/SE.html" class="external-link">SE</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/vcov.html" class="external-link">vcov</a></span><span class="op">(</span><span class="va">naive</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="co">#&gt;    (Intercept)  agecat(19,39]  agecat(39,59] agecat(59,Inf]      raceWhite </span></span>
@@ -412,7 +412,7 @@ successes (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="ext
 <span><span class="co">#&gt;  Weighted n        <span style="color: #9E9E9E;">│</span> 255345910                                 </span></span>
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span>      5166.0                               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>With <code>exponentiate = TRUE</code> the coefficients are odds
 ratios, the standard errors are on the odds-ratio scale by the delta
 method, and the intervals are the exponentiated bounds of the intervals
@@ -456,7 +456,7 @@ probability scale.</p>
 <span><span class="co">#&gt;  Weighted n        <span style="color: #9E9E9E;">│</span> 255345910                                  </span></span>
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span>      5166.0                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>At the same age group and race, the probability of high cholesterol
 is on average 2 percentage points higher for women than for men, with an
 interval from 0 to 4 points. Between 40 and 59 it is 17 points above
@@ -531,7 +531,7 @@ difference between the groups, whatever the single row says.</p>
 <span><span class="co">#&gt;  Weighted n        <span style="color: #9E9E9E;">│</span> 255345910                           </span></span>
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span>      5166.0                         </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion. Race: Wald F(3, 9) = 3.11, p = .082.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). Race: Wald F(3, 9) = 3.11, p = .082. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="comparing-models-without-a-likelihood">Comparing models without a likelihood<a class="anchor" aria-label="anchor" href="#comparing-models-without-a-likelihood"></a>
@@ -590,7 +590,7 @@ difference between the groups, whatever the single row says.</p>
 <span><span class="co">#&gt;    Black           <span style="color: #9E9E9E;">│</span>   .019 </span></span>
 <span><span class="co">#&gt;    Other           <span style="color: #9E9E9E;">│</span>   .674 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The <code>AIC</code> row of a <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">svyglm()</a></code> fit is not the
 AIC of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>. survey defines it “using the Rao-Scott
 approximation to the weighted loglikelihood (Lumley and Scott, 2015). It
@@ -655,7 +655,7 @@ design information about number of clusters, strata”
 <span><span class="co">#&gt;  Weighted n        <span style="color: #9E9E9E;">│</span> 51225892                               </span></span>
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span>     1609.5                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 12 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 12 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Among respondents of 60 and over, the odds ratio of women is 2.31,
 with an interval from 1.56 to 3.42, against 1.24 in the whole sample.
 The <code>n</code> row counts the 1,880 respondents of the domain, and
@@ -695,7 +695,7 @@ the survey. Taken on the design, the same subgroup gives a model:</p>
 <span><span class="co">#&gt;  Weighted n    <span style="color: #9E9E9E;">│</span> 18199566                         </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>      301.2                       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 29 PSUs; 13 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 29 PSUs; 13 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The note counts 29 PSUs, those that hold a respondent of this group
 with a cholesterol measure. In 15 strata they leave 14 degrees of
 freedom for the design, and 13 for the tests of a model with one
@@ -730,7 +730,7 @@ model, and their standard errors differ by 4%:</p>
 <span><span class="co">#&gt;  Weighted n  <span style="color: #9E9E9E;">│</span> 474                   474                  </span></span>
 <span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> 153.1                 153.5                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted linear regression models. Design: cluster (dnum), 8 PSUs, with finite population correction; 5 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted linear regression models. Design: cluster (dnum), 8 PSUs, with finite population correction; 5 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The size of the error depends on the design, and nothing in the
 output of the wrong route warns of it. Subsetting the design costs
 nothing and is right in every case.</p>
@@ -777,7 +777,7 @@ weights.</p>
 <span><span class="co">#&gt;  meals       <span style="color: #9E9E9E;">│</span> [ -3.78,  -2.47] </span></span>
 <span><span class="co">#&gt;  mobility    <span style="color: #9E9E9E;">│</span> [ -1.35,   1.02] </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted linear regression models. Linearization: Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): Design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted linear regression models. Linearization: Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): Design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The note names the design of each model: the PSUs of the
 linearization, the scheme and the number of replicates of the jackknife.
 The jackknife and the linearization estimators “are approximately the
@@ -821,7 +821,7 @@ The API score cut into three bands, on the stratified sample:</p>
 <span><span class="co">#&gt;  n            <span style="color: #9E9E9E;">│</span>  200                                  </span></span>
 <span><span class="co">#&gt;  Weighted n   <span style="color: #9E9E9E;">│</span> 6194                                  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval.</span></span></span></code></pre></div>
 <p>Under proportional odds one ratio applies to every cut of the scale:
 each additional percentage point of pupils eligible for subsidized meals
 multiplies the odds of a higher band by 0.90. The cut-points are in a
@@ -837,7 +837,7 @@ categories:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Variable     <span style="color: #9E9E9E;">│</span>    B     AME low  AME mid  AME high </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────┼─────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  ell          <span style="color: #9E9E9E;">│</span>   -0.03     0.00     0.00     -0.00 </span></span>
+<span><span class="co">#&gt;  ell          <span style="color: #9E9E9E;">│</span>   -0.03     0.00     0.00      0.00 </span></span>
 <span><span class="co">#&gt;  meals        <span style="color: #9E9E9E;">│</span>   -0.10     0.01     0.00     -0.01 </span></span>
 <span><span class="co">#&gt;  stype:       <span style="color: #9E9E9E;">│</span>                                     </span></span>
 <span><span class="co">#&gt;    E (ref.)   <span style="color: #9E9E9E;">│</span>     –        –        –         –   </span></span>
@@ -851,7 +851,7 @@ categories:</p>
 <span><span class="co">#&gt;  n            <span style="color: #9E9E9E;">│</span>  200                                </span></span>
 <span><span class="co">#&gt;  Weighted n   <span style="color: #9E9E9E;">│</span> 6194                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Std. errors: design-based (Taylor linearization). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Std. errors: design-based (Taylor linearization). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="cox-models-svycoxph">Cox models: <code>svycoxph()</code><a class="anchor" aria-label="anchor" href="#cox-models-svycoxph"></a>
@@ -890,10 +890,10 @@ randomized.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span> 312                               </span></span>
 <span><span class="co">#&gt;  Weighted n  <span style="color: #9E9E9E;">│</span> 418                               </span></span>
-<span><span class="co">#&gt;  N events    <span style="color: #9E9E9E;">│</span> 144                               </span></span>
+<span><span class="co">#&gt;  Events      <span style="color: #9E9E9E;">│</span> 144                               </span></span>
 <span><span class="co">#&gt;  Concordance <span style="color: #9E9E9E;">│</span>   0.81                            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted Cox proportional hazards regression. Design: stratified (edema); 307 residual degrees of freedom. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). HR = hazard ratio; CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Survey-weighted Cox proportional hazards regression. Design: stratified (edema); 307 residual degrees of freedom. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). HR = hazard ratio; CI = confidence interval.</span></span></span></code></pre></div>
 <p><code>prob</code> takes the probability, and survey inverts it: the
 weighted n is the 418 patients of the cohort, for 312 in the analysis.
 The standard errors are the design-based ones of survey, and the tests
@@ -969,23 +969,23 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpTMa50e-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpTMa50e-1 table {
+<div id="spicy-gt-Rtmp2al4bP-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-Rtmp2al4bP-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpTMa50e-1 thead, #spicy-gt-RtmpTMa50e-1 tbody, #spicy-gt-RtmpTMa50e-1 tfoot, #spicy-gt-RtmpTMa50e-1 tr, #spicy-gt-RtmpTMa50e-1 td, #spicy-gt-RtmpTMa50e-1 th {
+#spicy-gt-Rtmp2al4bP-1 thead, #spicy-gt-Rtmp2al4bP-1 tbody, #spicy-gt-Rtmp2al4bP-1 tfoot, #spicy-gt-Rtmp2al4bP-1 tr, #spicy-gt-Rtmp2al4bP-1 td, #spicy-gt-Rtmp2al4bP-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpTMa50e-1 p {
+#spicy-gt-Rtmp2al4bP-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_table {
+#spicy-gt-Rtmp2al4bP-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1011,12 +1011,12 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_caption {
+#spicy-gt-Rtmp2al4bP-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_title {
+#spicy-gt-Rtmp2al4bP-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1028,7 +1028,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_subtitle {
+#spicy-gt-Rtmp2al4bP-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1040,7 +1040,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_heading {
+#spicy-gt-Rtmp2al4bP-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1052,13 +1052,13 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_bottom_border {
+#spicy-gt-Rtmp2al4bP-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_col_headings {
+#spicy-gt-Rtmp2al4bP-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1073,7 +1073,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_col_heading {
+#spicy-gt-Rtmp2al4bP-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1093,7 +1093,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_column_spanner_outer {
+#spicy-gt-Rtmp2al4bP-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1105,15 +1105,15 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp2al4bP-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-Rtmp2al4bP-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_column_spanner {
+#spicy-gt-Rtmp2al4bP-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1125,11 +1125,11 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_spanner_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_group_heading {
+#spicy-gt-Rtmp2al4bP-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1155,7 +1155,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_empty_group_heading {
+#spicy-gt-Rtmp2al4bP-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1170,15 +1170,15 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_from_md > :first-child {
+#spicy-gt-Rtmp2al4bP-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_from_md > :last-child {
+#spicy-gt-Rtmp2al4bP-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1197,7 +1197,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_stub {
+#spicy-gt-Rtmp2al4bP-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1210,7 +1210,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_stub_row_group {
+#spicy-gt-Rtmp2al4bP-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1224,15 +1224,15 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_row_group_first td {
+#spicy-gt-Rtmp2al4bP-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_row_group_first th {
+#spicy-gt-Rtmp2al4bP-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_summary_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1242,16 +1242,16 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_first_summary_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_first_summary_row.thick {
+#spicy-gt-Rtmp2al4bP-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_last_summary_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1261,7 +1261,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_grand_summary_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1271,7 +1271,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_first_grand_summary_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1281,7 +1281,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_last_grand_summary_row_top {
+#spicy-gt-Rtmp2al4bP-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1291,11 +1291,11 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_striped {
+#spicy-gt-Rtmp2al4bP-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_table_body {
+#spicy-gt-Rtmp2al4bP-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1304,7 +1304,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_footnotes {
+#spicy-gt-Rtmp2al4bP-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1318,7 +1318,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_footnote {
+#spicy-gt-Rtmp2al4bP-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1327,7 +1327,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_sourcenotes {
+#spicy-gt-Rtmp2al4bP-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1341,7 +1341,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_sourcenote {
+#spicy-gt-Rtmp2al4bP-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1349,112 +1349,112 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_left {
+#spicy-gt-Rtmp2al4bP-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_center {
+#spicy-gt-Rtmp2al4bP-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_right {
+#spicy-gt-Rtmp2al4bP-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_font_normal {
+#spicy-gt-Rtmp2al4bP-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_font_bold {
+#spicy-gt-Rtmp2al4bP-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_font_italic {
+#spicy-gt-Rtmp2al4bP-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_super {
+#spicy-gt-Rtmp2al4bP-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_footnote_marks {
+#spicy-gt-Rtmp2al4bP-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_asterisk {
+#spicy-gt-Rtmp2al4bP-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_indent_1 {
+#spicy-gt-Rtmp2al4bP-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_indent_2 {
+#spicy-gt-Rtmp2al4bP-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_indent_3 {
+#spicy-gt-Rtmp2al4bP-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_indent_4 {
+#spicy-gt-Rtmp2al4bP-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_indent_5 {
+#spicy-gt-Rtmp2al4bP-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .katex-display {
+#spicy-gt-Rtmp2al4bP-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-Rtmp2al4bP-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_sourcenote {
+#spicy-gt-Rtmp2al4bP-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_sourcenote {
+#spicy-gt-Rtmp2al4bP-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-Rtmp2al4bP-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-Rtmp2al4bP-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpTMa50e-1 .gt_spanner_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp2al4bP-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_col_heading {
+#spicy-gt-Rtmp2al4bP-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_table tbody .gt_row {
+#spicy-gt-Rtmp2al4bP-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_column_spanner {
+#spicy-gt-Rtmp2al4bP-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-Rtmp2al4bP-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1463,12 +1463,12 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpTMa50e-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-Rtmp2al4bP-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpTMa50e-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp2al4bP-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1718,7 +1718,7 @@ comparison of the two NHANES models as a <code>gt</code> table:</p>
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="9"><span class="gt_from_md"><em>Note.</em> Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; LL = lower limit; UL = upper limit; AIC = Akaike information criterion.</span></td>
+<td class="gt_sourcenote" colspan="9"><span class="gt_from_md"><em>Note.</em> Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; LL = lower limit; UL = upper limit; AIC = Akaike information criterion.</span></td>
     </tr></tfoot>
 </table>
 </div>

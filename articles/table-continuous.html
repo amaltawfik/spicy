@@ -151,7 +151,7 @@ to summarize:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 69.04  15.62  18.70  100.00  68.16  69.93  1200 </span></span>
 <span><span class="co">#&gt;  life_sat_health <span style="color: #9E9E9E;">│</span>  3.55   1.25   1.00    5.00   3.48   3.62  1192 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: 12 for bmi, 8 for life_sat_health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>If you omit <code>select</code>, <code><a href="../reference/table_continuous.html">table_continuous()</a></code>
 scans the data frame and keeps numeric columns. Non-numeric columns are
 dropped silently; set <code>verbose = TRUE</code> to list them in a
@@ -188,7 +188,7 @@ message:</p>
 <span><span class="co">#&gt;  life_sat_standard      <span style="color: #9E9E9E;">│</span> 1192 </span></span>
 <span><span class="co">#&gt;  weight                 <span style="color: #9E9E9E;">│</span> 1200 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: bmi (12), political_position (15), life_sat_health (8), life_sat_work (8), life_sat_relationships (8), life_sat_standard (8). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: 12 for bmi, 15 for political_position, 8 for life_sat_health, 8 for life_sat_work, 8 for life_sat_relationships, 8 for life_sat_standard. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="grouped-summaries">Grouped summaries<a class="anchor" aria-label="anchor" href="#grouped-summaries"></a>
@@ -234,7 +234,7 @@ categories. When <code>by</code> is supplied, a Welch-test
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Upper secondary  534        </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Tertiary         399        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>This is the main pattern for reporting continuous variables across
 groups such as education, sex, treatment arm, or survey wave. Pass
 <code>p_value = FALSE</code> to suppress the test column and keep the
@@ -268,7 +268,7 @@ case weights, or additive covariate adjustment, use
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 1200 </span></span>
 <span><span class="co">#&gt;  life_sat_health <span style="color: #9E9E9E;">│</span> 1192 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="add-test-statistics-and-effect-sizes">Add test statistics and effect sizes<a class="anchor" aria-label="anchor" href="#add-test-statistics-and-effect-sizes"></a>
@@ -330,7 +330,7 @@ alongside the default <em>p</em>-value column:</p>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Upper secondary                         </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Tertiary                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.</span></span></span></code></pre></div>
 <p>Use <code>test = "student"</code> for equal-variance parametric tests
 or <code>test = "nonparametric"</code> for rank-based comparisons:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
@@ -366,7 +366,7 @@ or <code>test = "nonparametric"</code> for rank-based comparisons:</p>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Upper secondary  539                                  </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Tertiary         400                                  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12). P-values: Kruskal-Wallis test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: Kruskal-Wallis test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; ES = effect size.</span></span></span></code></pre></div>
 <p><code>effect_size = "auto"</code> selects the canonical measure for
 the chosen <code>test</code> and number of groups: Hedges’s <em>g</em>
 (parametric, 2 groups), eta squared (parametric, 3+ groups),
@@ -395,7 +395,7 @@ its character name:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> Female  &lt;.001  g = -0.25 [-0.36, -0.14] </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Male                                    </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.</span></span></span></code></pre></div>
 <p>Allowed values are <code>"none"</code> (default),
 <code>"auto"</code>, <code>"hedges_g"</code>, <code>"eta2"</code>,
 <code>"r_rb"</code>, and <code>"epsilon2"</code>. Incompatible explicit
@@ -487,7 +487,7 @@ time:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> Female  -0.25 </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Male          </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; SMD = standardized mean difference.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.</span></span></span></code></pre></div>
 <p>The two arguments are independent — turning the SMD on turns nothing
 else off, so you have to write both. The rule of thumb the table note
 quotes is |SMD| &gt; 0.1; spicy prints the number and never highlights
@@ -529,7 +529,7 @@ they cannot hide:</p>
 <span><span class="co">#&gt;  bmi      <span style="color: #9E9E9E;">│</span> Female  g = -1.3057  -1.5194 </span></span>
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> Male                         </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 10: Female (n = 7), Male (n = 3). P-value: Welch t-test. SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size; SMD = standardized mean difference.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 10: Female (n = 7), Male (n = 3). P-value: Welch t-test. SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; ES = effect size; SMD = standardized mean difference.</span></span></span></code></pre></div>
 <p>Both standardize a mean difference, but by different denominators.
 Austin’s SMD divides by the root <strong>mean of the two group
 variances</strong>; <em>g</em> divides by the degrees-of-freedom pooled
@@ -580,7 +580,7 @@ to drop.</p>
 <span><span class="co">#&gt;  life_sat_standard      <span style="color: #9E9E9E;">│</span> Female  3.37  1.16  1.00  5.00  3.28  3.46  615  .453 </span></span>
 <span><span class="co">#&gt;                         <span style="color: #9E9E9E;">│</span> Male    3.42  1.17  1.00  5.00  3.33  3.52  577       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: life_sat_health (8), life_sat_work (8), life_sat_relationships (8), life_sat_standard (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for life_sat_health, 8 for life_sat_work, 8 for life_sat_relationships, 8 for life_sat_standard. P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>For more programmatic selection, set <code>regex = TRUE</code>:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_continuous.html">table_continuous</a></span><span class="op">(</span></span>
@@ -651,7 +651,7 @@ two explicit removals:</p>
 <span><span class="co">#&gt;  life_sat_health <span style="color: #9E9E9E;">│</span> Female   .267 </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Male          </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="handling-missing-values">Handling missing values<a class="anchor" aria-label="anchor" href="#handling-missing-values"></a>
@@ -673,7 +673,7 @@ note rather than staying silent:</p>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.93  3.72  16.00  38.90  25.72  26.14  1188 </span></span>
 <span><span class="co">#&gt;  life_sat_health <span style="color: #9E9E9E;">│</span>  3.55  1.25   1.00   5.00   3.48   3.62  1192 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: 12 for bmi, 8 for life_sat_health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>Missing values in <code>by</code> are removed by default
 (<code>drop_na = TRUE</code>), and the removal is again disclosed rather
 than silent, in the note under the table:</p>
@@ -694,7 +694,7 @@ than silent, in the note under the table:</p>
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> Upper middle  25.66  3.89  16.00  37.70  25.24  26.09  325        </span></span>
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> High          25.15  3.43  16.00  35.00  24.68  25.61  214        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1182: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219). Missing values removed: bmi (12), income_group (18). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1182: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219). Missing values removed: 12 for bmi, 18 for income_group. P-value: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>Set <code>drop_na = FALSE</code> to display those rows as a dedicated
 “(Missing)” group instead. The group-comparison test and effect size
 still cover the observed groups only, matching
@@ -718,7 +718,7 @@ still cover the observed groups only, matching
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> High          25.15  3.43  16.00  35.00  24.68  25.61  214        </span></span>
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> (Missing)     25.83  4.08  18.50  31.80  23.80  27.86   18        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219), (Missing) (n = 18). Missing values removed: bmi (12). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Low (n = 247), Lower middle (n = 388), Upper middle (n = 328), High (n = 219), (Missing) (n = 18). Missing values removed: 12 for bmi. P-value: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a>
@@ -743,7 +743,7 @@ the table says so in its note:</p>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span> 25.72   3.69  16.00   38.90  25.51  25.94  1188 </span></span>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> 68.78  15.54  18.70  100.00  67.90  69.66  1200 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted). Statistics weighted by weight. Missing values removed: bmi (12). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted). Statistics weighted by weight. Missing values removed: 12 for bmi. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p>Two conventions coexist for weighted statistics, and spicy makes the
 choice explicit instead of silent. Without <code>rescale</code>, weights
 are taken as <em>frequencies</em>: integer weights reproduce, exactly,
@@ -801,7 +801,7 @@ weights:</p>
 <span><span class="co">#&gt;  bmi      <span style="color: #9E9E9E;">│</span> Female  25.51   3.75  16.00  38.90  25.22  25.80  616  -0.13 </span></span>
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> Male    25.98   3.61  16.00  37.70  25.67  26.29  572        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: bmi (12). SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval; LL = lower limit; UL = upper limit; SMD = standardized mean difference.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.</span></span></span></code></pre></div>
 <p>It is a descriptive balance diagnostic with no <em>p</em> and no
 interval — which is precisely why the balance literature substitutes it
 for the test — and it is computed from the same weighted means and
@@ -851,7 +851,7 @@ you publish: the listed columns take them, and the others follow
 <span><span class="co">#&gt;  life_sat_health          <span style="color: #9E9E9E;">│</span> Female  616   .267 </span></span>
 <span><span class="co">#&gt;                           <span style="color: #9E9E9E;">│</span> Male    576        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: life_sat_health (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for life_sat_health. P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 <p><code><a href="../reference/var_labels.html">var_labels()</a></code> renames the same way while the other
 columns, and the <code>by</code> variable in the title, keep their label
 attribute:</p>
@@ -882,7 +882,7 @@ attribute:</p>
 <span><span class="co">#&gt;  Satisfaction with health (1-5) <span style="color: #9E9E9E;">│</span> Female   3.41   3.61  616   .267 </span></span>
 <span><span class="co">#&gt;                                 <span style="color: #9E9E9E;">│</span> Male     3.49   3.69  576        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: Satisfaction with health (1-5) (8). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 8 for Satisfaction with health (1-5). P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="choosing-the-statistics">Choosing the statistics<a class="anchor" aria-label="anchor" href="#choosing-the-statistics"></a>
@@ -914,7 +914,7 @@ writes it first:</p>
 <span><span class="co">#&gt;  wellbeing_score <span style="color: #9E9E9E;">│</span> Female  68.20  57.30  77.53  67.16  14.80  620  &lt;.001 </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Male    72.30  61.27  81.58  71.05  16.23  580        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: Welch t-test. Q1 = first quartile; Q3 = third quartile.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: Welch t-test. Q1 = first quartile; Q3 = third quartile.</span></span></span></code></pre></div>
 <p>An interval comes after the statistic it bounds, <code>"ci"</code>
 after <code>"m"</code> and <code>"med_ci"</code> after
 <code>"med"</code> or <code>"med_iqr"</code>: written before it, it is
@@ -972,7 +972,7 @@ for downstream code.</li>
 <span><span class="co">#&gt;  wellbeing_score   <span style="color: #9E9E9E;">│</span> Female     67.16    14.80    19.60    100.00    &lt;.0001  </span></span>
 <span><span class="co">#&gt;                    <span style="color: #9E9E9E;">│</span> Male       71.05    16.23    18.70    100.00            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: Welch t-test.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: Welch t-test.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="tidying-for-downstream-pipelines">Tidying for downstream pipelines<a class="anchor" aria-label="anchor" href="#tidying-for-downstream-pipelines"></a>
@@ -1094,23 +1094,23 @@ APA-style borders and column spanners:</p>
 <span>  by <span class="op">=</span> <span class="va">education</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpUDewME-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpUDewME-1 table {
+<div id="spicy-gt-RtmpkhxyYC-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpkhxyYC-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpUDewME-1 thead, #spicy-gt-RtmpUDewME-1 tbody, #spicy-gt-RtmpUDewME-1 tfoot, #spicy-gt-RtmpUDewME-1 tr, #spicy-gt-RtmpUDewME-1 td, #spicy-gt-RtmpUDewME-1 th {
+#spicy-gt-RtmpkhxyYC-1 thead, #spicy-gt-RtmpkhxyYC-1 tbody, #spicy-gt-RtmpkhxyYC-1 tfoot, #spicy-gt-RtmpkhxyYC-1 tr, #spicy-gt-RtmpkhxyYC-1 td, #spicy-gt-RtmpkhxyYC-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpUDewME-1 p {
+#spicy-gt-RtmpkhxyYC-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_table {
+#spicy-gt-RtmpkhxyYC-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1136,12 +1136,12 @@ APA-style borders and column spanners:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_caption {
+#spicy-gt-RtmpkhxyYC-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_title {
+#spicy-gt-RtmpkhxyYC-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -1153,7 +1153,7 @@ APA-style borders and column spanners:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_subtitle {
+#spicy-gt-RtmpkhxyYC-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1165,7 +1165,7 @@ APA-style borders and column spanners:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_heading {
+#spicy-gt-RtmpkhxyYC-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1177,13 +1177,13 @@ APA-style borders and column spanners:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_bottom_border {
+#spicy-gt-RtmpkhxyYC-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_col_headings {
+#spicy-gt-RtmpkhxyYC-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1198,7 +1198,7 @@ APA-style borders and column spanners:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_col_heading {
+#spicy-gt-RtmpkhxyYC-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1218,7 +1218,7 @@ APA-style borders and column spanners:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpkhxyYC-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1230,15 +1230,15 @@ APA-style borders and column spanners:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpkhxyYC-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpkhxyYC-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_column_spanner {
+#spicy-gt-RtmpkhxyYC-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -1250,11 +1250,11 @@ APA-style borders and column spanners:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_spanner_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_group_heading {
+#spicy-gt-RtmpkhxyYC-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1280,7 +1280,7 @@ APA-style borders and column spanners:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_empty_group_heading {
+#spicy-gt-RtmpkhxyYC-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1295,15 +1295,15 @@ APA-style borders and column spanners:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpkhxyYC-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpkhxyYC-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1322,7 +1322,7 @@ APA-style borders and column spanners:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_stub {
+#spicy-gt-RtmpkhxyYC-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1335,7 +1335,7 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_stub_row_group {
+#spicy-gt-RtmpkhxyYC-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1349,15 +1349,15 @@ APA-style borders and column spanners:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_row_group_first td {
+#spicy-gt-RtmpkhxyYC-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_row_group_first th {
+#spicy-gt-RtmpkhxyYC-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_summary_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1367,16 +1367,16 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_first_summary_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpkhxyYC-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_last_summary_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1386,7 +1386,7 @@ APA-style borders and column spanners:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_grand_summary_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1396,7 +1396,7 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1406,7 +1406,7 @@ APA-style borders and column spanners:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpkhxyYC-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1416,11 +1416,11 @@ APA-style borders and column spanners:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_striped {
+#spicy-gt-RtmpkhxyYC-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_table_body {
+#spicy-gt-RtmpkhxyYC-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1429,7 +1429,7 @@ APA-style borders and column spanners:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_footnotes {
+#spicy-gt-RtmpkhxyYC-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1443,7 +1443,7 @@ APA-style borders and column spanners:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_footnote {
+#spicy-gt-RtmpkhxyYC-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1452,7 +1452,7 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_sourcenotes {
+#spicy-gt-RtmpkhxyYC-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1466,7 +1466,7 @@ APA-style borders and column spanners:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_sourcenote {
+#spicy-gt-RtmpkhxyYC-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1474,112 +1474,112 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_left {
+#spicy-gt-RtmpkhxyYC-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_center {
+#spicy-gt-RtmpkhxyYC-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_right {
+#spicy-gt-RtmpkhxyYC-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_font_normal {
+#spicy-gt-RtmpkhxyYC-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_font_bold {
+#spicy-gt-RtmpkhxyYC-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_font_italic {
+#spicy-gt-RtmpkhxyYC-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_super {
+#spicy-gt-RtmpkhxyYC-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_footnote_marks {
+#spicy-gt-RtmpkhxyYC-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_asterisk {
+#spicy-gt-RtmpkhxyYC-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_indent_1 {
+#spicy-gt-RtmpkhxyYC-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_indent_2 {
+#spicy-gt-RtmpkhxyYC-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_indent_3 {
+#spicy-gt-RtmpkhxyYC-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_indent_4 {
+#spicy-gt-RtmpkhxyYC-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_indent_5 {
+#spicy-gt-RtmpkhxyYC-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpUDewME-1 .katex-display {
+#spicy-gt-RtmpkhxyYC-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpUDewME-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpkhxyYC-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_sourcenote {
+#spicy-gt-RtmpkhxyYC-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_sourcenote {
+#spicy-gt-RtmpkhxyYC-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpkhxyYC-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpkhxyYC-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpUDewME-1 .gt_spanner_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpkhxyYC-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_col_heading {
+#spicy-gt-RtmpkhxyYC-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpkhxyYC-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_column_spanner {
+#spicy-gt-RtmpkhxyYC-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpUDewME-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpkhxyYC-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1588,12 +1588,12 @@ APA-style borders and column spanners:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpUDewME-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpkhxyYC-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpUDewME-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpkhxyYC-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1792,7 +1792,7 @@ APA-style borders and column spanners:</p>
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="10"><span class="gt_from_md"><em>Note.</em> N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</span></td>
+<td class="gt_sourcenote" colspan="10"><span class="gt_from_md"><em>Note.</em> N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></td>
     </tr></tfoot>
 </table>
 </div>
@@ -1808,45 +1808,45 @@ documents:</p>
 
     <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.js"></script><script>
       // Create table-specific functions using external factory
-      const tableFns_p5c8iko8taxc3qu6u9su = TinyTable.createTableFunctions("tinytable_p5c8iko8taxc3qu6u9su");
+      const tableFns_7mi29mmms8n8tjed2wu0 = TinyTable.createTableFunctions("tinytable_7mi29mmms8n8tjed2wu0");
       // tinytable span after
       window.addEventListener('load', function () {
           var cellsToStyle = [
             // tinytable style arrays after
-          { positions: [ { i: '-1', j: 7 }, { i: '-1', j: 8 } ], css_id: 'tinytable_css_srwrtmwqftffxm7bpyv4',}, 
-          { positions: [ { i: '3', j: 3 }, { i: '6', j: 3 }, { i: '3', j: 4 }, { i: '6', j: 4 }, { i: '3', j: 5 }, { i: '6', j: 5 }, { i: '3', j: 6 }, { i: '6', j: 6 }, { i: '3', j: 7 }, { i: '6', j: 7 }, { i: '3', j: 8 }, { i: '6', j: 8 }, { i: '3', j: 9 }, { i: '6', j: 9 }, { i: '3', j: 10 }, { i: '6', j: 10 } ], css_id: 'tinytable_css_cdat3hpq9fqylai9vf3z',}, 
-          { positions: [ { i: '1', j: 3 }, { i: '2', j: 3 }, { i: '4', j: 3 }, { i: '5', j: 3 }, { i: '7', j: 3 }, { i: '8', j: 3 }, { i: '1', j: 4 }, { i: '2', j: 4 }, { i: '4', j: 4 }, { i: '5', j: 4 }, { i: '7', j: 4 }, { i: '8', j: 4 }, { i: '1', j: 5 }, { i: '2', j: 5 }, { i: '4', j: 5 }, { i: '5', j: 5 }, { i: '7', j: 5 }, { i: '8', j: 5 }, { i: '1', j: 6 }, { i: '2', j: 6 }, { i: '4', j: 6 }, { i: '5', j: 6 }, { i: '7', j: 6 }, { i: '8', j: 6 }, { i: '1', j: 7 }, { i: '2', j: 7 }, { i: '4', j: 7 }, { i: '5', j: 7 }, { i: '7', j: 7 }, { i: '8', j: 7 }, { i: '1', j: 8 }, { i: '2', j: 8 }, { i: '4', j: 8 }, { i: '5', j: 8 }, { i: '7', j: 8 }, { i: '8', j: 8 }, { i: '1', j: 9 }, { i: '2', j: 9 }, { i: '4', j: 9 }, { i: '5', j: 9 }, { i: '7', j: 9 }, { i: '8', j: 9 }, { i: '1', j: 10 }, { i: '2', j: 10 }, { i: '4', j: 10 }, { i: '5', j: 10 }, { i: '7', j: 10 }, { i: '8', j: 10 } ], css_id: 'tinytable_css_zgw2oxtyapnxx8usq6il',}, 
-          { positions: [ { i: '0', j: 3 }, { i: '9', j: 3 }, { i: '0', j: 4 }, { i: '9', j: 4 }, { i: '0', j: 5 }, { i: '9', j: 5 }, { i: '0', j: 6 }, { i: '9', j: 6 }, { i: '0', j: 7 }, { i: '9', j: 7 }, { i: '0', j: 8 }, { i: '9', j: 8 }, { i: '0', j: 9 }, { i: '9', j: 9 }, { i: '0', j: 10 }, { i: '9', j: 10 } ], css_id: 'tinytable_css_rr3vhtqfovz6xg3u8e9o',}, 
-          { positions: [ { i: '-1', j: 3 }, { i: '-1', j: 4 }, { i: '-1', j: 5 }, { i: '-1', j: 6 }, { i: '-1', j: 9 }, { i: '-1', j: 10 } ], css_id: 'tinytable_css_5w1pxq3o7ss7yt79trv0',}, 
-          { positions: [ { i: '3', j: 1 }, { i: '6', j: 1 }, { i: '3', j: 2 }, { i: '6', j: 2 } ], css_id: 'tinytable_css_mbcb6kax9dakwvi0fcln',}, 
-          { positions: [ { i: '1', j: 1 }, { i: '2', j: 1 }, { i: '4', j: 1 }, { i: '5', j: 1 }, { i: '7', j: 1 }, { i: '8', j: 1 }, { i: '1', j: 2 }, { i: '2', j: 2 }, { i: '4', j: 2 }, { i: '5', j: 2 }, { i: '7', j: 2 }, { i: '8', j: 2 } ], css_id: 'tinytable_css_3mttqf1ck8hggkezwq6u',}, 
-          { positions: [ { i: '0', j: 1 }, { i: '9', j: 1 }, { i: '0', j: 2 }, { i: '9', j: 2 } ], css_id: 'tinytable_css_pn2ard4p6ugqujapfunm',}, 
-          { positions: [ { i: '-1', j: 1 }, { i: '-1', j: 2 } ], css_id: 'tinytable_css_8lzryqfhga9azl3as9wk',}, 
+          { positions: [ { i: '-1', j: 7 }, { i: '-1', j: 8 } ], css_id: 'tinytable_css_7nwzb3y7eq71nn3a08m0',}, 
+          { positions: [ { i: '3', j: 3 }, { i: '6', j: 3 }, { i: '3', j: 4 }, { i: '6', j: 4 }, { i: '3', j: 5 }, { i: '6', j: 5 }, { i: '3', j: 6 }, { i: '6', j: 6 }, { i: '3', j: 7 }, { i: '6', j: 7 }, { i: '3', j: 8 }, { i: '6', j: 8 }, { i: '3', j: 9 }, { i: '6', j: 9 }, { i: '3', j: 10 }, { i: '6', j: 10 } ], css_id: 'tinytable_css_85ee8ur0wmehcve0cmmu',}, 
+          { positions: [ { i: '1', j: 3 }, { i: '2', j: 3 }, { i: '4', j: 3 }, { i: '5', j: 3 }, { i: '7', j: 3 }, { i: '8', j: 3 }, { i: '1', j: 4 }, { i: '2', j: 4 }, { i: '4', j: 4 }, { i: '5', j: 4 }, { i: '7', j: 4 }, { i: '8', j: 4 }, { i: '1', j: 5 }, { i: '2', j: 5 }, { i: '4', j: 5 }, { i: '5', j: 5 }, { i: '7', j: 5 }, { i: '8', j: 5 }, { i: '1', j: 6 }, { i: '2', j: 6 }, { i: '4', j: 6 }, { i: '5', j: 6 }, { i: '7', j: 6 }, { i: '8', j: 6 }, { i: '1', j: 7 }, { i: '2', j: 7 }, { i: '4', j: 7 }, { i: '5', j: 7 }, { i: '7', j: 7 }, { i: '8', j: 7 }, { i: '1', j: 8 }, { i: '2', j: 8 }, { i: '4', j: 8 }, { i: '5', j: 8 }, { i: '7', j: 8 }, { i: '8', j: 8 }, { i: '1', j: 9 }, { i: '2', j: 9 }, { i: '4', j: 9 }, { i: '5', j: 9 }, { i: '7', j: 9 }, { i: '8', j: 9 }, { i: '1', j: 10 }, { i: '2', j: 10 }, { i: '4', j: 10 }, { i: '5', j: 10 }, { i: '7', j: 10 }, { i: '8', j: 10 } ], css_id: 'tinytable_css_clc44b85c00m2s31x6ka',}, 
+          { positions: [ { i: '0', j: 3 }, { i: '9', j: 3 }, { i: '0', j: 4 }, { i: '9', j: 4 }, { i: '0', j: 5 }, { i: '9', j: 5 }, { i: '0', j: 6 }, { i: '9', j: 6 }, { i: '0', j: 7 }, { i: '9', j: 7 }, { i: '0', j: 8 }, { i: '9', j: 8 }, { i: '0', j: 9 }, { i: '9', j: 9 }, { i: '0', j: 10 }, { i: '9', j: 10 } ], css_id: 'tinytable_css_rowq61o0yyl7iu511cpg',}, 
+          { positions: [ { i: '-1', j: 3 }, { i: '-1', j: 4 }, { i: '-1', j: 5 }, { i: '-1', j: 6 }, { i: '-1', j: 9 }, { i: '-1', j: 10 } ], css_id: 'tinytable_css_e251crsklsl44hmuvcqg',}, 
+          { positions: [ { i: '3', j: 1 }, { i: '6', j: 1 }, { i: '3', j: 2 }, { i: '6', j: 2 } ], css_id: 'tinytable_css_qdrys4fg9hferuy9v99w',}, 
+          { positions: [ { i: '1', j: 1 }, { i: '2', j: 1 }, { i: '4', j: 1 }, { i: '5', j: 1 }, { i: '7', j: 1 }, { i: '8', j: 1 }, { i: '1', j: 2 }, { i: '2', j: 2 }, { i: '4', j: 2 }, { i: '5', j: 2 }, { i: '7', j: 2 }, { i: '8', j: 2 } ], css_id: 'tinytable_css_39y8gywc4frosvtx0znq',}, 
+          { positions: [ { i: '0', j: 1 }, { i: '9', j: 1 }, { i: '0', j: 2 }, { i: '9', j: 2 } ], css_id: 'tinytable_css_pzyj5dc6pswhjigsvnx0',}, 
+          { positions: [ { i: '-1', j: 1 }, { i: '-1', j: 2 } ], css_id: 'tinytable_css_ymkbj71u433ge3bvj4y2',}, 
           ];
 
           // Loop over the arrays to style the cells
           cellsToStyle.forEach(function (group) {
               group.positions.forEach(function (cell) {
-                  tableFns_p5c8iko8taxc3qu6u9su.styleCell(cell.i, cell.j, group.css_id);
+                  tableFns_7mi29mmms8n8tjed2wu0.styleCell(cell.i, cell.j, group.css_id);
               });
           });
       });
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@main/inst/tinytable.css">
 <style>
     /* tinytable css entries after */
-    .reveal #tinytable_p5c8iko8taxc3qu6u9su { font-size: 16px; }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_srwrtmwqftffxm7bpyv4, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_srwrtmwqftffxm7bpyv4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_cdat3hpq9fqylai9vf3z, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_cdat3hpq9fqylai9vf3z {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_zgw2oxtyapnxx8usq6il, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_zgw2oxtyapnxx8usq6il { text-align: center }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_rr3vhtqfovz6xg3u8e9o, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_rr3vhtqfovz6xg3u8e9o {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_5w1pxq3o7ss7yt79trv0, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_5w1pxq3o7ss7yt79trv0 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_mbcb6kax9dakwvi0fcln, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_mbcb6kax9dakwvi0fcln {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_3mttqf1ck8hggkezwq6u, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_3mttqf1ck8hggkezwq6u { text-align: left }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_pn2ard4p6ugqujapfunm, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_pn2ard4p6ugqujapfunm {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_p5c8iko8taxc3qu6u9su td.tinytable_css_8lzryqfhga9azl3as9wk, #tinytable_p5c8iko8taxc3qu6u9su th.tinytable_css_8lzryqfhga9azl3as9wk {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    .reveal #tinytable_7mi29mmms8n8tjed2wu0 { font-size: 16px; }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_7nwzb3y7eq71nn3a08m0, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_7nwzb3y7eq71nn3a08m0 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_85ee8ur0wmehcve0cmmu, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_85ee8ur0wmehcve0cmmu {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_clc44b85c00m2s31x6ka, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_clc44b85c00m2s31x6ka { text-align: center }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_rowq61o0yyl7iu511cpg, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_rowq61o0yyl7iu511cpg {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_e251crsklsl44hmuvcqg, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_e251crsklsl44hmuvcqg {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_qdrys4fg9hferuy9v99w, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_qdrys4fg9hferuy9v99w {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_39y8gywc4frosvtx0znq, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_39y8gywc4frosvtx0znq { text-align: left }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_pzyj5dc6pswhjigsvnx0, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_pzyj5dc6pswhjigsvnx0 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_7mi29mmms8n8tjed2wu0 td.tinytable_css_ymkbj71u433ge3bvj4y2, #tinytable_7mi29mmms8n8tjed2wu0 th.tinytable_css_ymkbj71u433ge3bvj4y2 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
 <div class="container" style="overflow-x: auto; max-width: 100%;">
-      <table class="table tinytable" id="tinytable_p5c8iko8taxc3qu6u9su" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_7mi29mmms8n8tjed2wu0" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <caption>Descriptive statistics by education</caption>
         <thead>
 <tr>
@@ -1874,7 +1874,7 @@ documents:</p>
               </tr>
 </thead>
 <tfoot><tr><td colspan="10" style="font-size: 0.9em; line-height: 1.25; "><div class="spicy-tt-note" style="width: min-content; min-width: 100%;">
-<em>Note.</em> N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</div></td></tr></tfoot>
+<em>Note.</em> N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</div></td></tr></tfoot>
 <tbody>
 <tr>
 <td data-row="1" data-col="1">bmi</td>

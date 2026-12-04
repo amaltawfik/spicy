@@ -115,7 +115,8 @@ presentation of applied epidemiology (the
 <span>  <span class="va">...</span>,</span>
 <span>  note_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  note_add <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  note_add <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  note_source <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -182,9 +183,9 @@ table note.</p></dd>
 <dd><p>Passed to <code><a href="table_regression.html">table_regression()</a></code>. Default
 <code>c("n", "b", "ci", "p")</code> – the <code>tbl_uvregression</code> column set;
 <code>"n"</code> is the per-predictor sample size. The multivariable group
-carries no <code>N</code> column (its single <code>n</code> is a fit-statistics row,
+carries no <code>n</code> column (its single <code>n</code> is a fit-statistics row,
 as in the reference layouts). For binary outcomes, add
-<code>"n_events"</code> for outcome event counts as <code>events/N</code> per factor
+<code>"n_events"</code> for outcome event counts as <code>events/total</code> per factor
 level (each column group counts on its own estimation sample).
 For <code>method = "lm"</code>, add <code>"r2"</code> (and/or <code>"adj_r2"</code>) for the
 share of outcome variance each predictor explains <strong>on its
@@ -254,8 +255,8 @@ in a sentence, in the title and in the notes, in place of the one
 <code>labels</code> gives it: a named character vector,
 <code>note_labels = c(sex = "sex at birth")</code>, or a <code><a href="var_labels.html">var_labels()</a></code> object,
 which reads as one. <code>labels</code> can then name a row with a whole
-question while the note says "Missing values removed: sex at birth
-(2).". The rows, the column headers and the spanners keep the labels
+question while the note says "Missing values removed: 2 for sex
+at birth.". The rows, the column headers and the spanners keep the labels
 of <code>labels</code>, and so do the title and the notes for a variable
 <code>note_labels</code> does not name. A name that matches no column warns and
 is left out, as in <code>labels</code>, and <code>NULL</code> (the default) renames nothing.
@@ -283,13 +284,26 @@ output, the legend included.</p></dd>
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>
 <dd><p>Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined
-to the note by a space. They close its paragraph, after the
-definitions of the abbreviations and before the legend of the stars,
-in every output and in <code>attr(x, "note")</code>, and the sentences the table
-writes stay. With a string in <code>note</code>, they follow it, so a wrapper can
-add a house sentence to every table while one table replaces its note.
-An <code>NA</code> or an empty string is an error, and so is <code>note_add</code> with
-<code>note = FALSE</code>, which leaves no note to add to.</p></dd>
+to the note by a space. They follow the sentences the table writes and
+stand before the definitions of the abbreviations, in every output and
+in <code>attr(x, "note")</code>. Where the style sets the abbreviations on a line
+of their own, they close the general note. With a string in <code>note</code>,
+they follow it, so a wrapper can add a house sentence to every table
+while one table replaces its note. An <code>NA</code> or an empty string is an
+error, and so is <code>note_add</code> with <code>note = FALSE</code>, which leaves no note
+to add to. The source of the data goes in <code>note_source</code>.</p></dd>
+
+
+<dt id="arg-note-source">note_source<a class="anchor" aria-label="anchor" href="#arg-note-source"></a></dt>
+<dd><p>The source of the data, or the credit line of a
+table taken from another work: a character vector of one or more
+strings, each printed as typed (<code>"Source: Swiss Health Survey 2022."</code>),
+with no word added before it and no period after it. It closes the
+general note, after the definitions of the abbreviations and before
+the legend of the stars, in every output and in <code>attr(x, "note")</code>.
+With a string in <code>note</code>, it follows that string and the sentences of
+<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
+<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -299,10 +313,10 @@ An <code>NA</code> or an empty string is an error, and so is <code>note_add</cod
     <div class="section level2">
     <h2 id="sample-sizes">Sample sizes<a class="anchor" aria-label="anchor" href="#sample-sizes"></a></h2>
     <p>By default each univariable model is fit on its <strong>own complete
-cases</strong>, so N varies across predictors – that is what the <code>N</code>
+cases</strong>, so n varies across predictors – that is what the <code>n</code>
 column discloses (shown on the predictor's row, or once on the header
 row of a factor), and a
-table note states it whenever the Ns differ. The multivariable
+table note states it whenever the sample sizes differ. The multivariable
 model is fit on the complete cases of <strong>all</strong> its variables (its
 <code>n</code> appears in the fit-statistics rows). Pass
 <code>complete_cases = TRUE</code> to restrict every model – univariable and
@@ -313,7 +327,7 @@ multivariable – to the common complete-case sample.</p>
     <p><code>show_columns = c("n", "b", "ci", "p", "r2")</code> adds an
 \(R^2\) column to the screen (<code>method = "lm"</code>): each
 predictor block reports its <strong>own</strong> model's \(R^2\), on the
-row that carries <code>N</code>. It answers what a coefficient and
+row that carries <code>n</code>. It answers what a coefficient and
 its interval cannot – how much of the outcome the predictor
 accounts for – and often shows that a firmly established
 association still explains a small share of the variance. Add
@@ -390,7 +404,7 @@ gtsummary package. <em>The R Journal</em>, 13(1), 570-580.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                              Univariable                Multivariable     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">                   ───────────────────────────────  ───────────────────── </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>  N     OR      95% CI       p      OR        95% CI    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>  n     OR      95% CI       p      OR        95% CI    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼────────────────────────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  age             <span style="color: #9E9E9E;">│</span> 1175  1.01  [1.00, 1.01]   .292     1.01  [1.00, 1.02] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sex:            <span style="color: #9E9E9E;">│</span> 1175                                                   </span>
@@ -417,7 +431,7 @@ gtsummary package. <em>The R Journal</em>, 13(1), 570-580.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    .L            <span style="color: #9E9E9E;">│</span>         &lt;.001 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    .Q            <span style="color: #9E9E9E;">│</span>          .852 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Linear screen with the share of variance each predictor</span></span></span>
 <span class="r-in"><span><span class="co"># explains on its own (the multivariable model reports its own</span></span></span>
@@ -432,7 +446,7 @@ gtsummary package. <em>The R Journal</em>, 13(1), 570-580.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  Univariable                 Multivariable </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">                   ────────────────────────────────────────  ───────────── </span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>  N      B        95% CI        p     R²            B    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>  n      B        95% CI        p     R²            B    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼─────────────────────────────────────────────────────────</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  age             <span style="color: #9E9E9E;">│</span> 1200   0.04  [-0.02,  0.10]   .177  0.00           0.07 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  sex:            <span style="color: #9E9E9E;">│</span> 1200                                0.02                </span>
@@ -454,7 +468,7 @@ gtsummary package. <em>The R Journal</em>, 13(1), 570-580.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Male          <span style="color: #9E9E9E;">│</span> [ 2.52,  6.02]  &lt;.001 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  bmi             <span style="color: #9E9E9E;">│</span> [-0.91, -0.44]  &lt;.001 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. Each univariable model is fit on its own complete cases; N varies by predictor (1188–1200). Std. errors: classical (OLS). CI = confidence interval.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. Each univariable model is fit on its own complete cases; n varies by predictor (1188–1200). Std. errors: classical (OLS). CI = confidence interval.</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 </code></pre></div>
     </div>

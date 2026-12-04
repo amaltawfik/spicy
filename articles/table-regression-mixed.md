@@ -94,13 +94,13 @@ table_regression(fit)
 #>    σ (Residual)                  │   25.59  1.51  [ 22.80,  28.72]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the table, top to bottom:
@@ -121,13 +121,13 @@ Reading the table, top to bottom:
   slopes spread around that mean with an SD of about 5.9 ms per day.
 - The p column of the random-effect rows shows a **dash, by design** —
   see the next section.
-- Below the rule: `n` (observations), **`N (Subject)`** (groups), and
-  the **Nakagawa marginal / conditional R²** — the variance explained by
-  the fixed effects alone versus fixed and random together (Nakagawa &
-  Schielzeth 2013). The gap between the two (0.28 vs 0.80 here) is
-  itself a summary of how much the grouping structure matters. AIC and
-  BIC complete the block — read them under the REML/ML rule explained in
-  the model-building sequence below.
+- Below the rule: `n` (observations), **`Groups (Subject)`** (groups),
+  and the **Nakagawa marginal / conditional R²** — the variance
+  explained by the fixed effects alone versus fixed and random together
+  (Nakagawa & Schielzeth 2013). The gap between the two (0.28 vs 0.80
+  here) is itself a summary of how much the grouping structure matters.
+  AIC and BIC complete the block — read them under the REML/ML rule
+  explained in the model-building sequence below.
 - The footer closes with the **likelihood-ratio test of the whole random
   part** against the same model without random effects, referred to a
   **chi-bar-squared** mixture distribution.
@@ -238,14 +238,14 @@ table_regression(m_empty)
 #>    σ (Residual)         │     6.26  0.05  [ 6.15,  6.36]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                      │  7185                                 
-#>  N (School)             │   160                                 
+#>  Groups (School)        │   160                                 
 #>  ICC                    │     0.18                              
 #>  R² (marginal)          │     0.00                              
 #>  R² (conditional)       │     0.18                              
 #>  AIC                    │ 47122.8                               
 #>  BIC                    │ 47143.4                               
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 986.12, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 986.12, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The **ICC of 0.18** is nothing but the two σ rows combined: 2.93² /
@@ -280,14 +280,14 @@ table_regression(list(OLS = ols, Multilevel = m_ri),
 #>  n                      │  7185                   7185                 
 #>  R²                     │     0.13                    –                
 #>  Adj. R²                │     0.13                    –                
-#>  N (School)             │                          160                 
+#>  Groups (School)        │                          160                 
 #>  ICC                    │      –                     0.11              
 #>  R² (marginal)          │      –                     0.08              
 #>  R² (conditional)       │      –                     0.18              
 #>  AIC                    │ 47103.9                46653.2               
 #>  BIC                    │ 47124.6                46680.7               
 #> 
-#> Note. OLS: linear regression; Multilevel: linear mixed-effects regression. Std. errors: OLS: classical (OLS), Multilevel: classical (model-based). Multilevel: P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 458.92, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. OLS: linear regression; Multilevel: linear mixed-effects regression. Std. errors: OLS: classical (OLS), Multilevel: classical (model-based). Multilevel: P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 458.92, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the two columns against each other, five things change:
@@ -342,14 +342,14 @@ table_regression(m_wb, show_columns = c("b", "se", "p"))
 #>    σ (Residual)         │     6.08  0.05   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                      │  7185                 
-#>  N (School)             │   160                 
+#>  Groups (School)        │   160                 
 #>  ICC                    │     0.07              
 #>  R² (marginal)          │     0.17              
 #>  R² (conditional)       │     0.22              
 #>  AIC                    │ 46578.6               
 #>  BIC                    │ 46613.0               
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 265.12, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 265.12, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Within a school, a one-point difference in SES is associated with 2.19
@@ -394,13 +394,13 @@ table_regression(m_rs, re_test = "lrt", show_columns = c("b", "p"))
 #>    σ (Residual)                 │     6.06   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                              │  7185           
-#>  N (School)                     │   160           
+#>  Groups (School)                │   160           
 #>  R² (marginal)                  │     0.17        
 #>  R² (conditional)               │     0.23        
 #>  AIC                            │ 46571.7         
 #>  BIC                            │ 46619.8         
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 276.05, p < .001. Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference. AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 276.05, p < .001. Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference. AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The slope SD is 0.83 achievement points around the average slope of
@@ -446,13 +446,13 @@ table_regression(m_cl, show_columns = c("b", "se", "p"))
 #>    σ (Residual)                 │     6.06  0.05   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                              │  7185                 
-#>  N (School)                     │   160                 
+#>  Groups (School)                │   160                 
 #>  R² (marginal)                  │     0.18              
 #>  R² (conditional)               │     0.23              
 #>  AIC                            │ 46532.5               
 #>  BIC                            │ 46594.5               
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 221.24, p < .001. AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 221.24, p < .001. AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 In public schools the within-school SES slope is 2.79; in Catholic
@@ -515,25 +515,25 @@ table_regression(p3, show_columns = c("b", "se"))
 #>    σ (Residual)             │   0.82  0.11 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                          │  60          
-#>  N (cask:batch)             │  30          
-#>  N (batch)                  │  10          
+#>  Groups (cask:batch)        │  30          
+#>  Groups (batch)             │  10          
 #>  R² (marginal)              │   0.00       
 #>  R² (conditional)           │   0.94       
 #>  AIC                        │ 255.0        
 #>  BIC                        │ 263.4        
 #> 
-#> Note. Linear mixed-effects regression. ICC is not reported: several grouping factors define several ICCs. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(2) = 63.19, p < .001. AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. ICC is not reported: several grouping factors define several ICCs. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(2) = 63.19, p < .001. AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
-Both levels of nesting get their σ row, one `N (cask:batch)` /
-`N (batch)` row counts each level, and the footer’s chi-bar-squared test
-covers the random part jointly (2 df here); at n = 60, far below the
-size cap, the Wald SE of the variance components is back — and the CI
-with it, trimmed from this display by `show_columns`. Random slopes can
-sit at any level — `(x | school) + (1 | class)` renders each block under
-its grouping factor — and **crossed** (non-nested) structures such as
-`(1 | plate) + (1 | sample)` flow through the same machinery: one block
-per factor, no extra syntax.
+Both levels of nesting get their σ row, one `Groups (cask:batch)` /
+`Groups (batch)` row counts each level, and the footer’s chi-bar-squared
+test covers the random part jointly (2 df here); at n = 60, far below
+the size cap, the Wald SE of the variance components is back — and the
+CI with it, trimmed from this display by `show_columns`. Random slopes
+can sit at any level — `(x | school) + (1 | class)` renders each block
+under its grouping factor — and **crossed** (non-nested) structures such
+as `(1 | plate) + (1 | sample)` flow through the same machinery: one
+block per factor, no extra syntax.
 
 ## When the fit is singular
 
@@ -567,14 +567,14 @@ table_regression(sfit)
 #>    σ (Residual)    │   0.96   –         –         –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                 │ 120                               
-#>  N (g)             │  12                               
+#>  Groups (g)        │  12                               
 #>  ICC               │   0.00                            
 #>  R² (marginal)     │   0.23                            
 #>  R² (conditional)  │   0.23                            
 #>  AIC               │ 342.0                             
 #>  BIC               │ 353.1                             
 #> 
-#> Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The chi-bar-squared test reads p = 1.000 — the boundary case. The
@@ -616,13 +616,13 @@ table_regression(fit, re_test = "lrt")
 #>    σ (Residual)                  │   25.59  1.51  [ 22.80,  28.72]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Only the `Days` slope row gains a p-value: following the marginality
@@ -661,14 +661,14 @@ table_regression(fit_ri, re_test = "rlrt")
 #>    σ (Residual)          │   30.99  1.73  [ 27.78,  34.57]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                       │  180                                   
-#>  N (Subject)             │   18                                   
+#>  Groups (Subject)        │   18                                   
 #>  ICC                     │    0.59                                
 #>  R² (marginal)           │    0.28                                
 #>  R² (conditional)        │    0.70                                
 #>  AIC                     │ 1794.5                                 
 #>  BIC                     │ 1807.2                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. Random-effect p-value: exact restricted LRT (simulated null distribution). CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. Random-effect p-value: exact restricted LRT (simulated null distribution). CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 ## The random-effects block on your terms
@@ -680,7 +680,7 @@ rows display (the SE and CI on a variance component are Wald quantities
 and are themselves boundary-fragile — dropping them is a defensible
 editorial choice); `show_re = FALSE` removes the block and all
 random-effects footer lines, leaving a fixed-effects-only table (the
-per-factor `N (<factor>)` and R² fit-stat rows remain):
+per-factor `Groups (<factor>)` and R² fit-stat rows remain):
 
 ``` r
 
@@ -699,13 +699,13 @@ table_regression(fit, re_scale = "variance", re_columns = "est")
 #>    σ² (Residual)                 │  654.94   –           –           –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Where those SEs come from depends on the engine: `lmer` / `glmer` rows
@@ -758,14 +758,14 @@ table_regression(
 #>    σ (Residual)                  │   30.99  1.73   –       25.59  1.51   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                   180                 
-#>  N (Subject)                     │   18                    18                 
+#>  Groups (Subject)                │   18                    18                 
 #>  ICC                             │    0.59                   –                
 #>  R² (marginal)                   │    0.28                  0.28              
 #>  R² (conditional)                │    0.70                  0.80              
 #>  AIC                             │ 1794.5                1755.6               
 #>  BIC                             │ 1807.2                1774.8               
 #> 
-#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Intercept only: Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. + random slope: Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Intercept only: Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. + random slope: Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 **What is — and is not — being tested here.** Each footer’s
@@ -912,14 +912,14 @@ table_regression(
 #>    σ (Residual)         │   15.45  0.32   –       15.43    –     –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                      │ 1188                  1188                  
-#>  N (region)             │    6                     6                  
+#>  Groups (region)        │    6                     6                  
 #>  ICC                    │    0.00                  0.00               
 #>  R² (marginal)          │    0.02                  0.03               
 #>  R² (conditional)       │    0.02                  0.03               
 #>  AIC                    │ 9890.8                9884.6                
 #>  BIC                    │ 9916.2                9915.1                
 #> 
-#> Note. Linear mixed-effects regression models. Within-between: Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Naive: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Within-between: Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Naive: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the table:
@@ -1018,13 +1018,13 @@ table_regression(gfit, exponentiate = TRUE)
 #>    σ herd (Intercept) │   0.64  0.18  [0.37, 1.11]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                    │  56                               
-#>  N (herd)             │  15                               
+#>  Groups (herd)        │  15                               
 #>  R² (marginal)        │   0.35                            
 #>  R² (conditional)     │   0.78                            
 #>  AIC                  │ 194.1                             
 #>  BIC                  │ 204.2                             
 #> 
-#> Note. Logistic mixed-effects regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 14.01, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Logistic mixed-effects regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 14.01, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The random-effect row is now on the **log-odds scale** (the linear
@@ -1100,14 +1100,14 @@ table_regression(afit, show_columns = c("b", "se", "p", "ame", "ame_p"))
 #>    σ g (Intercept) │   1.40  0.27   –                  
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                 │ 500                               
-#>  N (g)             │  25                               
+#>  Groups (g)        │  25                               
 #>  ICC               │   0.37                            
 #>  R² (marginal)     │   0.14                            
 #>  R² (conditional)  │   0.46                            
 #>  AIC               │ 562.4                             
 #>  BIC               │ 583.5                             
 #> 
-#> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 For a mixed model with a non-identity link, the AME averages the slopes
@@ -1173,13 +1173,13 @@ table_regression(zfit, exponentiate = TRUE)
 #>    σ site (Intercept) │    0.28  0.10  [0.14, 0.55]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                    │  644                               
-#>  N (site)             │   23                               
+#>  Groups (site)        │   23                               
 #>  R² (marginal)        │    0.29                            
 #>  R² (conditional)     │    0.36                            
 #>  AIC                  │ 1908.5                             
 #>  BIC                  │ 1930.8                             
 #> 
-#> Note. Zero-inflated Poisson mixed-effects regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs zero-inflated Poisson regression, χ̄²(1) = 19.46, p < .001. Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Zero-inflated Poisson mixed-effects regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs zero-inflated Poisson regression, χ̄²(1) = 19.46, p < .001. Zero-inflation component: log-odds of a structural (excess) zero. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Note the per-block exponentiation: the count coefficients become
@@ -1220,14 +1220,14 @@ table_regression(lfit)
 #>    σ (Residual)          │   30.99  1.73  [ 27.78,  34.57]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                       │  180                                   
-#>  N (Subject)             │   18                                   
+#>  Groups (Subject)        │   18                                   
 #>  ICC                     │    0.59                                
 #>  R² (marginal)           │    0.28                                
 #>  R² (conditional)        │    0.70                                
 #>  AIC                     │ 1794.5                                 
 #>  BIC                     │ 1807.2                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: t-test with containment df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: t-test with containment df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 ## Population-averaged alternatives: GEE
@@ -1286,7 +1286,7 @@ table_regression(
 #>    σ subject (Intercept) │                                 1.98  [1.43,  2.74]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                       │ 444                           444                          
-#>  N (subject)             │ 111                           111                          
+#>  Groups (subject)        │ 111                           111                          
 #>  ICC                     │    –                            0.54                       
 #>  R² (marginal)           │    –                            0.34                       
 #>  R² (conditional)        │    –                            0.70                       
@@ -1294,7 +1294,7 @@ table_regression(
 #>  BIC                     │    –                          464.1                        
 #>  Max cluster size        │   4                              –                         
 #> 
-#> Note. Population-averaged: population-averaged logistic regression (GEE); Subject-specific: logistic mixed-effects regression. GEE working correlation: exchangeable (alpha = 0.36). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: Population-averaged: robust sandwich (GEE), clusters by subject; Subject-specific: classical (Fisher information). Subject-specific: P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 58.15, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Population-averaged: population-averaged logistic regression (GEE); Subject-specific: logistic mixed-effects regression. GEE working correlation: exchangeable (alpha = 0.36). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: Population-averaged: robust sandwich (GEE), clusters by subject; Subject-specific: classical (Fisher information). Subject-specific: P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 58.15, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The active-treatment odds ratio is the same effect asked two ways: the
@@ -1326,14 +1326,14 @@ table_regression(fit_ri, vcov = "CR2", cluster = ~Subject)
 #>    σ (Residual)          │   30.99  1.73  [ 27.78,  34.57]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                       │  180                                   
-#>  N (Subject)             │   18                                   
+#>  Groups (Subject)        │   18                                   
 #>  ICC                     │    0.59                                
 #>  R² (marginal)           │    0.28                                
 #>  R² (conditional)        │    0.70                                
 #>  AIC                     │ 1794.5                                 
 #>  BIC                     │ 1807.2                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: cluster-robust (CR2), clusters by Subject. P-values: Satterthwaite t-test, cluster-robust df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: cluster-robust (CR2), clusters by Subject. P-values: Satterthwaite t-test, cluster-robust df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 `glmmTMB` fits take `"CR0"` from glmmTMB’s own sandwich (glmmTMB \>=
@@ -1376,13 +1376,13 @@ table_regression(fit, standardized = "refit", show_columns = c("b", "beta", "p")
 #>    σ (Residual)                  │   25.59         –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                 
-#>  N (Subject)                     │   18                 
+#>  Groups (Subject)                │   18                 
 #>  R² (marginal)                   │    0.28              
 #>  R² (conditional)                │    0.80              
 #>  AIC                             │ 1755.6               
 #>  BIC                             │ 1774.8               
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Satterthwaite t-test. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The algebraic shortcuts (`"posthoc"`, `"basic"`, `"smart"`) are

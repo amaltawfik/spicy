@@ -110,7 +110,7 @@ table_regression(
 #>  R²              │     0.33                                0.33                           
 #>  Adj. R²         │     0.33                                0.33                           
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS), HC3: heteroskedasticity-robust (HC3). CI = confidence interval.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS), HC3: heteroskedasticity-robust (HC3). CI = confidence interval.
 ```
 
 The coefficients are the same in both columns. The robust standard
@@ -188,7 +188,7 @@ table_regression(lm_robust(frate ~ beertax, data = Fatalities))
 #>  R²          │   0.09                            
 #>  Adj. R²     │   0.09                            
 #> 
-#> Note. Linear regression (robust SE). Std. errors: heteroskedasticity-robust (HC2). CI = confidence interval.
+#> Note. Linear regression (robust SE). Std. errors: heteroskedasticity-robust (HC2). CI = confidence interval.
 ```
 
 ## Clustered standard errors
@@ -232,7 +232,7 @@ table_regression(
 #>  R²          │                        0.09                            
 #>  Adj. R²     │                        0.09                            
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR1: cluster-robust (CR1), clusters by state; CR2: cluster-robust (CR2), clusters by state. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR1: cluster-robust (CR1), clusters by state; CR2: cluster-robust (CR2), clusters by state. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
 ```
 
 The coefficient of the beer tax keeps its value, and its p-value moves
@@ -344,7 +344,7 @@ table_regression(
 #>  R²            │                                     0.30                                 
 #>  Adj. R²       │                                     0.30                                 
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
 ```
 
 For the wage gap of African-American men, the three clustered columns
@@ -392,7 +392,7 @@ table_regression(
 #>  R² (within)    │    –                     –                   0.04             
 #>  AIC            │ 548.1                -118.1               -118.1              
 #> 
-#> Note. Linear regression models. Std. errors: classical (OLS). AIC = Akaike information criterion.
+#> Note. Linear regression models. Std. errors: classical (OLS). AIC = Akaike information criterion.
 ```
 
 The sign reverses: 0.36 in the pooled model, −0.64 within states. The
@@ -428,12 +428,12 @@ table_regression(
 #>    state        │   Yes                              
 #>    year         │   Yes                              
 #>  n              │ 336                                
-#>  N (state)      │  48                                
-#>  N (year)       │   7                                
+#>  Groups (state) │  48                                
+#>  Groups (year)  │   7                                
 #>  R²             │   0.91                             
 #>  R² (within)    │   0.04                             
 #> 
-#> Note. Linear regression (fixed effects). Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression (fixed effects). Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 The model explains 91% of the variance of the death rate, almost all of
@@ -485,7 +485,7 @@ table_regression(
 #>  R² (within)    │    0.04                 0.04                 0.04                 0.04             
 #>  AIC            │ -118.1               -118.1               -118.1               -118.1              
 #> 
-#> Note. Linear regression (fixed effects) models. Std. errors: IID: classical (OLS); Cluster state: cluster-robust, clusters by state; Two-way: cluster-robust, clusters by state & year; Driscoll-Kraay: Driscoll-Kraay (L=1). AIC = Akaike information criterion.
+#> Note. Linear regression (fixed effects) models. Std. errors: IID: classical (OLS); Cluster state: cluster-robust, clusters by state; Two-way: cluster-robust, clusters by state & year; Driscoll-Kraay: Driscoll-Kraay (L=1). AIC = Akaike information criterion.
 ```
 
 The coefficient is the same in the four columns, and its p-value is
@@ -554,7 +554,7 @@ table_regression(
 #>  R² (within)    │                                    0.04                                
 #>  AIC            │                                 -118.1                                 
 #> 
-#> Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 fixest counts fewer parameters than Stata’s formula applied to the
@@ -605,7 +605,7 @@ table_regression(
 #>  R² (McFadden)  │    0.98                 0.33             
 #>  AIC            │ 4279.4               3644.8              
 #> 
-#> Note. Poisson: Poisson regression (fixed effects); Negative binomial: negative-binomial regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust, clusters by state. IRR = incidence rate ratio; AIC = Akaike information criterion.
+#> Note. Poisson: Poisson regression (fixed effects); Negative binomial: negative-binomial regression (fixed effects). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust, clusters by state. IRR = incidence rate ratio; AIC = Akaike information criterion.
 ```
 
 `exponentiate = TRUE` gives incidence rate ratios: one more unit of the
@@ -666,7 +666,7 @@ table_regression(
 #>  R²          │   0.21                                
 #>  Adj. R²     │   0.20                                
 #> 
-#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC1). CI = confidence interval.
+#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC1). CI = confidence interval.
 ```
 
 Both parents’ education predict the daughter’s. The tests of weak
@@ -833,7 +833,7 @@ table_regression(
 #>  σ̂               │   750.18                 1122.02                
 #>  AIC             │ 12117.1                  7656.2                 
 #> 
-#> Note. OLS (zeros included): linear regression; Tobit: Tobit regression. Std. errors: OLS (zeros included): classical (OLS), Tobit: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. OLS (zeros included): linear regression; Tobit: Tobit regression. Std. errors: OLS (zeros included): classical (OLS), Tobit: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 The tobit coefficient of education is 80.65 hours per year of schooling,
@@ -866,7 +866,7 @@ table_regression(
 #>  n               │  753                                  
 #>  AIC             │ 7656.2                                
 #> 
-#> Note. Tobit regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of a tobit model: computed on the latent (uncensored) outcome. AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Tobit regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME of a tobit model: computed on the latent (uncensored) outcome. AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 For education the AME repeats the coefficient, and for experience it
@@ -915,7 +915,7 @@ table_regression(
 #>  R²              │     0.33               –                 –                 –           
 #>  Adj. R²         │     0.33               –                 –                 –           
 #> 
-#> Note. Mean: linear regression; Q10: quantile regression (τ = 0.10); Median: quantile regression (τ = 0.50); Q90: quantile regression (τ = 0.90). Std. errors: Mean: heteroskedasticity-robust (HC3); Q10, Median, Q90: quantile sandwich (nid, Hall-Sheather).
+#> Note. Mean: linear regression; Q10: quantile regression (τ = 0.10); Median: quantile regression (τ = 0.50); Q90: quantile regression (τ = 0.90). Std. errors: Mean: heteroskedasticity-robust (HC3); Q10, Median, Q90: quantile sandwich (nid, Hall-Sheather).
 ```
 
 The wage gap of African-American men is −0.283 at the first decile and
@@ -946,7 +946,7 @@ table_regression(
   show_columns = c("b", "se", "ci"),
   digits = 3
 )
-#> Quantile regression (τ = 0.50) comparison: log(wage)
+#> Quantile regression (τ = 0.50) comparison: log(wage)
 #> 
 #>                                 nid                                iid                       ker       
 #>                  ─────────────────────────────────  ─────────────────────────────────  ─────────────── 
@@ -974,7 +974,7 @@ table_regression(
 #>  n             │                   2000                              
 #>  AIC           │                   3616.4                            
 #> 
-#> Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); iid: quantile (iid); ker: quantile kernel (ker); bootstrap: bootstrap (xy pairs, 500 replicates). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); iid: quantile (iid); ker: quantile kernel (ker); bootstrap: bootstrap (xy pairs, 500 replicates). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 [`summary()`](https://rdrr.io/r/base/summary.html) of quantreg does not
@@ -1003,7 +1003,7 @@ table_regression(
   show_columns = c("b", "se", "ci", "p"),
   digits = 3
 )
-#> Quantile regression (τ = 0.50) comparison: frate
+#> Quantile regression (τ = 0.50) comparison: frate
 #> 
 #>                                 nid                             Cluster bootstrap           
 #>                ─────────────────────────────────────  ───────────────────────────────────── 
@@ -1015,7 +1015,7 @@ table_regression(
 #>  n           │ 336                                    336                                   
 #>  AIC         │ 550.8                                  550.8                                 
 #> 
-#> Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); Cluster bootstrap: wild gradient cluster bootstrap (500 replicates), clusters by state. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Quantile regression (τ = 0.50) models. Std. errors: nid: quantile sandwich (nid, Hall-Sheather); Cluster bootstrap: wild gradient cluster bootstrap (500 replicates), clusters by state. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The standard error of the beer tax is more than three times larger once

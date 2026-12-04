@@ -111,9 +111,9 @@ defined for `coxph` and `survreg` fits only:
   the difference in cumulative incidence at `at_time`. They need
   `at_time`.
 
-- `"n_events"`: the event counts as `events/N`, per factor level and as
-  model totals on continuous rows, for right-censored `coxph` fits (and
-  binary outcomes outside this family).
+- `"n_events"`: the event counts as `events/total`, per factor level and
+  as model totals on continuous rows, for right-censored `coxph` fits
+  (and binary outcomes outside this family).
 
 The arguments shared with other classes take these values for survival
 models:
@@ -305,10 +305,10 @@ if (requireNamespace("survival", quietly = TRUE)) {
 #>    Female      │    0.60  0.10  [0.43, 0.83]   .002 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  228                               
-#>  N events      │  165                               
+#>  Events        │  165                               
 #>  AIC           │ 1489.7                             
 #> 
-#> Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 #> Cox proportional hazards regression: Surv(time, status)
 #> 
 #>  Variable      │    B     dRMST (365)      95% CI     
@@ -319,9 +319,9 @@ if (requireNamespace("survival", quietly = TRUE)) {
 #>    Female      │   -0.51        38.44  [15.13, 61.75] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  228                                 
-#>  N events      │  165                                 
+#>  Events        │  165                                 
 #>  AIC           │ 1489.7                               
 #> 
-#> Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). CI = confidence interval; AIC = Akaike information criterion.
 # }
 ```

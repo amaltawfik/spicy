@@ -242,10 +242,10 @@ correlation:</p>
 <span><span class="co">#&gt;    Cu175          <span style="color: #9E9E9E;">│</span>   1.77  1.88  [-1.90,  5.45]   .345 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 861                                 </span></span>
-<span><span class="co">#&gt;  N (Pig)          <span style="color: #9E9E9E;">│</span>  72                                 </span></span>
+<span><span class="co">#&gt;  Groups (Pig)     <span style="color: #9E9E9E;">│</span>  72                                 </span></span>
 <span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>  12                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: exchangeable (alpha = 0.77). Std. errors: robust sandwich (GEE), clusters by Pig. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: exchangeable (alpha = 0.77). Std. errors: robust sandwich (GEE), clusters by Pig. CI = confidence interval.</span></span></span></code></pre></div>
 <p>Three things to read off this table:</p>
 <ul>
 <li>
@@ -254,8 +254,8 @@ regression (GEE)</em> – the estimand is named, not implied.</li>
 <li>
 <strong>The fit statistics</strong> describe the sample the way the
 GEE literature (and Stata’s <code>xtgee</code> header) does: the number
-of observations, the number of clusters (<code>N (Pig)</code>), and the
-largest cluster. These are the clusters the sandwich variance is
+of observations, the number of clusters (<code>Groups (Pig)</code>), and
+the largest cluster. These are the clusters the sandwich variance is
 actually computed over – see the section on unsorted data below.</li>
 <li>
 <strong>The footer</strong> carries two disclosures.
@@ -305,7 +305,7 @@ available as opt-in fit statistics:</p>
 <span><span class="co">#&gt;    Cu175        <span style="color: #9E9E9E;">│</span>     1.76  1.88   .350      1.77  1.88   .345      1.21  1.79 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n              <span style="color: #9E9E9E;">│</span>   861                    861                    861          </span></span>
-<span><span class="co">#&gt;  N (Pig)        <span style="color: #9E9E9E;">│</span>    72                     72                     72          </span></span>
+<span><span class="co">#&gt;  Groups (Pig)   <span style="color: #9E9E9E;">│</span>    72                     72                     72          </span></span>
 <span><span class="co">#&gt;  QIC            <span style="color: #9E9E9E;">│</span> 43158.6                43158.7                45131.0        </span></span>
 <span><span class="co">#&gt;  QICu           <span style="color: #9E9E9E;">│</span> 43107.2                43107.6                45087.0        </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -320,7 +320,7 @@ available as opt-in fit statistics:</p>
 <span><span class="co">#&gt;    Cu035        <span style="color: #9E9E9E;">│</span>  .744 </span></span>
 <span><span class="co">#&gt;    Cu175        <span style="color: #9E9E9E;">│</span>  .500 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE) models. Independence: GEE working correlation: independence. Exchangeable: GEE working correlation: exchangeable (alpha = 0.77). AR(1): GEE working correlation: ar1 (alpha = 0.94). Std. errors: robust sandwich (GEE), clusters by Pig. QIC = quasi-likelihood under the independence model criterion; QICu = quasi-likelihood under the independence model criterion, penalized by the number of parameters.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE) models. Independence: GEE working correlation: independence. Exchangeable: GEE working correlation: exchangeable (alpha = 0.77). AR(1): GEE working correlation: ar1 (alpha = 0.94). Std. errors: robust sandwich (GEE), clusters by Pig. QIC = quasi-likelihood under the independence model criterion; QICu = quasi-likelihood under the independence model criterion, penalized by the number of parameters.</span></span></span></code></pre></div>
 <p>The division of labor between the two criteria is Pan’s (2001): pick
 the working correlation by the smallest <strong>QIC</strong>; use
 <strong>QICu</strong> only for comparing <em>mean models</em> (covariate
@@ -367,10 +367,10 @@ fragments – a classic and silent GEE pitfall:</p>
 <span><span class="co">#&gt;  x                <span style="color: #9E9E9E;">│</span>   1.12  0.18  [ 0.77, 1.48]  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 120                                </span></span>
-<span><span class="co">#&gt;  N (id)           <span style="color: #9E9E9E;">│</span> 118                                </span></span>
+<span><span class="co">#&gt;  Groups (id)      <span style="color: #9E9E9E;">│</span> 118                                </span></span>
 <span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>   2                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: independence. Std. errors: robust sandwich (GEE), clusters by id. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: independence. Std. errors: robust sandwich (GEE), clusters by id. CI = confidence interval.</span></span></span></code></pre></div>
 <p>The table reports well over a hundred clusters for what the analyst
 knows to be 30 subjects – because that is what the model actually used.
 <code><a href="../reference/table_regression.html">table_regression()</a></code> deliberately reads the cluster structure
@@ -396,10 +396,10 @@ observations are MCAR.</p>
 <span><span class="co">#&gt;  x                <span style="color: #9E9E9E;">│</span>   1.12  0.19  [ 0.76, 1.49]  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 120                                </span></span>
-<span><span class="co">#&gt;  N (id)           <span style="color: #9E9E9E;">│</span>  30                                </span></span>
+<span><span class="co">#&gt;  Groups (id)      <span style="color: #9E9E9E;">│</span>  30                                </span></span>
 <span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>   4                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: independence. Std. errors: robust sandwich (GEE), clusters by id. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: independence. Std. errors: robust sandwich (GEE), clusters by id. CI = confidence interval.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="few-clusters-the-jackknife-variants">Few clusters: the jackknife variants<a class="anchor" aria-label="anchor" href="#few-clusters-the-jackknife-variants"></a>
@@ -437,10 +437,10 @@ on the fit, and the table reads and names whatever the fit computed:</p>
 <span><span class="co">#&gt;    Cu175          <span style="color: #9E9E9E;">│</span>   1.77  1.88  [-1.90,  5.45]   .344 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 861                                 </span></span>
-<span><span class="co">#&gt;  N (Pig)          <span style="color: #9E9E9E;">│</span>  72                                 </span></span>
+<span><span class="co">#&gt;  Groups (Pig)     <span style="color: #9E9E9E;">│</span>  72                                 </span></span>
 <span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>  12                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: exchangeable (alpha = 0.77). Std. errors: one-step jackknife (GEE), clusters by Pig. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: exchangeable (alpha = 0.77). Std. errors: one-step jackknife (GEE), clusters by Pig. CI = confidence interval.</span></span></span></code></pre></div>
 <p>The footer now reads <em>One-step jackknife (GEE), clusters by
 Pig</em> – the displayed uncertainty is always the fit’s own, never a
 spicy recomputation.</p>
@@ -451,8 +451,8 @@ spicy recomputation.</p>
 <p>The <code>respiratory</code> trial (111 patients, four visits)
 illustrates the full workflow for a binary outcome.
 <code>exponentiate = TRUE</code> displays population-averaged odds
-ratios, and the opt-in <code>"n_events"</code> column adds events/N per
-group – computed on the estimation sample:</p>
+ratios, and the opt-in <code>"n_events"</code> column adds events/total
+per group – computed on the estimation sample:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">respiratory</span>, package <span class="op">=</span> <span class="st">"geepack"</span><span class="op">)</span></span>
 <span><span class="va">respiratory</span><span class="op">$</span><span class="va">outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">respiratory</span><span class="op">$</span><span class="va">outcome</span><span class="op">)</span></span>
@@ -475,20 +475,20 @@ group – computed on the estimation sample:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Population-averaged logistic regression (GEE): outcome</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Variable         <span style="color: #9E9E9E;">│</span> Events/N   OR      95% CI        p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────────┼──────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  (Intercept)      <span style="color: #9E9E9E;">│</span>  248/444  0.45  [0.18,  1.10]   .080 </span></span>
-<span><span class="co">#&gt;  treat:           <span style="color: #9E9E9E;">│</span>                                      </span></span>
-<span><span class="co">#&gt;    P (ref.)       <span style="color: #9E9E9E;">│</span>  101/228   –          –         –    </span></span>
-<span><span class="co">#&gt;    A              <span style="color: #9E9E9E;">│</span>  147/216  3.44  [1.81,  6.54]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age              <span style="color: #9E9E9E;">│</span>  248/444  0.99  [0.97,  1.01]   .338 </span></span>
-<span><span class="co">#&gt;  baseline         <span style="color: #9E9E9E;">│</span>  248/444  7.26  [3.86, 13.64]  &lt;.001 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span>      444                             </span></span>
-<span><span class="co">#&gt;  N (subject)      <span style="color: #9E9E9E;">│</span>      111                             </span></span>
-<span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>        4                             </span></span>
+<span><span class="co">#&gt;  Variable         <span style="color: #9E9E9E;">│</span> Events/total   OR      95% CI        p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────────┼──────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)      <span style="color: #9E9E9E;">│</span>      248/444  0.45  [0.18,  1.10]   .080 </span></span>
+<span><span class="co">#&gt;  treat:           <span style="color: #9E9E9E;">│</span>                                          </span></span>
+<span><span class="co">#&gt;    P (ref.)       <span style="color: #9E9E9E;">│</span>      101/228   –          –         –    </span></span>
+<span><span class="co">#&gt;    A              <span style="color: #9E9E9E;">│</span>      147/216  3.44  [1.81,  6.54]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  age              <span style="color: #9E9E9E;">│</span>      248/444  0.99  [0.97,  1.01]   .338 </span></span>
+<span><span class="co">#&gt;  baseline         <span style="color: #9E9E9E;">│</span>      248/444  7.26  [3.86, 13.64]  &lt;.001 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span>          444                             </span></span>
+<span><span class="co">#&gt;  Groups (subject) <span style="color: #9E9E9E;">│</span>          111                             </span></span>
+<span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>            4                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: robust sandwich (GEE), clusters by subject. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: robust sandwich (GEE), clusters by subject. CI = confidence interval.</span></span></span></code></pre></div>
 <p>This odds ratio is marginal: it compares the odds of a positive
 outcome between the treated and untreated <em>populations</em>. The
 subject-specific odds ratio from the matching mixed model is larger –
@@ -507,20 +507,20 @@ sandwich covariance automatically:</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Population-averaged logistic regression (GEE): outcome</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Variable         <span style="color: #9E9E9E;">│</span>   B      AME      95% CI        p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────────┼─────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  (Intercept)      <span style="color: #9E9E9E;">│</span>  -0.80                              </span></span>
-<span><span class="co">#&gt;  treat:           <span style="color: #9E9E9E;">│</span>                                     </span></span>
-<span><span class="co">#&gt;    P (ref.)       <span style="color: #9E9E9E;">│</span>    –      –          –         –    </span></span>
-<span><span class="co">#&gt;    A              <span style="color: #9E9E9E;">│</span>   1.23   0.24  [ 0.12, 0.36]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age              <span style="color: #9E9E9E;">│</span>  -0.01  -0.00  [-0.01, 0.00]   .332 </span></span>
-<span><span class="co">#&gt;  baseline         <span style="color: #9E9E9E;">│</span>   1.98   0.41  [ 0.30, 0.53]  &lt;.001 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 444                                 </span></span>
-<span><span class="co">#&gt;  N (subject)      <span style="color: #9E9E9E;">│</span> 111                                 </span></span>
-<span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>   4                                 </span></span>
+<span><span class="co">#&gt;  Variable         <span style="color: #9E9E9E;">│</span>   B     AME      95% CI        p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────────┼────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)      <span style="color: #9E9E9E;">│</span>  -0.80                             </span></span>
+<span><span class="co">#&gt;  treat:           <span style="color: #9E9E9E;">│</span>                                    </span></span>
+<span><span class="co">#&gt;    P (ref.)       <span style="color: #9E9E9E;">│</span>    –     –          –         –    </span></span>
+<span><span class="co">#&gt;    A              <span style="color: #9E9E9E;">│</span>   1.23  0.24  [ 0.12, 0.36]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  age              <span style="color: #9E9E9E;">│</span>  -0.01  0.00  [-0.01, 0.00]   .332 </span></span>
+<span><span class="co">#&gt;  baseline         <span style="color: #9E9E9E;">│</span>   1.98  0.41  [ 0.30, 0.53]  &lt;.001 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 444                                </span></span>
+<span><span class="co">#&gt;  Groups (subject) <span style="color: #9E9E9E;">│</span> 111                                </span></span>
+<span><span class="co">#&gt;  Max cluster size <span style="color: #9E9E9E;">│</span>   4                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Std. errors: robust sandwich (GEE), clusters by subject. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Std. errors: robust sandwich (GEE), clusters by subject. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.</span></span></span></code></pre></div>
 <p>The AME column reads on the probability scale: 0.24 for the treatment
 row means a 24-percentage-point higher population-averaged probability
 of a positive outcome in the treated population than under placebo.</p>
@@ -577,7 +577,7 @@ manuscript:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <style></style>
 <div class="tabwid" style="overflow-x:auto;width:100%;">
-<style>.cl-32f0d505{}.cl-f7e228c2{font-family:'Calibri';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-3377d6ea{font-family:'Calibri';font-size:10pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-958f722c{font-family:'Calibri';font-size:10pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-0e7c069b{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1.164;background-color:transparent;}.cl-b21ffd22{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1.164;background-color:transparent;}.cl-472a58e3{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:20pt;padding-right:5pt;line-height: 1.164;background-color:transparent;}.cl-9ba48905{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-565d1ccc{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e2f8544d{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aea72dc0{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-eb4c0d79{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4612496f{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6974db4e{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3285c94c{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2883209f{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f81056cc{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ef78caef{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e4e5ca69{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-64875b6d{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b9ddb5ff{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-28bb537a{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-bb36a24f{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2292521f{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c66f2736{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-afa9a3a2{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dbb3416e{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-616e2e2c{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-21ba1e8f{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c77aff08{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-05a62cdf{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0ff72bf6{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-89c52094{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-88f5e1c1{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0daec708{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2741af5a{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-de4a8643{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-683b5a89{width:1.514in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2245e291{width:1.063in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6b90599a{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2c715507{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-124a7457{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f7e228c2{font-family:'Calibri';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}</style>
+<style>.cl-32f0d505{}.cl-f7e228c2{font-family:'Calibri';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-3377d6ea{font-family:'Calibri';font-size:10pt;font-weight:normal;font-style:italic;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-958f722c{font-family:'Calibri';font-size:10pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}.cl-0e7c069b{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1.164;background-color:transparent;}.cl-b21ffd22{margin:0;text-align:center;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:5pt;padding-right:5pt;line-height: 1.164;background-color:transparent;}.cl-472a58e3{margin:0;text-align:left;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);padding-bottom:5pt;padding-top:5pt;padding-left:20pt;padding-right:5pt;line-height: 1.164;background-color:transparent;}.cl-ab3f89ec{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-ce96652b{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-e2f8544d{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-aea72dc0{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-eb4c0d79{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-4612496f{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 1.00);border-top: 1pt solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d4a1b1ea{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-681db8df{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2883209f{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f81056cc{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(255, 255, 255, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-680a7649{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-32fc5500{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-64875b6d{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-b9ddb5ff{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-28bb537a{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-3cca1197{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-1451cbfe{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c66f2736{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-afa9a3a2{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-dbb3416e{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0.5pt solid rgba(204, 204, 204, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-da5ef74c{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-fe814b7f{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-c77aff08{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-05a62cdf{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0ff72bf6{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(0, 0, 0, 1.00);border-top: 0.5pt solid rgba(204, 204, 204, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-eba71113{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-8c01614b{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-0daec708{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2741af5a{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-de4a8643{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 1pt solid rgba(0, 0, 0, 1.00);border-top: 0 solid rgba(0, 0, 0, 1.00);border-left: 0 solid rgba(0, 0, 0, 1.00);border-right: 0 solid rgba(0, 0, 0, 1.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-533bce7a{width:1.555in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-d7f3f389{width:1.203in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-6b90599a{width:0.653in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-2c715507{width:0.75in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-124a7457{width:0.753in;background-color:transparent;vertical-align: middle;border-bottom: 0 solid rgba(255, 255, 255, 0.00);border-top: 0 solid rgba(255, 255, 255, 0.00);border-left: 0 solid rgba(255, 255, 255, 0.00);border-right: 0 solid rgba(255, 255, 255, 0.00);margin-bottom:0;margin-top:0;margin-left:0;margin-right:0;}.cl-f7e228c2{font-family:'Calibri';font-size:11pt;font-weight:normal;font-style:normal;text-decoration:none;color:rgba(0, 0, 0, 1.00);background-color:transparent;}</style>
 <div class="spicy-ft-outer" style="text-align: center;">
 <div class="spicy-ft-wrap" style="display: inline-block; max-width: 100%; text-align: left; vertical-align: top;">
 <style>.spicy-ft-outer table { border-collapse: collapse; }.spicy-ft-outer thead tr:first-child:not(:last-child) th { border-bottom: 0 none !important; }.spicy-ft-outer thead tr:nth-child(2) th { border-top: 0 none !important; }.spicy-ft-outer thead tr:first-child:not(:last-child) th[colspan]:not([colspan="1"]) { position: relative; }.spicy-ft-outer thead tr:first-child:not(:last-child) th[colspan]:not([colspan="1"])::after { content: ""; position: absolute; left: 0.5em; right: 0.5em; bottom: 0; border-bottom: 1pt solid black; }</style>
@@ -588,14 +588,14 @@ outcome</span>
 </caption>
 <thead>
 <tr style="overflow-wrap:break-word;">
-<th class="cl-9ba48905">
+<th class="cl-ab3f89ec">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">Variable</span>
 </p>
 </th>
-<th class="cl-565d1ccc">
+<th class="cl-ce96652b">
 <p class="cl-b21ffd22">
-<span class="cl-f7e228c2">Events/N</span>
+<span class="cl-f7e228c2">Events/total</span>
 </p>
 </th>
 <th class="cl-e2f8544d">
@@ -615,12 +615,12 @@ outcome</span>
 </th>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<th class="cl-6974db4e">
+<th class="cl-d4a1b1ea">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2"></span>
 </p>
 </th>
-<th class="cl-3285c94c">
+<th class="cl-681db8df">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2"></span>
 </p>
@@ -649,12 +649,12 @@ outcome</span>
 </thead>
 <tbody>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ef78caef">
+<td class="cl-680a7649">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">(Intercept)</span>
 </p>
 </td>
-<td class="cl-e4e5ca69">
+<td class="cl-32fc5500">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">248/444 </span>
 </p>
@@ -681,12 +681,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ef78caef">
+<td class="cl-680a7649">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">treat:</span>
 </p>
 </td>
-<td class="cl-e4e5ca69">
+<td class="cl-32fc5500">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2"></span>
 </p>
@@ -713,12 +713,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ef78caef">
+<td class="cl-680a7649">
 <p class="cl-472a58e3">
 <span class="cl-f7e228c2">P (ref.)</span>
 </p>
 </td>
-<td class="cl-e4e5ca69">
+<td class="cl-32fc5500">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">101/228 </span>
 </p>
@@ -745,12 +745,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ef78caef">
+<td class="cl-680a7649">
 <p class="cl-472a58e3">
 <span class="cl-f7e228c2">A</span>
 </p>
 </td>
-<td class="cl-e4e5ca69">
+<td class="cl-32fc5500">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">147/216 </span>
 </p>
@@ -777,12 +777,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ef78caef">
+<td class="cl-680a7649">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">age</span>
 </p>
 </td>
-<td class="cl-e4e5ca69">
+<td class="cl-32fc5500">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">248/444 </span>
 </p>
@@ -809,12 +809,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-bb36a24f">
+<td class="cl-3cca1197">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">baseline</span>
 </p>
 </td>
-<td class="cl-2292521f">
+<td class="cl-1451cbfe">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">248/444 </span>
 </p>
@@ -841,12 +841,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-616e2e2c">
+<td class="cl-da5ef74c">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">n</span>
 </p>
 </td>
-<td class="cl-21ba1e8f">
+<td class="cl-fe814b7f">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">    444 </span>
 </p>
@@ -873,12 +873,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-ef78caef">
+<td class="cl-680a7649">
 <p class="cl-0e7c069b">
-<span class="cl-f7e228c2">N (subject)</span>
+<span class="cl-f7e228c2">Groups (subject)</span>
 </p>
 </td>
-<td class="cl-e4e5ca69">
+<td class="cl-32fc5500">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">    111 </span>
 </p>
@@ -905,12 +905,12 @@ outcome</span>
 </td>
 </tr>
 <tr style="overflow-wrap:break-word;">
-<td class="cl-89c52094">
+<td class="cl-eba71113">
 <p class="cl-0e7c069b">
 <span class="cl-f7e228c2">Max cluster size</span>
 </p>
 </td>
-<td class="cl-88f5e1c1">
+<td class="cl-8c01614b">
 <p class="cl-b21ffd22">
 <span class="cl-f7e228c2">      4 </span>
 </p>
@@ -940,11 +940,11 @@ outcome</span>
 </table>
 <div class="spicy-ft-note" style="width: min-content; min-width: 100%; box-sizing: border-box; padding: 0.5rem 0.5rem 0.2rem 0.5rem; font-family: Calibri, 'Calibri', Arial, sans-serif; font-size: 0.875rem; line-height: 1.25; text-align: left;">
 <em>Note.</em> Population-averaged logistic regression (GEE). GEE
-working correlation: exchangeable (alpha = 0.35). Coefficients
+working correlation: exchangeable (alpha = 0.35). Coefficients
 exponentiated and displayed as OR; CI bounds exponentiated. The
 (Intercept) row estimates the baseline odds. Std. errors: robust
-sandwich (GEE), clusters by subject. CI = confidence interval; LL =
-lower limit; UL = upper limit.
+sandwich (GEE), clusters by subject. CI = confidence interval;
+LL = lower limit; UL = upper limit.
 </div>
 </div>
 </div>

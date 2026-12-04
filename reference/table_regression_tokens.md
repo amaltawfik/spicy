@@ -108,13 +108,13 @@ Each token = one displayed column.
   `coxph`, ...), where only competing pseudo-\\R^2\\ measures exist:
   name the one you want in `show_fit_stats`.
 
-- Sample columns: `"n"` – per-row N, populated by
+- Sample columns: `"n"` – per-row n, headed "n", populated by
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   screens (each predictor block is its own fit); models without per-row
-  N data drop the column. `"n_events"` – outcome event counts as
-  `events/N`, per factor level (reference row included) and model totals
-  on continuous rows, computed on each model's own estimation sample
-  (STROBE item 16's "data behind the measures of association";
+  n data drop the column. `"n_events"` – outcome event counts as
+  `events/total`, per factor level (reference row included) and model
+  totals on continuous rows, computed on each model's own estimation
+  sample (STROBE item 16's "data behind the measures of association";
   NEJM-style `no. of events/total no.`). Binary (binomial) outcomes and
   right-censored `coxph` fits – other models raise
   `spicy_invalid_input`.
@@ -323,9 +323,9 @@ refuses the token.
   only when the fit estimated it (blank under `scale.fix = TRUE`,
   matching geepack's own summary); `"max_cluster_size"` – the largest
   cluster in the estimation sample (on by default with `"n_groups"`,
-  which renders the `N (<id>)` cluster count). Cluster statistics count
-  the clusters geepack itself used (`geese$clusz`, consecutive runs of
-  `id =` values), so they always describe the displayed sandwich
+  which renders the `Groups (<id>)` cluster count). Cluster statistics
+  count the clusters geepack itself used (`geese$clusz`, consecutive
+  runs of `id =` values), so they always describe the displayed sandwich
   inference. Refused when no model in the table is a geeglm fit; the
   likelihood-based tokens (`"aic"`, pseudo-\\R^2\\, ...) are refused in
   return for all-GEE tables – quasi-likelihood has no likelihood.
@@ -724,5 +724,5 @@ print(table_regression(
 #>  σ̂           │   2.59                                     
 #>  AIC         │ 156.7                                      
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.
+#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.
 ```

@@ -72,7 +72,7 @@ and Quarto 1.7 or later).
 code_book(sochealth, sex, age, smoking, bmi)
 #> Codebook
 #> 
-#> Date: 2026-11-28
+#> Date: 2026-12-04
 #> Observations: 1200
 #> Variables: 4
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -141,7 +141,7 @@ chi-squared test, and Cramér’s V:
 ``` r
 
 cross_tab(sochealth, smoking, education)
-#> Crosstable: smoking x education (N)
+#> Crosstable: smoking x education (n)
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -150,9 +150,9 @@ cross_tab(sochealth, smoking, education)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 ```
 
 Add percentages with `percent`:
@@ -168,11 +168,11 @@ cross_tab(sochealth, smoking, education, percent = "column")
 #>  Yes      │              30.4               21.3        15.1 │    21.2 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │             100.0              100.0       100.0 │   100.0 
-#>  N        │               257                527         391 │    1175 
+#>  n        │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 ```
 
 Group by a third variable with `by`:
@@ -180,7 +180,7 @@ Group by a third variable with `by`:
 ``` r
 
 cross_tab(sochealth, smoking, education, by = sex)
-#> Crosstable: smoking x education (N) | sex = Female
+#> Crosstable: smoking x education (n) | sex = Female
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -189,11 +189,11 @@ cross_tab(sochealth, smoking, education, by = sex)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               133                282         191 │     606 
 #> 
-#> χ²(2) = 7.1, p = .029
-#> Cramér's V = 0.11
-#> Missing values removed: smoking (14).
+#> χ²(2) = 7.1, p = .029
+#> Cramér's V = 0.11
+#> Missing values removed: 14 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex = Male
+#> Crosstable: smoking x education (n) | sex = Male
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -202,9 +202,9 @@ cross_tab(sochealth, smoking, education, by = sex)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               124                245         200 │     569 
 #> 
-#> χ²(2) = 15.6, p < .001
-#> Cramér's V = 0.17
-#> Missing values removed: smoking (11).
+#> χ²(2) = 15.6, p < .001
+#> Cramér's V = 0.17
+#> Missing values removed: 11 for smoking.
 ```
 
 When both variables are ordered factors,
@@ -215,7 +215,7 @@ Cramér’s V:
 ``` r
 
 cross_tab(sochealth, self_rated_health, education)
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -226,9 +226,9 @@ cross_tab(sochealth, self_rated_health, education)
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │               260                527         393 │    1180 
 #> 
-#> χ²(6) = 73.2, p < .001
-#> Kendall's Tau-b = 0.20
-#> Missing values removed: self_rated_health (20).
+#> χ²(6) = 73.2, p < .001
+#> Kendall's Tau-b = 0.20
+#> Missing values removed: 20 for self_rated_health.
 ```
 
 ## Association measures
@@ -320,7 +320,7 @@ table_categorical(
 #>    No              │            
 #>    Yes             │            
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 ```
 
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
@@ -359,7 +359,7 @@ table_continuous(
 #>                  │ Upper secondary  534        
 #>                  │ Tertiary         399        
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```
 
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
@@ -384,7 +384,7 @@ table_continuous_lm(
 #>  wellbeing_score │ 67.16   71.05  3.89  2.12  5.65  <.001  0.02  1200 
 #>  bmi             │ 25.69   26.20  0.51  0.09  0.93   .018  0.00  1188 
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: bmi (12). P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. P-values: t-test from the linear model. Std. errors: heteroskedasticity-robust (HC3). Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 ```
 
 By default every `table_*` helper formats to APA conventions. To match a
@@ -513,7 +513,7 @@ table_regression(fit)
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 For detailed guidance, start with the core

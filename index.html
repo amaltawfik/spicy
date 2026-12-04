@@ -139,7 +139,7 @@
 <li>
 <strong>Regression tables</strong> with <code><a href="reference/table_regression.html">table_regression()</a></code> for one or more fitted models side by side, across 39 model classes in 12 families (see <em>Supported models</em> below): classical / heteroskedasticity-robust / cluster-robust / bootstrap / jackknife variance with each class’s field-standard backend, standardized coefficients, family-aware <code>exponentiate</code> (OR / IRR / HR / RR / MR, link-gated), Wald or profile-likelihood CIs, average marginal effects (per-category for ordinal and multinomial models), partial <em>f²</em> / <em>η²</em> / <em>ω²</em> / <em>χ²</em> effect sizes, class-aware fit statistics (pseudo-<em>R²</em>, Nakagawa marginal / conditional <em>R²</em>, ICC), hierarchical model comparisons with the correct nested test per class (a Wald test on the requested matrix under a robust or cluster-robust <code>vcov</code>), and multiple-comparison adjustment. Mixed models report their random effects as table rows with an optional boundary-correct per-term test; ordinal models report their thresholds, and cumulative-link mixed models (<code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm()</a></code>, <code>glmmTMB</code> with the ordinal family) both; zero-inflated and hurdle models report every model component. Survival models go beyond hazard ratios: adjusted restricted-mean-survival-time and risk differences by g-computation (<code>tau</code> / <code>at_time</code>), for <code>coxph</code> fits (stratified included) and <code>survreg</code> AFT fits, in single tables and in the univariable screen.</li>
 <li>
-<strong>Univariable screening</strong> with <code><a href="reference/table_regression_uv.html">table_regression_uv()</a></code>: one-predictor-at-a-time models merged with the multivariable fit, per-predictor N and events, for <code>glm</code>, <code>lm</code>, and Cox outcomes.</li>
+<strong>Univariable screening</strong> with <code><a href="reference/table_regression_uv.html">table_regression_uv()</a></code>: one-predictor-at-a-time models merged with the multivariable fit, per-predictor n and events, for <code>glm</code>, <code>lm</code>, and Cox outcomes.</li>
 <li>
 <strong>Journal styles</strong> with <code><a href="reference/spicy_style.html">spicy_style()</a></code>: <code>style = "jama"</code>, <code>"nejm"</code>, <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, or <code>"aer"</code> restyles any table, every rule sourced from each style’s published guidelines. For a French table, <code>options(spicy.language = "fr")</code> gives the words and the French typography together.</li>
 <li>
@@ -158,7 +158,7 @@
 </h2>
 <ul>
 <li>
-<strong>One table, every output, verified.</strong> The console rendering and the gt, tinytable, flextable, Word, Excel, and clipboard outputs are kept cell-for-cell identical by dedicated parity test batteries – significance stars, <code>events/N</code> counts, reference rows, block structure, captions, and disclosure notes included. What you publish is what you saw.</li>
+<strong>One table, every output, verified.</strong> The console rendering and the gt, tinytable, flextable, Word, Excel, and clipboard outputs are kept cell-for-cell identical by dedicated parity test batteries – significance stars, <code>events/total</code> counts, reference rows, block structure, captions, and disclosure notes included. What you publish is what you saw.</li>
 <li>
 <strong>Numbers validated against reference implementations.</strong> Estimates, standard errors, and association measures are pinned, to the digit, against independent software and packages (SPSS/PSPP conventions for contingency measures, Stata conventions for cluster-robust variance, <code><a href="https://rdrr.io/pkg/survival/man/concordance.html" class="external-link">survival::concordance()</a></code>, exact order-statistic confidence intervals for medians), and each convention is documented where the number is produced.</li>
 <li>
@@ -363,11 +363,11 @@
 <span><span class="co">#&gt;  Yes      │              30.4               21.3        15.1 │    21.2 </span></span>
 <span><span class="co">#&gt; ──────────┼──────────────────────────────────────────────────┼─────────</span></span>
 <span><span class="co">#&gt;  Total    │             100.0              100.0       100.0 │   100.0 </span></span>
-<span><span class="co">#&gt;  N        │               257                527         391 │    1175 </span></span>
+<span><span class="co">#&gt;  n        │               257                527         391 │    1175 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; χ²(2) = 21.6, p &lt; .001</span></span>
-<span><span class="co">#&gt; Cramér's V = 0.14</span></span>
-<span><span class="co">#&gt; Missing values removed: smoking (25).</span></span></code></pre></div>
+<span><span class="co">#&gt; χ²(2) = 21.6, p &lt; .001</span></span>
+<span><span class="co">#&gt; Cramér's V = 0.14</span></span>
+<span><span class="co">#&gt; Missing values removed: 25 for smoking.</span></span></code></pre></div>
 <p>See <a href="https://amaltawfik.github.io/spicy/articles/frequency-tables.html">Frequency tables and cross-tabulations</a> for <code><a href="reference/freq.html">freq()</a></code>, <code><a href="reference/cross_tab.html">cross_tab()</a></code>, percentages, weights, and tests.</p>
 </div>
 <div class="section level3">
@@ -411,7 +411,7 @@
 <span><span class="co">#&gt;    No                │  650    54.2  </span></span>
 <span><span class="co">#&gt;    Yes               │  550    45.8  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. N = 1200.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. N = 1200.</span></span></code></pre></div>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/table_categorical.html">table_categorical</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span>,</span>
@@ -448,7 +448,7 @@
 <span><span class="co">#&gt;    No              │            </span></span>
 <span><span class="co">#&gt;    Yes             │            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.</span></span></code></pre></div>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/table_continuous.html">table_continuous</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span>,</span>
@@ -463,7 +463,7 @@
 <span><span class="co">#&gt;  bmi             │ 25.93  3.72  16.00  38.90  25.72  26.14  1188 </span></span>
 <span><span class="co">#&gt;  life_sat_health │  3.55  1.25   1.00   5.00   3.48   3.62  1192 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. N = 1200. Missing values removed: bmi (12), life_sat_health (8). CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. N = 1200. Missing values removed: 12 for bmi, 8 for life_sat_health. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></code></pre></div>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/table_continuous.html">table_continuous</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span>,</span>
@@ -494,7 +494,7 @@
 <span><span class="co">#&gt;                  │ Upper secondary  534        </span></span>
 <span><span class="co">#&gt;                  │ Tertiary         399        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: bmi (12), life_sat_health (8). P-values: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/table_continuous_lm.html">table_continuous_lm</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span>,</span>
@@ -529,7 +529,7 @@
 <span><span class="co">#&gt;  R²              │    0.02                              </span></span>
 <span><span class="co">#&gt;  Adj. R²         │    0.02                              </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></code></pre></div>
 <p>Regression tables cover 39 model classes with the conventions of each family. A mixed-effects fit, for example, reports its random effects as rows (SD, correlation, residual – each with SE and CI), the ICC and group sizes as fit statistics, and the likelihood-ratio test of the random part with the boundary-correct chi-bar-squared p-value:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/lme4/lme4/" class="external-link">lme4</a></span><span class="op">)</span></span>
@@ -549,13 +549,13 @@
 <span><span class="co">#&gt;    σ (Residual)                  │   25.59  1.51  [ 22.80,  28.72]   –    </span></span>
 <span><span class="co">#&gt; ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span><span class="co">#&gt;  n                               │  180                                   </span></span>
-<span><span class="co">#&gt;  N (Subject)                     │   18                                   </span></span>
+<span><span class="co">#&gt;  Groups (Subject)                │   18                                   </span></span>
 <span><span class="co">#&gt;  R² (marginal)                   │    0.28                                </span></span>
 <span><span class="co">#&gt;  R² (conditional)                │    0.80                                </span></span>
 <span><span class="co">#&gt;  AIC                             │ 1755.6                                 </span></span>
 <span><span class="co">#&gt;  BIC                             │ 1774.8                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></code></pre></div>
 <p>See <a href="https://amaltawfik.github.io/spicy/articles/table-categorical.html">Categorical summary tables</a> for categorical summaries, <a href="https://amaltawfik.github.io/spicy/articles/table-continuous.html">Continuous summary tables</a> for continuous summaries and group comparisons, <a href="https://amaltawfik.github.io/spicy/articles/table-continuous-lm.html">Model-based continuous summary tables</a> for weighted or robust linear-model reporting, <a href="https://amaltawfik.github.io/spicy/articles/table-regression.html">Publication-ready regression tables</a> for <code><a href="reference/table_regression.html">table_regression()</a></code> across model families, and <a href="https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html">Summary tables for reporting</a> for an overview of summary tables.</p>
 <p>The same numbers can be laid out outcome-first: one outcome, several groupings, one block per grouping.</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
@@ -581,7 +581,7 @@
 <span><span class="co">#&gt;    Yes       │ 25.93  3.58  16.80  35.30  25.48  26.38   248       </span></span>
 <span><span class="co">#&gt;    (Missing) │ 24.74  3.63  17.60  32.50  23.24  26.23    25       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. N = 1200. Missing values removed: bmi (12). P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. N = 1200. Missing values removed: 12 for bmi. P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span></code></pre></div>
 <p>A “check all that apply” question gets a table of its own, one row per item. In <code>sochealth</code>, five logical items record the sources of health information a respondent used in the past 12 months. The article <a href="https://amaltawfik.github.io/spicy/articles/table-multiresponse.html">Multiple-response questions</a> explains the bases, the percentages and the tests.</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="reference/table_multiresponse.html">table_multiresponse</a></span><span class="op">(</span></span>
@@ -604,7 +604,7 @@
 <span><span class="co">#&gt; ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span><span class="co">#&gt;  Base               │  599            565            1164                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(4.61) = 18.78, p = .002.</span></span></code></pre></div>
+<span><span class="co">#&gt; Note. Multiple answers possible: percentages can sum to more than 100%. Base: respondents who answered the question (excluded: 36 with no answer to the question). Item p-values: Pearson chi-squared test of each item by group. Adjusted for 5 tests (Holm method). Overall group comparison: Rao-Scott second-order corrected chi-squared test of multiple marginal independence, χ²(4.61) = 18.78, p = .002.</span></span></code></pre></div>
 </div>
 <div class="section level3">
 <h3 id="row-wise-summaries">Row-wise summaries<a class="anchor" aria-label="anchor" href="#row-wise-summaries"></a>

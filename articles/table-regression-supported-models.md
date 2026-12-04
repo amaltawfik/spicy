@@ -312,7 +312,7 @@ clustered bootstrap as `vcov` options), and the `fixest` estimators.
 Absorbed fixed effects – a `fixest` fit, or an `estimatr` fit built with
 `fixed_effects =` – render as a default-on `Fixed effects:` block – one
 Yes / No row per factor, blank for models without the concept in a mixed
-table – with per-factor `N (<factor>)` counts through the opt-in
+table – with per-factor `Groups (<factor>)` counts through the opt-in
 `"n_groups"` token and the within R-squared through `"within_r2"` (a
 `fixest` default). See [*Robust, IV, quantile and panel regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-robust.md).
@@ -463,7 +463,7 @@ table_regression(fit_ar, fallback = "parameters")
 #>  n         │ 48                               
 #>  AIC       │ 64.8                             
 #> 
-#> Note. Regression. Estimates, standard errors, tests and intervals as returned by parameters::model_parameters(). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Regression. Estimates, standard errors, tests and intervals as returned by parameters::model_parameters(). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The table holds one coefficient per row, n and the AIC, and its note

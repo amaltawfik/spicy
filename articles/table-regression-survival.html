@@ -200,10 +200,10 @@ the model-fit block reports what a survival reader expects instead: the
 <span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span>    1.60  0.18  [1.28, 2.00]  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226                               </span></span>
-<span><span class="co">#&gt;  N events      <span style="color: #9E9E9E;">│</span>  163                               </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>  163                               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1454.2                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Reading the table:</p>
 <ul>
 <li>
@@ -216,9 +216,10 @@ for the log-hazard <code>B</code> column.</li>
 <code>summary.coxph()</code> and Stata <code>stcox</code>; the statistic
 and p-value are invariant under the exponentiation.</li>
 <li>The fit block carries the Cox default,
-<code>show_fit_stats = c("nobs", "n_events", "aic")</code>: <strong>N
-events</strong> (163 deaths among 226 patients — the precision and power
-of a survival model are governed chiefly by its event count, not its
+<code>show_fit_stats = c("nobs", "n_events", "aic")</code>:
+<strong>Events</strong> (163 deaths among 226 patients — the precision
+and power of a survival model are governed chiefly by its event count,
+not its
 <ol start="14" style="list-style-type: lower-alpha">
 <li>sits next to <code>n</code> as its own row. The footer adds the
 <strong>concordance</strong> C = 0.64: the probability that, of two
@@ -229,8 +230,8 @@ discrimination.
 moves it into the fit block as a row, and out of the footer. The
 <code>n_events</code> token also renders as a per-level <em>column</em>
 — <code>show_columns = c("n_events", "b", "ci", "p")</code> gives
-events/N next to each hazard ratio, the univariable screen below uses
-it, and binomial tables share the convention (see the core
+events/total next to each hazard ratio, the univariable screen below
+uses it, and binomial tables share the convention (see the core
 article).</li>
 </ol>
 </li>
@@ -329,7 +330,7 @@ table.</p>
 <span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span>    1.60       -38.21  [-58.73, -17.70]         0.15 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226                                                </span></span>
-<span><span class="co">#&gt;  N events      <span style="color: #9E9E9E;">│</span>  163                                                </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>  163                                                </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1454.2                                              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span> 95% CI (dRisk (365)) </span></span>
@@ -340,7 +341,7 @@ table.</p>
 <span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>       [-0.30, -0.08] </span></span>
 <span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span>       [ 0.08,  0.22] </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; dRisk = difference in cumulative incidence at 365; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; dRisk = difference in cumulative incidence at 365; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>One display note before reading: five columns are one more than the
 default console width holds, so the last interval folds into a
 continuation panel printed below the fit block, its header naming its
@@ -434,10 +435,10 @@ hence its token, and the other <code>CR*</code> tokens are refused:</p>
 <span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span>    1.60  0.19  [1.27, 2.01]  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226                               </span></span>
-<span><span class="co">#&gt;  N events      <span style="color: #9E9E9E;">│</span>  163                               </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>  163                               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1454.2                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Two lessons here. First, the mechanics: the cluster variable must
 provide <strong>one value per row of the model data</strong> — declaring
 the analytic sample up front (as we did) keeps the cluster aligned when
@@ -477,12 +478,12 @@ decides between them.</p>
 <span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span>                    1.60      &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226             226               </span></span>
-<span><span class="co">#&gt;  N events      <span style="color: #9E9E9E;">│</span>  163             163               </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>  163             163               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1469.0          1454.2             </span></span>
 <span><span class="co">#&gt;  Δχ²           <span style="color: #9E9E9E;">│</span>     –             16.78 (1)        </span></span>
 <span><span class="co">#&gt;  p (change)    <span style="color: #9E9E9E;">│</span>     –              &lt;.001           </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Model 1: Concordance C = 0.60 (SE = 0.03). Model 2: Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Model 1: Concordance C = 0.60 (SE = 0.03). Model 2: Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Adding <code>ph.ecog</code> buys a chi-squared change of 16.78 on one
 degree of freedom (p &lt; .001), an AIC drop of 14.8, and a rise in
 concordance from 0.60 to 0.64 — three readings of the same improvement,
@@ -506,34 +507,34 @@ estimation sample:</p>
 <span>                    show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"n_events"</span>, <span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Univariable and multivariable Cox proportional hazards regression: Surv(time, status)</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                                Univariable                   Multivariable   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ────────────────────────────────────────  ───────────────── </span></span></span>
-<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>  N   Events/N   HR      95% CI       p     Events/N     HR  </span></span>
+<span><span class="co">#&gt;                                  Univariable                   Multivariable </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ────────────────────────────────────────────  ───────────── </span></span></span>
+<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>  n   Events/total   HR      95% CI       p     Events/total </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼─────────────────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> 226   163/226  1.02  [1.00, 1.04]   .041      163/226  1.01 </span></span>
+<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> 226       163/226  1.02  [1.00, 1.04]   .041        163/226 </span></span>
 <span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span> 226                                                         </span></span>
-<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>       110/136   –         –         –         110/136   –   </span></span>
-<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>         53/90  0.59  [0.43, 0.82]   .002        53/90  0.57 </span></span>
-<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> 226   163/226  1.61  [1.29, 2.02]  &lt;.001      163/226  1.60 </span></span>
+<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>           110/136   –         –         –           110/136 </span></span>
+<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>             53/90  0.59  [0.43, 0.82]   .002          53/90 </span></span>
+<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> 226       163/226  1.61  [1.29, 2.02]  &lt;.001        163/226 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>                                                 226         </span></span>
-<span><span class="co">#&gt;  N events      <span style="color: #9E9E9E;">│</span>                                                 163         </span></span>
-<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>                                                1454.2       </span></span>
+<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>                                                       226   </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>                                                       163   </span></span>
+<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>                                                      1454.2 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                     Multivariable     </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ──────────────────── </span></span></span>
-<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span> 95% CI (HR)   p (HR) </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼──────────────────────</span></span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> [0.99, 1.03]    .225 </span></span>
-<span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span>                      </span></span>
-<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>      –          –    </span></span>
-<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span> [0.41, 0.80]   &lt;.001 </span></span>
-<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> [1.28, 2.00]   &lt;.001 </span></span>
+<span><span class="co">#&gt;                        Multivariable       </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ───────────────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>  HR      95% CI       p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼───────────────────────────</span></span></span>
+<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> 1.01  [0.99, 1.03]   .225 </span></span>
+<span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span>                           </span></span>
+<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>  –         –         –    </span></span>
+<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span> 0.57  [0.41, 0.80]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> 1.60  [1.28, 2.00]  &lt;.001 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
-<p>The <code>Events/N</code> column carries the information a survival
-reader checks first — 53 of the 90 women died against 110 of the 136 men
-— and the paired columns support the screen’s real question:
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<p>The <code>Events/total</code> column carries the information a
+survival reader checks first — 53 of the 90 women died against 110 of
+the 136 men — and the paired columns support the screen’s real question:
 <strong>does adjustment move an estimate?</strong> Age is the
 instructive row. Alone it looks significant (HR 1.02, p = .041);
 adjusted for sex and performance status it is not (p = .225) — its
@@ -550,7 +551,7 @@ univariable-versus-adjusted reading, on the absolute scale.</p>
 because the analytic sample was declared up front: every model uses the
 same 226 rows, so movement between the columns is adjustment, not sample
 change (with missing predictor values, each univariable model fits on
-its own larger complete cases — the <code>N</code> column and the table
+its own larger complete cases — the <code>n</code> column and the table
 note disclose exactly that). And when the estimate is a hazard ratio,
 movement under adjustment is not by itself proof of confounding: hazard
 ratios are <strong>non-collapsible</strong>, so adding a strongly
@@ -587,7 +588,7 @@ ratios</strong> (TR):</p>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226                                      </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 2261.7                                    </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Weibull AFT regression. Distribution: Weibull; scale = 0.73. Coefficients exponentiated and displayed as TR; SE on the TR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline 63.2nd percentile of survival time. Std. errors: classical (Fisher information). TR = time ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Weibull AFT regression. Distribution: Weibull; scale = 0.73. Coefficients exponentiated and displayed as TR; SE on the TR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline 63.2nd percentile of survival time. Std. errors: classical (Fisher information). TR = time ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The intercept is back — a parametric model must anchor the time
 scale, and exp(intercept) ≈ 801 days is that anchor (the extrapolated
 characteristic time at the reference levels and age 0, by which 63.2% of
@@ -643,10 +644,10 @@ robust request fails with exactly that instruction:</p>
 <span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>    0.60  0.08  [0.47, 0.78]  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226                               </span></span>
-<span><span class="co">#&gt;  N events      <span style="color: #9E9E9E;">│</span>  163                               </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>  163                               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1469.0                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="fully-parametric-flexsurv">Fully parametric: <code>flexsurv</code><a class="anchor" aria-label="anchor" href="#fully-parametric-flexsurv"></a>
@@ -674,7 +675,7 @@ parameters:</p>
 <span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>  226                               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 2276.5                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Coefficients exponentiated and displayed as exp(B); SE on the exp(B) scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). exp(B) = exponentiated coefficient; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Coefficients exponentiated and displayed as exp(B); SE on the exp(B) scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). exp(B) = exponentiated coefficient; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Two guardrails apply. A spline model on the <code>"normal"</code>
 scale places its coefficients on a probit-like scale whose exponential
 has no meaning, so <code>exponentiate = TRUE</code> is refused there;
@@ -692,15 +693,15 @@ corresponding Suggests package — a rich <code>gt</code>,
 table:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">cx</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"data.frame"</span><span class="op">)</span></span>
-<span><span class="co">#&gt;   variable    label  level     .row_role           HR          SE 95% CI LL</span></span>
-<span><span class="co">#&gt; 1      age      age   &lt;NA&gt;          coef    1.0112955 0.009366725 0.9931027</span></span>
-<span><span class="co">#&gt; 2      sex      sex   &lt;NA&gt; factor_header           NA          NA        NA</span></span>
-<span><span class="co">#&gt; 3      sex      sex   Male     reference           NA          NA        NA</span></span>
-<span><span class="co">#&gt; 4      sex      sex Female         level    0.5731583 0.096331299 0.4122990</span></span>
-<span><span class="co">#&gt; 5  ph.ecog  ph.ecog   &lt;NA&gt;          coef    1.5987409 0.182720743 1.2778913</span></span>
-<span><span class="co">#&gt; 6     nobs        n   &lt;NA&gt;      fit_stat  226.0000000          NA        NA</span></span>
-<span><span class="co">#&gt; 7 n_events N events   &lt;NA&gt;      fit_stat  163.0000000          NA        NA</span></span>
-<span><span class="co">#&gt; 8      aic      AIC   &lt;NA&gt;      fit_stat 1454.2385062          NA        NA</span></span>
+<span><span class="co">#&gt;   variable   label  level     .row_role           HR          SE 95% CI LL</span></span>
+<span><span class="co">#&gt; 1      age     age   &lt;NA&gt;          coef    1.0112955 0.009366725 0.9931027</span></span>
+<span><span class="co">#&gt; 2      sex     sex   &lt;NA&gt; factor_header           NA          NA        NA</span></span>
+<span><span class="co">#&gt; 3      sex     sex   Male     reference           NA          NA        NA</span></span>
+<span><span class="co">#&gt; 4      sex     sex Female         level    0.5731583 0.096331299 0.4122990</span></span>
+<span><span class="co">#&gt; 5  ph.ecog ph.ecog   &lt;NA&gt;          coef    1.5987409 0.182720743 1.2778913</span></span>
+<span><span class="co">#&gt; 6     nobs       n   &lt;NA&gt;      fit_stat  226.0000000          NA        NA</span></span>
+<span><span class="co">#&gt; 7 n_events  Events   &lt;NA&gt;      fit_stat  163.0000000          NA        NA</span></span>
+<span><span class="co">#&gt; 8      aic     AIC   &lt;NA&gt;      fit_stat 1454.2385062          NA        NA</span></span>
 <span><span class="co">#&gt;   95% CI UL            p</span></span>
 <span><span class="co">#&gt; 1 1.0298216 2.252442e-01</span></span>
 <span><span class="co">#&gt; 2        NA           NA</span></span>
@@ -712,23 +713,23 @@ table:</p>
 <span><span class="co">#&gt; 8        NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">cx</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpFSXWHK-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpFSXWHK-1 table {
+<div id="spicy-gt-RtmpOMPuMI-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpOMPuMI-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpFSXWHK-1 thead, #spicy-gt-RtmpFSXWHK-1 tbody, #spicy-gt-RtmpFSXWHK-1 tfoot, #spicy-gt-RtmpFSXWHK-1 tr, #spicy-gt-RtmpFSXWHK-1 td, #spicy-gt-RtmpFSXWHK-1 th {
+#spicy-gt-RtmpOMPuMI-1 thead, #spicy-gt-RtmpOMPuMI-1 tbody, #spicy-gt-RtmpOMPuMI-1 tfoot, #spicy-gt-RtmpOMPuMI-1 tr, #spicy-gt-RtmpOMPuMI-1 td, #spicy-gt-RtmpOMPuMI-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpFSXWHK-1 p {
+#spicy-gt-RtmpOMPuMI-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_table {
+#spicy-gt-RtmpOMPuMI-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -754,12 +755,12 @@ table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_caption {
+#spicy-gt-RtmpOMPuMI-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_title {
+#spicy-gt-RtmpOMPuMI-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -771,7 +772,7 @@ table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_subtitle {
+#spicy-gt-RtmpOMPuMI-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -783,7 +784,7 @@ table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_heading {
+#spicy-gt-RtmpOMPuMI-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -795,13 +796,13 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_bottom_border {
+#spicy-gt-RtmpOMPuMI-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_col_headings {
+#spicy-gt-RtmpOMPuMI-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -816,7 +817,7 @@ table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_col_heading {
+#spicy-gt-RtmpOMPuMI-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -836,7 +837,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -848,15 +849,15 @@ table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_column_spanner {
+#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -868,11 +869,11 @@ table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_spanner_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_group_heading {
+#spicy-gt-RtmpOMPuMI-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -898,7 +899,7 @@ table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_empty_group_heading {
+#spicy-gt-RtmpOMPuMI-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -913,15 +914,15 @@ table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpOMPuMI-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpOMPuMI-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -940,7 +941,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_stub {
+#spicy-gt-RtmpOMPuMI-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -953,7 +954,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_stub_row_group {
+#spicy-gt-RtmpOMPuMI-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -967,15 +968,15 @@ table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_row_group_first td {
+#spicy-gt-RtmpOMPuMI-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_row_group_first th {
+#spicy-gt-RtmpOMPuMI-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_summary_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -985,16 +986,16 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_first_summary_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpOMPuMI-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_last_summary_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1004,7 +1005,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_grand_summary_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1014,7 +1015,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1024,7 +1025,7 @@ table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpOMPuMI-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1034,11 +1035,11 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_striped {
+#spicy-gt-RtmpOMPuMI-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_table_body {
+#spicy-gt-RtmpOMPuMI-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1047,7 +1048,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_footnotes {
+#spicy-gt-RtmpOMPuMI-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1061,7 +1062,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_footnote {
+#spicy-gt-RtmpOMPuMI-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1070,7 +1071,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_sourcenotes {
+#spicy-gt-RtmpOMPuMI-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1084,7 +1085,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_sourcenote {
+#spicy-gt-RtmpOMPuMI-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1092,112 +1093,112 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_left {
+#spicy-gt-RtmpOMPuMI-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_center {
+#spicy-gt-RtmpOMPuMI-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_right {
+#spicy-gt-RtmpOMPuMI-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_font_normal {
+#spicy-gt-RtmpOMPuMI-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_font_bold {
+#spicy-gt-RtmpOMPuMI-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_font_italic {
+#spicy-gt-RtmpOMPuMI-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_super {
+#spicy-gt-RtmpOMPuMI-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_footnote_marks {
+#spicy-gt-RtmpOMPuMI-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_asterisk {
+#spicy-gt-RtmpOMPuMI-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_indent_1 {
+#spicy-gt-RtmpOMPuMI-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_indent_2 {
+#spicy-gt-RtmpOMPuMI-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_indent_3 {
+#spicy-gt-RtmpOMPuMI-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_indent_4 {
+#spicy-gt-RtmpOMPuMI-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_indent_5 {
+#spicy-gt-RtmpOMPuMI-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .katex-display {
+#spicy-gt-RtmpOMPuMI-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpOMPuMI-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_sourcenote {
+#spicy-gt-RtmpOMPuMI-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_sourcenote {
+#spicy-gt-RtmpOMPuMI-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpOMPuMI-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpOMPuMI-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpFSXWHK-1 .gt_spanner_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpOMPuMI-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_col_heading {
+#spicy-gt-RtmpOMPuMI-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpOMPuMI-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_column_spanner {
+#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpOMPuMI-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1206,12 +1207,12 @@ table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpFSXWHK-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpOMPuMI-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpFSXWHK-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1303,7 +1304,7 @@ table:</p>
 <td headers="p" class="gt_row gt_center"></td>
 </tr>
 <tr>
-<td headers="Variable" class="gt_row gt_left">N events</td>
+<td headers="Variable" class="gt_row gt_left">Events</td>
 <td headers="HR" class="gt_row gt_center"> 163   </td>
 <td headers="SE" class="gt_row gt_center"></td>
 <td headers="a95%-CI:-LL" class="gt_row gt_center"></td>
@@ -1320,7 +1321,7 @@ table:</p>
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="6"><span class="gt_from_md"><em>Note.</em> Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; LL = lower limit; UL = upper limit; AIC = Akaike information criterion.</span></td>
+<td class="gt_sourcenote" colspan="6"><span class="gt_from_md"><em>Note.</em> Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; LL = lower limit; UL = upper limit; AIC = Akaike information criterion.</span></td>
     </tr></tfoot>
 </table>
 </div>

@@ -187,7 +187,7 @@ pregnancies, and is that association linear?</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.29                               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 491.1                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The coefficients and the standard errors are those of
 <code>print(fit_lin)</code>, rounded: 0.0264 (0.0131) for age prints as
 0.03 (0.01). The tests are Wald z tests, as in rms.</p>
@@ -226,7 +226,7 @@ index and the Brier score, in the note.</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.29                     0.29                  </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 491.1                    491.1                   </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The two columns agree to four decimals, and so do the fit statistics:
 <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">lrm()</a></code> and <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> maximize the same likelihood.
 A table can therefore hold fits of both engines when an analysis used
@@ -267,7 +267,7 @@ knots (p. 24).</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.31                               </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 480.7                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>With four knots, rms places them at the 5th, 35th, 65th and 95th
 percentiles of age: 21, 25, 33 and 54 years.
 <code>x = TRUE, y = TRUE</code> stores the design matrix and the
@@ -317,7 +317,7 @@ outcome. This test should precede the test for linearity” (p. 32).</p>
 <span><span class="co">#&gt;  Δχ²         <span style="color: #9E9E9E;">│</span>    –            18.57 (3)        </span></span>
 <span><span class="co">#&gt;  p (change)  <span style="color: #9E9E9E;">│</span>    –             &lt;.001           </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Linear <span class="op">=</span> <span class="va">fit_lin</span>, Spline <span class="op">=</span> <span class="va">fit_rcs</span><span class="op">)</span>,</span>
@@ -346,7 +346,7 @@ outcome. This test should precede the test for linearity” (p. 32).</p>
 <span><span class="co">#&gt;  Δχ²         <span style="color: #9E9E9E;">│</span>    –            14.46 (2)        </span></span>
 <span><span class="co">#&gt;  p (change)  <span style="color: #9E9E9E;">│</span>    –             &lt;.001           </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The first table tests the three age coefficients together: Δχ² =
 18.57 on 3 degrees of freedom, p &lt; .001. Age is associated with
 diabetes. The second tests the two nonlinear coefficients: Δχ² = 14.46
@@ -402,7 +402,7 @@ probability with respect to age.</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.31                                 </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 480.7                                  </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The AME of age appears once, on the first of its three rows, and it
 takes the whole spline into account: 0.012, that is 1.2 percentage
 points per year of age, 95% CI [0.006, 0.018]. The linear model gave
@@ -470,7 +470,7 @@ each interval and jumps at its limits.</p>
 <span><span class="co">#&gt;  R² (Nagelkerke)  <span style="color: #9E9E9E;">│</span>   0.43           0.44           0.45        </span></span>
 <span><span class="co">#&gt;  AIC              <span style="color: #9E9E9E;">│</span> 491.1          487.7          480.7         </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Four classes and a spline with four knots both spend three
 coefficients on age. The classes reach an AIC of 487.7, the spline
 480.7.</p>
@@ -511,7 +511,7 @@ The R² that rms prints is Nagelkerke’s (1991), available as
 <span><span class="co">#&gt;  Deviance        <span style="color: #9E9E9E;">│</span>  466.7                          </span></span>
 <span><span class="co">#&gt;  Log-likelihood  <span style="color: #9E9E9E;">│</span> -233.3                          </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>rms also computes indexes of discrimination and accuracy, kept in
 <code>fit$stats</code>: the C index, Somers’ D<sub>xy</sub>, the Brier
 score. They have no token in <code>show_fit_stats</code>, and
@@ -541,7 +541,7 @@ score. They have no token in <code>show_fit_stats</code>, and
 <span><span class="co">#&gt;  R² (Nagelkerke) <span style="color: #9E9E9E;">│</span>   0.45                               </span></span>
 <span><span class="co">#&gt;  AIC             <span style="color: #9E9E9E;">│</span> 480.7                                </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion. C index = 0.857; Brier score = 0.143 (apparent, not validated).</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: classical (Fisher information). C index = 0.857; Brier score = 0.143 (apparent, not validated). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>These indexes are apparent: computed on the data that fitted the
 model, they are optimistic. <code><a href="https://rdrr.io/pkg/rms/man/validate.html" class="external-link">rms::validate()</a></code> estimates the
 optimism by bootstrap, and the corrected values are the ones to
@@ -574,7 +574,7 @@ basis coefficient is the odds ratio of nothing.</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.31                      </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 480.7                       </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>For age, <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of rms compares two values of the
 predictor, by default its quartiles.</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
@@ -632,7 +632,7 @@ is the heteroskedasticity-robust sandwich.</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.31              </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 480.7               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: cluster-robust (Huber), clusters by id. AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Std. errors: cluster-robust (Huber), clusters by id. AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The second is to pass a fit that already carries its variance.
 <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">robcov()</a></code> and <code><a href="https://rdrr.io/pkg/rms/man/bootcov.html" class="external-link">bootcov()</a></code> return the fit with a
 new covariance matrix. The table reports that matrix, and the note names
@@ -662,7 +662,7 @@ the estimator of each column.</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>   0.31          0.31          0.31       </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 480.7         480.7         480.7        </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: Model: classical (Fisher information), Sandwich: robust (Huber), Bootstrap: nonparametric bootstrap (200 replicates). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: Model: classical (Fisher information), Sandwich: robust (Huber), Bootstrap: nonparametric bootstrap (200 replicates). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The sandwich of <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">robcov()</a></code> is the Huber estimator, which
 is <code>CR0</code>. The other tokens of <code>vcov</code> are refused,
 and the error says why.</p>
@@ -709,7 +709,7 @@ the penalty that optimizes an information criterion, and
 <span><span class="co">#&gt;  R² (Nagelkerke) <span style="color: #9E9E9E;">│</span>   0.45                 0.44              </span></span>
 <span><span class="co">#&gt;  AIC             <span style="color: #9E9E9E;">│</span> 480.7                479.6               </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. PMLE: Penalized estimates (penalty: 2). Fit statistics of the penalized model: log-likelihood without the penalty term, effective degrees of freedom. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. PMLE: Penalized estimates (penalty: 2). Fit statistics of the penalized model: log-likelihood without the penalty term, effective degrees of freedom. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The penalty chosen is 2. The second column holds the penalized
 maximum likelihood estimates (PMLE), and the note says so. Its standard
 errors and p-values come from the covariance matrix that rms stores for
@@ -785,7 +785,7 @@ ratios:</p>
 <span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>    0.19                            </span></span>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 2460.1                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Poisson regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="cph">
@@ -821,10 +821,10 @@ cholangitis (<code><a href="https://rdrr.io/pkg/survival/man/pbc.html" class="ex
 <span><span class="co">#&gt;    1        <span style="color: #9E9E9E;">│</span>    3.05  0.93  [1.67, 5.56]  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n          <span style="color: #9E9E9E;">│</span>  312                               </span></span>
-<span><span class="co">#&gt;  N events   <span style="color: #9E9E9E;">│</span>  125                               </span></span>
+<span><span class="co">#&gt;  Events     <span style="color: #9E9E9E;">│</span>  125                               </span></span>
 <span><span class="co">#&gt;  AIC        <span style="color: #9E9E9E;">│</span> 1100.4                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The row of bilirubin is labelled <code>log(bili)</code>, the term of
 the formula, where rms’s own printout says <code>bili</code>. Its hazard
 ratio is per unit of log bilirubin, that is for a bilirubin multiplied
@@ -886,23 +886,23 @@ models of age as a <code>gt</code> table:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpzZMlJV-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpzZMlJV-1 table {
+<div id="spicy-gt-Rtmp5LL9tc-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-Rtmp5LL9tc-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpzZMlJV-1 thead, #spicy-gt-RtmpzZMlJV-1 tbody, #spicy-gt-RtmpzZMlJV-1 tfoot, #spicy-gt-RtmpzZMlJV-1 tr, #spicy-gt-RtmpzZMlJV-1 td, #spicy-gt-RtmpzZMlJV-1 th {
+#spicy-gt-Rtmp5LL9tc-1 thead, #spicy-gt-Rtmp5LL9tc-1 tbody, #spicy-gt-Rtmp5LL9tc-1 tfoot, #spicy-gt-Rtmp5LL9tc-1 tr, #spicy-gt-Rtmp5LL9tc-1 td, #spicy-gt-Rtmp5LL9tc-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpzZMlJV-1 p {
+#spicy-gt-Rtmp5LL9tc-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_table {
+#spicy-gt-Rtmp5LL9tc-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -928,12 +928,12 @@ models of age as a <code>gt</code> table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_caption {
+#spicy-gt-Rtmp5LL9tc-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_title {
+#spicy-gt-Rtmp5LL9tc-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -945,7 +945,7 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_subtitle {
+#spicy-gt-Rtmp5LL9tc-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -957,7 +957,7 @@ models of age as a <code>gt</code> table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_heading {
+#spicy-gt-Rtmp5LL9tc-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -969,13 +969,13 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_bottom_border {
+#spicy-gt-Rtmp5LL9tc-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_col_headings {
+#spicy-gt-Rtmp5LL9tc-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -990,7 +990,7 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_col_heading {
+#spicy-gt-Rtmp5LL9tc-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1010,7 +1010,7 @@ models of age as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_column_spanner_outer {
+#spicy-gt-Rtmp5LL9tc-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1022,15 +1022,15 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp5LL9tc-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-Rtmp5LL9tc-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_column_spanner {
+#spicy-gt-Rtmp5LL9tc-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1042,11 +1042,11 @@ models of age as a <code>gt</code> table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_spanner_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_group_heading {
+#spicy-gt-Rtmp5LL9tc-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1072,7 +1072,7 @@ models of age as a <code>gt</code> table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_empty_group_heading {
+#spicy-gt-Rtmp5LL9tc-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1087,15 +1087,15 @@ models of age as a <code>gt</code> table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_from_md > :first-child {
+#spicy-gt-Rtmp5LL9tc-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_from_md > :last-child {
+#spicy-gt-Rtmp5LL9tc-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1114,7 +1114,7 @@ models of age as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_stub {
+#spicy-gt-Rtmp5LL9tc-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1127,7 +1127,7 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_stub_row_group {
+#spicy-gt-Rtmp5LL9tc-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1141,15 +1141,15 @@ models of age as a <code>gt</code> table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_row_group_first td {
+#spicy-gt-Rtmp5LL9tc-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_row_group_first th {
+#spicy-gt-Rtmp5LL9tc-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_summary_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1159,16 +1159,16 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_first_summary_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_first_summary_row.thick {
+#spicy-gt-Rtmp5LL9tc-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_last_summary_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1178,7 +1178,7 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_grand_summary_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1188,7 +1188,7 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_first_grand_summary_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1198,7 +1198,7 @@ models of age as a <code>gt</code> table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_last_grand_summary_row_top {
+#spicy-gt-Rtmp5LL9tc-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1208,11 +1208,11 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_striped {
+#spicy-gt-Rtmp5LL9tc-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_table_body {
+#spicy-gt-Rtmp5LL9tc-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1221,7 +1221,7 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_footnotes {
+#spicy-gt-Rtmp5LL9tc-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1235,7 +1235,7 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_footnote {
+#spicy-gt-Rtmp5LL9tc-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1244,7 +1244,7 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_sourcenotes {
+#spicy-gt-Rtmp5LL9tc-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1258,7 +1258,7 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_sourcenote {
+#spicy-gt-Rtmp5LL9tc-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1266,112 +1266,112 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_left {
+#spicy-gt-Rtmp5LL9tc-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_center {
+#spicy-gt-Rtmp5LL9tc-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_right {
+#spicy-gt-Rtmp5LL9tc-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_font_normal {
+#spicy-gt-Rtmp5LL9tc-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_font_bold {
+#spicy-gt-Rtmp5LL9tc-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_font_italic {
+#spicy-gt-Rtmp5LL9tc-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_super {
+#spicy-gt-Rtmp5LL9tc-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_footnote_marks {
+#spicy-gt-Rtmp5LL9tc-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_asterisk {
+#spicy-gt-Rtmp5LL9tc-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_indent_1 {
+#spicy-gt-Rtmp5LL9tc-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_indent_2 {
+#spicy-gt-Rtmp5LL9tc-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_indent_3 {
+#spicy-gt-Rtmp5LL9tc-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_indent_4 {
+#spicy-gt-Rtmp5LL9tc-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_indent_5 {
+#spicy-gt-Rtmp5LL9tc-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .katex-display {
+#spicy-gt-Rtmp5LL9tc-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-Rtmp5LL9tc-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_sourcenote {
+#spicy-gt-Rtmp5LL9tc-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_sourcenote {
+#spicy-gt-Rtmp5LL9tc-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-Rtmp5LL9tc-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-Rtmp5LL9tc-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpzZMlJV-1 .gt_spanner_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp5LL9tc-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_col_heading {
+#spicy-gt-Rtmp5LL9tc-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_table tbody .gt_row {
+#spicy-gt-Rtmp5LL9tc-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_column_spanner {
+#spicy-gt-Rtmp5LL9tc-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-Rtmp5LL9tc-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1380,12 +1380,12 @@ models of age as a <code>gt</code> table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpzZMlJV-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-Rtmp5LL9tc-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpzZMlJV-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp5LL9tc-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1689,7 +1689,7 @@ models of age as a <code>gt</code> table:</p>
 </tr>
 </tbody>
 <tfoot><tr class="gt_sourcenotes">
-<td class="gt_sourcenote" colspan="13"><span class="gt_from_md"><em>Note.</em> Logistic regression models. Std. errors: classical (Fisher information). CI = confidence interval; LL = lower limit; UL = upper limit; AIC = Akaike information criterion.</span></td>
+<td class="gt_sourcenote" colspan="13"><span class="gt_from_md"><em>Note.</em> Logistic regression models. Std. errors: classical (Fisher information). CI = confidence interval; LL = lower limit; UL = upper limit; AIC = Akaike information criterion.</span></td>
     </tr></tfoot>
 </table>
 </div>

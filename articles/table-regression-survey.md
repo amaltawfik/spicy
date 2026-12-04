@@ -118,7 +118,7 @@ table_regression(gl)
 #>  Weighted n  │ 6194                                    
 #>  AIC         │ 2004.7                                  
 #> 
-#> Note. Survey-weighted linear regression. Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted linear regression. Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The coefficients, the standard errors and the p-values are those of
@@ -219,7 +219,7 @@ table_regression(
 #>  Adj. R²     │    0.71                    –                 
 #>  AIC         │ 2002.9                 2004.7                
 #> 
-#> Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 The two columns of coefficients are identical. The standard error of the
@@ -280,7 +280,7 @@ table_regression(
 #>  Weighted n        │ 7846                  255345910                 
 #>  AIC               │     –                      5166.0               
 #> 
-#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 ``` r
@@ -335,7 +335,7 @@ table_regression(fit, exponentiate = TRUE)
 #>  Weighted n        │ 255345910                                 
 #>  AIC               │      5166.0                               
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 With `exponentiate = TRUE` the coefficients are odds ratios, the
@@ -382,7 +382,7 @@ table_regression(fit, show_columns = c("b", "ame", "ame_ci", "ame_p"))
 #>  Weighted n        │ 255345910                                  
 #>  AIC               │      5166.0                                
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 At the same age group and race, the probability of high cholesterol is
@@ -468,7 +468,7 @@ table_regression(
 #>  Weighted n        │ 255345910                           
 #>  AIC               │      5166.0                         
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion. Race: Wald F(3, 9) = 3.11, p = .082.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). Race: Wald F(3, 9) = 3.11, p = .082. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ## Comparing models without a likelihood
@@ -529,7 +529,7 @@ table_regression(
 #>    Black           │   .019 
 #>    Other           │   .674 
 #> 
-#> Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The `AIC` row of a
@@ -610,7 +610,7 @@ table_regression(fit_old, exponentiate = TRUE)
 #>  Weighted n        │ 51225892                               
 #>  AIC               │     1609.5                             
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 12 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 12 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Among respondents of 60 and over, the odds ratio of women is 2.31, with
@@ -659,7 +659,7 @@ table_regression(fit_other, exponentiate = TRUE, show_columns = c("b", "ci", "p"
 #>  Weighted n    │ 18199566                         
 #>  AIC           │      301.2                       
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 29 PSUs; 13 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 29 PSUs; 13 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The note counts 29 PSUs, those that hold a respondent of this group with
@@ -698,7 +698,7 @@ table_regression(
 #>  Weighted n  │ 474                   474                  
 #>  AIC         │ 153.1                 153.5                
 #> 
-#> Note. Survey-weighted linear regression models. Design: cluster (dnum), 8 PSUs, with finite population correction; 5 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. Survey-weighted linear regression models. Design: cluster (dnum), 8 PSUs, with finite population correction; 5 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 The size of the error depends on the design, and nothing in the output
@@ -748,7 +748,7 @@ table_regression(
 #>  meals       │ [ -3.78,  -2.47] 
 #>  mobility    │ [ -1.35,   1.02] 
 #> 
-#> Note. Survey-weighted linear regression models. Linearization: Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): Design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted linear regression models. Linearization: Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): Design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The note names the design of each model: the PSUs of the linearization,
@@ -795,7 +795,7 @@ table_regression(ol, exponentiate = TRUE)
 #>  n            │  200                                  
 #>  Weighted n   │ 6194                                  
 #> 
-#> Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval.
+#> Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval.
 ```
 
 Under proportional odds one ratio applies to every cut of the scale:
@@ -816,7 +816,7 @@ table_regression(ol, show_columns = c("b", "ame"))
 #> 
 #>  Variable     │    B     AME low  AME mid  AME high 
 #> ──────────────┼─────────────────────────────────────
-#>  ell          │   -0.03     0.00     0.00     -0.00 
+#>  ell          │   -0.03     0.00     0.00      0.00 
 #>  meals        │   -0.10     0.01     0.00     -0.01 
 #>  stype:       │                                     
 #>    E (ref.)   │     –        –        –         –   
@@ -830,7 +830,7 @@ table_regression(ol, show_columns = c("b", "ame"))
 #>  n            │  200                                
 #>  Weighted n   │ 6194                                
 #> 
-#> Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Std. errors: design-based (Taylor linearization). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability.
+#> Note. Survey-weighted cumulative logit regression (proportional odds). Design: stratified (stype), with finite population correction; 193 residual degrees of freedom. Std. errors: design-based (Taylor linearization). AME of a continuous predictor: average slope (dY/dX). Thresholds: latent-scale category cut-points. AME = average marginal effect on a response-category probability.
 ```
 
 ## Cox models: `svycoxph()`
@@ -872,10 +872,10 @@ table_regression(
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n           │ 312                               
 #>  Weighted n  │ 418                               
-#>  N events    │ 144                               
+#>  Events      │ 144                               
 #>  Concordance │   0.81                            
 #> 
-#> Note. Survey-weighted Cox proportional hazards regression. Design: stratified (edema); 307 residual degrees of freedom. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). HR = hazard ratio; CI = confidence interval.
+#> Note. Survey-weighted Cox proportional hazards regression. Design: stratified (edema); 307 residual degrees of freedom. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: design-based (Taylor linearization). HR = hazard ratio; CI = confidence interval.
 ```
 
 `prob` takes the probability, and survey inverts it: the weighted n is

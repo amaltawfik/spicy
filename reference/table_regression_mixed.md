@@ -82,8 +82,8 @@ In [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) the
 variance-component rows have `estimate_type = "vc"`, their terms are
 prefixed `re::`, and the correlations carry a `::cor` suffix.
 
-**Fit statistics.** By default, `n`, one `N (<group>)` row per grouping
-factor (`"n_groups"`), the `ICC`, the marginal and conditional
+**Fit statistics.** By default, `n`, one `Groups (<group>)` row per
+grouping factor (`"n_groups"`), the `ICC`, the marginal and conditional
 R-squared, `AIC` and `BIC`; see *Fit statistics* below.
 
 ## Arguments for this family
@@ -349,7 +349,7 @@ for `lmer`, `glmer`, `glmmTMB`, `lme` and `clmm` fits. A row of the
 default that no model of the table fills is left out. A token named in
 the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
 
-- `"n_groups"`: one `N (<group>)` row per grouping factor.
+- `"n_groups"`: one `Groups (<group>)` row per grouping factor.
 
 - `"icc"`: the intraclass correlation of a model with one random
   intercept and no other random term: \\\sigma^2_u / (\sigma^2_u +
@@ -510,13 +510,13 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>    σ (Residual)                  │   25.59  1.51  [ 22.80,  28.72]   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 #> Linear mixed-effects regression: Reaction
 #> 
 #>  Variable                        │    B      SE        95% CI         p   
@@ -531,13 +531,13 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>    σ² (Residual)                 │  654.94   –           –           –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                               │  180                                   
-#>  N (Subject)                     │   18                                   
+#>  Groups (Subject)                │   18                                   
 #>  R² (marginal)                   │    0.28                                
 #>  R² (conditional)                │    0.80                                
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 #> Hierarchical linear mixed-effects regression: Reaction
 #> 
 #>                                  Model 1                 Model 2          
@@ -552,7 +552,7 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>    σ (Residual)          │   44.26  2.46   –       30.90      1.72   –    
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                       │  180                   180                     
-#>  N (Subject)             │   18                    18                     
+#>  Groups (Subject)        │   18                    18                     
 #>  ICC                     │    0.38                  0.58                  
 #>  R² (marginal)           │    0.00                  0.29                  
 #>  R² (conditional)        │    0.38                  0.70                  
@@ -563,6 +563,6 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>  Δχ²                     │     –                  116.46 (1)              
 #>  p (change)              │     –                    <.001                 
 #> 
-#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p < .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p < .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 # }
 ```

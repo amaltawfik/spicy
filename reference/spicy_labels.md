@@ -137,7 +137,7 @@ head(spicy_labels())
 #>                   row_missing_level                note_missing_removed 
 #>                         "(Missing)"          "Missing values removed: " 
 #>       note_declared_missing_removed                   note_missing_item 
-#> "Declared missing values removed: "                           "%s (%d)" 
+#> "Declared missing values removed: "                     "%2$d for %1$s" 
 #>             note_missing_rows_total           note_rows_missing_weights 
 #>                "; %d rows in total" "Rows with missing %s removed: %d." 
 
@@ -162,6 +162,6 @@ table_categorical(sochealth, select = sex, by = smoking)
 #>    Female │ 475  51.3  131  52.6   14   56.0   620  51.7            
 #>    Male   │ 451  48.7  118  47.4   11   44.0   580  48.3            
 #> 
-#> Note. N = 1200: No (n = 926), Yes (n = 249), (No answer) (n = 25). Percentages are column percentages. P-value: Pearson chi-squared test.
+#> Note. N = 1200: No (n = 926), Yes (n = 249), (No answer) (n = 25). Percentages are column percentages. P-value: Pearson chi-squared test.
 options(old)
 ```

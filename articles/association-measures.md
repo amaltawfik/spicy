@@ -341,7 +341,7 @@ factors, it picks Kendall’s Tau-b; otherwise it uses Cramér’s V.
 
 # Nominal: Cramér's V
 cross_tab(sochealth, smoking, education)
-#> Crosstable: smoking x education (N)
+#> Crosstable: smoking x education (n)
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -350,13 +350,13 @@ cross_tab(sochealth, smoking, education)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 
 # Ordinal: Kendall's Tau-b (automatic)
 cross_tab(sochealth, self_rated_health, education)
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -367,9 +367,9 @@ cross_tab(sochealth, self_rated_health, education)
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │               260                527         393 │    1180 
 #> 
-#> χ²(6) = 73.2, p < .001
-#> Kendall's Tau-b = 0.20
-#> Missing values removed: self_rated_health (20).
+#> χ²(6) = 73.2, p < .001
+#> Kendall's Tau-b = 0.20
+#> Missing values removed: 20 for self_rated_health.
 ```
 
 You can override the automatic choice:
@@ -377,7 +377,7 @@ You can override the automatic choice:
 ``` r
 
 cross_tab(sochealth, self_rated_health, education, assoc_measure = "gamma")
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -388,9 +388,9 @@ cross_tab(sochealth, self_rated_health, education, assoc_measure = "gamma")
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │               260                527         393 │    1180 
 #> 
-#> χ²(6) = 73.2, p < .001
-#> Goodman-Kruskal Gamma = 0.31
-#> Missing values removed: self_rated_health (20).
+#> χ²(6) = 73.2, p < .001
+#> Goodman-Kruskal Gamma = 0.31
+#> Missing values removed: 20 for self_rated_health.
 ```
 
 ## Confidence intervals

@@ -109,7 +109,7 @@ table_regression(fit)
 #>  Variable                 │    B      SE     p      B     SE     p      B     SE     p   
 #> ──────────────────────────┼──────────────────────────────────────────────────────────────
 #>  (Intercept)              │   -1.43  0.39  <.001  -0.72  0.33   .030  -1.75  0.40  <.001 
-#>  age                      │   -0.01  0.01   .097  -0.00  0.01   .562   0.00  0.01   .719 
+#>  age                      │   -0.01  0.01   .097   0.00  0.01   .562   0.00  0.01   .719 
 #>  sex:                     │                                                              
 #>    Female (ref.)          │     –     –     –       –     –     –       –     –     –    
 #>    Male                   │    0.12  0.18   .520   0.23  0.17   .172   0.14  0.20   .464 
@@ -122,7 +122,7 @@ table_regression(fit)
 #>  R² (McFadden)            │    0.02                                                      
 #>  AIC                      │ 2515.8                                                       
 #> 
-#> Note. Multinomial logistic regression. Reference outcome: Employed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Multinomial logistic regression. Reference outcome: Employed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 This is the layout multinomial results are published in: predictors as
@@ -222,7 +222,7 @@ table_regression(fit, exponentiate = TRUE, show_columns = c("b", "ci", "p"))
 #>  R² (McFadden)            │    0.02                                                                            
 #>  AIC                      │ 2515.8                                                                             
 #> 
-#> Note. Multinomial logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Reference outcome: Employed. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Multinomial logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Reference outcome: Employed. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Each predictor cell is an **odds ratio against the reference outcome**
@@ -279,7 +279,7 @@ table_regression(fit_unemp, exponentiate = TRUE, show_columns = c("b", "p"))
 #>  R² (McFadden)            │    0.02                                  
 #>  AIC                      │ 2515.8                                   
 #> 
-#> Note. Multinomial logistic regression. Coefficients exponentiated and displayed as OR. The (Intercept) row estimates the baseline odds. Reference outcome: Unemployed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Multinomial logistic regression. Coefficients exponentiated and displayed as OR. The (Intercept) row estimates the baseline odds. Reference outcome: Unemployed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 Against `Employed`, education looked irrelevant for the `Student`
@@ -399,25 +399,25 @@ category’s coefficients:
 table_regression(fit, show_columns = c("b", "ame"))
 #> Multinomial logistic regression: employment_status
 #> 
-#>                                Student       Unemployed     Inactive    Employed 
-#>                             ──────────────  ────────────  ────────────  ──────── 
-#>  Variable                 │    B      AME     B     AME     B     AME   B   AME  
-#> ──────────────────────────┼──────────────────────────────────────────────────────
-#>  (Intercept)              │   -1.43         -0.72         -1.75                  
-#>  age                      │   -0.01  -0.00  -0.00  -0.00   0.00   0.00      0.00 
-#>  sex:                     │                                                      
-#>    Female (ref.)          │     –      –      –      –      –      –             
-#>    Male                   │    0.12   0.01   0.23   0.02   0.14   0.01     -0.04 
-#>  education:               │                                                      
-#>    Lower secondary (ref.) │     –      –      –      –      –      –             
-#>    Upper secondary        │    0.32   0.05  -0.80  -0.12  -0.37  -0.02      0.09 
-#>    Tertiary               │    0.14   0.04  -1.23  -0.16  -0.35  -0.01      0.14 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n                        │ 1200                                                 
-#>  R² (McFadden)            │    0.02                                              
-#>  AIC                      │ 2515.8                                               
+#>                                Student      Unemployed     Inactive    Employed 
+#>                             ─────────────  ────────────  ────────────  ──────── 
+#>  Variable                 │    B     AME     B     AME     B     AME   B   AME  
+#> ──────────────────────────┼─────────────────────────────────────────────────────
+#>  (Intercept)              │   -1.43        -0.72         -1.75                  
+#>  age                      │   -0.01  0.00   0.00   0.00   0.00   0.00      0.00 
+#>  sex:                     │                                                     
+#>    Female (ref.)          │     –     –      –      –      –      –             
+#>    Male                   │    0.12  0.01   0.23   0.02   0.14   0.01     -0.04 
+#>  education:               │                                                     
+#>    Lower secondary (ref.) │     –     –      –      –      –      –             
+#>    Upper secondary        │    0.32  0.05  -0.80  -0.12  -0.37  -0.02      0.09 
+#>    Tertiary               │    0.14  0.04  -1.23  -0.16  -0.35  -0.01      0.14 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                        │ 1200                                                
+#>  R² (McFadden)            │    0.02                                             
+#>  AIC                      │ 2515.8                                              
 #> 
-#> Note. Multinomial logistic regression. Reference outcome: Employed. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
+#> Note. Multinomial logistic regression. Reference outcome: Employed. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.
 ```
 
 Three things to read off, using the `Tertiary` row:
@@ -509,7 +509,7 @@ table_regression(list(fit_lin, fit), nested = TRUE,
 #>    Inactive                           │   -1.71  <.001    -1.75      <.001 
 #>  age:                                 │                                    
 #>    Student                            │   -0.01   .090    -0.01       .097 
-#>    Unemployed                         │   -0.00   .581    -0.00       .562 
+#>    Unemployed                         │    0.00   .581     0.00       .562 
 #>    Inactive                           │    0.00   .697     0.00       .719 
 #>  sex:                                 │                                    
 #>    Student: Female (ref.)             │     –     –         –         –    
@@ -539,7 +539,7 @@ table_regression(list(fit_lin, fit), nested = TRUE,
 #>  Δχ²                                  │     –              4.52 (3)        
 #>  p (change)                           │     –               .211           
 #> 
-#> Note. Multinomial logistic regression models. Reference outcome: Employed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Multinomial logistic regression models. Reference outcome: Employed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 Freeing education from the linear trend buys a chi-squared of 4.52 on 3
@@ -611,7 +611,7 @@ table_regression(fit_choice, exponentiate = TRUE,
 #>  n                      │ 1182                         
 #>  AIC                    │ 2446.3                       
 #> 
-#> Note. Discrete-choice multinomial logit. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Reference alternative: beach. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Discrete-choice multinomial logit. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Reference alternative: beach. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The table comes in **two segments**, the presentation Stata’s `asclogit`
@@ -689,7 +689,7 @@ table_regression(list(Unadjusted = fit_min, Adjusted = fit),
 #>  R² (McFadden)                        │    0.01            0.02        
 #>  AIC                                  │ 2509.4          2515.8         
 #> 
-#> Note. Multinomial logistic regression models. Coefficients exponentiated and displayed as OR. The (Intercept) row estimates the baseline odds. Reference outcome: Employed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Multinomial logistic regression models. Coefficients exponentiated and displayed as OR. The (Intercept) row estimates the baseline odds. Reference outcome: Employed. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 Adjustment barely moves anything here: five of the six education odds

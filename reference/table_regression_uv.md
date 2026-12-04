@@ -26,7 +26,8 @@ table_regression_uv(
   ...,
   note_labels = NULL,
   note = NULL,
-  note_add = NULL
+  note_add = NULL,
+  note_source = NULL
 )
 ```
 
@@ -93,13 +94,13 @@ table_regression_uv(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
   Default `c("n", "b", "ci", "p")` – the `tbl_uvregression` column set;
   `"n"` is the per-predictor sample size. The multivariable group
-  carries no `N` column (its single `n` is a fit-statistics row, as in
+  carries no `n` column (its single `n` is a fit-statistics row, as in
   the reference layouts). For binary outcomes, add `"n_events"` for
-  outcome event counts as `events/N` per factor level (each column group
-  counts on its own estimation sample). For `method = "lm"`, add `"r2"`
-  (and/or `"adj_r2"`) for the share of outcome variance each predictor
-  explains **on its own** – see *Variance explained* below. For
-  `method = "coxph"`, the RMST / risk-difference families (`"rmst"`,
+  outcome event counts as `events/total` per factor level (each column
+  group counts on its own estimation sample). For `method = "lm"`, add
+  `"r2"` (and/or `"adj_r2"`) for the share of outcome variance each
+  predictor explains **on its own** – see *Variance explained* below.
+  For `method = "coxph"`, the RMST / risk-difference families (`"rmst"`,
   `"risk_diff"`, ...) work with an explicit numeric `tau` / `at_time`
   shared by every column: each univariable fit runs its own
   `boot_n`-replicate bootstrap, and the multivariable group reports the
@@ -173,8 +174,8 @@ table_regression_uv(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -205,13 +206,26 @@ table_regression_uv(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 ## Value
 
@@ -222,19 +236,19 @@ See
 ## Sample sizes
 
 By default each univariable model is fit on its **own complete cases**,
-so N varies across predictors – that is what the `N` column discloses
+so n varies across predictors – that is what the `n` column discloses
 (shown on the predictor's row, or once on the header row of a factor),
-and a table note states it whenever the Ns differ. The multivariable
-model is fit on the complete cases of **all** its variables (its `n`
-appears in the fit-statistics rows). Pass `complete_cases = TRUE` to
-restrict every model – univariable and multivariable – to the common
-complete-case sample.
+and a table note states it whenever the sample sizes differ. The
+multivariable model is fit on the complete cases of **all** its
+variables (its `n` appears in the fit-statistics rows). Pass
+`complete_cases = TRUE` to restrict every model – univariable and
+multivariable – to the common complete-case sample.
 
 ## Variance explained
 
 `show_columns = c("n", "b", "ci", "p", "r2")` adds an \\R^2\\ column to
 the screen (`method = "lm"`): each predictor block reports its **own**
-model's \\R^2\\, on the row that carries `N`. It answers what a
+model's \\R^2\\, on the row that carries `n`. It answers what a
 coefficient and its interval cannot – how much of the outcome the
 predictor accounts for – and often shows that a firmly established
 association still explains a small share of the variance. Add `"adj_r2"`
@@ -313,7 +327,7 @@ table_regression_uv(
 #> 
 #>                              Univariable                Multivariable     
 #>                    ───────────────────────────────  ───────────────────── 
-#>  Variable        │  N     OR      95% CI       p      OR        95% CI    
+#>  Variable        │  n     OR      95% CI       p      OR        95% CI    
 #> ─────────────────┼────────────────────────────────────────────────────────
 #>  age             │ 1175  1.01  [1.00, 1.01]   .292     1.01  [1.00, 1.02] 
 #>  sex:            │ 1175                                                   
@@ -340,7 +354,7 @@ table_regression_uv(
 #>    .L            │         <.001 
 #>    .Q            │          .852 
 #> 
-#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
 
 # Linear screen with the share of variance each predictor
 # explains on its own (the multivariable model reports its own
@@ -355,7 +369,7 @@ table_regression_uv(
 #> 
 #>                                  Univariable                 Multivariable 
 #>                    ────────────────────────────────────────  ───────────── 
-#>  Variable        │  N      B        95% CI        p     R²            B    
+#>  Variable        │  n      B        95% CI        p     R²            B    
 #> ─────────────────┼─────────────────────────────────────────────────────────
 #>  age             │ 1200   0.04  [-0.02,  0.10]   .177  0.00           0.07 
 #>  sex:            │ 1200                                0.02                
@@ -377,6 +391,6 @@ table_regression_uv(
 #>    Male          │ [ 2.52,  6.02]  <.001 
 #>  bmi             │ [-0.91, -0.44]  <.001 
 #> 
-#> Note. Linear regression models. Each univariable model is fit on its own complete cases; N varies by predictor (1188–1200). Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Each univariable model is fit on its own complete cases; n varies by predictor (1188–1200). Std. errors: classical (OLS). CI = confidence interval.
 # }
 ```

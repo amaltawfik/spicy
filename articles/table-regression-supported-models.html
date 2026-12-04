@@ -1108,7 +1108,7 @@ clustered bootstrap as <code>vcov</code> options), and the
 <code>fixed_effects =</code> – render as a default-on
 <code>Fixed effects:</code> block – one Yes / No row per factor, blank
 for models without the concept in a mixed table – with per-factor
-<code>N (&lt;factor&gt;)</code> counts through the opt-in
+<code>Groups (&lt;factor&gt;)</code> counts through the opt-in
 <code>"n_groups"</code> token and the within R-squared through
 <code>"within_r2"</code> (a <code>fixest</code> default). See <a href="table-regression-robust.html"><em>Robust, IV, quantile and panel
 regression tables</em></a>.</p>
@@ -1229,7 +1229,7 @@ one of them reads its class:</p>
 <span><span class="co">#&gt;  n         <span style="color: #9E9E9E;">│</span> 48                               </span></span>
 <span><span class="co">#&gt;  AIC       <span style="color: #9E9E9E;">│</span> 64.8                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Regression. Estimates, standard errors, tests and intervals as returned by parameters::model_parameters(). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Regression. Estimates, standard errors, tests and intervals as returned by parameters::model_parameters(). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The table holds one coefficient per row, n and the AIC, and its note
 names the function the numbers come from. spicy does not know how such a
 model was fitted, so it refuses for it what needs that knowledge: a

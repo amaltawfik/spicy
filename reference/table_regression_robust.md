@@ -222,7 +222,8 @@ the fixed effects as dummies; see
   `estimatr`. GLM-family `fixest` fits report fixest's McFadden `pr2`
   instead.
 
-- `"n_groups"`: one `N (<factor>)` row per absorbed factor, on request.
+- `"n_groups"`: one `Groups (<factor>)` row per absorbed factor, on
+  request.
 
 Named in the call, `"fixed_effects"`, `"within_r2"` and `"n_groups"` are
 refused when no model of the table absorbs fixed effects, a `fixest` fit
@@ -288,7 +289,7 @@ if (requireNamespace("quantreg", quietly = TRUE)) {
   print(table_regression(fit, vcov = "iid"))
 }
 #> Warning: Solution may be nonunique
-#> Quantile regression (τ = 0.50): wellbeing_score
+#> Quantile regression (τ = 0.50): wellbeing_score
 #> 
 #>  Variable        │    B       SE       95% CI        p   
 #> ─────────────────┼───────────────────────────────────────
@@ -301,8 +302,8 @@ if (requireNamespace("quantreg", quietly = TRUE)) {
 #>  n               │  1200                                 
 #>  AIC             │ 10082.1                               
 #> 
-#> Note. Quantile regression (τ = 0.50). Std. errors: quantile sandwich (nid, Hall-Sheather). CI = confidence interval; AIC = Akaike information criterion.
-#> Quantile regression (τ = 0.50): wellbeing_score
+#> Note. Quantile regression (τ = 0.50). Std. errors: quantile sandwich (nid, Hall-Sheather). CI = confidence interval; AIC = Akaike information criterion.
+#> Quantile regression (τ = 0.50): wellbeing_score
 #> 
 #>  Variable        │    B       SE       95% CI        p   
 #> ─────────────────┼───────────────────────────────────────
@@ -315,5 +316,5 @@ if (requireNamespace("quantreg", quietly = TRUE)) {
 #>  n               │  1200                                 
 #>  AIC             │ 10082.1                               
 #> 
-#> Note. Quantile regression (τ = 0.50). Std. errors: quantile (iid). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Quantile regression (τ = 0.50). Std. errors: quantile (iid). CI = confidence interval; AIC = Akaike information criterion.
 ```

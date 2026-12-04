@@ -166,7 +166,7 @@ components render as further blocks, described in
 <p>In <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> the variance-component rows have
 <code>estimate_type = "vc"</code>, their terms are prefixed <code>re::</code>, and the
 correlations carry a <code>::cor</code> suffix.</p>
-<p><strong>Fit statistics.</strong> By default, <code>n</code>, one <code>N (&lt;group&gt;)</code> row per grouping
+<p><strong>Fit statistics.</strong> By default, <code>n</code>, one <code>Groups (&lt;group&gt;)</code> row per grouping
 factor (<code>"n_groups"</code>), the <code>ICC</code>, the marginal and conditional
 R-squared, <code>AIC</code> and <code>BIC</code>; see <em>Fit statistics</em> below.</p>
     </div>
@@ -412,7 +412,7 @@ model comparison</em> in <code><a href="table_regression.html">table_regression(
 <code>lmer</code>, <code>glmer</code>, <code>glmmTMB</code>, <code>lme</code> and <code>clmm</code> fits. A row of the default that no model of the table fills
 is left out. A token named in the call that no model fills is refused.
 A
-<code>gls</code> fit gets <code>n</code> and <code>AIC</code>.</p><ul><li><p><code>"n_groups"</code>: one <code>N (&lt;group&gt;)</code> row per grouping factor.</p></li>
+<code>gls</code> fit gets <code>n</code> and <code>AIC</code>.</p><ul><li><p><code>"n_groups"</code>: one <code>Groups (&lt;group&gt;)</code> row per grouping factor.</p></li>
 <li><p><code>"icc"</code>: the intraclass correlation of a model with one random
 intercept and no other random term:
 \(\sigma^2_u / (\sigma^2_u + \sigma^2_e)\).
@@ -550,13 +550,13 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    σ (Residual)                  <span style="color: #9E9E9E;">│</span>   25.59  1.51  [ 22.80,  28.72]   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n                               <span style="color: #9E9E9E;">│</span>  180                                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N (Subject)                     <span style="color: #9E9E9E;">│</span>   18                                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Groups (Subject)                <span style="color: #9E9E9E;">│</span>   18                                   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (marginal)                   <span style="color: #9E9E9E;">│</span>    0.28                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (conditional)                <span style="color: #9E9E9E;">│</span>    0.80                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC                             <span style="color: #9E9E9E;">│</span> 1755.6                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  BIC                             <span style="color: #9E9E9E;">│</span> 1774.8                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Linear mixed-effects regression: Reaction</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Variable                        <span style="color: #9E9E9E;">│</span>    B      SE        95% CI         p   </span>
@@ -571,13 +571,13 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    σ² (Residual)                 <span style="color: #9E9E9E;">│</span>  654.94   –           –           –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n                               <span style="color: #9E9E9E;">│</span>  180                                   </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N (Subject)                     <span style="color: #9E9E9E;">│</span>   18                                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Groups (Subject)                <span style="color: #9E9E9E;">│</span>   18                                   </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (marginal)                   <span style="color: #9E9E9E;">│</span>    0.28                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (conditional)                <span style="color: #9E9E9E;">│</span>    0.80                                </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC                             <span style="color: #9E9E9E;">│</span> 1755.6                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  BIC                             <span style="color: #9E9E9E;">│</span> 1774.8                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Hierarchical linear mixed-effects regression: Reaction</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                  Model 1                 Model 2          </span>
@@ -592,7 +592,7 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    σ (Residual)          <span style="color: #9E9E9E;">│</span>   44.26  2.46   –       30.90      1.72   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n                       <span style="color: #9E9E9E;">│</span>  180                   180                     </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N (Subject)             <span style="color: #9E9E9E;">│</span>   18                    18                     </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Groups (Subject)        <span style="color: #9E9E9E;">│</span>   18                    18                     </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  ICC                     <span style="color: #9E9E9E;">│</span>    0.38                  0.58                  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (marginal)           <span style="color: #9E9E9E;">│</span>    0.00                  0.29                  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (conditional)        <span style="color: #9E9E9E;">│</span>    0.38                  0.70                  </span>
@@ -603,7 +603,7 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Δχ²                     <span style="color: #9E9E9E;">│</span>     –                  116.46 (1)              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  p (change)              <span style="color: #9E9E9E;">│</span>     –                    &lt;.001                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p &lt; .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p &lt; .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p &lt; .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p &lt; .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

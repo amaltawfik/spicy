@@ -74,7 +74,7 @@ table_continuous(
 #>  BMI (kg/m2)   │  25.93     3.72    16.00    38.90    25.72    26.14    1188  
 #>  Age (years)   │  49.26    14.70    25.00    75.00    48.43    50.10    1200  
 #> 
-#> Note. N = 1200. Missing values removed: BMI (kg/m2) (12). CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. Missing values removed: 12 for BMI (kg/m2). CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # A vector of renames kept for a whole project, spliced.
 renames <- c(bmi = "BMI (kg/m2)", smoking = "Smoker")
@@ -107,5 +107,5 @@ table_regression(
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 ```

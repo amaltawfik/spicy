@@ -90,10 +90,10 @@ table_regression(cx, exponentiate = TRUE)
 #>  ph.ecog       │    1.60  0.18  [1.28, 2.00]  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  226                               
-#>  N events      │  163                               
+#>  Events        │  163                               
 #>  AIC           │ 1454.2                             
 #> 
-#> Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Reading the table:
@@ -107,7 +107,7 @@ Reading the table:
   and Stata `stcox`; the statistic and p-value are invariant under the
   exponentiation.
 - The fit block carries the Cox default,
-  `show_fit_stats = c("nobs", "n_events", "aic")`: **N events** (163
+  `show_fit_stats = c("nobs", "n_events", "aic")`: **Events** (163
   deaths among 226 patients — the precision and power of a survival
   model are governed chiefly by its event count, not its
   14. sits next to `n` as its own row. The footer adds the
@@ -117,9 +117,9 @@ Reading the table:
       `show_fit_stats = c("nobs", "n_events", "concordance", "aic")`
       moves it into the fit block as a row, and out of the footer. The
       `n_events` token also renders as a per-level *column* —
-      `show_columns = c("n_events", "b", "ci", "p")` gives events/N next
-      to each hazard ratio, the univariable screen below uses it, and
-      binomial tables share the convention (see the core article).
+      `show_columns = c("n_events", "b", "ci", "p")` gives events/total
+      next to each hazard ratio, the univariable screen below uses it,
+      and binomial tables share the convention (see the core article).
 
 The table reports the model, not its assumption: check proportionality
 with
@@ -219,7 +219,7 @@ table_regression(cx,
 #>  ph.ecog       │    1.60       -38.21  [-58.73, -17.70]         0.15 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  226                                                
-#>  N events      │  163                                                
+#>  Events        │  163                                                
 #>  AIC           │ 1454.2                                              
 #> 
 #>  Variable      │ 95% CI (dRisk (365)) 
@@ -230,7 +230,7 @@ table_regression(cx,
 #>    Female      │       [-0.30, -0.08] 
 #>  ph.ecog       │       [ 0.08,  0.22] 
 #> 
-#> Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; dRisk = difference in cumulative incidence at 365; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; dRisk = difference in cumulative incidence at 365; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 One display note before reading: five columns are one more than the
@@ -330,10 +330,10 @@ table_regression(cx, vcov = "CR0", cluster = ~inst,
 #>  ph.ecog       │    1.60  0.19  [1.27, 2.01]  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  226                               
-#>  N events      │  163                               
+#>  Events        │  163                               
 #>  AIC           │ 1454.2                             
 #> 
-#> Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Two lessons here. First, the mechanics: the cluster variable must
@@ -376,12 +376,12 @@ table_regression(list(cx0, cx), nested = TRUE, exponentiate = TRUE,
 #>  ph.ecog       │                    1.60      <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  226             226               
-#>  N events      │  163             163               
+#>  Events        │  163             163               
 #>  AIC           │ 1469.0          1454.2             
 #>  Δχ²           │     –             16.78 (1)        
 #>  p (change)    │     –              <.001           
 #> 
-#> Note. Cox proportional hazards regression models. Model 1: Concordance C = 0.60 (SE = 0.03). Model 2: Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression models. Model 1: Concordance C = 0.60 (SE = 0.03). Model 2: Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.
 ```
 
 Adding `ph.ecog` buys a chi-squared change of 16.78 on one degree of
@@ -408,36 +408,36 @@ table_regression_uv(lung2, outcome = Surv(time, status),
                     show_columns = c("n", "n_events", "b", "ci", "p"))
 #> Univariable and multivariable Cox proportional hazards regression: Surv(time, status)
 #> 
-#>                                Univariable                   Multivariable   
-#>                  ────────────────────────────────────────  ───────────────── 
-#>  Variable      │  N   Events/N   HR      95% CI       p     Events/N     HR  
+#>                                  Univariable                   Multivariable 
+#>                  ────────────────────────────────────────────  ───────────── 
+#>  Variable      │  n   Events/total   HR      95% CI       p     Events/total 
 #> ───────────────┼─────────────────────────────────────────────────────────────
-#>  age           │ 226   163/226  1.02  [1.00, 1.04]   .041      163/226  1.01 
+#>  age           │ 226       163/226  1.02  [1.00, 1.04]   .041        163/226 
 #>  sex:          │ 226                                                         
-#>    Male (ref.) │       110/136   –         –         –         110/136   –   
-#>    Female      │         53/90  0.59  [0.43, 0.82]   .002        53/90  0.57 
-#>  ph.ecog       │ 226   163/226  1.61  [1.29, 2.02]  <.001      163/226  1.60 
+#>    Male (ref.) │           110/136   –         –         –           110/136 
+#>    Female      │             53/90  0.59  [0.43, 0.82]   .002          53/90 
+#>  ph.ecog       │ 226       163/226  1.61  [1.29, 2.02]  <.001        163/226 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n             │                                                 226         
-#>  N events      │                                                 163         
-#>  AIC           │                                                1454.2       
+#>  n             │                                                       226   
+#>  Events        │                                                       163   
+#>  AIC           │                                                      1454.2 
 #> 
-#>                     Multivariable     
-#>                  ──────────────────── 
-#>  Variable      │ 95% CI (HR)   p (HR) 
-#> ───────────────┼──────────────────────
-#>  age           │ [0.99, 1.03]    .225 
-#>  sex:          │                      
-#>    Male (ref.) │      –          –    
-#>    Female      │ [0.41, 0.80]   <.001 
-#>  ph.ecog       │ [1.28, 2.00]   <.001 
+#>                        Multivariable       
+#>                  ───────────────────────── 
+#>  Variable      │  HR      95% CI       p   
+#> ───────────────┼───────────────────────────
+#>  age           │ 1.01  [0.99, 1.03]   .225 
+#>  sex:          │                           
+#>    Male (ref.) │  –         –         –    
+#>    Female      │ 0.57  [0.41, 0.80]  <.001 
+#>  ph.ecog       │ 1.60  [1.28, 2.00]  <.001 
 #> 
-#> Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
-The `Events/N` column carries the information a survival reader checks
-first — 53 of the 90 women died against 110 of the 136 men — and the
-paired columns support the screen’s real question: **does adjustment
+The `Events/total` column carries the information a survival reader
+checks first — 53 of the 90 women died against 110 of the 136 men — and
+the paired columns support the screen’s real question: **does adjustment
 move an estimate?** Age is the instructive row. Alone it looks
 significant (HR 1.02, p = .041); adjusted for sex and performance status
 it is not (p = .225) — its univariable signal was partly carried by the
@@ -454,7 +454,7 @@ Two cautions complete the reading. The comparison is clean here only
 because the analytic sample was declared up front: every model uses the
 same 226 rows, so movement between the columns is adjustment, not sample
 change (with missing predictor values, each univariable model fits on
-its own larger complete cases — the `N` column and the table note
+its own larger complete cases — the `n` column and the table note
 disclose exactly that). And when the estimate is a hazard ratio,
 movement under adjustment is not by itself proof of confounding: hazard
 ratios are **non-collapsible**, so adding a strongly prognostic
@@ -491,7 +491,7 @@ table_regression(sr, exponentiate = TRUE)
 #>  n             │  226                                      
 #>  AIC           │ 2261.7                                    
 #> 
-#> Note. Weibull AFT regression. Distribution: Weibull; scale = 0.73. Coefficients exponentiated and displayed as TR; SE on the TR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline 63.2nd percentile of survival time. Std. errors: classical (Fisher information). TR = time ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Weibull AFT regression. Distribution: Weibull; scale = 0.73. Coefficients exponentiated and displayed as TR; SE on the TR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline 63.2nd percentile of survival time. Std. errors: classical (Fisher information). TR = time ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The intercept is back — a parametric model must anchor the time scale,
@@ -552,10 +552,10 @@ table_regression(cph_fit, vcov = "CR0", cluster = ~inst,
 #>    Female      │    0.60  0.08  [0.47, 0.78]  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n             │  226                               
-#>  N events      │  163                               
+#>  Events        │  163                               
 #>  AIC           │ 1469.0                             
 #> 
-#> Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ## Fully parametric: `flexsurv`
@@ -585,7 +585,7 @@ table_regression(fs, exponentiate = TRUE)
 #>  n             │  226                               
 #>  AIC           │ 2276.5                             
 #> 
-#> Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Coefficients exponentiated and displayed as exp(B); SE on the exp(B) scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). exp(B) = exponentiated coefficient; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Weibull parametric survival regression. Distribution: Weibull; shape = 1.33, scale = 792.70. Coefficients exponentiated and displayed as exp(B); SE on the exp(B) scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). exp(B) = exponentiated coefficient; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Two guardrails apply. A spline model on the `"normal"` scale places its
@@ -605,15 +605,15 @@ Excel, or Word table:
 ``` r
 
 table_regression(cx, exponentiate = TRUE, output = "data.frame")
-#>   variable    label  level     .row_role           HR          SE 95% CI LL
-#> 1      age      age   <NA>          coef    1.0112955 0.009366725 0.9931027
-#> 2      sex      sex   <NA> factor_header           NA          NA        NA
-#> 3      sex      sex   Male     reference           NA          NA        NA
-#> 4      sex      sex Female         level    0.5731583 0.096331299 0.4122990
-#> 5  ph.ecog  ph.ecog   <NA>          coef    1.5987409 0.182720743 1.2778913
-#> 6     nobs        n   <NA>      fit_stat  226.0000000          NA        NA
-#> 7 n_events N events   <NA>      fit_stat  163.0000000          NA        NA
-#> 8      aic      AIC   <NA>      fit_stat 1454.2385062          NA        NA
+#>   variable   label  level     .row_role           HR          SE 95% CI LL
+#> 1      age     age   <NA>          coef    1.0112955 0.009366725 0.9931027
+#> 2      sex     sex   <NA> factor_header           NA          NA        NA
+#> 3      sex     sex   Male     reference           NA          NA        NA
+#> 4      sex     sex Female         level    0.5731583 0.096331299 0.4122990
+#> 5  ph.ecog ph.ecog   <NA>          coef    1.5987409 0.182720743 1.2778913
+#> 6     nobs       n   <NA>      fit_stat  226.0000000          NA        NA
+#> 7 n_events  Events   <NA>      fit_stat  163.0000000          NA        NA
+#> 8      aic     AIC   <NA>      fit_stat 1454.2385062          NA        NA
 #>   95% CI UL            p
 #> 1 1.0298216 2.252442e-01
 #> 2        NA           NA

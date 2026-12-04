@@ -190,7 +190,7 @@ p-value. They need <code>tau</code>.</p></li>
 <li><p><code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>,
 <code>"risk_diff_p"</code>: the difference in cumulative incidence at
 <code>at_time</code>. They need <code>at_time</code>.</p></li>
-<li><p><code>"n_events"</code>: the event counts as <code>events/N</code>, per factor level
+<li><p><code>"n_events"</code>: the event counts as <code>events/total</code>, per factor level
 and as model totals on continuous rows, for right-censored <code>coxph</code>
 fits (and binary outcomes outside this family).</p></li>
 </ul><p>The arguments shared with other classes take these values for survival
@@ -350,10 +350,10 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Female      <span style="color: #9E9E9E;">│</span>    0.60  0.10  [0.43, 0.83]   .002 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n             <span style="color: #9E9E9E;">│</span>  228                               </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N events      <span style="color: #9E9E9E;">│</span>  165                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Events        <span style="color: #9E9E9E;">│</span>  165                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC           <span style="color: #9E9E9E;">│</span> 1489.7                             </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Cox proportional hazards regression: Surv(time, status)</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Variable      <span style="color: #9E9E9E;">│</span>    B     dRMST (365)      95% CI     </span>
@@ -364,10 +364,10 @@ article.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Female      <span style="color: #9E9E9E;">│</span>   -0.51        38.44  [15.13, 61.75] </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n             <span style="color: #9E9E9E;">│</span>  228                                 </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  N events      <span style="color: #9E9E9E;">│</span>  165                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Events        <span style="color: #9E9E9E;">│</span>  165                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC           <span style="color: #9E9E9E;">│</span> 1489.7                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Std. errors: classical (Fisher information). dRMST = difference in restricted mean survival time over [0, 365]; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (200 replicates). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>

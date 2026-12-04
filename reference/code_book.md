@@ -354,7 +354,7 @@ its value label;
 and
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 disclose the exclusion in the table note
-(`Declared missing values removed: x (2).`);
+(`Declared missing values removed: 2 for x.`);
 [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
 counts them as missing in `N_valid` / `NAs` / `N_distinct` while still
 listing the declared codes in `Values`; `code_book()` counts them in
@@ -385,7 +385,7 @@ Other variable inspection:
 code_book(sochealth)
 #> Codebook
 #> 
-#> Date: 2026-11-28
+#> Date: 2026-12-04
 #> Observations: 1200
 #> Variables: 29
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -435,7 +435,7 @@ cb
 #> Body mass index
 #> Jane Doe – University of Somewhere
 #> 
-#> Date: 2026-11-28
+#> Date: 2026-12-04
 #> Observations: 1200
 #> Variables: 2
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.

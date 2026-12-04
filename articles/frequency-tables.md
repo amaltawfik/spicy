@@ -346,7 +346,7 @@ and effect size:
 ``` r
 
 cross_tab(sochealth, smoking, education)
-#> Crosstable: smoking x education (N)
+#> Crosstable: smoking x education (n)
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -355,9 +355,9 @@ cross_tab(sochealth, smoking, education)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 ```
 
 ### Row and column percentages
@@ -376,11 +376,11 @@ cross_tab(sochealth, smoking, education, percent = "column")
 #>  Yes      │              30.4               21.3        15.1 │    21.2 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │             100.0              100.0       100.0 │   100.0 
-#>  N        │               257                527         391 │    1175 
+#>  n        │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 ```
 
 ``` r
@@ -388,16 +388,16 @@ cross_tab(sochealth, smoking, education, percent = "column")
 cross_tab(sochealth, smoking, education, percent = "row")
 #> Crosstable: smoking x education (Row %)
 #> 
-#>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total       N 
+#>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total       n 
 #> ──────────┼──────────────────────────────────────────────────┼─────────────────
 #>  No       │              19.3               44.8        35.9 │   100.0     926 
 #>  Yes      │              31.3               45.0        23.7 │   100.0     249 
 #> ──────────┼──────────────────────────────────────────────────┼─────────────────
 #>  Total    │              21.9               44.9        33.3 │   100.0    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14
+#> Missing values removed: 25 for smoking.
 ```
 
 ### Grouping with by
@@ -407,7 +407,7 @@ Stratify the table by a third variable:
 ``` r
 
 cross_tab(sochealth, smoking, education, by = sex)
-#> Crosstable: smoking x education (N) | sex = Female
+#> Crosstable: smoking x education (n) | sex = Female
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -416,11 +416,11 @@ cross_tab(sochealth, smoking, education, by = sex)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               133                282         191 │     606 
 #> 
-#> χ²(2) = 7.1, p = .029
-#> Cramér's V = 0.11
-#> Missing values removed: smoking (14).
+#> χ²(2) = 7.1, p = .029
+#> Cramér's V = 0.11
+#> Missing values removed: 14 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex = Male
+#> Crosstable: smoking x education (n) | sex = Male
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -429,9 +429,9 @@ cross_tab(sochealth, smoking, education, by = sex)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               124                245         200 │     569 
 #> 
-#> χ²(2) = 15.6, p < .001
-#> Cramér's V = 0.17
-#> Missing values removed: smoking (11).
+#> χ²(2) = 15.6, p < .001
+#> Cramér's V = 0.17
+#> Missing values removed: 11 for smoking.
 ```
 
 For more than one grouping variable, use
@@ -441,7 +441,7 @@ For more than one grouping variable, use
 
 cross_tab(sochealth, smoking, education,
           by = interaction(sex, age_group))
-#> Crosstable: smoking x education (N) | sex x age_group = Female.25-34
+#> Crosstable: smoking x education (n) | sex x age_group = Female.25-34
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -450,11 +450,11 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                32                 58          36 │     126 
 #> 
-#> χ²(2) = 2.1, p = .356
-#> Cramér's V = 0.13
-#> Missing values removed: smoking (4).
+#> χ²(2) = 2.1, p = .356
+#> Cramér's V = 0.13
+#> Missing values removed: 4 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Male.25-34
+#> Crosstable: smoking x education (n) | sex x age_group = Male.25-34
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -463,11 +463,11 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                20                 53          36 │     109 
 #> 
-#> χ²(2) = 14.2, p < .001
-#> Cramér's V = 0.36
-#> Missing values removed: smoking (3).
+#> χ²(2) = 14.2, p < .001
+#> Cramér's V = 0.36
+#> Missing values removed: 3 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Female.35-49
+#> Crosstable: smoking x education (n) | sex x age_group = Female.35-49
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -476,11 +476,11 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                34                 93          56 │     183 
 #> 
-#> χ²(2) = 3.0, p = .223
-#> Cramér's V = 0.13
-#> Missing values removed: smoking (7).
+#> χ²(2) = 3.0, p = .223
+#> Cramér's V = 0.13
+#> Missing values removed: 7 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Male.35-49
+#> Crosstable: smoking x education (n) | sex x age_group = Male.35-49
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -489,11 +489,11 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                47                 76          67 │     190 
 #> 
-#> χ²(2) = 6.9, p = .032
-#> Cramér's V = 0.19
-#> Missing values removed: smoking (3).
+#> χ²(2) = 6.9, p = .032
+#> Cramér's V = 0.19
+#> Missing values removed: 3 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Female.50-64
+#> Crosstable: smoking x education (n) | sex x age_group = Female.50-64
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -502,11 +502,11 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                36                 79          51 │     166 
 #> 
-#> χ²(2) = 2.0, p = .360
-#> Cramér's V = 0.11
-#> Missing values removed: smoking (3).
+#> χ²(2) = 2.0, p = .360
+#> Cramér's V = 0.11
+#> Missing values removed: 3 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Male.50-64
+#> Crosstable: smoking x education (n) | sex x age_group = Male.50-64
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -515,11 +515,11 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                36                 71          47 │     154 
 #> 
-#> χ²(2) = 2.1, p = .343
-#> Cramér's V = 0.12
-#> Missing values removed: smoking (4).
+#> χ²(2) = 2.1, p = .343
+#> Cramér's V = 0.12
+#> Missing values removed: 4 for smoking.
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Female.65-75
+#> Crosstable: smoking x education (n) | sex x age_group = Female.65-75
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -528,10 +528,10 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                31                 52          48 │     131 
 #> 
-#> χ²(2) = 2.5, p = .282
-#> Cramér's V = 0.14
+#> χ²(2) = 2.5, p = .282
+#> Cramér's V = 0.14
 #> 
-#> Crosstable: smoking x education (N) | sex x age_group = Male.65-75
+#> Crosstable: smoking x education (n) | sex x age_group = Male.65-75
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -540,9 +540,9 @@ cross_tab(sochealth, smoking, education,
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │                21                 45          50 │     116 
 #> 
-#> χ²(2) = 1.4, p = .499
-#> Cramér's V = 0.11
-#> Missing values removed: smoking (1).
+#> χ²(2) = 1.4, p = .499
+#> Cramér's V = 0.11
+#> Missing values removed: 1 for smoking.
 ```
 
 ### Ordinal variables
@@ -554,7 +554,7 @@ automatically switches from Cramér’s V to Kendall’s Tau-b:
 ``` r
 
 cross_tab(sochealth, self_rated_health, education)
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -565,9 +565,9 @@ cross_tab(sochealth, self_rated_health, education)
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │               260                527         393 │    1180 
 #> 
-#> χ²(6) = 73.2, p < .001
-#> Kendall's Tau-b = 0.20
-#> Missing values removed: self_rated_health (20).
+#> χ²(6) = 73.2, p < .001
+#> Kendall's Tau-b = 0.20
+#> Missing values removed: 20 for self_rated_health.
 ```
 
 You can override the automatic selection with `assoc_measure`:
@@ -575,7 +575,7 @@ You can override the automatic selection with `assoc_measure`:
 ``` r
 
 cross_tab(sochealth, self_rated_health, education, assoc_measure = "gamma")
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -586,9 +586,9 @@ cross_tab(sochealth, self_rated_health, education, assoc_measure = "gamma")
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │               260                527         393 │    1180 
 #> 
-#> χ²(6) = 73.2, p < .001
-#> Goodman-Kruskal Gamma = 0.31
-#> Missing values removed: self_rated_health (20).
+#> χ²(6) = 73.2, p < .001
+#> Goodman-Kruskal Gamma = 0.31
+#> Missing values removed: 20 for self_rated_health.
 ```
 
 ### Confidence intervals for effect sizes
@@ -599,7 +599,7 @@ Add a 95% confidence interval for the association measure with
 ``` r
 
 cross_tab(sochealth, smoking, education, assoc_ci = TRUE)
-#> Crosstable: smoking x education (N)
+#> Crosstable: smoking x education (n)
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -608,9 +608,9 @@ cross_tab(sochealth, smoking, education, assoc_ci = TRUE)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               257                527         391 │    1175 
 #> 
-#> χ²(2) = 21.6, p < .001
-#> Cramér's V = 0.14, 95% CI [0.08, 0.19]
-#> Missing values removed: smoking (25).
+#> χ²(2) = 21.6, p < .001
+#> Cramér's V = 0.14, 95% CI [0.08, 0.19]
+#> Missing values removed: 25 for smoking.
 ```
 
 ### Weighted cross-tabulations
@@ -623,7 +623,7 @@ counts).
 ``` r
 
 cross_tab(sochealth, smoking, education, weights = weight)
-#> Crosstable: smoking x education (N)
+#> Crosstable: smoking x education (n)
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -632,10 +632,10 @@ cross_tab(sochealth, smoking, education, weights = weight)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               254                531         384 │    1170 
 #> 
-#> χ²(2) = 21.3, p < .001
-#> Cramér's V = 0.13
+#> χ²(2) = 21.3, p < .001
+#> Cramér's V = 0.13
 #> Weight: weight
-#> Missing values removed: smoking (25).
+#> Missing values removed: 25 for smoking.
 ```
 
 Pass `rescale = TRUE` to make the weighted total match the unweighted
@@ -644,7 +644,7 @@ sample size:
 ``` r
 
 cross_tab(sochealth, smoking, education, weights = weight, rescale = TRUE)
-#> Crosstable: smoking x education (N)
+#> Crosstable: smoking x education (n)
 #> 
 #>  Values   │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ──────────┼──────────────────────────────────────────────────┼─────────
@@ -653,10 +653,10 @@ cross_tab(sochealth, smoking, education, weights = weight, rescale = TRUE)
 #> ──────────┼──────────────────────────────────────────────────┼─────────
 #>  Total    │               256                534         386 │    1175 
 #> 
-#> χ²(2) = 21.4, p < .001
-#> Cramér's V = 0.13
+#> χ²(2) = 21.4, p < .001
+#> Cramér's V = 0.13
 #> Weight: weight (rescaled)
-#> Missing values removed: smoking (25).
+#> Missing values removed: 25 for smoking.
 ```
 
 ### Monte Carlo simulation
@@ -671,7 +671,7 @@ student subsample:
 
 students <- subset(sochealth, employment_status == "Student")
 cross_tab(students, self_rated_health, education)
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -682,10 +682,10 @@ cross_tab(students, self_rated_health, education)
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │                22                 72          46 │     140 
 #> 
-#> χ²(6) = 23.4, p < .001
-#> Kendall's Tau-b = 0.28
-#> Warning: 5 expected cells < 5 (41.7%). 1 expected cell < 1. Minimum expected = 0.79. Consider `simulate_p = TRUE` or set globally via `options(spicy.simulate_p = TRUE)`.
-#> Missing values removed: self_rated_health (3).
+#> χ²(6) = 23.4, p < .001
+#> Kendall's Tau-b = 0.28
+#> Warning: 5 expected cells < 5 (41.7%). 1 expected cell < 1. Minimum expected = 0.79. Consider `simulate_p = TRUE` or set globally via `options(spicy.simulate_p = TRUE)`.
+#> Missing values removed: 3 for self_rated_health.
 ```
 
 The warning itself names the remedy: `simulate_p = TRUE` replaces the
@@ -697,7 +697,7 @@ freedom, which is why the statistic prints as `χ²(NA)`:
 
 cross_tab(students, self_rated_health, education,
           simulate_p = TRUE, simulate_B = 5000)
-#> Crosstable: self_rated_health x education (N)
+#> Crosstable: self_rated_health x education (n)
 #> 
 #>  Values      │   Lower secondary    Upper secondary    Tertiary │   Total 
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
@@ -708,9 +708,9 @@ cross_tab(students, self_rated_health, education,
 #> ─────────────┼──────────────────────────────────────────────────┼─────────
 #>  Total       │                22                 72          46 │     140 
 #> 
-#> χ²(NA) = 23.4, p < .001 (simulated)
-#> Kendall's Tau-b = 0.28
-#> Missing values removed: self_rated_health (3).
+#> χ²(NA) = 23.4, p < .001 (simulated)
+#> Kendall's Tau-b = 0.28
+#> Missing values removed: 3 for self_rated_health.
 ```
 
 ### Data frame output

@@ -49,6 +49,7 @@ table_categorical(
   align = c("decimal", "center", "right"),
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   indent_text = "  ",
@@ -151,8 +152,8 @@ table_categorical(
   named character vector, `note_labels = c(sex = "sex at birth")`, or a
   [`var_labels()`](https://amaltawfik.github.io/spicy/reference/var_labels.md)
   object, which reads as one. `labels` can then name a row with a whole
-  question while the note says "Missing values removed: sex at birth
-  (2).". The rows, the column headers and the spanners keep the labels
+  question while the note says "Missing values removed: 2 for sex at
+  birth.". The rows, the column headers and the spanners keep the labels
   of `labels`, and so do the title and the notes for a variable
   `note_labels` does not name. A name that matches no column warns and
   is left out, as in `labels`, and `NULL` (the default) renames nothing.
@@ -239,11 +240,11 @@ table_categorical(
   `options(spicy.labels = list(row_missing_level = "(Not stated)"))`. If
   `TRUE`, rows with `NA` in the tabulated variable (and in `by`, when
   supplied) are removed BEFORE each cross-tabulation, and the removal is
-  disclosed in a table note, `by` last ("Missing values removed: smoking
-  (25), sex (40).") rather than silent: a missing `by` takes the row out
-  of every variable of the table, a missing value only out of its own
-  variable. A `by` that no observation holds is then an error (class
-  `spicy_invalid_data`).
+  disclosed in a table note, `by` last ("Missing values removed: 25 for
+  smoking, 40 for sex.") rather than silent: a missing `by` takes the
+  row out of every variable of the table, a missing value only out of
+  its own variable. A `by` that no observation holds is then an error
+  (class `spicy_invalid_data`).
 
 - weights:
 
@@ -534,13 +535,26 @@ table_categorical(
 
   Sentences to add to the note: a character vector of one or more
   strings, each printed as typed (no period is added) and joined to the
-  note by a space. They close its paragraph, after the definitions of
-  the abbreviations and before the legend of the stars, in every output
-  and in `attr(x, "note")`, and the sentences the table writes stay.
-  With a string in `note`, they follow it, so a wrapper can add a house
-  sentence to every table while one table replaces its note. An `NA` or
-  an empty string is an error, and so is `note_add` with `note = FALSE`,
-  which leaves no note to add to.
+  note by a space. They follow the sentences the table writes and stand
+  before the definitions of the abbreviations, in every output and in
+  `attr(x, "note")`. Where the style sets the abbreviations on a line of
+  their own, they close the general note. With a string in `note`, they
+  follow it, so a wrapper can add a house sentence to every table while
+  one table replaces its note. An `NA` or an empty string is an error,
+  and so is `note_add` with `note = FALSE`, which leaves no note to add
+  to. The source of the data goes in `note_source`.
+
+- note_source:
+
+  The source of the data, or the credit line of a table taken from
+  another work: a character vector of one or more strings, each printed
+  as typed (`"Source: Swiss Health Survey 2022."`), with no word added
+  before it and no period after it. It closes the general note, after
+  the definitions of the abbreviations and before the legend of the
+  stars, in every output and in `attr(x, "note")`. With a string in
+  `note`, it follows that string and the sentences of `note_add`. An
+  `NA` or an empty string is an error, and so is `note_source` with
+  `note = FALSE`.
 
 - output:
 
@@ -1041,7 +1055,7 @@ its value label;
 `table_categorical()`, and
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 disclose the exclusion in the table note
-(`Declared missing values removed: x (2).`);
+(`Declared missing values removed: 2 for x.`);
 [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
 counts them as missing in `N_valid` / `NAs` / `N_distinct` while still
 listing the declared codes in `Values`;
@@ -1054,6 +1068,16 @@ Every function involved offers the same escape hatch: set
 as valid values (the behavior of spicy before 0.13.0). Tagged missing
 values are genuine `NA`s either way; for them, `user_na = FALSE` only
 collapses the per-tag breakdown back into the regular `NA` count.
+
+## Rounding
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+`2`, 6.25 as `6.2` and 0.125 as `0.12`. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints `3`, `6.3` and `.13`. Few decimal
+numbers are ties, because most have no exact binary form: 2.675 is held
+as 2.67499999999999982 and prints as `2.67` under either rule.
 
 ## References
 
@@ -1127,7 +1151,7 @@ table_categorical(
 #>    No              │ 334  53.9  316  54.5  650  54.2            
 #>    Yes             │ 286  46.1  264  45.5  550  45.8            
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test.
 
 # One-way frequency-style table (no `by`).
 table_categorical(
@@ -1147,7 +1171,7 @@ table_categorical(
 #>    No                │  650    54.2  
 #>    Yes               │  550    45.8  
 #> 
-#> Note. N = 1200.
+#> Note. N = 1200.
 
 # Purely descriptive grouped table: no test, no association measure.
 table_categorical(
@@ -1172,7 +1196,7 @@ table_categorical(
 #>    No                │  334    53.9    316    54.5    650    54.2  
 #>    Yes               │  286    46.1    264    45.5    550    45.8  
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages.
 
 # A small sample: `smoking` has an expected count below 5 and takes
 # Fisher's exact test; the note names the test of each variable.
@@ -1195,7 +1219,7 @@ table_categorical(
 #>    No                │  11    50.0     8    44.4    19    47.5                 
 #>    Yes               │  11    50.0    10    55.6    21    52.5                 
 #> 
-#> Note. N = 40: Female (n = 22), Male (n = 18). Percentages are column percentages. P-values: Pearson chi-squared test (physical_activity); Fisher exact test (smoking).
+#> Note. N = 40: Female (n = 22), Male (n = 18). Percentages are column percentages. P-values: Pearson chi-squared test (physical_activity); Fisher exact test (smoking).
 
 # Pretty labels keyed by column name.
 table_categorical(
@@ -1233,7 +1257,7 @@ table_categorical(
 #>    No              │            
 #>    Yes             │            
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 
 # Survey weights with rescaling.
 table_categorical(
@@ -1269,7 +1293,7 @@ table_categorical(
 #>    No              │            
 #>    Yes             │            
 #> 
-#> Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. Statistics weighted by weight. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. Statistics weighted by weight. P-values: Pearson chi-squared test. V = Cramér's V.
 
 # Confidence interval for the association measure.
 table_categorical(
@@ -1296,7 +1320,7 @@ table_categorical(
 #>    Yes       │                
 #>    (Missing) │                
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test. V = Cramér's V; CI = confidence interval.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-value: Pearson chi-squared test. V = Cramér's V; CI = confidence interval.
 
 # --- Per-variable association measure ----------------------------------
 
@@ -1326,7 +1350,7 @@ table_categorical(
 #>    Upper secondary │ 290  46.8  249  42.9  539  44.9                    
 #>    Tertiary        │ 196  31.6  204  35.2  400  33.3                    
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. Phi: smoking. Cramér's V: education.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. Phi: smoking. Cramér's V: education.
 
 # Force a uniform measure across all row variables: its symbol, V,
 # heads the column, and the note defines it.
@@ -1352,7 +1376,7 @@ table_categorical(
 #>    Upper secondary │ 290  46.8  249  42.9  539  44.9            
 #>    Tertiary        │ 196  31.6  204  35.2  400  33.3            
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. V = Cramér's V.
 
 # Per-variable override (recommended named form).
 table_categorical(
@@ -1388,7 +1412,7 @@ table_categorical(
 #>    Very good       │ 154  25.2  141  24.7  295  25.0                    
 #>    (Missing)       │  10         10         20                          
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. Phi: smoking. Cramér's V: education. Kendall's Tau-b: self_rated_health.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages. P-values: Pearson chi-squared test. Phi: smoking. Cramér's V: education. Kendall's Tau-b: self_rated_health.
 
 # --- Output formats -----------------------------------------------------
 

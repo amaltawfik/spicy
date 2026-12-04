@@ -321,7 +321,7 @@ but they are not erased from display. <code>freq()</code> lists each observed
 declared value as its own row of the Missing block, with its value
 label; <code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and
 <code><a href="table_continuous.html">table_continuous()</a></code> disclose the exclusion in the table note
-(<code>Declared missing values removed: x (2).</code>); <code><a href="varlist.html">varlist()</a></code> counts
+(<code>Declared missing values removed: 2 for x.</code>); <code><a href="varlist.html">varlist()</a></code> counts
 them as missing in <code>N_valid</code> / <code>NAs</code> / <code>N_distinct</code> while still
 listing the declared codes in <code>Values</code>; <code><a href="code_book.html">code_book()</a></code> counts them in
 <code>n_declared_missing</code> and flags them in its <code>values</code> table.</p>
@@ -331,6 +331,19 @@ codes as valid values (the behavior of spicy before 0.13.0).
 Tagged missing values are genuine <code>NA</code>s either way; for them,
 <code>user_na = FALSE</code> only collapses the per-tag breakdown back into
 the regular <code>NA</code> count.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="rounding">Rounding<a class="anchor" aria-label="anchor" href="#rounding"></a></h2>
+
+
+<p>A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+<code>2</code>, 6.25 as <code>6.2</code> and 0.125 as <code>0.12</code>. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints <code>3</code>, <code>6.3</code> and <code>.13</code>. Few
+decimal numbers are ties, because most have no exact binary form:
+2.675 is held as 2.67499999999999982 and prints as <code>2.67</code> under either
+rule.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

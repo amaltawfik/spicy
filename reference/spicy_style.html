@@ -252,7 +252,8 @@ defines: the setting for readers outside the field. <code>"none"</code> defines
 none, but keeps the disambiguations, the definitions without which the
 symbol is ambiguous (partial eta squared, the IQR as the width Q3 -
 Q1, the method of a standardized \(\beta\), the design-based
-standard error). Either way the definitions take the form and the
+standard error, the interval of the mean in <code><a href="table_continuous.html">table_continuous()</a></code>).
+Either way the definitions take the form and the
 place of the theme in force. A <code>note</code> you type is printed as typed.</p></dd>
 
 
@@ -304,24 +305,27 @@ document.</p></dd>
 
 
 <dt id="arg-big-mark">big_mark<a class="anchor" aria-label="anchor" href="#arg-big-mark"></a></dt>
-<dd><p>The thousands separator of the counts. <code>NULL</code> (the
+<dd><p>The thousands separator. <code>NULL</code> (the
 default) writes none: "7846". A single character groups the digits
 of the integer part by three: <code>","</code> for APA ("7,846"), <code>"\u202f"</code> for
 the narrow no-break space of French typography and of the SI ("7 846"),
-<code>"'"</code> for Swiss usage ("7'846"). It applies to the counts of every
-table that takes a style: n, N, weighted counts, the cells of a
-cross-tabulation, numbers of events and of groups, and the counts of
-the notes and headers ("N = 7,846"). Never to degrees of freedom,
-years, estimates, percentages or fit statistics that are not counts
-(AIC, deviance). A column that aligns its numbers on the decimal mark
-stays aligned. It cannot be a digit, the decimal mark or a minus
-sign. <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code>, which take no <code>style</code>, read it from
+<code>"'"</code> for Swiss usage ("7'846"). It applies to every number the
+table shows whose integer part has four digits or more: counts,
+means, estimates, interval bounds, test statistics, fit statistics
+("AIC = 1,234.5"), in the cells, the notes and the headers. The
+decimals are never grouped. The exceptions: degrees of freedom,
+p-values, codes and positions (the values of <code><a href="code_book.html">code_book()</a></code>), and
+any text the user writes (labels, notes, titles). A year is grouped
+like any number: a variable of years summarised by
+<code><a href="table_continuous.html">table_continuous()</a></code> shows "2,023". A column that aligns its numbers
+on the decimal mark stays aligned. It cannot be a digit, the decimal
+mark or a minus sign. <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code>, which take no <code>style</code>, read it from
 <code>options(spicy.style)</code>. No language sets it: under
 <code>options(spicy.language = "fr")</code>, ask for <code>big_mark = "\u202f"</code>. The
 data frames, <code>tidy()</code> and <code>glance()</code> keep their numbers; only cells
 already written as text take the separator. <code>output = "excel"</code> keeps a
-count as a number and groups it through the cell's number format
-(<code>#,##0</code>): Excel then shows the separator of its own locale, not the
+number as a number and groups it through the cell's number format
+(<code>#,##0.00</code>): Excel then shows the separator of its own locale, not the
 character given here.</p></dd>
 
 
@@ -743,7 +747,7 @@ American Psychological Association</em> (7th ed.).
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R²          <span style="color: #9E9E9E;">│</span>  0,83                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²     <span style="color: #9E9E9E;">│</span>  0,81                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A theme with one rule changed.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="fu">spicy_style</span><span class="op">(</span><span class="st">"lancet"</span>, ci_sep <span class="op">=</span> <span class="st">" to "</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -773,10 +777,10 @@ American Psychological Association</em> (7th ed.).
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mpg        <span style="color: #9E9E9E;">│</span>  20.09    6.03    10.40    33.90    17.92    22.26    32  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  wt         <span style="color: #9E9E9E;">│</span>   3.22    0.98     1.51     5.42     2.86     3.57    32  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 32. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 32. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span><span class="va">old</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
-<span class="r-in"><span><span class="co"># A thousands separator for the counts: "," in English,</span></span></span>
+<span class="r-in"><span><span class="co"># A thousands separator: "," in English,</span></span></span>
 <span class="r-in"><span><span class="co"># the narrow no-break space (U+202F) in French.</span></span></span>
 <span class="r-in"><span><span class="va">df</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>g <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"a"</span>, <span class="st">"b"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1500</span>, <span class="fl">2600</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="table_categorical.html">table_categorical</a></span><span class="op">(</span><span class="va">df</span>, <span class="va">g</span>, style <span class="op">=</span> <span class="fu">spicy_style</span><span class="op">(</span>big_mark <span class="op">=</span> <span class="st">","</span><span class="op">)</span><span class="op">)</span></span></span>
@@ -788,7 +792,7 @@ American Psychological Association</em> (7th ed.).
 <span class="r-out co"><span class="r-pr">#&gt;</span>    a        <span style="color: #9E9E9E;">│</span>  1,500    36.6  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    b        <span style="color: #9E9E9E;">│</span>  2,600    63.4  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 4,100.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 4,100.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Every abbreviation defined, for readers outside the field.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="table_continuous.html">table_continuous</a></span><span class="op">(</span><span class="va">mtcars</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">mpg</span>, <span class="va">wt</span><span class="op">)</span>,</span></span>
@@ -802,7 +806,7 @@ American Psychological Association</em> (7th ed.).
 <span class="r-out co"><span class="r-pr">#&gt;</span>  mpg        <span style="color: #9E9E9E;">│</span>  20.09    6.03    10.40    33.90    17.92    22.26    32  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  wt         <span style="color: #9E9E9E;">│</span>   3.22    0.98     1.51     5.42     2.86     3.57    32  </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 32. M = mean; SD = standard deviation; Min = minimum; Max = maximum; CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 32. M = mean; SD = standard deviation; Min = minimum; Max = maximum; CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># What a theme encodes, and where it comes from.</span></span></span>
 <span class="r-in"><span><span class="fu">spicy_style</span><span class="op">(</span><span class="st">"lancet"</span><span class="op">)</span></span></span>
