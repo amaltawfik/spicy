@@ -883,7 +883,7 @@ test_that("clmm: exponentiate gives odds ratios and leaves the thresholds", {
 test_that("clmm: show_thresholds = FALSE folds the cut-points into the note", {
   fit <- .fit_clmm_wine()
   note <- attr(table_regression(fit, show_thresholds = FALSE), "note")
-  expect_match(note, "1|2 = -1.62", fixed = TRUE)
+  expect_match(note, nb("1|2 = -1.62"), fixed = TRUE)
 })
 
 test_that("clmm: re_test = 'lrt' tests a single random term by the null LR test", {

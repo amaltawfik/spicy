@@ -512,7 +512,7 @@ test_that("a negative calibration weight is an observation, not a hole", {
   # And the cell now agrees with the footer of its own table.
   expect_match(
     attr(table_continuous_svy(cal, select = api00), "note"),
-    "N = 183 (weighted 6194).",
+    nb("N = 183 (weighted 6194)."),
     fixed = TRUE
   )
 })
@@ -726,7 +726,7 @@ test_that("the sample-size sentence counts the analytic sample", {
   # 180, not the 183 the design was built on: the three rows left.
   expect_match(
     attr(table_continuous_svy(des, select = api00, by = stype), "note"),
-    "N = 180 (weighted 6092).",
+    nb("N = 180 (weighted 6092)."),
     fixed = TRUE
   )
 })
@@ -761,7 +761,7 @@ test_that("the N of the note leaves out the rows of zero weight, as n does", {
     expect_identical(as.integer(sum(as.data.frame(tbl)$n)), n)
     expect_true(startsWith(
       attr(tbl, "note"),
-      sprintf("Note. N = %d (weighted ", n)
+      sprintf(nb("Note. N = %d (weighted "), n)
     ))
     # The mean stays survey's.
     expect_equal(
@@ -1500,7 +1500,7 @@ test_that("the note gives the design, then the missing data, then the inference"
     ),
     "note"
   )
-  sentences <- c(
+  sentences <- nb(c(
     "N = 12",
     "Design: ",
     "Quantiles: ",
@@ -1511,7 +1511,7 @@ test_that("the note gives the design, then the missing data, then the inference"
     "P-values: ",
     "Adjusted for 2 tests (Holm method).",
     "SE = "
-  )
+  ))
   at <- vapply(
     sentences,
     function(s) regexpr(s, note, fixed = TRUE)[[1L]],
@@ -1543,7 +1543,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
     select = y
   )
   note <- attr(tbl, "note")
-  expect_true(startsWith(note, "Note. N = 4 (weighted 4). Design: "))
+  expect_true(startsWith(note, nb("Note. N = 4 (weighted 4). Design: ")))
   expect_match(note, " Missing values removed: 1 for y. ", fixed = TRUE)
   expect_identical(lengths(gregexpr("Note.", note, fixed = TRUE)), 1L)
   printed <- utils::capture.output(print(tbl))
@@ -1568,7 +1568,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
     ),
     "note"
   )
-  expect_true(startsWith(note_fr, "Note. N = 4 "))
+  expect_true(startsWith(note_fr, nb("Note. N = 4 ")))
   expect_match(
     note_fr,
     " Valeurs manquantes retir\u00e9es\u00a0: 1 pour y. ",
@@ -2777,11 +2777,11 @@ test_that("the missing values removed of a variable are counted among the rows o
   des <- survey::svydesign(ids = ~1, weights = ~w, data = d)
   x <- table_continuous_svy(des, y, by = g)
   note <- attr(x, "note")
-  n_all <- as.integer(sub("^Note\\. N = ([0-9]+) .*$", "\\1", note))
-  n_out <- as.integer(sub("^.*removed: y \\(([0-9]+)\\).*$", "\\1", note))
+  n_all <- as.integer(sub(nb("^Note\\. N = ([0-9]+) .*$"), "\\1", note))
+  n_out <- as.integer(sub("^.*removed: ([0-9]+) for y.*$", "\\1", note))
   expect_identical(n_out, 2L)
   expect_equal(n_all - n_out, sum(as.data.frame(x)$n))
-  expect_match(note, "y (2), g (3).", fixed = TRUE)
+  expect_match(note, "2 for y, 3 for g.", fixed = TRUE)
 })
 
 test_that("the CI of the design-based table is glossed as that of the mean", {
@@ -2791,20 +2791,20 @@ test_that("the CI of the design-based table is glossed as that of the mean", {
   note <- function(x) attr(x, "note")
   expect_match(
     note(table_continuous_svy(des, api00)),
-    "CI = confidence interval of the mean;",
+    nb("CI = confidence interval of the mean;"),
     fixed = TRUE
   )
   withr::with_options(list(spicy.language = "fr"), {
     expect_match(
       note(table_continuous_svy(des, api00)),
-      "IC = intervalle de confiance de la moyenne",
+      nb("IC = intervalle de confiance de la moyenne"),
       fixed = TRUE
     )
   })
   # No CI shown, no definition.
   expect_no_match(
     note(table_continuous_svy(des, api00, show_columns = c("m", "se", "n"))),
-    "CI = ",
+    nb("CI = "),
     fixed = TRUE
   )
 })

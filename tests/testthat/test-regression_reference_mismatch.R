@@ -244,7 +244,7 @@ test_that("footer: each reference followed by the models it belongs to", {
   out <- note(table_regression(list(m$m1, m$m2), reference_style = "footer"))
   expect_match(
     out,
-    "Reference categories: sex = Men (Model 1), Women (Model 2); g = A.",
+    nb("Reference categories: sex = Men (Model 1), Women (Model 2); g = A."),
     fixed = TRUE
   )
   out <- note(table_regression(
@@ -254,8 +254,10 @@ test_that("footer: each reference followed by the models it belongs to", {
   expect_match(
     out,
     paste0(
-      "Reference categories: sex = Men (Model 1, Model 3), Women (Model 2); ",
-      "g = A (Model 1, Model 2), B (Model 3)."
+      nb(
+        "Reference categories: sex = Men (Model 1, Model 3), Women (Model 2); "
+      ),
+      nb("g = A (Model 1, Model 2), B (Model 3).")
     ),
     fixed = TRUE
   )
@@ -264,10 +266,10 @@ test_that("footer: each reference followed by the models it belongs to", {
     list(Crude = m$m1, Adjusted = m$m2),
     reference_style = "footer"
   ))
-  expect_match(out, "sex = Men (Crude), Women (Adjusted)", fixed = TRUE)
+  expect_match(out, nb("sex = Men (Crude), Women (Adjusted)"), fixed = TRUE)
   # A shared reference stays unattributed.
   out <- note(table_regression(list(m$m1, m$m1), reference_style = "footer"))
-  expect_match(out, "Reference categories: sex = Men; g = A.", fixed = TRUE)
+  expect_match(out, nb("Reference categories: sex = Men; g = A."), fixed = TRUE)
 
   withr::local_options(spicy.language = "fr")
   out <- note(table_regression(
@@ -277,8 +279,8 @@ test_that("footer: each reference followed by the models it belongs to", {
   expect_match(
     out,
     paste0(
-      "sex = Men (Mod\u00E8le 1, Mod\u00E8le 3), Women (Mod\u00E8le 2)",
-      "\u00A0; g = A (Mod\u00E8le 1, Mod\u00E8le 2), B (Mod\u00E8le 3)."
+      nb("sex = Men (Mod\u00E8le 1, Mod\u00E8le 3), Women (Mod\u00E8le 2)"),
+      nb("\u00A0; g = A (Mod\u00E8le 1, Mod\u00E8le 2), B (Mod\u00E8le 3).")
     ),
     fixed = TRUE
   )

@@ -248,10 +248,10 @@ test_that("waic token and the PSIS-LOO SE footer render", {
   expect_match(out, "WAIC", fixed = TRUE)
   expect_match(
     out,
-    "Predictive accuracy by PSIS-LOO / WAIC; SE(ELPD) = ",
+    nb("Predictive accuracy by PSIS-LOO / WAIC; SE(ELPD) = "),
     fixed = TRUE
   )
-  expect_match(out, "SE(WAIC) = ", fixed = TRUE)
+  expect_match(out, nb("SE(WAIC) = "), fixed = TRUE)
   fr <- as_regression_frame(fit, show_fit_stats = c("nobs", "waic"))
   w <- suppressWarnings(loo::waic(fit))
   expect_equal(
@@ -642,10 +642,10 @@ test_that("Pareto-k and p_waic diagnostics are surfaced, not silenced", {
   )
   # This seeded fit has known-bad Pareto k and p_waic observations:
   # the footer discloses both, alongside both standard errors.
-  expect_match(out, "SE(ELPD) = ", fixed = TRUE)
-  expect_match(out, "SE(WAIC) = ", fixed = TRUE)
+  expect_match(out, nb("SE(ELPD) = "), fixed = TRUE)
+  expect_match(out, nb("SE(WAIC) = "), fixed = TRUE)
   expect_match(out, "PSIS-LOO unreliable for", fixed = TRUE)
-  expect_match(out, "p_waic > 0.4", fixed = TRUE)
+  expect_match(out, nb("p_waic > 0.4"), fixed = TRUE)
   # The remedies are for the analyst: in the warnings, not the note.
   expect_true(any(grepl("loo::loo_moment_match()", w_msgs, fixed = TRUE)))
   expect_true(any(grepl("show_fit_stats = \"elpd_loo\"", w_msgs, fixed = TRUE)))
@@ -891,7 +891,7 @@ test_that("the Bayesian footer and interval header follow the language", {
   )
   expect_match(
     note,
-    "Performance pr\u00E9dictive par PSIS-LOO / WAIC\u00A0; ES(ELPD) = ",
+    nb("Performance pr\u00E9dictive par PSIS-LOO / WAIC\u00A0; ES(ELPD) = "),
     fixed = TRUE
   )
   # 1 chain x 400 iterations: the ESS guard fires, as in the English
@@ -908,7 +908,7 @@ test_that("the Bayesian footer and interval header follow the language", {
     )
   )[[1L]]
   expect_length(conv, 1L)
-  expect_match(conv, "ESS min. = [0-9]+ \\(cible > 400\\)")
+  expect_match(conv, nb("ESS min. = [0-9]+ \\(cible > 400\\)"))
   expect_match(conv, "(Vehtari et al. 2021).", fixed = TRUE)
   # The condition stays English; the note it accompanies does not.
   expect_true(any(grepl(
@@ -983,7 +983,7 @@ test_that("the mcse column matches posterior::mcse_median, exp included", {
   expect_match(out, "MCSE", fixed = TRUE)
   expect_match(
     out,
-    "MCSE = Monte Carlo standard error of the posterior median",
+    nb("MCSE = Monte Carlo standard error of the posterior median"),
     fixed = TRUE
   )
   # All-Bayesian only, same gate as rhat/ess.
@@ -1090,7 +1090,7 @@ test_that("Bayesian AME gates: ame_p refused all-Bayes, dashes mixed", {
     collapse = "\n"
   )
   expect_match(out, "AME", fixed = TRUE)
-  expect_match(out, "AME = average marginal effect", fixed = TRUE)
+  expect_match(out, nb("AME = average marginal effect"), fixed = TRUE)
   # Mixed table: shared ame_p column, dash on the Bayesian side.
   gf <- glm(am ~ wt, data = mtcars, family = binomial)
   outm <- paste(

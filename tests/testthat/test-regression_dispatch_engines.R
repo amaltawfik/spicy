@@ -363,7 +363,7 @@ test_that("`note_add` joins the auto note before its abbreviations and the stars
   expect_identical(
     attr(out, "note"),
     paste0(
-      sub(" CI = ", " Data: mtcars. B CI = ", auto[[1L]], fixed = TRUE),
+      sub(nb(" CI = "), nb(" Data: mtcars. B CI = "), auto[[1L]], fixed = TRUE),
       "\n",
       auto[[2L]]
     )
@@ -1133,7 +1133,7 @@ test_that("`note_source` closes the auto note after its abbreviations, before th
   )
   expect_match(
     attr(out, "note"),
-    "Data: mtcars. CI = confidence interval. Source: Motor Trend. 1974\n",
+    nb("Data: mtcars. CI = confidence interval. Source: Motor Trend. 1974\n"),
     fixed = TRUE
   )
   # A typed note, `note_add`, then the source; the legend below.

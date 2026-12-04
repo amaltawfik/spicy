@@ -216,7 +216,7 @@ test_that("stars reach every engine, matching the console cell for cell", {
   # A legend with no markers is the defect this pins: the note
   # documents the symbols, the body must contain them.
   note <- attr(build("default"), "note")
-  expect_match(note, "*** p < .001", fixed = TRUE)
+  expect_match(note, nb("*** p < .001"), fixed = TRUE)
   payload <- spicy:::clipboard_payload(build("default"), "\t")
   expect_true(any(grepl("65.20***", payload, fixed = TRUE)))
 })
@@ -375,8 +375,9 @@ test_that("the gt note survives every route to a rendered table", {
   note_bit <- "Std. errors: classical (OLS)."
   html <- as.character(gt::as_raw_html(g, inline_css = FALSE))
   expect_true(grepl(note_bit, html, fixed = TRUE))
-  # Star legend, with gt's own HTML escaping of the "<".
-  expect_true(grepl("p &lt; .001", html, fixed = TRUE))
+  # Star legend, with gt's own HTML escaping of the "<" between its
+  # no-break spaces.
+  expect_true(grepl("p\u00A0&lt;\u00A0.001", html, fixed = TRUE))
   path <- withr::local_tempfile(fileext = ".html")
   gt::gtsave(g, path)
   saved <- paste(readLines(path, warn = FALSE), collapse = "\n")
@@ -553,7 +554,8 @@ test_that("the linear-model family carries its note on the gt object", {
   }
   has("tt_html", paste0("<em>", p, "</em>"))
   has("tt_typst", paste0("[#emph[", p, "]"))
-  has("tt_latex", paste0("\\emph{", p, "}"))
+  # tinytable's LaTeX, as gt's, writes a no-break space as the tie.
+  has("tt_latex", paste0("\\emph{", gsub(intToUtf8(0xA0), "~", p), "}"))
   has("tt_markdown", paste0("| *", p, "* "))
   has("gt_html", paste0("<em>", p, "</em>"))
   has("gt_display", paste0("<em>", p, "</em>"))

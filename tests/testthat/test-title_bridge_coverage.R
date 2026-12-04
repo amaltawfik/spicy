@@ -567,12 +567,12 @@ test_that("the quantile title translates, its tau in the decimal comma", {
       "Quantile regression (τ = %.2f)",
       0.5
     )),
-    "Régression quantile (τ = 0,50)"
+    nb("Régression quantile (τ = 0,50)")
   )
   # A tau with three decimals keeps them.
   expect_identical(
     spicy:::.title_prefix_display("Quantile regression (τ = 0.975)"),
-    "Régression quantile (τ = 0,975)"
+    nb("Régression quantile (τ = 0,975)")
   )
 })
 
@@ -585,11 +585,11 @@ test_that("a French table of quantile regressions keeps the decimals of tau", {
   tbl <- table_regression(q975)
   expect_identical(
     attr(tbl, "title"),
-    "Régression quantile (τ = 0,975)\u00a0: y"
+    nb("Régression quantile (τ = 0,975)\u00a0: y")
   )
   expect_match(
     attr(tbl, "note"),
-    "Note. Régression quantile (τ = 0,975).",
+    nb("Note. Régression quantile (τ = 0,975)."),
     fixed = TRUE
   )
   # A mixed-type table (lm + rq) translates its title and type line,
@@ -604,7 +604,7 @@ test_that("a French table of quantile regressions keeps the decimals of tau", {
     attr(mixed, "note"),
     paste0(
       "Modèle 1\u00a0: régression linéaire\u00a0; ",
-      "Modèle 2\u00a0: régression quantile (τ = 0,975)."
+      nb("Modèle 2\u00a0: régression quantile (τ = 0,975).")
     ),
     fixed = TRUE
   )

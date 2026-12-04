@@ -141,7 +141,7 @@ test_that("abbreviations footer defines partial f-squared", {
   sup2 <- intToUtf8(0xB2) # superscript two (ASCII-safe source)
   expect_identical(
     out,
-    paste0("f", sup2, " = Cohen's partial f", sup2, " (Type II).")
+    paste0("f", sup2, nb(" = Cohen's partial f"), sup2, " (Type II).")
   )
 })
 
@@ -151,7 +151,10 @@ test_that("abbreviations footer defines partial omega squared", {
     list()
   )
   omega_sq <- intToUtf8(c(0x3C9, 0xB2)) # omega + superscript two
-  expect_identical(out, paste0(omega_sq, " = partial omega squared (Type II)."))
+  expect_identical(
+    out,
+    paste0(omega_sq, nb(" = partial omega squared (Type II)."))
+  )
 })
 
 
@@ -255,11 +258,11 @@ test_that("survival footer prefixes 'Model k:' for >1 contributing models", {
   lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
   expect_identical(
     lines[[1]],
-    "Model 1: Concordance C = 0.55 (SE = 0.03)."
+    nb("Model 1: Concordance C = 0.55 (SE = 0.03).")
   )
   expect_identical(
     lines[[2]],
-    "Model 2: Distribution: Weibull; scale = 0.76."
+    nb("Model 2: Distribution: Weibull; scale = 0.76.")
   )
 })
 
@@ -359,13 +362,14 @@ test_that("random-effects summary shows the method alone when no LR test", {
 # ---- format_p_value_for_panel: NA / finite arms --------------------------
 
 test_that("format_p_value_for_panel handles NA, finite, and tiny p", {
-  expect_identical(spicy:::format_p_value_for_panel(NA_real_), "= NA")
+  # The panel p carries a no-break space after its sign.
+  expect_identical(spicy:::format_p_value_for_panel(NA_real_), "=\u00A0NA")
   # The leading zero follows the package convention, not this footer's
   # own habit (decision 46, point 2): the ordinary arm reads ".500" like
   # every p cell above it. Both arms are pinned under both marks in
   # test-footer_typography.R.
-  expect_identical(spicy:::format_p_value_for_panel(0.5), "= .500")
-  expect_identical(spicy:::format_p_value_for_panel(1e-5), "< .001")
+  expect_identical(spicy:::format_p_value_for_panel(0.5), "=\u00A0.500")
+  expect_identical(spicy:::format_p_value_for_panel(1e-5), "<\u00A0.001")
 })
 
 
@@ -472,8 +476,8 @@ test_that("polynomial contrasts footer labels higher-degree ^k suffixes", {
   expect_identical(
     out,
     paste0(
-      "Ordered factor `g`: polynomial trends (.L = linear, ",
-      ".Q = quadratic, .C = cubic, ^4 = quartic, ^5 = quintic)."
+      nb("Ordered factor `g`: polynomial trends (.L = linear, "),
+      nb(".Q = quadratic, .C = cubic, ^4 = quartic, ^5 = quintic).")
     )
   )
 })
@@ -529,7 +533,7 @@ test_that("reference categories footer builds the pair sentence", {
     list(list(coefs = coefs)),
     "footer"
   )
-  expect_identical(out, "Reference categories: cyl = 4; gear = 3.")
+  expect_identical(out, nb("Reference categories: cyl = 4; gear = 3."))
 })
 
 test_that("reference categories footer NULL-guards empty / coef-less inputs", {

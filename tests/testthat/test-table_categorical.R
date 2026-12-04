@@ -403,7 +403,7 @@ test_that("a one-way variable with no observed value keeps its one row", {
   expect_true(is.na(out_long$level) && is.na(out_long$n))
   expect_equal(nrow(out_wide), 1L)
   expect_named(out_wide, c("variable", "label", "level", ".row_role", "n", "%"))
-  expect_identical(attr(out_wide, "note"), "Note. N = 2. No data for v1.")
+  expect_identical(attr(out_wide, "note"), nb("Note. N = 2. No data for v1."))
 })
 
 test_that("a grouped variable with no observed value keeps its one row", {
@@ -438,8 +438,10 @@ test_that("a grouped variable with no observed value keeps its one row", {
   expect_identical(
     attr(out_wide, "note"),
     paste(
-      "Note. N = 2: A (n = 1), B (n = 1). Percentages are column percentages.",
-      "No data for v1 in A and B. V = Cram\u00e9r's V."
+      nb(
+        "Note. N = 2: A (n = 1), B (n = 1). Percentages are column percentages."
+      ),
+      nb("No data for v1 in A and B. V = Cram\u00e9r's V.")
     )
   )
 })
@@ -841,7 +843,7 @@ test_that("table_categorical accepts a named per-variable `assoc_measure`", {
     attr(out_uniform, "assoc_note"),
     "P-values: Pearson chi-squared test."
   )
-  expect_identical(attr(out_uniform, "abbrev_note"), "V = Cram\u00e9r's V.")
+  expect_identical(attr(out_uniform, "abbrev_note"), nb("V = Cram\u00e9r's V."))
 })
 
 test_that("table_categorical accepts unnamed positional `assoc_measure` and validates length", {
@@ -1074,27 +1076,27 @@ test_that("a single measure heads and names its column with its symbol", {
   # default (APA) defines V and leaves the Greek letters undefined.
   expect_match(
     attr(one("cramer_v"), "note"),
-    "V = Cram\u00e9r's V.",
+    nb("V = Cram\u00e9r's V."),
     fixed = TRUE
   )
-  expect_no_match(attr(one("phi"), "note"), "\u03c6 = ", fixed = TRUE)
+  expect_no_match(attr(one("phi"), "note"), nb("\u03c6 = "), fixed = TRUE)
   # "all" defines the Greek letters too.
   withr::with_options(
     list(spicy.style = spicy_style(abbreviations = "all")),
     {
       expect_match(
         attr(one("phi"), "note"),
-        "\u03c6 = phi coefficient.",
+        nb("\u03c6 = phi coefficient."),
         fixed = TRUE
       )
       expect_match(
         attr(one("tau_b"), "note"),
-        "\u03c4b = Kendall's tau-b.",
+        nb("\u03c4b = Kendall's tau-b."),
         fixed = TRUE
       )
       expect_match(
         attr(one("gamma"), "note"),
-        "\u03b3 = Goodman-Kruskal gamma.",
+        nb("\u03b3 = Goodman-Kruskal gamma."),
         fixed = TRUE
       )
     }
@@ -1105,7 +1107,7 @@ test_that("a single measure heads and names its column with its symbol", {
     for (m in names(symbols)) {
       expect_no_match(
         attr(one(m), "note"),
-        paste0(symbols[[m]], " = "),
+        nb(paste0(symbols[[m]], " = ")),
         fixed = TRUE,
         info = m
       )
@@ -1124,7 +1126,7 @@ test_that("a single measure heads and names its column with its symbol", {
     list(spicy.language = "fr"),
     expect_match(
       attr(one("cramer_v"), "note"),
-      "V = V de Cram\u00e9r.",
+      nb("V = V de Cram\u00e9r."),
       fixed = TRUE
     )
   )
@@ -1324,7 +1326,8 @@ test_that("the note defines LL and UL only where the bounds head columns", {
       )
     )
   )
-  ends$fr <- gsub(" ;", " ;", ends$fr, fixed = TRUE)
+  ends$fr <- gsub(" ;", "\u00a0;", ends$fr, fixed = TRUE)
+  ends <- lapply(ends, nb)
   for (lang in names(ends)) {
     withr::local_options(spicy.language = lang)
     build <- function(output, ...) {
@@ -2968,7 +2971,7 @@ test_that("clipboard payload carries the console title and notes", {
   expect_match(
     lines[length(lines)],
     paste0(
-      "^Note\\. N = 1200: Female \\(n = 620\\), Male \\(n = 580\\)\\. ",
+      nb("^Note\\. N = 1200: Female \\(n = 620\\), Male \\(n = 580\\)\\. "),
       "Percentages are column percentages\\. ",
       "Missing values removed: 65 for smoking\\. ",
       "P-values: Pearson chi-squared test\\. ",
@@ -3929,7 +3932,7 @@ test_that("default drop_na = FALSE shows the (Missing) level", {
   expect_true(any(grepl("(Missing)", df$Variable, fixed = TRUE)))
   # No removal to disclose under the default: the note gives the sample
   # size alone.
-  expect_identical(attr(out, "note"), "Note. N = 1200.")
+  expect_identical(attr(out, "note"), nb("Note. N = 1200."))
 })
 
 test_that("drop_na = TRUE discloses removals in the note", {
@@ -3945,8 +3948,8 @@ test_that("drop_na = TRUE discloses removals in the note", {
   expect_identical(
     note,
     paste(
-      "Note. N = 1200. Missing values removed:",
-      "Household income group (18), Current smoker (25)."
+      nb("Note. N = 1200. Missing values removed:"),
+      "18 for Household income group, 25 for Current smoker."
     )
   )
   # The whole note is `note`: the part it was assembled from is no
@@ -3970,7 +3973,7 @@ test_that("drop_na = TRUE discloses removals in the note", {
   )
   expect_identical(
     attr(relabelled, "note"),
-    "Note. N = 1200. Missing values removed: 25 for Smoker."
+    nb("Note. N = 1200. Missing values removed: 25 for Smoker.")
   )
 })
 
@@ -4038,7 +4041,7 @@ test_that("drop_na = TRUE disclosure note names the dropped counts", {
   out <- table_categorical(df, select = v1, drop_na = TRUE, output = "default")
   expect_identical(
     attr(out, "note"),
-    "Note. N = 5. Missing values removed: 2 for v1."
+    nb("Note. N = 5. Missing values removed: 2 for v1.")
   )
   printed <- paste(capture.output(print(out)), collapse = "\n")
   expect_match(printed, "Missing values removed: 2 for v1.", fixed = TRUE)
@@ -4065,7 +4068,7 @@ test_that("drop_na = TRUE disclosure note names the dropped counts", {
     drop_na = TRUE,
     output = "default"
   )
-  expect_identical(attr(out_full, "note"), "Note. N = 3.")
+  expect_identical(attr(out_full, "note"), nb("Note. N = 3."))
 })
 
 test_that("the note opens with \"Note.\" once, drop_na disclosure first or not", {
@@ -4085,13 +4088,13 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
   tbl <- by_sex(drop_na = TRUE)
   printed <- utils::capture.output(print(tbl))
   expect_identical(sum(grepl("Note.", printed, fixed = TRUE)), 1L)
-  whole <- paste(
+  whole <- nb(paste(
     "Note. N = 1200: Female (n = 620), Male (n = 580).",
     "Percentages are column percentages.",
     "Missing values removed: 25 for smoking.",
     "P-values: Pearson chi-squared test.",
     "Phi: smoking. Cram\u00e9r's V: education."
-  )
+  ))
   expect_identical(printed[grepl("Note.", printed, fixed = TRUE)], whole)
   expect_identical(attr(tbl, "note"), whole)
   # The part attributes go without the prefix; the assembled note is what
@@ -4107,7 +4110,7 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
   printed <- utils::capture.output(print(by_sex()))
   expect_true(
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Percentages are column percentages.",
       "P-values: Pearson chi-squared test. Phi: smoking. Cram\u00e9r's V: education."
     ) %in%
@@ -4119,10 +4122,10 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
   ))
   expect_identical(sum(grepl("Note.", printed, fixed = TRUE)), 1L)
   expect_true(
-    "Note. N = 1200. Missing values removed: 25 for smoking." %in% printed
+    nb("Note. N = 1200. Missing values removed: 25 for smoking.") %in% printed
   )
   expect_true(
-    "Note. N = 1200." %in%
+    nb("Note. N = 1200.") %in%
       utils::capture.output(print(table_categorical(
         sochealth,
         select = smoking
@@ -4134,7 +4137,7 @@ test_that("the note opens with \"Note.\" once, drop_na disclosure first or not",
   expect_true(any(startsWith(
     printed,
     paste0(
-      "Note. N = 1200\u00a0: Female (n = 620), Male (n = 580). ",
+      nb("Note. N = 1200\u00a0: Female (n = 620), Male (n = 580). "),
       "Pourcentages en colonne. ",
       "Valeurs manquantes retir\u00e9es\u00a0: 25 pour smoking. "
     )
@@ -4337,7 +4340,7 @@ test_that("with fewer than two groups with data, the variable is not compared", 
   expect_identical(
     attr(alone, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Percentages are column percentages.",
       "No data for physical_activity in Male."
     )
@@ -4446,7 +4449,7 @@ test_that("the no-data sentence follows the language, the label and the order", 
   expect_match(fr, "en colonne. Aucune donn", fixed = TRUE)
   expect_match(
     fr,
-    "pour physical_activity dans Tertiary. Valeur p",
+    nb("pour physical_activity dans Tertiary. Valeur p"),
     fixed = TRUE
   )
 })
@@ -4488,7 +4491,7 @@ test_that("the note names no association measure for a variable with no value", 
   expect_identical(
     attr(tbl, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Percentages are column percentages.",
       "No data for empty in Female and Male.",
       "P-values: Pearson chi-squared test.",
@@ -4530,11 +4533,11 @@ test_that("the default object carries the title the console prints", {
 test_that("a weighted table says so after its sample size and percentages", {
   skip_on_cran()
   w <- table_categorical(sochealth, smoking, by = sex, weights = weight)
-  what <- paste(
+  what <- nb(paste(
     "N = 1200 (unweighted): Female (n = 620), Male (n = 580).",
     "Percentages are column percentages.",
     "Statistics weighted by weight."
-  )
+  ))
   expect_true(startsWith(attr(w, "note"), paste("Note.", what, "P-value:")))
   expect_identical(attr(w, "what_note"), what)
   # print() rebuilds the same note from its parts.
@@ -4544,14 +4547,14 @@ test_that("a weighted table says so after its sample size and percentages", {
   expect_identical(
     attr(one, "note"),
     paste(
-      "Note. N = 1200 (unweighted).",
+      nb("Note. N = 1200 (unweighted)."),
       "Statistics weighted by weights."
     )
   )
   expect_identical(
     attr(table_categorical(sochealth, smoking, by = sex), "what_note"),
     paste(
-      "N = 1200: Female (n = 620), Male (n = 580).",
+      nb("N = 1200: Female (n = 620), Male (n = 580)."),
       "Percentages are column percentages."
     )
   )
@@ -5056,17 +5059,17 @@ test_that("percent = \"row\" gives row shares and leaves the statistics alone", 
   expect_identical(
     attr(tbl, "note"),
     paste(
-      "Note. N = 120: A (n = 57), B (n = 63).",
+      nb("Note. N = 120: A (n = 57), B (n = 63)."),
       "Percentages are row percentages.",
-      "P-value: Pearson chi-squared test. V = Cram\u00e9r's V."
+      nb("P-value: Pearson chi-squared test. V = Cram\u00e9r's V.")
     )
   )
   expect_identical(
     attr(table_categorical(d, x, by = g), "note"),
     paste(
-      "Note. N = 120: A (n = 57), B (n = 63).",
+      nb("Note. N = 120: A (n = 57), B (n = 63)."),
       "Percentages are column percentages.",
-      "P-value: Pearson chi-squared test. V = Cram\u00e9r's V."
+      nb("P-value: Pearson chi-squared test. V = Cram\u00e9r's V.")
     )
   )
   fr <- withr::with_options(
@@ -5079,11 +5082,11 @@ test_that("percent = \"row\" gives row shares and leaves the statistics alone", 
   )
   expect_true(startsWith(
     fr[["row"]],
-    "Note. N = 120\u00a0: A (n = 57), B (n = 63). Pourcentages en ligne. "
+    nb("Note. N = 120\u00a0: A (n = 57), B (n = 63). Pourcentages en ligne. ")
   ))
   expect_true(startsWith(
     fr[["column"]],
-    "Note. N = 120\u00a0: A (n = 57), B (n = 63). Pourcentages en colonne. "
+    nb("Note. N = 120\u00a0: A (n = 57), B (n = 63). Pourcentages en colonne. ")
   ))
 
   expect_warning(
@@ -5092,7 +5095,7 @@ test_that("percent = \"row\" gives row shares and leaves the statistics alone", 
   )
   expect_identical(attr(one, "percent"), "column")
   # One distribution per variable without `by`: no direction to say.
-  expect_identical(attr(one, "note"), "Note. N = 120.")
+  expect_identical(attr(one, "note"), nb("Note. N = 120."))
 })
 
 test_that("total_row closes each variable with its total, in both directions", {
@@ -5484,7 +5487,9 @@ test_that("the missing disclosure reaches tinytable, one-way and by", {
   )
   expect_identical(
     paste(unlist(x@notes), collapse = " "),
-    "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
+    nb(
+      "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
+    )
   )
   # And it survives rendering, not just the slot.
   expect_match(
@@ -5514,7 +5519,10 @@ test_that("the missing disclosure reaches tinytable, one-way and by", {
     drop_na = TRUE,
     output = "tinytable"
   )
-  expect_identical(paste(unlist(clean@notes), collapse = " "), "Note. N = 3.")
+  expect_identical(
+    paste(unlist(clean@notes), collapse = " "),
+    nb("Note. N = 3.")
+  )
 })
 
 test_that("the missing disclosure reaches gt, one-way and by", {
@@ -5533,7 +5541,9 @@ test_that("the missing disclosure reaches gt, one-way and by", {
   expect_s3_class(g, "spicy_gt")
   expect_identical(
     attr(g, "spicy_note"),
-    "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
+    nb(
+      "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
+    )
   )
 
   g_by <- table_categorical(
@@ -5557,7 +5567,7 @@ test_that("the missing disclosure reaches gt, one-way and by", {
     output = "gt"
   )
   expect_s3_class(clean, "spicy_gt")
-  expect_identical(attr(clean, "spicy_note"), "Note. N = 3.")
+  expect_identical(attr(clean, "spicy_note"), nb("Note. N = 3."))
 })
 
 test_that("the missing disclosure reaches flextable, one-way and by", {
@@ -5618,7 +5628,9 @@ test_that("the missing disclosure rides along on output = 'data.frame'", {
   )
   expect_identical(
     attr(out, "note"),
-    "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
+    nb(
+      "Note. N = 1200. Missing values removed: 18 for income_group, 25 for smoking."
+    )
   )
   expect_null(attr(out, "missing_note"))
 
@@ -5641,7 +5653,7 @@ test_that("the missing disclosure rides along on output = 'data.frame'", {
     drop_na = TRUE,
     output = "data.frame"
   )
-  expect_identical(attr(clean, "note"), "Note. N = 3.")
+  expect_identical(attr(clean, "note"), nb("Note. N = 3."))
 })
 
 
@@ -5963,7 +5975,7 @@ test_that("the adjustment follows the test sentence, its subject, in both langua
   expect_match(
     note(select = x, p_adjust = "holm"),
     paste(
-      "Valeur p : test du khi-deux de Pearson.",
+      nb("Valeur p\u00a0: test du khi-deux de Pearson."),
       "Ajustée pour 1 test (méthode de Holm)."
     ),
     fixed = TRUE
@@ -5971,7 +5983,7 @@ test_that("the adjustment follows the test sentence, its subject, in both langua
   expect_match(
     note(select = c(x, y), p_adjust = "bonferroni"),
     paste(
-      "Valeurs p : test du khi-deux de Pearson.",
+      nb("Valeurs p\u00a0: test du khi-deux de Pearson."),
       "Ajustées pour 2 tests (méthode de Bonferroni)."
     ),
     fixed = TRUE
@@ -6025,7 +6037,7 @@ test_that("p_value = FALSE: the data frames are the default minus the test", {
   expect_identical(
     attr(out, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Percentages are column percentages.",
       "Phi: smoking. Cram\u00e9r's V: education."
     )
@@ -6249,7 +6261,7 @@ test_that("a descriptive table leaves the engines no statistic column", {
   expect_identical(
     attr(g, "spicy_note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Percentages are column percentages."
     )
   )
@@ -6828,7 +6840,7 @@ test_that("the note names the tests in French", {
       "assoc_note"
     ),
     paste0(
-      "Valeurs p\u00a0: test du khi-deux de Pearson ",
+      nb("Valeurs p\u00a0: test du khi-deux de Pearson "),
       "(dentist_12m, physical_activity)\u00a0; test exact de Fisher (smoking)."
     )
   )
@@ -6837,7 +6849,9 @@ test_that("the note names the tests in French", {
   set.seed(1)
   expect_identical(
     attr(table_categorical(d300, region, by = sex_age), "assoc_note"),
-    "Valeur p\u00a0: test exact de Fisher (Monte-Carlo, 2000 r\u00e9plications)."
+    nb(
+      "Valeur p\u00a0: test exact de Fisher (Monte-Carlo, 2000 r\u00e9plications)."
+    )
   )
 })
 
@@ -6862,7 +6876,9 @@ test_that("the note names the test after the p-values, singular for one", {
     )
   }
   # The sample size and the direction of the percentages come first.
-  lead <- "Note. N = 80: A (n = 40), B (n = 40). Percentages are column percentages. "
+  lead <- nb(
+    "Note. N = 80: A (n = 40), B (n = 40). Percentages are column percentages. "
+  )
   expect_identical(
     note(select = c(x, y)),
     paste0(lead, "P-values: Pearson chi-squared test.")
@@ -6885,20 +6901,22 @@ test_that("the note names the test after the p-values, singular for one", {
     )
   )
   withr::local_options(spicy.language = "fr")
-  lead <- "Note. N = 80\u00a0: A (n = 40), B (n = 40). Pourcentages en colonne. "
+  lead <- nb(
+    "Note. N = 80\u00a0: A (n = 40), B (n = 40). Pourcentages en colonne. "
+  )
   expect_identical(
     note(select = c(x, y)),
-    paste0(lead, "Valeurs p\u00a0: test du khi-deux de Pearson.")
+    paste0(lead, nb("Valeurs p\u00a0: test du khi-deux de Pearson."))
   )
   expect_identical(
     note(select = x),
-    paste0(lead, "Valeur p\u00a0: test du khi-deux de Pearson.")
+    paste0(lead, nb("Valeur p\u00a0: test du khi-deux de Pearson."))
   )
   expect_identical(
     note(select = c(x, y), test = "midp"),
     paste0(
       lead,
-      "Valeurs p\u00a0: test du khi-deux de Pearson (y)\u00a0; ",
+      nb("Valeurs p\u00a0: test du khi-deux de Pearson (y)\u00a0; "),
       "test mid-p de Fisher (x)."
     )
   )
@@ -6928,7 +6946,7 @@ test_that("the Monte Carlo exact test takes a comma inside a list of tests", {
   expect_identical(
     attr(table_categorical(d, c(x, y), by = g, test = "fisher"), "assoc_note"),
     paste0(
-      "Valeurs p\u00a0: test exact de Fisher (y)\u00a0; test ",
+      nb("Valeurs p\u00a0: test exact de Fisher (y)\u00a0; test "),
       "exact de Fisher, Monte-Carlo avec 2000 r\u00e9plications (x)."
     )
   )
@@ -6985,7 +7003,7 @@ test_that("a label with a comma turns its list in a note to semicolons", {
   expect_identical(
     attr(out, "assoc_note"),
     paste0(
-      "Valeurs p\u00a0: test du khi-deux de Pearson (Dentist, ",
+      nb("Valeurs p\u00a0: test du khi-deux de Pearson (Dentist, "),
       "past 12 months\u00a0; physical_activity)\u00a0; test exact de Fisher ",
       "(smoking)."
     )
@@ -7028,7 +7046,7 @@ test_that("labels without a comma keep the comma join in the notes", {
   expect_identical(
     attr(out, "assoc_note"),
     paste0(
-      "Valeurs p\u00a0: test du khi-deux de Pearson (Dentist ",
+      nb("Valeurs p\u00a0: test du khi-deux de Pearson (Dentist "),
       "in the past 12 months, physical_activity)\u00a0; test exact de Fisher ",
       "(smoking)."
     )
@@ -7513,7 +7531,7 @@ test_that("the notes name the 2 x 2 tests in French", {
   expect_identical(
     attr(table_categorical(d, c(x, y), by = g, test = "n1"), "assoc_note"),
     paste0(
-      "Valeurs p\u00a0: test du khi-deux N\u22121 (x)\u00a0; ",
+      nb("Valeurs p\u00a0: test du khi-deux N\u22121 (x)\u00a0; "),
       "test exact de Fisher (y)."
     )
   )
@@ -7522,7 +7540,7 @@ test_that("the notes name the 2 x 2 tests in French", {
       table_categorical(.mp_2x2(3, 1, 1, 3), x, by = g, test = "midp"),
       "assoc_note"
     ),
-    "Valeur p\u00a0: test mid-p de Fisher."
+    nb("Valeur p\u00a0: test mid-p de Fisher.")
   )
   set.seed(4)
   expect_identical(
@@ -7538,7 +7556,7 @@ test_that("the notes name the 2 x 2 tests in French", {
       "assoc_note"
     ),
     paste0(
-      "Valeurs p\u00a0: test du khi-deux de Pearson, ",
+      nb("Valeurs p\u00a0: test du khi-deux de Pearson, "),
       "simul\u00e9 (z)\u00a0; test mid-p de Fisher (x)."
     )
   )
@@ -7668,28 +7686,30 @@ test_that("a sentence ending on a label with its own mark closes once", {
 test_that("the note opens on the sample size, without by", {
   skip_on_cran()
   d <- .ss_data()
-  expect_identical(.ss_note(table_categorical(d, y)), "Note. N = 60.")
+  expect_identical(.ss_note(table_categorical(d, y)), nb("Note. N = 60."))
   # The `(Missing)` row shows the base itself: no sentence for it.
   shown <- table_categorical(d, x)
-  expect_identical(.ss_note(shown), "Note. N = 60.")
+  expect_identical(.ss_note(shown), nb("Note. N = 60."))
   expect_true(.ss_note(shown) %in% utils::capture.output(print(shown)))
   # One N per table: the missing values of a variable are in its
   # `(Missing)` row, or in the note under `drop_na = TRUE`.
   expect_identical(
     .ss_note(table_categorical(d, c(x, y), drop_na = TRUE)),
-    "Note. N = 60. Missing values removed: 6 for x."
+    nb("Note. N = 60. Missing values removed: 6 for x.")
   )
   # A Total row gives the base of each variable; the sentence stays.
   expect_identical(
     .ss_note(table_categorical(d, y, total_row = TRUE)),
-    "Note. N = 60."
+    nb("Note. N = 60.")
   )
   withr::local_options(spicy.language = "fr")
-  expect_identical(.ss_note(table_categorical(d, y)), "Note. N = 60.")
+  expect_identical(.ss_note(table_categorical(d, y)), nb("Note. N = 60."))
   expect_identical(
     .ss_note(table_categorical(d, x, by = g, p_value = FALSE)),
     sprintf(
-      "Note. N = 60\u00a0: Women (n = %d), Men (n = %d). Pourcentages en colonne.",
+      nb(
+        "Note. N = 60\u00a0: Women (n = %d), Men (n = %d). Pourcentages en colonne."
+      ),
       sum(d$g == "Women"),
       sum(d$g == "Men")
     )
@@ -7711,7 +7731,7 @@ test_that("under by, the note gives N and the n of each group column", {
     .ss_note(two),
     sprintf(
       paste(
-        "Note. N = 60: Women (n = %d), Men (n = %d).",
+        nb("Note. N = 60: Women (n = %d), Men (n = %d)."),
         "Percentages are column percentages."
       ),
       n_of(d$g)[[1L]],
@@ -7720,22 +7740,22 @@ test_that("under by, the note gives N and the n of each group column", {
   )
   # First in the console as in the attribute, before the test.
   printed <- utils::capture.output(print(table_categorical(d, y, by = g)))
-  expect_true(any(startsWith(printed, "Note. N = 60: Women (n = ")))
+  expect_true(any(startsWith(printed, nb("Note. N = 60: Women (n = "))))
   # Three groups, in the order of their columns; the n add up to N.
   three <- .ss_by(d, y, by = g3)
   n3 <- as.integer(regmatches(
     three,
-    gregexpr("(?<=n = )[0-9]+", three, perl = TRUE)
+    gregexpr(nb("(?<=n = )[0-9]+"), three, perl = TRUE)
   )[[1L]])
   expect_identical(n3, n_of(d$g3))
   expect_identical(sum(n3), 60L)
-  expect_true(startsWith(three, "Note. N = 60: a (n = "))
+  expect_true(startsWith(three, nb("Note. N = 60: a (n = ")))
   # The column of missing `by` values is a group of the sentence.
   expect_identical(
     .ss_by(d, y, by = g_na),
     sprintf(
       paste(
-        "Note. N = 60: Women (n = %d), Men (n = %d), (Missing) (n = 2).",
+        nb("Note. N = 60: Women (n = %d), Men (n = %d), (Missing) (n = 2)."),
         "Percentages are column percentages."
       ),
       sum(d$g_na %in% "Women"),
@@ -7748,7 +7768,7 @@ test_that("under by, the note gives N and the n of each group column", {
     .ss_by(d, y, by = g_na, drop_na = TRUE),
     sprintf(
       paste(
-        "Note. N = 58: Women (n = %d), Men (n = %d).",
+        nb("Note. N = 58: Women (n = %d), Men (n = %d)."),
         "Percentages are column percentages.",
         "Missing values removed: 2 for g_na."
       ),
@@ -7764,7 +7784,7 @@ test_that("under by, the note gives N and the n of each group column", {
   expect_match(
     .ss_by(d, y, by = gc),
     sprintf(
-      "N = 60: Women, adult (n = %d); Men (n = %d).",
+      nb("N = 60: Women, adult (n = %d); Men (n = %d)."),
       n_of(d$g)[[1L]],
       n_of(d$g)[[2L]]
     ),
@@ -7777,7 +7797,9 @@ test_that("under by, the note gives N and the n of each group column", {
     .ss_by(d, y, by = g_na),
     sprintf(
       paste(
-        "Note. N = 60\u00a0: Women (n = %d), Men (n = %d), (Manquant) (n = 2).",
+        nb(
+          "Note. N = 60\u00a0: Women (n = %d), Men (n = %d), (Manquant) (n = 2)."
+        ),
         "Pourcentages en colonne."
       ),
       sum(d$g_na %in% "Women"),
@@ -7796,13 +7818,13 @@ test_that("a weighted table gives its unweighted N, rows with a weight", {
   d <- .ss_data()
   expect_identical(
     .ss_note(table_categorical(d, y, weights = w)),
-    "Note. N = 60 (unweighted). Statistics weighted by w."
+    nb("Note. N = 60 (unweighted). Statistics weighted by w.")
   )
   expect_identical(
     .ss_by(d, y, by = g, weights = w),
     sprintf(
       paste(
-        "Note. N = 60 (unweighted): Women (n = %d), Men (n = %d).",
+        nb("Note. N = 60 (unweighted): Women (n = %d), Men (n = %d)."),
         "Percentages are column percentages. Statistics weighted by w."
       ),
       sum(d$g == "Women"),
@@ -7818,7 +7840,7 @@ test_that("a weighted table gives its unweighted N, rows with a weight", {
     .ss_by(d0, y, by = g, weights = w),
     sprintf(
       paste(
-        "Note. N = 57 (unweighted): Women (n = %d), Men (n = %d).",
+        nb("Note. N = 57 (unweighted): Women (n = %d), Men (n = %d)."),
         "Percentages are column percentages. Statistics weighted by w."
       ),
       sum(d$g == "Women") - 1L,
@@ -7827,7 +7849,7 @@ test_that("a weighted table gives its unweighted N, rows with a weight", {
   )
   expect_identical(
     .ss_note(table_categorical(d0, y, weights = w)),
-    "Note. N = 57 (unweighted). Statistics weighted by w."
+    nb("Note. N = 57 (unweighted). Statistics weighted by w.")
   )
   kept <- d0[d0$w > 0, ]
   expect_identical(
@@ -7840,7 +7862,7 @@ test_that("a weighted table gives its unweighted N, rows with a weight", {
     .ss_by(d, y, by = g, weights = w),
     sprintf(
       paste(
-        "Note. N = 57 (unweighted): Women (n = %d), Men (n = %d).",
+        nb("Note. N = 57 (unweighted): Women (n = %d), Men (n = %d)."),
         "Percentages are column percentages. Statistics weighted by w.",
         "Rows with missing w removed: 3."
       ),
@@ -7851,11 +7873,11 @@ test_that("a weighted table gives its unweighted N, rows with a weight", {
   withr::local_options(spicy.language = "fr")
   expect_true(startsWith(
     .ss_by(d, y, by = g, weights = w),
-    "Note. N = 57 (non pond\u00e9r\u00e9)\u00a0: Women (n = "
+    nb("Note. N = 57 (non pond\u00e9r\u00e9)\u00a0: Women (n = ")
   ))
   expect_true(startsWith(
     .ss_note(table_categorical(d, y, weights = w)),
-    "Note. N = 57 (non pond\u00e9r\u00e9). "
+    nb("Note. N = 57 (non pond\u00e9r\u00e9). ")
   ))
 })
 
@@ -8035,14 +8057,14 @@ test_that("the sample size goes with the note the table builds", {
   expect_null(.ss_note(table_categorical(d, y, note = FALSE)))
   expect_identical(
     .ss_note(table_categorical(d, y, note_add = "Source: survey.")),
-    "Note. N = 60. Source: survey."
+    nb("Note. N = 60. Source: survey.")
   )
   # table_multiresponse() gives its base in a row of the table: its note
   # has no sample-size sentence.
   d$q1 <- as.integer(d$x == "yes")
   d$q2 <- as.integer(d$y == "hi")
   mr <- table_multiresponse(d, c(q1, q2), counted = 1)
-  expect_false(grepl("N = ", .ss_note(mr), fixed = TRUE))
+  expect_false(grepl(nb("N = "), .ss_note(mr), fixed = TRUE))
 })
 
 test_that("percent_base = \"valid\" puts the percentages on the observed values", {
@@ -8088,10 +8110,10 @@ test_that("percent_base = \"valid\" puts the percentages on the observed values"
     class = "spicy_invalid_input"
   )
   # The base takes no sentence: the table shows it, under both values.
-  expect_identical(.ss_note(table_categorical(d, x)), "Note. N = 60.")
+  expect_identical(.ss_note(table_categorical(d, x)), nb("Note. N = 60."))
   expect_identical(
     .ss_note(table_categorical(d, x, percent_base = "total")),
-    "Note. N = 60."
+    nb("Note. N = 60.")
   )
   # Under "total", the `(Missing)` row keeps its percentage.
   disp_t <- attr(table_categorical(d, x, percent_base = "total"), "display_df")
@@ -8166,7 +8188,7 @@ test_that("under by, the base is the observed values of each column", {
     .ss_by(d, x, by = g),
     sprintf(
       paste(
-        "Note. N = 60: Women (n = %d), Men (n = %d).",
+        nb("Note. N = 60: Women (n = %d), Men (n = %d)."),
         "Percentages are column percentages."
       ),
       sum(d$g == "Women"),
@@ -8247,8 +8269,8 @@ test_that("the Total row closes the observed base, weighted or not", {
     .ss_by(d, x, by = g_na, total_row = TRUE, weights = w),
     sprintf(
       paste(
-        "Note. N = 60 (unweighted): Women (n = %d), Men (n = %d),",
-        "(Missing) (n = 2). Percentages are column percentages.",
+        nb("Note. N = 60 (unweighted): Women (n = %d), Men (n = %d),"),
+        nb("(Missing) (n = 2). Percentages are column percentages."),
         "Statistics weighted by w."
       ),
       sum(d$g_na %in% "Women"),
@@ -8259,7 +8281,7 @@ test_that("the Total row closes the observed base, weighted or not", {
   expect_match(
     .ss_by(d, x, by = g_na, total_row = TRUE, weights = w),
     paste(
-      "(Manquant) (n = 2). Pourcentages en colonne.",
+      nb("(Manquant) (n = 2). Pourcentages en colonne."),
       "Statistiques pond\u00e9r\u00e9es par w."
     ),
     fixed = TRUE
@@ -8855,12 +8877,12 @@ test_that("the missing values removed of a variable are counted among the rows o
   d$x[c(1, 2, 10, 11)] <- NA
   x <- table_categorical(d, x, by = g, drop_na = TRUE, total_row = TRUE)
   note <- attr(x, "note")
-  n_all <- as.integer(sub("^Note\\. N = ([0-9]+):.*$", "\\1", note))
-  n_out <- as.integer(sub("^.*removed: x \\(([0-9]+)\\).*$", "\\1", note))
+  n_all <- as.integer(sub(nb("^Note\\. N = ([0-9]+):.*$"), "\\1", note))
+  n_out <- as.integer(sub("^.*removed: ([0-9]+) for x.*$", "\\1", note))
   df <- as.data.frame(x)
   expect_identical(n_all, 57L)
   expect_identical(n_out, 2L)
   expect_equal(n_all - n_out, df[["Total n"]][df$.row_role == "total"])
   # The entry of `by` itself is unchanged.
-  expect_match(note, "x (2), g (3).", fixed = TRUE)
+  expect_match(note, "2 for x, 3 for g.", fixed = TRUE)
 })

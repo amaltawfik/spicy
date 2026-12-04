@@ -895,12 +895,12 @@ test_that("a varying-df table announces the span rather than one number", {
 test_that("the sample-size sentence carries both counts", {
   expect_identical(
     .design_n_note(183L, 6194.0003242492676),
-    "N = 183 (weighted 6194)."
+    nb("N = 183 (weighted 6194).")
   )
   # Both numbers are DISPLAYED, so both follow `decimal_mark`.
   expect_identical(
     .design_n_note(183L, 6194.0003242492676, digits = 2, decimal_mark = ","),
-    "N = 183 (weighted 6194,00)."
+    nb("N = 183 (weighted 6194,00).")
   )
 })
 

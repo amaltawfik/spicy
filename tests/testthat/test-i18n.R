@@ -474,7 +474,7 @@ test_that("a label that states a subtraction writes the minus sign", {
   for (lang in c("en", "fr")) {
     withr::local_options(spicy.language = lang)
     note <- attr(table_continuous_lm(d, y, by = g), "note")
-    expect_match(note, "\u0394 = B \u2212 A.", fixed = TRUE, info = lang)
+    expect_match(note, nb("\u0394 = B \u2212 A."), fixed = TRUE, info = lang)
     expect_no_match(note, "B - A", fixed = TRUE, info = lang)
     note <- attr(table_continuous(d, y, show_columns = c("med", "iqr")), "note")
     expect_match(note, "(Q3 \u2212 Q1)", fixed = TRUE, info = lang)
@@ -501,7 +501,8 @@ test_that("every frozen block identity equals its English caption", {
   # was published under, "Zero hurdle", while its caption names the event
   # it models, as the glmmTMB zero hurdle's does.
   # A second: the caption of the smooth terms of a GAM says what its B
-  # column carries, the edf.
+  # column carries, the edf. And a caption takes the no-break spaces
+  # around "=" and ">" that the identity, a key, does not.
   renamed <- c(
     "Zero hurdle" = "Zero hurdle, Pr(y > 0)",
     "Smooth terms" = "Smooth terms (edf)"
@@ -514,7 +515,7 @@ test_that("every frozen block identity equals its English caption", {
     )
     expect_identical(
       .reg_block_label(blk),
-      if (blk %in% names(renamed)) renamed[[blk]] else blk,
+      nb(if (blk %in% names(renamed)) renamed[[blk]] else blk),
       info = blk
     )
   }

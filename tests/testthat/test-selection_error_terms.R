@@ -298,8 +298,8 @@ test_that("selection models at different df share one P-values sentence", {
   expect_match(
     .sel_note(table_regression(list(A = ml0, B = .sel_ml(d)))),
     paste0(
-      "Valeurs p et IC : loi t ; degrés de liberté",
-      " : 741 (A), 740 (B)."
+      nb("Valeurs p et IC\u00a0: loi t\u00a0; degrés de liberté"),
+      "\u00a0: 741 (A), 740 (B)."
     ),
     fixed = TRUE
   )

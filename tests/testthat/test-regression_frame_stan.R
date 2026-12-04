@@ -665,7 +665,7 @@ test_that("a low E-BFMI is flagged with the value that failed the guard", {
   expect_equal(flagged$bfmi, 0.12)
   expect_match(
     spicy:::.stan_convergence_text(flagged, "."),
-    "min E-BFMI = 0.12 (target > 0.2)",
+    nb("min E-BFMI = 0.12 (target > 0.2)"),
     fixed = TRUE
   )
   # Above the bar the field stays NA: a guard that passed adds no

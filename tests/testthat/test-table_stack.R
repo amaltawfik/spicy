@@ -2636,7 +2636,7 @@ test_that("note, note_add: removed, replaced, completed", {
   added <- attr(table_stack(A = t1, B = t2, note_add = "Data: X."), "note")
   expect_identical(
     added,
-    sub(" CI = ", " Data: X. CI = ", merged, fixed = TRUE)
+    sub(nb(" CI = "), nb(" Data: X. CI = "), merged, fixed = TRUE)
   )
 })
 
@@ -2658,10 +2658,10 @@ test_that("the notes merge as the note of the models side by side", {
   pos <- vapply(lines, function(s) regexpr(s, note, fixed = TRUE)[[1L]], 1L)
   expect_true(all(diff(pos) > 0L))
   # The abbreviations of both panels, defined once, close the note.
-  expect_identical(.st_count(note, "CI = confidence interval"), 1L)
+  expect_identical(.st_count(note, nb("CI = confidence interval")), 1L)
   expect_true(endsWith(
     note,
-    "CI = confidence interval; AIC = Akaike information criterion."
+    nb("CI = confidence interval; AIC = Akaike information criterion.")
   ))
 
   # One family, two estimators.
@@ -2736,9 +2736,9 @@ test_that("the stacked note is the note of the models side by side", {
   # By default the side-by-side table shows no interval: the one sentence
   # it lacks is the definition of the CI the panels show.
   side <- attr(table_regression(models), "note")
-  expect_false(grepl("CI = confidence interval", side, fixed = TRUE))
+  expect_false(grepl(nb("CI = confidence interval"), side, fixed = TRUE))
   expect_identical(
-    sub("CI = confidence interval; ", "", attr(st, "note"), fixed = TRUE),
+    sub(nb("CI = confidence interval; "), "", attr(st, "note"), fixed = TRUE),
     side
   )
   # A hierarchy.
@@ -2762,13 +2762,13 @@ test_that("the legend of the stars is printed once when the panels share it", {
   # One panel with stars: its legend, once, last.
   note <- attr(table_stack(A = t_star, B = table_regression(.st_glm())), "note")
   expect_identical(utils::tail(strsplit(note, "\n")[[1L]], 1L), legend)
-  expect_identical(.st_count(note, "p < .001"), 1L)
+  expect_identical(.st_count(note, nb("p < .001")), 1L)
   # Two panels with the same stars: still once.
   note2 <- attr(
     table_stack(A = t_star, B = table_regression(.st_glm(), stars = TRUE)),
     "note"
   )
-  expect_identical(.st_count(note2, "p < .001"), 1L)
+  expect_identical(.st_count(note2, nb("p < .001")), 1L)
   # Two legends: each opens with its panel.
   note3 <- attr(
     table_stack(
@@ -2777,8 +2777,8 @@ test_that("the legend of the stars is printed once when the panels share it", {
     ),
     "note"
   )
-  expect_match(note3, "A: *** p < .001", fixed = TRUE)
-  expect_match(note3, "B: + p < .10", fixed = TRUE)
+  expect_match(note3, nb("A: *** p < .001"), fixed = TRUE)
+  expect_match(note3, nb("B: + p < .10"), fixed = TRUE)
 })
 
 test_that("a panel's removed or typed note is what it brings to the stack", {
@@ -3189,12 +3189,16 @@ test_that("beside a panel with note = FALSE, the sentences keep their label", {
   # Panel A alone: a linear model, classical standard errors.
   expect_identical(
     attr(ta, "note"),
-    "Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval."
+    nb(
+      "Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval."
+    )
   )
   # B, a logistic model, shares none of A's sentences: each names A.
   expect_identical(
     attr(table_stack(A = ta, B = tb), "note"),
-    "Note. A: linear regression. Std. errors: A: classical (OLS). CI = confidence interval."
+    nb(
+      "Note. A: linear regression. Std. errors: A: classical (OLS). CI = confidence interval."
+    )
   )
   expect_match(
     attr(table_stack(B = tb, A = ta), "note"),
@@ -3798,7 +3802,9 @@ test_that("an intercept-only model between: the note names the models tested", {
   withr::local_options(spicy.language = "fr")
   fr <- sprintf(
     paste0(
-      "Valeurs p ajust\u00e9es dans chaque mod\u00e8le pour %d et %d tests ",
+      nb(
+        "Valeurs p ajust\u00e9es dans chaque mod\u00e8le pour %d et %d tests "
+      ),
       "(Mod\u00e8le 1 et Mod\u00e8le 3, m\u00e9thode de Holm)."
     ),
     n_coef[[1L]],
@@ -3870,8 +3876,8 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
   expect_match(
     fr,
     paste(
-      "Erreurs standards : Modèle 1 : classiques (MCO).",
-      "Modèle 2 : Estimations, erreurs standards"
+      "Erreurs standards\u00a0: Modèle 1\u00a0: classiques (MCO).",
+      "Modèle 2\u00a0: Estimations, erreurs standards"
     ),
     fixed = TRUE
   )
@@ -3894,7 +3900,10 @@ test_that("note_source: the panels' and the stack's, last in the general note", 
   )
   expect_identical(
     both,
-    paste(sub(" CI = ", " Data: X. CI = ", merged, fixed = TRUE), "Source: X.")
+    paste(
+      sub(nb(" CI = "), nb(" Data: X. CI = "), merged, fixed = TRUE),
+      "Source: X."
+    )
   )
   # The source of the panels merges as their other sentences do: once
   # when they share it, after its panel's label otherwise.

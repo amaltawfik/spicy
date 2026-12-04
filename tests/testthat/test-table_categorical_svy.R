@@ -296,7 +296,7 @@ test_that("the N of the note counts the rows the n columns count", {
     df <- as.data.frame(tbl)
     expect_identical(as.integer(sum(df[["Total n"]], na.rm = TRUE)), n)
     expect_true(
-      startsWith(attr(tbl, "note"), sprintf("Note. N = %d (weighted ", n)),
+      startsWith(attr(tbl, "note"), sprintf(nb("Note. N = %d (weighted "), n)),
       info = nm
     )
     # The percentages stay survey's.
@@ -853,7 +853,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   skip_if_not_installed("survey")
   tbl <- table_categorical_svy(.svycat_design(), select = stype, by = awards)
   note <- attr(tbl, "note")
-  expect_true(startsWith(note, "Note. N = 183"))
+  expect_true(startsWith(note, nb("Note. N = 183")))
   expect_identical(lengths(gregexpr("Note.", note, fixed = TRUE)), 1L)
   printed <- utils::capture.output(print(tbl))
   expect_identical(sum(grepl("Note.", printed, fixed = TRUE)), 1L)
@@ -873,7 +873,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   withr::local_options(spicy.language = "fr")
   expect_true(startsWith(
     attr(table_categorical_svy(.svycat_design(), select = stype), "note"),
-    "Note. N = 183"
+    nb("Note. N = 183")
   ))
 })
 
@@ -986,11 +986,11 @@ test_that("labels names the rows, the by title and the notes", {
     note <- attr(tbl, "note")
     expect_match(
       note,
-      sprintf("Missing values removed: %s (", row),
+      sprintf("Missing values removed: 5 for %s,", row),
       fixed = TRUE
     )
     # `by` closes the same list.
-    expect_match(note, sprintf(", %s (4).", by), fixed = TRUE)
+    expect_match(note, sprintf(", 4 for %s.", by), fixed = TRUE)
   }
   check(build(), "sch.wide", "stype")
   # An empty attribute, an NA one and none at all fall back to the name.
@@ -2325,7 +2325,7 @@ test_that("the note gives its sentences in the four kinds, whatever the language
     )
   }
   note <- build()
-  at <- function(s) regexpr(s, note, fixed = TRUE)[[1L]]
+  at <- function(s) regexpr(nb(s), note, fixed = TRUE)[[1L]]
   pos <- vapply(
     c(
       "N = ",
@@ -2793,7 +2793,7 @@ test_that("the dash sentence sits with the design sentences", {
   pos <- .svy_note_positions(
     note,
     c(
-      "N = ",
+      nb("N = "),
       "Percentages are column percentages.",
       "Design: ",
       .SVY_LONELY_EN,

@@ -347,9 +347,9 @@ test_that("polynomial legend passes non-canonical suffixes through as-is", {
     )
   )
   expect_match(out, "Ordered factor `g`", fixed = TRUE)
-  expect_match(out, "^4 = quartic", fixed = TRUE) # integer degree -> word
-  expect_match(out, "^x = ^x", fixed = TRUE) # non-integer caret arm
-  expect_match(out, ".b = .b", fixed = TRUE) # non-poly dot suffix arm
+  expect_match(out, nb("^4 = quartic"), fixed = TRUE) # integer degree -> word
+  expect_match(out, nb("^x = ^x"), fixed = TRUE) # non-integer caret arm
+  expect_match(out, nb(".b = .b"), fixed = TRUE) # non-poly dot suffix arm
 })
 
 test_that("beta abbreviation names the standardization method and dummy convention", {
@@ -361,7 +361,7 @@ test_that("beta abbreviation names the standardization method and dummy conventi
     )
     expect_match(
       note,
-      sprintf('\u03B2 = standardized coefficient ("%s"', m),
+      sprintf(nb('\u03B2 = standardized coefficient ("%s"'), m),
       fixed = TRUE
     )
     expect_match(note, "dummies", fixed = TRUE)
@@ -386,15 +386,15 @@ test_that("the stars legend follows the table's decimal mark", {
     )),
     collapse = "\n"
   )
-  expect_match(txt, "p < 0,001", fixed = TRUE)
-  expect_false(grepl("p < .001", txt, fixed = TRUE))
-  expect_false(grepl("p < ,001", txt, fixed = TRUE))
+  expect_match(txt, nb("p < 0,001"), fixed = TRUE)
+  expect_false(grepl(nb("p < .001"), txt, fixed = TRUE))
+  expect_false(grepl(nb("p < ,001"), txt, fixed = TRUE))
   # And the dot world is untouched.
   txt2 <- paste(
     capture.output(print(table_regression(fit, stars = TRUE))),
     collapse = "\n"
   )
-  expect_match(txt2, "p < .001", fixed = TRUE)
+  expect_match(txt2, nb("p < .001"), fixed = TRUE)
 })
 
 

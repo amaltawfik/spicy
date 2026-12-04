@@ -54,8 +54,8 @@ test_that("table_continuous_lm returns expected raw structure", {
   expect_identical(
     attr(out, "note"),
     paste(
-      "Note. N = 150: setosa (n = 50), versicolor (n = 50),",
-      "virginica (n = 50). P-values: F-test from the linear model."
+      nb("Note. N = 150: setosa (n = 50), versicolor (n = 50),"),
+      nb("virginica (n = 50). P-values: F-test from the linear model.")
     )
   )
 })
@@ -506,7 +506,7 @@ test_that("table_continuous_lm data.frame output names the binary contrast, its 
   # The order of the subtraction travels with the frame, in its note.
   expect_match(
     attr(out, "note"),
-    "\u0394 = versicolor \u2212 setosa.",
+    nb("\u0394 = versicolor \u2212 setosa."),
     fixed = TRUE
   )
 })
@@ -1040,7 +1040,7 @@ test_that("table_continuous_lm low-level formatting helpers behave as expected",
   expect_equal(hdr$bottom, c("", "a", "b", "LL", "UL"))
   expect_identical(
     spicy:::.tclm_delta_note(spicy:::.lm_column_spec(block)),
-    "\u0394 = versicolor \u2212 setosa."
+    nb("\u0394 = versicolor \u2212 setosa.")
   )
   expect_equal(spicy:::get_test_row_index_lm(block), 2L)
   expect_equal(spicy:::get_test_header_lm(block, TRUE, FALSE), "t")
@@ -1284,7 +1284,7 @@ test_that("a categorical by decks its headers in the console, Typst, Word and th
 test_that("the note gives the order of the difference after the test, in English and French", {
   skip_on_cran()
   d <- .lm_decked_data()
-  delta <- "\u0394 = Current smoker \u2212 Never smoker."
+  delta <- nb("\u0394 = Current smoker \u2212 Never smoker.")
   for (lang in c("en", "fr")) {
     withr::with_options(list(spicy.language = lang), {
       note <- attr(table_continuous_lm(d, select = y, by = g), "note")
@@ -1301,7 +1301,11 @@ test_that("the note gives the order of the difference after the test, in English
   hc3 <- attr(table_continuous_lm(d, select = y, by = g, vcov = "HC3"), "note")
   expect_match(hc3, paste0("(HC3). ", delta), fixed = TRUE)
   no_p <- table_continuous_lm(d, select = y, by = g, p_value = FALSE)
-  expect_match(attr(no_p, "note"), paste0("(n = 20). ", delta), fixed = TRUE)
+  expect_match(
+    attr(no_p, "note"),
+    paste0(nb("(n = 20). "), delta),
+    fixed = TRUE
+  )
   # The sentence defines the glyph under every rule, so no list defines it
   # again: neither "all", which defines every other header (M still reads
   # as the mean), nor the Lancet's, which exempts no glyph.
@@ -1312,10 +1316,10 @@ test_that("the note gives the order of the difference after the test, in English
   all_abbr <- note_in(spicy_style(abbreviations = "all"))
   expect_match(
     all_abbr,
-    paste0(delta, " M = mean; CI = confidence interval"),
+    paste0(delta, nb(" M = mean; CI = confidence interval")),
     fixed = TRUE
   )
-  expect_no_match(all_abbr, "\u0394 = difference", fixed = TRUE)
+  expect_no_match(all_abbr, nb("\u0394 = difference"), fixed = TRUE)
   lancet <- note_in("lancet")
   expect_match(lancet, paste0(delta, " LL=lower limit."), fixed = TRUE)
   expect_no_match(lancet, "\u0394=difference.", fixed = TRUE)
@@ -1343,7 +1347,7 @@ test_that("the note gives the order of the difference after the test, in English
   )
   expect_true(endsWith(
     attr(none_all, "note"),
-    " M = mean; R\u00b2 = coefficient of determination."
+    nb(" M = mean; R\u00b2 = coefficient of determination.")
   ))
 })
 
@@ -1372,8 +1376,12 @@ test_that("a numeric by has no mean spanner and states no subtraction", {
   expect_true(endsWith(
     all_abbr,
     paste(
-      " B = unstandardized regression coefficient; CI = confidence interval;",
-      "LL = lower limit; UL = upper limit; R\u00b2 = coefficient of determination."
+      nb(
+        " B = unstandardized regression coefficient; CI = confidence interval;"
+      ),
+      nb(
+        "LL = lower limit; UL = upper limit; R\u00b2 = coefficient of determination."
+      )
     )
   ))
   lancet <- note_in("lancet")
@@ -1423,7 +1431,7 @@ test_that("labels = TRUE with long group labels: each heads its own mean", {
   expect_true(any(grepl("Well-being score (WHO-5 index)", txt, fixed = TRUE)))
   expect_match(
     attr(tbl, "note"),
-    paste0("\u0394 = ", b, " \u2212 ", a, "."),
+    paste0(nb("\u0394 = "), b, " \u2212 ", a, "."),
     fixed = TRUE
   )
   # The data frame keeps both levels of the header in each name.
@@ -2640,7 +2648,7 @@ test_that("options(OutDec) cannot reach the renderers outside the shared formatt
   expect_true(any(grepl(" 12,38", com, fixed = TRUE)))
   expect_false(any(grepl("+12,38", com, fixed = TRUE)))
   expect_false(any(grepl("+0.07", com, fixed = TRUE)))
-  expect_true(any(grepl("alpha = 0,08", com, fixed = TRUE)))
+  expect_true(any(grepl(nb("alpha = 0,08"), com, fixed = TRUE)))
 })
 
 test_that("format_p_value handles NA and falls back to default for bad digits", {
@@ -4247,7 +4255,7 @@ test_that("table_continuous_lm clipboard output can be exercised with a mocked w
   expect_match(captured, ";Female;Male;;LL;UL;;;;", fixed = TRUE)
   expect_match(
     captured,
-    "\u0394 = Male \u2212 Female.",
+    nb("\u0394 = Male \u2212 Female."),
     fixed = TRUE
   )
   expect_match(captured, "95% CI;95% CI")
@@ -5352,7 +5360,7 @@ test_that("a row of zero weight is in no n and not in N, as in nobs()", {
   expect_equal(broom::glance(out)$nobs, stats::nobs(fit))
   expect_true(startsWith(
     attr(out, "note"),
-    "Note. N = 7 (unweighted): a (n = 3), b (n = 4). "
+    nb("Note. N = 7 (unweighted): a (n = 3), b (n = 4). ")
   ))
   # A numeric `by`, and a weighted n that does not move.
   num <- table_continuous_lm(
@@ -5381,12 +5389,12 @@ test_that("rows dropped for missing by / weights are disclosed in the note", {
   expect_equal(
     attr(out, "note"),
     paste(
-      "Note. N = 6 (unweighted): a (n = 3), b (n = 3).",
+      nb("Note. N = 6 (unweighted): a (n = 3), b (n = 3)."),
       "Statistics weighted by w.",
       "Missing values removed: 1 for grp. Rows with missing w removed: 1.",
       "P-value: t-test from the linear model.",
-      "\u0394 = b \u2212 a.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("\u0394 = b \u2212 a."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
   printed <- paste(utils::capture.output(print(out)), collapse = "\n")
@@ -5402,10 +5410,10 @@ test_that("rows dropped for missing by / weights are disclosed in the note", {
   expect_identical(
     attr(clean, "note"),
     paste(
-      "Note. N = 10: a (n = 5), b (n = 5).",
+      nb("Note. N = 10: a (n = 5), b (n = 5)."),
       "P-value: t-test from the linear model.",
-      "\u0394 = b \u2212 a.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("\u0394 = b \u2212 a."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
 })
@@ -6295,9 +6303,11 @@ test_that("missing values are disclosed in the table note (decision 14)", {
   d$bmi[1:57] <- NA
   d$age[5:16] <- NA
   d$sex[1:3] <- NA
-  # Counted among the rows of N: the three rows missing `sex` are not.
-  n_bmi <- sum(is.na(d$bmi) & !is.na(d$sex))
+  # Counted among the rows of N: the three rows missing `sex` are not. A
+  # row missing several values counts once: `by`, then the covariates,
+  # then the outcome.
   n_age <- sum(is.na(d$age) & !is.na(d$sex))
+  n_bmi <- sum(is.na(d$bmi) & !is.na(d$sex) & !is.na(d$age))
   # Per-variable counts for outcomes AND covariates, then `by` -- the
   # same ledger wording as table_continuous(). The n column shows the
   # effect of the exclusions; the note shows the cause.
@@ -6324,12 +6334,16 @@ test_that("missing values are disclosed in the table note (decision 14)", {
     ),
     fixed = TRUE
   )
+  # Without the covariate, the outcome counts every row it takes out.
   relabelled <- suppressMessages(
     table_continuous_lm(d, select = bmi, by = sex, labels = c(bmi = "BMI"))
   )
   expect_match(
     attr(relabelled, "note"),
-    sprintf("Missing values removed: %d for BMI, 3 for sex.", n_bmi),
+    sprintf(
+      "Missing values removed: %d for BMI, 3 for sex.",
+      sum(is.na(d$bmi) & !is.na(d$sex))
+    ),
     fixed = TRUE
   )
   # One note, at the bottom -- not repeated.
@@ -6374,7 +6388,7 @@ test_that("labels names the outcomes and the by variable (title, note)", {
     expect_identical(attr(out, "group_label"), by)
     expect_identical(unique(out$label), c(rows, "plain", "na_lab", "empty"))
     # `by` closes the list of the missing values removed.
-    expect_match(attr(out, "note"), sprintf("%s (3).", by), fixed = TRUE)
+    expect_match(attr(out, "note"), sprintf("3 for %s.", by), fixed = TRUE)
   }
   check(build(), "sex", "bmi")
   # No attribute, an NA one and an empty one fall back to the name.
@@ -6430,7 +6444,7 @@ test_that("declared missing values are disclosed separately (decision 14)", {
     collapse = "\n"
   )
   expect_match(txt, "Missing values removed: 1 for y.", fixed = TRUE)
-  expect_match(txt, "y (1)", fixed = TRUE)
+  expect_match(txt, "1 for y", fixed = TRUE)
   expect_match(
     txt,
     "Declared missing values removed: 1 for y.",
@@ -6725,8 +6739,10 @@ test_that("an outcome with no data in a level is fit on the other levels", {
   expect_identical(
     attr(x, "note"),
     paste(
-      "Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539),",
-      "Tertiary (n = 400).",
+      nb(
+        "Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539),"
+      ),
+      nb("Tertiary (n = 400)."),
       "Missing values removed: 12 for bmi, 3 for wellbeing_score.",
       "No data for wellbeing_score in Tertiary.",
       "P-values: F-test from the linear model."
@@ -6809,12 +6825,12 @@ test_that("an outcome with data in one level only keeps the mean of that level",
   expect_identical(
     attr(x, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Missing values removed: 12 for bmi.",
       "No data for wellbeing_score in Male.",
       "P-value: t-test from the linear model.",
-      "\u0394 = Male \u2212 Female.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("\u0394 = Male \u2212 Female."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
   glanced <- broom::glance(x)
@@ -6942,13 +6958,13 @@ test_that("the note names the test behind the p-values", {
   # A contrast or a slope shows its interval, which the note defines last.
   # A contrast is headed by its glyph alone: the order of its subtraction
   # follows the test.
-  ci_defs <- "CI = confidence interval; LL = lower limit; UL = upper limit."
-  delta <- "\u0394 = Male \u2212 Female."
-  n_sex <- "Note. N = 1200: Female (n = 620), Male (n = 580)."
-  n_edu <- paste(
+  ci_defs <- nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
+  delta <- nb("\u0394 = Male \u2212 Female.")
+  n_sex <- nb("Note. N = 1200: Female (n = 620), Male (n = 580).")
+  n_edu <- nb(paste(
     "Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539),",
     "Tertiary (n = 400)."
-  )
+  ))
   expect_identical(
     note_of(by = sex),
     paste(
@@ -6972,7 +6988,7 @@ test_that("the note names the test behind the p-values", {
   expect_identical(
     note_of(by = age),
     paste(
-      "Note. N = 1200.",
+      nb("Note. N = 1200."),
       "Missing values removed: 12 for bmi.",
       "P-values: t-test from the linear model.",
       ci_defs
@@ -6981,7 +6997,7 @@ test_that("the note names the test behind the p-values", {
   # One outcome, one p-value: the singular.
   expect_identical(
     attr(table_continuous_lm(d, select = wellbeing_score, by = age), "note"),
-    paste("Note. N = 1200. P-value: t-test from the linear model.", ci_defs)
+    paste(nb("Note. N = 1200. P-value: t-test from the linear model."), ci_defs)
   )
   # The asymptotic test of a resampling variance, before the estimator.
   small <- d[1:120, ]
@@ -7009,14 +7025,14 @@ test_that("the note names the test behind the p-values", {
   withr::local_options(spicy.language = "fr")
   expect_match(
     note_of(by = education),
-    "(n = 400). Valeurs manquantes retir",
+    nb("(n = 400). Valeurs manquantes retir"),
     fixed = TRUE
   )
-  expect_match(note_of(by = education), ". Valeurs p", fixed = TRUE)
+  expect_match(note_of(by = education), nb(". Valeurs p"), fixed = TRUE)
   expect_match(note_of(by = education), "test F issu du mod", fixed = TRUE)
   expect_true(startsWith(
     attr(table_continuous_lm(d, select = wellbeing_score, by = age), "note"),
-    "Note. N = 1200. Valeur p"
+    nb("Note. N = 1200. Valeur p")
   ))
 })
 
@@ -7034,9 +7050,9 @@ test_that("a statistic shown without its p-value names its test: group compariso
   }
   # The sample size opens every note (decision (c) of the ADR of
   # 2026-10-28); the sentence under test follows it.
-  n3 <- "Note. N = 90: a (n = 30), b (n = 30), c (n = 30)."
-  n2 <- "Note. N = 90: a (n = 45), b (n = 45)."
-  nx <- "Note. N = 90."
+  n3 <- nb("Note. N = 90: a (n = 30), b (n = 30), c (n = 30).")
+  n2 <- nb("Note. N = 90: a (n = 45), b (n = 45).")
+  nx <- nb("Note. N = 90.")
   expect_identical(
     note_of(by = g3, p_value = FALSE, statistic = TRUE),
     paste(n3, "Group comparison: F-test from the linear model.")
@@ -7045,7 +7061,7 @@ test_that("a statistic shown without its p-value names its test: group compariso
     note_of(by = g2, p_value = FALSE, statistic = TRUE),
     paste(
       n2,
-      "Group comparison: t-test from the linear model. \u0394 = b \u2212 a."
+      nb("Group comparison: t-test from the linear model. \u0394 = b \u2212 a.")
     )
   )
   # The slope of a numeric `by` compares no groups.
@@ -7073,7 +7089,7 @@ test_that("a statistic shown without its p-value names its test: group compariso
       "Test de la pente\u00A0: test t issu du mod\u00E8le lin\u00E9aire."
     )
   )
-  n3_fr <- "Note. N = 90\u00A0: a (n = 30), b (n = 30), c (n = 30)."
+  n3_fr <- nb("Note. N = 90\u00A0: a (n = 30), b (n = 30), c (n = 30).")
   expect_identical(
     note_of(by = g3, p_value = FALSE, statistic = TRUE),
     paste(
@@ -7083,7 +7099,10 @@ test_that("a statistic shown without its p-value names its test: group compariso
   )
   expect_identical(
     note_of(by = g3, statistic = TRUE),
-    paste(n3_fr, "Valeur p\u00A0: test F issu du mod\u00E8le lin\u00E9aire.")
+    paste(
+      n3_fr,
+      nb("Valeur p\u00A0: test F issu du mod\u00E8le lin\u00E9aire.")
+    )
   )
   expect_identical(note_of(by = g3, p_value = FALSE), n3_fr)
 })
@@ -7138,14 +7157,14 @@ test_that("the weights are named, and the note is one paragraph", {
   expect_identical(
     note,
     paste(
-      "Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580)."),
       "Statistics weighted by weight.",
       "Adjusted for age (proportional).",
       "Missing values removed: 12 for bmi.",
       "P-values: t-test from the linear model.",
       "Std. errors: heteroskedasticity-robust (HC3).",
-      "\u0394 = Male \u2212 Female.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("\u0394 = Male \u2212 Female."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
   # Printed as built, on one line.
@@ -7160,7 +7179,7 @@ test_that("the weights are named, and the note is one paragraph", {
       ),
       "note"
     ),
-    "(n = 580). Statistics weighted by",
+    nb("(n = 580). Statistics weighted by"),
     fixed = TRUE
   )
 })

@@ -440,7 +440,7 @@ test_that("the note discloses the comparison, the missing and the shape", {
     "without controlling for the other variables",
     fixed = TRUE
   )
-  expect_match(note, "Overall = the whole analytic sample", fixed = TRUE)
+  expect_match(note, nb("Overall = the whole analytic sample"), fixed = TRUE)
 })
 
 test_that("the disclosures follow the arguments that cause them", {
@@ -517,7 +517,7 @@ test_that("a select displayed as Overall is refused, with both ways out", {
       )
       expect_match(
         attr(tbl, "note"),
-        "Whole sample = the whole analytic sample.",
+        nb("Whole sample = the whole analytic sample."),
         fixed = TRUE
       )
       expect_identical(inline(tbl, "Whole sample"), inline(tbl, y))
@@ -559,10 +559,10 @@ test_that("a select displayed as Overall is refused, with both ways out", {
     attr(fr, "display_df")$Variable,
     c("Ensemble", "Overall", "  a", "  b")
   )
-  expect_match(attr(fr, "note"), "Ensemble = l'", fixed = TRUE)
+  expect_match(attr(fr, "note"), nb("Ensemble = l'"), fixed = TRUE)
   withr::local_options(spicy.labels = list(row_overall = "Tous"))
   fr2 <- .to_quiet(table_outcome(d, y, select = g, labels = c(g = "Ensemble")))
-  expect_match(attr(fr2, "note"), " Tous = l'", fixed = TRUE)
+  expect_match(attr(fr2, "note"), nb(" Tous = l'"), fixed = TRUE)
 })
 
 test_that("a level displayed beside the row of missing values is refused", {
@@ -607,7 +607,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   note <- attr(tbl, "note")
   expect_true(startsWith(
     note,
-    "Note. N = 1200. Missing values removed: 12 for bmi. "
+    nb("Note. N = 1200. Missing values removed: 12 for bmi. ")
   ))
   expect_identical(lengths(gregexpr("Note.", note, fixed = TRUE)), 1L)
   printed <- utils::capture.output(print(tbl))
@@ -616,7 +616,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   withr::local_options(spicy.language = "fr")
   expect_true(startsWith(
     attr(.to_quiet(table_outcome(.to_sh(), bmi, select = sex)), "note"),
-    "Note. N = 1200. Valeurs manquantes retir\u00e9es\u00a0: 12 pour bmi. "
+    nb("Note. N = 1200. Valeurs manquantes retir\u00e9es\u00a0: 12 pour bmi. ")
   ))
 })
 
@@ -676,19 +676,19 @@ test_that("the block compares the levels with data, and the note says why", {
   expect_identical(
     attr(tbl, "note"),
     paste(
-      "Note. N = 12. No data for y in high.",
+      nb("Note. N = 12. No data for y in high."),
       "P-values: Welch t-test.",
       "Each block compares y across the levels of one variable,",
       "without controlling for the other variables.",
-      "Overall = the whole analytic sample.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("Overall = the whole analytic sample."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
   # A real missing value elsewhere is still counted.
   d$y[[1L]] <- NA
   expect_match(
     attr(table_outcome(d, y, select = c(edu, sex)), "note"),
-    "Note. N = 12. Missing values removed: 1 for y. No data for y in high.",
+    nb("Note. N = 12. Missing values removed: 1 for y. No data for y in high."),
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -730,12 +730,12 @@ test_that("a block with one level of data has no test, and names none", {
   expect_identical(
     attr(table_outcome(d, y, select = c(g, h)), "note"),
     paste(
-      "Note. N = 8. No data for y in b.",
+      nb("Note. N = 8. No data for y in b."),
       "P-value: Welch t-test.",
       "Each block compares y across the levels of one variable,",
       "without controlling for the other variables.",
-      "Overall = the whole analytic sample.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("Overall = the whole analytic sample."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
 })
@@ -749,7 +749,9 @@ test_that("the weights open the note, after the sample size", {
   )
   expect_true(startsWith(
     note,
-    "Note. N = 12 (unweighted). Statistics weighted by w. No data for y in high."
+    nb(
+      "Note. N = 12 (unweighted). Statistics weighted by w. No data for y in high."
+    )
   ))
 })
 
@@ -767,19 +769,19 @@ test_that("the note opens with the sample size, the rows of the data", {
   x <- table_outcome(d, y, c(g, h), output = "long")
   expect_true(startsWith(
     attr(x, "note"),
-    "Note. N = 8. Missing values removed: 1 for y."
+    nb("Note. N = 8. Missing values removed: 1 for y.")
   ))
   expect_identical(x$n[x$.row_role == "summary"], 7L)
   # Under drop_na = TRUE each block removes its own rows, which that
   # sentence counts block by block; N stays the rows of the data.
   expect_true(startsWith(
     note(drop_na = TRUE),
-    "Note. N = 8. Missing values removed: 1 for y, 1 for g, 2 for h."
+    nb("Note. N = 8. Missing values removed: 1 for y, 1 for g, 2 for h.")
   ))
   # Under weights, rows: a row with a missing weight leaves every block.
   expect_true(startsWith(
     note(weights = w, p_value = FALSE),
-    "Note. N = 7 (unweighted). Statistics weighted by w."
+    nb("Note. N = 7 (unweighted). Statistics weighted by w.")
   ))
   # So does a row of zero weight, which is in no n either.
   d0 <- d
@@ -787,15 +789,15 @@ test_that("the note opens with the sample size, the rows of the data", {
   x0 <- table_outcome(d0, y, g, weights = w, p_value = FALSE)
   expect_true(startsWith(
     attr(x0, "note"),
-    "Note. N = 5 (unweighted). Statistics weighted by w."
+    nb("Note. N = 5 (unweighted). Statistics weighted by w.")
   ))
   # The Overall n: the rows of positive weight with an observed outcome.
   expect_identical(x0$n[x0$.row_role == "summary"], 4L)
   withr::local_options(spicy.language = "fr")
-  expect_true(startsWith(note(), "Note. N = 8. Valeurs manquantes"))
+  expect_true(startsWith(note(), nb("Note. N = 8. Valeurs manquantes")))
   expect_true(startsWith(
     note(weights = w, p_value = FALSE),
-    "Note. N = 7 (non pondéré). "
+    nb("Note. N = 7 (non pondéré). ")
   ))
 })
 
@@ -1627,7 +1629,7 @@ test_that("a block's missing values leave out the rows the outcome or the weight
   x <- table_outcome(d, y, select = c(x, z), drop_na = TRUE)
   expect_match(
     attr(x, "note"),
-    "N = 60. Missing values removed: 4 for y, 2 for x, 2 for z.",
+    nb("N = 60. Missing values removed: 4 for y, 2 for x, 2 for z."),
     fixed = TRUE
   )
   expect_identical(block_n(x, "x"), 60L - 4L - 2L)
@@ -1655,7 +1657,7 @@ test_that("a block's missing values leave out the rows the outcome or the weight
     p_value = FALSE
   )
   note <- attr(x, "note")
-  expect_match(note, "N = 55 (unweighted).", fixed = TRUE)
+  expect_match(note, nb("N = 55 (unweighted)."), fixed = TRUE)
   expect_match(
     note,
     "Missing values removed: 3 for y, 1 for x, 2 for z.",

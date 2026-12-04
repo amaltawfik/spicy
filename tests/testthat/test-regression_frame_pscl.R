@@ -440,5 +440,5 @@ test_that("the pscl zero hurdle keeps its published identity, 'Zero hurdle'", {
   )
   # Only the caption names the event the part models.
   v <- trimws(tab$Variable)
-  expect_identical(sum(v == "Zero hurdle, Pr(y > 0):"), 1L)
+  expect_identical(sum(v == nb("Zero hurdle, Pr(y > 0):")), 1L)
 })

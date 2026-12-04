@@ -246,14 +246,14 @@ test_that("flexsurvreg surfaces its distribution parameters in the footer", {
   )
   note <- attr(table_regression(fit), "note")
   expect_match(note, "Distribution: Weibull", fixed = TRUE)
-  expect_match(note, "shape = ", fixed = TRUE)
-  expect_match(note, "scale = ", fixed = TRUE)
+  expect_match(note, nb("shape = "), fixed = TRUE)
+  expect_match(note, nb("scale = "), fixed = TRUE)
   # The footer values are the fit's own auxiliary parameters.
   fr <- as_regression_frame(fit)
   aux <- fr$info$extras$aux_parameters
   expect_true(all(c("shape", "scale") %in% names(aux)))
-  expect_match(note, sprintf("shape = %.2f", aux[["shape"]]), fixed = TRUE)
-  expect_match(note, sprintf("scale = %.2f", aux[["scale"]]), fixed = TRUE)
+  expect_match(note, sprintf(nb("shape = %.2f"), aux[["shape"]]), fixed = TRUE)
+  expect_match(note, sprintf(nb("scale = %.2f"), aux[["scale"]]), fixed = TRUE)
 })
 
 test_that("a flexsurv rate below 0.01 keeps two significant digits in the footer", {
@@ -270,12 +270,12 @@ test_that("a flexsurv rate below 0.01 keeps two significant digits in the footer
   expect_false(grepl("^0[.]0*$", shown))
   expect_match(
     attr(table_regression(fit), "note"),
-    paste0("Distribution: Exponential; rate = ", shown, "."),
+    paste0(nb("Distribution: Exponential; rate = "), shown, "."),
     fixed = TRUE
   )
   expect_match(
     attr(table_regression(fit, decimal_mark = ","), "note"),
-    paste0("rate = ", chartr(".", ",", shown), "."),
+    paste0(nb("rate = "), chartr(".", ",", shown), "."),
     fixed = TRUE
   )
 })

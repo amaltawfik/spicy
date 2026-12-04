@@ -248,7 +248,7 @@ test_that("lm_robust and iv_robust under clustered CR0 name their t(G - 1)", {
   withr::local_options(spicy.language = "fr")
   expect_match(
     attr(table_regression(a), "note"),
-    "Valeurs p et IC\u00a0: loi t \u00e0 19 degr\u00e9s de libert\u00e9.",
+    nb("Valeurs p et IC\u00a0: loi t \u00e0 19 degr\u00e9s de libert\u00e9."),
     fixed = TRUE
   )
 })

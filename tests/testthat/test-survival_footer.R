@@ -47,7 +47,7 @@ test_that("survival footer fires for coxph with concordance only", {
   fit <- .fit_coxph_sf()
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_survival_footer_block_from_frames(list(fr))
-  expect_match(out, "^Concordance C =")
+  expect_match(out, nb("^Concordance C = "))
   expect_false(grepl("Events:", out, fixed = TRUE))
 })
 
@@ -110,7 +110,7 @@ test_that("survival footer fires for survreg with distribution + scale", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_survival_footer_block_from_frames(list(fr))
   expect_match(out, "Distribution: Weibull", fixed = TRUE)
-  expect_match(out, "scale =", fixed = TRUE)
+  expect_match(out, nb("scale = "), fixed = TRUE)
 })
 
 
@@ -121,8 +121,8 @@ test_that("survival footer fires for flexsurvreg with shape + scale", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_survival_footer_block_from_frames(list(fr))
   expect_match(out, "Distribution: Weibull", fixed = TRUE)
-  expect_match(out, "shape =", fixed = TRUE)
-  expect_match(out, "scale =", fixed = TRUE)
+  expect_match(out, nb("shape = "), fixed = TRUE)
+  expect_match(out, nb("scale = "), fixed = TRUE)
 })
 
 
@@ -147,7 +147,7 @@ test_that("survival footer skips non-survival models in mixed lists", {
   # Only the coxph entry contributes; the function returns the cox text
   # without a "Model 1:" prefix (no multi-model context with content).
   out <- spicy:::build_survival_footer_block_from_frames(list(fr_cox, fr_lm))
-  expect_match(out, "^Concordance C =", fixed = FALSE)
+  expect_match(out, nb("^Concordance C = "), fixed = FALSE)
 })
 
 
@@ -179,8 +179,8 @@ test_that("the TR header is glossed in the abbreviations footer", {
   expect_match(
     txt,
     paste(
-      "TR = time ratio; CI = confidence interval;",
-      "AIC = Akaike information criterion."
+      nb("TR = time ratio; CI = confidence interval;"),
+      nb("AIC = Akaike information criterion.")
     ),
     fixed = TRUE
   )

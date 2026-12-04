@@ -779,7 +779,7 @@ test_that("a French language writes the whole pair under the comma", {
   )))
   expect_false(any(grepl("[0-9]\\.[0-9]", c(fq, ct))))
   expect_true(any(grepl("50,0", fq, fixed = TRUE)))
-  expect_true(any(grepl("\u03c7\u00b2(1) = 0,2", ct, fixed = TRUE)))
+  expect_true(any(grepl(nb("\u03c7\u00b2(1) = 0,2"), ct, fixed = TRUE)))
   # The interval separator switches with the mark, as everywhere else.
   expect_true(any(grepl("[0,00; 0,82]", ct, fixed = TRUE)))
 })
@@ -853,7 +853,7 @@ test_that("an argument beats the language in the pair too", {
   }
   expect_identical(numbers(fr_fq), numbers(en_fq))
   expect_identical(numbers(fr_ct), numbers(en_ct))
-  expect_true(any(grepl("p = .659", en_ct, fixed = TRUE)))
+  expect_true(any(grepl(nb("p = .659"), en_ct, fixed = TRUE)))
 })
 
 test_that("the pair's internal callers are untouched by the locale", {
@@ -932,7 +932,7 @@ test_that("the p_adjust sentence of the regression follows the language", {
   fr <- spicy:::build_p_adjust_footer_block_from_frames(list(frame), "holm")
   expect_identical(
     fr,
-    "Valeurs p ajust\u00E9es pour 2 tests (m\u00E9thode de Holm)."
+    nb("Valeurs p ajust\u00E9es pour 2 tests (m\u00E9thode de Holm).")
   )
 })
 
@@ -975,23 +975,33 @@ test_that("the p_adjust sentence names every method and counts in the language",
   withr::local_options(spicy.language = "fr")
   expect_identical(
     spicy:::.p_adjust_sentence("fdr", 1L),
-    "Valeurs p ajust\u00E9es pour 1 test (m\u00E9thode de Benjamini-Hochberg)."
+    nb(
+      "Valeurs p ajust\u00E9es pour 1 test (m\u00E9thode de Benjamini-Hochberg)."
+    )
   )
   expect_identical(
     spicy:::.p_adjust_sentence("BY", c(3L, 3L)),
-    "Valeurs p ajust\u00E9es dans chaque mod\u00E8le pour 3 tests (m\u00E9thode de Benjamini-Yekutieli)."
+    nb(
+      "Valeurs p ajust\u00E9es dans chaque mod\u00E8le pour 3 tests (m\u00E9thode de Benjamini-Yekutieli)."
+    )
   )
   expect_identical(
     spicy:::.p_adjust_sentence("hommel", c(1L, 1L)),
-    "Valeurs p ajust\u00E9es dans chaque mod\u00E8le pour 1 test (m\u00E9thode de Hommel)."
+    nb(
+      "Valeurs p ajust\u00E9es dans chaque mod\u00E8le pour 1 test (m\u00E9thode de Hommel)."
+    )
   )
   expect_identical(
     spicy:::.p_adjust_sentence("bonferroni", c(2L, 5L)),
-    "Valeurs p ajust\u00E9es dans chaque mod\u00E8le (m\u00E9thode de Bonferroni), pour 2 et 5 tests respectivement."
+    nb(
+      "Valeurs p ajust\u00E9es dans chaque mod\u00E8le (m\u00E9thode de Bonferroni), pour 2 et 5 tests respectivement."
+    )
   )
   expect_identical(
     spicy:::.p_adjust_sentence("holm", c(2L, 1L, 3L)),
-    "Valeurs p ajust\u00E9es dans chaque mod\u00E8le (m\u00E9thode de Holm), pour 2, 1 et 3 tests respectivement."
+    nb(
+      "Valeurs p ajust\u00E9es dans chaque mod\u00E8le (m\u00E9thode de Holm), pour 2, 1 et 3 tests respectivement."
+    )
   )
 })
 
@@ -1075,13 +1085,17 @@ test_that("the robust-SE and mixed p-value lines follow the language", {
   )
   expect_match(
     fr$tmb,
-    "Valeurs p\u00A0: test z de Wald, approximation pour grands \u00E9chantillons.",
+    nb(
+      "Valeurs p\u00A0: test z de Wald, approximation pour grands \u00E9chantillons."
+    ),
     fixed = TRUE
   )
   expect_match(
     fr$lmer,
     paste0(
-      "Valeurs p\u00A0: test t de Satterthwaite, degr\u00E9s de libert\u00E9 ",
+      nb(
+        "Valeurs p\u00A0: test t de Satterthwaite, degr\u00E9s de libert\u00E9 "
+      ),
       "robustes aux grappes."
     ),
     fixed = TRUE
@@ -1159,7 +1173,7 @@ test_that("the random-effects LR test line follows the language", {
     paste0(
       "Effets al\u00E9atoires (REML)\u00A0: test du rapport de ",
       "vraisemblance contre la r\u00E9gression lin\u00E9aire, ",
-      "\u03C7\u0304\u00B2(1) = 107,20, p < 0,001."
+      nb("\u03C7\u0304\u00B2(1) = 107,20, p < 0,001.")
     )
   )
 })
@@ -1213,7 +1227,7 @@ test_that("every glmer family names its null model in the language", {
     "binomial regression",
     "inverse-Gaussian regression",
     sprintf(
-      "negative-binomial regression \\(\u03B8 = %s\\)",
+      nb("negative-binomial regression \\(\u03B8 = %s\\)"),
       sub(".", "\\.", formatC(theta, digits = 2, format = "f"), fixed = TRUE)
     )
   )
@@ -1223,7 +1237,7 @@ test_that("every glmer family names its null model in the language", {
     "binomiale",
     "gaussienne inverse",
     sprintf(
-      "binomiale n\u00E9gative \\(\u03B8 = %s\\)",
+      nb("binomiale n\u00E9gative \\(\u03B8 = %s\\)"),
       formatC(theta, digits = 2, format = "f", decimal.mark = ",")
     )
   )
@@ -1346,7 +1360,7 @@ test_that("the group-comparison note of table_continuous() joins in the language
   expect_match(
     note(),
     paste0(
-      "Valeurs p\u00A0: test de Wilcoxon-Mann-Whitney ",
+      nb("Valeurs p\u00A0: test de Wilcoxon-Mann-Whitney "),
       "(skewed)\u00A0; test t de Welch (age)."
     ),
     fixed = TRUE
@@ -1370,8 +1384,8 @@ test_that("the survival estimand note joins its glosses in the language", {
   expect_identical(
     note(),
     paste0(
-      "dRMST = difference in restricted mean survival time over [0, 365]; ",
-      "dRisk = difference in cumulative incidence at 200; adjusted by ",
+      nb("dRMST = difference in restricted mean survival time over [0, 365]; "),
+      nb("dRisk = difference in cumulative incidence at 200; adjusted by "),
       "g-computation from the fitted model, SEs by nonparametric bootstrap ",
       "(500 replicates)."
     )
@@ -1380,8 +1394,8 @@ test_that("the survival estimand note joins its glosses in the language", {
   expect_identical(
     note(),
     paste0(
-      "dRMST = diff\u00E9rence de temps de survie moyen restreint sur ",
-      "[0, 365]\u00A0; dRisk = diff\u00E9rence d'incidence cumul\u00E9e ",
+      nb("dRMST = diff\u00E9rence de temps de survie moyen restreint sur "),
+      nb("[0, 365]\u00A0; dRisk = diff\u00E9rence d'incidence cumul\u00E9e "),
       "\u00E0 200\u00A0; ajust\u00E9e par g-computation \u00E0 partir du ",
       "mod\u00E8le estim\u00E9, erreurs standards par bootstrap non ",
       "param\u00E9trique (500 r\u00E9plications)."
@@ -1452,9 +1466,9 @@ test_that("the Bayesian sampler and predictive-accuracy notes follow the languag
   expect_identical(
     spicy:::.stan_convergence_text(flagged, ","),
     paste0(
-      "Diagnostics de l'\u00E9chantillonneur\u00A0: R-hat max. = 1,034 ",
-      "(cible < 1,01)\u00A0; ESS min. = 120 (cible > 400)\u00A0; 5 ",
-      "transitions divergentes\u00A0; E-BFMI min. = 0,12 (cible > 0,2). ",
+      nb("Diagnostics de l'\u00E9chantillonneur\u00A0: R-hat max. = 1,034 "),
+      nb("(cible < 1,01)\u00A0; ESS min. = 120 (cible > 400)\u00A0; 5 "),
+      nb("transitions divergentes\u00A0; E-BFMI min. = 0,12 (cible > 0,2). "),
       "Ne pas rapporter tel quel\u00A0; allonger l'\u00E9chantillonnage ",
       "ou reparam\u00E9trer le mod\u00E8le (Vehtari et al. 2021)."
     )
@@ -1486,7 +1500,7 @@ test_that("the Bayesian sampler and predictive-accuracy notes follow the languag
     spicy:::.stan_loo_text(loo(), ","),
     paste0(
       "Performance pr\u00E9dictive par PSIS-LOO / WAIC\u00A0; ",
-      "ES(ELPD) = 12,3\u00A0; ES(WAIC) = 12,0."
+      nb("ES(ELPD) = 12,3\u00A0; ES(WAIC) = 12,0.")
     )
   )
   # Both reliability caveats, the fact only (the remedies are in the
@@ -1497,9 +1511,9 @@ test_that("the Bayesian sampler and predictive-accuracy notes follow the languag
       ","
     ),
     paste0(
-      "PSIS-LOO non fiable pour 3 observations sur 100 (k de Pareto > ",
+      nb("PSIS-LOO non fiable pour 3 observations sur 100 (k de Pareto > "),
       "0,70). Approximation WAIC non fiable pour 2 observation(s) ",
-      "(p_waic > 0,4)."
+      nb("(p_waic > 0,4).")
     )
   )
 })
@@ -1518,7 +1532,7 @@ test_that("the standardized-coefficient legend follows the language", {
   expect_match(
     note("refit"),
     paste0(
-      "\u03B2 = standardized coefficient (\"refit\": outcome and numeric ",
+      nb("\u03B2 = standardized coefficient (\"refit\": outcome and numeric "),
       "predictors z-scored, factor dummies on 0/1)"
     ),
     fixed = TRUE
@@ -1527,7 +1541,7 @@ test_that("the standardized-coefficient legend follows the language", {
   expect_match(
     note("refit"),
     paste0(
-      "\u03B2 = coefficient standardis\u00E9 (\"refit\"\u00A0: variable ",
+      nb("\u03B2 = coefficient standardis\u00E9 (\"refit\"\u00A0: variable "),
       "d\u00E9pendante et pr\u00E9dicteurs num\u00E9riques ",
       "centr\u00E9s-r\u00E9duits, indicatrices des facteurs en 0/1)"
     ),
@@ -1536,7 +1550,11 @@ test_that("the standardized-coefficient legend follows the language", {
   for (method in c("posthoc", "basic", "smart", "pseudo")) {
     expect_match(
       note(method),
-      paste0("\u03B2 = coefficient standardis\u00E9 (\"", method, "\"\u00A0: "),
+      paste0(
+        nb("\u03B2 = coefficient standardis\u00E9 (\""),
+        method,
+        "\"\u00A0: "
+      ),
       fixed = TRUE
     )
   }
@@ -1560,7 +1578,9 @@ test_that("the abbreviation and association-measure notes join in the language",
   }
   expect_identical(
     abbrev(),
-    "AME = average marginal effect; \u03B7\u00B2 = partial eta squared (Type II)."
+    nb(
+      "AME = average marginal effect; \u03B7\u00B2 = partial eta squared (Type II)."
+    )
   )
   expect_identical(
     assoc(),
@@ -1570,7 +1590,9 @@ test_that("the abbreviation and association-measure notes join in the language",
   expect_identical(
     abbrev(),
     paste0(
-      "AME = effet marginal moyen\u00A0; \u03B7\u00B2 = \u00EAta-carr\u00E9 ",
+      nb(
+        "AME = effet marginal moyen\u00A0; \u03B7\u00B2 = \u00EAta-carr\u00E9 "
+      ),
       "partiel (type II)."
     )
   )
@@ -1583,7 +1605,7 @@ test_that("the abbreviation and association-measure notes join in the language",
 test_that("the star legend takes the French no-break spaces", {
   expect_identical(
     spicy:::build_stars_footer_block(TRUE, ","),
-    "*** p < 0,001, ** p < 0,01, * p < 0,05."
+    nb("*** p < 0,001, ** p < 0,01, * p < 0,05.")
   )
   withr::local_options(spicy.language = "fr")
   expect_identical(
@@ -1703,7 +1725,7 @@ test_that("a zero part on another link than logit names it in its gloss", {
   expect_match(
     note(hu),
     paste0(
-      "Zero hurdle, Pr(y > 0) component: probability of a nonzero count ",
+      nb("Zero hurdle, Pr(y > 0) component: probability of a nonzero count "),
       "on the probit scale."
     ),
     fixed = TRUE
@@ -1722,7 +1744,9 @@ test_that("a zero part on another link than logit names it in its gloss", {
   expect_match(
     note(hu),
     paste0(
-      "Composante \u00AB\u00A0Hurdle (z\u00E9ro), Pr(y > 0)\u00A0\u00BB\u00A0: ",
+      nb(
+        "Composante \u00AB\u00A0Hurdle (z\u00E9ro), Pr(y > 0)\u00A0\u00BB\u00A0: "
+      ),
       "probabilit\u00E9 d'un effectif non nul sur l'\u00E9chelle probit."
     ),
     fixed = TRUE
@@ -1762,7 +1786,7 @@ test_that("the threshold and scale-effect notes follow the language", {
     paste0(
       " HR est le hazard ratio en temps group\u00E9 ",
       "exp(\u2212B)\u00A0: la param\u00E9trisation cumulative cloglog ",
-      "P(Y \u2264 j) = \u03B6_j \u2212 x\u03B2 place le risque sur \u2212B"
+      nb("P(Y \u2264 j) = \u03B6_j \u2212 x\u03B2 place le risque sur \u2212B")
     ),
     fixed = TRUE
   )
@@ -1788,7 +1812,9 @@ test_that("the polynomial-trend legend follows the language", {
   }
   expect_match(
     note(mpg ~ gear_o),
-    "Ordered factor `gear_o`: polynomial trends (.L = linear, .Q = quadratic).",
+    nb(
+      "Ordered factor `gear_o`: polynomial trends (.L = linear, .Q = quadratic)."
+    ),
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -1796,8 +1822,10 @@ test_that("the polynomial-trend legend follows the language", {
     note(mpg ~ carb_o),
     paste0(
       "Facteur ordonn\u00E9 `carb_o`\u00A0: tendances polynomiales ",
-      "(.L = lin\u00E9aire, .Q = quadratique, .C = cubique, ^4 = quartique, ",
-      "^5 = quintique)."
+      nb(
+        "(.L = lin\u00E9aire, .Q = quadratique, .C = cubique, ^4 = quartique, "
+      ),
+      nb("^5 = quintique).")
     ),
     fixed = TRUE
   )
@@ -1860,9 +1888,9 @@ test_that("the random-effects notes follow the language", {
   fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
   withr::local_options(spicy.language = "fr")
   expect_identical(
-    .note_line(table_regression(fit, re_test = "lrt"), "Valeurs p des"),
+    .note_line(table_regression(fit, re_test = "lrt"), nb("Valeurs p des")),
     paste0(
-      "Valeurs p des effets al\u00E9atoires\u00A0: test du rapport de ",
+      nb("Valeurs p des effets al\u00E9atoires\u00A0: test du rapport de "),
       "vraisemblance contre la structure al\u00E9atoire r\u00E9duite, loi de ",
       "r\u00E9f\u00E9rence \u03C7\u0304\u00B2 (m\u00E9lange de khi-deux)."
     )
@@ -1873,7 +1901,9 @@ test_that("the random-effects notes follow the language", {
       re_test = "rlrt"
     ),
     paste0(
-      "Valeur p des effets al\u00E9atoires\u00A0: test exact du rapport de ",
+      nb(
+        "Valeur p des effets al\u00E9atoires\u00A0: test exact du rapport de "
+      ),
       "vraisemblance restreinte (distribution nulle simul\u00E9e)."
     ),
     fixed = TRUE
@@ -1940,11 +1970,11 @@ test_that("the reference-level, survival and AME notes follow the language", {
   )
   expect_identical(
     .note_line(table_regression(cox), "Concordance"),
-    "Concordance C = 0,60 (erreur standard = 0,03)."
+    nb("Concordance C = 0,60 (erreur standard = 0,03).")
   )
   expect_identical(
     .note_line(table_regression(aft), "Distribution"),
-    "Distribution\u00A0: Weibull\u00A0; \u00E9chelle = 0,75."
+    nb("Distribution\u00A0: Weibull\u00A0; \u00E9chelle = 0,75.")
   )
   satt <- function(classes) {
     spicy:::build_ame_satterthwaite_footer_block_from_frames(
@@ -1995,7 +2025,7 @@ test_that("the survival notes name the distribution in the language", {
   expect_identical(
     .note_line(out, "Distribution"),
     paste0(
-      "Distribution\u00A0: valeurs extr\u00EAmes\u00A0; \u00E9chelle = ",
+      nb("Distribution\u00A0: valeurs extr\u00EAmes\u00A0; \u00E9chelle = "),
       scale_fr(ext),
       "."
     )
@@ -2004,7 +2034,7 @@ test_that("the survival notes name the distribution in the language", {
   expect_identical(
     .note_line(table_regression(lnorm), "Distribution"),
     paste0(
-      "Distribution\u00A0: log-normale\u00A0; \u00E9chelle = ",
+      nb("Distribution\u00A0: log-normale\u00A0; \u00E9chelle = "),
       scale_fr(lnorm),
       "."
     )
@@ -2018,7 +2048,7 @@ test_that("the survival notes name the distribution in the language", {
   }
   expect_match(
     attr(table_regression(flex("gengamma")), "note"),
-    "Distribution\u00A0: gamma g\u00E9n\u00E9ralis\u00E9e\u00A0; mu = ",
+    nb("Distribution\u00A0: gamma g\u00E9n\u00E9ralis\u00E9e\u00A0; mu = "),
     fixed = TRUE
   )
   ph <- table_regression(flex("weibullPH"))
@@ -2031,7 +2061,7 @@ test_that("the survival notes name the distribution in the language", {
   )
   expect_match(
     attr(ph, "note"),
-    "Distribution\u00A0: Weibull (risques proportionnels)\u00A0; shape = ",
+    nb("Distribution\u00A0: Weibull (risques proportionnels)\u00A0; shape = "),
     fixed = TRUE
   )
   spline <- flexsurv::flexsurvspline(
@@ -2041,7 +2071,7 @@ test_that("the survival notes name the distribution in the language", {
   )
   expect_match(
     attr(table_regression(spline), "note"),
-    "Distribution\u00A0: spline de Royston-Parmar\u00A0; gamma0 = ",
+    nb("Distribution\u00A0: spline de Royston-Parmar\u00A0; gamma0 = "),
     fixed = TRUE
   )
 })
@@ -2063,7 +2093,9 @@ test_that("the GEE and quantile-regression notes follow the language", {
   )
   expect_identical(
     .note_line(x, "Corr\u00E9lation"),
-    "Corr\u00E9lation de travail GEE\u00A0: \u00E9changeable (alpha = 0,02)."
+    nb(
+      "Corr\u00E9lation de travail GEE\u00A0: \u00E9changeable (alpha = 0,02)."
+    )
   )
   gee_stub <- function(corstr, alpha) {
     list(
@@ -2244,8 +2276,8 @@ test_that("the standard-error lines of fixest follow the language", {
     hetero = "robustes \u00E0 l'h\u00E9t\u00E9rosc\u00E9dasticit\u00E9",
     cluster = "robustes aux grappes, grappes d\u00E9finies par id",
     twoway = "robustes aux grappes, grappes d\u00E9finies par id & period",
-    nw = "Newey-West (L = 2)",
-    dk = "Driscoll-Kraay (L = 2)",
+    nw = nb("Newey-West (L = 2)"),
+    dk = nb("Driscoll-Kraay (L = 2)"),
     custom = "personnalis\u00E9es"
   )
   for (k in names(fits)) {
@@ -2280,7 +2312,7 @@ test_that("the standard-error lines of fixest follow the language", {
       paste0(
         "Erreurs standards\u00A0: Mod\u00E8le 1\u00A0: robustes aux ",
         "grappes, grappes d\u00E9finies par id\u00A0; ",
-        "Mod\u00E8le 2\u00A0: Newey-West (L = 2)."
+        nb("Mod\u00E8le 2\u00A0: Newey-West (L = 2).")
       )
     )
   )

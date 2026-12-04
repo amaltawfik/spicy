@@ -334,7 +334,7 @@ test_that("the Rao-Scott global test matches MRCV", {
       "Rao-Scott second-order",
       " corrected chi-squared test of multiple marginal independence, ",
       chi,
-      "(18.60) = 28.68, p = .063."
+      nb("(18.60) = 28.68, p = .063.")
     ),
     fixed = TRUE
   )
@@ -720,14 +720,18 @@ test_that("the item note names the tests in French", {
   expect_match(
     attr(.mr_farm_tbl(), "note"),
     paste0(
-      "Valeurs p des items\u00a0: test du khi-deux de Pearson (C, D)\u00a0; ",
+      nb(
+        "Valeurs p des items\u00a0: test du khi-deux de Pearson (C, D)\u00a0; "
+      ),
       "test exact de Fisher (A, B, E)."
     ),
     fixed = TRUE
   )
   expect_match(
     attr(.mr_farm_tbl(test = "fisher"), "note"),
-    "Valeurs p des items\u00a0: test exact de Fisher de chaque item selon le groupe.",
+    nb(
+      "Valeurs p des items\u00a0: test exact de Fisher de chaque item selon le groupe."
+    ),
     fixed = TRUE
   )
 })
@@ -766,7 +770,7 @@ test_that("a label with a comma turns its item list in the note to semicolons", 
   expect_match(
     farm_note(),
     paste0(
-      "Valeurs p des items\u00a0: test du khi-deux de Pearson (Radio, ",
+      nb("Valeurs p des items\u00a0: test du khi-deux de Pearson (Radio, "),
       "television\u00a0; D)\u00a0; test exact de Fisher (A, B, E)."
     ),
     fixed = TRUE
@@ -919,12 +923,16 @@ test_that("the item note names the 2 x 2 tests in French", {
   farm <- .mr_farm2()
   expect_match(
     attr(table_multiresponse(farm, A:E, by = ed2, test = "midp"), "note"),
-    "Valeurs p des items\u00a0: test mid-p de Fisher de chaque item selon le groupe.",
+    nb(
+      "Valeurs p des items\u00a0: test mid-p de Fisher de chaque item selon le groupe."
+    ),
     fixed = TRUE
   )
   expect_match(
     attr(table_multiresponse(farm, A:E, by = ed2, test = "n1"), "note"),
-    "Valeurs p des items\u00a0: test du khi-deux N\u22121 de chaque item selon le groupe.",
+    nb(
+      "Valeurs p des items\u00a0: test du khi-deux N\u22121 de chaque item selon le groupe."
+    ),
     fixed = TRUE
   )
 })
@@ -945,7 +953,7 @@ test_that("a bootstrap p of zero is reported at the resolution of the resamples"
     boot_n = 99
   )
   expect_identical(attr(tbl, "global_test")$p.value, 0)
-  expect_match(attr(tbl, "note"), "p < .011.", fixed = TRUE)
+  expect_match(attr(tbl, "note"), nb("p < .011."), fixed = TRUE)
 })
 
 # ---- reading the indicators -------------------------------------------------------
@@ -1961,8 +1969,8 @@ test_that("the note no longer counts the respondents a row shows", {
   expect_identical(
     note(),
     paste(
-      "Note. Plusieurs réponses possibles : les pourcentages peuvent totaliser plus de 100 %.",
-      "Base : personnes ayant répondu à la question (hors base : 1 sans réponse à la question)."
+      "Note. Plusieurs réponses possibles\u00a0: les pourcentages peuvent totaliser plus de 100\u00a0%.",
+      "Base\u00a0: personnes ayant répondu à la question (hors base\u00a0: 1 sans réponse à la question)."
     )
   )
 })
@@ -2772,7 +2780,7 @@ test_that("the French table translates its title, headers, base row and notes", 
   )
   expect_match(
     note,
-    "\u03c7\u00b2(18,60) = 28,68, p\u00a0=\u00a00,063",
+    nb("\u03c7\u00b2(18,60) = 28,68, p\u00a0=\u00a00,063"),
     fixed = TRUE
   )
   # The language moves the headers, never the column names.

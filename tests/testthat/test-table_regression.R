@@ -18,7 +18,7 @@ test_that("table_regression – default output: spicy_regression_table class + a
     attr(out, "note"),
     paste(
       "Note. Linear regression. Std. errors: classical (OLS).",
-      "CI = confidence interval."
+      nb("CI = confidence interval.")
     )
   )
 })
@@ -778,7 +778,7 @@ test_that("labels - the reference label in the header and in the note", {
   out <- table_regression(fit, labels = lab, reference_style = "footer")
   expect_match(
     attr(out, "note"),
-    "Reference categories: cyl = Four; am = Automatic.",
+    nb("Reference categories: cyl = Four; am = Automatic."),
     fixed = TRUE
   )
   # Two models whose references differ: each level its label, followed
@@ -791,12 +791,12 @@ test_that("labels - the reference label in the header and in the note", {
   )
   expect_match(
     attr(out, "note"),
-    "cyl = Four (Model 1), Six (Model 2).",
+    nb("cyl = Four (Model 1), Six (Model 2)."),
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
   out <- table_regression(fit, labels = lab, reference_style = "footer")
-  expect_match(attr(out, "note"), "cyl = Four\u00a0; am = Automatic.")
+  expect_match(attr(out, "note"), nb("cyl = Four\u00a0; am = Automatic."))
 })
 
 test_that("labels - the reference level across model classes", {
@@ -1432,7 +1432,7 @@ test_that("cluster_name – `df$col` extracted to 'col' for the footer", {
     paste(
       "Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region.",
       "P-values: Satterthwaite t-test, cluster-robust df.",
-      "CI = confidence interval."
+      nb("CI = confidence interval.")
     )
   )
   expect_no_match(attr(out, "note"), "cluster vector supplied")
@@ -1455,7 +1455,7 @@ test_that("cluster_name – bare symbol extracted as variable name", {
     paste(
       "Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region_vec.",
       "P-values: Satterthwaite t-test, cluster-robust df.",
-      "CI = confidence interval."
+      nb("CI = confidence interval.")
     )
   )
 })
@@ -1896,11 +1896,13 @@ test_that("ordered factor – grouped under header, poly-order, auto footer note
   note <- attr(out, "note")
   expect_match(
     note,
-    "Ordered factor `edu`: polynomial trends (.L = linear, .Q = quadratic, .C = cubic).",
+    nb(
+      "Ordered factor `edu`: polynomial trends (.L = linear, .Q = quadratic, .C = cubic)."
+    ),
     fixed = TRUE
   )
-  expect_match(note, ".L = linear", fixed = TRUE)
-  expect_match(note, ".Q = quadratic", fixed = TRUE)
+  expect_match(note, nb(".L = linear"), fixed = TRUE)
+  expect_match(note, nb(".Q = quadratic"), fixed = TRUE)
 })
 
 test_that("ordered factor – fitting with factor(ordered = FALSE) restores treatment layout", {
@@ -2347,11 +2349,11 @@ test_that("reference_style = \"footer\" adds a single 'Reference categories: ...
   note <- attr(out, "note")
   expect_match(
     note,
-    "Reference categories: sex = Female; edu = Lower.",
+    nb("Reference categories: sex = Female; edu = Lower."),
     fixed = TRUE
   )
-  expect_match(note, "sex = Female")
-  expect_match(note, "edu = Lower")
+  expect_match(note, nb("sex = Female"))
+  expect_match(note, nb("edu = Lower"))
 })
 
 test_that("reference_style = \"none\" shows no reference info anywhere", {
@@ -2629,7 +2631,7 @@ test_that("show_columns – an AME column shown without 'ame' names the AME", {
   # The AME the headers name is defined in the note.
   expect_match(
     attr(table_regression(fit, show_columns = c("b", "ame_p")), "note"),
-    "AME = average marginal effect",
+    nb("AME = average marginal effect"),
     fixed = TRUE
   )
   # The column keys stay the bare ones: a call that read them still does.
@@ -4458,11 +4460,11 @@ test_that("show_columns = \"none\" tables stack", {
 test_that("the outputs that head LL and UL define them in their note", {
   skip_on_cran()
   fit <- lm(mpg ~ wt + hp, data = mt)
-  bounds <- "CI = confidence interval; LL = lower limit; UL = upper limit."
+  bounds <- nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
   # The console prints "[a, b]" in one cell, and the data frames carry
   # the note print() shows.
   x <- table_regression(fit)
-  expect_true(endsWith(attr(x, "note"), "CI = confidence interval."))
+  expect_true(endsWith(attr(x, "note"), nb("CI = confidence interval.")))
   expect_identical(
     attr(table_regression(fit, output = "data.frame"), "note"),
     attr(x, "note")
@@ -4474,7 +4476,7 @@ test_that("the outputs that head LL and UL define them in their note", {
     table_regression(fit, output = "tinytable"),
     output = "markdown"
   ))
-  expect_match(paste(md, collapse = " "), "UL = upper limit", fixed = TRUE)
+  expect_match(paste(md, collapse = " "), nb("UL = upper limit"), fixed = TRUE)
   skip_if_not_installed("gt")
   html <- as.character(gt::as_raw_html(table_regression(fit, output = "gt")))
   expect_match(html, bounds, fixed = TRUE)
@@ -4488,7 +4490,7 @@ test_that("the outputs that head LL and UL define them in their note", {
     A = table_regression(fit),
     B = table_regression(lm(qsec ~ wt, data = mt))
   )
-  expect_false(grepl("LL =", attr(st, "note"), fixed = TRUE))
+  expect_false(grepl(nb("LL = "), attr(st, "note"), fixed = TRUE))
   expect_true(endsWith(attr(st, "spicy_bounds_note"), bounds))
 })
 

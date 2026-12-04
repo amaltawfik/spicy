@@ -1292,7 +1292,7 @@ test_that("glmmTMB hurdle: title names the count family, null LRT too", {
   expect_identical(blk$label, "Zero hurdle, Pr(y = 0)")
   expect_match(
     note,
-    "Zero hurdle, Pr(y = 0) component: log-odds of a zero count.",
+    nb("Zero hurdle, Pr(y = 0) component: log-odds of a zero count."),
     fixed = TRUE
   )
   expect_no_match(note, "structural", fixed = TRUE)
@@ -1365,7 +1365,7 @@ test_that("glmmTMB ziGamma with a zi formula is a hurdle model", {
   # The response is continuous: its zero is a value, not a count.
   expect_match(
     note,
-    "Zero hurdle, Pr(y = 0) component: log-odds of a zero.",
+    nb("Zero hurdle, Pr(y = 0) component: log-odds of a zero."),
     fixed = TRUE
   )
   expect_no_match(note, "structural", fixed = TRUE)
@@ -1446,7 +1446,7 @@ test_that("glmmTMB lognormal and beta_family with a zi formula are hurdle models
     note <- attr(table_regression(fit), "note")
     expect_match(
       note,
-      "Zero hurdle, Pr(y = 0) component: log-odds of a zero.",
+      nb("Zero hurdle, Pr(y = 0) component: log-odds of a zero."),
       fixed = TRUE
     )
     expect_no_match(note, "structural", fixed = TRUE)
@@ -1614,7 +1614,11 @@ test_that("a glmmTMB null that keeps a zi or dispersion random term is not named
     note <- attr(table_regression(full), "note")
     expect_match(
       note,
-      sprintf("LR test, \u03c7\u0304\u00b2(1) = %.2f, p ", oracle),
+      # The p and its sign are joined by a no-break space.
+      paste0(
+        sprintf(nb("LR test, \u03c7\u0304\u00b2(1) = %.2f, p"), oracle),
+        "\u00a0"
+      ),
       fixed = TRUE,
       label = nm
     )
@@ -1625,7 +1629,7 @@ test_that("a glmmTMB null that keeps a zi or dispersion random term is not named
     )
     expect_match(
       note_fr,
-      "test du rapport de vraisemblance, \u03c7\u0304\u00b2(1) = ",
+      nb("test du rapport de vraisemblance, \u03c7\u0304\u00b2(1) = "),
       fixed = TRUE,
       label = nm
     )

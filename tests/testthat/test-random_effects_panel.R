@@ -60,7 +60,7 @@ test_that("lmer random-intercept output has structured 'Random effects' panel", 
     paste0(
       "Random effects (REML): LR test vs linear regression, ",
       chibar2,
-      "(1) = 107.20, p < .001."
+      nb("(1) = 107.20, p < .001.")
     ),
     fixed = TRUE
   )
@@ -123,7 +123,7 @@ test_that("glmmTMB panel includes σ + ρ with SE/CI", {
     paste0(
       "Random effects (ML): LR test vs linear regression, ",
       chibar2,
-      "(3) = 148.35, p < .001."
+      nb("(3) = 148.35, p < .001.")
     ),
     fixed = TRUE
   )
@@ -170,7 +170,7 @@ test_that("lme panel renders for nlme::lme", {
     paste0(
       "Random effects (REML): LR test vs linear regression, ",
       chibar2,
-      "(3) = "
+      nb("(3) = ")
     ),
     fixed = TRUE
   )
@@ -179,7 +179,7 @@ test_that("lme panel renders for nlme::lme", {
     paste0(
       "Random effects \\(REML\\): LR test vs linear regression, ",
       chibar2,
-      "\\(3\\) = [0-9]+\\.[0-9]{2}, p < \\.001\\."
+      nb("\\(3\\) = [0-9]+\\.[0-9]{2}, p < \\.001\\.")
     )
   )
 })
@@ -251,7 +251,7 @@ test_that("panel header annotates lmer (REML default) with '(REML)'", {
     paste0(
       "Random effects (REML): LR test vs linear regression, ",
       chibar2,
-      "(1) = 107.20, p < .001."
+      nb("(1) = 107.20, p < .001.")
     )
   )
 })
@@ -272,7 +272,7 @@ test_that("panel header annotates lmer (REML=FALSE) with '(ML)'", {
     paste0(
       "Random effects (ML): LR test vs linear regression, ",
       chibar2,
-      "(1) = 106.21, p < .001."
+      nb("(1) = 106.21, p < .001.")
     )
   )
 })

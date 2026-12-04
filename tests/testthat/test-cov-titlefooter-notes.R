@@ -130,7 +130,7 @@ test_that("beta abbreviation degrades to the bare definition without a gloss", {
     standardized = "custom"
   )
   beta <- intToUtf8(0x3B2) # Greek small beta (ASCII-safe source)
-  expect_identical(out, paste0(beta, " = standardized coefficient."))
+  expect_identical(out, paste0(beta, nb(" = standardized coefficient.")))
   # No empty parenthetical left behind by the missing gloss.
   expect_false(grepl("(", out, fixed = TRUE))
 })
@@ -144,11 +144,11 @@ test_that("beta abbreviation degrades to the bare definition without a gloss", {
 test_that("abbreviations footer defines pd and MCSE for posterior columns", {
   expect_identical(
     spicy:::build_abbreviations_footer_block_from_frames(c("pd"), list()),
-    paste0("pd = ", spicy_str("abbrev_pd"), ".")
+    paste0(nb("pd = "), spicy_str("abbrev_pd"), ".")
   )
   expect_identical(
     spicy:::build_abbreviations_footer_block_from_frames(c("mcse"), list()),
-    paste0("MCSE = ", spicy_str("abbrev_mcse"), ".")
+    paste0(nb("MCSE = "), spicy_str("abbrev_mcse"), ".")
   )
   # Both at once: one semicolon-joined legend, in the order of the columns.
   both <- spicy:::build_abbreviations_footer_block_from_frames(
@@ -158,7 +158,7 @@ test_that("abbreviations footer defines pd and MCSE for posterior columns", {
   expect_identical(
     both,
     paste0(
-      "pd = probability of direction; MCSE = Monte Carlo standard error ",
+      nb("pd = probability of direction; MCSE = Monte Carlo standard error "),
       "of the posterior median."
     )
   )
@@ -169,10 +169,10 @@ test_that("abbreviations footer defines pd and MCSE for posterior columns", {
       list()
     ),
     paste0(
-      "MCSE = ",
+      nb("MCSE = "),
       spicy_str("abbrev_mcse"),
       "; ",
-      "pd = ",
+      nb("pd = "),
       spicy_str("abbrev_pd"),
       "."
     )

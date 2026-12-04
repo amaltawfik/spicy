@@ -7,7 +7,7 @@ test_that("the reference-categories footer follows the language", {
   )
   expect_match(
     en,
-    "Reference categories: sex = Female; smoking = [^;]+\\.",
+    nb("Reference categories: sex = Female; smoking = [^;]+\\."),
     fixed = FALSE
   )
 
@@ -18,7 +18,9 @@ test_that("the reference-categories footer follows the language", {
   )
   expect_match(
     fr,
-    "Modalit\u00E9s de r\u00E9f\u00E9rence\u00A0: sex = Female\u00A0; smoking = ",
+    nb(
+      "Modalit\u00E9s de r\u00E9f\u00E9rence\u00A0: sex = Female\u00A0; smoking = "
+    ),
     fixed = TRUE
   )
   expect_false(grepl("Reference categories", fr, fixed = TRUE))

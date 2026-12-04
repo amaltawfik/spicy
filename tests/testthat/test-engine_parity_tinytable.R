@@ -295,7 +295,12 @@ test_that("a multi-line note keeps its lines in HTML and Typst", {
   expect_length(strsplit(note, "\n", fixed = TRUE)[[1L]], 2L)
   tt <- .pt_multiline_note("tinytable")
   html <- .pt_html(tt)
-  expect_match(html, "criterion.<br>*** p &lt; .001", fixed = TRUE)
+  # The legend's no-break spaces stay raw beside the escaped "<".
+  expect_match(
+    html,
+    "criterion.<br>*** p\u00A0&lt;\u00A0.001",
+    fixed = TRUE
+  )
   # Typst collapses a bare newline exactly as HTML does: the line
   # ends with a forced break.
   expect_match(.pt_typst(tt), "criterion. \\\n\\*\\*\\* p", fixed = TRUE)
@@ -633,7 +638,7 @@ test_that("the LaTeX note is escaped like the cells around it", {
     by = sex,
     output = "tinytable"
   ))
-  expect_match(tex, "life\\_sat\\_health (8)", fixed = TRUE)
+  expect_match(tex, "8 for life\\_sat\\_health", fixed = TRUE)
   # Every character of the set, in one note.
   fit <- stats::lm(wellbeing_score ~ age, data = .pt_data())
   tt <- table_regression(
@@ -659,7 +664,10 @@ test_that("the Typst note is escaped like the cells around it", {
   typ <- .pt_typst(table_regression(fit, stars = TRUE, output = "tinytable"))
   expect_match(
     typ,
-    "\\*\\*\\* p \\< .001, \\*\\* p \\< .01, \\* p \\< .05.",
+    paste0(
+      "\\*\\*\\* p\u00A0\\<\u00A0.001, \\*\\* p\u00A0\\<\u00A0.01, ",
+      "\\* p\u00A0\\<\u00A0.05."
+    ),
     fixed = TRUE
   )
   # A URL, whose `//` opened a Typst comment and broke the compilation,
@@ -790,7 +798,8 @@ test_that("a LaTeX table wider than the text block is scaled down to it", {
 test_that("the LaTeX note keeps one disclosure per line, as HTML and Typst", {
   skip_if_not_installed("tinytable")
   tex <- .pt_latex(.pt_multiline_note("tinytable"))
-  expect_match(tex, "criterion.\\\\\n*** p < .001", fixed = TRUE)
+  # LaTeX writes the legend's no-break spaces as ties.
+  expect_match(tex, "criterion.\\\\\n*** p~<~.001", fixed = TRUE)
 })
 
 test_that("LaTeX output sets the characters spicy writes in every engine", {
@@ -836,10 +845,11 @@ test_that("LaTeX output sets the characters spicy writes in every engine", {
   expect_identical(map(cp(0x03B6)), "\\ensuremath{\\zeta}")
   expect_identical(map(cp(0x03B3)), "\\ensuremath{\\gamma}")
   # The en dash of a range or of an undefined cell is left to the engine,
-  # which sets it under pdflatex, xelatex and lualatex alike.
+  # which sets it under pdflatex, xelatex and lualatex alike. The no-break
+  # space takes LaTeX's own tie.
   expect_identical(
     map(cp(c(0x00E9, 0x2013, 0x00A0))),
-    cp(c(0x00E9, 0x2013, 0x00A0))
+    paste0(cp(c(0x00E9, 0x2013)), "~")
   )
   # Cohen's f2 is set as math like the squared Greek letters, wherever it
   # stands on its own; the R2 of a fit statistic and a squared letter
@@ -881,7 +891,7 @@ test_that("LaTeX output sets the characters spicy writes in every engine", {
     tex,
     paste0(
       "exp(\\ensuremath{-}B): the cumulative parametrization cloglog ",
-      "P(Y \\ensuremath{\\leq} j) = \\ensuremath{\\zeta}\\_j \\ensuremath{-} ",
+      "P(Y~\\ensuremath{\\leq}~j)~=~\\ensuremath{\\zeta}\\_j \\ensuremath{-} ",
       "x\\ensuremath{\\beta}"
     ),
     fixed = TRUE
@@ -976,10 +986,11 @@ test_that("Typst indents a level row by its cell, not by spaces", {
     "if (\"indent\" in style and it.body != []) { tmp = pad(",
     fixed = TRUE
   )
-  # The other outputs keep the spaces.
-  for (out in list(.pt_latex(tt), .pt_html(tt), .pt_markdown(tt))) {
+  # The other outputs keep the spaces, LaTeX as its ties.
+  for (out in list(.pt_html(tt), .pt_markdown(tt))) {
     expect_match(out, paste0(nbsp4, long), fixed = TRUE)
   }
+  expect_match(.pt_latex(tt), paste0("~~~~", long), fixed = TRUE)
   # A table without a note keeps tinytable's rule: Typst sizes its
   # `auto` columns itself.
   bare <- .pt_typst(table_categorical(
@@ -1297,7 +1308,10 @@ test_that("the Typst source of the sample size of a continuous table by group", 
   # 2026-10-28).
   expect_match(
     typ,
-    "[#emph[Note.] N \\= 20: A (n \\= 9), B (n \\= 9), (Missing) (n \\= 2).]",
+    paste0(
+      "[#emph[Note.] N\u00A0\\=\u00A020: A (n\u00A0\\=\u00A09), ",
+      "B (n\u00A0\\=\u00A09), (Missing) (n\u00A0\\=\u00A02).]"
+    ),
     fixed = TRUE
   )
   expect_snapshot(cat(typ))
@@ -1327,7 +1341,7 @@ test_that("the sentences of `note_add` come before the stars legend in Typst and
   # Before the abbreviations (APA 7.14), the legend of the stars below.
   expect_match(
     lines[[1L]],
-    paste0(add, " CI = confidence interval."),
+    paste0(add, nb(" CI = confidence interval.")),
     fixed = TRUE
   )
   expect_true(startsWith(lines[[2L]], "*** p"))
@@ -1353,7 +1367,7 @@ test_that("the sentences of `note_add` come before the stars legend in Typst and
   at_add <- grep(add, word, fixed = TRUE)
   at_stars <- grep("*** p", word, fixed = TRUE)
   expect_length(at_add, 1L)
-  expect_match(word[[at_add]], paste0(add, " CI = "), fixed = TRUE)
+  expect_match(word[[at_add]], paste0(add, nb(" CI = ")), fixed = TRUE)
   expect_identical(at_stars, at_add + 1L)
 })
 
@@ -1607,7 +1621,7 @@ test_that("flextable sets the minus sign in the cells and the note", {
   expect_true(any(startsWith(trimws(cells), minus)))
   expect_false(any(grepl("-[0-9]", cells)))
   expect_true(any(grepl(
-    paste0("= ", minus, "0.67,"),
+    paste0(nb(" = "), minus, "0.67,"),
     footer(ft),
     fixed = TRUE
   )))
@@ -1616,7 +1630,7 @@ test_that("flextable sets the minus sign in the cells and the note", {
     style = spicy_style(minus_sign = "ascii")
   )
   expect_false(any(grepl(minus, unlist(ascii$body$dataset), fixed = TRUE)))
-  expect_true(any(grepl("= -0.67,", footer(ascii), fixed = TRUE)))
+  expect_true(any(grepl(nb(" = -0.67,"), footer(ascii), fixed = TRUE)))
   # The descriptive families too, after their label columns.
   set.seed(3)
   d <- data.frame(g = factor(rep(c("-1", "1"), each = 20L)))
@@ -1633,7 +1647,7 @@ test_that("gt sets the minus sign in HTML and leaves its LaTeX to knit", {
   html <- function(...) gt::as_raw_html(.pt_polr(output = "gt", ...))
   s <- html()
   expect_match(s, paste0(minus, "0.52<"), fixed = TRUE)
-  expect_match(s, paste0("= ", minus, "0.67,"), fixed = TRUE)
+  expect_match(s, paste0(nb(" = "), minus, "0.67,"), fixed = TRUE)
   expect_no_match(s, "-0.52<", fixed = TRUE)
   ascii <- html(style = spicy_style(minus_sign = "ascii"))
   expect_match(ascii, "-0.52<", fixed = TRUE)
@@ -1682,7 +1696,7 @@ test_that("tinytable sets the minus sign in HTML and in a Word knit", {
   tt <- .pt_polr(output = "tinytable")
   s <- .pt_html(tt)
   expect_match(s, paste0(minus, "0.52"), fixed = TRUE)
-  expect_match(s, paste0("= ", minus, "0.67,"), fixed = TRUE)
+  expect_match(s, paste0(nb(" = "), minus, "0.67,"), fixed = TRUE)
   ascii <- .pt_html(.pt_polr(
     output = "tinytable",
     style = spicy_style(minus_sign = "ascii")
@@ -1695,7 +1709,7 @@ test_that("tinytable sets the minus sign in HTML and in a Word knit", {
   on.exit(knitr::opts_knit$set(rmarkdown.pandoc.to = old), add = TRUE)
   docx <- .pt_markdown(tt)
   expect_match(docx, paste0(minus, "0.52"), fixed = TRUE)
-  expect_match(docx, paste0("= ", minus, "0.67,"), fixed = TRUE)
+  expect_match(docx, paste0(nb(" = "), minus, "0.67,"), fixed = TRUE)
 })
 
 test_that("the data frame, Excel and the clipboard keep the hyphen", {
@@ -2293,7 +2307,7 @@ test_that("the source of `note_source` comes last in the general note in Typst a
     output = "tinytable"
   ))
   at_add <- regexpr("Data: added.", typ, fixed = TRUE)
-  at_ci <- regexpr("CI \\= confidence interval", typ, fixed = TRUE)
+  at_ci <- regexpr("CI\u00A0\\=\u00A0confidence interval", typ, fixed = TRUE)
   at_src <- regexpr(src, typ, fixed = TRUE)
   at_stars <- regexpr("\\*\\*\\* p", typ, fixed = TRUE)
   expect_true(at_add > 0L && at_ci > at_add)

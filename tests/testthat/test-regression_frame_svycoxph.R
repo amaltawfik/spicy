@@ -377,7 +377,7 @@ test_that("exponentiate gives hazard ratios and the footer names concordance", {
     collapse = "\n"
   )
   expect_match(out, "HR", fixed = TRUE)
-  expect_match(out, "Concordance C = 0.81 (SE = 0.02).", fixed = TRUE)
+  expect_match(out, nb("Concordance C = 0.81 (SE = 0.02)."), fixed = TRUE)
   expect_match(out, "2.43", fixed = TRUE)
   expect_match(
     out,
@@ -556,8 +556,8 @@ test_that("a concordance vector missing an entry degrades, it does not throw", {
     utils::capture.output(print(table_regression(no_se, show_columns = "b"))),
     collapse = "\n"
   )
-  expect_match(out, "Concordance C = 0.81.", fixed = TRUE)
-  expect_false(grepl("SE = NA", out, fixed = TRUE))
+  expect_match(out, nb("Concordance C = 0.81."), fixed = TRUE)
+  expect_false(grepl(nb("SE = NA"), out, fixed = TRUE))
   out2 <- paste(
     utils::capture.output(print(table_regression(no_c, show_columns = "b"))),
     collapse = "\n"

@@ -603,13 +603,13 @@ test_that("every table of the family carries its printed note as `note`", {
   }
   # A categorical table always gives its sample size, printed and attached.
   plain <- table_categorical(mtcars, select = cyl)
-  expect_identical(.fp_note_block(plain), "Note. N = 32.")
-  expect_identical(attr(plain, "note"), "Note. N = 32.")
+  expect_identical(.fp_note_block(plain), nb("Note. N = 32."))
+  expect_identical(attr(plain, "note"), nb("Note. N = 32."))
   # So does a table of means (decision (c) of the ADR of 2026-10-28):
   # without its interval it has nothing else to say.
   expect_identical(
     attr(table_continuous(mtcars, select = mpg, ci = FALSE), "note"),
-    "Note. N = 32."
+    nb("Note. N = 32.")
   )
   # A note the user typed replaces the general note, printed as typed under
   # the lead-in; `note = FALSE` removes it.
@@ -852,7 +852,7 @@ test_that("the ten table functions take `note` and `note_add`, alike", {
     after <- sub(paste0("^.*", .escape_regex(typed)), "", attr(x, "note"))
     expect_true(endsWith(built, after), info = fn)
     expect_true(
-      !nzchar(after) || grepl("^ \\S+( \\S+)? = ", after),
+      !nzchar(after) || grepl(nb("^ \\S+( \\S+)? = "), after),
       info = fn
     )
     expect_true(attr(x, "note") %in% utils::capture.output(print(x)), info = fn)
@@ -1038,7 +1038,7 @@ test_that("every descriptive table but the survey twins and multiresponse opens 
   n_ctl <- sum(d$qe5 == "ctl", na.rm = TRUE)
   n_trt <- sum(d$qe5 == "trt", na.rm = TRUE)
   by_size <- sprintf(
-    "Note. N = %d: ctl (n = %d), trt (n = %d). ",
+    nb("Note. N = %d: ctl (n = %d), trt (n = %d). "),
     n_ctl + n_trt,
     n_ctl,
     n_trt
@@ -1055,7 +1055,7 @@ test_that("every descriptive table but the survey twins and multiresponse opens 
   }
   expect_true(startsWith(
     attr(builders$table_outcome$build(), "note"),
-    sprintf("Note. N = %d. ", nrow(d))
+    sprintf(nb("Note. N = %d. "), nrow(d))
   ))
   # The others keep their own opening: the Base row of the multiple-
   # response table, the model of a regression table, the design of a
@@ -1068,7 +1068,7 @@ test_that("every descriptive table but the survey twins and multiresponse opens 
   )) {
     expect_false(
       grepl(
-        "^Note\\. N = [0-9]+(: |\\. )",
+        nb("^Note\\. N = [0-9]+(: |\\. )"),
         attr(builders[[fn]]$build(), "note")
       ),
       info = fn
@@ -1080,7 +1080,7 @@ test_that("every descriptive table but the survey twins and multiresponse opens 
   )) {
     expect_match(
       attr(builders[[fn]]$build(), "note"),
-      "^Note\\. N = [0-9]+ \\(weighted",
+      nb("^Note\\. N = [0-9]+ \\(weighted"),
       info = fn
     )
   }
@@ -3570,7 +3570,13 @@ test_that("the sentences of every note come in the four kinds, in order", {
           drop_na = TRUE,
           smd = TRUE
         )),
-        c(size, weighted, removed, one, paste0(spicy_str("header_smd"), " ="))
+        c(
+          size,
+          weighted,
+          removed,
+          one,
+          paste0(spicy_str("header_smd"), nb(" = "))
+        )
       ),
       table_categorical_svy = list(
         q(table_categorical_svy(des, select = xc, by = g2, drop_na = TRUE)),
@@ -3579,7 +3585,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           removed,
           std_err,
           one,
-          paste0(spicy_str("header_percent_symbol"), " =")
+          paste0(spicy_str("header_percent_symbol"), nb(" = "))
         )
       ),
       table_continuous_weighted = list(
@@ -3591,7 +3597,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           p_value = FALSE,
           show_columns = c("m", "iqr")
         )),
-        c(size, weighted, removed, paste0(spicy_str("header_iqr"), " ="))
+        c(size, weighted, removed, paste0(spicy_str("header_iqr"), nb(" = ")))
       ),
       table_continuous = list(
         q(table_continuous(
@@ -3606,7 +3612,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           removed,
           many,
           .fn_lead("note_p_adjusted_desc"),
-          paste0(spicy_str("header_smd"), " =")
+          paste0(spicy_str("header_smd"), nb(" = "))
         )
       ),
       table_continuous_svy = list(
@@ -3621,7 +3627,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           removed,
           std_err,
           one,
-          paste0(spicy_str("header_se"), " =")
+          paste0(spicy_str("header_se"), nb(" = "))
         )
       ),
       table_continuous_lm = list(
@@ -3681,7 +3687,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           .fn_lead("note_exp_with_se_single"),
           std_err,
           .fn_lead("note_p_adjusted"),
-          paste0(spicy_str("header_ci_label_confidence"), " =")
+          paste0(spicy_str("header_ci_label_confidence"), nb(" = "))
         )
       ),
       table_regression_uv = list(
@@ -3696,7 +3702,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           .fn_lead("note_exp_with_se_single"),
           .fn_lead("note_uv_varying_n"),
           std_err,
-          paste0(spicy_str("header_ci_label_confidence"), " =")
+          paste0(spicy_str("header_ci_label_confidence"), nb(" = "))
         )
       ),
       table_regression_outcomes = list(
@@ -3712,7 +3718,7 @@ test_that("the sentences of every note come in the four kinds, in order", {
           .fn_lead("note_outcomes_varying_n"),
           std_err,
           .fn_lead("note_p_adjusted_outcomes"),
-          paste0(spicy_str("header_ci_label_confidence"), " =")
+          paste0(spicy_str("header_ci_label_confidence"), nb(" = "))
         )
       )
     )
@@ -4005,7 +4011,7 @@ test_that("every table that shows a p-value names its test, after the p-values",
     )) {
       expect_match(
         attr(x, "note"),
-        paste0("^", .note_prefix_text(), "N = [0-9]+[^.]*\\.$")
+        paste0("^", .note_prefix_text(), nb("N = [0-9]+[^.]*\\.$"))
       )
     }
   }
@@ -4055,7 +4061,7 @@ test_that("every table that accepts weights says it is weighted", {
       # 2026-10-28, extended to the family by its decision (c)), and a
       # categorical table on its percentages; the weights follow.
       expect_true(
-        startsWith(note, paste0(.note_prefix_text(), "N = ")),
+        startsWith(note, paste0(.note_prefix_text(), nb("N = "))),
         info = paste(lang, fn)
       )
       expect_true(
@@ -4657,7 +4663,11 @@ test_that("every engine sets the stars legend on a line of its own", {
     gregexpr("<td class=\"gt_sourcenote\".*?</td>", html, perl = TRUE)
   )[[1L]]
   expect_length(cells, 2L)
-  expect_match(cells[[2L]], "'gt_from_md'>*** p &lt; .001", fixed = TRUE)
+  expect_match(
+    cells[[2L]],
+    "'gt_from_md'>*** p\u00a0&lt;\u00a0.001",
+    fixed = TRUE
+  )
   # flextable, and the Word file it feeds: one footer line per line.
   ft <- build("flextable")
   expect_identical(nrow(ft$footer$dataset), 2L)
@@ -4869,7 +4879,7 @@ test_that("every table function refuses data with no rows, first", {
   sep <- spicy_str("note_abbrev_sep")
   switch(
     rule,
-    apa = paste0(paste(paste(sym, "=", term), collapse = sep), "."),
+    apa = paste0(paste(paste0(sym, nb(" = "), term), collapse = sep), "."),
     jama = spicy_fmt(
       if (length(sym) == 1L) {
         "note_abbrev_lead_one"
@@ -5153,7 +5163,7 @@ test_that("n, N, p and the test statistics are never defined, and a disambiguati
   for (lang in c("en", "fr")) {
     withr::local_options(spicy.language = lang)
     sep <- spicy_str("note_abbrev_sep")
-    pair <- function(sym) paste0(sym, " = ")
+    pair <- function(sym) paste0(sym, nb(" = "))
     # "all" defines every abbreviation shown, Min and Max included, but no
     # count and no p-value, though every table below shows them.
     withr::local_options(spicy.style = spicy_style(abbreviations = "all"))
@@ -5194,7 +5204,7 @@ test_that("n, N, p and the test statistics are never defined, and a disambiguati
     }
     expect_match(
       attr(reg, "note"),
-      paste(spicy_str("fitstat_aic"), "=", spicy_str("abbrev_aic")),
+      paste0(pair(spicy_str("fitstat_aic")), spicy_str("abbrev_aic")),
       fixed = TRUE
     )
     # "none" keeps the IQR as the width Q3 - Q1, and the partial eta
@@ -5208,9 +5218,8 @@ test_that("n, N, p and the test statistics are never defined, and a disambiguati
     ))
     expect_match(
       attr(tc, "note"),
-      paste(
-        spicy_str("header_iqr"),
-        "=",
+      paste0(
+        pair(spicy_str("header_iqr")),
         spicy_fmt(
           "abbrev_iqr_width",
           spicy_str("header_q3"),
@@ -5230,9 +5239,8 @@ test_that("n, N, p and the test statistics are never defined, and a disambiguati
     ))
     expect_match(
       attr(reg, "note"),
-      paste(
-        spicy_str("symbol_eta_sq_partial"),
-        "=",
+      paste0(
+        pair(spicy_str("symbol_eta_sq_partial")),
         spicy_fmt("abbrev_partial_type", spicy_str("abbrev_eta2_partial"), "II")
       ),
       fixed = TRUE
@@ -5295,7 +5303,7 @@ test_that("a definition names the quantity and never explains it", {
       spicy.language = lang,
       spicy.style = spicy_style(abbreviations = "all")
     )
-    e <- expected[[lang]]
+    e <- vapply(expected[[lang]], nb, character(1))
     sep <- spicy_str("note_abbrev_sep")
     ends <- function(x, def) {
       expect_true(endsWith(x, paste0(def, ".")), info = lang)
@@ -5346,9 +5354,9 @@ test_that("a definition names the quantity and never explains it", {
   )
   expect_true(endsWith(
     svy_note(),
-    "SE = design-based standard error of the mean."
+    nb("SE = design-based standard error of the mean.")
   ))
-  expect_no_match(svy_note(), "DEff = ", fixed = TRUE)
+  expect_no_match(svy_note(), nb("DEff = "), fixed = TRUE)
 })
 
 test_that("a pseudo-R2 row is defined as a pseudo coefficient of determination", {
@@ -5445,7 +5453,7 @@ test_that("a labelled grouping names its groups by their value labels, in every 
   # subtracts from the other.
   expect_match(
     attr(table_continuous_lm(d, select = y, by = g), "note"),
-    "\u0394 = [1] Women \u2212 [2] Men.",
+    nb("\u0394 = [1] Women \u2212 [2] Men."),
     fixed = TRUE
   )
   # The rows of the same column, as a variable, read the same, in the

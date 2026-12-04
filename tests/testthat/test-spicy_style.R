@@ -590,19 +590,19 @@ test_that("the abbreviations lever is validated, printed, and carried", {
   # The option carries the lever.
   fit <- fixed_fit()
   note <- function(...) attr(quietly(table_regression(fit, ...)), "note")
-  expect_match(note(), "CI = confidence interval.", fixed = TRUE)
+  expect_match(note(), nb("CI = confidence interval."), fixed = TRUE)
   withr::local_options(spicy.style = spicy_style(abbreviations = "none"))
-  expect_no_match(note(), "CI = ", fixed = TRUE)
+  expect_no_match(note(), nb("CI = "), fixed = TRUE)
   withr::local_options(spicy.style = spicy_style(abbreviations = "all"))
   expect_match(
     note(),
     paste0(
-      "B = unstandardized regression coefficient; SE = standard error; ",
-      "CI = confidence interval; ",
+      nb("B = unstandardized regression coefficient; SE = standard error; "),
+      nb("CI = confidence interval; "),
       spicy_str("symbol_r2"),
-      " = coefficient of determination; ",
+      nb(" = coefficient of determination; "),
       spicy_str("fitstat_adj_r2"),
-      " = adjusted coefficient of determination."
+      nb(" = adjusted coefficient of determination.")
     ),
     fixed = TRUE
   )
@@ -682,7 +682,7 @@ test_that("jama and lancet head the mean and the median in full, keys unchanged"
     style = "jama"
   ))
   expect_false(grepl("Mdn", attr(x, "note"), fixed = TRUE))
-  expect_match(attr(x, "note"), "Median 95% CI = ", fixed = TRUE)
+  expect_match(attr(x, "note"), nb("Median 95% CI = "), fixed = TRUE)
   # A translation spells out its own words under the theme, and keeps its
   # symbols under the others.
   withr::local_options(spicy.language = "fr")
@@ -851,7 +851,7 @@ test_that("a typed comma keeps the leading zero in every family", {
     decimal_mark = ","
   ))
   expect_match(reg, "<0,001")
-  expect_match(reg, "*** p < 0,001", fixed = TRUE) # the star legend
+  expect_match(reg, nb("*** p < 0,001"), fixed = TRUE) # the star legend
   expect_false(stripped(reg))
 })
 

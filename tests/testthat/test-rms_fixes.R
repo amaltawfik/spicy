@@ -418,8 +418,8 @@ test_that("the concordance of a coxph fit beside a cph fit names its model", {
     coxph = survival::coxph(f, data = d),
     cph = rms::cph(f, data = d)
   )))
-  expect_match(txt, "coxph: Concordance C = ", fixed = TRUE)
+  expect_match(txt, nb("coxph: Concordance C = "), fixed = TRUE)
   # One model: the line stays bare.
   txt <- note(table_regression(survival::coxph(f, data = d)))
-  expect_match(txt, "regression. Concordance C = ", fixed = TRUE)
+  expect_match(txt, nb("regression. Concordance C = "), fixed = TRUE)
 })

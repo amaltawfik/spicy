@@ -484,7 +484,7 @@ test_that("the by-table carries its title, missing note and assoc gloss", {
   # opens with "Note.", the sample size and the percentages, the missing
   # values, then the test and the measures.
   note_line <- attr(obj, "note")
-  expect_true(startsWith(note_line, "Note. N = "))
+  expect_true(startsWith(note_line, nb("Note. N = ")))
   expect_match(
     note_line,
     "Percentages are column percentages. Missing values removed: ",

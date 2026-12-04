@@ -381,7 +381,7 @@ test_that("model names that hold a comma are joined by a semicolon", {
   )
   expect_match(
     out("fr"),
-    "A, CR1 ; A, CR2 : Valeurs p :",
+    nb("A, CR1\u00a0; A, CR2\u00a0: Valeurs p\u00a0:"),
     fixed = TRUE
   )
 })

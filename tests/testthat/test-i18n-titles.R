@@ -366,11 +366,11 @@ test_that("the quantile title translates its head and writes tau in the mark", {
   withr::local_options(spicy.language = "fr")
   expect_identical(
     .title_prefix_display("Quantile regression (\u03c4 = 0.50)"),
-    "R\u00e9gression quantile (\u03c4 = 0,50)"
+    nb("R\u00e9gression quantile (\u03c4 = 0,50)")
   )
   expect_identical(
     .title_prefix_display("Quantile regression (\u03c4 = 0.25)"),
-    "R\u00e9gression quantile (\u03c4 = 0,25)"
+    nb("R\u00e9gression quantile (\u03c4 = 0,25)")
   )
   # Without the head in the bridge, the whole English title stays.
   bridge <- c("Regression" = "R\u00e9gression")
@@ -398,12 +398,12 @@ test_that("the quantile tau follows the table's decimal mark, in both languages"
   # English with a comma mark: the tau of the title and of the note
   # takes it, as every number of the table does.
   out_en <- table_regression(fit, decimal_mark = ",")
-  expect_match(attr(out_en, "title"), "(\u03c4 = 0,50)", fixed = TRUE)
-  expect_match(attr(out_en, "note"), "(\u03c4 = 0,50)", fixed = TRUE)
+  expect_match(attr(out_en, "title"), nb("(\u03c4 = 0,50)"), fixed = TRUE)
+  expect_match(attr(out_en, "note"), nb("(\u03c4 = 0,50)"), fixed = TRUE)
   # The default point mark leaves the prefix as the engine set it.
   expect_match(
     attr(table_regression(fit), "title"),
-    "Quantile regression (\u03c4 = 0.50)",
+    nb("Quantile regression (\u03c4 = 0.50)"),
     fixed = TRUE
   )
   # French: the language's comma by default, the point when the table
@@ -411,12 +411,12 @@ test_that("the quantile tau follows the table's decimal mark, in both languages"
   withr::local_options(spicy.language = "fr")
   expect_match(
     attr(table_regression(fit), "title"),
-    "R\u00e9gression quantile (\u03c4 = 0,50)",
+    nb("R\u00e9gression quantile (\u03c4 = 0,50)"),
     fixed = TRUE
   )
   expect_match(
     attr(table_regression(fit, decimal_mark = "."), "title"),
-    "R\u00e9gression quantile (\u03c4 = 0.50)",
+    nb("R\u00e9gression quantile (\u03c4 = 0.50)"),
     fixed = TRUE
   )
 })

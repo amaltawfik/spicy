@@ -23,7 +23,7 @@
       ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
        n           │ 20                                    
       
-      Note. Regression. Estimates, standard errors, tests and intervals as returned by broom::tidy(). CI = confidence interval.
+      Note. Regression. Estimates, standard errors, tests and intervals as returned by broom::tidy(). CI = confidence interval.
 
 # the requests that need to know the model are refused
 
@@ -49,7 +49,7 @@
        n         │ 48                        
        AIC       │ 64.8                      
       
-      Note. Regression. Estimates, standard errors, tests and intervals as returned by broom::tidy(). CI = confidence interval; AIC = Akaike information criterion.
+      Note. Regression. Estimates, standard errors, tests and intervals as returned by broom::tidy(). CI = confidence interval; AIC = Akaike information criterion.
     Code
       print(tp)
     Output
@@ -63,7 +63,7 @@
        n         │ 48                               
        AIC       │ 64.8                             
       
-      Note. Regression. Estimates, standard errors, tests and intervals as returned by parameters::model_parameters(). CI = confidence interval; AIC = Akaike information criterion.
+      Note. Regression. Estimates, standard errors, tests and intervals as returned by parameters::model_parameters(). CI = confidence interval; AIC = Akaike information criterion.
 
 # beside an lm: one note per model, in English and in French
 

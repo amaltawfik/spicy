@@ -444,7 +444,7 @@ test_that("the compact footer keeps the cut-points when they are not rows", {
     collapse = "\n"
   )
   expect_match(out, "Thresholds: ", fixed = TRUE)
-  expect_match(out, "(0,600]|(600,700] = ", fixed = TRUE)
+  expect_match(out, nb("(0,600]|(600,700] = "), fixed = TRUE)
   # And they really left the body.
   expect_false(grepl("(0,600] | (600,700]", out, fixed = TRUE))
 })

@@ -100,7 +100,9 @@ test_that("console note discloses adjustment and robust SEs together", {
   )
   expect_match(
     txt,
-    "Note. N = 1200: No (n = 650), Yes (n = 550). Adjusted for age, sex (proportional).",
+    nb(
+      "Note. N = 1200: No (n = 650), Yes (n = 550). Adjusted for age, sex (proportional)."
+    ),
     fixed = TRUE
   )
   expect_match(
@@ -124,7 +126,9 @@ test_that("a classical unadjusted table names its test, and only that", {
   expect_false(grepl("Std. errors:", txt, fixed = TRUE))
   expect_match(
     txt,
-    "Note. N = 1200: No (n = 650), Yes (n = 550). P-value: t-test from the linear model.",
+    nb(
+      "Note. N = 1200: No (n = 650), Yes (n = 550). P-value: t-test from the linear model."
+    ),
     fixed = TRUE
   )
   # Without p-values there is no test to name. The contrast keeps the
@@ -138,7 +142,7 @@ test_that("a classical unadjusted table names its test, and only that", {
   )
   expect_identical(
     attr(ordered, "note"),
-    "Note. N = 1200: No (n = 650), Yes (n = 550). \u0394 = Yes \u2212 No."
+    nb("Note. N = 1200: No (n = 650), Yes (n = 550). \u0394 = Yes \u2212 No.")
   )
   # Without the contrast, no order to give and no interval columns to
   # define: the sample size alone.
@@ -151,7 +155,7 @@ test_that("a classical unadjusted table names its test, and only that", {
   )
   expect_identical(
     attr(quiet, "note"),
-    "Note. N = 1200: No (n = 650), Yes (n = 550)."
+    nb("Note. N = 1200: No (n = 650), Yes (n = 550).")
   )
 })
 
@@ -178,7 +182,7 @@ test_that("bootstrap SEs are disclosed in the console note", {
   expect_match(
     txt,
     paste(
-      "Note. N = 150: No (n = 76), Yes (n = 74).",
+      nb("Note. N = 150: No (n = 76), Yes (n = 74)."),
       "P-value: z-test from the linear model.",
       "Std. errors: nonparametric bootstrap ("
     ),
@@ -201,11 +205,13 @@ test_that("the note opens with the sample size, the rows with a `by` value", {
   s <- attr(x, "note")
   expect_true(startsWith(
     s,
-    "Note. N = 9: A (n = 5), B (n = 4). Missing values removed: 1 for y, 1 for g."
+    nb(
+      "Note. N = 9: A (n = 5), B (n = 4). Missing values removed: 1 for y, 1 for g."
+    )
   ))
   n <- as.integer(regmatches(
     s,
-    gregexpr("(?<=\\(n = )[0-9]+", s, perl = TRUE)
+    gregexpr(nb("(?<=\\(n = )[0-9]+"), s, perl = TRUE)
   )[[1L]])
   expect_identical(sum(n), 9L)
   expect_identical(
@@ -213,17 +219,22 @@ test_that("the note opens with the sample size, the rows with a `by` value", {
     8L
   )
   # A numeric `by` has no groups.
-  expect_true(startsWith(note(by = z), "Note. N = 9. "))
+  expect_true(startsWith(note(by = z), nb("Note. N = 9. ")))
   # Under weights, rows, a row with a missing weight left out.
   expect_true(startsWith(
     note(by = g, weights = w),
-    "Note. N = 8 (unweighted): A (n = 5), B (n = 3). Statistics weighted by w."
+    nb(
+      "Note. N = 8 (unweighted): A (n = 5), B (n = 3). Statistics weighted by w."
+    )
   ))
   withr::local_options(spicy.language = "fr")
-  expect_true(startsWith(note(by = g), "Note. N = 9 : A (n = 5), B (n = 4). "))
+  expect_true(startsWith(
+    note(by = g),
+    nb("Note. N = 9\u00a0: A (n = 5), B (n = 4). ")
+  ))
   expect_true(startsWith(
     note(by = g, weights = w),
-    "Note. N = 8 (non pondéré) : A (n = 5), B (n = 3). "
+    nb("Note. N = 8 (non pondéré)\u00a0: A (n = 5), B (n = 3). ")
   ))
 })
 
@@ -369,12 +380,12 @@ test_that("an effect size shown alone names its test, a comparison or a slope", 
   }
   expect_match(
     note_of(by = g2, effect_size = "hedges_g"),
-    "(n = 45). Group comparison: t-test from the linear model.",
+    nb("(n = 45). Group comparison: t-test from the linear model."),
     fixed = TRUE
   )
   expect_match(
     note_of(by = x, effect_size = "f2"),
-    "Note. N = 90. Slope test: t-test from the linear model.",
+    nb("Note. N = 90. Slope test: t-test from the linear model."),
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -583,7 +594,9 @@ test_that("excel output writes the note lines below the table", {
   )
   expect_match(
     all_txt,
-    "Note. N = 1200: No (n = 650), Yes (n = 550). Adjusted for age, sex (proportional).",
+    nb(
+      "Note. N = 1200: No (n = 650), Yes (n = 550). Adjusted for age, sex (proportional)."
+    ),
     fixed = TRUE
   )
   expect_match(
@@ -637,10 +650,10 @@ test_that("classical fits carry an all-NA boot_n_valid and no SE note", {
   expect_identical(
     attr(out, "note"),
     paste(
-      "Note. N = 1200: No (n = 650), Yes (n = 550).",
+      nb("Note. N = 1200: No (n = 650), Yes (n = 550)."),
       "P-value: t-test from the linear model.",
-      "\u0394 = Yes \u2212 No.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      nb("\u0394 = Yes \u2212 No."),
+      nb("CI = confidence interval; LL = lower limit; UL = upper limit.")
     )
   )
 })

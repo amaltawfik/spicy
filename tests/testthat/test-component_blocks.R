@@ -403,10 +403,12 @@ test_that("a pscl and a glmmTMB hurdle keep their zero parts in two blocks", {
   t_hu <- .cb_two_part("t_hu")
   oracle <- .cb_logit_nonzero()
   # The pscl block keeps its published identity, "Zero hurdle"; its
-  # caption names the event it models.
+  # caption names the event it models. The glmmTMB block's identity is
+  # plain; its caption, as every caption, takes the no-break spaces.
   pos <- "Zero hurdle"
-  pos_cap <- "Zero hurdle, Pr(y > 0)"
+  pos_cap <- nb("Zero hurdle, Pr(y > 0)")
   zero <- "Zero hurdle, Pr(y = 0)"
+  zero_cap <- nb(zero)
   for (exp_on in c(FALSE, TRUE)) {
     on_scale <- if (exp_on) exp else identity
     for (ord in list(c("pscl", "glmmTMB"), c("glmmTMB", "pscl"))) {
@@ -434,7 +436,7 @@ test_that("a pscl and a glmmTMB hurdle keep their zero parts in two blocks", {
       # One header per block.
       v <- trimws(tab$Variable)
       expect_identical(sum(v == paste0(pos_cap, ":")), 1L, label = lab)
-      expect_identical(sum(v == paste0(zero, ":")), 1L, label = lab)
+      expect_identical(sum(v == paste0(zero_cap, ":")), 1L, label = lab)
       # Each block is glossed with its own event, whatever the order.
       note <- attr(tab, "note")
       expect_match(
@@ -445,7 +447,7 @@ test_that("a pscl and a glmmTMB hurdle keep their zero parts in two blocks", {
       )
       expect_match(
         note,
-        paste0(zero, " component: log-odds of a zero count."),
+        paste0(zero_cap, " component: log-odds of a zero count."),
         fixed = TRUE,
         label = lab
       )
@@ -459,13 +461,13 @@ test_that("the two zero hurdles keep their captions and glosses in French", {
   withr::local_options(spicy.language = "fr")
   tab <- table_regression(list(pscl = p_hu, glmmTMB = t_hu))
   v <- trimws(tab$Variable)
-  expect_identical(sum(startsWith(v, "Hurdle (z\u00e9ro), Pr(y > 0)")), 1L)
-  expect_identical(sum(startsWith(v, "Hurdle (z\u00e9ro), Pr(y = 0)")), 1L)
+  expect_identical(sum(startsWith(v, nb("Hurdle (z\u00e9ro), Pr(y > 0)"))), 1L)
+  expect_identical(sum(startsWith(v, nb("Hurdle (z\u00e9ro), Pr(y = 0)"))), 1L)
   note <- attr(tab, "note")
   expect_match(
     note,
     paste0(
-      "Composante \u00ab\u00a0Hurdle (z\u00e9ro), Pr(y > 0)\u00a0\u00bb",
+      nb("Composante \u00ab\u00a0Hurdle (z\u00e9ro), Pr(y > 0)\u00a0\u00bb"),
       "\u00a0: logarithme de la cote d'un effectif non nul."
     ),
     fixed = TRUE
@@ -473,7 +475,7 @@ test_that("the two zero hurdles keep their captions and glosses in French", {
   expect_match(
     note,
     paste0(
-      "Composante \u00ab\u00a0Hurdle (z\u00e9ro), Pr(y = 0)\u00a0\u00bb",
+      nb("Composante \u00ab\u00a0Hurdle (z\u00e9ro), Pr(y = 0)\u00a0\u00bb"),
       "\u00a0: logarithme de la cote d'un effectif nul."
     ),
     fixed = TRUE
@@ -494,13 +496,13 @@ test_that("two hurdles with different zero parts print both glosses, by model", 
   note <- attr(table_regression(list(Logit = m_b, Censored = m_p)), "note")
   expect_match(
     note,
-    "Logit: Zero hurdle, Pr(y > 0) component: log-odds of a nonzero count.",
+    nb("Logit: Zero hurdle, Pr(y > 0) component: log-odds of a nonzero count."),
     fixed = TRUE
   )
   expect_match(
     note,
     paste0(
-      "Censored: Zero hurdle, Pr(y > 0) component: right-censored Poisson ",
+      nb("Censored: Zero hurdle, Pr(y > 0) component: right-censored Poisson "),
       "on the log scale."
     ),
     fixed = TRUE
@@ -524,14 +526,14 @@ test_that("a zero-inflated and a hurdle fit fill only their own blocks", {
       zi = .cb_two_part("t_zi"),
       hu = .cb_two_part("t_hu"),
       hu_blk = "Zero hurdle, Pr(y = 0)",
-      hu_cap = "Zero hurdle, Pr(y = 0)",
+      hu_cap = nb("Zero hurdle, Pr(y = 0)"),
       hu_sign = -1
     ),
     pscl = list(
       zi = .cb_two_part("p_zi"),
       hu = .cb_two_part("p_hu"),
       hu_blk = "Zero hurdle",
-      hu_cap = "Zero hurdle, Pr(y > 0)",
+      hu_cap = nb("Zero hurdle, Pr(y > 0)"),
       hu_sign = 1
     )
   )
@@ -665,7 +667,7 @@ test_that("the zero blocks of mixed two-part tables hold in French", {
   zi_oracle <- stats::setNames(unname(glmmTMB::fixef(t_zi)$zi), fr_names)
   withr::local_options(spicy.language = "fr")
   zi_fr <- "Inflation de z\u00e9ros"
-  hu_fr <- "Hurdle (z\u00e9ro), Pr(y = 0)"
+  hu_fr <- nb("Hurdle (z\u00e9ro), Pr(y = 0)")
   # A zero-inflated and a hurdle glmmTMB fit: two blocks under their
   # French captions, each holding its own model's zero part only.
   tab <- table_regression(list(ZI = t_zi, HU = t_hu))
@@ -789,10 +791,12 @@ test_that("the reference footer never reads a block caption as an equation", {
   note <- attr(table_regression(fit, reference_style = "footer"), "note")
   expect_match(
     note,
-    "Reference categories: mined = yes; Zero hurdle, Pr(y = 0): mined: yes.",
+    nb(
+      "Reference categories: mined = yes; Zero hurdle, Pr(y = 0): mined: yes."
+    ),
     fixed = TRUE
   )
-  expect_no_match(note, "Pr(y = 0) =", fixed = TRUE)
+  expect_no_match(note, nb("Pr(y = 0) = "), fixed = TRUE)
   withr::local_options(spicy.language = "fr")
   note_fr <- attr(table_regression(fit, reference_style = "footer"), "note")
   # The component label takes the French colon the Variable cell shows;
@@ -800,7 +804,7 @@ test_that("the reference footer never reads a block caption as an equation", {
   expect_match(
     note_fr,
     paste0(
-      "mined = yes\u00a0; Hurdle (z\u00e9ro), Pr(y = 0)\u00a0: ",
+      nb("mined = yes\u00a0; Hurdle (z\u00e9ro), Pr(y = 0)\u00a0: "),
       "mined\u00a0: yes."
     ),
     fixed = TRUE
@@ -809,5 +813,5 @@ test_that("the reference footer never reads a block caption as an equation", {
   expect_true(any(
     startsWith(trimws(table_regression(fit)$Variable), "mined\u00a0: yes")
   ))
-  expect_no_match(note_fr, "Pr(y = 0) =", fixed = TRUE)
+  expect_no_match(note_fr, nb("Pr(y = 0) = "), fixed = TRUE)
 })

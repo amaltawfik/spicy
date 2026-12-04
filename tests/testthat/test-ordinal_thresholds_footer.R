@@ -46,8 +46,8 @@ test_that("ordinal thresholds footer fires for clm fits", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_ordinal_thresholds_footer_block_from_frames(list(fr))
   expect_match(out, "^Thresholds:")
-  expect_match(out, "1|2 =", fixed = TRUE)
-  expect_match(out, "4|5 =", fixed = TRUE)
+  expect_match(out, nb("1|2 = "), fixed = TRUE)
+  expect_match(out, nb("4|5 = "), fixed = TRUE)
 })
 
 
@@ -116,7 +116,7 @@ test_that("under a decimal comma the listed cut-points are separated by semicolo
   fit_l <- rms::lrm(yc ~ x1, data = d)
   comma <- function(x) sub(".", ",", sprintf("%.2f", x), fixed = TRUE)
   listed <- function(terms, x, sep) {
-    paste0(terms, " = ", comma(x), collapse = sep)
+    paste0(terms, nb(" = "), comma(x), collapse = sep)
   }
   zeta_l <- -unname(stats::coef(fit_l)[seq_len(fit_l$non.slopes)])
   terms_l <- c("Poor|Fair", "Fair|Good", "Good|Very good")
@@ -164,6 +164,6 @@ test_that("a cut-point label holding a comma takes the semicolon under a point",
   fr <- list(info = list(class = "polr", extras = list(thresholds = th)))
   expect_identical(
     spicy:::build_ordinal_thresholds_footer_block_from_frames(list(fr)),
-    "Thresholds: [0,1]|(1,2] = -1.72; (1,2]|(2,3] = 0.50."
+    nb("Thresholds: [0,1]|(1,2] = -1.72; (1,2]|(2,3] = 0.50.")
   )
 })

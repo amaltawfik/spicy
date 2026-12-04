@@ -123,15 +123,17 @@ test_that("weights = 1 collapses to the unweighted table, plus its disclosure", 
   expect_identical(
     note_u,
     paste(
-      "Note. N = 7. CI = confidence interval of the mean; LL = lower limit;",
-      "UL = upper limit."
+      nb(
+        "Note. N = 7. CI = confidence interval of the mean; LL = lower limit;"
+      ),
+      nb("UL = upper limit.")
     )
   )
   expect_identical(
     setdiff(ow, ou),
     sub(
-      "Note. N = 7. ",
-      "Note. N = 7 (unweighted). Statistics weighted by one. ",
+      nb("Note. N = 7. "),
+      nb("Note. N = 7 (unweighted). Statistics weighted by one. "),
       note_u,
       fixed = TRUE
     )

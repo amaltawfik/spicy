@@ -20,7 +20,7 @@
        R² (McFadden)       │   0.32                              
        AIC                 │ 479.2                               
       
-      Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
+      Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. CI = confidence interval; AIC = Akaike information criterion.
 
 ---
 
@@ -44,6 +44,6 @@
        R² (McFadden)       │   0.32                        
        AIC                 │ 479.2                         
       
-      Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.
-      *** p < .001, ** p < .01, * p < .05.
+      Note. Logistic GAM. Std. errors: Bayesian (posterior covariance). Smooth terms: effective degrees of freedom (edf) and approximate test of each term. AIC = Akaike information criterion.
+      *** p < .001, ** p < .01, * p < .05.
 

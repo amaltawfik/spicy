@@ -652,7 +652,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 1200: Female (n \= 620), Male (n \= 580). Percentages are column percentages. P\-values: Pearson chi\-squared test. Phi: smoking. Cramér's V: education.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 1200: Female (n \= 620), Male (n \= 580). Percentages are column percentages. P\-values: Pearson chi\-squared test. Phi: smoking. Cramér's V: education.])),
           ),
           
       
@@ -1107,7 +1107,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] Linear regression models. Std. errors: classical (OLS). Ordered factor \`education\`: polynomial trends (.L \= linear, .Q \= quadratic). CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] Linear regression models. Std. errors: classical (OLS). Ordered factor \`education\`: polynomial trends (.L \= linear, .Q \= quadratic). CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
           ),
           
       
@@ -1348,7 +1348,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 1200: Employed (n \= 762), Student (n \= 143), Unemployed (n \= 174), Inactive (n \= 121). P\-values: Welch one\-way ANOVA. CI \= confidence interval of the mean; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 1200: Employed (n \= 762), Student (n \= 143), Unemployed (n \= 174), Inactive (n \= 121). P\-values: Welch one\-way ANOVA. CI \= confidence interval of the mean; LL \= lower limit; UL \= upper limit.])),
           ),
           
       

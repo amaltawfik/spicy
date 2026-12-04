@@ -315,11 +315,11 @@ test_that("reference_style = 'footer' lists bare, deduped levels", {
     capture.output(print(table_regression(fit, reference_style = "footer"))),
     collapse = "\n"
   )
-  expect_match(out, "sex = Female", fixed = TRUE)
+  expect_match(out, nb("sex = Female"), fixed = TRUE)
   expect_false(grepl("Student: Female", out, fixed = TRUE))
   # One entry per factor, not one per category equation.
   expect_identical(
-    lengths(regmatches(out, gregexpr("sex = Female", out, fixed = TRUE))),
+    lengths(regmatches(out, gregexpr(nb("sex = Female"), out, fixed = TRUE))),
     1L
   )
 })

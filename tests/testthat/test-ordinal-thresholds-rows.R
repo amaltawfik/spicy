@@ -113,7 +113,7 @@ test_that("footer builder switches between gloss (rows) and compact line", {
   )
   # footer mode: no is_threshold rows -> compact numeric line
   compact <- build_ordinal_thresholds_footer_block_from_frames(list(fr))
-  expect_match(compact, "Thresholds: .*= ")
+  expect_match(compact, "Thresholds: .*\u00A0=\u00A0")
   expect_match(compact, "\\|")
 
   # rows mode: is_threshold rows present -> one-line gloss, no numeric cuts
@@ -385,7 +385,7 @@ test_that("with the AME p-values shown, the note counts the AME family", {
   # The French sentence, from its own keys.
   withr::local_options(spicy.language = "fr")
   n_fr <- note_of(fits$polr, c("b", "p", "ame", "ame_p"))
-  expect_match(n_fr, "Valeurs p des AME ajust", fixed = TRUE)
+  expect_match(n_fr, nb("Valeurs p des AME ajust"), fixed = TRUE)
   expect_match(n_fr, sprintf("pour %d tests (m", m_ame), fixed = TRUE)
 })
 
@@ -435,7 +435,9 @@ test_that("the note of the AME p-values leaves out a model with no AME", {
   expect_match(
     n_fr,
     sprintf(
-      "Valeurs p des AME ajust\u00e9es pour %d tests (m\u00e9thode de Holm).",
+      nb(
+        "Valeurs p des AME ajust\u00e9es pour %d tests (m\u00e9thode de Holm)."
+      ),
       m_ame
     ),
     fixed = TRUE
@@ -488,7 +490,9 @@ test_that("the AME p-value note names its models when one between has none", {
     note_of(),
     sprintf(
       paste0(
-        "Valeurs p des AME ajust\u00e9es dans chaque mod\u00e8le pour %d et ",
+        nb(
+          "Valeurs p des AME ajust\u00e9es dans chaque mod\u00e8le pour %d et "
+        ),
         "%d tests (Mod\u00e8le 1 et Mod\u00e8le 3, m\u00e9thode de Holm)."
       ),
       m_pf,
@@ -540,7 +544,9 @@ test_that("the AME p-values alone: the note names the models it counts", {
     note_of(),
     sprintf(
       paste0(
-        "Valeurs p ajust\u00e9es dans chaque mod\u00e8le pour %d et %d tests ",
+        nb(
+          "Valeurs p ajust\u00e9es dans chaque mod\u00e8le pour %d et %d tests "
+        ),
         "(Mod\u00e8le 1 et Mod\u00e8le 3, m\u00e9thode de Holm)."
       ),
       2L * nlevels(d$yc),
@@ -595,15 +601,17 @@ test_that("a family of one AME test, and equal AME families, have their keys", {
   }
   withr::local_options(spicy.language = "fr")
   fr <- list(
-    one = "Valeurs p des AME ajust\u00e9es pour 1 test (m\u00e9thode de Holm).",
-    per_model_one = paste0(
+    one = nb(
+      "Valeurs p des AME ajust\u00e9es pour 1 test (m\u00e9thode de Holm)."
+    ),
+    per_model_one = nb(paste0(
       "Valeurs p des AME ajust\u00e9es dans chaque mod\u00e8le pour 1 test ",
       "(m\u00e9thode de Holm)."
-    ),
-    per_model = paste0(
+    )),
+    per_model = nb(paste0(
       "Valeurs p des AME ajust\u00e9es dans chaque mod\u00e8le pour 2 tests ",
       "(m\u00e9thode de Holm)."
-    )
+    ))
   )
   for (nm in names(fits)) {
     expect_match(note_of(fits[[nm]]), fr[[nm]], fixed = TRUE, info = nm)

@@ -633,11 +633,11 @@ test_that("the note, tidy() and the long output name the type", {
   f <- lm(y ~ A * B + x, d)
   sc <- c("b", "partial_f", "partial_eta2_ci")
   n2 <- attr(table_regression(f, show_columns = sc), "note")
-  expect_match(n2, "F = partial F statistic (Type II)", fixed = TRUE)
+  expect_match(n2, nb("F = partial F statistic (Type II)"), fixed = TRUE)
   expect_match(n2, "partial eta squared (Type II)", fixed = TRUE)
   t3 <- .pt_tr(f, show_columns = sc)
   n3 <- attr(t3, "note")
-  expect_match(n3, "F = partial F statistic (Type III)", fixed = TRUE)
+  expect_match(n3, nb("F = partial F statistic (Type III)"), fixed = TRUE)
   expect_match(n3, "partial eta squared (Type III)", fixed = TRUE)
   expect_false(grepl("Type II)", n3, fixed = TRUE))
 

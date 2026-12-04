@@ -544,7 +544,7 @@ test_that("a binary lrm table is unchanged by the ordinal thresholds path", {
     expect_equal(cp[["95% CI UL"]], cs$ul, tolerance = 1e-7)
     expect_equal(cp$p, cs$p, tolerance = 1e-7)
     expect_identical(attr(tab, "title"), "Logistic regression: am")
-    expect_identical(attr(tab, "note"), cs$note)
+    expect_identical(attr(tab, "note"), nb(cs$note))
     fs <- df[df$.row_role == "fit_stat", ]
     expect_equal(fs[[est_col]][fs$variable == "nobs"], 32)
     expect_equal(
@@ -732,7 +732,11 @@ test_that("show_thresholds = FALSE lists an ordinal lrm's cut-points in the note
   zeta <- -unname(stats::coef(fit)[seq_len(fit$non.slopes)])
   expect_match(
     attr(table_regression(fit, show_thresholds = FALSE), "note"),
-    sprintf("Thresholds: Poor|Fair = %.2f, Fair|Good = %.2f", zeta[1], zeta[2]),
+    sprintf(
+      nb("Thresholds: Poor|Fair = %.2f, Fair|Good = %.2f"),
+      zeta[1],
+      zeta[2]
+    ),
     fixed = TRUE
   )
 })
@@ -928,7 +932,7 @@ test_that("an ordinal lrm's AME are polr's, on the category probabilities", {
   expect_false(any(grepl(">=", names(df), fixed = TRUE)))
   expect_match(
     attr(table_regression(fit, show_columns = c("b", "ame")), "note"),
-    "AME = average marginal effect on a response-category probability",
+    nb("AME = average marginal effect on a response-category probability"),
     fixed = TRUE
   )
 })

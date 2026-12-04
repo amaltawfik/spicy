@@ -340,7 +340,10 @@ test_that("geeglm: footer discloses working correlation with alpha", {
   alpha_txt <- formatC(as.numeric(fit$geese$alpha), format = "f", digits = 2)
   expect_match(
     attr(out, "note"),
-    sprintf("GEE working correlation: exchangeable (alpha = %s).", alpha_txt),
+    sprintf(
+      nb("GEE working correlation: exchangeable (alpha = %s)."),
+      alpha_txt
+    ),
     fixed = TRUE
   )
   expect_match(
@@ -383,7 +386,7 @@ test_that("geeglm: ar1 footer discloses the structure with its alpha", {
   )
   expect_match(
     attr(out, "note"),
-    sprintf("GEE working correlation: ar1 (alpha = %s).", alpha_txt),
+    sprintf(nb("GEE working correlation: ar1 (alpha = %s)."), alpha_txt),
     fixed = TRUE
   )
 })
@@ -395,7 +398,7 @@ test_that("geeglm: multi-model tables get per-model GEE footer lines", {
   note <- attr(out, "note")
   expect_match(
     note,
-    "Model 1: GEE working correlation: exchangeable (alpha = ",
+    nb("Model 1: GEE working correlation: exchangeable (alpha = "),
     fixed = TRUE
   )
   expect_match(
@@ -420,7 +423,7 @@ test_that("geeglm: the title and the working correlation follow the language", {
     attr(out, "note"),
     paste0(
       "^Note\\. Population-averaged linear regression \\(GEE\\)\\. ",
-      "GEE working correlation: exchangeable \\(alpha = "
+      nb("GEE working correlation: exchangeable \\(alpha = ")
     )
   )
   withr::local_options(spicy.language = "fr")
@@ -433,7 +436,7 @@ test_that("geeglm: the title and the working correlation follow the language", {
     attr(out, "note"),
     paste0(
       "Note. R\u00E9gression lin\u00E9aire moyenn\u00E9e sur la population (GEE). ",
-      "Corr\u00E9lation de travail GEE\u00A0: \u00E9changeable (alpha = "
+      nb("Corr\u00E9lation de travail GEE\u00A0: \u00E9changeable (alpha = ")
     )
   ))
   # Every structure geepack stores has its French name; English keeps
@@ -611,8 +614,8 @@ test_that("geeglm binomial: exponentiate yields OR with the GEE footer", {
     "Coefficients exponentiated and displayed as OR",
     fixed = TRUE
   )
-  expect_false(grepl("OR = odds ratio", attr(out, "note"), fixed = TRUE))
-  expect_match(attr(out, "note"), "CI = confidence interval.", fixed = TRUE)
+  expect_false(grepl(nb("OR = odds ratio"), attr(out, "note"), fixed = TRUE))
+  expect_match(attr(out, "note"), nb("CI = confidence interval."), fixed = TRUE)
   expect_match(
     attr(out, "title"),
     "^Population-averaged logistic regression \\(GEE\\)"
@@ -630,7 +633,11 @@ test_that("geeglm binomial: exponentiate yields OR with the GEE footer", {
 test_that("geeglm poisson: exponentiate yields IRR", {
   fit <- .fit_gee_poisson()
   out <- table_regression(fit, exponentiate = TRUE)
-  expect_match(attr(out, "note"), "IRR = incidence rate ratio", fixed = TRUE)
+  expect_match(
+    attr(out, "note"),
+    nb("IRR = incidence rate ratio"),
+    fixed = TRUE
+  )
   expect_match(
     attr(out, "title"),
     "^Population-averaged Poisson regression \\(GEE\\)"

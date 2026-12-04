@@ -289,10 +289,10 @@ test_that("the concordance leaves the note when it is a row", {
   note_of <- function(...) {
     paste(capture.output(print(table_regression(f, ...))), collapse = "\n")
   }
-  expect_match(note_of(), "Concordance C = ", fixed = TRUE)
-  expect_match(note_of(), "(SE = ", fixed = TRUE)
+  expect_match(note_of(), nb("Concordance C = "), fixed = TRUE)
+  expect_match(note_of(), nb("(SE = "), fixed = TRUE)
   with_row <- note_of(show_fit_stats = c("nobs", "concordance"))
-  expect_no_match(with_row, "Concordance C = ", fixed = TRUE)
+  expect_no_match(with_row, nb("Concordance C = "), fixed = TRUE)
   expect_match(with_row, "Concordance", fixed = TRUE)
   fr <- as_regression_frame(f)
   expect_null(spicy:::build_survival_footer_block_from_frames(

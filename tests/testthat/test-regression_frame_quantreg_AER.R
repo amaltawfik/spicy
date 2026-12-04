@@ -122,7 +122,13 @@ test_that("rq: tau keeps the decimals it needs, up to four, in title and note", 
   for (case in cases) {
     fit <- quantreg::rq(y ~ x, tau = case[[1L]], data = d)
     expect_identical(fit$tau, case[[1L]])
-    shown <- paste0("Quantile regression (", tau_sym, " = ", case[[2L]], ")")
+    shown <- paste0(
+      "Quantile regression (",
+      tau_sym,
+      nb(" = "),
+      case[[2L]],
+      ")"
+    )
     tbl <- table_regression(fit)
     expect_identical(attr(tbl, "title"), paste0(shown, ": y"))
     expect_match(attr(tbl, "note"), paste0(shown, "."), fixed = TRUE)
@@ -131,7 +137,7 @@ test_that("rq: tau keeps the decimals it needs, up to four, in title and note", 
   fit <- quantreg::rq(y ~ x, tau = 0.975, data = d)
   expect_match(
     attr(table_regression(fit, decimal_mark = ","), "title"),
-    paste0("(", tau_sym, " = 0,975)"),
+    paste0("(", tau_sym, nb(" = 0,975)")),
     fixed = TRUE
   )
   # The key is exact, so two quantiles a two-decimal tau confused stay two
@@ -154,10 +160,10 @@ test_that("rq: tau keeps the decimals it needs, up to four, in title and note", 
     paste0(
       "Model 1: quantile regression (",
       tau_sym,
-      " = 0.12); ",
+      nb(" = 0.12); "),
       "Model 2: quantile regression (",
       tau_sym,
-      " = 0.125)."
+      nb(" = 0.125).")
     ),
     fixed = TRUE
   )

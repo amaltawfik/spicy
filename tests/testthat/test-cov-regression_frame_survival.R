@@ -349,7 +349,7 @@ test_that("a distribution passed as a list follows its own trans", {
   )
   expect_match(
     attr(table_regression(mine), "note"),
-    "Distribution: My extreme; scale = ",
+    nb("Distribution: My extreme; scale = "),
     fixed = TRUE
   )
 })

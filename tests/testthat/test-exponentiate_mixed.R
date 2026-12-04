@@ -183,8 +183,8 @@ test_that("table_regression(glmer, exponentiate = TRUE) renames B column to OR",
   # defines the interval, then the fit statistics of the stub.
   header <- out[grepl("Variable", out, fixed = TRUE)][[1L]]
   expect_match(header, " OR ", fixed = TRUE)
-  expect_false(grepl("OR = odds ratio", combined, fixed = TRUE))
-  expect_match(combined, "CI = confidence interval; ", fixed = TRUE)
+  expect_false(grepl(nb("OR = odds ratio"), combined, fixed = TRUE))
+  expect_match(combined, nb("CI = confidence interval; "), fixed = TRUE)
   expect_match(
     combined,
     "Coefficients exponentiated and displayed as OR",
@@ -199,7 +199,7 @@ test_that("table_regression(glmer Poisson, exponentiate = TRUE) renames B to IRR
   ))
   combined <- paste(out, collapse = "\n")
   expect_match(combined, "IRR", fixed = TRUE)
-  expect_match(combined, "IRR = incidence rate ratio", fixed = TRUE)
+  expect_match(combined, nb("IRR = incidence rate ratio"), fixed = TRUE)
 })
 
 

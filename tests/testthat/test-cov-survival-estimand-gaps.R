@@ -207,10 +207,10 @@ test_that("the estimand footer prefixes each model when the notes differ", {
   out <- spicy:::build_survival_estimand_footer_block_from_frames(frames)
   lines <- strsplit(out, "\n", fixed = TRUE)[[1L]]
   expect_identical(length(lines), 2L)
-  expect_match(lines[1L], "^Model 1: dRMST = difference in restricted mean")
+  expect_match(lines[1L], nb("^Model 1: dRMST = difference in restricted mean"))
   expect_match(lines[1L], "over [0, 365]", fixed = TRUE)
   # Model 3, not Model 2: the index is the frame's own position.
-  expect_match(lines[2L], "^Model 3: dRMST = difference in restricted mean")
+  expect_match(lines[2L], nb("^Model 3: dRMST = difference in restricted mean"))
   expect_match(lines[2L], "over [0, 500]", fixed = TRUE)
   expect_false(grepl("Model 2", out, fixed = TRUE))
 })
@@ -224,7 +224,7 @@ test_that("identical estimand notes collapse to a single unprefixed line", {
   )
   out <- spicy:::build_survival_estimand_footer_block_from_frames(frames)
   expect_identical(length(strsplit(out, "\n", fixed = TRUE)[[1L]]), 1L)
-  expect_match(out, "^dRMST = difference in restricted mean")
+  expect_match(out, nb("^dRMST = difference in restricted mean"))
   expect_false(grepl("Model 1", out, fixed = TRUE))
 })
 
@@ -241,7 +241,7 @@ test_that("the estimand footnote reads word for word off the registry", {
   expect_identical(
     one(tau = 365, boot_n = 1000L, boot_valid = 1000L),
     paste0(
-      "dRMST = difference in restricted mean survival time over ",
+      nb("dRMST = difference in restricted mean survival time over "),
       "[0, 365]; adjusted by g-computation from the fitted model, ",
       "SEs by nonparametric bootstrap (1000 replicates)."
     )
@@ -257,8 +257,8 @@ test_that("the estimand footnote reads word for word off the registry", {
       stratified = TRUE
     ),
     paste0(
-      "dRMST = difference in restricted mean survival time over ",
-      "[0, 365]; dRisk = difference in cumulative incidence at 200; ",
+      nb("dRMST = difference in restricted mean survival time over "),
+      nb("[0, 365]; dRisk = difference in cumulative incidence at 200; "),
       "adjusted by g-computation from the fitted model ",
       "(within-stratum baselines), SEs by nonparametric bootstrap ",
       "(480\u2013500 replicates)."
@@ -268,7 +268,7 @@ test_that("the estimand footnote reads word for word off the registry", {
   expect_identical(
     one(tau = 365, skipped_terms = "I(age/10)"),
     paste0(
-      "dRMST = difference in restricted mean survival time over ",
+      nb("dRMST = difference in restricted mean survival time over "),
       "[0, 365]; adjusted by g-computation from the fitted model, ",
       "SEs by nonparametric bootstrap (500 replicates). Transformed ",
       "terms (I(age/10)) have no absolute-effect row: the contrast ",
@@ -315,11 +315,11 @@ test_that("differing estimand notes cite user model labels when present", {
   out <- spicy:::build_survival_estimand_footer_block_from_frames(frames)
   lines <- strsplit(out, "\n", fixed = TRUE)[[1L]]
   expect_identical(length(lines), 2L)
-  expect_match(lines[1L], "^Crude: dRMST = difference")
-  expect_match(lines[2L], "^Adjusted: dRMST = difference")
+  expect_match(lines[1L], nb("^Crude: dRMST = difference"))
+  expect_match(lines[2L], nb("^Adjusted: dRMST = difference"))
   expect_match(
     lines[2L],
-    "dRisk = difference in cumulative incidence at 200",
+    nb("dRisk = difference in cumulative incidence at 200"),
     fixed = TRUE
   )
   # A degraded bootstrap reports the valid range, not the nominal count.

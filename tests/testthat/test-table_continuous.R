@@ -1697,8 +1697,10 @@ test_that("table_continuous discloses removed NAs in a table note", {
   expect_equal(
     attr(out, "note"),
     paste(
-      "Note. N = 8. Missing values removed: 1 for x, 2 for y.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb("Note. N = 8. Missing values removed: 1 for x, 2 for y."),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   printed <- paste(capture.output(print(out)), collapse = "\n")
@@ -1710,7 +1712,7 @@ test_that("table_continuous discloses removed NAs in a table note", {
   # No NAs -> no removal sentence (and without the interval columns, no
   # abbreviation to define either): the sample size alone.
   clean <- table_continuous(data.frame(x = 1:5), select = "x", ci = FALSE)
-  expect_identical(attr(clean, "note"), "Note. N = 5.")
+  expect_identical(attr(clean, "note"), nb("Note. N = 5."))
 })
 
 test_that("the missing-values note names each variable by its row label", {
@@ -1719,9 +1721,11 @@ test_that("the missing-values note names each variable by its row label", {
   expect_identical(
     attr(out, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Missing values removed: 12 for bmi. P-values: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   attr_lab <- table_continuous(
@@ -1733,10 +1737,12 @@ test_that("the missing-values note names each variable by its row label", {
   expect_identical(
     attr(attr_lab, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Missing values removed: 12 for Body mass index.",
       "P-values: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   relabelled <- table_continuous(
@@ -1747,8 +1753,10 @@ test_that("the missing-values note names each variable by its row label", {
   expect_identical(
     attr(relabelled, "note"),
     paste(
-      "Note. N = 1200. Missing values removed: 12 for BMI (kg/m2).",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb("Note. N = 1200. Missing values removed: 12 for BMI (kg/m2)."),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
 })
@@ -1769,18 +1777,26 @@ test_that("a label with a comma turns the missing-values list to semicolons", {
   expect_identical(
     note(),
     paste(
-      "Note. N = 8. Missing values removed: 1 for x; Income, 2 for monthly.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "Note. N = 8. Missing values removed: 1 for x; 2 for Income, monthly."
+      ),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   withr::local_options(spicy.language = "fr")
   expect_identical(
     note(),
     paste(
-      "Note. N = 8. Valeurs manquantes retir\u00e9es\u00a0: 1 pour x\u00a0;",
+      nb(
+        "Note. N = 8. Valeurs manquantes retir\u00e9es\u00a0: 1 pour x\u00a0;"
+      ),
       "2 pour Income, monthly.",
-      "IC = intervalle de confiance de la moyenne\u00a0; LI = limite inf\u00e9rieure\u00a0;",
-      "LS = limite sup\u00e9rieure."
+      nb(
+        "IC = intervalle de confiance de la moyenne\u00a0; LI = limite inf\u00e9rieure\u00a0;"
+      ),
+      nb("LS = limite sup\u00e9rieure.")
     )
   )
 })
@@ -1797,11 +1813,13 @@ test_that("the by title and the missing-by note follow labels", {
       attr(out, "note"),
       sprintf(
         paste(
-          "Note. N = 1182: Low (n = 247), Lower middle (n = 388),",
-          "Upper middle (n = 328), High (n = 219).",
+          nb("Note. N = 1182: Low (n = 247), Lower middle (n = 388),"),
+          nb("Upper middle (n = 328), High (n = 219)."),
           "Missing values removed: 12 for %s, 18 for %s.",
           "P-value: Welch one-way ANOVA.",
-          "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+          nb(
+            "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+          )
         ),
         row,
         by
@@ -1849,10 +1867,12 @@ test_that("drop_na = TRUE discloses removed missing-by rows in the note", {
   expect_equal(
     attr(out, "note"),
     paste(
-      "Note. N = 5: A (n = 3), B (n = 2).",
+      nb("Note. N = 5: A (n = 3), B (n = 2)."),
       "Missing values removed: 1 for x, 2 for g.",
       "P-value: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
 })
@@ -1863,9 +1883,11 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   expect_identical(
     attr(tbl, "note"),
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Missing values removed: 12 for bmi. P-values: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   printed <- utils::capture.output(print(tbl))
@@ -1884,7 +1906,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
   expect_true(startsWith(
     note,
     paste(
-      "Note. N = 1200: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200: Female (n = 620), Male (n = 580)."),
       "Missing values removed: 12 for bmi.",
       "P-values: Welch t-test. Adjusted for"
     )
@@ -1897,7 +1919,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
       table_continuous(data.frame(x = 1:5), select = "x", ci = FALSE),
       "note"
     ),
-    "Note. N = 5."
+    nb("Note. N = 5.")
   )
   withr::local_options(spicy.language = "fr")
   expect_identical(
@@ -1906,11 +1928,13 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
       "note"
     ),
     paste(
-      "Note. N = 1200\u00a0: Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200\u00a0: Female (n = 620), Male (n = 580)."),
       "Valeurs manquantes retir\u00e9es\u00a0: 12 pour bmi.",
-      "Valeurs p\u00a0: test t de Welch.",
-      "IC = intervalle de confiance de la moyenne\u00a0; LI = limite inf\u00e9rieure\u00a0;",
-      "LS = limite sup\u00e9rieure."
+      nb("Valeurs p\u00a0: test t de Welch."),
+      nb(
+        "IC = intervalle de confiance de la moyenne\u00a0; LI = limite inf\u00e9rieure\u00a0;"
+      ),
+      nb("LS = limite sup\u00e9rieure.")
     )
   )
 })
@@ -2024,16 +2048,20 @@ test_that("table_continuous raw outputs carry the note attribute", {
   expect_identical(
     attr(out, "note"),
     paste(
-      "Note. N = 8. Missing values removed: 1 for x.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb("Note. N = 8. Missing values removed: 1 for x."),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   long <- table_continuous(df, select = "x", output = "long")
   expect_identical(
     attr(long, "note"),
     paste(
-      "Note. N = 8. Missing values removed: 1 for x.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb("Note. N = 8. Missing values removed: 1 for x."),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   # Nothing removed -> nothing to disclose (and, without the interval
@@ -2044,7 +2072,7 @@ test_that("table_continuous raw outputs carry the note attribute", {
     ci = FALSE,
     output = "data.frame"
   )
-  expect_identical(attr(clean, "note"), "Note. N = 5.")
+  expect_identical(attr(clean, "note"), nb("Note. N = 5."))
 })
 
 # ---- no data in a group (lot N, R1) -------------------------------------------
@@ -2105,10 +2133,12 @@ test_that("the rows of a no-data group leave the missing-value count", {
   expect_identical(
     note,
     paste(
-      "Note. N = 12: a (n = 4), b (n = 4), c (n = 4).",
+      nb("Note. N = 12: a (n = 4), b (n = 4), c (n = 4)."),
       "Missing values removed: 1 for x. No data for y in c.",
       "P-values: Welch one-way ANOVA (x); Welch t-test (y).",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   # A real missing value of y beside the no-data group is still counted.
@@ -2174,10 +2204,12 @@ test_that("the comparison runs on the groups with data, and on two at least", {
   expect_identical(
     attr(tbl2, "note"),
     paste(
-      "Note. N = 8: a (n = 4), b (n = 4).",
+      nb("Note. N = 8: a (n = 4), b (n = 4)."),
       "No data for y in b. P-value: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit;",
-      "ES = effect size."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit;"
+      ),
+      nb("ES = effect size.")
     )
   )
 })
@@ -2224,9 +2256,13 @@ test_that("an empty group and the missing-by group are not no-data groups", {
   expect_identical(
     attr(out, "note"),
     paste(
-      "Note. N = 6: a (n = 2), b (n = 2), ghost (n = 0), (Missing) (n = 2).",
+      nb(
+        "Note. N = 6: a (n = 2), b (n = 2), ghost (n = 0), (Missing) (n = 2)."
+      ),
       "Missing values removed: 2 for y. P-value: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
 })
@@ -2245,10 +2281,12 @@ test_that("declared missing values of a no-data group leave their count too", {
   expect_identical(
     note,
     paste(
-      "Note. N = 12: a (n = 4), b (n = 4), c (n = 4).",
+      nb("Note. N = 12: a (n = 4), b (n = 4), c (n = 4)."),
       "Declared missing values removed: 1 for y. No data for y in c.",
       "P-value: Welch t-test.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
 })
@@ -2265,8 +2303,10 @@ test_that("without `by`, a variable with no observed value has no data", {
   expect_identical(
     attr(tbl, "note"),
     paste(
-      "Note. N = 3. Missing values removed: 1 for x. No data for y.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb("Note. N = 3. Missing values removed: 1 for x. No data for y."),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
   withr::local_options(spicy.language = "fr")
@@ -2292,8 +2332,10 @@ test_that("the variables with no data in the same groups share one sentence", {
   expect_identical(
     attr(table_continuous(d0, select = c(y, x, z)), "note"),
     paste(
-      "Note. N = 3. Missing values removed: 1 for x. No data for y and z.",
-      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      nb("Note. N = 3. Missing values removed: 1 for x. No data for y and z."),
+      nb(
+        "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+      )
     )
   )
 })
@@ -2303,8 +2345,10 @@ test_that("the note names the test whenever its p-value or its statistic shows",
   note <- function(...) {
     attr(table_continuous(sochealth, select = c(bmi, age), ...), "note")
   }
-  ci_defs <- "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
-  n_sex <- "Note. N = 1200: Female (n = 620), Male (n = 580)."
+  ci_defs <- nb(
+    "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
+  )
+  n_sex <- nb("Note. N = 1200: Female (n = 620), Male (n = 580).")
   expect_identical(
     note(by = sex),
     paste(
@@ -2316,8 +2360,10 @@ test_that("the note names the test whenever its p-value or its statistic shows",
   expect_identical(
     note(by = education, test = "nonparametric"),
     paste(
-      "Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539),",
-      "Tertiary (n = 400).",
+      nb(
+        "Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539),"
+      ),
+      nb("Tertiary (n = 400)."),
       "Missing values removed: 12 for bmi.",
       "P-values: Kruskal-Wallis test.",
       ci_defs
@@ -2342,7 +2388,7 @@ test_that("the note names the test whenever its p-value or its statistic shows",
   # No `by`, nothing compared.
   expect_identical(
     note(),
-    paste("Note. N = 1200. Missing values removed: 12 for bmi.", ci_defs)
+    paste(nb("Note. N = 1200. Missing values removed: 12 for bmi."), ci_defs)
   )
 })
 
@@ -2447,14 +2493,16 @@ test_that("the note gives its sentences in the order of the family", {
   expect_identical(
     attr(tbl, "note"),
     paste(
-      "Note. N = 8: a (n = 4), b (n = 4).",
+      nb("Note. N = 8: a (n = 4), b (n = 4)."),
       "Missing values removed: 1 for x, 1 for g.",
       "No data for z in b.",
       "P-values: Wilcoxon rank-sum test (x); Welch t-test (y).",
       "Adjusted for 2 tests (Holm method).",
-      "SMD direction: a \u2212 b. The usual imbalance threshold is |SMD| > 0.1.",
-      "Q1 = first quartile; Q3 = third quartile;",
-      "SMD = standardized mean difference."
+      nb(
+        "SMD direction: a \u2212 b. The usual imbalance threshold is |SMD| > 0.1."
+      ),
+      nb("Q1 = first quartile; Q3 = third quartile;"),
+      nb("SMD = standardized mean difference.")
     )
   )
   # The weights follow the sample size, which is unweighted.
@@ -2468,7 +2516,7 @@ test_that("the note gives its sentences in the order of the family", {
   expect_true(startsWith(
     attr(w, "note"),
     paste(
-      "Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580).",
+      nb("Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580)."),
       "Statistics weighted by weight."
     )
   ))
@@ -4918,12 +4966,12 @@ test_that("table_continuous discloses dropped rows on the rich outputs", {
   d$sex_na <- d$sex
   d$sex_na[1:40] <- NA
 
-  note <- paste(
+  note <- nb(paste(
     "Note. N = 1160: Female (n = 598), Male (n = 562).",
     "Missing values removed: 40 for sex_na.",
     "P-value: Welch t-test.",
     "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
-  )
+  ))
   x <- suppressWarnings(
     table_continuous(d, select = age, by = sex_na, output = "tinytable")
   )
@@ -4973,7 +5021,7 @@ test_that("table_continuous rich outputs carry the sample size alone when nothin
   }
   expect_identical(
     attr(build("default"), "note"),
-    "Note. N = 6: A (n = 3), B (n = 3)."
+    nb("Note. N = 6: A (n = 3), B (n = 3).")
   )
   expect_length(build("tinytable", note = FALSE)@notes, 0L)
   # A gt table without a note keeps the class whose LaTeX takes the minus
@@ -4996,48 +5044,50 @@ test_that("the note opens with the sample size, the groups adding up to it", {
   sum_n <- function(s) {
     n <- as.integer(regmatches(
       s,
-      gregexpr("(?<=\\(n = )[0-9]+", s, perl = TRUE)
+      gregexpr(nb("(?<=\\(n = )[0-9]+"), s, perl = TRUE)
     )[[1L]])
-    total <- as.integer(sub("^Note\\. N = ([0-9]+).*", "\\1", s))
+    total <- as.integer(sub(nb("^Note\\. N = ([0-9]+).*"), "\\1", s))
     expect_identical(sum(n), total)
   }
   # Without `by`: the rows of the data, not the complete cases of x (its
   # n column and the missing-values sentence give those).
   expect_true(startsWith(
     note(),
-    "Note. N = 8. Missing values removed: 1 for x."
+    nb("Note. N = 8. Missing values removed: 1 for x.")
   ))
   # With `by`: a row missing `by` leaves the table under drop_na = TRUE,
   # and is the (Missing) group under drop_na = FALSE.
   by_true <- note(by = g)
-  expect_true(startsWith(by_true, "Note. N = 7: A (n = 4), B (n = 3). "))
+  expect_true(startsWith(by_true, nb("Note. N = 7: A (n = 4), B (n = 3). ")))
   sum_n(by_true)
   by_false <- note(by = g, drop_na = FALSE)
   expect_true(startsWith(
     by_false,
-    "Note. N = 8: A (n = 4), B (n = 3), (Missing) (n = 1). "
+    nb("Note. N = 8: A (n = 4), B (n = 3), (Missing) (n = 1). ")
   ))
   sum_n(by_false)
   # Under weights, N counts rows, a row with a missing weight left out.
   wtd <- note(by = g, weights = w, p_value = FALSE)
   expect_true(startsWith(
     wtd,
-    "Note. N = 6 (unweighted): A (n = 4), B (n = 2). Statistics weighted by w."
+    nb(
+      "Note. N = 6 (unweighted): A (n = 4), B (n = 2). Statistics weighted by w."
+    )
   ))
   sum_n(wtd)
   expect_true(startsWith(
     note(weights = w),
-    "Note. N = 7 (unweighted). Statistics weighted by w."
+    nb("Note. N = 7 (unweighted). Statistics weighted by w.")
   ))
   withr::local_options(spicy.language = "fr")
-  expect_true(startsWith(note(), "Note. N = 8. "))
+  expect_true(startsWith(note(), nb("Note. N = 8. ")))
   expect_true(startsWith(
     note(by = g, drop_na = FALSE),
-    "Note. N = 8 : A (n = 4), B (n = 3), (Manquant) (n = 1). "
+    nb("Note. N = 8\u00a0: A (n = 4), B (n = 3), (Manquant) (n = 1). ")
   ))
   expect_true(startsWith(
     note(by = g, weights = w, p_value = FALSE),
-    "Note. N = 6 (non pondéré) : A (n = 4), B (n = 2). "
+    nb("Note. N = 6 (non pondéré)\u00a0: A (n = 4), B (n = 2). ")
   ))
 })
 
@@ -5051,7 +5101,7 @@ test_that("a row of zero weight is in no n and not in N", {
   x <- table_continuous(d, x, by = g, weights = w, p_value = FALSE)
   expect_true(startsWith(
     attr(x, "note"),
-    "Note. N = 7 (unweighted): A (n = 3), B (n = 4). "
+    nb("Note. N = 7 (unweighted): A (n = 3), B (n = 4). ")
   ))
   expect_equal(as.data.frame(x)$n, c(3, 4))
   # The weighted statistics are those of the rows of positive weight.
@@ -5062,7 +5112,7 @@ test_that("a row of zero weight is in no n and not in N", {
   )
   expect_true(startsWith(
     attr(table_continuous(d, x, weights = w), "note"),
-    "Note. N = 7 (unweighted). "
+    nb("Note. N = 7 (unweighted). ")
   ))
 })
 
@@ -5092,7 +5142,7 @@ test_that("an effect size shown alone names the test it belongs to", {
   )
   expect_match(
     attr(x, "note"),
-    "Comparaison des groupes : test t de Welch.",
+    "Comparaison des groupes\u00a0: test t de Welch.",
     fixed = TRUE
   )
 })
@@ -5193,11 +5243,11 @@ test_that("show_columns = NULL reproduces the historical display exactly", {
   # No gloss of a statistic is appended to a default table's note: it
   # names the test behind its p-values and defines the abbreviations of
   # the interval columns, and nothing else.
-  note <- paste(
+  note <- nb(paste(
     "Note. N = 20: 1 (n = 10), 2 (n = 10).",
     "P-value: Welch t-test.",
     "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
-  )
+  ))
   expect_identical(attr(out, "note"), note)
   expect_identical(
     attr(
@@ -5771,7 +5821,11 @@ test_that("the note glosses only the columns actually displayed", {
     table_continuous(d, show_columns = c("med", "iqr"), output = "long"),
     "note"
   )
-  expect_match(n_iqr, "IQR = interquartile range (Q3 \u2212 Q1).", fixed = TRUE)
+  expect_match(
+    n_iqr,
+    nb("IQR = interquartile range (Q3 \u2212 Q1)."),
+    fixed = TRUE
+  )
   expect_false(grepl("order-statistic", n_iqr, fixed = TRUE))
 
   n_full <- attr(
@@ -5785,12 +5839,12 @@ test_that("the note glosses only the columns actually displayed", {
   # Mdn is a symbol of a statistic, which the APA rule leaves undefined.
   expect_match(
     n_full,
-    "Q1 = first quartile; Q3 = third quartile;",
+    nb("Q1 = first quartile; Q3 = third quartile;"),
     fixed = TRUE
   )
-  expect_false(grepl("Mdn = median", n_full, fixed = TRUE))
+  expect_false(grepl(nb("Mdn = median"), n_full, fixed = TRUE))
   expect_match(n_full, "coverage at least 95%", fixed = TRUE)
-  expect_false(grepl("IQR = interquartile", n_full, fixed = TRUE))
+  expect_false(grepl(nb("IQR = interquartile"), n_full, fixed = TRUE))
 
   # A plain M / SD selection adds nothing to the note: the sample size
   # alone.
@@ -5799,7 +5853,7 @@ test_that("the note glosses only the columns actually displayed", {
       table_continuous(d, show_columns = c("m", "sd"), output = "long"),
       "note"
     ),
-    "Note. N = 40."
+    nb("Note. N = 40.")
   )
 })
 
@@ -6488,7 +6542,7 @@ test_that("`note` builds the note, replaces it under the lead-in, or removes it"
   built <- table_continuous(d, y, by = g)
   expect_true(startsWith(
     attr(built, "note"),
-    "Note. N = 40: A (n = 20), B (n = 20). Missing values removed"
+    nb("Note. N = 40: A (n = 20), B (n = 20). Missing values removed")
   ))
   expect_true(attr(built, "note") %in% utils::capture.output(print(built)))
   # A string replaces the general note, the disclosures included, and is
@@ -6580,15 +6634,15 @@ test_that("`note_add` joins the note the table builds, or follows a typed one", 
   expect_identical(
     attr(added, "note"),
     sub(
-      " CI = ",
-      " Data: survey 2022. Weights not applied CI = ",
+      nb(" CI = "),
+      nb(" Data: survey 2022. Weights not applied CI = "),
       built,
       fixed = TRUE
     )
   )
   expect_match(
     attr(added, "note"),
-    "Welch t-test. Data: survey 2022. Weights not applied CI = "
+    nb("Welch t-test. Data: survey 2022. Weights not applied CI = ")
   )
   expect_true(attr(added, "note") %in% utils::capture.output(print(added)))
   # With a replacement string, the sentences follow it.
@@ -6623,7 +6677,7 @@ test_that("`note_add` joins the note the table builds, or follows a typed one", 
     ci = FALSE,
     note_add = "Data: survey 2022."
   )
-  expect_identical(attr(quiet, "note"), "Note. N = 37. Data: survey 2022.")
+  expect_identical(attr(quiet, "note"), nb("Note. N = 37. Data: survey 2022."))
 })
 
 test_that("`note_add` is refused when empty, NA, or with `note = FALSE`", {
@@ -6863,17 +6917,17 @@ test_that("the missing values removed of a variable are counted among the rows o
   d$y[c(1, 2, 10, 11)] <- NA
   x <- table_continuous(d, y, by = g, drop_na = TRUE)
   note <- attr(x, "note")
-  n_all <- as.integer(sub("^Note\\. N = ([0-9]+):.*$", "\\1", note))
-  n_out <- as.integer(sub("^.*removed: y \\(([0-9]+)\\).*$", "\\1", note))
+  n_all <- as.integer(sub(nb("^Note\\. N = ([0-9]+):.*$"), "\\1", note))
+  n_out <- as.integer(sub("^.*removed: ([0-9]+) for y.*$", "\\1", note))
   expect_identical(n_out, 2L)
   expect_equal(n_all - n_out, sum(as.data.frame(x)$n))
-  expect_match(note, "y (2), g (3).", fixed = TRUE)
+  expect_match(note, "2 for y, 3 for g.", fixed = TRUE)
 })
 
 test_that("the CI is glossed as that of the mean only when it is the only CI", {
   note <- function(x) attr(x, "note")
-  bare <- "CI = confidence interval;"
-  of_mean <- "CI = confidence interval of the mean;"
+  bare <- nb("CI = confidence interval;")
+  of_mean <- nb("CI = confidence interval of the mean;")
   # The mean's CI alone names its estimand, in both languages, and the
   # disambiguation stays under jama, lancet and "none".
   out <- table_continuous(sochealth, c(age, bmi))
@@ -6888,7 +6942,7 @@ test_that("the CI is glossed as that of the mean only when it is the only CI", {
   })
   expect_match(
     note(out_fr),
-    "IC = intervalle de confiance de la moyenne",
+    nb("IC = intervalle de confiance de la moyenne"),
     fixed = TRUE
   )
   expect_match(
@@ -6912,7 +6966,7 @@ test_that("the CI is glossed as that of the mean only when it is the only CI", {
   expect_no_match(note(med_fr), "de la moyenne", fixed = TRUE)
   expect_match(
     note(med_fr),
-    "IC = intervalle de confiance\u00A0;",
+    nb("IC = intervalle de confiance\u00A0;"),
     fixed = TRUE
   )
   # The mean's CI and that of the effect size: the same.
@@ -6944,7 +6998,7 @@ test_that("the CI is glossed as that of the mean only when it is the only CI", {
         effect_size = "hedges_g",
         effect_size_ci = TRUE
       )),
-      "CI = ",
+      nb("CI = "),
       fixed = TRUE
     )
   )
@@ -6973,8 +7027,8 @@ test_that("the sentences of note_add stand before the abbreviations (APA 7.14)",
   expect_identical(
     out,
     sub(
-      " CI = ",
-      " Respondents aged 25 to 64. CI = ",
+      nb(" CI = "),
+      nb(" Respondents aged 25 to 64. CI = "),
       base,
       fixed = TRUE
     )
@@ -7001,7 +7055,7 @@ test_that("the sentences of note_add stand before the abbreviations (APA 7.14)",
   )
   reg_lines <- strsplit(reg, "\n", fixed = TRUE)[[1L]]
   expect_length(reg_lines, 2L)
-  expect_match(reg_lines[[1L]], "Cars of 1974. CI = ", fixed = TRUE)
+  expect_match(reg_lines[[1L]], nb("Cars of 1974. CI = "), fixed = TRUE)
   expect_match(reg_lines[[2L]], "^\\*")
 })
 
@@ -7043,9 +7097,9 @@ test_that("the note reads: the table's sentences, note_add, abbreviations, note_
   expect_identical(
     out,
     paste(
-      "Note. N = 1200. Respondents aged 25 to 64.",
-      "CI = confidence interval of the mean; LL = lower limit;",
-      "UL = upper limit. Source: Swiss Health Survey 2022."
+      nb("Note. N = 1200. Respondents aged 25 to 64."),
+      nb("CI = confidence interval of the mean; LL = lower limit;"),
+      nb("UL = upper limit. Source: Swiss Health Survey 2022.")
     )
   )
   # A note with nothing else to say prints with the source.
@@ -7057,6 +7111,6 @@ test_that("the note reads: the table's sentences, note_add, abbreviations, note_
   )
   expect_identical(
     attr(quiet, "note"),
-    "Note. N = 1188. Source: Swiss Health Survey 2022."
+    nb("Note. N = 1188. Source: Swiss Health Survey 2022.")
   )
 })

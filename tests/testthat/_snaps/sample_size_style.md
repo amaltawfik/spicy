@@ -23,7 +23,7 @@
          Yes       │ 131  21.7  118  20.8  0     0.0  249  21.2            
          (Missing) │  14         11        0           25                  
       
-      Note. N = 1200: Female (n = 619), Male (n = 578), (Missing) (n = 3). Percentages are column percentages. P-value: Pearson chi-squared test.
+      Note. N = 1200: Female (n = 619), Male (n = 578), (Missing) (n = 3). Percentages are column percentages. P-value: Pearson chi-squared test.
 
 ---
 
@@ -51,7 +51,7 @@
          Yes       │   249     21.2              
          (Missing) │    25                       
       
-      Note. N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
+      Note. N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
 
 ---
 
@@ -85,7 +85,7 @@
       ────────────┼───────────────────────────────────────────────────────────────────
        bmi        │  25.69     26.21    0.52    0.09    0.94    .017    0.00    1185  
       
-      Note. N = 1197: Female (n = 619), Male (n = 578). Missing values removed: bmi (12), sex (3). P-value: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+      Note. N = 1197: Female (n = 619), Male (n = 578). Missing values removed: 12 for bmi, 3 for sex. P-value: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 ---
 
@@ -104,7 +104,7 @@
       ──────────┼──────
        bmi      │ 1185 
       
-      Note. N = 1197. Missing values removed: bmi (12), sex (3). P-value: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+      Note. N = 1197. Missing values removed: 12 for bmi, 3 for sex. P-value: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 ---
 
@@ -119,7 +119,7 @@
       ────────────┼───────────────────────────────────────────────────────────────────
        bmi        │  25.69     26.21    0.52    0.09    0.94    .017    0.00    1185  
       
-      Note. Missing values removed: bmi (12), sex (3). P-value: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
+      Note. Missing values removed: 12 for bmi, 3 for sex. P-value: t-test from the linear model. Δ = Male − Female. CI = confidence interval; LL = lower limit; UL = upper limit.
 
 # table_categorical_svy(): the three places, and the engines
 
@@ -137,7 +137,7 @@
          No     │  12   8.4   3  23.1   8  32.0  0     0.0   23  12.6       
          Yes    │ 131  91.6  10  76.9  17  68.0  2   100.0  160  87.4       
       
-      Note. N = 183 (weighted 6194). Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (0–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
+      Note. N = 183 (weighted 6194). Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (0–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
 
 ---
 
@@ -163,7 +163,7 @@
          No     │   23     12.6         
          Yes    │  160     87.4         
       
-      Note. N = 183 (weighted 6194). Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (0–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
+      Note. N = 183 (weighted 6194). Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (0–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
 
 ---
 
@@ -181,7 +181,7 @@
          No     │  12   8.4   3  23.1   8  32.0  0     0.0   23  12.6       
          Yes    │ 131  91.6  10  76.9  17  68.0  2   100.0  160  87.4       
       
-      Note. Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (0–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
+      Note. Percentages are column percentages. Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (0–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-value: design-based Pearson chi-squared (Rao-Scott second-order correction). % = estimated percentage. n = observed (unweighted) count.
 
 # jama and lancet: the console tables under the theme
 
@@ -209,7 +209,7 @@
          (Missing) │    25                      
       
       Abbreviation: φ, phi coefficient.
-      N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
+      N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
 
 ---
 
@@ -225,7 +225,7 @@
        bmi      │      25.69            26.21       0.52  0.09  0.94  .02  0.00  1185 
       
       Abbreviations: LL, lower limit; UL, upper limit.
-      N = 1197. Missing values removed: bmi (12), sex (3). P-value: t-test from the linear model. Δ = Male − Female.
+      N = 1197. Missing values removed: 12 for bmi, 3 for sex. P-value: t-test from the linear model. Δ = Male − Female.
 
 ---
 
@@ -252,7 +252,7 @@
          Yes       │   249     21·2               
          (Missing) │    25                        
       
-      N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test. φ=phi coefficient.
+      N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test. φ=phi coefficient.
 
 ---
 
@@ -271,5 +271,5 @@
       ──────────┼──────
        bmi      │ 1185 
       
-      N = 1197. Missing values removed: bmi (12), sex (3). P-value: t-test from the linear model. Δ = Male − Female. LL=lower limit. R²=coefficient of determination. UL=upper limit.
+      N = 1197. Missing values removed: 12 for bmi, 3 for sex. P-value: t-test from the linear model. Δ = Male − Female. LL=lower limit. R²=coefficient of determination. UL=upper limit.
 

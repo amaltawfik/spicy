@@ -83,11 +83,14 @@ skip_engines <- function() {
   skip_if_not_installed("clipr")
 }
 
-# Each engine carries every header; Typst writes "=" as "\=".
+# Each engine carries every header; Typst writes "=" as "\=", LaTeX the
+# no-break space as "~".
 expect_headers <- function(texts, headers) {
   for (e in names(texts)) {
     want <- if (identical(e, "tinytable_typst")) {
       gsub("=", "\\=", headers, fixed = TRUE)
+    } else if (identical(e, "tinytable_latex")) {
+      gsub(nbsp, "~", headers, fixed = TRUE)
     } else {
       headers
     }
@@ -173,7 +176,7 @@ test_that("table_categorical(): the three places in the console", {
   expect_identical(
     attr(x, "what_note"),
     paste(
-      "N = 1200.",
+      nb("N = 1200."),
       "Percentages are column percentages."
     )
   )
@@ -183,7 +186,7 @@ test_that("table_categorical(): the three places in the console", {
     by = sex,
     style = spicy_style(sample_size = "none")
   )
-  expect_false(grepl("N = ", attr(none, "note"), fixed = TRUE))
+  expect_false(grepl(nb("N = "), attr(none, "note"), fixed = TRUE))
 })
 
 test_that("table_categorical(): drop_na, weights, no Total, no by", {
@@ -193,11 +196,11 @@ test_that("table_categorical(): drop_na, weights, no Total, no by", {
   out <- console(x)
   expect_true(grepl(hdr("Total", 1197), out, fixed = TRUE))
   expect_false(grepl("(Missing) (n", out, fixed = TRUE))
-  expect_match(attr(x, "note"), "^Note\\. N = 1197\\. ")
+  expect_match(attr(x, "note"), nb("^Note\\. N = 1197\\. "))
   # Under weights, rows: the n stay unweighted, as the note says.
   w <- table_categorical(d, c(smoking), by = sex, weights = weight, style = H)
   expect_true(grepl(hdr("Female", 619), console(w), fixed = TRUE))
-  expect_match(attr(w, "note"), "^Note\\. N = 1200 \\(unweighted\\)\\. ")
+  expect_match(attr(w, "note"), nb("^Note\\. N = 1200 \\(unweighted\\)\\. "))
   # No Total column: the groups alone.
   nt <- table_categorical(
     d,
@@ -264,7 +267,7 @@ test_that("table_categorical(): French headers and note", {
   expect_true(grepl(hdr("Total", 1200), out, fixed = TRUE))
   expect_match(
     attr(x, "note"),
-    "^Note\\. N = 1200\\. Pourcentages en colonne\\."
+    nb("^Note\\. N = 1200\\. Pourcentages en colonne\\.")
   )
 })
 
@@ -285,7 +288,7 @@ test_that("table_continuous_lm(): the three places, and the engines", {
   }
   x <- table_continuous_lm(d, c(bmi), by = sex, style = H)
   x0 <- table_continuous_lm(d, c(bmi), by = sex)
-  expect_match(attr(x, "note"), "^Note\\. N = 1197\\. ")
+  expect_match(attr(x, "note"), nb("^Note\\. N = 1197\\. "))
   # The machine outputs and the typed view keep the levels alone.
   strip <- function(z) {
     attr(z, "note") <- NULL
@@ -348,7 +351,7 @@ test_that("table_categorical_svy(): the three places, and the engines", {
     by = stype,
     style = spicy_style(sample_size = "none")
   )
-  expect_false(grepl("N = ", attr(none, "note"), fixed = TRUE))
+  expect_false(grepl(nb("N = "), attr(none, "note"), fixed = TRUE))
   skip_engines()
   texts <- engine_texts(function(o, ...) {
     table_categorical_svy(
@@ -386,8 +389,11 @@ test_that("table_continuous_svy(): \"none\" leaves the sentence out", {
     ),
     "note"
   )
-  expect_match(n0, "^Note\\. N = 183 \\(weighted 6194\\)\\. ")
-  expect_identical(n1, sub("N = 183 (weighted 6194). ", "", n0, fixed = TRUE))
+  expect_match(n0, nb("^Note\\. N = 183 \\(weighted 6194\\)\\. "))
+  expect_identical(
+    n1,
+    sub(nb("N = 183 (weighted 6194). "), "", n0, fixed = TRUE)
+  )
   # "header": the groups are rows, the note is the note.
   expect_identical(
     attr(table_continuous_svy(des, c(api00), by = stype, style = H), "note"),
@@ -415,9 +421,9 @@ test_that("table_continuous() and table_outcome(): header is note, none drops", 
     } else {
       expect_identical(
         nc,
-        sub("N = [^.]*\\. ", "", nc0)
+        sub(nb("N = [^.]*\\. "), "", nc0)
       )
-      expect_identical(no, sub("N = [^.]*\\. ", "", no0))
+      expect_identical(no, sub(nb("N = [^.]*\\. "), "", no0))
     }
   }
 })
@@ -472,7 +478,7 @@ test_that("jama and lancet: the three families head the groups with n", {
     for (h in c(groups, hdr("(Missing)", 3), hdr("Total", 1200))) {
       expect_true(grepl(h, out, fixed = TRUE), info = paste(th, h))
     }
-    expect_match(attr(x, "note"), "N = 1200. Percentages", fixed = TRUE)
+    expect_match(attr(x, "note"), nb("N = 1200. Percentages"), fixed = TRUE)
     expect_false(grepl("Female (n", attr(x, "note"), fixed = TRUE))
 
     y <- table_continuous_lm(d, c(bmi), by = sex, style = th)
@@ -480,7 +486,7 @@ test_that("jama and lancet: the three families head the groups with n", {
     for (h in groups) {
       expect_true(grepl(h, out, fixed = TRUE), info = paste(th, h))
     }
-    expect_match(attr(y, "note"), "N = 1197. Missing", fixed = TRUE)
+    expect_match(attr(y, "note"), nb("N = 1197. Missing"), fixed = TRUE)
   }
   skip_if_not_installed("survey")
   data(api, package = "survey", envir = environment())
@@ -514,19 +520,37 @@ test_that("jama and lancet: the three families head the groups with n", {
 
 test_that("jama and lancet: a sample_size typed over the theme wins", {
   d <- na_by_data()
+  # The console above the note, whose group sizes take the same no-break
+  # spaces as a header.
+  above_note <- function(s) {
+    sub(
+      paste0("\n[^\n]*N", nbsp, "=", nbsp, "[0-9]+[\\s\\S]*$"),
+      "",
+      s,
+      perl = TRUE
+    )
+  }
   for (th in c("jama", "lancet")) {
     # Composed on the theme: its other rules stay, the note keeps the n.
     st <- spicy_style(th, sample_size = "note")
     x <- table_categorical(d, c(smoking), by = sex, style = st)
-    expect_false(grepl(paste0("(n", nbsp), console(x), fixed = TRUE), info = th)
+    expect_true(grepl(nb("Total"), above_note(console(x)), fixed = TRUE))
+    expect_false(
+      grepl(paste0("(n", nbsp), above_note(console(x)), fixed = TRUE),
+      info = th
+    )
     expect_match(
       attr(x, "note"),
-      "N = 1200: Female (n = 619), Male (n = 578), (Missing) (n = 3).",
+      nb("N = 1200: Female (n = 619), Male (n = 578), (Missing) (n = 3)."),
       fixed = TRUE
     )
     expect_identical(attr(x, "style_fmt")$note_label, "", info = th)
     y <- table_continuous_lm(d, c(bmi), by = sex, style = st)
-    expect_false(grepl(paste0("(n", nbsp), console(y), fixed = TRUE), info = th)
+    expect_true(grepl("Female", above_note(console(y)), fixed = TRUE))
+    expect_false(
+      grepl(paste0("(n", nbsp), above_note(console(y)), fixed = TRUE),
+      info = th
+    )
     # "none" too.
     none <- table_categorical(
       d,
@@ -534,7 +558,7 @@ test_that("jama and lancet: a sample_size typed over the theme wins", {
       by = sex,
       style = spicy_style(th, sample_size = "none")
     )
-    expect_false(grepl("N = ", attr(none, "note"), fixed = TRUE), info = th)
+    expect_false(grepl(nb("N = "), attr(none, "note"), fixed = TRUE), info = th)
     # A `style` argument replaces the theme of options(spicy.style).
     withr::local_options(spicy.style = th)
     expect_true(grepl(

@@ -224,7 +224,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note<U+00A0>:] N \= 40<U+00A0>: A (n \= 20), B (n \= 20). Pourcentages en colonne. Valeur p<U+00A0>: test du khi\-deux de Pearson.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note<U+00A0>:] N<U+00A0>\=<U+00A0>40<U+00A0>: A (n<U+00A0>\=<U+00A0>20), B (n<U+00A0>\=<U+00A0>20). Pourcentages en colonne. Valeur<U+00A0>p<U+00A0>: test du khi\-deux de Pearson.])),
           ),
           
       
@@ -456,7 +456,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 8, text(size: 0.9em, [#emph[Note.] N \= 30<U+00A0>: A (n \= 10), B (n \= 10), C (n \= 10). Valeur p<U+00A0>: test F issu du modèle linéaire. M \= moyenne<U+00A0>; R² \= coefficient de détermination<U+00A0>; ω² \= oméga\-carré.])),
+          table.cell(align: left, colspan: 8, text(size: 0.9em, [#emph[Note.] N<U+00A0>\=<U+00A0>30<U+00A0>: A (n<U+00A0>\=<U+00A0>10), B (n<U+00A0>\=<U+00A0>10), C (n<U+00A0>\=<U+00A0>10). Valeur<U+00A0>p<U+00A0>: test F issu du modèle linéaire. M<U+00A0>\=<U+00A0>moyenne<U+00A0>; R²<U+00A0>\=<U+00A0>coefficient de détermination<U+00A0>; ω²<U+00A0>\=<U+00A0>oméga\-carré.])),
           ),
           
       
@@ -695,7 +695,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). Percentages are column percentages. P\-value: Pearson chi\-squared test.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). Percentages are column percentages. P\-value: Pearson chi\-squared test.])),
           ),
           
       
@@ -935,7 +935,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). Percentages are column percentages. P\-value: Pearson chi\-squared test.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). Percentages are column percentages. P\-value: Pearson chi\-squared test.])),
           ),
           
       
@@ -1164,7 +1164,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 10), B (n \= 10). P\-value: t\-test from the linear model. Δ \= B − A.])),
+          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 10), B (n \= 10). P\-value: t\-test from the linear model. Δ \= B − A.])),
           ),
           
       
@@ -1397,7 +1397,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 80: Never smoker (n \= 40), Current smoker (n \= 40). P\-values: t\-test from the linear model. Δ \= Current smoker − Never smoker. CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 80: Never smoker (n \= 40), Current smoker (n \= 40). P\-values: t\-test from the linear model. Δ \= Current smoker − Never smoker. CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
           ),
           
       
@@ -1638,7 +1638,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). Percentages are column percentages. P\-value: Pearson chi\-squared test. V \= Cramér's V.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). Percentages are column percentages. P\-value: Pearson chi\-squared test. V \= Cramér's V.])),
           ),
           
       
@@ -1878,7 +1878,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 7, text(size: 0.9em, [#emph[Note.] N \= 30: A (n \= 15), B (n \= 15). Percentages are column percentages.])),
+          table.cell(align: left, colspan: 7, text(size: 0.9em, [#emph[Note.] N \= 30: A (n \= 15), B (n \= 15). Percentages are column percentages.])),
           ),
           
       
@@ -2080,7 +2080,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 6, text(size: 0.9em, [#emph[Note.] N \= 24: A (n \= 12), B (n \= 12). P\-value: Welch t\-test.])),
+          table.cell(align: left, colspan: 6, text(size: 0.9em, [#emph[Note.] N \= 24: A (n \= 12), B (n \= 12). P\-value: Welch t\-test.])),
           ),
           
       
@@ -2281,7 +2281,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 18: A (n \= 9), B (n \= 9). Missing values removed: y (3), g (2).])),
+          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 18: A (n \= 9), B (n \= 9). Missing values removed: 3 for y, 2 for g.])),
           ),
           
       
@@ -2482,7 +2482,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 9), B (n \= 9), (Missing) (n \= 2).])),
+          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 9), B (n \= 9), (Missing) (n \= 2).])),
           ),
           
       
@@ -2721,8 +2721,8 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 6, text(size: 0.9em, [#emph[Note.] Linear regression. Std. errors: classical (OLS). Data: simulated for this example. CI \= confidence interval; LL \= lower limit; UL \= upper limit. \
-      \*\*\* p \< .001, \*\* p \< .01, \* p \< .05.])),
+          table.cell(align: left, colspan: 6, text(size: 0.9em, [#emph[Note.] Linear regression. Std. errors: classical (OLS). Data: simulated for this example. CI \= confidence interval; LL \= lower limit; UL \= upper limit. \
+      \*\*\* p \< .001, \*\* p \< .01, \* p \< .05.])),
           ),
           
       
@@ -2925,7 +2925,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 19: Female (n \= 9), Male (n \= 10). Missing values removed: BMI (2), sex at birth (1).])),
+          table.cell(align: left, colspan: 5, text(size: 0.9em, [#emph[Note.] N \= 19: Female (n \= 9), Male (n \= 10). Missing values removed: 2 for BMI, 1 for sex at birth.])),
           ),
           
       
@@ -3163,7 +3163,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 10), B (n \= 10). P\-values: Welch t\-test. CI \= confidence interval of the mean; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 10), B (n \= 10). P\-values: Welch t\-test. CI \= confidence interval of the mean; LL \= lower limit; UL \= upper limit.])),
           ),
           
       
@@ -3395,7 +3395,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). P\-value: t\-test from the linear model. Δ \= B − A. CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 40: A (n \= 20), B (n \= 20). P\-value: t\-test from the linear model. Δ \= B − A. CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
           ),
           
       

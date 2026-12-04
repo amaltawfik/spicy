@@ -112,7 +112,7 @@ test_that("cross_tab respects global options spicy.simulate_p and spicy.rescale"
   # Verify attributes and global option effect. The simulated p-value
   # varies run to run, so pin the deterministic parts of the note.
   note <- attr(res, "note")
-  expect_match(note, "\u03c7\u00b2(NA) = 17.7, p", fixed = TRUE)
+  expect_match(note, nb("\u03c7\u00b2(NA) = 17.7, p"), fixed = TRUE)
   expect_match(note, "(simulated)", fixed = TRUE)
   expect_match(note, "Weight: mpg (rescaled)", fixed = TRUE)
   expect_true(isTRUE(all.equal(round(attr(res, "n_total")), nrow(data))))
@@ -223,19 +223,19 @@ test_that("cross_tab computes by-group stats on non-empty margins", {
   expect_identical(
     note_b,
     paste(
-      "\u03c7\u00b2(1) = 0.0, p = 1.000",
-      "Cram\u00e9r's V = 0.00",
+      nb("\u03c7\u00b2(1) = 0.0, p = 1.000"),
+      nb("Cram\u00e9r's V = 0.00"),
       "Yates continuity correction applied.",
       "Stats computed on 2x2 sub-table after dropping empty rows / columns.",
       paste0(
-        "Warning: 4 expected cells < 5 (100%). Minimum expected = 2. ",
+        nb("Warning: 4 expected cells < 5 (100%). Minimum expected = 2. "),
         "Consider `simulate_p = TRUE` or set globally via ",
         "`options(spicy.simulate_p = TRUE)`."
       ),
       sep = "\n"
     )
   )
-  expect_false(grepl("p = NA", note_b, fixed = TRUE))
+  expect_false(grepl(nb("p = NA"), note_b, fixed = TRUE))
 })
 
 test_that("cross_tab warns when `correct = TRUE` is ignored on non-2x2 sub-tables", {
@@ -274,7 +274,7 @@ test_that("cross_tab assoc_ci adds CI to note", {
   res <- cross_tab(mtcars, cyl, gear, assoc_ci = TRUE)
   expect_match(
     attr(res, "note"),
-    "Cram\u00e9r's V = 0.53, 95% CI [0.22, 0.74]",
+    nb("Cram\u00e9r's V = 0.53, 95% CI [0.22, 0.74]"),
     fixed = TRUE
   )
 })
@@ -284,17 +284,17 @@ test_that("cross_tab assoc_measure = 'none' omits coefficient line", {
   expect_false(grepl("Cram\u00e9r", attr(res, "note")))
   expect_match(
     attr(res, "note"),
-    "\u03c7\u00b2(4) = 18.0, p = .001",
+    nb("\u03c7\u00b2(4) = 18.0, p = .001"),
     fixed = TRUE
   )
 })
 
 test_that("cross_tab note writes the chi-squared symbol with its df", {
   res <- cross_tab(mtcars, cyl, gear)
-  expect_true(grepl("\u03c7\u00b2\\(\\d+\\) =", attr(res, "note")))
+  expect_true(grepl("\u03c7\u00b2\\(\\d+\\)\u00a0=", attr(res, "note")))
   expect_match(
     attr(res, "note"),
-    "\u03c7\u00b2(4) = 18.0, p = .001",
+    nb("\u03c7\u00b2(4) = 18.0, p = .001"),
     fixed = TRUE
   )
 })
@@ -420,7 +420,7 @@ test_that("cross_tab adds weight note", {
   # Pin the complete note (fully deterministic).
   expect_identical(
     attr(res, "note"),
-    "\u03c7\u00b2(4) = 355.1, p < .001\nCram\u00e9r's V = 0.53\nWeight: mpg"
+    nb("\u03c7\u00b2(4) = 355.1, p < .001\nCram\u00e9r's V = 0.53\nWeight: mpg")
   )
 })
 
@@ -447,8 +447,9 @@ test_that("cross_tab warns about small expected cells", {
   expect_match(
     attr(res, "note"),
     paste0(
-      "Warning: 6 expected cells < 5 (100%). 2 expected cells < 1. ",
-      "Minimum expected = 0.5. Consider `simulate_p = TRUE` or set ",
+      nb("Warning: 6 expected cells < 5 (100%). 2 expected cells < 1. "),
+      nb("Minimum expected = 0.5. "),
+      "Consider `simulate_p = TRUE` or set ",
       "globally via `options(spicy.simulate_p = TRUE)`."
     ),
     fixed = TRUE
@@ -462,7 +463,11 @@ test_that("cross_tab simulate_p adds (simulated) to note", {
   res <- cross_tab(mtcars, cyl, gear, simulate_p = TRUE)
   # The simulated p-value varies run to run; pin the deterministic
   # prefix (df becomes NA under simulation) and the suffix marker.
-  expect_match(attr(res, "note"), "\u03c7\u00b2(NA) = 18.0, p", fixed = TRUE)
+  expect_match(
+    attr(res, "note"),
+    nb("\u03c7\u00b2(NA) = 18.0, p"),
+    fixed = TRUE
+  )
   expect_match(attr(res, "note"), "(simulated)", fixed = TRUE)
 })
 
@@ -586,9 +591,9 @@ test_that("cross_tab `decimal_mark = ','` propagates to all printed numbers", {
   )
   note <- attr(res, "note")
   # The chi-squared value uses the comma decimal
-  expect_match(note, "\u03c7\u00b2\\(\\d+\\) = \\d+,\\d")
+  expect_match(note, nb("\u03c7\u00b2\\(\\d+\\) = \\d+,\\d"))
   # Cramer's V estimate
-  expect_match(note, "Cram\u00e9r's V = \\d+,\\d{2}")
+  expect_match(note, nb("Cram\u00e9r's V = \\d+,\\d{2}"))
   # CI uses ";" separator under decimal_mark = ","
   expect_match(note, "95% CI \\[\\d+,\\d{2}; \\d+,\\d{2}\\]")
 })
@@ -601,18 +606,18 @@ test_that("cross_tab keeps the p-value's leading zero under a comma", {
     smoke = factor(c("Yes", "No", "No", "Yes", "No", "No", "Yes", NA))
   )
   note <- attr(cross_tab(d, smoke, sex, decimal_mark = ","), "note")
-  expect_match(note, "p = 0,659", fixed = TRUE)
-  expect_false(grepl("p = ,", note, fixed = TRUE))
+  expect_match(note, nb("p = 0,659"), fixed = TRUE)
+  expect_false(grepl(nb("p = ,"), note, fixed = TRUE))
   # The "<" floor takes the zero too.
   small <- attr(
     cross_tab(mtcars, cyl, gear, decimal_mark = ",", p_digits = 2L),
     "note"
   )
-  expect_match(small, "p < 0,01", fixed = TRUE)
+  expect_match(small, nb("p < 0,01"), fixed = TRUE)
   expect_false(grepl("< ,", small, fixed = TRUE))
   # Under a point the APA form is untouched.
   dot <- attr(cross_tab(d, smoke, sex), "note")
-  expect_match(dot, "p = .659", fixed = TRUE)
+  expect_match(dot, nb("p = .659"), fixed = TRUE)
   expect_false(grepl("0.659", dot, fixed = TRUE))
 })
 
@@ -623,13 +628,13 @@ test_that("cross_tab's expected-count note follows the decimal mark", {
   )
   comma <- attr(cross_tab(d, a, b, decimal_mark = ","), "note")
   expect_match(comma, "(66,7%)", fixed = TRUE)
-  expect_match(comma, "Minimum expected = 0,5", fixed = TRUE)
+  expect_match(comma, nb("Minimum expected = 0,5"), fixed = TRUE)
   expect_false(grepl("66.7", comma, fixed = TRUE))
   # The English note does not move by a byte: no trailing ".0" appears
   # where `round()` never produced one.
   dot <- attr(cross_tab(d, a, b), "note")
   expect_match(dot, "(66.7%)", fixed = TRUE)
-  expect_match(dot, "Minimum expected = 0.5.", fixed = TRUE)
+  expect_match(dot, nb("Minimum expected = 0.5."), fixed = TRUE)
 })
 
 test_that(".mark_decimal renders a number under the table's mark", {
@@ -682,14 +687,14 @@ test_that("cross_tab `p_digits` controls p-value precision and threshold", {
   res3 <- cross_tab(mtcars, cyl, gear, p_digits = 3L)
   res2 <- cross_tab(mtcars, cyl, gear, p_digits = 2L)
   # APA format strips the leading zero from the p-value.
-  expect_match(attr(res3, "note"), "p = \\.\\d{3}\\b")
-  expect_match(attr(res2, "note"), "p < \\.\\d{2}\\b")
+  expect_match(attr(res3, "note"), nb("p = \\.\\d{3}\\b"))
+  expect_match(attr(res2, "note"), nb("p < \\.\\d{2}\\b"))
 })
 
 test_that("cross_tab sets '<' apart in the p-value, with no-break spaces in French", {
   expect_match(
     attr(cross_tab(mtcars, cyl, gear, p_digits = 2L), "note"),
-    ", p < .01",
+    nb(", p < .01"),
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")

@@ -431,10 +431,10 @@ test_that("exponentiate: footer mentions the family-specific label", {
   # The header is OR; the default (APA) note leaves OR undefined and
   # defines the interval, then the AIC row of the stub.
   expect_true("OR" %in% names(out))
-  expect_false(grepl("OR = odds ratio", attr(out, "note"), fixed = TRUE))
+  expect_false(grepl(nb("OR = odds ratio"), attr(out, "note"), fixed = TRUE))
   expect_true(endsWith(
     attr(out, "note"),
-    "CI = confidence interval; AIC = Akaike information criterion."
+    nb("CI = confidence interval; AIC = Akaike information criterion.")
   ))
 })
 
@@ -477,11 +477,11 @@ test_that("exponentiate: multi-model with mixed families ⇒ per-family qualifie
   expect_true(endsWith(
     note,
     paste(
-      "(Fisher information). IRR = incidence rate ratio;",
-      "AIC = Akaike information criterion."
+      nb("(Fisher information). IRR = incidence rate ratio;"),
+      nb("AIC = Akaike information criterion.")
     )
   ))
-  expect_false(grepl("OR = odds ratio", note, fixed = TRUE))
+  expect_false(grepl(nb("OR = odds ratio"), note, fixed = TRUE))
   expect_match(
     note,
     paste0(
@@ -2240,7 +2240,9 @@ test_that("AUDIT B7: ordered factor with poly contrasts -- grouped under header"
   # Auto footer mentions the poly contrasts (pin the full note line).
   expect_match(
     attr(out, "note"),
-    "Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic).",
+    nb(
+      "Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic)."
+    ),
     fixed = TRUE
   )
   # sex (treatment factor) still groups correctly with ref row

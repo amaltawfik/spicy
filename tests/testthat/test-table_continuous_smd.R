@@ -61,10 +61,12 @@ test_that("the SMD cell, the typed body and the note agree", {
   # abbreviations that close the note.
   expect_match(
     txt,
-    "SMD direction: A \u2212 B. The usual imbalance threshold is |SMD| > 0.1.",
+    nb(
+      "SMD direction: A \u2212 B. The usual imbalance threshold is |SMD| > 0.1."
+    ),
     fixed = TRUE
   )
-  expect_match(txt, "SMD = standardized mean difference.", fixed = TRUE)
+  expect_match(txt, nb("SMD = standardized mean difference."), fixed = TRUE)
   st <- as_structured(tbl)
   expect_true(.CON_KEY_SMD %in% names(st$body))
   expect_equal(
@@ -105,10 +107,10 @@ test_that("the threshold in the gloss follows decimal_mark", {
   )
   expect_match(
     fr,
-    "The usual imbalance threshold is |SMD| > 0,1.",
+    nb("The usual imbalance threshold is |SMD| > 0,1."),
     fixed = TRUE
   )
-  expect_false(grepl("|SMD| > 0.1", fr, fixed = TRUE))
+  expect_false(grepl(nb("|SMD| > 0.1"), fr, fixed = TRUE))
   lancet <- paste(
     capture.output(print(table_continuous(
       d,
@@ -123,7 +125,7 @@ test_that("the threshold in the gloss follows decimal_mark", {
   # U+00B7 written as an escape so this file stays pure ASCII.
   expect_match(
     lancet,
-    paste0("The usual imbalance threshold is |SMD| > 0", "\u00b7", "1."),
+    paste0(nb("The usual imbalance threshold is |SMD| > 0"), "\u00b7", "1."),
     fixed = TRUE
   )
 })
@@ -375,10 +377,12 @@ test_that("`smd = FALSE` changes nothing, and `smd = TRUE` only appends", {
   expect_length(note_on, 1L)
   expect_identical(
     sub(
-      "; SMD = standardized mean difference.",
+      nb("; SMD = standardized mean difference."),
       ".",
       sub(
-        " SMD direction: A \u2212 B. The usual imbalance threshold is |SMD| > 0.1.",
+        nb(
+          " SMD direction: A \u2212 B. The usual imbalance threshold is |SMD| > 0.1."
+        ),
         "",
         note_on,
         fixed = TRUE
@@ -388,7 +392,7 @@ test_that("`smd = FALSE` changes nothing, and `smd = TRUE` only appends", {
     note_off
   )
   expect_true(any(grepl(
-    "SMD = standardized mean difference",
+    nb("SMD = standardized mean difference"),
     on,
     fixed = TRUE
   )))

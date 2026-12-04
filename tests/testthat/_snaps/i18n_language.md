@@ -28,10 +28,10 @@
        Total     │   100,0    100,0 │   100,0 
        n         │       4        3 │       7 
       
-      χ²(1) = 0,2, p = 0,659
-      V de Cramér = 0,17
-      Avertissement : 4 cellules avec effectif théorique < 5 (100 %). Effectif théorique minimal = 1,29. Envisagez `simulate_p = TRUE` ou définissez-le globalement via `options(spicy.simulate_p = TRUE)`.
-      Valeurs manquantes retirées : smoke (1).
+      χ²(1) = 0,2, p = 0,659
+      V de Cramér = 0,17
+      Avertissement : 4 cellules avec effectif théorique < 5 (100 %). Effectif théorique minimal = 1,29. Envisagez `simulate_p = TRUE` ou définissez-le globalement via `options(spicy.simulate_p = TRUE)`.
+      Valeurs manquantes retirées : 1 pour smoke.
     Code
       print(table_categorical(d, select = smoke, by = sex))
     Output
@@ -46,7 +46,7 @@
          Yes          │  2    50,0    1    33,3    3    42,9                   
          (Manquant)   │  0            1            1                           
       
-      Note. N = 8 : F (n = 4), M (n = 4). Pourcentages en colonne. Valeur p : test exact de Fisher.
+      Note. N = 8 : F (n = 4), M (n = 4). Pourcentages en colonne. Valeur p : test exact de Fisher.
     Code
       print(table_continuous(d, select = c(bmi, age), by = sex))
     Output
@@ -62,7 +62,7 @@
        age        │ F          48,25    12,58    31,00    61,00    28,23    68,27    4    0,153  
                   │ M          35,50     8,74    24,00    45,00    21,60    49,40    4           
       
-      Note. N = 8 : F (n = 4), M (n = 4). Valeurs p : test t de Welch. IC = intervalle de confiance de la moyenne ; LI = limite inférieure ; LS = limite supérieure.
+      Note. N = 8 : F (n = 4), M (n = 4). Valeurs p : test t de Welch. IC = intervalle de confiance de la moyenne ; LI = limite inférieure ; LS = limite supérieure.
     Code
       print(table_continuous_lm(d, select = bmi, by = sex))
     Output
@@ -74,7 +74,7 @@
       ────────────┼──────────────────────────────────────────────────────────────────
        bmi        │  26,87    23,17    -3,70    -9,09    1,69    0,144    0,32    8  
       
-      Note. N = 8 : F (n = 4), M (n = 4). Valeur p : test t issu du modèle linéaire. Δ = M − F. IC = intervalle de confiance ; LI = limite inférieure ; LS = limite supérieure.
+      Note. N = 8 : F (n = 4), M (n = 4). Valeur p : test t issu du modèle linéaire. Δ = M − F. IC = intervalle de confiance ; LI = limite inférieure ; LS = limite supérieure.
     Code
       print(table_outcome(d, outcome = bmi, select = c(sex, smoke)))
     Output
@@ -95,7 +95,7 @@
          Yes          │  24,30    2,25    22,10    26,60    18,71    29,89    3           
          (Manquant)   │  23,30     –      23,30    23,30      –        –      1           
       
-      Note. N = 8. Valeurs p : test t de Welch. Chaque bloc compare bmi entre les modalités d'une variable, sans tenir compte des autres variables. Ensemble = l'échantillon d'analyse complet. IC = intervalle de confiance ; LI = limite inférieure ; LS = limite supérieure.
+      Note. N = 8. Valeurs p : test t de Welch. Chaque bloc compare bmi entre les modalités d'une variable, sans tenir compte des autres variables. Ensemble = l'échantillon d'analyse complet. IC = intervalle de confiance ; LI = limite inférieure ; LS = limite supérieure.
     Code
       print(table_regression(stats::lm(bmi ~ age + sex, data = d)))
     Output
@@ -113,7 +113,7 @@
        R²          │  0,99                               
        R² ajusté   │  0,98                               
       
-      Note. Régression linéaire. Erreurs standards : classiques (MCO). IC = intervalle de confiance.
+      Note. Régression linéaire. Erreurs standards : classiques (MCO). IC = intervalle de confiance.
 
 # a single overridden label is pinned
 
@@ -130,5 +130,5 @@
          F        │  0      0.0    2    100.0    1    50.0    3    50.0                  
          M        │  2    100.0    0      0.0    1    50.0    3    50.0                  
       
-      Note. N = 6: Campus (n = 2), Control (n = 2), (No answer) (n = 2). Percentages are column percentages. P-value: Fisher exact test.
+      Note. N = 6: Campus (n = 2), Control (n = 2), (No answer) (n = 2). Percentages are column percentages. P-value: Fisher exact test.
 

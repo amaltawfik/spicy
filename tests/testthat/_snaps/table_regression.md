@@ -18,7 +18,7 @@
        R²          │  0.84
        Adj. R²     │  0.82
       
-      Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+      Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
 
 # snapshot – multi-model with nested = TRUE comparison footer
 
@@ -66,8 +66,8 @@
        R²            │  0.84
        Adj. R²       │  0.82
       
-      Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
-      *** p < .001, ** p < .01, * p < .05.
+      Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
+      *** p < .001, ** p < .01, * p < .05.
 
 # show_columns = "none" prints the fit statistics alone
 
@@ -85,7 +85,7 @@
        Δχ²        │     –       0.09 (2)    55.18 (2) 
        p (change) │     –        .957        <.001    
       
-      Note. Logistic regression models. Each change statistic compares a model with the previous one. AIC = Akaike information criterion; BIC = Bayesian information criterion.
+      Note. Logistic regression models. Each change statistic compares a model with the previous one. AIC = Akaike information criterion; BIC = Bayesian information criterion.
 
 ---
 
@@ -101,7 +101,7 @@
        R² (McFadden) │    0.00 
        AIC           │ 1417.9  
       
-      Note. Logistic regression. AIC = Akaike information criterion.
+      Note. Logistic regression. AIC = Akaike information criterion.
 
 ---
 
@@ -120,5 +120,5 @@
        Δχ²           │      –       0,09 (2)    55,18 (2) 
        p (variation) │      –       0,957       <0,001    
       
-      Note. Modèles de régression logistique. Chaque statistique de variation compare un modèle au précédent. AIC = critère d'information d'Akaike ; BIC = critère d'information bayésien.
+      Note. Modèles de régression logistique. Chaque statistique de variation compare un modèle au précédent. AIC = critère d'information d'Akaike ; BIC = critère d'information bayésien.
 

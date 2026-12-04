@@ -20,7 +20,7 @@ test_that("theta and alpha render with the fit's own values", {
     collapse = "\n"
   )
   expect_match(out, "θ (dispersion)", fixed = TRUE)
-  expect_match(out, "α (= 1/θ)", fixed = TRUE)
+  expect_match(out, "α (=\u00A01/θ)", fixed = TRUE)
   expect_match(out, sprintf("%.2f", fit$theta), fixed = TRUE)
   expect_match(out, sprintf("%.2f", 1 / fit$theta), fixed = TRUE)
 

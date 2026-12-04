@@ -226,7 +226,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 80: A (n \= 36), B (n \= 44). Percentages are row percentages. P\-value: Pearson chi\-squared test. V \= Cramér's V.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] N \= 80: A (n \= 36), B (n \= 44). Percentages are row percentages. P\-value: Pearson chi\-squared test. V \= Cramér's V.])),
           ),
           
       
@@ -265,7 +265,7 @@
          0        │  12    63.2    6    46.2    18    56.2                          
          1        │   7    36.8    7    53.8    14    43.8                          
       
-      Note. N = 32: 0 (n = 19), 1 (n = 13). Percentages are column percentages. P-values: Pearson chi-squared test (vs); Fisher exact test (cyl, gear). Adjusted for 3 tests (Holm method). Cramér's V: cyl, gear. Phi: vs.
+      Note. N = 32: 0 (n = 19), 1 (n = 13). Percentages are column percentages. P-values: Pearson chi-squared test (vs); Fisher exact test (cyl, gear). Adjusted for 3 tests (Holm method). Cramér's V: cyl, gear. Phi: vs.
 
 ---
 
@@ -292,7 +292,7 @@
          0        │  12    63,2    6    46,2    18    56,2                              
          1        │   7    36,8    7    53,8    14    43,8                              
       
-      Note. N = 32 : 0 (n = 19), 1 (n = 13). Pourcentages en colonne. Valeurs p : test du khi-deux de Pearson (vs) ; test exact de Fisher (cyl, gear). Ajustées pour 3 tests (méthode de Holm). V de Cramér : cyl, gear. Phi : vs.
+      Note. N = 32 : 0 (n = 19), 1 (n = 13). Pourcentages en colonne. Valeurs p : test du khi-deux de Pearson (vs) ; test exact de Fisher (cyl, gear). Ajustées pour 3 tests (méthode de Holm). V de Cramér : cyl, gear. Phi : vs.
 
 # p_value = FALSE with assoc_measure = "none": a purely descriptive table
 
@@ -315,7 +315,7 @@
          Upper secondary   │  290    46.8    249    42.9    539    44.9  
          Tertiary          │  196    31.6    204    35.2    400    33.3  
       
-      Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages.
+      Note. N = 1200: Female (n = 620), Male (n = 580). Percentages are column percentages.
 
 # a thin rule sits above each Total row on the console
 
@@ -333,7 +333,7 @@
       ───────────────┼───────────────
          Total       │  60    100.0  
       
-      Note. N = 60.
+      Note. N = 60.
 
 ---
 
@@ -360,5 +360,5 @@
       ───────────────┼─────────────────────────────────────────────
          Total       │  27    100.0    33    100.0    60    100.0  
       
-      Note. N = 60: Women (n = 27), Men (n = 33). Percentages are column percentages.
+      Note. N = 60: Women (n = 27), Men (n = 33). Percentages are column percentages.
 

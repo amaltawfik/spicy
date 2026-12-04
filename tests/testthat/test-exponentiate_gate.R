@@ -370,7 +370,11 @@ test_that("cumulative cloglog HR is exp(-B): direction, delta SE, swapped CI", {
     collapse = "\n"
   )
   expect_match(note, "exp(\u2212B)", fixed = TRUE)
-  expect_match(note, "P(Y \u2264 j) = \u03B6_j \u2212 x\u03B2", fixed = TRUE)
+  expect_match(
+    note,
+    nb("P(Y \u2264 j) = \u03B6_j \u2212 x\u03B2"),
+    fixed = TRUE
+  )
   expect_match(note, "places the hazard on \u2212B", fixed = TRUE)
   expect_match(note, "Prentice", fixed = TRUE)
 })

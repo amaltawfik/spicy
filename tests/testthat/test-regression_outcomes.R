@@ -290,7 +290,7 @@ test_that("the reference footer names the exposure once", {
   )
   expect_match(
     .oc_note(tbl),
-    "Reference categories: employment_status = Employed.",
+    nb("Reference categories: employment_status = Employed."),
     fixed = TRUE
   )
 })
@@ -500,7 +500,9 @@ test_that("the French table translates its title and its note", {
   )
   expect_match(
     note,
-    "Valeurs p ajustées sur les 2 variables dépendantes pour 2 tests (méthode de Holm).",
+    nb(
+      "Valeurs p ajustées sur les 2 variables dépendantes pour 2 tests (méthode de Holm)."
+    ),
     fixed = TRUE
   )
 })
@@ -1092,7 +1094,7 @@ test_that("blocks on one scale share its header", {
   )
   out <- .oc_print(mix)
   expect_match(out, "life_sat_work (IRR)", fixed = TRUE)
-  expect_match(.oc_note(mix), "IRR = incidence rate ratio", fixed = TRUE)
+  expect_match(.oc_note(mix), nb("IRR = incidence rate ratio"), fixed = TRUE)
   # exponentiate = TRUE on linear models alone has no effect, and says so.
   expect_warning(
     table_regression_outcomes(

@@ -635,7 +635,7 @@ test_that("compute_partial_f_for_term declines what it cannot test", {
   expect_false(any(broom::tidy(tbl)$estimate_type == "partial_f"))
   expect_match(
     attr(tbl, "note"),
-    "F = partial F statistic (Type II);",
+    nb("F = partial F statistic (Type II);"),
     fixed = TRUE
   )
 })
@@ -718,7 +718,7 @@ test_that("the F cell is 'value (q, df)', df the residual df of its own model", 
     expect_identical(meta$precision, 0L)
     # The note defines the statistic only.
     note <- attr(tbl, "note")
-    expect_match(note, "F = partial F statistic", fixed = TRUE)
+    expect_match(note, nb("F = partial F statistic"), fixed = TRUE)
     expect_false(grepl("degree", note, fixed = TRUE))
   }
   expect_identical(df.residual(fits$weighted), 24L)
@@ -767,7 +767,7 @@ test_that("the F cell is 'value (q, df)', df the residual df of its own model", 
   expect_match(out, .pf_cell(m2$estimate, 1, df.residual(g30)), fixed = TRUE)
   expect_match(
     attr(two, "note"),
-    "F = partial F statistic (Type II);",
+    nb("F = partial F statistic (Type II);"),
     fixed = TRUE
   )
 
@@ -804,7 +804,7 @@ test_that("the F cell is 'value (q, df)', df the residual df of its own model", 
   )
   expect_match(
     attr(uv, "note"),
-    "F = partial F statistic (Type II);",
+    nb("F = partial F statistic (Type II);"),
     fixed = TRUE
   )
 
@@ -826,8 +826,11 @@ test_that("the F cell is 'value (q, df)', df the residual df of its own model", 
     df.residual(lb)
   )
   st_note <- attr(st, "note")
-  expect_match(st_note, "F = partial F statistic (Type II).", fixed = TRUE)
-  expect_identical(lengths(regmatches(st_note, gregexpr("F = ", st_note))), 1L)
+  expect_match(st_note, nb("F = partial F statistic (Type II)."), fixed = TRUE)
+  expect_identical(
+    lengths(regmatches(st_note, gregexpr(nb("F = "), st_note))),
+    1L
+  )
   expect_false(grepl("degree", st_note, fixed = TRUE))
 
   # French: the decimal comma in the statistic, the df unchanged.
@@ -839,7 +842,11 @@ test_that("the F cell is 'value (q, df)', df the residual df of its own model", 
     .pf_cell_of(fr, "cyl:"),
     .pf_cell(r$estimate, 2, df.residual(fits$gamma), mark = ",")
   )
-  expect_match(attr(fr, "note"), "F = statistique F partielle", fixed = TRUE)
+  expect_match(
+    attr(fr, "note"),
+    nb("F = statistique F partielle"),
+    fixed = TRUE
+  )
   expect_false(grepl("libert", attr(fr, "note"), fixed = TRUE))
 })
 

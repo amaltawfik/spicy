@@ -40,7 +40,7 @@ test_that("the compact thresholds footer follows the mark", {
   fr <- .ft_frame("polr", list(thresholds = .ft_thresholds()))
   expect_identical(
     spicy:::build_ordinal_thresholds_footer_block_from_frames(list(fr)),
-    "Thresholds: 1|2 = -1.34, 2|3 = 1.25, 3|4 = 3.47."
+    nb("Thresholds: 1|2 = -1.34, 2|3 = 1.25, 3|4 = 3.47.")
   )
   # Under a comma the cut-points are separated by a semicolon, which no
   # decimal comma can be mistaken for.
@@ -49,7 +49,7 @@ test_that("the compact thresholds footer follows the mark", {
       list(fr),
       decimal_mark = ","
     ),
-    "Thresholds: 1|2 = -1,34; 2|3 = 1,25; 3|4 = 3,47."
+    nb("Thresholds: 1|2 = -1,34; 2|3 = 1,25; 3|4 = 3,47.")
   )
 })
 
@@ -67,7 +67,7 @@ test_that("a cut-point LABEL keeps its own punctuation under a comma", {
   )
   expect_identical(
     out,
-    "Thresholds: [-2.73,-0.0666]|(-0.0666,0.756] = -1,72."
+    nb("Thresholds: [-2.73,-0.0666]|(-0.0666,0.756] = -1,72.")
   )
 })
 
@@ -78,14 +78,14 @@ test_that("the Cox concordance footer follows the mark", {
   fr <- .ft_frame("coxph", list(concordance = list(c = 0.6041, se = 0.0312)))
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(list(fr)),
-    "Concordance C = 0.60 (SE = 0.03)."
+    nb("Concordance C = 0.60 (SE = 0.03).")
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(
       list(fr),
       decimal_mark = ","
     ),
-    "Concordance C = 0,60 (SE = 0,03)."
+    nb("Concordance C = 0,60 (SE = 0,03).")
   )
 })
 
@@ -96,14 +96,14 @@ test_that("a concordance without its SE follows the mark too", {
   fr <- .ft_frame("coxph", list(concordance = list(c = 0.6041, se = NA_real_)))
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(list(fr)),
-    "Concordance C = 0.60."
+    nb("Concordance C = 0.60.")
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(
       list(fr),
       decimal_mark = ","
     ),
-    "Concordance C = 0,60."
+    nb("Concordance C = 0,60.")
   )
 })
 
@@ -117,14 +117,14 @@ test_that("the survreg scale follows the mark", {
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(list(fr)),
-    "Distribution: Weibull; scale = 0.75."
+    nb("Distribution: Weibull; scale = 0.75.")
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(
       list(fr),
       decimal_mark = ","
     ),
-    "Distribution: Weibull; scale = 0,75."
+    nb("Distribution: Weibull; scale = 0,75.")
   )
 })
 
@@ -138,14 +138,14 @@ test_that("the flexsurv auxiliary parameters follow the mark", {
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(list(fr)),
-    "Distribution: Weibull; shape = 1.33, scale = 531.05."
+    nb("Distribution: Weibull; shape = 1.33, scale = 531.05.")
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(
       list(fr),
       decimal_mark = ","
     ),
-    "Distribution: Weibull; shape = 1,33, scale = 531,05."
+    nb("Distribution: Weibull; shape = 1,33, scale = 531,05.")
   )
 })
 
@@ -161,14 +161,14 @@ test_that("a small flexsurv parameter keeps two significant digits, never 0.00",
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(list(fr)),
-    "Distribution: Gompertz; shape = 0.0014, rate = 0.00024."
+    nb("Distribution: Gompertz; shape = 0.0014, rate = 0.00024.")
   )
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(
       list(fr),
       decimal_mark = ","
     ),
-    "Distribution: Gompertz; shape = 0,0014, rate = 0,00024."
+    nb("Distribution: Gompertz; shape = 0,0014, rate = 0,00024.")
   )
 })
 
@@ -183,8 +183,8 @@ test_that("the per-model survival lines all follow the mark", {
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(frames, decimal_mark = ","),
     paste0(
-      "Model 1: Concordance C = 0,60 (SE = 0,03).\n",
-      "Model 2: Distribution: Weibull; scale = 0,75."
+      nb("Model 1: Concordance C = 0,60 (SE = 0,03).\n"),
+      nb("Model 2: Distribution: Weibull; scale = 0,75.")
     )
   )
 })
@@ -233,22 +233,26 @@ test_that("the predictive-accuracy SEs follow the mark", {
   d <- .ft_loo_diag()
   expect_identical(
     spicy:::.stan_loo_text(d),
-    "Predictive accuracy by PSIS-LOO / WAIC; SE(ELPD) = 12.3; SE(WAIC) = 12.0."
+    nb(
+      "Predictive accuracy by PSIS-LOO / WAIC; SE(ELPD) = 12.3; SE(WAIC) = 12.0."
+    )
   )
   expect_identical(
     spicy:::.stan_loo_text(d, ","),
-    "Predictive accuracy by PSIS-LOO / WAIC; SE(ELPD) = 12,3; SE(WAIC) = 12,0."
+    nb(
+      "Predictive accuracy by PSIS-LOO / WAIC; SE(ELPD) = 12,3; SE(WAIC) = 12,0."
+    )
   )
 })
 
 test_that("each predictive-accuracy method names itself alone", {
   expect_identical(
     spicy:::.stan_loo_text(.ft_loo_diag(has_waic = FALSE)),
-    "Predictive accuracy by PSIS-LOO; SE(ELPD) = 12.3."
+    nb("Predictive accuracy by PSIS-LOO; SE(ELPD) = 12.3.")
   )
   expect_identical(
     spicy:::.stan_loo_text(.ft_loo_diag(has_elpd = FALSE)),
-    "Predictive accuracy by WAIC; SE(WAIC) = 12.0."
+    nb("Predictive accuracy by WAIC; SE(WAIC) = 12.0.")
   )
 })
 
@@ -257,10 +261,10 @@ test_that("the reliability caveats follow the mark and carry no R code", {
   dot <- spicy:::.stan_loo_text(d)
   com <- spicy:::.stan_loo_text(d, ",")
   # The quoted THRESHOLDS are prose and follow the mark ...
-  expect_match(dot, "(Pareto k > 0.70)", fixed = TRUE)
-  expect_match(com, "(Pareto k > 0,70)", fixed = TRUE)
-  expect_match(dot, "(p_waic > 0.4)", fixed = TRUE)
-  expect_match(com, "(p_waic > 0,4)", fixed = TRUE)
+  expect_match(dot, nb("(Pareto k > 0.70)"), fixed = TRUE)
+  expect_match(com, nb("(Pareto k > 0,70)"), fixed = TRUE)
+  expect_match(dot, nb("(p_waic > 0.4)"), fixed = TRUE)
+  expect_match(com, nb("(p_waic > 0,4)"), fixed = TRUE)
   # ... and the note carries no R code: the remedies are for the
   # analyst and live in the warnings of .stan_info().
   expect_no_match(dot, "`", fixed = TRUE)
@@ -281,18 +285,18 @@ test_that("the sampler diagnostics follow the mark, targets included", {
   expect_identical(
     spicy:::.stan_convergence_text(d),
     paste0(
-      "Sampler diagnostics: max R-hat = 1.034 (target < 1.01); ",
-      "min ESS = 120 (target > 400); 5 divergent transitions; ",
-      "min E-BFMI = 0.12 (target > 0.2). Do not report as-is; ",
+      nb("Sampler diagnostics: max R-hat = 1.034 (target < 1.01); "),
+      nb("min ESS = 120 (target > 400); 5 divergent transitions; "),
+      nb("min E-BFMI = 0.12 (target > 0.2). Do not report as-is; "),
       "run longer or reparameterize (Vehtari et al. 2021)."
     )
   )
   expect_identical(
     spicy:::.stan_convergence_text(d, ","),
     paste0(
-      "Sampler diagnostics: max R-hat = 1,034 (target < 1,01); ",
-      "min ESS = 120 (target > 400); 5 divergent transitions; ",
-      "min E-BFMI = 0,12 (target > 0,2). Do not report as-is; ",
+      nb("Sampler diagnostics: max R-hat = 1,034 (target < 1,01); "),
+      nb("min ESS = 120 (target > 400); 5 divergent transitions; "),
+      nb("min E-BFMI = 0,12 (target > 0,2). Do not report as-is; "),
       "run longer or reparameterize (Vehtari et al. 2021)."
     )
   )
@@ -349,17 +353,17 @@ test_that("the Bayesian footers replay the producer under the mark", {
   )
   expect_match(
     spicy:::build_loo_footer_block_from_frames(list(fr)),
-    "SE(ELPD) = 12.3",
+    nb("SE(ELPD) = 12.3"),
     fixed = TRUE
   )
   expect_match(
     spicy:::build_loo_footer_block_from_frames(list(fr), decimal_mark = ","),
-    "SE(ELPD) = 12,3",
+    nb("SE(ELPD) = 12,3"),
     fixed = TRUE
   )
   expect_match(
     spicy:::build_convergence_footer_block_from_frames(list(fr)),
-    "max R-hat = 1.034",
+    nb("max R-hat = 1.034"),
     fixed = TRUE
   )
   expect_match(
@@ -367,7 +371,7 @@ test_that("the Bayesian footers replay the producer under the mark", {
       list(fr),
       decimal_mark = ","
     ),
-    "max R-hat = 1,034",
+    nb("max R-hat = 1,034"),
     fixed = TRUE
   )
 })
@@ -413,7 +417,7 @@ test_that("the rq tau is written in the mark while its prefix key stays at the p
     paste0("Quantile regression (", tau_sym, " = 0.25)")
   )
   for (dm in c(".", ",")) {
-    shown <- paste0("Quantile regression (", tau_sym, " = 0", dm, "25)")
+    shown <- paste0("Quantile regression (", tau_sym, nb(" = 0"), dm, "25)")
     tbl <- table_regression(fit, decimal_mark = dm)
     expect_match(attr(tbl, "title"), shown, fixed = TRUE)
     expect_match(attr(tbl, "note"), paste0(shown, "."), fixed = TRUE)
@@ -424,8 +428,8 @@ test_that("the rq tau is written in the mark while its prefix key stays at the p
     table_regression(list(fit, fit_75), decimal_mark = ","),
     "note"
   )
-  expect_match(note, paste0("(", tau_sym, " = 0,25)"), fixed = TRUE)
-  expect_match(note, paste0("(", tau_sym, " = 0,75)"), fixed = TRUE)
+  expect_match(note, paste0("(", tau_sym, nb(" = 0,25)")), fixed = TRUE)
+  expect_match(note, paste0("(", tau_sym, nb(" = 0,75)")), fixed = TRUE)
 })
 
 
@@ -433,18 +437,22 @@ test_that("the rq tau is written in the mark while its prefix key stays at the p
 
 test_that("the panel p drops its leading zero under a point", {
   # Decision 46, point 2: this line used to write "= 0.500" while every
-  # p cell in the table above it wrote ".500".
-  expect_identical(spicy:::format_p_value_for_panel(0.5), "= .500")
-  expect_identical(spicy:::format_p_value_for_panel(0.0342), "= .034")
-  expect_identical(spicy:::format_p_value_for_panel(1e-5), "< .001")
-  expect_identical(spicy:::format_p_value_for_panel(NA_real_), "= NA")
+  # p cell in the table above it wrote ".500". The sign takes a no-break
+  # space before its value.
+  expect_identical(spicy:::format_p_value_for_panel(0.5), "=\u00A0.500")
+  expect_identical(spicy:::format_p_value_for_panel(0.0342), "=\u00A0.034")
+  expect_identical(spicy:::format_p_value_for_panel(1e-5), "<\u00A0.001")
+  expect_identical(spicy:::format_p_value_for_panel(NA_real_), "=\u00A0NA")
 })
 
 test_that("the panel p keeps its leading zero under a comma", {
   # The only form the SI brochure admits (BIPM 9th ed., 5.4.4).
-  expect_identical(spicy:::format_p_value_for_panel(0.5, ","), "= 0,500")
-  expect_identical(spicy:::format_p_value_for_panel(0.0342, ","), "= 0,034")
-  expect_identical(spicy:::format_p_value_for_panel(1e-5, ","), "< 0,001")
+  expect_identical(spicy:::format_p_value_for_panel(0.5, ","), "=\u00A00,500")
+  expect_identical(
+    spicy:::format_p_value_for_panel(0.0342, ","),
+    "=\u00A00,034"
+  )
+  expect_identical(spicy:::format_p_value_for_panel(1e-5, ","), "<\u00A00,001")
 })
 
 test_that("an explicit p_style outranks the mark on the panel p", {
@@ -452,14 +460,14 @@ test_that("an explicit p_style outranks the mark on the panel p", {
   # under any mark, in both directions.
   spicy:::.style_push(list(p_style = "standard"))
   withr::defer(spicy:::.style_pop())
-  expect_identical(spicy:::format_p_value_for_panel(0.5), "= 0.500")
-  expect_identical(spicy:::format_p_value_for_panel(1e-5), "< 0.001")
+  expect_identical(spicy:::format_p_value_for_panel(0.5), "=\u00A00.500")
+  expect_identical(spicy:::format_p_value_for_panel(1e-5), "<\u00A00.001")
 })
 
 test_that("an apa p_style drops the zero even under a comma", {
   spicy:::.style_push(list(p_style = "apa"))
   withr::defer(spicy:::.style_pop())
-  expect_identical(spicy:::format_p_value_for_panel(0.5, ","), "= ,500")
+  expect_identical(spicy:::format_p_value_for_panel(0.5, ","), "=\u00A0,500")
 })
 
 test_that("the random-effects footer sentence carries the new p", {
@@ -487,7 +495,7 @@ test_that("the random-effects footer sentence carries the new p", {
     paste0(
       "Random effects (REML): LR test vs linear regression, ",
       chibar2,
-      "(1) = 2.77, p = .153."
+      nb("(1) = 2.77, p = .153.")
     )
   )
   expect_identical(
@@ -495,7 +503,7 @@ test_that("the random-effects footer sentence carries the new p", {
     paste0(
       "Random effects (REML): LR test vs linear regression, ",
       chibar2,
-      "(1) = 2,77, p = 0,153."
+      nb("(1) = 2,77, p = 0,153.")
     )
   )
 })
@@ -527,8 +535,8 @@ test_that("a huge or missing aux parameter renders as sprintf did", {
     )
   )
   out <- spicy:::build_survival_footer_block_from_frames(list(fr))
-  expect_match(out, "scale = 61060822.37", fixed = TRUE)
-  expect_match(out, "shape = NA", fixed = TRUE)
+  expect_match(out, nb("scale = 61060822.37"), fixed = TRUE)
+  expect_match(out, nb("shape = NA"), fixed = TRUE)
   expect_false(grepl("e+07", out, fixed = TRUE))
   fr2 <- .ft_frame(
     "survreg",
@@ -536,7 +544,7 @@ test_that("a huge or missing aux parameter renders as sprintf did", {
   )
   expect_match(
     spicy:::build_survival_footer_block_from_frames(list(fr2)),
-    "scale = 10000000.00",
+    nb("scale = 10000000.00"),
     fixed = TRUE
   )
 })

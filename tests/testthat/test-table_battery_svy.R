@@ -158,7 +158,7 @@ test_that("a design with weights alone gives the weighted proportions by hand", 
       "Note. Design: simple random sample; 9 degrees of freedom.",
       "Percentages are row percentages estimated under the design.",
       "Base: respondents who answered the item.",
-      "n = observed (unweighted) count."
+      nb("n = observed (unweighted) count.")
     )
   )
 })
@@ -245,7 +245,7 @@ test_that("the French table translates its title, the note and the missing colum
   )
   expect_match(
     note,
-    "n = effectif observ\u00e9 (non pond\u00e9r\u00e9).",
+    nb("n = effectif observ\u00e9 (non pond\u00e9r\u00e9)."),
     fixed = TRUE
   )
 })
