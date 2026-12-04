@@ -601,7 +601,8 @@ align_frames <- function(
 # cell rule of `.reg_term_meta()`. Under R's default coding neither case
 # arises and nothing moves.
 .reg_ame_on_coef_levels <- function(cl) {
-  is_ame <- cl$estimate_type %in% "ame" &
+  is_ame <- cl$estimate_type %in%
+    "ame" &
     !is.na(cl$factor_term) &
     !.reg_is_block(cl$factor_term)
   if (!any(is_ame)) {
