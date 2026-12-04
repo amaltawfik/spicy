@@ -70,7 +70,7 @@ table note.}
 \code{"n"} is the per-predictor sample size. The multivariable group
 carries no \code{n} column (its single \code{n} is a fit-statistics row,
 as in the reference layouts). For binary outcomes, add
-\code{"n_events"} for outcome event counts as \code{events/N} per factor
+\code{"n_events"} for outcome event counts as \code{events/total} per factor
 level (each column group counts on its own estimation sample).
 For \code{method = "lm"}, add \code{"r2"} (and/or \code{"adj_r2"}) for the
 share of outcome variance each predictor explains \strong{on its

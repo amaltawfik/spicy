@@ -827,7 +827,7 @@ build_column_spec <- function(
       fields = "n_obs",
       header_short = lab("header_n_lower")
     ),
-    # Outcome event counts "events/N" per factor level (reference row
+    # Outcome event counts "events/total" per factor level (reference row
     # included), model totals on continuous rows. Binomial outcomes
     # only -- the orchestrator gate errors otherwise.
     n_events = list(
@@ -1270,7 +1270,7 @@ build_body_row <- function(
     # this row is its reference level here -- en-dash conveys
     # "reference, no estimate by design". Event counts are exempt:
     # they are DATA about the level, not an estimate, and the
-    # reference category's events/N is exactly what STROBE item 16
+    # reference category's events/total is exactly what STROBE item 16
     # asks readers to see (gtsummary's add_nevent shows it too).
     if (
       isTRUE(long_row$is_reference[1L]) &&
@@ -1470,7 +1470,7 @@ format_cell_value <- function(
     return(paste0(val_str, .format_df_suffix(df_val, decimal_mark)))
   }
 
-  # Outcome event counts: "events/N" (STROBE item 16 / NEJM
+  # Outcome event counts: "events/total" (STROBE item 16 / NEJM
   # "no. of events/total no." style). Both integers; blank (not
   # en-dash) when the frame carries no event data for the row.
   if (

@@ -293,7 +293,7 @@ recomputation.
 The `respiratory` trial (111 patients, four visits) illustrates the
 full workflow for a binary outcome. `exponentiate = TRUE` displays
 population-averaged odds ratios, and the opt-in `"n_events"` column
-adds events/N per group -- computed on the estimation sample:
+adds events/total per group -- computed on the estimation sample:
 
 ```{r binomial}
 data(respiratory, package = "geepack")

@@ -1,4 +1,4 @@
-# show_columns = "n_events": outcome event counts as "events/N" per
+# show_columns = "n_events": outcome event counts as "events/total" per
 # factor level (reference row included), model totals on continuous
 # rows (spec: dev/show_counts_spec.md, validated 2026-07-09; format
 # settled by the STROBE item 16 / NEJM "no. of events/total no."
@@ -15,7 +15,7 @@
 }
 
 
-test_that("events/N cells match direct counts on the estimation sample", {
+test_that("events/total cells match direct counts on the estimation sample", {
   d <- .nev_soc()
   fit <- stats::glm(smoking ~ age + sex, family = stats::binomial(), data = d)
   mf <- stats::model.frame(fit)
@@ -50,7 +50,7 @@ test_that("the reference row shows its counts, not an en-dash", {
   # The printed table: its columns are the displayed cells.
   df <- structure(tbl, class = "data.frame")
   ref_row <- df[grepl("Female", df$Variable, fixed = TRUE), ]
-  ev_col <- names(df)[grepl("Events/N", names(df), fixed = TRUE)]
+  ev_col <- names(df)[grepl("Events/total", names(df), fixed = TRUE)]
   expect_identical(length(ev_col), 1L)
   expect_match(ref_row[[ev_col]], "^\\s*131/606\\s*$")
   # The estimate cell keeps the reference en-dash.
@@ -62,12 +62,12 @@ test_that("the reference row shows its counts, not an en-dash", {
   ref_num <- num[num$.row_role == "reference", ]
   expect_identical(nrow(ref_num), 1L)
   expect_identical(ref_num$level, "Female")
-  expect_equal(ref_num[["Events/N"]], 131)
-  expect_equal(ref_num[["Events/N: N"]], 606)
+  expect_equal(ref_num[["Events/total"]], 131)
+  expect_equal(ref_num[["Events/total: total"]], 606)
   expect_true(is.na(ref_num$B))
   male <- num[num$.row_role == "level", ]
-  expect_equal(male[["Events/N"]], 118)
-  expect_equal(male[["Events/N: N"]], 569)
+  expect_equal(male[["Events/total"]], 118)
+  expect_equal(male[["Events/total: total"]], 569)
 })
 
 
@@ -189,18 +189,18 @@ test_that("non-binary outcomes are refused with the model named", {
 })
 
 
-test_that("n_events is opt-in: default layouts show no Events/N", {
+test_that("n_events is opt-in: default layouts show no Events/total", {
   d <- .nev_soc()
   fit <- stats::glm(smoking ~ age + sex, family = stats::binomial(), data = d)
   out <- paste(capture.output(print(table_regression(fit))), collapse = "\n")
-  expect_false(grepl("Events/N", out, fixed = TRUE))
+  expect_false(grepl("Events/total", out, fixed = TRUE))
   out_uv <- paste(
     capture.output(print(
       table_regression_uv(d, outcome = smoking, predictors = c(age, sex))
     )),
     collapse = "\n"
   )
-  expect_false(grepl("Events/N", out_uv, fixed = TRUE))
+  expect_false(grepl("Events/total", out_uv, fixed = TRUE))
 })
 
 

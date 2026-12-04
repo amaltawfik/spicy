@@ -107,7 +107,7 @@ exist: name the one you want in \code{show_fit_stats}.
 \item Sample columns: \code{"n"} -- per-row n, headed "n", populated by
 \code{\link[=table_regression_uv]{table_regression_uv()}} screens (each predictor block is its
 own fit); models without per-row n data drop the column.
-\code{"n_events"} -- outcome event counts as \code{events/N}, per
+\code{"n_events"} -- outcome event counts as \code{events/total}, per
 factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
 sample (STROBE item 16's "data behind the measures of association";

@@ -633,8 +633,8 @@ test_that("the read-through headers and row labels follow the language", {
     table_regression(fit, show_columns = c("n_events", "b", "p"))
   )
   expect_identical(
-    reg$col_meta[["Events/N"]]$display_label,
-    "\u00C9v\u00E9nements/N"
+    reg$col_meta[["Events/total"]]$display_label,
+    "\u00C9v\u00E9nements/total"
   )
   cox <- survival::coxph(
     survival::Surv(time, status) ~ age,

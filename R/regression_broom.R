@@ -209,7 +209,7 @@ glance.spicy_regression_table <- function(x, ...) {
 #' a coefficient is split into its two bounds (`"95% CI LL"`,
 #' `"95% CI UL"`), a fit statistic sits in the first column of its
 #' model, and a cell of events over a total (`n_events`) keeps the
-#' events in its column and the total beside it (`"<column>: N"`). With
+#' events in its column and the total beside it (`"<column>: total"`). With
 #' several models each column name starts with the model's label. The
 #' note, as printed, is kept in `attr(, "note")`. `as_tibble()` returns
 #' the same table as a tibble.
@@ -313,8 +313,8 @@ as_tibble.spicy_regression_table <- function(x, ...) {
 }
 
 # The cells of the typed view that print two numbers: the `n_events`
-# column holds the events and displays "events/N". Its total travels
-# beside it as `"<column>: N"`, the sub-column grammar of the typed view
+# column holds the events and displays "events/total". Its total travels
+# beside it as `"<column>: total"`, the sub-column grammar of the typed view
 # ("95% CI: LL"). Read off the long frame -- the model of the column, the
 # term (or the factor and its level) of the row -- never parsed back from
 # the displayed string.
@@ -343,7 +343,7 @@ as_tibble.spicy_regression_table <- function(x, ...) {
         total[[i]] <- as.numeric(sub$events_n[hit[[1L]]])
       }
     }
-    parts[[nm]] <- stats::setNames(list(total), paste0(nm, ": N"))
+    parts[[nm]] <- stats::setNames(list(total), paste0(nm, ": total"))
   }
   parts
 }

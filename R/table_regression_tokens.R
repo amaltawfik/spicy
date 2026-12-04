@@ -107,7 +107,7 @@
 #'   \item Sample columns: `"n"` -- per-row n, headed "n", populated by
 #'     [table_regression_uv()] screens (each predictor block is its
 #'     own fit); models without per-row n data drop the column.
-#'     `"n_events"` -- outcome event counts as `events/N`, per
+#'     `"n_events"` -- outcome event counts as `events/total`, per
 #'     factor level (reference row included) and model totals on
 #'     continuous rows, computed on each model's own estimation
 #'     sample (STROBE item 16's "data behind the measures of association";

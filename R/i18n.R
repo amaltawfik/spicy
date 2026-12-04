@@ -255,7 +255,7 @@
   symbol_lambda = "\u03BB",
 
   # -- table_regression(): column headers -----------------------------------
-  header_events_n = "Events/N",
+  header_events_n = "Events/total",
   header_b = "B",
   # The coefficient header of a table of outcomes whose blocks are on
   # different scales (B, OR, IRR): each outcome then names its measure,

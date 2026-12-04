@@ -156,7 +156,7 @@
   header_ci_ul = "LS",
 
   # -- table_regression(): column headers -----------------------------------
-  header_events_n = "\u00C9v\u00E9nements/N",
+  header_events_n = "\u00C9v\u00E9nements/total",
   header_estimate = "Estimation",
   label_outcome_measure = "%s (%s)",
   header_df = "ddl",

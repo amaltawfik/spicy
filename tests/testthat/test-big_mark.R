@@ -273,7 +273,7 @@ test_that("the rich engines carry the grouped, aligned counts", {
   expect_match(typ, "4,100", fixed = TRUE)
 })
 
-test_that("a fit statistic in the Events/N column keeps its decimals, grouped", {
+test_that("a fit statistic in the Events/total column keeps its decimals, grouped", {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("openxlsx2")
   d <- bm_data()

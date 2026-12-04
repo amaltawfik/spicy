@@ -50,7 +50,7 @@
     # Per-row N (populated by univariable-screening frames, where each
     # predictor block is its own fit; blank for ordinary models)
     "n",
-    # Outcome event counts "events/N" per factor level, model totals
+    # Outcome event counts "events/total" per factor level, model totals
     # on continuous rows (binomial outcomes only; STROBE item 16)
     "n_events",
     # Average marginal effects (AME); ame_df is the df of their t tests

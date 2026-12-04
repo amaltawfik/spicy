@@ -1,7 +1,7 @@
 # Parity of the Excel (.xlsx) engine with the console, on the cells the
 # audit found defective:
 #
-#   * `show_columns = "n_events"` -- the "events/N" composite was
+#   * `show_columns = "n_events"` -- the "events/total" composite was
 #     written as a bare numerator, and the reference row's counts were
 #     overwritten by the en-dash reserved for "no estimate here";
 #   * `stars = TRUE` -- the workbook carried the star legend in its
@@ -179,7 +179,7 @@
 
 # ---- (a) n_events: the composite, and the reference row's counts ---------
 
-test_that("the events/N composite reaches the Excel cells intact", {
+test_that("the events/total composite reaches the Excel cells intact", {
   .xl_skip()
   d <- .xl_data()
   fit <- glm(smoking ~ age + sex, data = d, family = binomial)
@@ -192,7 +192,7 @@ test_that("the events/N composite reaches the Excel cells intact", {
 
   # Console oracle: both the numerator AND the denominator, on every
   # row, reference level included.
-  expect_equal(trimws(tab[["Events/N"]][1L]), "249/1175")
+  expect_equal(trimws(tab[["Events/total"]][1L]), "249/1175")
   expect_equal(.xl_at(m, 4L, "B"), "249/1175")
   ref <- .xl_row(m, "Female (ref.)")
   expect_equal(unname(ref[["B"]]), "131/606")

@@ -114,7 +114,7 @@
 #                                   # value formats normally. Carries
 #                                   # composite cells no single number
 #                                   # can express -- today the
-#                                   # "events/N" counts of the
+#                                   # "events/total" counts of the
 #                                   # `n_events` token, a change test
 #                                   # with its df, "12.38 (1, 29)", a
 #                                   # partial chi-square or partial F
@@ -1364,7 +1364,7 @@ build_structured_body <- function(
 
   for (e in expanded) {
     cs <- e$cs
-    # Outcome event counts are a COMPOSITE cell ("events/N"): the typed
+    # Outcome event counts are a COMPOSITE cell ("events/total"): the typed
     # body carries the numerator, the display override carries the
     # string the console prints. Reference levels keep theirs -- the
     # counts are data about the level, not an estimate (STROBE item 16),
@@ -2066,7 +2066,7 @@ build_structured_body <- function(
   decimal_mark = ".",
   star = ""
 ) {
-  # Per-cell display override (composite cells: the "events/N" counts).
+  # Per-cell display override (composite cells: the "events/total" counts).
   # It outranks every rule below, including the en-dash -- the override
   # exists precisely because no single number expresses the cell.
   disp <- col_meta_entry[["display_cells"]]
@@ -2131,7 +2131,7 @@ build_structured_body <- function(
     precision <- .style_p_decimals(val, precision)
   }
   # A fit-statistic row is a count by its own token, as in the console:
-  # an AIC in the Events/N column keeps its decimals.
+  # an AIC in the Events/total column keeps its decimals.
   is_count <- if (is.null(cfmt$fit_stat)) {
     isTRUE(col_meta_entry$token %in% c("n", "n_events"))
   } else {

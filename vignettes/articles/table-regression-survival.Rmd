@@ -121,7 +121,7 @@ Reading the table:
   "concordance", "aic")` moves it into the fit block as a row, and out
   of the footer. The `n_events` token also renders as a per-level
   *column* — `show_columns = c("n_events", "b", "ci", "p")` gives
-  events/N next to each hazard ratio, the univariable screen below
+  events/total next to each hazard ratio, the univariable screen below
   uses it, and binomial tables share the convention (see the core
   article).
 
@@ -340,7 +340,7 @@ table_regression_uv(lung2, outcome = Surv(time, status),
                     show_columns = c("n", "n_events", "b", "ci", "p"))
 ```
 
-The `Events/N` column carries the information a survival reader
+The `Events/total` column carries the information a survival reader
 checks first — 53 of the 90 women died against 110 of the 136 men —
 and the paired columns support the screen's real question: **does
 adjustment move an estimate?** Age is the instructive row. Alone it

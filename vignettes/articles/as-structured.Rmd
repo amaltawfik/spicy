@@ -217,7 +217,7 @@ and a marker attached to a cell. Both travel in the contract, so a
 renderer never has to reconstruct them from the printed table.
 
 The event counts requested with `show_columns = "n_events"` print
-as `events/N`. The body keeps the numerator as a number, and the
+as `events/total`. The body keeps the numerator as a number, and the
 column's `display_cells` carries the string of each cell -- `NA`
 where the number formats normally, as on the fit-statistics rows in
 that same column:
@@ -228,8 +228,8 @@ counts <- table_regression(
   show_columns = c("n_events", "b", "p")
 )
 sc <- as_structured(counts)
-sc$body[["Events/N"]]
-sc$col_meta[["Events/N"]]$display_cells
+sc$body[["Events/total"]]
+sc$col_meta[["Events/total"]]$display_cells
 ```
 
 Read the two together on the reference row: the level has 437

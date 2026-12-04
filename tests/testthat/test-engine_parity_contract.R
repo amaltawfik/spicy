@@ -4,7 +4,7 @@
 # conventions. The batteries below pin the four artifacts the display
 # layer used to keep to itself:
 #
-#   * composite cells -- the "events/N" counts of `show_columns =
+#   * composite cells -- the "events/total" counts of `show_columns =
 #     "n_events"`, including the reference level's own counts (the
 #     reference en-dash means "no estimate by design", which does not
 #     apply to a count);
@@ -96,9 +96,9 @@
 }
 
 
-# ---- composite cells: events/N -------------------------------------------
+# ---- composite cells: events/total ---------------------------------------
 
-test_that("n_events renders as events/N in every engine, reference rows kept", {
+test_that("n_events renders as events/total in every engine, reference rows kept", {
   fit <- .ep_glm()
   build <- function(o) {
     table_regression(fit, show_columns = c("n_events", "b", "p"), output = o)
@@ -118,7 +118,7 @@ test_that("n_events renders as events/N in every engine, reference rows kept", {
   # Console oracle, pinned: the composite on every coefficient row
   # (reference levels included), the model total on the fit-stat row.
   expect_identical(
-    console[["Events/N"]],
+    console[["Events/total"]],
     c(
       "846/1200",
       "846/1200",
@@ -149,18 +149,18 @@ test_that("the structured contract carries the composite as a display override",
   s <- as_structured(
     table_regression(.ep_glm(), show_columns = c("n_events", "b", "p"))
   )
-  meta <- s$col_meta[["Events/N"]]
+  meta <- s$col_meta[["Events/total"]]
   expect_identical(meta$token, "n_events")
   # Typed body keeps the numerator; the override carries the string.
-  expect_identical(s$body[["Events/N"]][1L], 846)
+  expect_identical(s$body[["Events/total"]][1L], 846)
   expect_identical(meta$display_cells[1L], "846/1200")
   expect_length(meta$display_cells, nrow(s$body))
   # Reference rows: value AND override present (they were NA before).
   i_ref <- which(s$body$.row_role == "reference")[1L]
-  expect_identical(s$body[["Events/N"]][i_ref], 437)
+  expect_identical(s$body[["Events/total"]][i_ref], 437)
   expect_identical(meta$display_cells[i_ref], "437/620")
   # The count column is exempt from the reference en-dash: no status.
-  expect_identical(spicy:::.struct_cell_status(s, "Events/N")[i_ref], "")
+  expect_identical(spicy:::.struct_cell_status(s, "Events/total")[i_ref], "")
   expect_identical(s$cell_status[["B"]][i_ref], "reference")
   # Fit-stat rows in the same column format normally (no override).
   expect_true(all(
@@ -765,7 +765,7 @@ test_that("as_structured() reports and guards the contract version", {
 test_that("invariant checks cover the added per-cell components", {
   tbl <- table_regression(.ep_glm(), show_columns = c("n_events", "b"))
   s <- as_structured(tbl)
-  s$col_meta[["Events/N"]]$display_cells <- "846/1200" # too short
+  s$col_meta[["Events/total"]]$display_cells <- "846/1200" # too short
   expect_warning(
     spicy:::.validate_structured(s),
     class = "spicy_internal_invariant"

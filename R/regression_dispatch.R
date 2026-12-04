@@ -2677,7 +2677,7 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
       col_vals <- body[[j]]
       text_rows <- logical(nrow(body))
 
-      # (2) Composite cells (`display_cells`, the "events/N" counts): no
+      # (2) Composite cells (`display_cells`, the "events/total" counts): no
       #     single number expresses them. They exist on reference rows
       #     too -- a reference level HAS events. A change test or a
       #     term-level test and its df ("12.38 (1, 29)", "18.08 (1, 28)")
@@ -3405,7 +3405,7 @@ output_word <- function(rendered, word_path, word_template = NULL) {
 #' * `col_meta` -- per-column metadata keyed by structured column
 #'   name (token, model_id, precision, p-style, below-threshold,
 #'   CI pair / role / label). A column whose cells cannot be
-#'   reconstructed from one number -- the `"events/N"` counts of
+#'   reconstructed from one number -- the `"events/total"` counts of
 #'   `show_columns = "n_events"`, a change test with its degrees of
 #'   freedom (`"12.38 (1, 29)"`, the statistic in `body`), a partial
 #'   chi-square or partial F with its degrees of freedom (`"4.52 (2)"`,

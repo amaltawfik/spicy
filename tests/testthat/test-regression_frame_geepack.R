@@ -715,7 +715,7 @@ test_that("geeglm: AME oracle pin holds on the logit scale too", {
 
 # ---- 7. Outcome event counts (binomial GEE) ------------------------------
 
-test_that("geeglm binomial: n_events column carries events/N per level", {
+test_that("geeglm binomial: n_events column carries events/total per level", {
   fit <- .fit_gee_binomial()
   out <- table_regression(fit, show_columns = c("n_events", "b", "p"))
   df_out <- structure(out, class = "data.frame")
@@ -724,7 +724,7 @@ test_that("geeglm binomial: n_events column carries events/N per level", {
   total <- sprintf("%d/%d", sum(mf$outcome), nrow(mf))
   expect_identical(trimws(df_out[df_out[[1L]] == "age", 2L]), total)
   # ... and each factor level (reference row included) its own
-  # events/N on the estimation sample (2026-07 GEE review: the
+  # events/total on the estimation sample (2026-07 GEE review: the
   # original test asserted only the total). The reference level
   # renders with the "(ref.)" marker.
   for (lv in levels(mf$treat)) {

@@ -130,7 +130,7 @@ spicy](https://amaltawfik.github.io/spicy/articles/spicy.html).
 - **One table, every output, verified.** The console rendering and the
   gt, tinytable, flextable, Word, Excel, and clipboard outputs are kept
   cell-for-cell identical by dedicated parity test batteries --
-  significance stars, `events/N` counts, reference rows, block
+  significance stars, `events/total` counts, reference rows, block
   structure, captions, and disclosure notes included. What you publish
   is what you saw.
 - **Numbers validated against reference implementations.** Estimates,

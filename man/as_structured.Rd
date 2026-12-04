@@ -102,7 +102,7 @@ display label keyed by each model's first structured column name.
 \item \code{col_meta} -- per-column metadata keyed by structured column
 name (token, model_id, precision, p-style, below-threshold,
 CI pair / role / label). A column whose cells cannot be
-reconstructed from one number -- the \code{"events/N"} counts of
+reconstructed from one number -- the \code{"events/total"} counts of
 \code{show_columns = "n_events"}, a change test with its degrees of
 freedom (\code{"12.38 (1, 29)"}, the statistic in \code{body}), a partial
 chi-square or partial F with its degrees of freedom (\code{"4.52 (2)"},

@@ -83,7 +83,7 @@
 #'   \item `"risk_diff"`, `"risk_diff_se"`, `"risk_diff_ci"`,
 #'     `"risk_diff_p"`: the difference in cumulative incidence at
 #'     `at_time`. They need `at_time`.
-#'   \item `"n_events"`: the event counts as `events/N`, per factor level
+#'   \item `"n_events"`: the event counts as `events/total`, per factor level
 #'     and as model totals on continuous rows, for right-censored `coxph`
 #'     fits (and binary outcomes outside this family).
 #' }

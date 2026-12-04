@@ -6,13 +6,13 @@ test_that("as.data.frame() of a table without its long frame drops only the tota
   fit <- glm(smoking ~ age + sex, data = sochealth, family = binomial())
   tbl <- table_regression(fit, show_columns = c("n_events", "b", "ci", "p"))
   full <- as.data.frame(tbl)
-  expect_true("Events/N: N" %in% names(full))
-  # The N of "events/N" is read off the long frame, never off the string.
+  expect_true("Events/total: total" %in% names(full))
+  # The total of "events/total" is read off the long frame, never off the string.
   for (long in list(NULL, attr(tbl, "spicy_long")[0L, ])) {
     bare <- tbl
     attr(bare, "spicy_long") <- long
     out <- as.data.frame(bare)
-    expect_identical(names(out), setdiff(names(full), "Events/N: N"))
+    expect_identical(names(out), setdiff(names(full), "Events/total: total"))
     expect_identical(c(out), c(full)[names(out)])
   }
 })

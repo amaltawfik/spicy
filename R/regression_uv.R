@@ -125,7 +125,7 @@
 #'   `"n"` is the per-predictor sample size. The multivariable group
 #'   carries no `n` column (its single `n` is a fit-statistics row,
 #'   as in the reference layouts). For binary outcomes, add
-#'   `"n_events"` for outcome event counts as `events/N` per factor
+#'   `"n_events"` for outcome event counts as `events/total` per factor
 #'   level (each column group counts on its own estimation sample).
 #'   For `method = "lm"`, add `"r2"` (and/or `"adj_r2"`) for the
 #'   share of outcome variance each predictor explains **on its

@@ -106,7 +106,7 @@ p-value. They need \code{tau}.
 \item \code{"risk_diff"}, \code{"risk_diff_se"}, \code{"risk_diff_ci"},
 \code{"risk_diff_p"}: the difference in cumulative incidence at
 \code{at_time}. They need \code{at_time}.
-\item \code{"n_events"}: the event counts as \code{events/N}, per factor level
+\item \code{"n_events"}: the event counts as \code{events/total}, per factor level
 and as model totals on continuous rows, for right-censored \code{coxph}
 fits (and binary outcomes outside this family).
 }

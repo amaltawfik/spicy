@@ -3,7 +3,7 @@
 #
 #   * a multi-model table with `stars = TRUE` -- the legend was
 #     written to the footer while no cell carried a star;
-#   * `show_columns = "n_events"` -- the "events/N" composite lost its
+#   * `show_columns = "n_events"` -- the "events/total" composite lost its
 #     denominator and gained coefficient decimals;
 #   * the reference row of that same table -- its counts were replaced
 #     by the en-dash reserved for "no estimate here";
@@ -118,7 +118,7 @@ test_that("stars reach the Word cells that the footer legend documents", {
 
 # ---- (a) events / N -------------------------------------------------------
 
-test_that("events/N survives the Word engine, reference rows included", {
+test_that("events/total survives the Word engine, reference rows included", {
   .wd_skip()
   d <- .wd_data()
   g1 <- stats::glm(
