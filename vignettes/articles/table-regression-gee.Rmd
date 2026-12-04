@@ -160,7 +160,7 @@ Three things to read off this table:
   the estimand is named, not implied.
 * **The fit statistics** describe the sample the way the GEE
   literature (and Stata's `xtgee` header) does: the number of
-  observations, the number of clusters (`N (Pig)`), and the largest
+  observations, the number of clusters (`Groups (Pig)`), and the largest
   cluster. These are the clusters the sandwich variance is actually
   computed over -- see the section on unsorted data below.
 * **The footer** carries two disclosures. `Std. errors: robust

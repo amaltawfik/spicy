@@ -385,7 +385,7 @@ test_that(".build_structured_fit_stat_rows skips models with no usable target co
 test_that(".build_structured_fit_stat_rows drops n_groups when no model has groups", {
   # The token is requested but the union of grouping factors is empty
   # (no mixed model in the table), so the block emits no row at all
-  # rather than an empty "N ()" line.
+  # rather than an empty "Groups ()" line.
   expanded <- list(list(
     name = "M1: B",
     cs = list(model_id = "M1"),

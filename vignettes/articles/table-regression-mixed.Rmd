@@ -119,7 +119,7 @@ Reading the table, top to bottom:
   5.9 ms per day.
 * The p column of the random-effect rows shows a **dash, by design**
   — see the next section.
-* Below the rule: `n` (observations), **`N (Subject)`** (groups),
+* Below the rule: `n` (observations), **`Groups (Subject)`** (groups),
   and the **Nakagawa marginal / conditional R²** — the variance
   explained by the fixed effects alone versus fixed and random
   together (Nakagawa & Schielzeth 2013). The gap between the two
@@ -372,8 +372,8 @@ p3 <- lmer(strength ~ 1 + (1 | batch/cask), data = Pastes)
 table_regression(p3, show_columns = c("b", "se"))
 ```
 
-Both levels of nesting get their σ row, one `N (cask:batch)` /
-`N (batch)` row counts each
+Both levels of nesting get their σ row, one `Groups (cask:batch)` /
+`Groups (batch)` row counts each
 level, and the footer's chi-bar-squared test covers the random part
 jointly (2 df here); at n = 60, far below the size cap, the Wald SE of
 the variance components is back — and the CI with it, trimmed from this
@@ -458,7 +458,7 @@ rows display (the SE and CI on a variance component are Wald
 quantities and are themselves boundary-fragile — dropping them is a
 defensible editorial choice); `show_re = FALSE` removes the block and
 all random-effects footer lines, leaving a fixed-effects-only table
-(the per-factor `N (<factor>)` and R² fit-stat rows remain):
+(the per-factor `Groups (<factor>)` and R² fit-stat rows remain):
 
 ```{r re-scale}
 table_regression(fit, re_scale = "variance", re_columns = "est")

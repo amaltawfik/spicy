@@ -295,7 +295,7 @@
 #'     fit estimated it (blank under `scale.fix = TRUE`, matching
 #'     geepack's own summary); `"max_cluster_size"` -- the largest
 #'     cluster in the estimation sample (on by default with
-#'     `"n_groups"`, which renders the `N (<id>)` cluster count).
+#'     `"n_groups"`, which renders the `Groups (<id>)` cluster count).
 #'     Cluster statistics count the clusters geepack itself used
 #'     (`geese$clusz`, consecutive runs of `id =` values), so they
 #'     always describe the displayed sandwich inference.

@@ -321,11 +321,11 @@ test_that("geeglm: capability flags (no likelihood machinery)", {
 
 # ---- 3. Rendered table: default fit stats + footer disclosure ------------
 
-test_that("geeglm: default table shows n, N (id), max cluster size", {
+test_that("geeglm: default table shows n, Groups (id), max cluster size", {
   fit <- .fit_gee_gaussian()
   out <- table_regression(fit)
   vars <- out$Variable
-  expect_true("N (Pig)" %in% vars)
+  expect_true("Groups (Pig)" %in% vars)
   expect_true("Max cluster size" %in% vars)
   expect_false(any(grepl("AIC", vars)))
   expect_match(
@@ -752,7 +752,7 @@ test_that("geeglm sits next to an lm in a mixed table (blank alien cells)", {
   fit_lm <- lm(mpg ~ wt, data = mtcars)
   out <- table_regression(list(OLS = fit_lm, GEE = fit_gee))
   vars <- out$Variable
-  expect_true("N (Pig)" %in% vars)
+  expect_true("Groups (Pig)" %in% vars)
   expect_true("Max cluster size" %in% vars)
   expect_true(any(grepl("R²", vars)))
 })
@@ -767,7 +767,7 @@ test_that("geeglm next to a glm keeps the glm defaults (gate carve-out)", {
   out <- table_regression(list(Logit = fit_glm, GEE = fit_gee))
   vars <- out$Variable
   expect_true("AIC" %in% vars)
-  expect_true("N (subject)" %in% vars)
+  expect_true("Groups (subject)" %in% vars)
 })
 
 test_that("geeglm is in the supported-models registry", {

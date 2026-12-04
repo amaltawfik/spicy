@@ -230,8 +230,8 @@ test_that("n_groups fit-stat row leaves a blank cell under a non-mixed model", {
   # The printed table: its columns are the displayed cells.
   tb <- table_regression(list(mm, ml), show_fit_stats = c("nobs", "n_groups"))
 
-  # Shared single grouping factor -> dynamic "N (Subject)" label.
-  ngrow <- which(trimws(tb$Variable) == "N (Subject)")
+  # Shared single grouping factor -> dynamic "Groups (Subject)" label.
+  ngrow <- which(trimws(tb$Variable) == "Groups (Subject)")
   expect_length(ngrow, 1L)
   # Mixed model: numeric group count (oracle: 18 subjects in sleepstudy).
   expect_identical(

@@ -530,7 +530,7 @@ test_that("n_groups counts the absorbed levels of an estimatr fit", {
     show_fit_stats = c("fixed_effects", "nobs", "n_groups")
   )
   lab <- trimws(df[[1L]])
-  i_ng <- which(lab == "N (cyl)")
+  i_ng <- which(lab == "Groups (cyl)")
   expect_length(i_ng, 1L)
   expect_identical(
     trimws(as.character(df[i_ng, 2L])),

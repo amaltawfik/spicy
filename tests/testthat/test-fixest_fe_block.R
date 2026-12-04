@@ -110,8 +110,8 @@ test_that("per-factor group counts triangulate against fixest::fixef", {
     fit,
     show_fit_stats = c("fixed_effects", "nobs", "n_groups")
   ))))
-  i_or <- grep("N (Origin)", out, fixed = TRUE)
-  i_pr <- grep("N (Product)", out, fixed = TRUE)
+  i_or <- grep("Groups (Origin)", out, fixed = TRUE)
+  i_pr <- grep("Groups (Product)", out, fixed = TRUE)
   expect_length(i_or, 1L)
   expect_length(i_pr, 1L)
   expect_match(out[i_or], as.character(n_or))
@@ -237,20 +237,20 @@ test_that("structured and rich engines encode the FE cells correctly", {
 
 test_that("mixed-model n_groups still renders, one row per factor", {
   skip_if_not_installed("lme4")
-  # Single shared factor: historical "N (Subject)" row unchanged.
+  # Single shared factor: historical "Groups (Subject)" row unchanged.
   fit1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
   out1 <- capture.output(print(suppressWarnings(table_regression(fit1))))
-  expect_length(grep("N (Subject)", out1, fixed = TRUE), 1L)
+  expect_length(grep("Groups (Subject)", out1, fixed = TRUE), 1L)
   # Crossed factors: one row per factor (was one crammed cell).
   fit2 <- suppressMessages(lme4::lmer(
     diameter ~ 1 + (1 | plate) + (1 | sample),
     data = lme4::Penicillin
   ))
   out2 <- capture.output(print(suppressWarnings(table_regression(fit2))))
-  expect_length(grep("N (plate)", out2, fixed = TRUE), 1L)
-  expect_length(grep("N (sample)", out2, fixed = TRUE), 1L)
-  expect_match(out2[grep("N (plate)", out2, fixed = TRUE)], "24")
-  expect_match(out2[grep("N (sample)", out2, fixed = TRUE)], "6")
+  expect_length(grep("Groups (plate)", out2, fixed = TRUE), 1L)
+  expect_length(grep("Groups (sample)", out2, fixed = TRUE), 1L)
+  expect_match(out2[grep("Groups (plate)", out2, fixed = TRUE)], "24")
+  expect_match(out2[grep("Groups (sample)", out2, fixed = TRUE)], "6")
 })
 
 

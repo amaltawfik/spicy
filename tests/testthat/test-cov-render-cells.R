@@ -273,7 +273,7 @@ test_that("build_fit_stats_rows -- n_groups row skips a model with no column", {
     n_groups_by_model = list(M1 = c(Subject = 18L), M2 = c(Subject = 20L))
   )
   expect_length(rows, 1L)
-  expect_identical(rows[[1]]$Variable, "N (Subject)")
+  expect_identical(rows[[1]]$Variable, "Groups (Subject)")
   expect_identical(rows[[1]][["Model 1: B"]], "18")
   # M2's 20 never lands anywhere: the frame has no M2 column.
   expect_identical(

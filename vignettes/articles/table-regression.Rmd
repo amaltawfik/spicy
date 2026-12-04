@@ -1129,8 +1129,8 @@ the same conventions as `lm` / `glm`. Below it, a subordinate
 — one per random standard deviation (σ), correlation (ρ), and
 the residual — each with its estimate, SE, and CI in the shared
 coefficient columns. The number of groups — one
-`N (<grouping factor>)` row per grouping factor, here
-`N (Subject)` — and the Nakagawa marginal / conditional R²
+`Groups (<grouping factor>)` row per grouping factor, here
+`Groups (Subject)` — and the Nakagawa marginal / conditional R²
 (Nakagawa & Schielzeth 2013) join the fit-statistic rows, so
 they align per model in a comparison table:
 

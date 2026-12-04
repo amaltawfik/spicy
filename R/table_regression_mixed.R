@@ -57,7 +57,7 @@
 #' `estimate_type = "vc"`, their terms are prefixed `re::`, and the
 #' correlations carry a `::cor` suffix.
 #'
-#' **Fit statistics.** By default, `n`, one `N (<group>)` row per grouping
+#' **Fit statistics.** By default, `n`, one `Groups (<group>)` row per grouping
 #' factor (`"n_groups"`), the `ICC`, the marginal and conditional
 #' R-squared, `AIC` and `BIC`; see *Fit statistics* below.
 #'
@@ -294,7 +294,7 @@
 #' A
 #' `gls` fit gets `n` and `AIC`.
 #' \itemize{
-#'   \item `"n_groups"`: one `N (<group>)` row per grouping factor.
+#'   \item `"n_groups"`: one `Groups (<group>)` row per grouping factor.
 #'   \item `"icc"`: the intraclass correlation of a model with one random
 #'     intercept and no other random term:
 #'     \eqn{\sigma^2_u / (\sigma^2_u + \sigma^2_e)}{var_u / (var_u + var_e)}.

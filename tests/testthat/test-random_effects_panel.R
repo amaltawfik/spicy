@@ -51,7 +51,7 @@ test_that("lmer random-intercept output has structured 'Random effects' panel", 
     fixed = TRUE
   )
   expect_match(combined, " ICC                     │    0.59", fixed = TRUE)
-  expect_match(combined, " N (Subject)             │   18", fixed = TRUE)
+  expect_match(combined, " Groups (Subject)        │   18", fixed = TRUE)
   # chibar2 built from codepoints: the combining macron is invisible in
   # source and easily normalized away by editors.
   chibar2 <- intToUtf8(c(0x03c7, 0x0304, 0x00b2))

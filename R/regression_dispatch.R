@@ -3370,7 +3370,7 @@ output_word <- function(rendered, word_path, word_template = NULL) {
 #'   the fit-statistic token (`"nobs"`, `"r2"`, `"fixed_effects"`,
 #'   ...) on a fit-statistic row.
 #' * `body$.level` -- the factor level (or the absorbed factor of a
-#'   fixed-effects block, or the grouping factor of an `"N (...)"`
+#'   fixed-effects block, or the grouping factor of a `"Groups (...)"`
 #'   row, or the outcome category of a multinomial model's row under the
 #'   header of its term); `NA` outside a factor.
 #' * `body$.row_role` -- what the row *is*: `"coef"`,

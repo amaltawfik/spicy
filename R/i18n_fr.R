@@ -164,6 +164,7 @@
   # -- table_regression(): fit-statistic row labels -------------------------
   fitstat_adj_r2 = "R\u00B2 ajust\u00E9",
   fitstat_n_events = "Nombre d'\u00E9v\u00E9nements",
+  fitstat_n_groups = "Groupes (%s)",
   label_weighted_n = "n pond\u00E9r\u00E9",
   label_r2_within = "intra",
   label_r2_conditional = "conditionnel",

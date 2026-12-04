@@ -134,11 +134,11 @@ test_that("a nested lme renders one RE row and one N row per level", {
   expect_match(out, "\u03C3 Dog (Intercept)", fixed = TRUE)
   expect_match(out, "\u03C3 (Residual)", fixed = TRUE)
 
-  # `n_groups` promises one "N (<factor>)" row per grouping factor, and
+  # `n_groups` promises one "Groups (<factor>)" row per grouping factor, and
   # the composite label says what the 20 units are: Dog-by-Side
   # combinations, not 20 sides.
-  expect_match(out, "N (Side:Dog)", fixed = TRUE)
-  expect_match(out, "N (Dog)", fixed = TRUE)
+  expect_match(out, "Groups (Side:Dog)", fixed = TRUE)
+  expect_match(out, "Groups (Dog)", fixed = TRUE)
 
   ng <- spicy:::as_regression_frame(fit)$info$n_groups
   expect_identical(names(ng), c("Side:Dog", "Dog"))
@@ -234,7 +234,7 @@ test_that("lme and lmer give the same RE keys for the same nested structure", {
     3L
   )
   expect_identical(
-    length(gregexpr("N (", out, fixed = TRUE)[[1L]]),
+    length(gregexpr("Groups (", out, fixed = TRUE)[[1L]]),
     2L
   )
 })

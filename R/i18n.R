@@ -435,7 +435,7 @@
   row_outcome = "Outcome",
   # One hole: the grouping factor (a fixest absorbed factor, a random
   # effect's group). DATA, never translated.
-  fitstat_n_groups = "N (%s)",
+  fitstat_n_groups = "Groups (%s)",
 
   # -- table_regression(): subordinate block footers -------------------------
   # Every one of these names its block through a HOLE filled with

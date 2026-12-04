@@ -172,7 +172,7 @@ are population-averaged (marginal) effects; the footer discloses the
 working correlation structure with its estimated alpha. Wald z
 inference; \code{exponentiate} follows the usual link gates (OR / IRR /
 RR). Default fit statistics report the cluster structure (n,
-\verb{N (<id>)}, largest cluster); the quasi-likelihood information
+\verb{Groups (<id>)}, largest cluster); the quasi-likelihood information
 criteria \code{"qic"} / \code{"qicu"} (Pan 2001) and the \code{"scale"}
 (dispersion) parameter are opt-in -- there is no likelihood, so
 AIC, pseudo-R-squared, \code{nested = TRUE}, and \code{standardized} are

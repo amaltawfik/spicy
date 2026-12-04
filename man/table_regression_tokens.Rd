@@ -293,7 +293,7 @@ estimated scale (dispersion) parameter, shown only when the
 fit estimated it (blank under \code{scale.fix = TRUE}, matching
 geepack's own summary); \code{"max_cluster_size"} -- the largest
 cluster in the estimation sample (on by default with
-\code{"n_groups"}, which renders the \verb{N (<id>)} cluster count).
+\code{"n_groups"}, which renders the \verb{Groups (<id>)} cluster count).
 Cluster statistics count the clusters geepack itself used
 (\code{geese$clusz}, consecutive runs of \verb{id =} values), so they
 always describe the displayed sandwich inference.

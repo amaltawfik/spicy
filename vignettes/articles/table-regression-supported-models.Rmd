@@ -260,7 +260,7 @@ CIs and a native clustered bootstrap as `vcov` options), and the
 `estimatr` fit built with `fixed_effects =` -- render as a default-on
 `Fixed effects:` block -- one Yes / No row per factor, blank for
 models without the concept in a mixed table -- with per-factor
-`N (<factor>)` counts through the opt-in `"n_groups"` token and the
+`Groups (<factor>)` counts through the opt-in `"n_groups"` token and the
 within R-squared through `"within_r2"` (a `fixest` default). See
 [*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 

@@ -82,7 +82,7 @@ In \code{broom::tidy()} the variance-component rows have
 \code{estimate_type = "vc"}, their terms are prefixed \verb{re::}, and the
 correlations carry a \verb{::cor} suffix.
 
-\strong{Fit statistics.} By default, \code{n}, one \verb{N (<group>)} row per grouping
+\strong{Fit statistics.} By default, \code{n}, one \verb{Groups (<group>)} row per grouping
 factor (\code{"n_groups"}), the \code{ICC}, the marginal and conditional
 R-squared, \code{AIC} and \code{BIC}; see \emph{Fit statistics} below.
 }
@@ -325,7 +325,7 @@ is left out. A token named in the call that no model fills is refused.
 A
 \code{gls} fit gets \code{n} and \code{AIC}.
 \itemize{
-\item \code{"n_groups"}: one \verb{N (<group>)} row per grouping factor.
+\item \code{"n_groups"}: one \verb{Groups (<group>)} row per grouping factor.
 \item \code{"icc"}: the intraclass correlation of a model with one random
 intercept and no other random term:
 \eqn{\sigma^2_u / (\sigma^2_u + \sigma^2_e)}{var_u / (var_u + var_e)}.

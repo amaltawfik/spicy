@@ -244,13 +244,13 @@ test_that("variance scale relabels the rows to sigma-squared", {
   expect_true(any(grepl("σ²", df$Variable)))
 })
 
-test_that("N (groups) and ICC render as fit-stat rows (mixed defaults)", {
+test_that("Groups (groups) and ICC render as fit-stat rows (mixed defaults)", {
   fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
   df <- table_regression(fit)
   v <- trimws(df$Variable)
-  expect_true(any(v == "N (Subject)"))
+  expect_true(any(v == "Groups (Subject)"))
   expect_true(any(v == "ICC"))
-  n_cell <- trimws(df[[2]][v == "N (Subject)"])
+  n_cell <- trimws(df[[2]][v == "Groups (Subject)"])
   expect_match(n_cell, "18", fixed = TRUE)
   # ICC row auto-drops when not computable (random slope)
   df2 <- table_regression(.rr_lmer_slope())
@@ -301,15 +301,15 @@ test_that("n_groups: dynamic label + numeric cell when one shared factor", {
   fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
   df <- table_regression(fit)
   v <- trimws(df$Variable)
-  expect_true(any(v == "N (Subject)"))
-  expect_identical(trimws(df[[2]][v == "N (Subject)"]), "18")
+  expect_true(any(v == "Groups (Subject)"))
+  expect_identical(trimws(df[[2]][v == "Groups (Subject)"]), "18")
   # structured body carries the numeric count
   s <- as_structured(table_regression(fit))
   b <- s$body
-  expect_equal(as.numeric(b[[2]][b$Variable == "N (Subject)"]), 18)
+  expect_equal(as.numeric(b[[2]][b$Variable == "Groups (Subject)"]), 18)
 })
 
-test_that("n_groups: crossed factors render one N (<factor>) row each", {
+test_that("n_groups: crossed factors render one Groups (<factor>) row each", {
   skip_if_not_installed("lme4")
   set.seed(1)
   d <- data.frame(
@@ -323,10 +323,10 @@ test_that("n_groups: crossed factors render one N (<factor>) row each", {
   ))
   df <- table_regression(m)
   v <- trimws(df$Variable)
-  # One row per grouping factor (was one crammed "N (groups)" cell).
-  expect_false(any(v == "N (groups)"))
-  expect_identical(trimws(df[[2]][v == "N (g1)"]), "10")
-  expect_identical(trimws(df[[2]][v == "N (g2)"]), "15")
+  # One row per grouping factor (was one crammed "Groups (groups)" cell).
+  expect_false(any(v == "Groups (groups)"))
+  expect_identical(trimws(df[[2]][v == "Groups (g1)"]), "10")
+  expect_identical(trimws(df[[2]][v == "Groups (g2)"]), "15")
 })
 
 test_that("n_groups: nested factor names pass verbatim, one row each", {
@@ -338,8 +338,8 @@ test_that("n_groups: nested factor names pass verbatim, one row each", {
   v <- trimws(df$Variable)
   # Verbatim names in the per-factor labels (a naive "+s" used to
   # mangle batch -> "batchs" in the old crammed cell).
-  expect_identical(trimws(df[[2]][v == "N (cask:batch)"]), "30")
-  expect_identical(trimws(df[[2]][v == "N (batch)"]), "10")
+  expect_identical(trimws(df[[2]][v == "Groups (cask:batch)"]), "30")
+  expect_identical(trimws(df[[2]][v == "Groups (batch)"]), "10")
   expect_false(any(grepl("batchs", v, fixed = TRUE)))
 })
 

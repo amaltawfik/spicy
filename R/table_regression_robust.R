@@ -167,7 +167,7 @@
 #'     partialed out, a default for `feols` except an IV one, on request
 #'     for `estimatr`. GLM-family `fixest` fits report fixest's McFadden
 #'     `pr2` instead.
-#'   \item `"n_groups"`: one `N (<factor>)` row per absorbed factor, on
+#'   \item `"n_groups"`: one `Groups (<factor>)` row per absorbed factor, on
 #'     request.
 #' }
 #' Named in the call, `"fixed_effects"`, `"within_r2"` and `"n_groups"`

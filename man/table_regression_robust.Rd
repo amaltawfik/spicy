@@ -196,7 +196,7 @@ twin with the fixed effects as dummies; see
 partialed out, a default for \code{feols} except an IV one, on request
 for \code{estimatr}. GLM-family \code{fixest} fits report fixest's McFadden
 \code{pr2} instead.
-\item \code{"n_groups"}: one \verb{N (<factor>)} row per absorbed factor, on
+\item \code{"n_groups"}: one \verb{Groups (<factor>)} row per absorbed factor, on
 request.
 }
 Named in the call, \code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"}
