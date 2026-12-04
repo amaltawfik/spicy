@@ -412,13 +412,19 @@
     names(select_list)
   )
 
+  # The missing values of a block are counted among the rows the outcome
+  # keeps: a row out of N for its weight, or already out for a missing
+  # outcome, is not counted again, so that N less the outcome's count less
+  # the block's is the sum of the block's n.
+  in_block <- !is.na(outcome) &
+    .weighted_rows_in(weights_vec, length(outcome))
   for (j in seq_along(select_list)) {
     nm <- names(select_list)[[j]]
     g <- select_list[[j]]
     geom <- .outcome_by_levels(g, drop_na, nm, call = call)
     missing_labels[[nm]] <- geom$missing_label
-    if (drop_na && geom$n_na > 0L) {
-      select_na_dropped[[nm]] <- geom$n_na
+    if (drop_na) {
+      select_na_dropped[[nm]] <- sum(is.na(g) & in_block)
     }
     # The levels of the block where the outcome has no observed value
     # (typically a question not asked there): no data, which is not a
@@ -1024,9 +1030,7 @@ table_outcome <- function(
   resolve_user_na <- function(v) {
     if (isTRUE(user_na)) .user_na_to_na(v) else .user_na_zap(v)
   }
-  n_user_na <- if (user_na) sum(.user_na_mask(outcome_raw)) else 0L
   outcome_vec <- resolve_user_na(outcome_raw)
-  n_outcome_na <- sum(is.na(outcome_vec)) - n_user_na
   # A labelled grouping names its levels by their value labels, as the
   # rows of a labelled variable of `table_categorical()` do
   # (`.group_display()`).
@@ -1074,6 +1078,11 @@ table_outcome <- function(
   } else if (isTRUE(rescale) && !missing(rescale)) {
     .warn_ignored("rescale", "when `weights` is not supplied")
   }
+  # The outcome's missing values are counted among the rows of N: a row
+  # out of the table for its weight already left it.
+  in_size <- .weighted_rows_in(weights_vec, length(outcome_vec))
+  n_user_na <- if (user_na) sum(.user_na_mask(outcome_raw) & in_size) else 0L
+  n_outcome_na <- sum(is.na(outcome_vec) & in_size) - n_user_na
 
   # --- what the table shows and what it tests -----------------------------
   .check_desc_p_adjust(p_adjust, TRUE, p_value)
@@ -1283,6 +1292,7 @@ table_outcome <- function(
     nodata_rows <- nodata_rows |
       (!is.na(g) & as.character(g) %in% nodata_levels[[nm]])
   }
+  nodata_rows <- nodata_rows & in_size
   if (any(nodata_rows)) {
     n_declared <- if (user_na) {
       sum(.user_na_mask(outcome_raw) & nodata_rows)

@@ -3785,7 +3785,8 @@ test_that("the missing values of `by` close the list of the values removed", {
         q(table_categorical(d, x, by = g, labels = labs, drop_na = TRUE)),
         removed(x2, g2)
       ),
-      # The outcome first, then each block's variable, in block order.
+      # The outcome first, then each block's variable, in block order. Row
+      # 3 lacks the outcome too: it is counted once, with the outcome.
       table_outcome = list(
         q(table_outcome(
           d,
@@ -3794,7 +3795,7 @@ test_that("the missing values of `by` close the list of the values removed", {
           labels = labs,
           drop_na = TRUE
         )),
-        removed(y3, g2, x2)
+        removed(y3, g2, list(labs[["x"]], 1L))
       ),
       table_multiresponse = list(
         q(table_multiresponse(d, c(m1, m2), by = g, labels = labs)),

@@ -1604,3 +1604,62 @@ test_that("`p_value = NULL`, the default, shows the p-value", {
     table_outcome(d, y, select = g, p_value = TRUE, output = "long")
   )
 })
+
+test_that("a block's missing values leave out the rows the outcome or the weight took out", {
+  # N less the outcome's count less a variable's count is the sum of the
+  # n of that variable's block: a row missing both the outcome and the
+  # variable is counted once, with the outcome.
+  set.seed(7)
+  d <- data.frame(
+    y = rnorm(60),
+    x = factor(sample(c("a", "b"), 60, TRUE)),
+    z = factor(sample(c("u", "v", "w"), 60, TRUE)),
+    w = runif(60, 0.5, 2)
+  )
+  d$y[1:4] <- NA
+  d$x[c(1, 2, 10, 11)] <- NA
+  d$z[c(20, 21)] <- NA
+  block_n <- function(tbl, v) {
+    df <- as.data.frame(tbl)
+    rows <- df$variable == v & df$.row_role %in% c("level", "missing")
+    as.integer(sum(df$n[rows]))
+  }
+  x <- table_outcome(d, y, select = c(x, z), drop_na = TRUE)
+  expect_match(
+    attr(x, "note"),
+    "N = 60. Missing values removed: y (4), x (2), z (2).",
+    fixed = TRUE
+  )
+  expect_identical(block_n(x, "x"), 60L - 4L - 2L)
+  expect_identical(block_n(x, "z"), 60L - 4L - 2L)
+  # Under the default, each block keeps a (Missing) level and adds up to
+  # N less the outcome's count.
+  x <- table_outcome(d, y, select = c(x, z))
+  expect_match(attr(x, "note"), "Missing values removed: y (4).", fixed = TRUE)
+  expect_identical(block_n(x, "x"), 56L)
+  expect_identical(block_n(x, "z"), 56L)
+  # A row out of N for its weight is in no count: rows 3 and 10 (a
+  # missing outcome, a missing x), and row 40 (a zero weight).
+  d$w[c(3, 10, 30, 31)] <- NA
+  d$w[40] <- 0
+  x <- table_outcome(
+    d,
+    y,
+    select = c(x, z),
+    weights = w,
+    drop_na = TRUE,
+    p_value = FALSE
+  )
+  note <- attr(x, "note")
+  expect_match(note, "N = 55 (unweighted).", fixed = TRUE)
+  expect_match(
+    note,
+    "Missing values removed: y (3), x (1), z (2).",
+    fixed = TRUE
+  )
+  expect_identical(block_n(x, "x"), 55L - 3L - 1L)
+  expect_identical(block_n(x, "z"), 55L - 3L - 2L)
+  x <- table_outcome(d, y, select = c(x, z), weights = w, p_value = FALSE)
+  expect_identical(block_n(x, "x"), 55L - 3L)
+  expect_identical(block_n(x, "z"), 55L - 3L)
+})
