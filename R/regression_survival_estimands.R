@@ -976,7 +976,7 @@ build_survival_estimand_footer_block_from_frames <- function(frames) {
         )
       }
       replicates <- if (es$boot_valid < es$boot_n) {
-        spicy_fmt("note_estimand_boot_range", es$boot_valid, es$boot_n)
+        .fmt_range(es$boot_valid, es$boot_n)
       } else {
         format(es$boot_n)
       }

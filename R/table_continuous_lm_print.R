@@ -526,8 +526,7 @@ print.spicy_continuous_lm_table <- function(x, ...) {
     } else {
       spicy_fmt(
         "note_vcov_bootstrap_reps_range",
-        min(boot_valid),
-        max(boot_valid)
+        .fmt_range(min(boot_valid), max(boot_valid))
       )
     }
     return(spicy_fmt("note_vcov_bootstrap", reps))

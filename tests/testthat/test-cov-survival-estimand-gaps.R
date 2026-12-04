@@ -296,10 +296,7 @@ test_that("the estimand footnote reads word for word off the registry", {
       spicy:::spicy_fmt("note_estimand_method", "1000")
     )
   )
-  expect_identical(
-    spicy:::spicy_fmt("note_estimand_boot_range", 480L, 500L),
-    "480\u2013500"
-  )
+  expect_identical(spicy:::.fmt_range(480L, 500L), "480\u2013500")
 })
 
 

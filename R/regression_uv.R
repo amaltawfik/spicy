@@ -840,7 +840,7 @@ as_regression_frame.spicy_uv_screen <- function(
   info$extras$uv_disclosure <- if (isTRUE(bundle$complete_cases)) {
     spicy_fmt("note_uv_common_complete_cases", bundle$n_data)
   } else if (length(unique(ns)) > 1L) {
-    spicy_fmt("note_uv_varying_n", min(ns), max(ns))
+    spicy_fmt("note_uv_varying_n", .fmt_range(min(ns), max(ns), count = TRUE))
   } else {
     NULL
   }

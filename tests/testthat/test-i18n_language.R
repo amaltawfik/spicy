@@ -2347,7 +2347,7 @@ test_that("the univariable table title and sample note follow the language", {
     attr(own, "note"),
     paste0(
       "Chaque mod\u00E8le univariable est estim\u00E9 sur ses propres cas ",
-      "complets. N varie selon le pr\u00E9dicteur \\([0-9]+\u2013[0-9]+\\)[.]"
+      "complets. N varie selon le pr\u00E9dicteur \\([0-9]+-[0-9]+\\)[.]"
     )
   )
   screen <- table_regression_uv(
@@ -2380,6 +2380,28 @@ test_that("the univariable table title and sample note follow the language", {
     attr(gamma, "title"),
     "R\u00E9gression univariable et multivariable\u00A0: income"
   )
+})
+
+test_that("a range of numbers takes the separator of the language", {
+  # English: the en dash, closed up. French: the hyphen, closed up
+  # (Imprimerie nationale).
+  withr::local_options(spicy.language = "en")
+  expect_identical(.fmt_range(280L, 300L), "280\u2013300")
+  expect_identical(
+    spicy_fmt("note_design_degf_varying", .fmt_range(14L, 22L)),
+    "degrees of freedom vary by group (14\u201322)"
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_identical(.fmt_range(280L, 300L), "280-300")
+  expect_identical(
+    spicy_fmt("note_vcov_bootstrap_reps_range", .fmt_range(480L, 500L)),
+    " (480-500 r\u00E9plications)"
+  )
+  # A range of counts takes the thousands separator of the style.
+  withr::local_options(spicy.language = "en")
+  withr::local_options(spicy.style = spicy_style(big_mark = ","))
+  expect_identical(.fmt_range(1188L, 12000L, count = TRUE), "1,188\u201312,000")
+  expect_identical(.fmt_range(1188L, 12000L), "1188\u201312000")
 })
 
 test_that("the univariable Cox title places univariable before its qualifier", {

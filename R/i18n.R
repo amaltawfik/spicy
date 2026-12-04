@@ -695,7 +695,7 @@
   # The sample disclosure of that table: the common complete-case count,
   # or the range of the per-predictor N.
   note_uv_common_complete_cases = "All models fit on the %d common complete cases.",
-  note_uv_varying_n = "Each univariable model is fit on its own complete cases; N varies by predictor (%d\u2013%d).",
+  note_uv_varying_n = "Each univariable model is fit on its own complete cases; N varies by predictor (%s).",
   # The default title of `table_regression_outcomes()`. One hole: the
   # exposure label.
   title_outcomes = "Regression of each outcome on %s",
@@ -708,7 +708,7 @@
   # adjusted for. Then the range of the per-outcome N.
   note_outcomes_separate = "One model per outcome, fitted separately.",
   note_outcomes_adjusted_for = "Adjusted for %s.",
-  note_outcomes_varying_n = "Each model is fit on its own complete cases; N varies by outcome (%d\u2013%d).",
+  note_outcomes_varying_n = "Each model is fit on its own complete cases; N varies by outcome (%s).",
   # The type footer's same-family plural ("Linear regression models.").
   # French inverts the construction, so the whole sentence is the unit.
   note_type_models = "%s models.",
@@ -733,11 +733,11 @@
   # hole in each: the replicate count. DATA.
   note_estimand_method = "; adjusted by g-computation from the fitted model, SEs by nonparametric bootstrap (%s replicates).",
   note_estimand_method_stratified = "; adjusted by g-computation from the fitted model (within-stratum baselines), SEs by nonparametric bootstrap (%s replicates).",
-  # Two holes: the replicates that produced a usable estimate, and the
-  # replicates asked for. Written as a range only when they differ, with
-  # the en dash Chicago sets in a range of numbers, closed up, as
-  # `note_vcov_bootstrap_reps_range` and `note_uv_varying_n` do.
-  note_estimand_boot_range = "%d\u2013%d",
+  # The separator of a range of numbers, closed up: the en dash Chicago
+  # sets ("280\u2013300"). `.fmt_range()` composes the range, and the
+  # templates that carry one (`note_uv_varying_n`,
+  # `note_vcov_bootstrap_reps_range`, ...) receive it whole, in one hole.
+  punct_range_dash = "\u2013",
   # One hole: the transformed term labels that got no estimand row.
   # Appended to the sentence above, hence the leading space.
   note_estimand_skipped_terms = " Transformed terms (%s) have no absolute-effect row: the contrast is defined per raw variable; rescale the variable in the data instead of the formula.",
@@ -1381,8 +1381,8 @@
   # A `by =` table has one domain per group, and survey recomputes the
   # degrees of freedom on the PSU and strata each domain retains: the
   # span is the honest summary of a column of numbers the footer cannot
-  # list. A range, so the en dash closed up, as `note_uv_varying_n`.
-  note_design_degf_varying = "degrees of freedom vary by group (%d\u2013%d)",
+  # list. One hole: the range (`.fmt_range()`).
+  note_design_degf_varying = "degrees of freedom vary by group (%s)",
   # A REGRESSION under a design tests at the degrees of freedom survey
   # writes on the FIT -- the design's, minus the non-intercept parameters
   # -- not at the design's own. Its own key, because printing
@@ -1603,7 +1603,7 @@
   note_vcov_bootstrap = "nonparametric bootstrap%s",
   note_vcov_bootstrap_cluster = "cluster bootstrap%s, clusters by %s",
   note_vcov_bootstrap_reps = " (%d replicates)",
-  note_vcov_bootstrap_reps_range = " (%d\u2013%d replicates)",
+  note_vcov_bootstrap_reps_range = " (%s replicates)",
   note_vcov_jackknife = "jackknife (leave-one-out)",
   note_vcov_jackknife_cluster = "jackknife (leave-one-cluster-out), clusters by %s",
   note_vcov_jackknife_plain = "jackknife",
@@ -1873,6 +1873,16 @@ spicy_fmt <- function(key, ...) {
   sprintf(tpl, ...)
 }
 
+# A range of two whole numbers, "280\u2013300", with the separator of the
+# language (`punct_range_dash`): the en dash in English, the hyphen in
+# French, closed up in both. `count = TRUE` for a range of counts, which
+# takes the thousands separator of `spicy_style(big_mark = )` as a count
+# hole of `spicy_fmt()` does.
+.fmt_range <- function(lo, hi, count = FALSE) {
+  ends <- if (count) .fmt_count(c(lo, hi)) else sprintf("%d", c(lo, hi))
+  paste0(ends[[1L]], spicy_str("punct_range_dash"), ends[[2L]])
+}
+
 # The templates whose numbers are all counts (rows, observations,
 # respondents, clusters): the thousands separator reaches them through
 # `spicy_fmt()`. Not the df, replicates, stages or model numbers.
@@ -1881,8 +1891,6 @@ spicy_fmt <- function(key, ...) {
   "note_missing_rows_total",
   "note_rows_missing_weights",
   "note_uv_common_complete_cases",
-  "note_uv_varying_n",
-  "note_outcomes_varying_n",
   "note_multiresponse_n_nodata",
   "note_multiresponse_n_none",
   "note_negative_weights",

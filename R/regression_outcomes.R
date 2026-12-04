@@ -811,7 +811,10 @@ as_regression_frame.spicy_outcomes_screen <- function(
   info$extras$uv_disclosure <- if (isTRUE(bundle$complete_cases)) {
     spicy_fmt("note_uv_common_complete_cases", bundle$n_data)
   } else if (length(unique(ns)) > 1L) {
-    spicy_fmt("note_outcomes_varying_n", min(ns), max(ns))
+    spicy_fmt(
+      "note_outcomes_varying_n",
+      .fmt_range(min(ns), max(ns), count = TRUE)
+    )
   }
   coefs$.orig_term <- NULL
   coefs$.orig_parent <- NULL

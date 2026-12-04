@@ -657,6 +657,6 @@ test_that(".tclm_vcov_label ranges heterogeneous replicate counts", {
   withr::local_options(spicy.language = "fr")
   expect_identical(
     spicy:::.tclm_vcov_label("bootstrap", boot_valid = c(198L, 200L)),
-    "bootstrap non param\u00E9trique (198\u2013200 r\u00E9plications)"
+    "bootstrap non param\u00E9trique (198-200 r\u00E9plications)"
   )
 })

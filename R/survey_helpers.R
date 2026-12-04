@@ -1110,8 +1110,7 @@
   ) {
     spicy_fmt(
       "note_design_degf_varying",
-      as.integer(degf_range[[1L]]),
-      as.integer(degf_range[[2L]])
+      .fmt_range(as.integer(degf_range[[1L]]), as.integer(degf_range[[2L]]))
     )
   } else {
     spicy_fmt("note_design_degf", as.integer(meta$degf))
