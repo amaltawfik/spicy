@@ -2233,7 +2233,7 @@ build_survival_footer_block_from_frames <- function(
   conc <- frame$info$extras$concordance
   parts <- character(0)
   # n and the number of events moved from this footer prose into
-  # fit-stat ROWS ("n" / "N events" tokens, 2026-07-09) -- same
+  # fit-stat ROWS ("n" / "Events" tokens, 2026-07-09) -- same
   # migration as the mixed-effects ICC / N (groups). The footer keeps
   # what has no row: the concordance.
   if (

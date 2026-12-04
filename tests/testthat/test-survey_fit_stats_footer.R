@@ -116,7 +116,7 @@ test_that("a svycoxph reports the events too, and no Cox AIC", {
   out <- .fsf_render(fit, show_columns = c("b", "p"))
   expect_true(.fsf_has_row(out, "n"))
   expect_true(.fsf_has_row(out, "Weighted n"))
-  expect_true(.fsf_has_row(out, "N events"))
+  expect_true(.fsf_has_row(out, "Events"))
   # The coxph branch would have queued an AIC that cannot be computed.
   expect_false(grepl("AIC", out, fixed = TRUE))
 })
@@ -496,7 +496,7 @@ test_that("a design Cox beside an lm does not drag in the Cox AIC", {
   plain <- stats::lm(time ~ log(bili), data = subset(pbc, randomized))
   out <- .fsf_render(list(fit, plain), show_columns = c("b"))
   expect_false(grepl("AIC", out, fixed = TRUE))
-  expect_true(.fsf_has_row(out, "N events"))
+  expect_true(.fsf_has_row(out, "Events"))
   # A PLAIN Cox beside the same lm keeps its own branch, AIC included.
   plain_cox <- survival::coxph(
     survival::Surv(time, status > 0) ~ log(bili),

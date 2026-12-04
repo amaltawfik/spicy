@@ -864,7 +864,7 @@ table_regression(fit, show_columns = c("n_events", "b", "ci", "p"))
 The token is off by default and *deliberately narrow*: it is
 defined for binomial models with an ungrouped 0/1 response and for
 right-censored Cox models (events per factor level; Cox tables
-also carry `N events` as a default fit statistic — see
+also carry `Events` as a default fit statistic — see
 [*Survival regression tables*](table-regression-survival.html)). Requesting it anywhere
 else is a hard, classed error rather than a silently empty
 column.

@@ -199,7 +199,7 @@ test_that("titles, HR note, and the survival footer render", {
   )
   expect_match(out, "HR = hazard ratio", fixed = TRUE)
   # The multivariable fit contributes its event total + concordance.
-  expect_match(out, "N events", fixed = TRUE)
+  expect_match(out, " Events ", fixed = TRUE)
   expect_match(out, "Concordance", fixed = TRUE)
   out2 <- paste(
     capture.output(print(

@@ -2592,7 +2592,7 @@ format_fit_stat_value <- function(
   # "en-dashes per cell" contract of `show_fit_stats`.
   if (is.null(val) || is.na(val)) {
     # Structural per-class counts keep the blank convention of the
-    # n_groups / fixed_effects block family: an em-dashed "N events"
+    # n_groups / fixed_effects block family: an em-dashed "Events"
     # would read as a missing value on a class where the count is
     # simply not a concept (documented Cox-only row).
     if (identical(token, "n_events")) {

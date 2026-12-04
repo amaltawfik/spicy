@@ -58,7 +58,7 @@ test_that("table_regression() coxph: events as fit-stat row, C in footer", {
   # Field convention (EpiRHandbook survival ch.; Stata stcox): n AND
   # number-of-events rows.
   expect_match(grep("^ n ", out, value = TRUE), "228")
-  expect_match(grep("^ N events ", out, value = TRUE), "165")
+  expect_match(grep("^ Events ", out, value = TRUE), "165")
   expect_match(combined, "Concordance C", fixed = TRUE)
   expect_false(grepl("Events: 165 of 228", combined, fixed = TRUE))
 })
@@ -74,7 +74,7 @@ test_that("n_events fit-stat: Cox event count, blank for non-Cox columns", {
     show_fit_stats = c("nobs", "n_events")
   )
   d <- structure(out, class = "data.frame")
-  ev_row <- d[trimws(d$Variable) == "N events", , drop = FALSE]
+  ev_row <- d[trimws(d$Variable) == "Events", , drop = FALSE]
   expect_identical(nrow(ev_row), 1L)
   # Cox column carries the event count ...
   expect_match(trimws(ev_row[["Cox: B"]]), "^165$")
@@ -82,7 +82,7 @@ test_that("n_events fit-stat: Cox event count, blank for non-Cox columns", {
   ols_cols <- grep("^OLS: ", names(d), value = TRUE)
   expect_true(all(trimws(unlist(ev_row[, ols_cols])) == ""))
   s <- as_structured(out)
-  expect_true(is.na(s$body[["OLS: B"]][s$body$Variable == "N events"]))
+  expect_true(is.na(s$body[["OLS: B"]][s$body$Variable == "Events"]))
 })
 
 
@@ -91,14 +91,14 @@ test_that("n_events fit-stat: Cox event count, blank for non-Cox columns", {
 test_that("rms::cph: events move to the n_events fit-stat row", {
   # cph exposes no concordance struct, so with the Events prose gone
   # its survival footer contribution is NULL; the information lives in
-  # the N events fit-stat row (fit$stats["Events"]).
+  # the Events fit-stat row (fit$stats["Events"]).
   fit <- .fit_cph_sf()
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_survival_footer_block_from_frames(list(fr))
   expect_null(out)
   expect_identical(fr$info$fit_stats$n_events, 165L)
   df <- structure(table_regression(fit), class = "data.frame")
-  ev <- df[trimws(df$Variable) == "N events", -1L, drop = FALSE]
+  ev <- df[trimws(df$Variable) == "Events", -1L, drop = FALSE]
   expect_true(any(grepl("165", unlist(ev))))
 })
 

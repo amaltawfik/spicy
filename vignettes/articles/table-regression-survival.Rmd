@@ -110,7 +110,7 @@ Reading the table:
   and Stata `stcox`; the statistic and p-value are invariant under the
   exponentiation.
 * The fit block carries the Cox default,
-  `show_fit_stats = c("nobs", "n_events", "aic")`: **N events**
+  `show_fit_stats = c("nobs", "n_events", "aic")`: **Events**
   (163 deaths among 226 patients — the precision and power of a
   survival model are governed chiefly by its event count, not its
   n) sits next to `n` as its own row. The footer adds the

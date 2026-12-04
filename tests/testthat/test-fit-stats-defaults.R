@@ -323,25 +323,25 @@ test_that("n_events fills for Cox and stays blank for glm in a mixed table", {
   cox_col <- grep("^Cox", names(dd), value = TRUE)[1L]
   logit_col <- grep("^Logit", names(dd), value = TRUE)[1L]
   expect_identical(
-    trimws(dd[[cox_col]][vars == "N events"]),
+    trimws(dd[[cox_col]][vars == "Events"]),
     as.character(cx$nevent)
   )
-  expect_identical(trimws(dd[[logit_col]][vars == "N events"]), "")
+  expect_identical(trimws(dd[[logit_col]][vars == "Events"]), "")
   s <- as_structured(out)
   b <- s$body
   expect_equal(
-    b[["Cox: B"]][trimws(b$Variable) == "N events"],
+    b[["Cox: B"]][trimws(b$Variable) == "Events"],
     as.numeric(cx$nevent)
   )
-  expect_true(is.na(b[["Logit: B"]][trimws(b$Variable) == "N events"]))
+  expect_true(is.na(b[["Logit: B"]][trimws(b$Variable) == "Events"]))
   # The class-aware Cox default resolves to the documented triple.
   out_def <- table_regression(cx)
   v <- trimws(out_def$Variable)
   k <- length(v)
-  expect_identical(v[(k - 2):k], c("n", "N events", "AIC"))
+  expect_identical(v[(k - 2):k], c("n", "Events", "AIC"))
   s_def <- as_structured(out_def)
   expect_equal(
-    s_def$body[[2L]][trimws(s_def$body$Variable) == "N events"],
+    s_def$body[[2L]][trimws(s_def$body$Variable) == "Events"],
     as.numeric(cx$nevent)
   )
 })

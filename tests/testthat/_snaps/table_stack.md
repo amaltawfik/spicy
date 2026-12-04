@@ -38,7 +38,7 @@
        sex             │   -0.51  0.17  [-0.84, -0.19]   .002 
       ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
        n               │  228                                 
-       N events        │  165                                 
+       Events          │  165                                 
        AIC             │ 1489.7                               
       
       Note. BMI: linear regression; Dentist: logistic regression; Survival: Cox proportional hazards regression. Survival: Concordance C = 0.60 (SE = 0.03). Std. errors: BMI: classical (OLS); Dentist, Survival: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
@@ -87,7 +87,7 @@
        sex             │    0.60  0.10  [0.43, 0.83]  .002    
       ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
        n               │  228                                 
-       N events        │  165                                 
+       Events          │  165                                 
        AIC             │ 1489.7                               
       
       Note. BMI: linear regression; Dentist: logistic regression; Survival: Cox proportional hazards regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: the (Intercept) row estimates the baseline odds. Survival: Concordance C = 0.60 (SE = 0.03). Survival: coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: BMI: classical (OLS); Dentist, Survival: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion; HR = hazard ratio.
