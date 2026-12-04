@@ -2783,3 +2783,28 @@ test_that("the missing values removed of a variable are counted among the rows o
   expect_equal(n_all - n_out, sum(as.data.frame(x)$n))
   expect_match(note, "y (2), g (3).", fixed = TRUE)
 })
+
+test_that("the CI of the design-based table is glossed as that of the mean", {
+  skip_if_not_installed("survey")
+  data(api, package = "survey")
+  des <- survey::svydesign(ids = ~1, weights = ~pw, data = apistrat)
+  note <- function(x) attr(x, "note")
+  expect_match(
+    note(table_continuous_svy(des, api00)),
+    "CI = confidence interval of the mean;",
+    fixed = TRUE
+  )
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      note(table_continuous_svy(des, api00)),
+      "IC = intervalle de confiance de la moyenne",
+      fixed = TRUE
+    )
+  })
+  # No CI shown, no definition.
+  expect_no_match(
+    note(table_continuous_svy(des, api00, show_columns = c("m", "se", "n"))),
+    "CI = ",
+    fixed = TRUE
+  )
+})

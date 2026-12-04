@@ -513,7 +513,8 @@
 #'   none, but keeps the disambiguations, the definitions without which the
 #'   symbol is ambiguous (partial eta squared, the IQR as the width Q3 -
 #'   Q1, the method of a standardized \eqn{\beta}{beta}, the design-based
-#'   standard error). Either way the definitions take the form and the
+#'   standard error, the interval of the mean in [table_continuous()]).
+#'   Either way the definitions take the form and the
 #'   place of the theme in force. A `note` you type is printed as typed.
 #' @param sample_size Where the tables give their sample size, the
 #'   number of rows they describe. `"note"` (the default) opens the note

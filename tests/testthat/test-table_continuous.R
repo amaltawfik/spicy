@@ -6853,41 +6853,95 @@ test_that("the missing values removed of a variable are counted among the rows o
   expect_match(note, "y (2), g (3).", fixed = TRUE)
 })
 
-test_that("the CI of a descriptive table is glossed as the CI of the mean", {
+test_that("the CI is glossed as that of the mean only when it is the only CI", {
   note <- function(x) attr(x, "note")
-  # The mean's CI names its estimand, in both languages.
+  bare <- "CI = confidence interval;"
+  of_mean <- "CI = confidence interval of the mean;"
+  # The mean's CI alone names its estimand, in both languages, and the
+  # disambiguation stays under jama, lancet and "none".
   out <- table_continuous(sochealth, c(age, bmi))
-  expect_match(note(out), "CI = confidence interval of the mean;", fixed = TRUE)
+  expect_match(note(out), of_mean, fixed = TRUE)
   withr::with_options(list(spicy.language = "fr"), {
     out_fr <- table_continuous(sochealth, c(age, bmi))
+    med_fr <- table_continuous(
+      sochealth,
+      c(age, bmi),
+      show_columns = c("m", "ci", "med", "med_ci")
+    )
   })
   expect_match(
     note(out_fr),
     "IC = intervalle de confiance de la moyenne",
     fixed = TRUE
   )
-  # The median's CI alone keeps the bare gloss.
-  med <- table_continuous(
-    sochealth,
-    c(age, bmi),
-    show_columns = c("med", "med_ci")
+  expect_match(
+    note(table_continuous(sochealth, age, style = "jama")),
+    "CI, confidence interval of the mean",
+    fixed = TRUE
   )
-  expect_no_match(note(med), "of the mean", fixed = TRUE)
-  # Both CIs: the median's has its own definition, the bare CI is the mean's.
+  withr::with_options(
+    list(spicy.style = spicy_style(abbreviations = "none")),
+    expect_match(note(table_continuous(sochealth, age)), "of the mean")
+  )
+  # The mean's and the median's CI: the symbol covers both, so the bare
+  # definition comes back, with its usual conditions.
   both <- table_continuous(
     sochealth,
     c(age, bmi),
     show_columns = c("m", "ci", "med", "med_ci")
   )
+  expect_match(note(both), bare, fixed = TRUE)
+  expect_no_match(note(both), "of the mean", fixed = TRUE)
+  expect_no_match(note(med_fr), "de la moyenne", fixed = TRUE)
   expect_match(
-    note(both),
-    "CI = confidence interval of the mean;",
+    note(med_fr),
+    "IC = intervalle de confiance\u00A0;",
     fixed = TRUE
   )
-  expect_no_match(note(both), "CI = confidence interval;", fixed = TRUE)
+  # The mean's CI and that of the effect size: the same.
+  es <- table_continuous(
+    sochealth,
+    age,
+    by = sex,
+    effect_size = "hedges_g",
+    effect_size_ci = TRUE
+  )
+  expect_match(note(es), bare, fixed = TRUE)
+  expect_no_match(note(es), "of the mean", fixed = TRUE)
+  es_jama <- table_continuous(
+    sochealth,
+    age,
+    by = sex,
+    effect_size = "hedges_g",
+    effect_size_ci = TRUE,
+    style = "jama"
+  )
+  expect_no_match(note(es_jama), "CI, ", fixed = TRUE)
+  withr::with_options(
+    list(spicy.style = spicy_style(abbreviations = "none")),
+    expect_no_match(
+      note(table_continuous(
+        sochealth,
+        age,
+        by = sex,
+        effect_size = "hedges_g",
+        effect_size_ci = TRUE
+      )),
+      "CI = ",
+      fixed = TRUE
+    )
+  )
+  # An effect size without its CI leaves the mean's CI alone.
+  es_only <- table_continuous(
+    sochealth,
+    age,
+    by = sex,
+    effect_size = "hedges_g"
+  )
+  expect_match(note(es_only), of_mean, fixed = TRUE)
   # The other functions keep the bare CI.
   lm_out <- table_continuous_lm(sochealth, age, by = sex)
-  expect_match(note(lm_out), "CI = confidence interval;", fixed = TRUE)
+  expect_match(note(lm_out), bare, fixed = TRUE)
   expect_no_match(note(lm_out), "of the mean", fixed = TRUE)
   out_outcome <- table_outcome(sochealth, outcome = age, select = sex)
   expect_no_match(note(out_outcome), "of the mean", fixed = TRUE)

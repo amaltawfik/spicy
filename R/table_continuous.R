@@ -2012,7 +2012,9 @@ table_continuous <- function(
         tokens_union,
         ci_level,
         decimal_mark,
-        ci_of_mean = TRUE
+        ci_of_mean = TRUE,
+        other_ci = isTRUE(attr(result, "show_effect_size")) &&
+          isTRUE(attr(result, "show_effect_size_ci"))
       ),
       .continuous_abbrev_compare(
         es = attr(result, "show_effect_size"),
@@ -2975,11 +2977,15 @@ build_test_note <- function(
   ci_level = 0.95,
   decimal_mark = ".",
   svy = FALSE,
-  ci_of_mean = FALSE
+  ci_of_mean = FALSE,
+  other_ci = FALSE
 ) {
   # `ci_of_mean`: the interval of `ci` is that of the mean, and the note
-  # says so (`abbrev_ci_mean`), a disambiguation that replaces the bare
-  # "confidence interval" of every other interval of the table.
+  # says so (`abbrev_ci_mean`), a disambiguation. It defines the symbol CI
+  # itself, so it holds only when no other interval of the table is
+  # abbreviated CI: a CI of the median (`med_ci`) or of the effect size
+  # (`other_ci`) brings back the registry's bare definition.
+  ci_of_mean <- ci_of_mean && !other_ci && !("med_ci" %in% tokens)
   ci_items <- if (ci_of_mean) {
     list(.abbr("ci", term = spicy_str("abbrev_ci_mean")), "ll", "ul")
   } else {
