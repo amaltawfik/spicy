@@ -351,6 +351,7 @@
   abbrev_q1 = "premier quartile",
   abbrev_q3 = "troisi\u00E8me quartile",
   abbrev_ci = "intervalle de confiance",
+  abbrev_ci_mean = "intervalle de confiance de la moyenne",
   abbrev_cri = "intervalle de cr\u00E9dibilit\u00E9",
   abbrev_hdi = "intervalle de plus haute densit\u00E9",
   abbrev_ll = "limite inf\u00E9rieure",

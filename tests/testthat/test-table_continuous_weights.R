@@ -122,7 +122,10 @@ test_that("weights = 1 collapses to the unweighted table, plus its disclosure", 
   note_u <- setdiff(ou, ow)
   expect_identical(
     note_u,
-    "Note. N = 7. CI = confidence interval; LL = lower limit; UL = upper limit."
+    paste(
+      "Note. N = 7. CI = confidence interval of the mean; LL = lower limit;",
+      "UL = upper limit."
+    )
   )
   expect_identical(
     setdiff(ow, ou),

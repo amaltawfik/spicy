@@ -763,6 +763,9 @@
   abbrev_min = "minimum",
   abbrev_max = "maximum",
   abbrev_ci = "confidence interval",
+  # The interval of `table_continuous()`, which is that of the mean: the
+  # interval of the median, beside it, has a sentence of its own.
+  abbrev_ci_mean = "confidence interval of the mean",
   abbrev_cri = "credible interval",
   abbrev_hdi = "highest-density interval",
   abbrev_ll = "lower limit",

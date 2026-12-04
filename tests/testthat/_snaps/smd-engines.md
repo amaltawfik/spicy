@@ -15,7 +15,7 @@
        y        │ A      2.25  1.50  1.00  4.00  -0.14   4.64  4  .264 
                 │ B      5.33  3.51  2.00  9.00  -3.39  14.06  3       
       
-      Note. N = 7: A (n = 4), B (n = 3). P-values: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.
+      Note. N = 7: A (n = 4), B (n = 3). P-values: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 ---
 

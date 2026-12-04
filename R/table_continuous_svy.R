@@ -1899,7 +1899,13 @@ table_continuous_svy <- function(
     # The design-based standard error and the design effect say how they
     # were computed, so their definitions stay under every rule.
     abbreviations = .note_abbreviations(
-      .continuous_abbrev_items(tokens, ci_level, decimal_mark, svy = TRUE)
+      .continuous_abbrev_items(
+        tokens,
+        ci_level,
+        decimal_mark,
+        svy = TRUE,
+        ci_of_mean = TRUE
+      )
     ),
     add = add
   )

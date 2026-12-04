@@ -2008,7 +2008,12 @@ table_continuous <- function(
       build_smd_note(do_smd, real_group_levels, decimal_mark)
     ),
     abbreviations = .note_abbreviations(c(
-      .continuous_abbrev_items(tokens_union, ci_level, decimal_mark),
+      .continuous_abbrev_items(
+        tokens_union,
+        ci_level,
+        decimal_mark,
+        ci_of_mean = TRUE
+      ),
       .continuous_abbrev_compare(
         es = attr(result, "show_effect_size"),
         es_ci = attr(result, "show_effect_size_ci"),
@@ -2969,8 +2974,17 @@ build_test_note <- function(
   tokens,
   ci_level = 0.95,
   decimal_mark = ".",
-  svy = FALSE
+  svy = FALSE,
+  ci_of_mean = FALSE
 ) {
+  # `ci_of_mean`: the interval of `ci` is that of the mean, and the note
+  # says so (`abbrev_ci_mean`), a disambiguation that replaces the bare
+  # "confidence interval" of every other interval of the table.
+  ci_items <- if (ci_of_mean) {
+    list(.abbr("ci", term = spicy_str("abbrev_ci_mean")), "ll", "ul")
+  } else {
+    as.list(.abbrev_ci_bounds())
+  }
   spec <- .continuous_token_columns(ci_level, decimal_mark)
   label_of <- function(tok) spec[[tok]][[1L]]$label
   items <- list()
@@ -2994,7 +3008,7 @@ build_test_note <- function(
         q3 = list("q3"),
         min = list("min"),
         max = list("max"),
-        ci = as.list(.abbrev_ci_bounds()),
+        ci = ci_items,
         med_ci = c(list("median"), as.list(.abbrev_ci_bounds())),
         deff = list("deff"),
         # n and weighted_n: n is never defined.

@@ -240,7 +240,7 @@
        age      │ F      25.60  4.83  20.00  31.00  19.61  31.59  5  .001 
                 │ M      41.60  5.41  35.00  50.00  34.88  48.32  5       
       
-      Note. N = 10: F (n = 5), M (n = 5). P-value: Welch t-test. CI = confidence interval; LL = lower limit; UL = upper limit.
+      Note. N = 10: F (n = 5), M (n = 5). P-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # print.spicy_categorical_table: by + auto assoc_measure (APA Note)
 

@@ -8,7 +8,7 @@
     ────────────┼───────────────────────────────────────────────────────────────────
      api00      │  644.17    105.75    411.00    905.00    593.68    694.66    183  
     
-    Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval; LL = lower limit; UL = upper limit.
+    Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 ---
 
@@ -33,7 +33,7 @@
     ────────────┼───────────────────────────────────────────────────────────────────
      api00      │   644.17    105.75    411.00    905.00    593.68    694.66    183 
     
-    Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval; LL = lower limit; UL = upper limit.
+    Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; 14 degrees of freedom. Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 ---
 

@@ -3163,7 +3163,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 10), B (n \= 10). P\-values: Welch t\-test. CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 20: A (n \= 10), B (n \= 10). P\-values: Welch t\-test. CI \= confidence interval of the mean; LL \= lower limit; UL \= upper limit.])),
           ),
           
       

@@ -4856,7 +4856,7 @@ test_that("every table function refuses data with no rows, first", {
         "q3",
         "min",
         "max",
-        "ci",
+        .abbr("ci", term = spicy_str("abbrev_ci_mean")),
         "ll",
         "ul",
         "es",
@@ -4874,7 +4874,7 @@ test_that("every table function refuses data with no rows, first", {
       list(
         "mean",
         .abbr("se", term = spicy_str("abbrev_se_design")),
-        "ci",
+        .abbr("ci", term = spicy_str("abbrev_ci_mean")),
         "ll",
         "ul",
         "deff"

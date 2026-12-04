@@ -1698,7 +1698,7 @@ test_that("table_continuous discloses removed NAs in a table note", {
     attr(out, "note"),
     paste(
       "Note. N = 8. Missing values removed: x (1), y (2).",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   printed <- paste(capture.output(print(out)), collapse = "\n")
@@ -1717,7 +1717,7 @@ test_that("the missing-values note names each variable by its row label", {
     paste(
       "Note. N = 1200: Female (n = 620), Male (n = 580).",
       "Missing values removed: bmi (12). P-values: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   attr_lab <- table_continuous(
@@ -1732,7 +1732,7 @@ test_that("the missing-values note names each variable by its row label", {
       "Note. N = 1200: Female (n = 620), Male (n = 580).",
       "Missing values removed: Body mass index (12).",
       "P-values: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   relabelled <- table_continuous(
@@ -1744,7 +1744,7 @@ test_that("the missing-values note names each variable by its row label", {
     attr(relabelled, "note"),
     paste(
       "Note. N = 1200. Missing values removed: BMI (kg/m2) (12).",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
 })
@@ -1766,7 +1766,7 @@ test_that("a label with a comma turns the missing-values list to semicolons", {
     note(),
     paste(
       "Note. N = 8. Missing values removed: x (1); Income, monthly (2).",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   withr::local_options(spicy.language = "fr")
@@ -1775,7 +1775,7 @@ test_that("a label with a comma turns the missing-values list to semicolons", {
     paste(
       "Note. N = 8. Valeurs manquantes retir\u00e9es\u00a0: x (1)\u00a0;",
       "Income, monthly (2).",
-      "IC = intervalle de confiance\u00a0; LI = limite inf\u00e9rieure\u00a0;",
+      "IC = intervalle de confiance de la moyenne\u00a0; LI = limite inf\u00e9rieure\u00a0;",
       "LS = limite sup\u00e9rieure."
     )
   )
@@ -1797,7 +1797,7 @@ test_that("the by title and the missing-by note follow labels", {
           "Upper middle (n = 328), High (n = 219).",
           "Missing values removed: %s (12), %s (18).",
           "P-value: Welch one-way ANOVA.",
-          "CI = confidence interval; LL = lower limit; UL = upper limit."
+          "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
         ),
         row,
         by
@@ -1848,7 +1848,7 @@ test_that("drop_na = TRUE discloses removed missing-by rows in the note", {
       "Note. N = 5: A (n = 3), B (n = 2).",
       "Missing values removed: x (1), g (2).",
       "P-value: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
 })
@@ -1861,7 +1861,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
     paste(
       "Note. N = 1200: Female (n = 620), Male (n = 580).",
       "Missing values removed: bmi (12). P-values: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   printed <- utils::capture.output(print(tbl))
@@ -1905,7 +1905,7 @@ test_that("the note opens with \"Note.\" once, on the attribute and in print", {
       "Note. N = 1200\u00a0: Female (n = 620), Male (n = 580).",
       "Valeurs manquantes retir\u00e9es\u00a0: bmi (12).",
       "Valeurs p\u00a0: test t de Welch.",
-      "IC = intervalle de confiance\u00a0; LI = limite inf\u00e9rieure\u00a0;",
+      "IC = intervalle de confiance de la moyenne\u00a0; LI = limite inf\u00e9rieure\u00a0;",
       "LS = limite sup\u00e9rieure."
     )
   )
@@ -2021,7 +2021,7 @@ test_that("table_continuous raw outputs carry the note attribute", {
     attr(out, "note"),
     paste(
       "Note. N = 8. Missing values removed: x (1).",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   long <- table_continuous(df, select = "x", output = "long")
@@ -2029,7 +2029,7 @@ test_that("table_continuous raw outputs carry the note attribute", {
     attr(long, "note"),
     paste(
       "Note. N = 8. Missing values removed: x (1).",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   # Nothing removed -> nothing to disclose (and, without the interval
@@ -2104,7 +2104,7 @@ test_that("the rows of a no-data group leave the missing-value count", {
       "Note. N = 12: a (n = 4), b (n = 4), c (n = 4).",
       "Missing values removed: x (1). No data for y in c.",
       "P-values: Welch one-way ANOVA (x); Welch t-test (y).",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   # A real missing value of y beside the no-data group is still counted.
@@ -2172,7 +2172,7 @@ test_that("the comparison runs on the groups with data, and on two at least", {
     paste(
       "Note. N = 8: a (n = 4), b (n = 4).",
       "No data for y in b. P-value: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit;",
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit;",
       "ES = effect size."
     )
   )
@@ -2222,7 +2222,7 @@ test_that("an empty group and the missing-by group are not no-data groups", {
     paste(
       "Note. N = 6: a (n = 2), b (n = 2), ghost (n = 0), (Missing) (n = 2).",
       "Missing values removed: y (2). P-value: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
 })
@@ -2244,7 +2244,7 @@ test_that("declared missing values of a no-data group leave their count too", {
       "Note. N = 12: a (n = 4), b (n = 4), c (n = 4).",
       "Declared missing values removed: y (1). No data for y in c.",
       "P-value: Welch t-test.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
 })
@@ -2262,7 +2262,7 @@ test_that("without `by`, a variable with no observed value has no data", {
     attr(tbl, "note"),
     paste(
       "Note. N = 3. Missing values removed: x (1). No data for y.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
   withr::local_options(spicy.language = "fr")
@@ -2289,7 +2289,7 @@ test_that("the variables with no data in the same groups share one sentence", {
     attr(table_continuous(d0, select = c(y, x, z)), "note"),
     paste(
       "Note. N = 3. Missing values removed: x (1). No data for y and z.",
-      "CI = confidence interval; LL = lower limit; UL = upper limit."
+      "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
     )
   )
 })
@@ -2299,7 +2299,7 @@ test_that("the note names the test whenever its p-value or its statistic shows",
   note <- function(...) {
     attr(table_continuous(sochealth, select = c(bmi, age), ...), "note")
   }
-  ci_defs <- "CI = confidence interval; LL = lower limit; UL = upper limit."
+  ci_defs <- "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
   n_sex <- "Note. N = 1200: Female (n = 620), Male (n = 580)."
   expect_identical(
     note(by = sex),
@@ -4918,7 +4918,7 @@ test_that("table_continuous discloses dropped rows on the rich outputs", {
     "Note. N = 1160: Female (n = 598), Male (n = 562).",
     "Missing values removed: sex_na (40).",
     "P-value: Welch t-test.",
-    "CI = confidence interval; LL = lower limit; UL = upper limit."
+    "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
   )
   x <- suppressWarnings(
     table_continuous(d, select = age, by = sex_na, output = "tinytable")
@@ -5189,7 +5189,7 @@ test_that("show_columns = NULL reproduces the historical display exactly", {
   note <- paste(
     "Note. N = 20: 1 (n = 10), 2 (n = 10).",
     "P-value: Welch t-test.",
-    "CI = confidence interval; LL = lower limit; UL = upper limit."
+    "CI = confidence interval of the mean; LL = lower limit; UL = upper limit."
   )
   expect_identical(attr(out, "note"), note)
   expect_identical(
@@ -6851,4 +6851,44 @@ test_that("the missing values removed of a variable are counted among the rows o
   expect_identical(n_out, 2L)
   expect_equal(n_all - n_out, sum(as.data.frame(x)$n))
   expect_match(note, "y (2), g (3).", fixed = TRUE)
+})
+
+test_that("the CI of a descriptive table is glossed as the CI of the mean", {
+  note <- function(x) attr(x, "note")
+  # The mean's CI names its estimand, in both languages.
+  out <- table_continuous(sochealth, c(age, bmi))
+  expect_match(note(out), "CI = confidence interval of the mean;", fixed = TRUE)
+  withr::with_options(list(spicy.language = "fr"), {
+    out_fr <- table_continuous(sochealth, c(age, bmi))
+  })
+  expect_match(
+    note(out_fr),
+    "IC = intervalle de confiance de la moyenne",
+    fixed = TRUE
+  )
+  # The median's CI alone keeps the bare gloss.
+  med <- table_continuous(
+    sochealth,
+    c(age, bmi),
+    show_columns = c("med", "med_ci")
+  )
+  expect_no_match(note(med), "of the mean", fixed = TRUE)
+  # Both CIs: the median's has its own definition, the bare CI is the mean's.
+  both <- table_continuous(
+    sochealth,
+    c(age, bmi),
+    show_columns = c("m", "ci", "med", "med_ci")
+  )
+  expect_match(
+    note(both),
+    "CI = confidence interval of the mean;",
+    fixed = TRUE
+  )
+  expect_no_match(note(both), "CI = confidence interval;", fixed = TRUE)
+  # The other functions keep the bare CI.
+  lm_out <- table_continuous_lm(sochealth, age, by = sex)
+  expect_match(note(lm_out), "CI = confidence interval;", fixed = TRUE)
+  expect_no_match(note(lm_out), "of the mean", fixed = TRUE)
+  out_outcome <- table_outcome(sochealth, outcome = age, select = sex)
+  expect_no_match(note(out_outcome), "of the mean", fixed = TRUE)
 })

@@ -1348,7 +1348,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 1200: Employed (n \= 762), Student (n \= 143), Unemployed (n \= 174), Inactive (n \= 121). P\-values: Welch one\-way ANOVA. CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 10, text(size: 0.9em, [#emph[Note.] N \= 1200: Employed (n \= 762), Student (n \= 143), Unemployed (n \= 174), Inactive (n \= 121). P\-values: Welch one\-way ANOVA. CI \= confidence interval of the mean; LL \= lower limit; UL \= upper limit.])),
           ),
           
       
