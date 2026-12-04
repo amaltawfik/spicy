@@ -115,7 +115,8 @@ defines: the setting for readers outside the field. \code{"none"} defines
 none, but keeps the disambiguations, the definitions without which the
 symbol is ambiguous (partial eta squared, the IQR as the width Q3 -
 Q1, the method of a standardized \eqn{\beta}{beta}, the design-based
-standard error). Either way the definitions take the form and the
+standard error, the interval of the mean in \code{\link[=table_continuous]{table_continuous()}}).
+Either way the definitions take the form and the
 place of the theme in force. A \code{note} you type is printed as typed.}
 
 \item{sample_size}{Where the tables give their sample size, the

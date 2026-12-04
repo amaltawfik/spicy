@@ -53,6 +53,7 @@ table_regression(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   excel_path = NULL,
@@ -746,12 +747,12 @@ paragraph in the order of every table of the package: what
 the model is (its family, design, scale of the coefficients,
 reference categories, ...), the cases a univariable screen fits
 on, the inference (VCV type, p-adjust method, ...), the glosses
-of the blocks, then the abbreviations the column headers and the
-rows of the fit statistics and of the random effects show
-("AIC = Akaike information criterion"), defined as the style in
-force asks (\code{spicy_style(abbreviations = )}; under \code{"jama"} they
-open the note on a line of their own), and the sentences of
-\code{note_add}.
+of the blocks, the sentences of \code{note_add}, then the
+abbreviations the column headers and the rows of the fit
+statistics and of the random effects show ("AIC = Akaike
+information criterion"), defined as the style in force asks
+(\code{spicy_style(abbreviations = )}; under \code{"jama"} they open the
+note on a line of their own).
 Under \code{stars}, the legend of the stars follows on a line of its
 own.
 \item \code{FALSE}: the corresponding banner row is omitted from
@@ -772,13 +773,24 @@ structure, not to the banner.}
 
 \item{note_add}{Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined
-to the note by a space. They close its paragraph, after the
-definitions of the abbreviations and before the legend of the stars,
-in every output and in \code{attr(x, "note")}, and the sentences the table
-writes stay. With a string in \code{note}, they follow it, so a wrapper can
-add a house sentence to every table while one table replaces its note.
-An \code{NA} or an empty string is an error, and so is \code{note_add} with
-\code{note = FALSE}, which leaves no note to add to.}
+to the note by a space. They follow the sentences the table writes and
+stand before the definitions of the abbreviations, in every output and
+in \code{attr(x, "note")}. Where the style sets the abbreviations on a line
+of their own, they close the general note. With a string in \code{note},
+they follow it, so a wrapper can add a house sentence to every table
+while one table replaces its note. An \code{NA} or an empty string is an
+error, and so is \code{note_add} with \code{note = FALSE}, which leaves no note
+to add to. The source of the data goes in \code{note_source}.}
+
+\item{note_source}{The source of the data, or the credit line of a
+table taken from another work: a character vector of one or more
+strings, each printed as typed (\code{"Source: Swiss Health Survey 2022."}),
+with no word added before it and no period after it. It closes the
+general note, after the definitions of the abbreviations and before
+the legend of the stars, in every output and in \code{attr(x, "note")}.
+With a string in \code{note}, it follows that string and the sentences of
+\code{note_add}. An \code{NA} or an empty string is an error, and so is
+\code{note_source} with \code{note = FALSE}.}
 
 \item{output}{Output type. \code{"default"} (a printable
 \code{spicy_regression_table}); \code{"data.frame"} (the displayed table
@@ -1697,6 +1709,18 @@ this function include \code{spicy_invalid_input},
 \code{spicy_missing_pkg}, \code{spicy_missing_column},
 \code{spicy_ignored_arg}, \code{spicy_caveat}, \code{spicy_fallback}. See
 \code{\link[=spicy-package]{spicy}} for the full taxonomy.
+}
+
+\section{Rounding}{
+
+A number is rounded once, from the value R holds, to the number of
+decimals displayed. An exact tie goes to the even digit: 2.5 prints as
+\code{2}, 6.25 as \code{6.2} and 0.125 as \code{0.12}. This is rule A of ISO 80000-1
+(2022, Annex B), which the standard calls generally preferable. SPSS
+rounds a tie away from zero and prints \code{3}, \code{6.3} and \code{0.13}. Few
+decimal numbers are ties, because most have no exact binary form:
+2.675 is held as 2.67499999999999982 and prints as \code{2.67} under either
+rule.
 }
 
 \examples{

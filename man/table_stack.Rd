@@ -10,6 +10,7 @@ table_stack(
   title = NULL,
   note = NULL,
   note_add = NULL,
+  note_source = NULL,
   output = c("default", "data.frame", "long", "tinytable", "gt", "flextable", "excel",
     "clipboard", "word"),
   excel_path = NULL,
@@ -41,7 +42,11 @@ otherwise; \code{FALSE} gives none; a string sets it.}
 removes the note; a string replaces the general note, printed after
 the lead-in ("Note."), with the legend of the stars kept below it.}
 
-\item{note_add}{Sentences added at the end of the general note.}
+\item{note_add}{Sentences added to the general note, before the
+definitions of the abbreviations.}
+
+\item{note_source}{The source of the data, the last sentence of the
+general note, after the sources of the panels.}
 
 \item{output}{Output format, as in \code{\link[=table_regression]{table_regression()}}: \code{"default"}
 (a printable data frame), \code{"data.frame"}, \code{"long"}, \code{"tinytable"},

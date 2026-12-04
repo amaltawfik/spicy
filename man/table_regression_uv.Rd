@@ -19,7 +19,8 @@ table_regression_uv(
   ...,
   note_labels = NULL,
   note = NULL,
-  note_add = NULL
+  note_add = NULL,
+  note_source = NULL
 )
 }
 \arguments{
@@ -67,7 +68,7 @@ table note.}
 \item{show_columns}{Passed to \code{\link[=table_regression]{table_regression()}}. Default
 \code{c("n", "b", "ci", "p")} -- the \code{tbl_uvregression} column set;
 \code{"n"} is the per-predictor sample size. The multivariable group
-carries no \code{N} column (its single \code{n} is a fit-statistics row,
+carries no \code{n} column (its single \code{n} is a fit-statistics row,
 as in the reference layouts). For binary outcomes, add
 \code{"n_events"} for outcome event counts as \code{events/N} per factor
 level (each column group counts on its own estimation sample).
@@ -158,13 +159,24 @@ output, the legend included.}
 
 \item{note_add}{Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined
-to the note by a space. They close its paragraph, after the
-definitions of the abbreviations and before the legend of the stars,
-in every output and in \code{attr(x, "note")}, and the sentences the table
-writes stay. With a string in \code{note}, they follow it, so a wrapper can
-add a house sentence to every table while one table replaces its note.
-An \code{NA} or an empty string is an error, and so is \code{note_add} with
-\code{note = FALSE}, which leaves no note to add to.}
+to the note by a space. They follow the sentences the table writes and
+stand before the definitions of the abbreviations, in every output and
+in \code{attr(x, "note")}. Where the style sets the abbreviations on a line
+of their own, they close the general note. With a string in \code{note},
+they follow it, so a wrapper can add a house sentence to every table
+while one table replaces its note. An \code{NA} or an empty string is an
+error, and so is \code{note_add} with \code{note = FALSE}, which leaves no note
+to add to. The source of the data goes in \code{note_source}.}
+
+\item{note_source}{The source of the data, or the credit line of a
+table taken from another work: a character vector of one or more
+strings, each printed as typed (\code{"Source: Swiss Health Survey 2022."}),
+with no word added before it and no period after it. It closes the
+general note, after the definitions of the abbreviations and before
+the legend of the stars, in every output and in \code{attr(x, "note")}.
+With a string in \code{note}, it follows that string and the sentences of
+\code{note_add}. An \code{NA} or an empty string is an error, and so is
+\code{note_source} with \code{note = FALSE}.}
 }
 \value{
 See \code{\link[=table_regression]{table_regression()}} (same output contract).
@@ -180,10 +192,10 @@ presentation of applied epidemiology (the
 }
 \section{Sample sizes}{
 By default each univariable model is fit on its \strong{own complete
-cases}, so N varies across predictors -- that is what the \code{N}
+cases}, so n varies across predictors -- that is what the \code{n}
 column discloses (shown on the predictor's row, or once on the header
 row of a factor), and a
-table note states it whenever the Ns differ. The multivariable
+table note states it whenever the sample sizes differ. The multivariable
 model is fit on the complete cases of \strong{all} its variables (its
 \code{n} appears in the fit-statistics rows). Pass
 \code{complete_cases = TRUE} to restrict every model -- univariable and
@@ -194,7 +206,7 @@ multivariable -- to the common complete-case sample.
 \code{show_columns = c("n", "b", "ci", "p", "r2")} adds an
 \eqn{R^2}{R^2} column to the screen (\code{method = "lm"}): each
 predictor block reports its \strong{own} model's \eqn{R^2}{R^2}, on the
-row that carries \code{N}. It answers what a coefficient and
+row that carries \code{n}. It answers what a coefficient and
 its interval cannot -- how much of the outcome the predictor
 accounts for -- and often shows that a firmly established
 association still explains a small share of the variance. Add
