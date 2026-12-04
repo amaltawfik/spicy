@@ -27,7 +27,7 @@
 #     wording; the in-frame guards below cover direct callers (the
 #     multinom precedent).
 #   * Fit stats: nobs + the cluster structure (info$n_groups renders
-#     "N (<id>)"; "max_cluster_size" is a fit-stat token), with the
+#     "Groups (<id>)"; "max_cluster_size" is a fit-stat token), with the
 #     quasi-likelihood information criteria "qic" / "qicu" (Pan 2001,
 #     via geepack::QIC()) and the "scale" (dispersion) parameter as
 #     opt-in tokens. No likelihood, so no AIC / pseudo-R-squared.

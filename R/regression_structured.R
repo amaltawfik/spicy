@@ -1609,7 +1609,7 @@ build_structured_body <- function(
       }
       next
     }
-    # n_groups: one numeric "N (<factor>)" row per grouping factor
+    # n_groups: one numeric "Groups (<factor>)" row per grouping factor
     # (union across models), mirroring the console renderer.
     if (identical(tk, "n_groups")) {
       ngl_all <- n_groups_by_model %||% list()

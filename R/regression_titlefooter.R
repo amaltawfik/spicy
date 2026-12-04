@@ -2234,7 +2234,7 @@ build_survival_footer_block_from_frames <- function(
   parts <- character(0)
   # n and the number of events moved from this footer prose into
   # fit-stat ROWS ("n" / "Events" tokens, 2026-07-09) -- same
-  # migration as the mixed-effects ICC / N (groups). The footer keeps
+  # migration as the mixed-effects ICC / Groups (<factor>). The footer keeps
   # what has no row: the concordance.
   if (
     !is.null(conc) && is.list(conc) && !is.null(conc$c) && is.finite(conc$c)
@@ -3139,7 +3139,7 @@ format_p_value_for_panel <- function(p, decimal_mark = ".") {
     return(NULL)
   }
 
-  # The variance parameters render as table rows; N (groups) + ICC render as
+  # The variance parameters render as table rows; Groups (<factor>) + ICC render as
   # fit-stat rows (aligned per model). The footer keeps only what has no row
   # home: the estimation method (REML / ML) and the model-level LR test vs the
   # no-random-effects model, referred to the chi-bar-squared mixture null

@@ -414,7 +414,7 @@ as_regression_frame.glm <- function(fit, ...) {
     # Mixed-effects group structure. icc is a numeric scalar rendered
     # as a fit-stat row. n_groups stays in the legacy schema as a
     # placeholder column only: both fit-stat builders render one
-    # "N (<factor>)" row per grouping factor from the RAW per-model
+    # "Groups (<factor>)" row per grouping factor from the RAW per-model
     # counts in aligned$n_groups_by_model (frame field
     # info$n_groups), never from this compacted shape.
     icc = .scalar_or_na(icc),

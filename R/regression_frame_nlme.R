@@ -352,11 +352,11 @@ as_regression_frame.gls <- function(
   # length(reStruct) slots are the real ones. It runs INNERMOST-first,
   # while VarCorr and intervals() (and therefore the variance-component
   # rows) run OUTERMOST-first: reverse it so the "n_groups" token renders
-  # its "N (<factor>)" rows in the same order as the block above them.
+  # its "Groups (<factor>)" rows in the same order as the block above them.
   # Reading only ngrps[1] reported the innermost level and silently
   # dropped every outer one from a nested fit. The rows are labeled the
   # way the variance-component block above them is (.lme_group_labels),
-  # so "N (Side:Dog) 20" says what the 20 units are -- Dog-by-Side
+  # so "Groups (Side:Dog) 20" says what the 20 units are -- Dog-by-Side
   # combinations -- and matches what an lmer of the same structure calls
   # them.
   # ngrps is already innermost-first, which is the order the block above

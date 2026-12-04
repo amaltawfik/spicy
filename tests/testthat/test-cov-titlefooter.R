@@ -303,7 +303,7 @@ test_that(".re_components_on_scale returns the frame unchanged when empty", {
 
 
 # ---- Random-effects summary: method + LR test only (D4 amendment) --------
-# The variance components render as table rows; N (groups) + ICC render as
+# The variance components render as table rows; Groups (<factor>) + ICC render as
 # fit-stat rows. The footer keeps only the estimation method and the
 # chi-bar-squared LR test; with NEITHER, the block is suppressed (NULL).
 
@@ -370,7 +370,7 @@ test_that("format_p_value_for_panel handles NA, finite, and tiny p", {
 
 
 # ---- RE summary: variance components + N + ICC stay OUT of the footer ----
-# The variance components render as table rows; N (groups) + ICC render as
+# The variance components render as table rows; Groups (<factor>) + ICC render as
 # fit-stat rows. The footer never repeats any of them.
 
 test_that("RE footer summary omits component values, N, and ICC", {

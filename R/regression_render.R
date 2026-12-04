@@ -2333,10 +2333,10 @@ build_fit_stats_rows <- function(
       }
       next
     }
-    # `n_groups` renders one "N (<factor>)" row PER grouping factor
+    # `n_groups` renders one "Groups (<factor>)" row PER grouping factor
     # (union across models, first-appearance order) -- fixest absorbed
     # factors and crossed / nested random effects alike. The single
-    # shared-factor table keeps its historical "N (Subject) | 18"
+    # shared-factor table keeps its "Groups (Subject) | 18"
     # look as the union-of-one special case.
     if (identical(tk, "n_groups")) {
       ngl_all <- n_groups_by_model %||% list()
@@ -2541,7 +2541,7 @@ fit_stat_label <- function(token) {
     ),
     icc = spicy_str("fitstat_icc"),
     # (no n_groups entry: the token expands to per-factor
-    # "N (<factor>)" rows inside both fit-stat builders and never
+    # "Groups (<factor>)" rows inside both fit-stat builders and never
     # reaches this label map)
     sigma = spicy_str("symbol_sigma_hat"),
     rmse = spicy_str("fitstat_rmse"),

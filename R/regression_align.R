@@ -505,7 +505,7 @@ align_frames <- function(
 
   # Raw per-model grouping-factor counts (named integer vectors; NULL for
   # non-mixed models). Read by the fit-stat builders so the `n_groups` row
-  # can carry a dynamic label ("N (Subject)") + numeric counts when every
+  # can carry a dynamic label ("Groups (Subject)") + numeric counts when every
   # model shares the same single grouping factor.
   n_groups_by_model <- stats::setNames(
     lapply(frames, function(f) f$info$n_groups),

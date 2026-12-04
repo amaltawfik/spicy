@@ -2250,7 +2250,7 @@ table_regression <- function(
     # GEE (geepack::geeglm): quasi-likelihood, so no R^2 / AIC family.
     # The field convention reports the sample and its cluster
     # structure (Stata's xtgee header: obs, groups, obs per group):
-    # n, one "N (<id>)" row per grouping variable, and the largest
+    # n, one "Groups (<id>)" row per grouping variable, and the largest
     # cluster. QIC / QICu and the scale parameter stay opt-in.
     if (any(is_gee)) {
       show_fit_stats <- c(
@@ -3240,7 +3240,7 @@ table_regression <- function(
     # Random effects as a subordinate "Random effects" block of rows (show_re =
     # TRUE, the default). Materialized HERE -- after exp + p_adjust, so variance
     # components are never exponentiated or p-adjusted. Gated on a coefficient
-    # column being shown (else the rows render empty). ICC / N (groups) / the
+    # column being shown (else the rows render empty). ICC / Groups (<factor>) / the
     # method tag and the chi-bar-squared LR test stay in the footer (they are
     # summaries, not estimated variance parameters).
     # Gated on the RAW coefficient column ("b"): a beta-only display has no
