@@ -1,6 +1,6 @@
 # ADR 2026-11-19 — Le registre des classes, contrat de `table_regression()`
 
-**Statut** : étape 2 approuvée par Amal le 2026-11-19 et mise en œuvre le même jour, branche `lot-capability-registry`. Elle complète le registre et ajoute les tests qui tiennent le code au registre. Aucun comportement de `table_regression()` ne change. L'étape 3, une validation qui lirait le registre, n'est pas décidée.
+**Statut** : étape 2 approuvée par Amal le 2026-11-19 et mise en œuvre le même jour, branche `lot-capability-registry`. Elle complète le registre et ajoute les tests qui tiennent le code au registre. Aucun comportement de `table_regression()` ne change. L'étape 3, une validation qui lit le registre, a été faite les 20 et 21.11 sous une forme plus petite que la table longue de la mesure 2 : voir la dernière section.
 
 ## Contexte
 
@@ -72,3 +72,14 @@ La mesure 1 montrait que `re_scale`, `re_columns`, `re_test` et `re_ci` étaient
 Un avertissement plutôt qu'une erreur, parce qu'une erreur casserait les scripts qui passent les mêmes arguments à plusieurs tableaux, dont certains ont des modèles mixtes et d'autres non.
 
 Garde : `tests/testthat/test-random_effects_api_args.R`. Sur les 71 ajustements de `helper-class-fixtures.R`, les 12 qui ont des effets aléatoires (deux `lmer`, `glmer`, six `glmmTMB`, deux `lme`, `clmm`) ne donnent rien, les 59 autres un avertissement.
+
+## Suite des 20 et 21.11 : la validation lit le registre
+
+**Statut** : fait. La forme est une décision prise sous délégation, pas une approbation d'Amal.
+
+La mesure 2 envisageait une table longue, une ligne par classe, capacité et valeur. La forme retenue est plus petite. Les cellules du registre restent telles quelles, et chaque condition entre parenthèses est la clé d'un prédicat nommé, évalué sur l'ajustement.
+
+- Variances : `.robust_vcov_support()` (`R/vcov.R`) lit la colonne `vcov` par `.reg_vcov_values()`. Une cellule « classical only … » se réduit à `classical` quand le prédicat de la classe est vrai (`.REG_VCOV_CLASSICAL_ONLY`, `R/table_regression_models.R`). Commits 75c4e652 et 43704e79.
+- Statistiques d'ajustement : un prédicat par condition (`.REG_FIT_STATS_CONDITIONS`), lu par les remèdes des refus. Un refus ne propose que les statistiques et les colonnes que ses ajustements acceptent. Commits 690ceb08 et d26821d4.
+- Les contrôles « aucun modèle du tableau ne l'offre » des jetons `theta`, `alpha`, `delta`, `phi`, `r2_deviance`, `concordance`, `pseudo_r2_ferrari` et des statistiques GEE lisent le registre (e7e41529, 7038ebc6, d7049f00, cacbf9f3, 97f22e47, e8ef6f27, 1c284459). Un test vérifie qu'aucun d'eux ne refuse un jeton que le registre liste (620e49c5).
+- Le contrôle sur les cadres (`.reg_check_requested_rows()`) reste le dernier recours, pour ce que les données décident.

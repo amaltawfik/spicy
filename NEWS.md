@@ -403,6 +403,26 @@
   the data frame is named `"Univariable: n"`. `N` stays the size of the
   whole sample, in the note.
 
+* `table_regression()` heads the column of events over their total
+  "Events/total", where it read "Events/N". The fit-statistic row of the
+  events reads "Events" ("N events") and that of the groups of a mixed
+  model "Groups (site)" ("N (site)"). The columns of the data frame are
+  named `"Events/total"` and `"Events/total: total"`. `N` and `n` now
+  count cases only: `N` the whole sample, `n` a part of it.
+
+* `cross_tab()` names its row or column of counts `n`, where it wrote
+  `N`, and a table of counts is titled "(n)". The data frame follows.
+
+* The sentence "Missing values removed" of a note gives each count
+  before its label, "Missing values removed: 22 for Height (cm), 3 for
+  Sex.", where it read "Height (cm) (22), Sex (3)".
+
+* Notes, titles and headers set a no-break space on each side of "=",
+  "<" and ">" between a symbol and its value ("N = 159", "p < .05",
+  "CI = confidence interval"), so that a line never breaks there. Code
+  that searches a note for `"N = "` with plain spaces no longer finds
+  it. LaTeX output writes the space as `~`.
+
 ## New features
 
 * New `table_regression_outcomes()`, experimental: one exposure across
@@ -533,12 +553,13 @@
   partial statistic, "(Type II)" by default, and `tidy()` and the long
   output gain a `partial_type` column.
 
-* `spicy_style()` gains `big_mark`, a thousands separator for the counts
-  of every table: n, N, weighted counts, events, groups, and the counts
-  of headers and notes. `big_mark = ","` prints "7,846", and
+* `spicy_style()` gains `big_mark`, a thousands separator for every
+  number of four digits or more that a table shows: counts, means,
+  estimates, interval bounds, test and fit statistics, in the cells, the
+  notes and the headers. `big_mark = ","` prints "7,846", and
   `big_mark = "\u202f"` the thin space of French typography. It is off
-  by default. Degrees of freedom, years and estimates are not grouped,
-  and in Excel a count stays a number, with a grouping format.
+  by default. Degrees of freedom, p-values and codes are not grouped,
+  and in Excel a number stays a number, with a grouping format.
 
 * `spicy_style()` gains `sample_size`. `"note"` (default, unchanged)
   states the sample size at the head of the note. `"header"` puts the
@@ -708,7 +729,22 @@
   with a missing outcome. Each count now leaves those rows out. This
   concerns `table_categorical()`, `table_continuous()`,
   `table_continuous_lm()`, `table_continuous_svy()` and
-  `table_outcome()`.
+  `table_outcome()`. With covariates, `table_continuous_lm()` counts a
+  row with several missing values once, so that N less the counts is
+  the n of each model.
+
+* `table_regression()` with models that take different reference levels
+  of one factor printed the level twice, once as a reference and once
+  with its coefficient. The table has one row per level, each model
+  marks its own reference in its estimate cell, and the note names the
+  models of each reference: "sex = Men (Model 1), Women (Model 2)".
+
+* `table_regression()` gives a factor coded with `contr.SAS()` or
+  `contr.treatment(base = )` its reference row, at its place among the
+  levels, and the names of its levels. The table had no reference row,
+  and a coding without names showed "g1" and "g3" for the levels. The
+  AME of such a factor, which compares each level with the first, marks
+  the first level as its reference.
 
 * In a French note, a range of numbers takes the hyphen ("1163-1175"),
   not the en dash of English.
