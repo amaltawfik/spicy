@@ -495,7 +495,7 @@ test_that("the French table translates its title and its note", {
   expect_match(note, "Ajusté sur age et sex.", fixed = TRUE)
   expect_match(
     note,
-    "n varie selon la variable dépendante (1188-1200).",
+    "L'effectif n varie selon la variable dépendante (1188-1200).",
     fixed = TRUE
   )
   expect_match(

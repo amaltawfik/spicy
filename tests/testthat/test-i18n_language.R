@@ -2347,7 +2347,7 @@ test_that("the univariable table title and sample note follow the language", {
     attr(own, "note"),
     paste0(
       "Chaque mod\u00E8le univariable est estim\u00E9 sur ses propres cas ",
-      "complets. n varie selon le pr\u00E9dicteur \\([0-9]+-[0-9]+\\)[.]"
+      "complets. L'effectif n varie selon le pr\u00E9dicteur \\([0-9]+-[0-9]+\\)[.]"
     )
   )
   screen <- table_regression_uv(
