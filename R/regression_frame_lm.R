@@ -488,8 +488,8 @@ as_regression_frame.glm <- function(fit, ...) {
 # well-formed schemas but protects the as.data.frame() row-build from
 # crashing with "different number of rows"). Used by
 # .compact_fit_stats_for_legacy() to normalize the per-class
-# variations (e.g. estimatr's stats::sigma(lm_robust) returns
-# numeric(0)).
+# variations (e.g. stats::sigma() of an lm_robust fit returned
+# numeric(0) before estimatr 2.1.0).
 # AICc (Hurvich & Tsai 1989) from the AIC, BIC and log-likelihood a frame
 # reports, with the parameters the AIC counts, k = (AIC + 2 logLik) / 2,
 # and the n the BIC counts, log n = (BIC + 2 logLik) / k: the count of

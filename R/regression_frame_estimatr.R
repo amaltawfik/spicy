@@ -7,8 +7,8 @@
 #                   Wald-t inference with engine-supplied DF.
 #   * iv_robust  -- IV (2SLS) regression with the same SE families.
 #
-# Both classes carry inference ready-made in summary(fit)$coefficients:
-#   Estimate, Std. Error, t value, Pr(>|t|), CI Lower, CI Upper, DF.
+# Both classes carry inference ready-made, and tidy(fit) returns it:
+#   estimate, std.error, statistic, p.value, conf.low, conf.high, df.
 # We read these directly -- byte-equivalent to the engine's report.
 #
 # estimatr does NOT define AIC / BIC / logLik (the robust SEs are not
@@ -130,9 +130,9 @@ as_regression_frame.iv_robust <- function(
 }
 
 
-# Build the coefs tibble for an estimatr fit. Reads inference directly
-# from summary(fit)$coefficients which carries Wald-t Estimate / Std.
-# Error / t value / Pr(>|t|) / CI Lower / CI Upper / DF.
+# Build the coefs tibble for an estimatr fit. Reads the Wald-t inference
+# from tidy(fit), the table summary(fit) prints. summary() itself is not
+# called: under estimatr 2.1.0 it fails on a `se_type = "none"` fit.
 .estimatr_coefs <- function(fit, ci_level) {
   # A model without a predictor (`y ~ 1`) has no coefficient row: the
   # empty frame of the schema, read by the empty-table guard of
@@ -143,20 +143,21 @@ as_regression_frame.iv_robust <- function(
   cf <- stats::coef(fit)
   est <- unname(cf)
   nm <- names(cf)
-  sm <- summary(fit)$coefficients
+  td <- as.data.frame(estimatr::tidy(fit))
+  td <- td[match(nm, td[["term"]]), , drop = FALSE]
 
-  se <- unname(sm[nm, "Std. Error"])
-  stat <- unname(sm[nm, "t value"])
-  p_value <- unname(sm[nm, "Pr(>|t|)"])
-  df <- unname(sm[nm, "DF"])
+  se <- td[["std.error"]]
+  stat <- td[["statistic"]]
+  p_value <- td[["p.value"]]
+  df <- td[["df"]]
 
-  # estimatr's summary reports the CI at the engine's `alpha` (default
-  # 0.05 -> 95%). When the caller asks for a different ci_level we
-  # rebuild the CI from est / se / df.
+  # estimatr reports the CI at the engine's `alpha` (default 0.05 ->
+  # 95%). When the caller asks for a different ci_level we rebuild the
+  # CI from est / se / df.
   engine_ci_level <- 1 - (fit$alpha %||% 0.05)
   if (isTRUE(all.equal(engine_ci_level, ci_level))) {
-    ci_lower <- unname(sm[nm, "CI Lower"])
-    ci_upper <- unname(sm[nm, "CI Upper"])
+    ci_lower <- td[["conf.low"]]
+    ci_upper <- td[["conf.high"]]
   } else {
     t_crit <- stats::qt(0.5 + ci_level / 2, df = df)
     ci_lower <- est - t_crit * se
@@ -296,7 +297,9 @@ as_regression_frame.iv_robust <- function(
     bic = NA_real_,
     log_lik = NA_real_,
     deviance = NA_real_,
-    sigma = tryCatch(stats::sigma(fit), error = function(e) NA_real_),
+    # Not read from sigma(): it has a method for these fits from estimatr
+    # 2.1.0 only, and the registry does not offer the token for them.
+    sigma = NA_real_,
     nobs = as.integer(stats::nobs(fit))
   )
 

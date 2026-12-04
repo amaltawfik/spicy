@@ -572,7 +572,10 @@ as_regression_frame.ivreg <- function(
     bic = NA_real_,
     log_lik = NA_real_,
     deviance = NA_real_,
-    sigma = tryCatch(stats::sigma(fit), error = function(e) NA_real_),
+    # Not read from sigma(): the registry does not offer the token for an
+    # ivreg fit, and AER 1.2.17 has no method for one, so a method added
+    # later would bring a row the help does not announce.
+    sigma = NA_real_,
     nobs = as.integer(stats::nobs(fit))
   )
 

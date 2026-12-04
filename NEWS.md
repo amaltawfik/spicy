@@ -1397,6 +1397,12 @@
   of `vcov = "CR1S"`, "cluster-robust (CR1S, Stata vce(cluster),
   t(G−1))", instead of "Robust (Stata HC1)".
 
+* `table_regression()`: an `estimatr` model fitted with
+  `se_type = "none"` gives its table under estimatr 2.1.0, where it
+  failed with "non-numeric argument to mathematical function". The
+  `sigma` token of `show_fit_stats` stays refused for `lm_robust()` and
+  `iv_robust()` models under every version of estimatr.
+
 * `table_regression()` refuses with a clear error an mgcv model fitted
   from a list of formulas (`gaulss()`, `ziplss()`, `twlss()`,
   `multinom()`, `mvn()`, ...). It failed with an internal error about the
