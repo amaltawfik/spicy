@@ -366,6 +366,8 @@ align_frames <- function(
     })
   )
 
+  coefs_long <- .reg_ame_on_coef_levels(coefs_long)
+
   # ---- Everything below carried over from the legacy aligner ------------
   ref_rows_all <- coefs_long[coefs_long$is_reference, , drop = FALSE]
   factor_ref_levels <- if (nrow(ref_rows_all) == 0L) {
@@ -582,6 +584,54 @@ align_frames <- function(
   meta <- meta[order(meta$order_idx), , drop = FALSE]
   rownames(meta) <- NULL
   meta
+}
+
+# The AME of a factor whose coefficients take another reference than its
+# first level (`contr.treatment(k, base = j)`, `contr.SAS`). Every AME
+# path contrasts each level with the FIRST level, as marginaleffects
+# does, so the AME and the coefficients of such a factor have two
+# references. Display only, the estimates untouched:
+#   * an AME row whose term no coefficient of its model carries (an
+#     unnamed coding names the coefficient of level A "g1", the AME row
+#     "gA") moves to the row of the coefficient of its level;
+#   * an AME reference placeholder, copied from the coefficients'
+#     reference, that lands on a level the AME has a contrast for moves
+#     to the one level without an AME contrast, the AME's own reference.
+# The two references are then each marked in their own column by the
+# cell rule of `.reg_term_meta()`. Under R's default coding neither case
+# arises and nothing moves.
+.reg_ame_on_coef_levels <- function(cl) {
+  is_ame <- cl$estimate_type %in% "ame" &
+    !is.na(cl$factor_term) &
+    !.reg_is_block(cl$factor_term)
+  if (!any(is_ame)) {
+    return(cl)
+  }
+  keys <- unique(cl[is_ame, c("model_id", "factor_term"), drop = FALSE])
+  for (k in seq_len(nrow(keys))) {
+    in_f <- cl$model_id == keys$model_id[[k]] &
+      cl$factor_term %in% keys$factor_term[[k]]
+    b <- which(in_f & cl$estimate_type %in% "B" & !is.na(cl$factor_level))
+    a <- which(in_f & cl$estimate_type %in% "ame")
+    con <- a[!(cl$is_reference[a] %in% TRUE)]
+    for (i in con[!(cl$term[con] %in% cl$term[b])]) {
+      j <- b[cl$factor_level[b] %in% cl$factor_level[[i]]]
+      if (length(j) == 1L) {
+        cl$term[[i]] <- cl$term[[j]]
+      }
+    }
+    ref <- a[cl$is_reference[a] %in% TRUE]
+    clash <- ref[cl$term[ref] %in% cl$term[con]]
+    free <- b[!(cl$factor_level[b] %in% cl$factor_level[con])]
+    if (length(clash) == 0L || length(unique(cl$term[free])) != 1L) {
+      next
+    }
+    j <- free[[1L]]
+    cl$term[clash] <- cl$term[[j]]
+    cl$factor_level[clash] <- cl$factor_level[[j]]
+    cl$factor_level_pos[clash] <- cl$factor_level_pos[[j]]
+  }
+  cl
 }
 
 # The factors whose reference the models do not share: one of their

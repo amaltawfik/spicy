@@ -104,3 +104,39 @@ test_that("indicator codings are read off the matrix, others are not", {
   expect_identical(ind$f$reference, "A")
   expect_identical(ind$f$suffix, c("B", "C"))
 })
+
+# The AME is taken against the first level (A) whatever the coding; the
+# coefficients here against B. Until the AME follows the coefficients'
+# reference, each column marks its own reference, on one row per level.
+test_that("B and AME each mark their own reference, one row per level", {
+  withr::local_options(spicy.language = "en")
+  for (d in list(
+    .coding_unnamed(.coding_data()),
+    .coding_named(.coding_data())
+  )) {
+    for (fit in list(lm(y ~ g + x, d), glm(yb ~ g + x, binomial, d))) {
+      s <- as_structured(table_regression(fit, show_columns = c("b", "ame")))
+      tok <- vapply(s$col_meta, function(m) m$token %||% "", character(1))
+      b_col <- names(tok)[tok == "b"][1L]
+      a_col <- names(tok)[tok == "ame"][1L]
+      body <- s$body
+      rows <- which(body$.variable %in% "g" & !is.na(body$.level))
+      expect_setequal(body$.level[rows], c("A", "B", "C"))
+      ia <- rows[body$.level[rows] == "A"]
+      ib <- rows[body$.level[rows] == "B"]
+      ic <- rows[body$.level[rows] == "C"]
+      # A: a coefficient, the AME's reference.
+      expect_false(is.na(body[[b_col]][[ia]]))
+      expect_identical(.struct_cell_status(s, a_col)[[ia]], "reference")
+      expect_identical(s$col_meta[[a_col]]$display_cells[[ia]], "(ref.)")
+      # B: the coefficients' reference, an AME.
+      expect_identical(.struct_cell_status(s, b_col)[[ib]], "reference")
+      expect_false(is.na(body[[a_col]][[ib]]))
+      # C: both.
+      expect_false(is.na(body[[b_col]][[ic]]))
+      expect_false(is.na(body[[a_col]][[ic]]))
+      # No row is marked as a whole: the references differ by column.
+      expect_false(any(body$.row_role[rows] == "reference"))
+    }
+  }
+})
