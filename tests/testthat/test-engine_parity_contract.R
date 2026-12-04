@@ -858,7 +858,7 @@ test_that("the identity columns survive the flat layout and the uv screen", {
 })
 
 test_that("a table of outcomes reaches every engine as printed", {
-  # One block per outcome, each on its own scale, the N on the header of
+  # One block per outcome, each on its own scale, the n on the header of
   # the block: the console body, cell for cell, in every engine.
   d <- .ep_data()
   build <- function(o) {
@@ -878,8 +878,8 @@ test_that("a table of outcomes reaches every engine as printed", {
     console[["Variable"]][c(1L, 5L)],
     c("wellbeing_score (B):", "dentist_12m (OR):")
   )
-  expect_identical(console[["N"]][c(1L, 5L)], c("1200", "1200"))
-  expect_true(all(console[["N"]][-c(1L, 5L)] == ""))
+  expect_identical(console[["n"]][c(1L, 5L)], c("1200", "1200"))
+  expect_true(all(console[["n"]][-c(1L, 5L)] == ""))
   # The identity columns name each block by its outcome.
   s <- as_structured(build("default"))
   expect_identical(

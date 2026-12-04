@@ -834,7 +834,7 @@ build_column_spec <- function(
     n = list(
       estimate_type = "B",
       fields = "n_obs",
-      header_short = lab("header_n_upper")
+      header_short = lab("header_n_lower")
     ),
     # Outcome event counts "events/N" per factor level (reference row
     # included), model totals on continuous rows. Binomial outcomes

@@ -5171,7 +5171,7 @@ test_that("n, N, p and the test statistics are never defined, and a disambiguati
     )))
     expect_no_match(
       attr(uv, "note"),
-      pair(spicy_str("header_n_upper")),
+      pair(spicy_str("header_n_lower")),
       fixed = TRUE
     )
     # Nor a test statistic: the t and z columns of a regression, the F of

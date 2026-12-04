@@ -104,9 +104,9 @@
 #'     with no least-squares variance partition (`glm`, `coxph`,
 #'     ...), where only competing pseudo-\eqn{R^2}{R^2} measures
 #'     exist: name the one you want in `show_fit_stats`.
-#'   \item Sample columns: `"n"` -- per-row N, populated by
+#'   \item Sample columns: `"n"` -- per-row n, headed "n", populated by
 #'     [table_regression_uv()] screens (each predictor block is its
-#'     own fit); models without per-row N data drop the column.
+#'     own fit); models without per-row n data drop the column.
 #'     `"n_events"` -- outcome event counts as `events/N`, per
 #'     factor level (reference row included) and model totals on
 #'     continuous rows, computed on each model's own estimation

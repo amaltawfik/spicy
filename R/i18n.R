@@ -252,7 +252,6 @@
   symbol_lambda = "\u03BB",
 
   # -- table_regression(): column headers -----------------------------------
-  header_n_upper = "N",
   header_events_n = "Events/N",
   header_b = "B",
   # The coefficient header of a table of outcomes whose blocks are on
@@ -695,7 +694,7 @@
   # The sample disclosure of that table: the common complete-case count,
   # or the range of the per-predictor N.
   note_uv_common_complete_cases = "All models fit on the %d common complete cases.",
-  note_uv_varying_n = "Each univariable model is fit on its own complete cases; N varies by predictor (%s).",
+  note_uv_varying_n = "Each univariable model is fit on its own complete cases; n varies by predictor (%s).",
   # The default title of `table_regression_outcomes()`. One hole: the
   # exposure label.
   title_outcomes = "Regression of each outcome on %s",
@@ -708,7 +707,7 @@
   # adjusted for. Then the range of the per-outcome N.
   note_outcomes_separate = "One model per outcome, fitted separately.",
   note_outcomes_adjusted_for = "Adjusted for %s.",
-  note_outcomes_varying_n = "Each model is fit on its own complete cases; N varies by outcome (%s).",
+  note_outcomes_varying_n = "Each model is fit on its own complete cases; n varies by outcome (%s).",
   # The type footer's same-family plural ("Linear regression models.").
   # French inverts the construction, so the whole sentence is the unit.
   note_type_models = "%s models.",

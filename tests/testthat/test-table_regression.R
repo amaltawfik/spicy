@@ -2788,14 +2788,14 @@ test_that("'n' column is refused for a plain multivariable fit", {
     ),
     class = "spicy_invalid_input"
   )
-  # A screen keeps its N column.
+  # A screen keeps its n column.
   uv <- table_regression_uv(
     mt,
     outcome = mpg,
     predictors = c(wt, cyl),
     method = "lm"
   )
-  expect_true("Univariable: N" %in% names(as_structured(uv)$body))
+  expect_true("Univariable: n" %in% names(as_structured(uv)$body))
 })
 
 test_that("partial_f2 / partial_eta2 / partial_omega2 are refused for glm", {

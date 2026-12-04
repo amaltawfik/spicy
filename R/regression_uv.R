@@ -29,10 +29,10 @@
 #' @details
 #' # Sample sizes
 #' By default each univariable model is fit on its **own complete
-#' cases**, so N varies across predictors -- that is what the `N`
+#' cases**, so n varies across predictors -- that is what the `n`
 #' column discloses (shown on the predictor's row, or once on the header
 #' row of a factor), and a
-#' table note states it whenever the Ns differ. The multivariable
+#' table note states it whenever the sample sizes differ. The multivariable
 #' model is fit on the complete cases of **all** its variables (its
 #' `n` appears in the fit-statistics rows). Pass
 #' `complete_cases = TRUE` to restrict every model -- univariable and
@@ -42,7 +42,7 @@
 #' `show_columns = c("n", "b", "ci", "p", "r2")` adds an
 #' \eqn{R^2}{R^2} column to the screen (`method = "lm"`): each
 #' predictor block reports its **own** model's \eqn{R^2}{R^2}, on the
-#' row that carries `N`. It answers what a coefficient and
+#' row that carries `n`. It answers what a coefficient and
 #' its interval cannot -- how much of the outcome the predictor
 #' accounts for -- and often shows that a firmly established
 #' association still explains a small share of the variance. Add
@@ -123,7 +123,7 @@
 #' @param show_columns Passed to [table_regression()]. Default
 #'   `c("n", "b", "ci", "p")` -- the `tbl_uvregression` column set;
 #'   `"n"` is the per-predictor sample size. The multivariable group
-#'   carries no `N` column (its single `n` is a fit-statistics row,
+#'   carries no `n` column (its single `n` is a fit-statistics row,
 #'   as in the reference layouts). For binary outcomes, add
 #'   `"n_events"` for outcome event counts as `events/N` per factor
 #'   level (each column group counts on its own estimation sample).

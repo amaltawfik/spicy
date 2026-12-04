@@ -746,12 +746,12 @@
   title_uv_multivariable_cox = "R\u00E9gression de Cox univariable et multivariable \u00E0 risques proportionnels\u00A0: %s",
   title_uv_screen_cox = "R\u00E9gression de Cox univariable \u00E0 risques proportionnels (pr\u00E9s\u00E9lection)\u00A0: %s",
   note_uv_common_complete_cases = "Tous les mod\u00E8les sont estim\u00E9s sur les %d m\u00EAmes cas complets.",
-  note_uv_varying_n = "Chaque mod\u00E8le univariable est estim\u00E9 sur ses propres cas complets. N varie selon le pr\u00E9dicteur (%s).",
+  note_uv_varying_n = "Chaque mod\u00E8le univariable est estim\u00E9 sur ses propres cas complets. n varie selon le pr\u00E9dicteur (%s).",
   title_outcomes = "R\u00E9gression de chaque variable d\u00E9pendante sur %s",
   title_outcomes_model = "%s de chaque variable d\u00E9pendante sur %s",
   note_outcomes_separate = "Un mod\u00E8le par variable d\u00E9pendante, estim\u00E9 s\u00E9par\u00E9ment.",
   note_outcomes_adjusted_for = "Ajust\u00E9 sur %s.",
-  note_outcomes_varying_n = "Chaque mod\u00E8le est estim\u00E9 sur ses propres cas complets. N varie selon la variable d\u00E9pendante (%s).",
+  note_outcomes_varying_n = "Chaque mod\u00E8le est estim\u00E9 sur ses propres cas complets. n varie selon la variable d\u00E9pendante (%s).",
   # La phrase entiere est l'unite : "Modeles de regression lineaire."
   # (le prefixe arrive en minuscule initiale, regle du site d'appel).
   note_type_models = "Mod\u00E8les de %s.",

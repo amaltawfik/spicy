@@ -116,7 +116,7 @@ test_that("any method of p.adjust() is taken, and none leaves the p-values raw",
 
 # ---- 2. Sample sizes ------------------------------------------------------
 
-test_that("each block reports its own N, and the note the range", {
+test_that("each block reports its own n, and the note the range", {
   d <- .oc_soc()
   tbl <- table_regression_outcomes(
     d,
@@ -148,13 +148,13 @@ test_that("each block reports its own N, and the note the range", {
     output = "data.frame"
   )
   hdr <- df$.row_role == "factor_header"
-  expect_identical(df$N[hdr], as.numeric(n))
-  expect_true(all(is.na(df$N[!hdr])))
+  expect_identical(df$n[hdr], as.numeric(n))
+  expect_true(all(is.na(df$n[!hdr])))
   expect_true(all(!is.na(df[[ncol(df)]][hdr])))
   expect_true(all(is.na(df[[ncol(df)]][!hdr])))
   expect_match(
     .oc_note(tbl),
-    "Each model is fit on its own complete cases; N varies by outcome (1188–1200).",
+    "Each model is fit on its own complete cases; n varies by outcome (1188–1200).",
     fixed = TRUE
   )
 })
@@ -495,7 +495,7 @@ test_that("the French table translates its title and its note", {
   expect_match(note, "Ajusté sur age et sex.", fixed = TRUE)
   expect_match(
     note,
-    "N varie selon la variable dépendante (1188-1200).",
+    "n varie selon la variable dépendante (1188-1200).",
     fixed = TRUE
   )
   expect_match(
