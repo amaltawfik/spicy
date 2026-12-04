@@ -53,7 +53,8 @@
 # `minus_sign`, by the tinytable builder (`.spicy_tt_bare()`,
 # R/tt_theme.R), for `big_mark`, by the formatter of the counts
 # (`.fmt_count()`) and that of the other numbers (`.group_digits()`),
-# both in R/table_helpers.R.
+# both in R/table_helpers.R, for `punct_space`, by the strings of a
+# language set (`.punct_space()`, R/i18n.R).
 .STYLE_FMT_FIELDS <- c(
   "p_style",
   "p_floor",
@@ -65,7 +66,8 @@
   "abbreviations",
   "sample_size",
   "minus_sign",
-  "big_mark"
+  "big_mark",
+  "punct_space"
 )
 
 .STYLE_FIELDS <- c(.STYLE_ARG_FIELDS, .STYLE_FMT_FIELDS)
@@ -580,6 +582,21 @@
 #'   number as a number and groups it through the cell's number format
 #'   (`#,##0.00`): Excel then shows the separator of its own locale, not the
 #'   character given here.
+#' @param punct_space The space a language set puts before a punctuation
+#'   mark. `"nbsp"` (the default) keeps the no-break space (U+00A0) that the
+#'   French set writes before ":", ";", "!", "?" and "%" and inside the
+#'   guillemets: the usage of word processors, which every font and every
+#'   engine sets. `"narrow"` writes the narrow no-break space (U+202F) of
+#'   French typography in those places. It applies to the words spicy takes
+#'   from a language set (notes, titles, headers, row labels), never to the
+#'   text the user writes (labels, titles, notes, `options(spicy.labels)`),
+#'   and never to the no-break spaces around "=", "<" and ">", nor to the
+#'   thousands separator of `big_mark`. The English set has no such space:
+#'   there the lever changes nothing. No theme and no language sets it.
+#'   [freq()], [cross_tab()] and [code_book()] (its print, Excel file and
+#'   PDF), which take no `style`, read it from `options(spicy.style)`, and
+#'   so does the title of the window [varlist()] opens. The LaTeX of
+#'   `output = "tinytable"` writes the narrow space as LaTeX's thin space.
 #' @param v_digits Defunct. Renamed `effect_size_digits` in spicy 0.14.0;
 #'   supplying `v_digits` is an error (class `spicy_defunct`).
 #'
@@ -657,6 +674,7 @@ spicy_style <- function(
   sample_size = NULL,
   minus_sign = NULL,
   big_mark = NULL,
+  punct_space = NULL,
   v_digits
 ) {
   # Renamed in 0.14.0; refused with the new name before anything else.
@@ -726,6 +744,11 @@ spicy_style <- function(
     "minus_sign",
     c("typographic", "ascii")
   )
+  punct_space <- .style_check_enum(
+    punct_space,
+    "punct_space",
+    c("nbsp", "narrow")
+  )
 
   if (!is.null(p_bands) && !is.null(p_sigfig)) {
     spicy_abort(
@@ -759,7 +782,8 @@ spicy_style <- function(
     abbreviations = abbreviations,
     sample_size = sample_size,
     minus_sign = minus_sign,
-    big_mark = big_mark
+    big_mark = big_mark,
+    punct_space = punct_space
   )
   out <- out[!vapply(out, is.null, logical(1))]
 
@@ -1752,7 +1776,7 @@ print.spicy_style <- function(x, ...) {
   }
   set <- .spicy_language_table(.spicy_language_code())
   j <- match(key, names(set))
-  own <- if (is.na(j)) .spicy_strings[[key]] else set[[j]]
+  own <- if (is.na(j)) .spicy_strings[[key]] else .punct_space(set[[j]])
   if (
     !identical(out, unname(own)) ||
       (!is.null(set) && !alt[[i]] %in% names(set))

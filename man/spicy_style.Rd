@@ -27,6 +27,7 @@ spicy_style(
   sample_size = NULL,
   minus_sign = NULL,
   big_mark = NULL,
+  punct_space = NULL,
   v_digits
 )
 
@@ -184,6 +185,22 @@ already written as text take the separator. \code{output = "excel"} keeps a
 number as a number and groups it through the cell's number format
 (\verb{#,##0.00}): Excel then shows the separator of its own locale, not the
 character given here.}
+
+\item{punct_space}{The space a language set puts before a punctuation
+mark. \code{"nbsp"} (the default) keeps the no-break space (U+00A0) that the
+French set writes before ":", ";", "!", "?" and "\%" and inside the
+guillemets: the usage of word processors, which every font and every
+engine sets. \code{"narrow"} writes the narrow no-break space (U+202F) of
+French typography in those places. It applies to the words spicy takes
+from a language set (notes, titles, headers, row labels), never to the
+text the user writes (labels, titles, notes, \code{options(spicy.labels)}),
+and never to the no-break spaces around "=", "<" and ">", nor to the
+thousands separator of \code{big_mark}. The English set has no such space:
+there the lever changes nothing. No theme and no language sets it.
+\code{\link[=freq]{freq()}}, \code{\link[=cross_tab]{cross_tab()}} and \code{\link[=code_book]{code_book()}} (its print, Excel file and
+PDF), which take no \code{style}, read it from \code{options(spicy.style)}, and
+so does the title of the window \code{\link[=varlist]{varlist()}} opens. The LaTeX of
+\code{output = "tinytable"} writes the narrow space as LaTeX's thin space.}
 
 \item{v_digits}{Defunct. Renamed \code{effect_size_digits} in spicy 0.14.0;
 supplying \code{v_digits} is an error (class \code{spicy_defunct}).}

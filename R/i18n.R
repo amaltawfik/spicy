@@ -1853,7 +1853,7 @@ spicy_str <- function(key) {
     set <- .spicy_language_table(.spicy_language_option(lang_opt))
     i <- match(key, names(set))
     if (!is.na(i)) {
-      return(unname(set[[i]]))
+      return(.punct_space(unname(set[[i]])))
     }
   }
   # Fallback: a set carries only the keys it translates, so a key it does
@@ -1861,6 +1861,45 @@ spicy_str <- function(key) {
   # complete, and a key added after it was written can never leave a table
   # with a blank cell or an error.
   default
+}
+
+# The no-break space of a language set's punctuation, under
+# `spicy_style(punct_space = "narrow")`: the space before ":", ";", "!",
+# "?" and "%", and inside the guillemets, becomes the narrow no-break
+# space (U+202F) of French typography. The other no-break spaces stay:
+# around "=", "<", ">", between a number and its unit, and before a hole
+# of a template ("p %s"), whose "%" is no percent sign. Read for the
+# strings of a language set only (`spicy_str()`): the user's own text,
+# `options(spicy.labels)` included, is never touched.
+#
+# The lever is read from the style in force, then from
+# `options(spicy.style)`, as `big_mark` is (`.style_big_mark()`), so that
+# `freq()`, `cross_tab()` and `code_book()`, which take no `style`, follow
+# the option. A string with no no-break space returns before the lever is
+# read.
+.SPICY_PUNCT_SPACE_RX <- paste0(
+  " (?=[:;!?»]|%(?![-+#0-9.$]*[sdifeEgGxX]))",
+  "|(?<=«) "
+)
+
+.punct_space <- function(x) {
+  if (!grepl(" ", x, fixed = TRUE)) {
+    return(x)
+  }
+  fmt <- .style_fmt()
+  if (is.null(fmt)) {
+    # Outside a table call, `options(spicy.style)` read directly: a theme
+    # NAME never sets the lever, and resolving it from the registry on
+    # every string would cost milliseconds each.
+    fmt <- getOption("spicy.style", NULL)
+    if (!inherits(fmt, "spicy_style")) {
+      return(x)
+    }
+  }
+  if (!identical(fmt$punct_space, "narrow")) {
+    return(x)
+  }
+  gsub(.SPICY_PUNCT_SPACE_RX, " ", x, perl = TRUE)
 }
 
 # Interpolated display label. The template is an `sprintf` format; the holes
