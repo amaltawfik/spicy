@@ -1162,7 +1162,7 @@ test_that("Excel and Word read back the table", {
   head_row <- trimws(cells$text[cells$row_id == min(cells$row_id)])
   expect_identical(
     head_row,
-    c("Variable", .BAT_SL, "Very satisfied + Satisfied", "n")
+    c("Variable", .BAT_SL, "Very satisfied +\u00A0Satisfied", "n")
   )
   body1 <- trimws(gsub(
     .bat_fig,
@@ -1547,7 +1547,7 @@ test_that("the console heads the groups of `by` above their columns", {
   expect_match(out[[at - 2L]], "^ +Female +Male +$")
   expect_match(
     out[[at]],
-    "\u2502 +Very satisfied \\+ Satisfied +Very satisfied \\+ Satisfied +p +$"
+    "\u2502 +Very satisfied \\+\u00A0Satisfied +Very satisfied \\+\u00A0Satisfied +p +$"
   )
   # A group wider than a narrow console splits by its columns, its label
   # over each part.
@@ -1566,7 +1566,8 @@ test_that("every engine keeps the statistic under a group of one column", {
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
   skip_if_not_installed("openxlsx2")
-  stat <- "Very satisfied + Satisfied"
+  # The header: a no-break space after the "+".
+  stat <- "Very satisfied +\u00A0Satisfied"
   one <- function(output, ...) {
     .bat_tbl(
       by = sex,
@@ -1592,4 +1593,39 @@ test_that("every engine keeps the statistic under a group of one column", {
   )
   expect_identical(unname(unlist(sheet[3L, 2:3])), c("Female", "Male"))
   expect_identical(unname(unlist(sheet[4L, 2:3])), c(stat, stat))
+})
+
+test_that("the header of the summary column breaks before its +, never after", {
+  # The space after each "+" is a no-break space in the header only: a
+  # narrow column broke after the "+" ("5 +" over "6"). The key keeps its
+  # ordinary spaces: the column name, `sort` and `inline()` address it.
+  top <- c("Very satisfied", "Satisfied")
+  key <- "Very satisfied + Satisfied"
+  hdr <- "Very satisfied +\u00A0Satisfied"
+  x <- .bat_tbl(top = top)
+  out <- capture.output(print(x))
+  expect_true(any(grepl(hdr, out, fixed = TRUE)))
+  expect_false(any(grepl(key, out, fixed = TRUE)))
+  expect_true(key %in% names(as.data.frame(x)))
+  expect_false(hdr %in% names(as.data.frame(x)))
+  df <- .bat_tbl(top = top, output = "data.frame")
+  expect_identical(
+    inline(x, life_sat_health, key),
+    formatC(df[[key]][[1L]], format = "f", digits = 1L)
+  )
+  skip_if_not_installed("tinytable")
+  typ <- paste(
+    tinytable::save_tt(.bat_tbl(top = top, output = "tinytable"), "typst"),
+    collapse = "\n"
+  )
+  # Typst escapes the "+"; the no-break space follows it.
+  expect_match(typ, "+\u00A0Satisfied", fixed = TRUE)
+  by_typ <- paste(
+    tinytable::save_tt(
+      .bat_tbl(by = sex, top = top, output = "tinytable"),
+      "typst"
+    ),
+    collapse = "\n"
+  )
+  expect_match(by_typ, "+\u00A0Satisfied", fixed = TRUE)
 })

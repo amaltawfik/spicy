@@ -1413,7 +1413,14 @@ table_battery <- function(
   missing_label,
   count_missing = FALSE
 ) {
+  # The summary column: its key joins the levels with " + " (the column
+  # name of the data.frame, the address of `sort` and of `inline()`), and
+  # its header with a no-break space after the "+", so that a narrow
+  # column breaks before the "+" ("5" / "+ 6"), never after it.
   top_label <- if (length(top_arg)) paste(top_arg, collapse = " + ")
+  top_header <- if (length(top_arg)) {
+    paste(top_arg, collapse = " +\u00A0")
+  }
   stats <- list()
   if (!(has_group && length(top_arg))) {
     for (lv in shown) {
@@ -1436,7 +1443,7 @@ table_battery <- function(
     stats[[length(stats) + 1L]] <- list(
       kind = "top",
       key = top_label,
-      sub = top_label,
+      sub = top_header,
       levels = top_arg
     )
   }
