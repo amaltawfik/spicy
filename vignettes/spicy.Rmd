@@ -316,7 +316,8 @@ kept alongside the reference pages and rebuilt with each release.
 
 - [Publication-ready regression tables](https://amaltawfik.github.io/spicy/articles/table-regression.html)
   — the core guide, including the univariable screen
-  (`table_regression_uv()`).
+  (`table_regression_uv()`) and the table of one exposure across
+  several outcomes (`table_regression_outcomes()`).
 - [Supported models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
   — the class-by-class capability map (`r nrow(spicy::table_regression_models())` model
   classes).
