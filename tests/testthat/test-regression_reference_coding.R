@@ -45,6 +45,12 @@ test_that("contr.treatment(3, base = 2), unnamed: reference B, levels A and C", 
   fit <- lm(y ~ g + x, d)
   expect_identical(names(coef(fit))[2:3], c("g1", "g3"))
   .expect_coding(fit, "B", c("A", "C"))
+  # The rows follow the levels, the reference at its place.
+  expect_identical(.coding_rows(fit)$level, c("A", "B", "C"))
+  expect_identical(
+    .coding_rows(fit)$role,
+    c("level", "reference", "level")
+  )
   td <- broom::tidy(table_regression(fit))
   expect_identical(td$factor_level[match(c("g1", "g3"), td$term)], c("A", "C"))
   .expect_coding(glm(yb ~ g + x, binomial, d), "B", c("A", "C"))
@@ -64,12 +70,21 @@ test_that("contr.SAS: the last level is the reference", {
   fit <- lm(y ~ g + x, d)
   expect_identical(names(coef(fit))[2:3], c("gA", "gB"))
   .expect_coding(fit, "C", c("A", "B"))
+  expect_identical(.coding_rows(fit)$level, c("A", "B", "C"))
+  expect_identical(
+    .coding_rows(fit)$role,
+    c("level", "level", "reference")
+  )
   .expect_coding(glm(yb ~ g + x, binomial, d), "C", c("A", "B"))
 })
 
 test_that("the default coding and a fit without an intercept are unchanged", {
   d <- .coding_data()
   .expect_coding(lm(y ~ g + x, d), "A", c("B", "C"))
+  expect_identical(.coding_rows(lm(y ~ g + x, d))$level, c("A", "B", "C"))
+  # relevel(): the reference is the first level, and leads.
+  d2 <- transform(d, g = stats::relevel(g, ref = "B"))
+  expect_identical(.coding_rows(lm(y ~ g + x, d2))$level, c("B", "A", "C"))
   r <- .coding_rows(lm(y ~ 0 + g + x, d))
   expect_false(any(r$role == "reference"))
   d <- .coding_unnamed(d)
@@ -80,6 +95,8 @@ test_that("the default coding and a fit without an intercept are unchanged", {
 test_that("a mixed model reads the matrix from its design (lmer)", {
   skip_if_not_installed("lme4")
   d <- .coding_unnamed(.coding_data())
+  # A real between-cluster variance, so that the fit is not singular.
+  d$y <- d$y + rep(stats::rnorm(24L), each = 10L)
   fit <- lme4::lmer(y ~ g + x + (1 | id), d)
   .expect_coding(fit, "B", c("A", "C"))
 })
@@ -121,7 +138,7 @@ test_that("B and AME each mark their own reference, one row per level", {
       a_col <- names(tok)[tok == "ame"][1L]
       body <- s$body
       rows <- which(body$.variable %in% "g" & !is.na(body$.level))
-      expect_setequal(body$.level[rows], c("A", "B", "C"))
+      expect_identical(body$.level[rows], c("A", "B", "C"))
       ia <- rows[body$.level[rows] == "A"]
       ib <- rows[body$.level[rows] == "B"]
       ic <- rows[body$.level[rows] == "C"]

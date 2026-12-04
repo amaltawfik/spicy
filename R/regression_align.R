@@ -662,8 +662,8 @@ align_frames <- function(
 
 # Reorder a term sequence so that coefs sharing the same `factor_term`
 # stay contiguous (in factor-level order). Non-factor terms keep their
-# relative order. Reference rows of the group land first within their
-# group.
+# relative order. A reference row sits at its level's place: first under
+# R's default coding, wherever the coding puts it otherwise.
 #
 # Sorting key: `factor_level_pos` (an integer carried per row by the
 # extract layer, see `match_coef_to_factor()`). For treatment-coded
@@ -701,8 +701,8 @@ group_factor_terms <- function(term_order, coefs_long) {
     group_meta <- meta[group, , drop = FALSE]
     # Subordinate BLOCKS (their rows all share the block label as
     # factor_term) keep their builder-supplied row order (factor_level_pos =
-    # a sequence): the refs-first rule below is a per-FACTOR convention and
-    # would float every reference row to the top of the whole block.
+    # a sequence): the level-order rule below is a per-FACTOR convention and
+    # would reorder the rows of the whole block.
     is_block <- .reg_is_block(ft)
     group_meta <- if (is_block) {
       group_meta[
@@ -712,12 +712,19 @@ group_factor_terms <- function(term_order, coefs_long) {
       ]
     } else {
       # A block's own intercept (a bundle keys one fit's rows under one
-      # factor_term) opens it, before the reference.
+      # factor_term) opens it. The rows then follow the order of the
+      # levels, the reference at its place: first under R's default
+      # coding and after relevel(), second under
+      # `contr.treatment(3, base = 2)`. A reference row breaks a tie (the
+      # AME baseline of a polynomial factor shares position 1 with `.L`),
+      # and one without a position counts as first.
+      pos <- group_meta$factor_level_pos
+      pos[is.na(pos) & group_meta$is_reference %in% TRUE] <- 0L
       group_meta[
         order(
           !group_meta$is_intercept,
+          pos,
           !group_meta$is_reference,
-          group_meta$factor_level_pos,
           na.last = TRUE
         ),
         ,
