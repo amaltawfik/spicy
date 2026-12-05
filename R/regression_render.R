@@ -278,29 +278,34 @@ render_regression_table <- function(
   # An intercept with no value in any displayed column of any model (a
   # table of AME columns alone) leaves the display, typed view included.
   # tidy() and the long output keep its row. A table it would empty keeps it.
+  # One call for this pass and the loop below. It reads `coefs` when
+  # called, so the loop sees the rows this pass leaves.
+  body_row <- function(rt) {
+    build_body_row(
+      rt,
+      coefs,
+      col_spec,
+      model_ids,
+      label_map,
+      show_columns,
+      reference_label = reference_label,
+      reference_style = reference_style,
+      group_factor_levels = group_factor_levels,
+      stars_map = stars_map,
+      digits = digits,
+      p_digits = p_digits,
+      effect_size_digits = effect_size_digits,
+      fit_digits = fit_digits,
+      decimal_mark = decimal_mark,
+      labels = labels,
+      re_columns = re_columns
+    )
+  }
   icpt <- which(term_meta$is_intercept %in% TRUE)
   blank <- vapply(
     icpt,
     function(i) {
-      v <- unlist(build_body_row(
-        term_meta[i, , drop = FALSE],
-        coefs,
-        col_spec,
-        model_ids,
-        label_map,
-        show_columns,
-        reference_label = reference_label,
-        reference_style = reference_style,
-        group_factor_levels = group_factor_levels,
-        stars_map = stars_map,
-        digits = digits,
-        p_digits = p_digits,
-        effect_size_digits = effect_size_digits,
-        fit_digits = fit_digits,
-        decimal_mark = decimal_mark,
-        labels = labels,
-        re_columns = re_columns
-      )[-1L])
+      v <- unlist(body_row(term_meta[i, , drop = FALSE])[-1L])
       all(is.na(v) | !nzchar(trimws(v)))
     },
     logical(1)
@@ -373,25 +378,7 @@ render_regression_table <- function(
       current_factor <- NA_character_
     }
 
-    new_row <- build_body_row(
-      rt,
-      coefs,
-      col_spec,
-      model_ids,
-      label_map,
-      show_columns,
-      reference_label = reference_label,
-      reference_style = reference_style,
-      group_factor_levels = group_factor_levels,
-      stars_map = stars_map,
-      digits = digits,
-      p_digits = p_digits,
-      effect_size_digits = effect_size_digits,
-      fit_digits = fit_digits,
-      decimal_mark = decimal_mark,
-      labels = labels,
-      re_columns = re_columns
-    )
+    new_row <- body_row(rt)
     # `reference_style = "annotation"` in flat layout: attach
     # ` [vs <ref_level>]` to the FIRST contrast-vs-reference row of
     # each factor. Subsequent rows of the same factor inherit the
