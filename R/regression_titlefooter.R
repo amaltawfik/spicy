@@ -524,7 +524,9 @@ build_regression_footer_from_frames <- function(
         show_columns,
         decimal_mark = decimal_mark
       ),
-      if (coef_note) build_mixed_inference_footer_block_from_frames(frames),
+      if (coef_note) {
+        build_mixed_inference_footer_block_from_frames(frames, decimal_mark)
+      },
       build_nested_pairwise_footer_block_from_frames(
         frames,
         nested,
@@ -1039,8 +1041,16 @@ format_vcov_label_from_frame <- function(frame) {
     }
     if (identical(vt, "CR1S")) {
       # The Stata-correspondence token names its convention so a
-      # reader can match the table to Stata output.
-      return(spicy_fmt("note_vcov_cr1s", cluster_part))
+      # reader can match the table to Stata output. Under `df`, the
+      # note gives the test, not the label.
+      return(spicy_fmt(
+        if (is.null(frame$info$extras$df_set)) {
+          "note_vcov_cr1s"
+        } else {
+          "note_vcov_cr1s_se"
+        },
+        cluster_part
+      ))
     }
     return(spicy_fmt("note_vcov_cr", vt, cluster_part))
   }
@@ -2695,14 +2705,17 @@ build_random_effects_footer_block_from_frames <- function(
 # Single-model output (no prefix):
 #   "P-values: Satterthwaite t-test."
 # Multi-model: prefixed "Model k: ...".
-build_mixed_inference_footer_block_from_frames <- function(frames) {
+build_mixed_inference_footer_block_from_frames <- function(
+  frames,
+  decimal_mark = "."
+) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
   }
 
   per_model <- lapply(seq_along(frames), function(i) {
     f <- frames[[i]]
-    txt <- .mixed_inference_label_for_frame(f)
+    txt <- .mixed_inference_label_for_frame(f, decimal_mark)
     if (is.null(txt)) NULL else list(idx = i, text = txt)
   })
   per_model <- Filter(Negate(is.null), per_model)
@@ -2884,7 +2897,12 @@ build_nested_gam_footer_block_from_frames <- function(
 # are normalized to class == "lmerMod" regardless of whether
 # lmerTest decorated the fit, so we read ci_method to tell apart
 # Satterthwaite ("satterthwaite") from Wald z fallback ("wald").
-.mixed_inference_label_for_frame <- function(frame) {
+.mixed_inference_label_for_frame <- function(frame, decimal_mark = ".") {
+  # The distribution the user set in `df` (R/regression_df.R): said
+  # always, so that it is not read as the default.
+  if (!is.null(frame$info$extras$df_set)) {
+    return(.df_note(frame$info$extras$df_set, decimal_mark))
+  }
   cls <- frame$info$class %||% ""
   ci <- frame$info$ci_method %||% ""
   vk <- .frame_vcov_kind(frame)
@@ -3160,12 +3178,22 @@ build_component_blocks_footer_block_from_frames <- function(
       estimate_type = "B",
       estimate = est,
       std_error = se,
-      df = ifelse(rows$is_ref, NA_real_, Inf),
+      # Wald z, unless `df` set the test of the block (blk$df_set,
+      # .apply_df_to_frame()): the rows then carry it.
+      df = ifelse(
+        rows$is_ref,
+        NA_real_,
+        if (isTRUE(blk$df_set)) rows$df else Inf
+      ),
       statistic = rows$statistic,
       p_value = rows$p_value,
       ci_lower = cil,
       ci_upper = ciu,
-      test_type = ifelse(rows$is_ref, NA_character_, "z"),
+      test_type = ifelse(
+        rows$is_ref,
+        NA_character_,
+        if (isTRUE(blk$df_set)) rows$test_type else "z"
+      ),
       outcome_level = NA_character_,
       is_component = TRUE,
       # The block's coefficients are B rows, its own `exp_ok` their gate.

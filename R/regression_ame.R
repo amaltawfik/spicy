@@ -42,6 +42,11 @@
   .ame_state$type %||% "slope"
 }
 
+# TRUE while the frame of a fit whose `df` is set is built
+# (as_regression_frame_validated()): its AME rows will be tested on the
+# distribution of `df`, and their Satterthwaite df are not computed.
+.ame_df_set <- function() isTRUE(.ame_state$df_set)
+
 # The step a continuous predictor takes under "unit" or "sd": from its
 # observed value x to x + 1, or to x + SD(x), the unweighted standard
 # deviation of the predictor in the data the AME is averaged over. A
@@ -159,6 +164,7 @@ extract_ame_rows <- function(
   # vce(cluster)`), and the note has no AME sentence.
   if (
     isTRUE(use_ame_satterthwaite) &&
+      !.ame_df_set() &&
       is.character(vcov_type) &&
       startsWith(vcov_type, "CR") &&
       !is.null(cluster)
@@ -963,6 +969,7 @@ extract_ame_glm <- function(
   }
   use_satt <- startsWith(vcov_type, "CR") &&
     !is.null(cluster) &&
+    !.ame_df_set() &&
     spicy_pkg_available("clubSandwich")
   # The Jacobian is read before the offset rows go, row for row.
   jac <- if (use_satt) {

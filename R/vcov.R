@@ -1614,7 +1614,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 .robust_vcov_label <- function(
   vcov_type,
   cluster_name = NA_character_,
-  estimator = NULL
+  estimator = NULL,
+  df_set = FALSE
 ) {
   if (startsWith(vcov_type, "HC")) {
     return(spicy_fmt("note_vcov_hc", estimator %||% vcov_type))
@@ -1627,8 +1628,12 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     }
     if (identical(vcov_type, "CR1S")) {
       # The Stata-correspondence token names its convention: the
-      # footer must let a reader match the table to Stata output.
-      return(spicy_fmt("note_vcov_cr1s", cl))
+      # footer must let a reader match the table to Stata output. Under
+      # `df` (`df_set`), the note gives the test, not the label.
+      return(spicy_fmt(
+        if (df_set) "note_vcov_cr1s_se" else "note_vcov_cr1s",
+        cl
+      ))
     }
     return(spicy_fmt("note_vcov_cr", estimator %||% vcov_type, cl))
   }

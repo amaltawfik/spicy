@@ -400,7 +400,8 @@
   show_fit_stats,
   cluster_name,
   tau,
-  at_time
+  at_time,
+  df = NULL
 ) {
   as_regression_frame_validated(
     fit,
@@ -417,7 +418,8 @@
     use_ame_satterthwaite = FALSE,
     cluster_name = cluster_name,
     tau = tau,
-    at_time = at_time
+    at_time = at_time,
+    df = df
   )
 }
 
@@ -461,6 +463,12 @@
   info$n_obs <- max(ns)
   info$extras$has_singular <- any(singular)
   info$extras$singular_terms <- unique(as.character(singular_terms))
+  # The df `df` gave each fit ("residual" differs from fit to fit).
+  if (!is.null(base_info$extras$df_set)) {
+    info$extras$df_set$df <- unique(unlist(lapply(frames, function(fr) {
+      fr$info$extras$df_set$df
+    })))
+  }
   # The composite is not class "glm", so the footer's vcov theme would
   # fall back to the frame's raw vcov_label and print a different string
   # than a glm next to it ("Model-based (asymptotic)" vs "classical

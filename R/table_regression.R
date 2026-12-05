@@ -338,6 +338,9 @@
 #'     The df differ from one row to the next:
 #'     `show_columns = "df"` prints them in a column.
 #' }
+#' `df` replaces these regimes, for the B and the AME rows alike: `df =
+#' Inf` tests the AME of a `glm` under `"CR1"` on z, as Stata's `margins`
+#' does after `logistic, vce(cluster)`.
 #' For other classes the t-vs-z axis follows the estimator's native
 #' reference distribution (e.g. `glmmTMB`, survival, ordinal,
 #' `betareg`, `mlogit` use z; `lm`, `lme`, `lmer`, `rms::ols` use t).
@@ -838,6 +841,45 @@
 #'   Requesting `"hdi"` for a frequentist fit, or `"profile"` /
 #'   `"boot_percentile"` for a Bayesian fit, raises
 #'   `spicy_invalid_input`.
+#' @param df The reference distribution of the Wald tests of the table,
+#'   to reproduce a table published with other software or another
+#'   convention.
+#'   `NULL` (default) keeps the test of each class. `Inf` gives the normal
+#'   distribution; a number of at least 1, the t distribution with that
+#'   many degrees of freedom; `"clusters"`, the t distribution with
+#'   `G - 1` df, `G` the number of clusters of a variance computed by
+#'   clusters (`"CR0"` to `"CR3"`, `"CR1S"`, or a bootstrap or jackknife
+#'   with `cluster`); `"residual"`, the t distribution with the residual
+#'   df of the model (`stats::df.residual()`). A list gives one value per
+#'   model, as for `vcov`, `NULL` leaving a model at its default.
+#'
+#'   `df` changes the distribution, never the standard errors: the
+#'   statistic stays, the p-value and the interval (estimate plus or minus
+#'   the quantile times the standard error, on the link scale under
+#'   `exponentiate = TRUE`) are recomputed. It reaches the coefficient
+#'   rows, the standardized rows and the AME rows, under every `vcov`, and
+#'   replaces the Satterthwaite df of `"CR0"` to `"CR3"` row by row. The
+#'   tests on several df (partial F and chi-squared, the change tests of
+#'   `nested = TRUE`) keep theirs. The note says that the distribution was
+#'   set in `df`.
+#'
+#'   Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`
+#'   (`[R] regress`), but `logit`, `poisson` and `glm` on z, a
+#'   cluster-robust variance included (`[SVY] svy estimation`), and
+#'   `margins` on z unless the estimation command stores residual df
+#'   (`[R] margins`). SAS PROC GENMOD tests on z, PROC GLIMMIX a GLM on t
+#'   with the residual df. A Stata `logistic, vce(cluster)` table is
+#'   `vcov = "CR1", df = Inf` (see Examples). Software whose variance lacks
+#'   a small-sample factor (Stata's `ivregress` without `small`) differs
+#'   by its standard errors, which `df` does not change.
+#'
+#'   Available for `lm`, `glm` (incl. `MASS::glm.nb`) and `AER::ivreg`
+#'   fits, the `df` column of [table_regression_models()]; another class
+#'   refuses it (class `spicy_not_implemented`). Refused as well (class
+#'   `spicy_unsupported`): a Bayesian fit, a model read by `fallback`, a
+#'   profile-likelihood or bootstrap-percentile interval, `"clusters"`
+#'   without a variance computed by clusters, and `"residual"` for a fit
+#'   without residual df.
 #' @param standardized Standardization method for the `"beta"`
 #'   column. One of `"none"` (default), `"refit"`, `"posthoc"`,
 #'   `"basic"`, `"smart"`, `"pseudo"`. `"pseudo"` is *glm only*
@@ -1578,6 +1620,25 @@
 #' }
 #' }
 #'
+#' # ---- The distribution of other software --------------------------
+#' # Stata's `logistic, vce(cluster)` scales the sandwich by G/(G - 1),
+#' # the CR1 of clubSandwich, and tests on the normal distribution:
+#' # `df = Inf` gives its p-values and intervals. `region` has six levels
+#' # only: the example reproduces a convention, and with so few clusters
+#' # the default test remains the cautious reading.
+#' \donttest{
+#' if (requireNamespace("clubSandwich", quietly = TRUE)) {
+#'   fit_logit <- glm(smoking ~ age + sex, family = binomial, data = sochealth)
+#'   table_regression(
+#'     fit_logit,
+#'     vcov = "CR1",
+#'     cluster = ~region,
+#'     df = Inf,
+#'     exponentiate = TRUE
+#'   )
+#' }
+#' }
+#'
 #' \donttest{
 #' # ---- Hierarchical (nested) regression ----------------------------
 #' # Adds in-table change-statistic rows (Delta R^2 / F-change /
@@ -1779,6 +1840,7 @@ table_regression <- function(
   cluster = NULL,
   ci_level = 0.95,
   ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
   boot_n = 1000L,
   tau = NULL,
   at_time = NULL,
@@ -2634,6 +2696,11 @@ table_regression <- function(
     }
   }
 
+  # `df`: its form, then what each model and `ci_method` allow
+  # (R/regression_df.R). After the `ci_method` checks, whose refusals
+  # come first.
+  validate_df_arg(df, models, vcov, cluster, ci_method, fallback, panel_req)
+
   # `standardized = "pseudo"` (Menard 2011 fully-standardized) is glm
   # only -- it derives SD(Y*) from the link-scale latent variance,
   # which is undefined for lm.
@@ -2910,6 +2977,7 @@ table_regression <- function(
   # ====================================================================
 
   vcov_list <- if (is.list(vcov)) vcov else rep(list(vcov), n_models)
+  df_list <- if (is.list(df)) df else rep(list(df), n_models)
   cluster_list <- if (is.list(cluster) && !is.atomic(cluster)) {
     cluster
   } else {
@@ -3031,7 +3099,8 @@ table_regression <- function(
         cluster_name = cluster_name_list[i],
         re_ci = re_ci_val,
         tau = tau,
-        at_time = at_time
+        at_time = at_time,
+        df = df_list[[i]]
       ),
       public_call
     )
@@ -4886,6 +4955,7 @@ table_regression <- function(
 .REG_FIT_ONLY_IGNORED <- c(
   "ci_level",
   "ci_method",
+  "df",
   "tau",
   "at_time",
   "standardized",

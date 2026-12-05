@@ -172,7 +172,9 @@
 #'   `"Univariable and multivariable <type> regression: <outcome>"`.
 #' @param ... Passed to [table_regression()] (`exponentiate`, `vcov`,
 #'   `cluster`, `p_adjust`, `digits`, `output`, ...), each by its full
-#'   name: an unknown or abbreviated name is an error.
+#'   name: an unknown or abbreviated name is an error. `df` sets the
+#'   distribution of the tests of every model; `df = "residual"` takes the
+#'   residual df of each fit.
 #'   `nested` and `layout` are not
 #'   meaningful for a screen and are refused. `cluster` must be a
 #'   single vector with one value per row of `data`; it is aligned to
@@ -714,6 +716,7 @@ as_regression_frame.spicy_uv_screen <- function(
   re_ci = "wald",
   tau = NULL,
   at_time = NULL,
+  df = NULL,
   ...
 ) {
   bundle <- fit
@@ -739,7 +742,8 @@ as_regression_frame.spicy_uv_screen <- function(
       show_fit_stats = show_fit_stats,
       cluster_name = cluster_name,
       tau = tau,
-      at_time = at_time
+      at_time = at_time,
+      df = df
     )
     frames[[k]] <- fr
     cf <- fr$coefs

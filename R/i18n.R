@@ -1625,6 +1625,8 @@
   note_vcov_cr_bare = "cluster-robust (%s)",
   # A t on G-1 degrees of freedom, with the minus sign of `test_n1_chisq`.
   note_vcov_cr1s = "cluster-robust (CR1S, Stata vce(cluster), t(G\u22121)), %s",
+  # The same under `df`, whose sentence gives the test.
+  note_vcov_cr1s_se = "cluster-robust (CR1S, Stata vce(cluster)), %s",
   note_vcov_bootstrap = "nonparametric bootstrap%s",
   note_vcov_bootstrap_cluster = "cluster bootstrap%s, clusters by %s",
   note_vcov_bootstrap_reps = " (%d replicates)",
@@ -1682,6 +1684,15 @@
   # "residual": under lm_robust(se_type = "CR0") the df are G - 1.
   note_pvalues_t_df_models = "P-values and CIs: t distribution; degrees of freedom: %s.",
   note_pvalues_t_df_item = "%s (%s)",
+  # The distribution the user set in `df` of table_regression(), said so
+  # that it is not read as the default. One hole: the df. "_each": a
+  # screen whose fits have different df.
+  note_pvalues_df_normal = "P-values and CIs: normal distribution (set in `df`).",
+  note_pvalues_df_t = "P-values and CIs: t distribution with %s df (set in `df`).",
+  note_pvalues_df_t_clusters = "P-values and CIs: t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set in `df`).",
+  note_pvalues_df_t_clusters_each = "P-values and CIs: t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set in `df`).",
+  note_pvalues_df_t_residual = "P-values and CIs: t distribution with %s residual df (set in `df`).",
+  note_pvalues_df_t_residual_each = "P-values and CIs: t distribution with the residual df of each model (set in `df`).",
   note_ci_profile = "%s%% CIs: profile likelihood.",
   note_ci_bootstrap_percentile = "%s%% CIs: bootstrap percentile.",
   # The interval of a Bayesian model in a table that also holds

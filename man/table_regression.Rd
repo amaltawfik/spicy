@@ -10,6 +10,7 @@ table_regression(
   cluster = NULL,
   ci_level = 0.95,
   ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
   boot_n = 1000L,
   tau = NULL,
   at_time = NULL,
@@ -152,6 +153,46 @@ interval; see \link{table_regression_bayesian}.
 Requesting \code{"hdi"} for a frequentist fit, or \code{"profile"} /
 \code{"boot_percentile"} for a Bayesian fit, raises
 \code{spicy_invalid_input}.}
+
+\item{df}{The reference distribution of the Wald tests of the table,
+to reproduce a table published with other software or another
+convention.
+\code{NULL} (default) keeps the test of each class. \code{Inf} gives the normal
+distribution; a number of at least 1, the t distribution with that
+many degrees of freedom; \code{"clusters"}, the t distribution with
+\code{G - 1} df, \code{G} the number of clusters of a variance computed by
+clusters (\code{"CR0"} to \code{"CR3"}, \code{"CR1S"}, or a bootstrap or jackknife
+with \code{cluster}); \code{"residual"}, the t distribution with the residual
+df of the model (\code{stats::df.residual()}). A list gives one value per
+model, as for \code{vcov}, \code{NULL} leaving a model at its default.
+
+\code{df} changes the distribution, never the standard errors: the
+statistic stays, the p-value and the interval (estimate plus or minus
+the quantile times the standard error, on the link scale under
+\code{exponentiate = TRUE}) are recomputed. It reaches the coefficient
+rows, the standardized rows and the AME rows, under every \code{vcov}, and
+replaces the Satterthwaite df of \code{"CR0"} to \code{"CR3"} row by row. The
+tests on several df (partial F and chi-squared, the change tests of
+\code{nested = TRUE}) keep theirs. The note says that the distribution was
+set in \code{df}.
+
+Stata tests \code{regress} on t, with \code{G - 1} df under \code{vce(cluster)}
+(\verb{[R] regress}), but \code{logit}, \code{poisson} and \code{glm} on z, a
+cluster-robust variance included (\verb{[SVY] svy estimation}), and
+\code{margins} on z unless the estimation command stores residual df
+(\verb{[R] margins}). SAS PROC GENMOD tests on z, PROC GLIMMIX a GLM on t
+with the residual df. A Stata \verb{logistic, vce(cluster)} table is
+\verb{vcov = "CR1", df = Inf} (see Examples). Software whose variance lacks
+a small-sample factor (Stata's \code{ivregress} without \code{small}) differs
+by its standard errors, which \code{df} does not change.
+
+Available for \code{lm}, \code{glm} (incl. \code{MASS::glm.nb}) and \code{AER::ivreg}
+fits, the \code{df} column of \code{\link[=table_regression_models]{table_regression_models()}}; another class
+refuses it (class \code{spicy_not_implemented}). Refused as well (class
+\code{spicy_unsupported}): a Bayesian fit, a model read by \code{fallback}, a
+profile-likelihood or bootstrap-percentile interval, \code{"clusters"}
+without a variance computed by clusters, and \code{"residual"} for a fit
+without residual df.}
 
 \item{boot_n}{Number of bootstrap replicates when
 \code{vcov = "bootstrap"}, and of the bootstrap of the RMST and
@@ -1266,6 +1307,8 @@ df cannot be computed falls back to z, with a warning.
 The df differ from one row to the next:
 \code{show_columns = "df"} prints them in a column.
 }
+\code{df} replaces these regimes, for the B and the AME rows alike: \code{df = Inf} tests the AME of a \code{glm} under \code{"CR1"} on z, as Stata's \code{margins}
+does after \verb{logistic, vce(cluster)}.
 For other classes the t-vs-z axis follows the estimator's native
 reference distribution (e.g. \code{glmmTMB}, survival, ordinal,
 \code{betareg}, \code{mlogit} use z; \code{lm}, \code{lme}, \code{lmer}, \code{rms::ols} use t).
@@ -1793,6 +1836,25 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 }
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = ~region:age_group)
+}
+}
+
+# ---- The distribution of other software --------------------------
+# Stata's `logistic, vce(cluster)` scales the sandwich by G/(G - 1),
+# the CR1 of clubSandwich, and tests on the normal distribution:
+# `df = Inf` gives its p-values and intervals. `region` has six levels
+# only: the example reproduces a convention, and with so few clusters
+# the default test remains the cautious reading.
+\donttest{
+if (requireNamespace("clubSandwich", quietly = TRUE)) {
+  fit_logit <- glm(smoking ~ age + sex, family = binomial, data = sochealth)
+  table_regression(
+    fit_logit,
+    vcov = "CR1",
+    cluster = ~region,
+    df = Inf,
+    exponentiate = TRUE
+  )
 }
 }
 

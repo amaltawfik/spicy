@@ -16,6 +16,7 @@ test_that("the registry matches the as_regression_frame dispatch methods", {
       "exponentiate",
       "blocks",
       "vcov",
+      "df",
       "fit_stats_default",
       "fit_stats"
     )

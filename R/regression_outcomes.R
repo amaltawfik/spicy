@@ -137,6 +137,8 @@
 #'   name: an unknown or abbreviated name is an error. `nested`, `layout`,
 #'   `keep`, `drop`, `factor_layout = "flat"`, `outcome_labels` and
 #'   `standardized` do not apply to a table of outcomes and are refused.
+#'   `df` sets the distribution of the tests of every model;
+#'   `df = "residual"` takes the residual df of each fit.
 #'   `cluster` must be a single vector with one value per row of `data`;
 #'   it is aligned to each model's own estimation sample.
 #' @param note_labels A named character vector giving the exposure (in
@@ -674,6 +676,7 @@ as_regression_frame.spicy_outcomes_screen <- function(
   re_ci = "wald",
   tau = NULL,
   at_time = NULL,
+  df = NULL,
   ...
 ) {
   bundle <- fit
@@ -695,7 +698,8 @@ as_regression_frame.spicy_outcomes_screen <- function(
       show_fit_stats = show_fit_stats,
       cluster_name = cluster_name,
       tau = tau,
-      at_time = at_time
+      at_time = at_time,
+      df = df
     )
     frames[[k]] <- fr
     ns[k] <- .uv_fit_n(bundle$fits[[k]])

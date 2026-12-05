@@ -156,6 +156,12 @@ residual by a leverage, which two-stage least squares does not define
 uniquely, and \code{AER::ivreg()} and \code{estimatr::iv_robust()} use different
 hat values (standard errors about 0.1 to 0.3 percent apart).
 \code{"bootstrap"} and \code{"jackknife"} are refused: they refit an \code{lm()}.
+\code{df} of \code{\link[=table_regression]{table_regression()}} sets the reference distribution of the
+tests. \code{df = Inf} gives the z tests of Stata's \code{ivregress}, but not its
+standard errors: Stata's variance has no small-sample factor, so they
+are those of \code{AER::ivreg()} times
+\eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. The other classes of this page
+refuse \code{df} for now.
 
 \strong{\code{AER::tobit}.} A \code{tobit} fit is a \code{survreg} model, and takes the
 same estimator: \code{"CR1"} from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, the CR0 sandwich

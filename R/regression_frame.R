@@ -384,15 +384,47 @@ as_regression_frame <- function(fit, ...) {
 # is ~30 column and field checks, not a row scan. One
 # table_regression(lm) call is ~90 ms, so the whole validation budget is
 # well under 1% of a table.
-as_regression_frame_validated <- function(fit, ..., fallback = NULL) {
+as_regression_frame_validated <- function(
+  fit,
+  ...,
+  fallback = NULL,
+  df = NULL
+) {
   # A class without a method, read by its tidier under `fallback`
-  # (R/regression_frame_fallback.R).
+  # (R/regression_frame_fallback.R). `df` is refused for it upstream.
   if (!is.null(fallback) && .needs_fallback(fit)) {
     return(.fallback_frame(fit, fallback, ...))
   }
+  # Under `df` the AME rows skip their Satterthwaite df (.ame_df_set()).
+  if (!is.null(df)) {
+    df_set_before <- .ame_state$df_set
+    .ame_state$df_set <- TRUE
+    on.exit(.ame_state$df_set <- df_set_before, add = TRUE)
+  }
+  # A bundle of fits hands `df` to the frame of each fit, and is not
+  # tested again itself.
+  if (inherits(fit, "spicy_screen")) {
+    frame <- as_regression_frame(fit, ..., df = df)
+    validate_regression_frame(frame)
+    return(.unestimated_coefs(frame))
+  }
   frame <- as_regression_frame(fit, ...)
   validate_regression_frame(frame)
-  .unestimated_coefs(frame)
+  frame <- .unestimated_coefs(frame)
+  if (is.null(df)) {
+    return(frame)
+  }
+  # The distribution the user set (R/regression_df.R).
+  a <- list(...)
+  .apply_df_to_frame(
+    frame,
+    df,
+    fit,
+    vcov = a[["vcov"]] %||% "classical",
+    cluster = a[["cluster"]],
+    cluster_name = a[["cluster_name"]],
+    ci_level = a[["ci_level"]] %||% 0.95
+  )
 }
 
 # A coefficient the fit could not estimate (an aliased column, a level

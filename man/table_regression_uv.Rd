@@ -123,7 +123,9 @@ outcome a shorter label in the title.}
 
 \item{...}{Passed to \code{\link[=table_regression]{table_regression()}} (\code{exponentiate}, \code{vcov},
 \code{cluster}, \code{p_adjust}, \code{digits}, \code{output}, ...), each by its full
-name: an unknown or abbreviated name is an error.
+name: an unknown or abbreviated name is an error. \code{df} sets the
+distribution of the tests of every model; \code{df = "residual"} takes the
+residual df of each fit.
 \code{nested} and \code{layout} are not
 meaningful for a screen and are refused. \code{cluster} must be a
 single vector with one value per row of \code{data}; it is aligned to

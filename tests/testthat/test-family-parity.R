@@ -5797,3 +5797,35 @@ test_that("glance() counts rows in `nobs` and their weights in `weighted_nobs`",
   g <- broom::glance(table_categorical_svy(des, smoking, drop_na = TRUE))
   expect_equal(g$weighted_nobs, sum(kept$weight[!is.na(kept$smoking)]))
 })
+
+# A refusal of `df`, raised inside the table_regression() a screen calls,
+# names the screen, as the other errors of its arguments do.
+test_that("a df refusal through a screen names the screen", {
+  set.seed(20261205)
+  d <- data.frame(x1 = rnorm(60), x2 = runif(60))
+  d$y <- 1 + d$x1 + rnorm(60)
+  screens <- list(
+    table_regression_uv = function(df) {
+      table_regression_uv(d, outcome = y, predictors = c(x1, x2), df = df)
+    },
+    table_regression_outcomes = function(df) {
+      table_regression_outcomes(
+        d,
+        outcomes = c(y, x2),
+        exposure = x1,
+        df = df
+      )
+    }
+  )
+  for (fn in names(screens)) {
+    for (bad in list("satterthwaite", "clusters")) {
+      err <- tryCatch(screens[[fn]](bad), error = identity)
+      expect_s3_class(err, "spicy_error")
+      expect_identical(
+        rlang::call_name(conditionCall(err)),
+        fn,
+        info = paste(fn, bad)
+      )
+    }
+  }
+})

@@ -103,6 +103,7 @@
   output <- arg("output")
   vcov <- arg("vcov")
   cluster <- arg("cluster")
+  df_arg <- arg("df")
 
   # ---- The arguments of the list ----------------------------------------
   .check_note_args(stack_note, note_add, note_source, call = env)
@@ -127,6 +128,8 @@
     models,
     call = env
   )
+  # The form of `df` here, what each model allows in its panel.
+  validate_df_form(df_arg, length(models), call = env)
   validate_nested_alignment(models, nested, call = env)
   # A penalized fit leaves the hierarchy without change statistics, in
   # every panel (the check of table_regression()).
@@ -178,6 +181,9 @@
     a <- args
     if (is.list(vcov)) {
       a["vcov"] <- list(vcov[[k]])
+    }
+    if (is.list(df_arg)) {
+      a["df"] <- list(df_arg[[k]])
     }
     cl <- if (per_model_cluster) cluster[[k]] else cluster
     if (is.atomic(cl) && !is.character(cl) && !is.na(cluster_names[k])) {

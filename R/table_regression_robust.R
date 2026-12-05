@@ -129,6 +129,12 @@
 #' uniquely, and `AER::ivreg()` and `estimatr::iv_robust()` use different
 #' hat values (standard errors about 0.1 to 0.3 percent apart).
 #' `"bootstrap"` and `"jackknife"` are refused: they refit an `lm()`.
+#' `df` of [table_regression()] sets the reference distribution of the
+#' tests. `df = Inf` gives the z tests of Stata's `ivregress`, but not its
+#' standard errors: Stata's variance has no small-sample factor, so they
+#' are those of `AER::ivreg()` times
+#' \eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. The other classes of this page
+#' refuse `df` for now.
 #'
 #' **`AER::tobit`.** A `tobit` fit is a `survreg` model, and takes the
 #' same estimator: `"CR1"` from [sandwich::vcovCL()], the CR0 sandwich

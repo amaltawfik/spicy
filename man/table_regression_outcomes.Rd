@@ -85,6 +85,8 @@ else \code{"Regression of each outcome on <exposure>"}.}
 name: an unknown or abbreviated name is an error. \code{nested}, \code{layout},
 \code{keep}, \code{drop}, \code{factor_layout = "flat"}, \code{outcome_labels} and
 \code{standardized} do not apply to a table of outcomes and are refused.
+\code{df} sets the distribution of the tests of every model;
+\code{df = "residual"} takes the residual df of each fit.
 \code{cluster} must be a single vector with one value per row of \code{data};
 it is aligned to each model's own estimation sample.}
 

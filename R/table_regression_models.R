@@ -271,10 +271,12 @@
   out <- as.data.frame(df, stringsAsFactors = FALSE)
   names(out) <- c("family", "class", "engine", "ame", "exponentiate", "blocks")
   out$vcov <- unname(.REG_VCOV[out$class])
+  out$df <- unname(.REG_DF[out$class])
   out$fit_stats_default <- unname(.REG_FIT_STATS_DEFAULT[out$class])
   out$fit_stats <- unname(.REG_FIT_STATS[out$class])
   stopifnot(
     !anyNA(out$vcov),
+    !anyNA(out$df),
     !anyNA(out$fit_stats_default),
     !anyNA(out$fit_stats)
   )
@@ -384,6 +386,75 @@
     return("classical")
   }
   .reg_cell_tokens(.REG_VCOV[[class]])
+}
+
+# The `df` values each class takes, one string per registry class: the
+# column `df` of the registry, read by validate_df_arg() (R/regression_df.R).
+# "none" is followed by the reason. "clusters" holds under the condition of
+# its parenthesis, a predicate of .REG_DF_CONDITIONS on the `vcov` and the
+# resolved `cluster` of the call.
+.REG_DF_OPEN <- "Inf, number, residual, clusters (vcov by clusters)"
+.REG_DF_LATER <- "none (not yet available)"
+.REG_DF <- c(
+  lm = .REG_DF_OPEN,
+  glm = .REG_DF_OPEN,
+  negbin = .REG_DF_OPEN,
+  rlm = .REG_DF_LATER,
+  nls = .REG_DF_LATER,
+  lm_robust = .REG_DF_LATER,
+  iv_robust = .REG_DF_LATER,
+  ivreg = .REG_DF_OPEN,
+  tobit = .REG_DF_LATER,
+  rq = .REG_DF_LATER,
+  fixest = .REG_DF_LATER,
+  lmerMod = .REG_DF_LATER,
+  glmerMod = .REG_DF_LATER,
+  glmmTMB = .REG_DF_LATER,
+  lme = .REG_DF_LATER,
+  gls = .REG_DF_LATER,
+  geeglm = .REG_DF_LATER,
+  polr = .REG_DF_LATER,
+  clm = .REG_DF_LATER,
+  clmm = .REG_DF_LATER,
+  multinom = .REG_DF_LATER,
+  mlogit = .REG_DF_LATER,
+  zeroinfl = .REG_DF_LATER,
+  hurdle = .REG_DF_LATER,
+  coxph = .REG_DF_LATER,
+  survreg = .REG_DF_LATER,
+  cph = .REG_DF_LATER,
+  flexsurvreg = .REG_DF_LATER,
+  svyglm = .REG_DF_LATER,
+  svyolr = .REG_DF_LATER,
+  svycoxph = .REG_DF_LATER,
+  gam = .REG_DF_LATER,
+  betareg = .REG_DF_LATER,
+  selection = .REG_DF_LATER,
+  ols = .REG_DF_LATER,
+  lrm = .REG_DF_LATER,
+  Glm = .REG_DF_LATER,
+  stanreg = "none (a posterior has no Wald test)",
+  brmsfit = "none (a posterior has no Wald test)"
+)
+
+.REG_DF_CONDITIONS <- list(
+  "vcov by clusters" = function(vcov, cluster) {
+    !is.null(cluster) &&
+      is.character(vcov) &&
+      (startsWith(vcov, "CR") || vcov %in% c("bootstrap", "jackknife"))
+  }
+)
+
+# The `df` values of a registry class, and the classes that take any.
+.reg_df_values <- function(class) {
+  setdiff(.reg_cell_tokens(.REG_DF[[class]]), "none")
+}
+.reg_df_classes <- function() {
+  names(.REG_DF)[vapply(
+    names(.REG_DF),
+    function(cl) length(.reg_df_values(cl)) > 0L,
+    logical(1)
+  )]
 }
 
 # The fit statistics of a one-model table, one string per registry class:
@@ -775,6 +846,7 @@
   "cluster",
   "ci_level",
   "ci_method",
+  "df",
   "boot_n",
   "standardized",
   "exponentiate",
@@ -1246,7 +1318,8 @@
 #'
 #' @return A data frame with one row per supported engine and columns
 #'   `family`, `class`, `engine`, `ame`, `exponentiate`, `blocks`, `vcov`
-#'   (the values of `vcov` the class accepts), `fit_stats_default` (the
+#'   (the values of `vcov` the class accepts), `df` (the values of `df` the
+#'   class accepts, `none` with the reason otherwise), `fit_stats_default` (the
 #'   fit-statistic rows of a one-model table under the default
 #'   `show_fit_stats`, in their order) and `fit_stats` (the tokens of
 #'   `show_fit_stats` that give a row for one model; the change tokens,
