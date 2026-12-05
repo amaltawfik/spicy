@@ -1055,12 +1055,23 @@ align_ci_strings <- function(values, decimal_mark = ".", pad_char = " ") {
   aligned_lls <- decimal_align_strings(lls, decimal_mark, pad_char)
   aligned_uls <- decimal_align_strings(uls, decimal_mark, pad_char)
 
+  # The padding a bound gets on its RIGHT (a bound of another row is
+  # wider after its decimal mark: an exponent, "2.61e+07") moves past
+  # the separator and past the closing bracket, so the bracket follows
+  # the last digit, "[0.29, 0.37]    ". The cell keeps its width and
+  # the decimal marks stay aligned; only the left padding, the one an
+  # ordinary wider bound causes ("10.50" over " 0.37"), sits inside.
+  tail_re <- paste0("(", esc(pad_char), ")+$")
+  ll_core <- sub(tail_re, "", aligned_lls)
+  ul_core <- sub(tail_re, "", aligned_uls)
   ci_cells <- paste0(
     brackets[[1L]],
-    aligned_lls,
+    ll_core,
     sep,
-    aligned_uls,
-    brackets[[2L]]
+    strrep(pad_char, nchar(aligned_lls) - nchar(ll_core)),
+    ul_core,
+    brackets[[2L]],
+    strrep(pad_char, nchar(aligned_uls) - nchar(ul_core))
   )
   ci_width <- if (length(ci_cells)) max(nchar(ci_cells)) else 0L
 

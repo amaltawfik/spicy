@@ -2602,6 +2602,21 @@ test_that("align_ci_strings: works with European decimal mark (semicolon sep)", 
   expect_match(out[1L], "; ", fixed = TRUE)
 })
 
+test_that("align_ci_strings: right padding of a bound goes outside the bracket", {
+  # A very wide upper bound (a random-effect SD the fit cannot bound)
+  # used to pad the other upper bounds inside the brackets,
+  # "[0.29, 0.37    ]".
+  values <- c("[0.29, 0.37]", "[-10.50, 0.08]", "[0.00, 2.61e+07]")
+  out <- spicy:::align_ci_strings(values)
+  expect_identical(
+    out,
+    c("[  0.29, 0.37]    ", "[-10.50, 0.08]    ", "[  0.00, 2.61e+07]")
+  )
+  # The same for a lower bound: its padding follows the separator.
+  out <- spicy:::align_ci_strings(c("[1.5e-05, 2.00]", "[0.10, 3.00]"))
+  expect_identical(out, c("[1.5e-05, 2.00]", "[0.10,    3.00]"))
+})
+
 test_that("partial_chi2 cell renders en-dash when estimate is NA (direct)", {
   # Exercises the is.na(est) branch of the 'value (df)' formatter.
   long_row <- data.frame(
