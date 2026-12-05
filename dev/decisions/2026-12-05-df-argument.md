@@ -18,7 +18,7 @@ Le tableau choisit la loi de référence de chaque test d'après la classe du mo
 
 5. **Honoré ou refusé, jamais ignoré.** Tout refus a la classe `spicy_unsupported` : modèle bayésien, modèle lu par `fallback`, intervalle de profil, bootstrap par percentiles, valeur que la cellule de la classe ne liste pas, valeur dont la condition ne tient pas pour l'appel. Le registre des capacités porte une cellule `df` par classe (`.REG_DF`), `table_regression_models()` la montre et un test balaie toutes les fixtures.
 
-6. **La note dit toujours que la loi vient de `df`.** « P-values and CIs: normal distribution (set in `df`). », « P-values and CIs: t distribution with G − 1 = 47 df (set in `df`). ». Une seule phrase dit le test : sous `df`, le libellé de la variance `CR1S` perd « t(G−1) » et les phrases de Satterthwaite ne sortent plus. Quand le tableau montre aussi un test que `df` n'a pas fixé, la phrase donne sa portée : « P-values and CIs of the coefficients: … » ou « … of the coefficients and AME: … ».
+6. **La note dit toujours que la loi vient de `df`.** « P-values and CIs: normal distribution (set in `df`). », « P-values and CIs: t distribution with G − 1 = 47 df (set in `df`). ». Une seule phrase dit le test : sous `df`, le libellé de la variance `CR1S` perd « t(G−1) » et les phrases de Satterthwaite ne sortent plus. Quand le tableau montre aussi un test que `df` n'a pas fixé, la phrase donne sa portée : « P-values and CIs of the coefficients: … » ou « … of the coefficients and AME: … ». Depuis le lot du même jour, le sujet de cette phrase suit les colonnes affichées (`2026-12-05-note-inference-subject.md`).
 
 7. **`"clusters"` vaut aussi sous un bootstrap ou un jackknife par grappes**, où G est connu. Choix fait sous délégation, à confirmer par Amal.
 

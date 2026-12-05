@@ -1119,9 +1119,10 @@
   test_lm_z = "z-test from the linear model",
   test_lm_f = "F-test from the linear model",
   test_lm_chi2 = "Wald chi-squared test from the linear model",
-  # Under `vcov = "CR0"` to `"CR3"`: the t on Satterthwaite df, in the
-  # words of table_regression() (`note_dist_t_satterthwaite_cr`), and the
-  # HTZ F of clubSandwich::Wald_test(), under the name of its method (the
+  # Under `vcov = "CR0"` to `"CR3"`: the t-test on Satterthwaite df (a
+  # test, as every `test_lm_*`, where `note_dist_t_satterthwaite_cr` of
+  # table_regression() names the distribution), and the HTZ F of
+  # clubSandwich::Wald_test(), under the name of its method (the
   # approximate Hotelling's T-squared test of Pustejovsky and Tipton).
   test_lm_t_satterthwaite_cr = "Satterthwaite t-test, cluster-robust df",
   test_lm_f_htz_cr = "approximate Hotelling's T\u00B2 F-test, cluster-robust df",

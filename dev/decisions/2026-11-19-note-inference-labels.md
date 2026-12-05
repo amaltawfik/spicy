@@ -26,6 +26,8 @@ Règle C, français. Chaque libellé français dit ce que dit l'anglais, avec le
 
 Règle D, le test est nommé une fois, par une phrase « P-values: ». Aucun libellé ne porte plus la statistique. Un `lm`, un `glm` et un `glm.nb` sous `CR0` à `CR3` reçoivent la phrase existante « P-values: Satterthwaite t-test, cluster-robust df. », comme `ivreg` et les modèles mixtes. `CR1S` garde « t(G−1) » dans son libellé.
 
+Règle D amendée le 2026-12-05 (`2026-12-05-note-inference-subject.md`). La phrase est toujours unique, mais son sujet suit les colonnes affichées (« P-values and CIs: », « P-values: », « CIs: », « Tests: ») et elle nomme la loi au lieu du test : « P-values and CIs: t distribution with cluster-robust Satterthwaite df. ».
+
 Mesure sur les fixtures (240 observations, 60 grappes, colonne `df` et type de test lus dans le cadre) :
 
 | Classe | `classical`, `HC3` | `CR0`, `CR1` | `CR2` | `CR3` | `CR1S` |

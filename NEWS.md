@@ -61,9 +61,10 @@
   `ns(x, 3)`, the levels of an ordered factor. Estimates and standard
   errors do not change. On a logit with 40 clusters under `"CR2"`, an
   AME went from 7.6 to 6.8 degrees of freedom and its p-value from .173
-  to .178. The note reads "AME inference: t-test with Satterthwaite df
-  (delta-method contrast)." Where the degrees of freedom cannot be
-  computed, the effect is tested on z and a warning says so.
+  to .178. The note reads "AME inference: t distribution with
+  Satterthwaite df (delta-method contrast)." Where the degrees of
+  freedom cannot be computed, the effect is tested on z and a warning
+  says so.
 
 * `table_regression()` tests the AME of an `lm()` under `"CR1S"` on a t
   with G - 1 degrees of freedom, as its coefficients. It took the
@@ -81,6 +82,19 @@
   `lm()` does. A label keeps the same lower-case form alone and after
   the name of a model, and the French note says what the English one
   says.
+
+* `table_regression()`: the sentence of the note that gives the
+  reference distribution opens on what the table shows and names the
+  distribution where it named the test: "P-values and CIs: t
+  distribution with Satterthwaite df." under a p column and an interval,
+  "P-values: ..." or "CIs: ..." under one of the two, "Tests: ..." under
+  a t or df column alone. A table that shows none of them has no such
+  sentence. It read "P-values: Satterthwaite t-test (lmerTest)."
+  whatever the columns. The AME sentence reads "AME inference: t
+  distribution with Satterthwaite df." and is printed only when the
+  table shows a p-value, an interval or the df of an AME. The
+  `note_pvalues_*` keys of `spicy.labels` are gone: the `note_inference_*`
+  keys hold the sentence and the `note_dist_*` keys the distribution.
 
 * `table_regression()` names a transformed outcome as the formula writes
   it, for every model class and no longer for `lm()` and `glm()` only:
@@ -1428,8 +1442,7 @@
   "Median".
 
 * Table notes name the statistical method, never the package that
-  computes it: "P-values: Satterthwaite t-test." instead of "...
-  (lmerTest).", "Percentage CIs: Wilson score." instead of "wilson
+  computes it: "Percentage CIs: Wilson score." instead of "wilson
   (survey::svyciprop).", "Quantiles: Hyndman-Fan type 1." instead of
   `qrule = "math"`. The hint to refit a `lme4::lmer()` model with
   lmerTest is now a message, shown once per session, and the remedies

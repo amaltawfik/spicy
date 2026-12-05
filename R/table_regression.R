@@ -308,17 +308,18 @@
 #' clusters by id". The distribution of the tests is named once, by a
 #' sentence of its own, where it is not read off the class: "P-values and
 #' CIs: t distribution with cluster-robust Satterthwaite df." under `"CR0"`
-#' to `"CR3"`. The sentence opens with what the table shows of what that
-#' distribution governs: "P-values" for a p column or stars, "Tests" for a
-#' t or df column without them, "CIs" for an interval column, and no
-#' sentence when the table shows none of them (`show_columns = c("b",
-#' "se")`). The AME columns count when the AME are tested on the same
-#' distribution, that is when no "AME inference" sentence speaks for them;
-#' that sentence, in turn, comes only with an `ame_p`, `ame_ci` or `ame_df`
-#' column, or stars beside `ame`. In a table of several models, a sentence that holds for some of them
-#' only opens with their names ("Model 1: P-values: ..."). An `rms::Glm`
-#' with an estimated dispersion keeps the z test rms gives it, where its
-#' `glm` twin is tested on t.
+#' to `"CR3"`. The sentence names what the table shows: "P-values" for a
+#' p column or stars, "Tests" for a t or df column without them, "CIs"
+#' for an interval column built on that distribution. A table that shows
+#' none of them (`show_columns = c("b", "se")`) has no such sentence. The
+#' AME columns count as those of the coefficients do when the AME are
+#' tested on the same distribution. Where they are not, an "AME
+#' inference" sentence gives theirs, printed only with an `ame_p`,
+#' `ame_ci` or `ame_df` column, or with stars beside `ame`. In a table of
+#' several models, a sentence that holds for some of them only opens with
+#' their names ("Model 1: P-values: ..."). An `rms::Glm` with an estimated
+#' dispersion keeps the z test rms gives it, where its `glm` twin is
+#' tested on t.
 #'
 #' Inferential regimes for `lm` / `glm` (B and AME share the same
 #' regime):
