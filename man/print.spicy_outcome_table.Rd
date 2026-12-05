@@ -2,9 +2,12 @@
 % Please edit documentation in R/table_outcome_print.R
 \name{print.spicy_outcome_table}
 \alias{print.spicy_outcome_table}
+\alias{print.spicy_outcome_svy_table}
 \title{Print method for outcome tables}
 \usage{
 \method{print}{spicy_outcome_table}(x, ...)
+
+\method{print}{spicy_outcome_svy_table}(x, ...)
 }
 \arguments{
 \item{x}{A \code{data.frame} of class \code{"spicy_outcome_table"} as returned

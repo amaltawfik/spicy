@@ -68,6 +68,8 @@
 #'         0.14.0
 #'   \item Item batteries: [table_battery()] and its design twin
 #'         [table_battery_svy()], since 0.15.0
+#'   \item One outcome across several groupings under a survey design:
+#'         [table_outcome_svy()], since 0.15.0
 #'   \item Stacked tables: [table_stack()], with
 #'         `table_regression(layout = "stacked")`, since 0.15.0
 #'   \item One exposure across several outcomes:
@@ -86,8 +88,8 @@
 #' `spicy_categorical_table`, `spicy_categorical_svy_table`,
 #' `spicy_continuous_table`, `spicy_continuous_svy_table`,
 #' `spicy_continuous_lm_table`, `spicy_outcome_table`,
-#' `spicy_multiresponse_table`, `spicy_battery_table`,
-#' `spicy_battery_svy_table`, `spicy_regression_table` and
+#' `spicy_outcome_svy_table`, `spicy_multiresponse_table`,
+#' `spicy_battery_table`, `spicy_battery_svy_table`, `spicy_regression_table` and
 #' `spicy_stack_table`, and the `output = "long"` frame of every table
 #' function, speak one vocabulary: broom's name wherever broom defines
 #' one, and one snake_case name per concept otherwise, the same in every

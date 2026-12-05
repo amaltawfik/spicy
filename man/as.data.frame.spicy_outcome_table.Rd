@@ -3,11 +3,17 @@
 \name{as.data.frame.spicy_outcome_table}
 \alias{as.data.frame.spicy_outcome_table}
 \alias{as_tibble.spicy_outcome_table}
+\alias{as.data.frame.spicy_outcome_svy_table}
+\alias{as_tibble.spicy_outcome_svy_table}
 \title{Coerce a \code{spicy_outcome_table} to a plain data frame or tibble}
 \usage{
 \method{as.data.frame}{spicy_outcome_table}(x, row.names = NULL, optional = FALSE, ...)
 
 \method{as_tibble}{spicy_outcome_table}(x, ...)
+
+\method{as.data.frame}{spicy_outcome_svy_table}(x, row.names = NULL, optional = FALSE, ...)
+
+\method{as_tibble}{spicy_outcome_svy_table}(x, ...)
 }
 \arguments{
 \item{x}{A \code{spicy_outcome_table} returned by \code{\link[=table_outcome]{table_outcome()}}.}

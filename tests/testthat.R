@@ -53,6 +53,7 @@ cran_tier <- c(
   "table_categorical_svy",
   "table_battery_svy",
   "table_continuous_svy",
+  "table_outcome_svy",
   "var_labels",
   # regression tables
   "table_regression",

@@ -112,6 +112,11 @@ print.spicy_outcome_table <- function(x, ...) {
   invisible(x)
 }
 
+# The design twin prints, coerces and tidies as the outcome table it is.
+#' @rdname print.spicy_outcome_table
+#' @export
+print.spicy_outcome_svy_table <- print.spicy_outcome_table
+
 # Internal: the display frame of an outcome table, rebuilt when the
 # object does not carry one (a frame that traveled through
 # `structure()` or a `[` that dropped the attribute).
@@ -250,6 +255,14 @@ as_tibble.spicy_outcome_table <- function(x, ...) {
   tibble::as_tibble(.outcome_data_frame(x), ...)
 }
 
+#' @rdname as.data.frame.spicy_outcome_table
+#' @exportS3Method base::as.data.frame
+as.data.frame.spicy_outcome_svy_table <- as.data.frame.spicy_outcome_table
+
+#' @rdname as.data.frame.spicy_outcome_table
+#' @exportS3Method tibble::as_tibble
+as_tibble.spicy_outcome_svy_table <- as_tibble.spicy_outcome_table
+
 # ---- broom integration ----------------------------------------------------
 
 #' Tidying methods for a `spicy_outcome_table`
@@ -263,7 +276,8 @@ as_tibble.spicy_outcome_table <- function(x, ...) {
 #' outcome itself on the marginal row), `label`, `level` (`NA` on the
 #' marginal row), `.row_role` (`"summary"` on the marginal row,
 #' `"missing"` on the row of missing values the table adds, `"level"`
-#' otherwise), `estimate` (the mean), `std.error` (`sd / sqrt(n)`),
+#' otherwise), `estimate` (the mean), `std.error` (`sd / sqrt(n)`, the
+#' design-based standard error in [table_outcome_svy()]),
 #' `conf.low`, `conf.high`, `n`, `weighted_n` (the sum of the weights,
 #' `NA` without `weights`), `median`, `q1`, `q3`, `min`, `max`, `sd`:
 #' the statistics of [tidy.spicy_continuous_table()].
@@ -279,13 +293,15 @@ as_tibble.spicy_outcome_table <- function(x, ...) {
 #' `p.value`, `es_type`, `es_value`, `es_ci_lower`, `es_ci_upper`,
 #' `nobs` (the rows of the block's levels, a row of zero weight left
 #' out), `weighted_nobs` (the sum of their weights, `NA` without
-#' `weights`). Index by NAME rather than by position.
+#' `weights`). Index by NAME rather than by position. The design twin
+#' has no effect size: its `es_*` columns are `NA`.
 #'
 #' `n_levels` counts the levels the TABLE displays, so a missing-value
 #' display level counts; the comparison behind `test_type` runs on the
 #' observed levels only, as it does everywhere in the family.
 #'
-#' @param x A `spicy_outcome_table` returned by [table_outcome()].
+#' @param x A `spicy_outcome_table` returned by [table_outcome()], or a
+#'   `spicy_outcome_svy_table` returned by [table_outcome_svy()].
 #' @param ... Ignored, for S3 compatibility.
 #'
 #' @return A `tbl_df` (or `data.frame` when tibble is not installed).
@@ -309,11 +325,14 @@ tidy.spicy_outcome_table <- function(x, ...) {
     level = rows$level,
     .row_role = rows$.row_role,
     estimate = rows$mean,
-    std.error = ifelse(
-      is.na(rows$sd) | is.na(rows$n) | rows$n < 1L,
-      NA_real_,
-      rows$sd / sqrt(rows$n)
-    ),
+    # The design twin carries survey's standard error: `sd / sqrt(n)` is
+    # not the standard error of a design-based mean.
+    std.error = rows[["se"]] %||%
+      ifelse(
+        is.na(rows$sd) | is.na(rows$n) | rows$n < 1L,
+        NA_real_,
+        rows$sd / sqrt(rows$n)
+      ),
     conf.low = rows$ci_lower,
     conf.high = rows$ci_upper,
     n = as.integer(rows$n),
@@ -375,13 +394,21 @@ glance.spicy_outcome_table <- function(x, ...) {
     df = test_field("df1", NA_real_),
     df.residual = test_field("df2", NA_real_),
     p.value = test_field("p.value", NA_real_),
-    es_type = headers$es_type,
-    es_value = headers$es_value,
-    es_ci_lower = headers$es_ci_lower,
-    es_ci_upper = headers$es_ci_upper,
+    es_type = test_field("es_type", NA_character_),
+    es_value = test_field("es_value", NA_real_),
+    es_ci_lower = test_field("es_ci_lower", NA_real_),
+    es_ci_upper = test_field("es_ci_upper", NA_real_),
     nobs = nobs,
     weighted_nobs = weighted_nobs,
     stringsAsFactors = FALSE,
     check.names = FALSE
   ))
 }
+
+#' @rdname tidy.spicy_outcome_table
+#' @exportS3Method broom::tidy
+tidy.spicy_outcome_svy_table <- tidy.spicy_outcome_table
+
+#' @rdname tidy.spicy_outcome_table
+#' @exportS3Method broom::glance
+glance.spicy_outcome_svy_table <- glance.spicy_outcome_table

@@ -3,14 +3,21 @@
 \name{tidy.spicy_outcome_table}
 \alias{tidy.spicy_outcome_table}
 \alias{glance.spicy_outcome_table}
+\alias{tidy.spicy_outcome_svy_table}
+\alias{glance.spicy_outcome_svy_table}
 \title{Tidying methods for a \code{spicy_outcome_table}}
 \usage{
 \method{tidy}{spicy_outcome_table}(x, ...)
 
 \method{glance}{spicy_outcome_table}(x, ...)
+
+\method{tidy}{spicy_outcome_svy_table}(x, ...)
+
+\method{glance}{spicy_outcome_svy_table}(x, ...)
 }
 \arguments{
-\item{x}{A \code{spicy_outcome_table} returned by \code{\link[=table_outcome]{table_outcome()}}.}
+\item{x}{A \code{spicy_outcome_table} returned by \code{\link[=table_outcome]{table_outcome()}}, or a
+\code{spicy_outcome_svy_table} returned by \code{\link[=table_outcome_svy]{table_outcome_svy()}}.}
 
 \item{...}{Ignored, for S3 compatibility.}
 }
@@ -28,7 +35,8 @@ name, constant down the frame), \code{variable} (the grouping, or the
 outcome itself on the marginal row), \code{label}, \code{level} (\code{NA} on the
 marginal row), \code{.row_role} (\code{"summary"} on the marginal row,
 \code{"missing"} on the row of missing values the table adds, \code{"level"}
-otherwise), \code{estimate} (the mean), \code{std.error} (\code{sd / sqrt(n)}),
+otherwise), \code{estimate} (the mean), \code{std.error} (\code{sd / sqrt(n)}, the
+design-based standard error in \code{\link[=table_outcome_svy]{table_outcome_svy()}}),
 \code{conf.low}, \code{conf.high}, \code{n}, \code{weighted_n} (the sum of the weights,
 \code{NA} without \code{weights}), \code{median}, \code{q1}, \code{q3}, \code{min}, \code{max}, \code{sd}:
 the statistics of \code{\link[=tidy.spicy_continuous_table]{tidy.spicy_continuous_table()}}.
@@ -44,7 +52,8 @@ block's own comparison. Columns: \code{outcome}, \code{variable}, \code{label},
 \code{p.value}, \code{es_type}, \code{es_value}, \code{es_ci_lower}, \code{es_ci_upper},
 \code{nobs} (the rows of the block's levels, a row of zero weight left
 out), \code{weighted_nobs} (the sum of their weights, \code{NA} without
-\code{weights}). Index by NAME rather than by position.
+\code{weights}). Index by NAME rather than by position. The design twin
+has no effect size: its \verb{es_*} columns are \code{NA}.
 
 \code{n_levels} counts the levels the TABLE displays, so a missing-value
 display level counts; the comparison behind \code{test_type} runs on the

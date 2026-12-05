@@ -3310,7 +3310,8 @@ output_word <- function(rendered, word_path, word_template = NULL) {
   spicy_categorical_svy_table = "table_categorical_svy()",
   spicy_multiresponse_table = "table_multiresponse()",
   spicy_battery_table = "table_battery()",
-  spicy_battery_svy_table = "table_battery_svy()"
+  spicy_battery_svy_table = "table_battery_svy()",
+  spicy_outcome_svy_table = "table_outcome_svy()"
 )
 
 #' Extract the typed (structured) view of a spicy table
@@ -3582,7 +3583,8 @@ as_structured <- function(x) {
     spicy_categorical_svy_table = "0.13.0",
     spicy_multiresponse_table = "0.14.0",
     spicy_battery_table = "0.15.0",
-    spicy_battery_svy_table = "0.15.0"
+    spicy_battery_svy_table = "0.15.0",
+    spicy_outcome_svy_table = "0.15.0"
   )
   family <- names(builders)[names(builders) %in% class(x)]
   if (length(family) == 0L) {

@@ -913,7 +913,7 @@ test_that("every plain builder refuses a design with a route out", {
     table_continuous = "table_continuous_svy(design, ...)",
     table_categorical = "table_categorical_svy(design, ...)",
     table_continuous_lm = "table_regression(survey::svyglm(",
-    table_outcome = "table_continuous_svy(design, select ="
+    table_outcome = "table_outcome_svy(design, ...)"
   )
   for (fn in names(hints)) {
     err <- expect_error(

@@ -582,7 +582,9 @@ abort_outcome_by_renamed <- function() {
 #' descriptives is the one thing that must not happen: set `p_value =
 #' FALSE` (and `statistic = FALSE`, `effect_size = "none"`), or use
 #' [table_continuous_lm()] for a weighted comparison. The
-#' order-statistic median interval is refused for the same reason.
+#' order-statistic median interval is refused for the same reason. A
+#' survey design object is [table_outcome_svy()], whose estimates and
+#' tests are design-based.
 #'
 #' # Blocks and the group comparison
 #'
@@ -814,7 +816,8 @@ abort_outcome_by_renamed <- function() {
 #' Medicine*, 4(10), e297. \doi{10.1371/journal.pmed.0040297}
 #'
 #' @seealso [table_continuous()] for the transposed shape,
-#'   [table_categorical()] for categorical outcomes.
+#'   [table_categorical()] for categorical outcomes,
+#'   [table_outcome_svy()] for a survey design.
 #' @inheritSection freq Rounding
 #' @export
 #'
@@ -1643,8 +1646,16 @@ table_outcome <- function(
   show_es = FALSE,
   es_ci = FALSE,
   add = NULL,
-  source = NULL
+  source = NULL,
+  svy = NULL
 ) {
+  # `svy`: the sentences of the design twin, `table_outcome_svy()` --
+  # `what` (the design, its negative weights, the dashes survey left, the
+  # quantile rule, the design effect), `inference` (where the standard
+  # errors come from, the df of the intervals), `test_labels` (the
+  # comparison of each block, named by column, NA where none ran) and
+  # `test_df` (the df of the tests, when no row carries them), as in the
+  # note of `table_continuous_svy()`.
   # The outcome, then each `select` variable that lost rows, in the order
   # of the blocks: the reader must be able to see which block lost which
   # rows. By position: the names are the blocks' labels, and two blocks
@@ -1695,19 +1706,28 @@ table_outcome <- function(
           "note_weighted_by",
           weights_name %||% spicy_str("note_weights_fallback")
         )
-      }
+      },
+      svy$what
     ),
     missing = c(parts, no_data),
     inference = c(
-      if (show_comparison) {
+      svy$inference,
+      if (show_comparison && is.null(svy)) {
         .outcome_test_note(
           test_used,
           n_groups,
           var_labels,
           .n_p_shown(result[["p.value"]], result$variable)
         )
+      } else if (show_comparison) {
+        .group_comparison_note(
+          svy$test_labels,
+          var_labels,
+          .n_p_shown(result[["p.value"]], result$variable)
+        )
       },
       .desc_p_adjust_note(p_adjust_info),
+      if (show_comparison) svy$test_df,
       .outcome_structure_notes(outcome_label, show_comparison, FALSE)
     ),
     definitions = c(
@@ -1715,7 +1735,13 @@ table_outcome <- function(
       .outcome_structure_notes(outcome_label, FALSE, overall)
     ),
     abbreviations = .note_abbreviations(c(
-      .continuous_abbrev_items(tokens, ci_level, decimal_mark),
+      .continuous_abbrev_items(
+        tokens,
+        ci_level,
+        decimal_mark,
+        svy = !is.null(svy),
+        ci_of_mean = !is.null(svy)
+      ),
       .continuous_abbrev_compare(es = show_es, es_ci = es_ci)
     )),
     add = add,

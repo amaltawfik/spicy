@@ -419,7 +419,7 @@ test_that("raw notes in French and under the jama style", {
 # so a table function added later without reading its note arguments
 # through `.note_raw_arg()` -- or without a recipe here -- turns this red.
 test_that("no export with a `note` formal lets a mark reach any output", {
-  # Thirteen functions, ten outputs each: about two minutes, one build
+  # Fourteen functions, ten outputs each: about two minutes, one build
   # per output (a tinytable or gt object is rendered several times).
   skip_on_cran()
   skip_if_not_installed("tinytable")
@@ -457,6 +457,9 @@ test_that("no export with a `note` formal lets a mark reach any output", {
     },
     table_outcome = function(...) {
       table_outcome(d, outcome = y, select = g, ...)
+    },
+    table_outcome_svy = function(...) {
+      table_outcome_svy(des, outcome = y, select = g, ...)
     },
     table_regression = function(...) table_regression(fit, ...),
     table_regression_outcomes = function(...) {

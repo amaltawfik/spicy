@@ -336,7 +336,17 @@ order_continuous_svy_tokens <- function(tokens) {
 # numerator degrees of freedom and the `parameter` element holds the
 # test statistic"). The branch is on the presence of `$ddf`, never on
 # reading `$statistic` and hoping.
-.svy_group_test <- function(design, var, group_var, test) {
+#
+# `block`: `table_outcome_svy()` tests one outcome across each `select`
+# variable, so its warnings name the block and speak of the outcome.
+.svy_group_test <- function(design, var, group_var, test, block = NULL) {
+  who <- block %||% var
+  what <- if (is.null(block)) "the variable" else "the outcome"
+  others <- if (is.null(block)) {
+    "Other selected variables are unaffected."
+  } else {
+    "The other blocks are unaffected."
+  }
   empty <- data.frame(
     test_type = NA_character_,
     statistic = NA_real_,
@@ -396,10 +406,11 @@ order_continuous_svy_tokens <- function(tokens) {
     spicy_warn(
       c(
         sprintf(
-          "The group-comparison test failed for `%s` (the variable has no variance); its test columns are NA.",
-          var
+          "The group-comparison test failed for `%s` (%s has no variance); its test columns are NA.",
+          who,
+          what
         ),
-        "i" = "Other selected variables are unaffected."
+        "i" = others
       ),
       class = "spicy_undefined_stat"
     )
@@ -416,9 +427,9 @@ order_continuous_svy_tokens <- function(tokens) {
       c(
         sprintf(
           "The group-comparison test failed for `%s` (the residual variance is zero); its test columns are NA.",
-          var
+          who
         ),
-        "i" = "Other selected variables are unaffected."
+        "i" = others
       ),
       class = "spicy_undefined_stat"
     )

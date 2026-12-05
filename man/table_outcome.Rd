@@ -466,7 +466,9 @@ their interval have no weighted version here, and a p-value or an
 effect size silently computed unweighted beside weighted
 descriptives is the one thing that must not happen: set \code{p_value = FALSE} (and \code{statistic = FALSE}, \code{effect_size = "none"}), or use
 \code{\link[=table_continuous_lm]{table_continuous_lm()}} for a weighted comparison. The
-order-statistic median interval is refused for the same reason.
+order-statistic median interval is refused for the same reason. A
+survey design object is \code{\link[=table_outcome_svy]{table_outcome_svy()}}, whose estimates and
+tests are design-based.
 }
 
 \section{Blocks and the group comparison}{
@@ -596,5 +598,6 @@ Medicine}, 4(10), e297. \doi{10.1371/journal.pmed.0040297}
 }
 \seealso{
 \code{\link[=table_continuous]{table_continuous()}} for the transposed shape,
-\code{\link[=table_categorical]{table_categorical()}} for categorical outcomes.
+\code{\link[=table_categorical]{table_categorical()}} for categorical outcomes,
+\code{\link[=table_outcome_svy]{table_outcome_svy()}} for a survey design.
 }

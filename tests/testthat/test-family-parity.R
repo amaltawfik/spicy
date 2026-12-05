@@ -268,6 +268,11 @@ test_that("every table class exposes working broom tidy()/glance() methods", {
       select = c("am", "vs"),
       by = "cyl"
     )
+    objs$spicy_outcome_svy_table <- table_outcome_svy(
+      survey::svydesign(ids = ~1, weights = ~1, data = mtcars),
+      outcome = "mpg",
+      select = c("am", "cyl")
+    )
   }
   for (cl in names(objs)) {
     expect_s3_class(objs[[cl]], cl)
@@ -400,6 +405,19 @@ test_that("tidy() and glance() of the descriptive tables name `variable` and `la
   expect_pair(td, lead, c("bmi", "sex", "education"), "table_outcome tidy")
   expect_pair(gl, lead, c("sex", "education"), "table_outcome glance")
   expect_true(all(c(td$outcome, gl$outcome) == "bmi"))
+  skip_if_not_installed("survey", "4.5")
+  so <- table_outcome_svy(
+    survey::svydesign(ids = ~1, weights = ~weight, data = d),
+    outcome = bmi,
+    select = c(sex, education),
+    labels = TRUE
+  )
+  td <- broom::tidy(so)
+  gl <- broom::glance(so)
+  expect_pair(td, lead, c("bmi", "sex", "education"), "table_outcome_svy tidy")
+  expect_pair(gl, lead, c("sex", "education"), "table_outcome_svy glance")
+  expect_identical(names(td), names(broom::tidy(to)))
+  expect_identical(names(gl), names(broom::glance(to)))
 })
 
 # ---- The notes of the descriptive family ---------------------------------
@@ -560,6 +578,17 @@ test_that("tidy() and glance() of the descriptive tables name `variable` and `la
         output = o
       ))
     }
+    out$table_outcome_svy <- function(o) {
+      q(table_outcome_svy(
+        des,
+        outcome = qa1,
+        select = c(qe5, qd4),
+        labels = lab,
+        drop_na = TRUE,
+        p_adjust = "holm",
+        output = o
+      ))
+    }
   }
   out
 }
@@ -677,7 +706,7 @@ test_that("in French the colon lead-in takes its no-break space, in every table"
   }
 })
 
-# ---- `note`, `note_add` and `note_labels` across the ten -------------------
+# ---- `note`, `note_add` and `note_labels` across the eleven ----------------
 #
 # One builder per table function on the data of the notes above, each
 # variable labelled; `...` reaches the call. `rename` and `clash` name, for
@@ -821,13 +850,27 @@ test_that("in French the colon lead-in takes its no-break space, in every table"
       rename = "qe5",
       clash = "qb2"
     )
+    out$table_outcome_svy <- list(
+      build = function(...) {
+        q(table_outcome_svy(
+          des,
+          outcome = qa1,
+          select = c(qe5, qd4),
+          labels = lab,
+          drop_na = TRUE,
+          ...
+        ))
+      },
+      rename = "qa1",
+      clash = "qd4"
+    )
   }
   out
 }
 
-test_that("the ten table functions take `note` and `note_add`, alike", {
+test_that("the eleven table functions take `note` and `note_add`, alike", {
   builders <- .fp_note_arg_builders()
-  expect_length(builders, 10L)
+  expect_length(builders, 11L)
   add <- c("Data: a survey.", "Weights not applied")
   for (fn in names(builders)) {
     b <- builders[[fn]]$build
@@ -895,9 +938,9 @@ test_that("the ten table functions take `note` and `note_add`, alike", {
   }
 })
 
-test_that("the ten table functions take `note_source`, alike, last in the general note", {
+test_that("the eleven table functions take `note_source`, alike, last in the general note", {
   builders <- .fp_note_arg_builders()
-  expect_length(builders, 10L)
+  expect_length(builders, 11L)
   add <- "Respondents aged 25 to 64."
   src <- c("Source: a survey.", "Weights not applied")
   for (fn in names(builders)) {
@@ -985,7 +1028,7 @@ test_that("`note_source` closes the general note under jama and in French", {
   }
 })
 
-test_that("the ten table functions take `note_labels`, alike", {
+test_that("the eleven table functions take `note_labels`, alike", {
   builders <- .fp_note_arg_builders()
   lab <- .fp_note_labels
   short <- c(qa1 = "alpha", qc3 = "gamma", qe5 = "epsilon")
@@ -1076,7 +1119,7 @@ test_that("every descriptive table but the survey twins and multiresponse opens 
   }
   for (fn in intersect(
     names(builders),
-    c("table_categorical_svy", "table_continuous_svy")
+    c("table_categorical_svy", "table_continuous_svy", "table_outcome_svy")
   )) {
     expect_match(
       attr(builders[[fn]]$build(), "note"),
@@ -1122,6 +1165,9 @@ test_that("a name that matches nothing in the table warns, alike, in every funct
     }
     calls$table_continuous_svy <- function(...) {
       table_continuous_svy(des, c(qa1, qb2), by = qe5, ...)
+    }
+    calls$table_outcome_svy <- function(...) {
+      table_outcome_svy(des, qa1, c(qe5, qd4), ...)
     }
   }
   # One condition per argument, its class and its shape: the argument,
@@ -1203,7 +1249,7 @@ test_that("a name that matches nothing in the table warns, alike, in every funct
 test_that("every table function's gt output is a spicy_gt, note or no note", {
   skip_if_not_installed("gt")
   builders <- .fp_note_arg_builders()
-  expect_length(builders, 10L)
+  expect_length(builders, 11L)
   for (fn in names(builders)) {
     b <- builders[[fn]]$build
     with_note <- b(output = "gt")
@@ -5681,7 +5727,10 @@ test_that("glance() counts rows in `nobs` and their weights in `weighted_nobs`",
     table_continuous_svy = function(x) {
       table_continuous_svy(x, c(bmi, age), by = sex)
     },
-    table_battery_svy = function(x) table_battery_svy(x, item, by = sex)
+    table_battery_svy = function(x) table_battery_svy(x, item, by = sex),
+    table_outcome_svy = function(x) {
+      table_outcome_svy(x, bmi, select = c(sex, smoking), p_value = FALSE)
+    }
   )
   for (fn in names(svy)) {
     g0 <- broom::glance(q(svy[[fn]](des0)))
