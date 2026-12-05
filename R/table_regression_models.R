@@ -390,60 +390,121 @@
 
 # The `df` values each class takes, one string per registry class: the
 # column `df` of the registry, read by validate_df_arg() (R/regression_df.R).
-# "none" is followed by the reason. "clusters" holds under the condition of
-# its parenthesis, a predicate of .REG_DF_CONDITIONS on the `vcov` and the
-# resolved `cluster` of the call.
+# "none" is followed by the reason. A value holds under the condition of
+# its parenthesis, a predicate of .REG_DF_CONDITIONS on the `vcov`, the
+# resolved `cluster` of the call and the fit.
+#
+# "residual" is listed where the class or its software already tests on
+# residual df; for a mixed model it is n - rank(X), for a gam n - edf.
+# "clusters" follows the `vcov` column: "vcov by clusters" for a class
+# whose cell has a CR* value or a bootstrap or jackknife (by `cluster`),
+# "fit by clusters" for a class whose fit carries its own clusters, never
+# for a survey design. test-registry_df.R holds this equivalence for every
+# class.
 .REG_DF_OPEN <- "Inf, number, residual, clusters (vcov by clusters)"
-.REG_DF_LATER <- "none (not yet available)"
+.REG_DF_NO_RESIDUAL <- "Inf, number, clusters (vcov by clusters)"
+.REG_DF_OWN <- "Inf, number, residual, clusters (fit by clusters)"
+.REG_DF_NUMBER <- "Inf, number"
 .REG_DF <- c(
   lm = .REG_DF_OPEN,
   glm = .REG_DF_OPEN,
   negbin = .REG_DF_OPEN,
-  rlm = .REG_DF_LATER,
-  nls = .REG_DF_LATER,
-  lm_robust = .REG_DF_LATER,
-  iv_robust = .REG_DF_LATER,
+  rlm = .REG_DF_NUMBER,
+  nls = "Inf, number, residual",
+  lm_robust = .REG_DF_OWN,
+  iv_robust = .REG_DF_OWN,
   ivreg = .REG_DF_OPEN,
-  tobit = .REG_DF_LATER,
-  rq = .REG_DF_LATER,
-  fixest = .REG_DF_LATER,
-  lmerMod = .REG_DF_LATER,
-  glmerMod = .REG_DF_LATER,
-  glmmTMB = .REG_DF_LATER,
-  lme = .REG_DF_LATER,
-  gls = .REG_DF_LATER,
-  geeglm = .REG_DF_LATER,
-  polr = .REG_DF_LATER,
-  clm = .REG_DF_LATER,
-  clmm = .REG_DF_LATER,
-  multinom = .REG_DF_LATER,
-  mlogit = .REG_DF_LATER,
-  zeroinfl = .REG_DF_LATER,
-  hurdle = .REG_DF_LATER,
-  coxph = .REG_DF_LATER,
-  survreg = .REG_DF_LATER,
-  cph = .REG_DF_LATER,
-  flexsurvreg = .REG_DF_LATER,
-  svyglm = .REG_DF_LATER,
-  svyolr = .REG_DF_LATER,
-  svycoxph = .REG_DF_LATER,
-  gam = .REG_DF_LATER,
-  betareg = .REG_DF_LATER,
-  selection = .REG_DF_LATER,
-  ols = .REG_DF_LATER,
-  lrm = .REG_DF_LATER,
-  Glm = .REG_DF_LATER,
+  tobit = .REG_DF_NO_RESIDUAL,
+  rq = paste(
+    "Inf (vcov other than rank), number (vcov other than rank),",
+    "residual (vcov other than rank), clusters (vcov by clusters)"
+  ),
+  fixest = .REG_DF_OWN,
+  lmerMod = .REG_DF_OPEN,
+  glmerMod = "Inf, number, residual",
+  glmmTMB = .REG_DF_OPEN,
+  lme = .REG_DF_OPEN,
+  gls = "Inf, number, residual",
+  geeglm = "Inf, number, clusters (fit by clusters)",
+  polr = .REG_DF_NO_RESIDUAL,
+  clm = .REG_DF_NO_RESIDUAL,
+  clmm = .REG_DF_NUMBER,
+  multinom = .REG_DF_NO_RESIDUAL,
+  mlogit = .REG_DF_NO_RESIDUAL,
+  zeroinfl = .REG_DF_NO_RESIDUAL,
+  hurdle = .REG_DF_NO_RESIDUAL,
+  coxph = .REG_DF_NO_RESIDUAL,
+  survreg = .REG_DF_NO_RESIDUAL,
+  cph = .REG_DF_NO_RESIDUAL,
+  flexsurvreg = .REG_DF_NUMBER,
+  svyglm = "Inf, number, residual",
+  svyolr = .REG_DF_NUMBER,
+  svycoxph = .REG_DF_NUMBER,
+  gam = .REG_DF_OPEN,
+  betareg = .REG_DF_NO_RESIDUAL,
+  selection = "Inf, number, residual",
+  ols = .REG_DF_OPEN,
+  lrm = .REG_DF_NO_RESIDUAL,
+  Glm = .REG_DF_OPEN,
   stanreg = "none (a posterior has no Wald test)",
   brmsfit = "none (a posterior has no Wald test)"
 )
 
+# Why a class does not list a value: one reason per value, and one for
+# the survey designs, whose df are those of the design. Each says what to
+# do. Read by the refusal of validate_df_arg().
+.REG_DF_WHY <- list(
+  residual = "This class has no residual df to test on: give the df as a number.",
+  clusters = "This class has no variance computed by clusters, so G is unknown: give the df as a number.",
+  survey = "The df of a survey design are those of the design, which the default already takes: give them as a number to set others."
+)
+.reg_df_why <- function(class, token) {
+  .REG_DF_WHY[[if (startsWith(class, "svy")) "survey" else token]]
+}
+
+# The predicate of each parenthesis of the cells, on the `vcov` and the
+# resolved `cluster` of the call and on the fit; and what a refusal says
+# when it does not hold ("vcov by clusters" has a message of its own).
 .REG_DF_CONDITIONS <- list(
-  "vcov by clusters" = function(vcov, cluster) {
+  "vcov by clusters" = function(vcov, cluster, fit = NULL) {
     !is.null(cluster) &&
       is.character(vcov) &&
       (startsWith(vcov, "CR") || vcov %in% c("bootstrap", "jackknife"))
+  },
+  "fit by clusters" = function(vcov, cluster, fit) {
+    inherits(fit, "geeglm") ||
+      isTRUE(fit$clustered) ||
+      (inherits(fit, "fixest") &&
+        startsWith(
+          attr(fixest::coeftable(fit), "vcov_type") %||% "",
+          "Clustered"
+        ))
+  },
+  "vcov other than rank" = function(vcov, cluster, fit) {
+    !identical(vcov, "rank")
   }
 )
+.REG_DF_CONDITION_WHY <- list(
+  "fit by clusters" = c(
+    "G, the number of clusters, is known when the fit computed its variance by clusters (the `clusters` of estimatr, the `cluster` of fixest).",
+    "Refit by clusters, or give the df as a number."
+  ),
+  "vcov other than rank" = c(
+    "`vcov = \"rank\"` gives rank-inversion intervals, without a standard error to test.",
+    "Choose another `vcov` for this `rq` fit, or leave `df` at NULL for it."
+  )
+)
+
+# The condition of a value in the cell of a class, NULL when it has none.
+.reg_df_condition <- function(class, token) {
+  items <- trimws(strsplit(.REG_DF[[class]], ",(?![^()]*\\))", perl = TRUE)[[
+    1L
+  ]])
+  hit <- items[trimws(sub("\\s*\\(.*$", "", items)) == token]
+  if (length(hit) && grepl("(", hit[1L], fixed = TRUE)) {
+    sub("^[^(]*\\((.*)\\)$", "\\1", hit[1L])
+  }
+}
 
 # The `df` values of a registry class, and the classes that take any.
 .reg_df_values <- function(class) {

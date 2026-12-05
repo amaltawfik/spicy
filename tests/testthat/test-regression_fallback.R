@@ -210,6 +210,22 @@ test_that("the requests that need to know the model are refused", {
     table_regression(list(fit, fit), fallback = "broom", nested = TRUE),
     class = "spicy_unsupported"
   )
+  # `df` needs to know how the intervals were computed; beside an lm, the
+  # lm alone takes it.
+  expect_error(
+    table_regression(fit, fallback = "broom", df = 30),
+    "read by `fallback`",
+    class = "spicy_unsupported"
+  )
+  both <- as.data.frame(table_regression(
+    list(m, fit),
+    fallback = "broom",
+    df = list(30, NULL),
+    output = "long"
+  ))
+  lm_rows <- both$model_id == unique(both$model_id)[1L] &
+    both$estimate_type %in% "B"
+  expect_equal(both$df[lm_rows], rep(30, 2L))
   expect_snapshot(
     table_regression(fit, fallback = "broom", exponentiate = TRUE),
     error = TRUE

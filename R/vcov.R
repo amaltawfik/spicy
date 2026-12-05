@@ -985,7 +985,9 @@ compute_coef_inference <- function(
     pval <- 2 * stats::pnorm(abs(stat), lower.tail = FALSE)
     test_type <- "z"
   } else {
-    df <- if (!is.null(df_resid)) df_resid else stats::df.residual(fit)
+    # A class without df.residual() (lme, reached here when `df` skips
+    # the CR test) falls back to z, which `df` then replaces.
+    df <- df_resid %||% stats::df.residual(fit) %||% Inf
     if (is.finite(df) && df > 0) {
       crit <- stats::qt(1 - (1 - ci_level) / 2, df = df)
       pval <- 2 * stats::pt(abs(stat), df = df, lower.tail = FALSE)

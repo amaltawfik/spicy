@@ -62,12 +62,20 @@
       i `df` sets the distribution of a Wald test and of its interval, the estimate plus or minus a quantile times the standard error. These intervals are not of that form.
       i Use `ci_method = "wald"` with `df`.
     Code
-      table_regression(fm, df = Inf)
+      table_regression(fc, df = "residual")
     Condition
       Error in `table_regression()`:
-      ! `df` is not yet available for this model class (`lmerMod`).
-      i It is available for `lm`, `glm`, `negbin` and `ivreg` models.
+      ! `df = "residual"` is not available for this model class (`coxph`).
+      i This class has no residual df to test on: give the df as a number.
+      i `table_regression_models()` lists the values of `df` each class takes.
       i Leave `df` at NULL for this model (in a list, NULL in its place).
+    Code
+      table_regression(fq, vcov = "rank", df = 30)
+    Condition
+      Error in `table_regression()`:
+      ! `df = 30` is not available for this model class (`rq`).
+      i `vcov = "rank"` gives rank-inversion intervals, without a standard error to test.
+      i Choose another `vcov` for this `rq` fit, or leave `df` at NULL for it.
     Code
       table_regression(sat, df = "residual")
     Condition

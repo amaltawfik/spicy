@@ -56,7 +56,7 @@ as_regression_frame.lmerMod <- function(
   vc <- NULL
   if (!.is_model_vcov(vcov)) {
     vc <- compute_model_vcov(fit, type = vcov, cluster = cluster)
-  } else if (!inherits(fit, "lmerModLmerTest")) {
+  } else if (!inherits(fit, "lmerModLmerTest") && !.df_in_force()) {
     # The rows carry Wald z p-values: the note names that method, and
     # the advice to the analyst (refit with lmerTest) is a message.
     inform_lmertest_hint()
@@ -306,7 +306,10 @@ inform_lmertest_hint <- function() {
 
   # Inference: t (lmer) vs z (glmer). Try lmerTest's Satterthwaite df
   # via summary(fit)$coefficients when available; otherwise Wald.
-  sm <- tryCatch(summary(fit), error = function(e) NULL)
+  sm <- tryCatch(
+    summary(fit),
+    error = function(e) NULL
+  )
   has_lmerTest_cols <-
     !is.null(sm) &&
     !is.null(sm$coefficients) &&

@@ -465,9 +465,10 @@
   info$extras$singular_terms <- unique(as.character(singular_terms))
   # The df `df` gave each fit ("residual" differs from fit to fit).
   if (!is.null(base_info$extras$df_set)) {
-    info$extras$df_set$df <- unique(unlist(lapply(frames, function(fr) {
-      fr$info$extras$df_set$df
-    })))
+    sets <- lapply(frames, function(fr) fr$info$extras$df_set)
+    info$extras$df_set$df <- unique(unlist(lapply(sets, `[[`, "df")))
+    info$extras$df_set$kept <- any(vapply(sets, function(s) isTRUE(s$kept), NA))
+    info$extras$df_set$ame <- any(vapply(sets, function(s) isTRUE(s$ame), NA))
   }
   # The composite is not class "glm", so the footer's vcov theme would
   # fall back to the frame's raw vcov_label and print a different string

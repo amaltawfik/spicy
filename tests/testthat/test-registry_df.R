@@ -24,12 +24,92 @@ test_that("every df cell parses to known tokens and conditions", {
     gregexpr("(?<=\\()[^)]*(?=\\))", reg$df, perl = TRUE)
   )
   conds <- unique(unlist(conds))
-  conds <- conds[
-    !startsWith(conds, "a posterior") & !startsWith(conds, "not yet")
-  ]
+  conds <- conds[!startsWith(conds, "a posterior")]
   expect_setequal(conds, names(.REG_DF_CONDITIONS))
-  expect_setequal(.reg_df_classes(), c("lm", "glm", "negbin", "ivreg"))
   expect_setequal(names(.REG_DF), reg$class)
+  # Every class with a Wald test takes `df`; a posterior does not.
+  expect_setequal(
+    setdiff(reg$class, .reg_df_classes()),
+    c("stanreg", "brmsfit")
+  )
+  # "residual" where the class or its software tests on residual df
+  # (decision of 2026-12-05); svyglm until its default df is checked.
+  has_residual <- vapply(
+    names(.REG_DF),
+    function(cl) "residual" %in% .reg_df_values(cl),
+    logical(1)
+  )
+  expect_setequal(
+    names(.REG_DF)[has_residual],
+    c(
+      "lm",
+      "glm",
+      "negbin",
+      "nls",
+      "lm_robust",
+      "iv_robust",
+      "ivreg",
+      "rq",
+      "fixest",
+      "lmerMod",
+      "glmerMod",
+      "glmmTMB",
+      "lme",
+      "gls",
+      "svyglm",
+      "gam",
+      "selection",
+      "ols",
+      "Glm"
+    )
+  )
+})
+
+# "clusters" is derived from the `vcov` column, with no judgment per
+# class: "vcov by clusters" for a class that takes a CR* variance or a
+# bootstrap or jackknife (by `cluster`), "fit by clusters" for a class
+# whose fit carries its own variance, and nothing for a survey design or
+# a posterior. The day a class gains a clustered variance, this breaks
+# until its df cell follows.
+test_that("df = \"clusters\" follows the vcov column of the registry", {
+  classes <- names(.REG_DF)
+  expect_gt(length(classes), 30L)
+  derived <- vapply(
+    classes,
+    function(cl) {
+      cell <- .REG_VCOV[[cl]]
+      toks <- .reg_cell_tokens(cell)
+      if (grepl("design-based", cell, fixed = TRUE)) {
+        NA_character_
+      } else if (
+        any(startsWith(toks, "CR") | toks %in% c("bootstrap", "jackknife"))
+      ) {
+        "vcov by clusters"
+      } else if (grepl("the fit's own", cell, fixed = TRUE)) {
+        "fit by clusters"
+      } else {
+        NA_character_
+      }
+    },
+    character(1)
+  )
+  actual <- vapply(
+    classes,
+    function(cl) {
+      if (!"clusters" %in% .reg_df_values(cl)) {
+        return(NA_character_)
+      }
+      .reg_df_condition(cl, "clusters") %||% "no condition"
+    },
+    character(1)
+  )
+  expect_identical(sum(!is.na(derived)), sum(!is.na(actual)))
+  expect_gt(sum(derived %in% "vcov by clusters"), 20L)
+  expect_identical(
+    sort(classes[derived %in% "fit by clusters"]),
+    c("fixest", "geeglm", "iv_robust", "lm_robust")
+  )
+  expect_identical(actual, derived)
 })
 
 .refusal_reset("df")
@@ -40,6 +120,7 @@ df_tally <- new.env(parent = emptyenv())
 df_tally$ran <- character(0)
 df_tally$open <- character(0)
 df_tally$calls <- c(accepted = 0L, refused = 0L)
+df_tally$blocks <- integer(0)
 
 # The `cluster` of a fixture, and the cluster-robust value of its cell.
 df_cluster <- function(fit, id) {
@@ -66,16 +147,68 @@ df_call <- function(fit, id, value, cr = NULL, ame = FALSE) {
   suppressWarnings(suppressMessages(do.call(table_regression, args)))
 }
 
-# The df an accepted value gives the fixture.
-df_expected <- function(fit, id, value) {
+# Whether the registry accepts a value for the fixture: the cell lists its
+# token, and the condition of its parenthesis holds for the call.
+df_want <- function(fit, cl, tok, vcov, cluster) {
+  if (!tok %in% .reg_df_values(cl)) {
+    return(FALSE)
+  }
+  cond <- .reg_df_condition(cl, tok)
+  is.null(cond) || isTRUE(.REG_DF_CONDITIONS[[cond]](vcov, cluster, fit))
+}
+
+# The df an accepted value gives the fixture, computed here from the fit:
+# n - rank(X) of the fixed part for a mixed model, the df of their own
+# summary for rq, fixest and selection, df.residual() otherwise; G - 1 on
+# the `cluster` of the call or on the clusters the fit carries.
+df_expected <- function(fit, id, value, with_cr) {
+  cl <- .CLASS_FIXTURES[[id]]$class
   if (identical(value, "residual")) {
-    return(as.numeric(stats::df.residual(fit)))
+    fixed <- switch(
+      cl,
+      lmerMod = ,
+      glmerMod = lme4::fixef(fit),
+      glmmTMB = glmmTMB::fixef(fit)$cond,
+      lme = nlme::fixef(fit),
+      gls = stats::coef(fit),
+      NULL
+    )
+    if (!is.null(fixed)) {
+      return(stats::nobs(fit) - sum(!is.na(fixed)))
+    }
+    return(as.numeric(switch(
+      cl,
+      rq = length(fit$residuals) - length(stats::coef(fit)),
+      fixest = fixest::degrees_freedom(fit, "resid"),
+      selection = fit$param$df,
+      stats::df.residual(fit)
+    )))
   }
   if (identical(value, "clusters")) {
-    return(length(unique(df_cluster(fit, id))) - 1)
+    if (!with_cr && inherits(fit, "fixest")) {
+      return(fixest::degrees_freedom(fit, "t"))
+    }
+    clu <- if (with_cr) df_cluster(fit, id) else fit$id
+    # A column name, looked up in the data of the fixtures.
+    if (is.character(clu) && length(clu) == 1L) {
+      clu <- .class_fixture_data()[[clu]]
+    }
+    return(length(unique(clu)) - 1)
   }
   value
 }
+
+# The fixtures whose table has rows of a block (thresholds, scale,
+# components), with the least count of tested B rows the blocks give.
+df_block_rows <- c(
+  polr = 3L,
+  clm = 3L,
+  clm_scale = 4L,
+  zeroinfl = 3L,
+  hurdle = 3L,
+  glmmTMB_zi = 3L,
+  glmmTMB_disp = 4L
+)
 
 for (id in names(.CLASS_FIXTURES)) {
   local({
@@ -86,8 +219,14 @@ for (id in names(.CLASS_FIXTURES)) {
       cl <- .CLASS_FIXTURES[[id]]$class
       ok <- .reg_df_values(cl)
       cr <- df_cr(fit, cl)
+      # The AME rows are asked for where the fixture has them without `df`
+      # (the AME column of the registry has exceptions within a class).
       ame <- length(ok) > 0L &&
-        requireNamespace("marginaleffects", quietly = TRUE)
+        requireNamespace("marginaleffects", quietly = TRUE) &&
+        !is.null(tryCatch(
+          df_call(fit, id, NULL, ame = TRUE),
+          spicy_error = function(e) NULL
+        ))
       for (tok in names(df_values)) {
         for (with_cr in c(FALSE, TRUE)) {
           if (with_cr && (is.na(cr) || is.null(df_cluster(fit, id)))) {
@@ -97,7 +236,13 @@ for (id in names(.CLASS_FIXTURES)) {
             .df_shown(df_values[[tok]]),
             if (with_cr) paste0(" with vcov = \"", cr, "\"")
           )
-          want <- tok %in% ok && (tok != "clusters" || with_cr)
+          want <- df_want(
+            fit,
+            cl,
+            tok,
+            if (with_cr) cr else "classical",
+            if (with_cr) df_cluster(fit, id)
+          )
           res <- tryCatch(
             df_call(fit, id, df_values[[tok]], if (with_cr) cr, ame && want),
             spicy_error = function(e) {
@@ -117,11 +262,18 @@ for (id in names(.CLASS_FIXTURES)) {
           }
           df_tally$open <- union(df_tally$open, id)
           td <- as.data.frame(broom::tidy(res))
+          # The error terms of a selection model keep their own test.
           rows <- td[
-            td$estimate_type %in% c("B", "ame") & is.finite(td$std.error),
+            td$estimate_type %in%
+              c("B", "ame") &
+              is.finite(td$std.error) &
+              !startsWith(td$term, "Error terms::"),
           ]
-          d <- df_expected(fit, id, df_values[[tok]])
+          d <- df_expected(fit, id, df_values[[tok]], with_cr)
           expect_gt(nrow(rows), 0L)
+          if (id %in% names(df_block_rows)) {
+            df_tally$blocks[[id]] <- sum(rows$estimate_type == "B")
+          }
           if (ame) {
             expect_true("ame" %in% rows$estimate_type, label = paste(id, key))
           }
@@ -153,6 +305,11 @@ test_that("the df sweep covered the fixtures, open and refused", {
   expect_setequal(df_tally$open, open)
   expect_gt(df_tally$calls[["accepted"]], 0L)
   expect_gt(df_tally$calls[["refused"]], 0L)
+  # The rows of the blocks were among the rows tested on the df.
+  ran_blocks <- intersect(names(df_block_rows), ran)
+  expect_gte(length(ran_blocks), 5L)
+  expect_setequal(names(df_tally$blocks), ran_blocks)
+  expect_true(all(df_tally$blocks[ran_blocks] >= df_block_rows[ran_blocks]))
 })
 
 # The text and the class of every refusal above, frozen

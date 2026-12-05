@@ -352,7 +352,7 @@ test_that("df tests the AME rows of a glm and an lm", {
 
 # `df` set to the distribution the rows already have: the same p and
 # bounds, and the same body of the table.
-dfa_same <- function(fit, value, ...) {
+dfa_same <- function(fit, value, ..., p_tol = 1e-10) {
   t0 <- suppressWarnings(table_regression(fit, ...))
   t1 <- suppressWarnings(table_regression(fit, df = value, ...))
   a <- as.data.frame(broom::tidy(t0))
@@ -373,7 +373,7 @@ dfa_same <- function(fit, value, ...) {
   if ("ame" %in% list(...)$show_columns) {
     expect_gt(sum(same & a$estimate_type == "ame"), 0L)
   }
-  expect_equal(b$p.value[same], a$p.value[same], tolerance = 1e-10)
+  expect_equal(b$p.value[same], a$p.value[same], tolerance = p_tol)
   expect_equal(b$conf.low[same], a$conf.low[same], tolerance = 1e-10)
   expect_equal(b$conf.high[same], a$conf.high[same], tolerance = 1e-10)
   if (all(same[a$estimate_type %in% c("B", "ame")])) {
@@ -904,14 +904,436 @@ test_that("the rows of the blocks of a frame take the df", {
   expect_false(out$info$extras$use_ame_satterthwaite)
 })
 
-# ---- Refusals ------------------------------------------------------------
+# ---- Lot (b): the other classes of the registry ---------------------------
 
-test_that("df refuses what it cannot set", {
+# The fixture of each class whose B rows have one distribution by default,
+# with the value of `df` that names it: set to it, `df` changes nothing.
+dfa_invariant <- list(
+  lmer = Inf,
+  glmer = Inf,
+  glmmTMB = Inf,
+  glmmTMB_zi = Inf,
+  gls = "residual",
+  polr = Inf,
+  clm = Inf,
+  clm_scale = Inf,
+  clmm = Inf,
+  multinom = Inf,
+  mlogit = Inf,
+  zeroinfl = Inf,
+  hurdle = Inf,
+  coxph = Inf,
+  survreg = Inf,
+  tobit = Inf,
+  cph = Inf,
+  lrm = Inf,
+  flexsurvreg = Inf,
+  betareg = Inf,
+  rlm = Inf,
+  geeglm = Inf,
+  rq = "residual",
+  nls = "residual",
+  lm_robust = "residual",
+  ols = "residual",
+  rms_Glm = Inf,
+  gam = "residual",
+  gam_logit = Inf,
+  feols_nofe = "residual",
+  svyglm = "residual"
+)
+
+for (id in names(dfa_invariant)) {
+  local({
+    id <- id
+    test_that(paste0("df set to the default of ", id, " changes nothing"), {
+      skip_on_cran()
+      fit <- .class_fixture(id)
+      expect_true(.CLASS_FIXTURES[[id]]$class %in% .reg_df_classes())
+      # geepack tests on chi-squared(1): the same law as z, whose p at
+      # 1e-14 differs from pchisq() in the last digits.
+      dfa_same(
+        fit,
+        dfa_invariant[[id]],
+        p_tol = if (id == "geeglm") 1e-8 else 1e-10
+      )
+    })
+  })
+}
+
+test_that("the invariance list covers the families of the registry", {
+  expect_length(dfa_invariant, 31L)
+  cls <- unique(vapply(
+    .CLASS_FIXTURES[names(dfa_invariant)],
+    `[[`,
+    "",
+    "class"
+  ))
+  expect_gte(length(cls), 25L)
+})
+
+# The oracle of each family: the p-value and the interval recomputed here
+# from the estimate and the standard error of the fit, on the df asked for.
+dfa_oracle <- function(td, b, se, d, exp_rows = FALSE, label = NULL) {
+  i <- match(names(b), td$term)
+  expect_false(anyNA(i), label = label)
+  q <- if (is.finite(d)) stats::qt(0.975, d) else stats::qnorm(0.975)
+  p <- if (is.finite(d)) {
+    2 * stats::pt(-abs(b / se), d)
+  } else {
+    2 * stats::pnorm(-abs(b / se))
+  }
+  lo <- b - q * se
+  hi <- b + q * se
+  if (exp_rows) {
+    lo <- exp(lo)
+    hi <- exp(hi)
+  }
+  expect_equal(td$p.value[i], unname(p), tolerance = 1e-8, label = label)
+  expect_equal(td$conf.low[i], unname(lo), tolerance = 1e-8, label = label)
+  expect_equal(td$conf.high[i], unname(hi), tolerance = 1e-8, label = label)
+  dfa_expect_on(td[i, , drop = FALSE], d, label = label)
+}
+
+test_that("mixed models: n - rank(X) under \"residual\", exponentiated rows", {
   skip_if_not_installed("lme4")
+  skip_if_not_installed("nlme")
+  d <- dfa_data()
+  fm <- suppressMessages(lme4::lmer(y ~ x1 + x2 + (1 | cl), data = d))
+  b <- lme4::fixef(fm)
+  se <- sqrt(diag(as.matrix(stats::vcov(fm))))
+  names(se) <- names(b)
+  # n - rank(X): 200 - 3, not the df.residual() of lme4.
+  dfa_oracle(
+    dfa_rows(dfa_tidy(fm, df = "residual")),
+    b,
+    se,
+    197,
+    label = "lmer"
+  )
+  fl <- nlme::lme(y ~ x1 + x2, random = ~ 1 | cl, data = d)
+  b <- nlme::fixef(fl)
+  se <- sqrt(diag(stats::vcov(fl)))
+  dfa_oracle(dfa_rows(dfa_tidy(fl, df = "residual")), b, se, 197, label = "lme")
+  # A glmer exponentiated by its frame: the bounds of the link scale.
+  fg <- lme4::glmer(yb ~ x1 + x2 + (1 | cl), family = binomial, data = d)
+  b <- lme4::fixef(fg)
+  se <- sqrt(diag(as.matrix(stats::vcov(fg))))
+  names(se) <- names(b)
+  td <- dfa_rows(dfa_tidy(fg, df = 30, exponentiate = TRUE))
+  expect_equal(td$estimate[match(names(b), td$term)], unname(exp(b)))
+  dfa_oracle(td, b, se, 30, exp_rows = TRUE, label = "glmer exp")
+  # Under a cluster-robust variance, G - 1.
+  td <- dfa_rows(dfa_tidy(fm, vcov = "CR2", cluster = d$cl, df = "clusters"))
+  dfa_expect_on(td, 24, label = "lmer CR2")
+})
+
+test_that("mixed models: ci_method is honored or refused under df", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("clubSandwich")
+  d <- dfa_data()
+  fm <- suppressMessages(lme4::lmer(y ~ x1 + x2 + (1 | cl), data = d))
+  # spicy has no Kenward-Roger value, and a mixed model has no profile
+  # path: "wald" is its one ci_method, and takes df.
+  td <- dfa_rows(dfa_tidy(fm, ci_method = "wald", df = Inf))
+  dfa_expect_on(td, Inf, label = "wald")
+  td <- dfa_rows(dfa_tidy(
+    fm,
+    ci_method = "wald",
+    vcov = "CR1",
+    cluster = d$cl,
+    df = 30
+  ))
+  dfa_expect_on(td, 30, label = "wald under CR1")
+  # "profile" is refused before `df` is read, with or without CR.
+  for (v in c("classical", "CR1")) {
+    expect_error(
+      suppressWarnings(table_regression(
+        fm,
+        ci_method = "profile",
+        vcov = v,
+        cluster = if (v == "CR1") d$cl,
+        df = Inf
+      )),
+      class = "spicy_invalid_input"
+    )
+  }
+})
+
+test_that("ordinal and count models: the rows of the blocks take the df", {
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("pscl")
+  d <- dfa_data()
+  d$ord <- cut(d$y, 3, labels = c("lo", "mid", "hi"), ordered_result = TRUE)
+  fp <- MASS::polr(ord ~ x1 + x2, data = d, Hess = TRUE)
+  cf <- stats::coef(summary(fp))
+  td <- dfa_rows(dfa_tidy(fp, df = 30))
+  # The slopes and the two cut-points.
+  b <- cf[, 1L]
+  se <- cf[, 2L]
+  expect_length(b, 4L)
+  dfa_oracle(td, b, se, 30, label = "polr")
+  d$zc <- ifelse(stats::runif(nrow(d)) < 0.3, 0L, d$cnt)
+  fz <- pscl::zeroinfl(zc ~ x1 | x2, data = d)
+  td <- dfa_rows(dfa_tidy(fz, df = 30))
+  expect_gte(nrow(td), 4L)
+  dfa_expect_on(td, 30, label = "zeroinfl, both parts")
+})
+
+test_that("survival models: exponentiated hazard ratios on the df", {
+  skip_if_not_installed("survival")
+  d <- dfa_data()
+  d$time <- stats::rexp(nrow(d), exp(0.3 * d$x1))
+  fc <- survival::coxph(survival::Surv(time, yb) ~ x1 + x2, data = d)
+  b <- stats::coef(fc)
+  se <- sqrt(diag(stats::vcov(fc)))
+  td <- dfa_rows(dfa_tidy(fc, df = 30, exponentiate = TRUE))
+  dfa_oracle(td, b, se, 30, exp_rows = TRUE, label = "coxph exp")
+  td <- dfa_rows(dfa_tidy(fc, vcov = "CR0", cluster = d$cl, df = "clusters"))
+  dfa_expect_on(td, 24, label = "coxph CR0")
+})
+
+test_that("rq, gam and geeglm: their residual df and their own clusters", {
+  skip_if_not_installed("quantreg")
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("geepack")
+  d <- dfa_data()
+  fq <- suppressWarnings(quantreg::rq(y ~ x1 + x2, data = d))
+  cf <- suppressWarnings(summary(fq, se = "nid"))$coefficients
+  td <- dfa_rows(dfa_tidy(fq, df = 30))
+  dfa_oracle(td, cf[, 1L], cf[, 2L], 30, label = "rq")
+  # gam: n less the edf of the model, the df.residual() of mgcv.
+  fg <- mgcv::gam(y ~ x1 + s(x2), data = d)
+  b <- stats::coef(fg)[c("(Intercept)", "x1")]
+  se <- sqrt(diag(stats::vcov(fg)))[names(b)]
+  dr <- stats::df.residual(fg)
+  expect_false(dr == round(dr))
+  td <- dfa_rows(dfa_tidy(fg, df = "residual"))
+  dfa_oracle(td, b, se, dr, label = "gam")
+  # geeglm: G - 1 on the ids of the fit, without `cluster`.
+  d <- d[order(d$cl), ]
+  fe <- geepack::geeglm(yb ~ x1 + x2, family = binomial, data = d, id = cl)
+  cf <- summary(fe)$coefficients
+  td <- dfa_rows(dfa_tidy(fe, df = "clusters"))
+  b <- stats::setNames(cf[, 1L], rownames(cf))
+  se <- stats::setNames(cf[, 2L], rownames(cf))
+  dfa_oracle(td, b, se, 24, label = "geeglm")
+})
+
+test_that("estimatr: \"clusters\" takes G - 1 on the clusters of the fit", {
+  skip_if_not_installed("estimatr")
+  d <- dfa_data()
+  fit <- estimatr::lm_robust(
+    y ~ x1 + x2,
+    data = d,
+    clusters = cl,
+    se_type = "stata"
+  )
+  td <- dfa_rows(dfa_tidy(fit, df = "clusters"))
+  b <- stats::coef(fit)
+  dfa_oracle(td, b, fit$std.error[names(b)], 24, label = "lm_robust")
+  # Stata's se_type: estimatr itself tests on G - 1.
+  expect_equal(unname(fit$df), rep(24, 3L))
+  expect_error(
+    table_regression(
+      estimatr::lm_robust(y ~ x1 + x2, data = d),
+      df = "clusters"
+    ),
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("fixest: \"clusters\" is the G - 1 of its own clustered test", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  d <- dfa_data()
+  d$h <- rep(1:7, length.out = nrow(d))
+  one <- fixest::feols(y ~ x1 + x2 | f, d, cluster = ~cl)
+  two <- fixest::feols(y ~ x1 + x2 | f, d, cluster = ~ cl + h)
+  # The default of a clustered fixest is t(G - 1), min(G) - 1 for two
+  # ways: "clusters" changes nothing.
+  dfa_same(one, "clusters")
+  dfa_same(two, "clusters")
+  dfa_expect_on(dfa_rows(dfa_tidy(one, df = "clusters")), 24)
+  dfa_expect_on(dfa_rows(dfa_tidy(two, df = "clusters")), 6)
+  # Not clustered: refused.
+  expect_error(
+    table_regression(fixest::feols(y ~ x1 + x2 | f, d), df = "clusters"),
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("vcov and df both given as lists: each model its own", {
+  skip_if_not_installed("clubSandwich")
   d <- dfa_data()
   fl <- lm(y ~ x1 + x2, data = d)
   fg <- glm(yb ~ x1 + x2, family = binomial, data = d)
-  fm <- suppressMessages(lme4::lmer(y ~ x1 + (1 | cl), data = d))
+  td <- dfa_tidy(
+    list(fl, fg),
+    vcov = list("CR1", "HC1"),
+    cluster = d$cl,
+    df = list("clusters", Inf)
+  )
+  td <- dfa_rows(td)
+  expect_identical(nrow(td), 6L)
+  dfa_expect_on(td[td$model_id == unique(td$model_id)[1L], ], 24, "lm CR1")
+  dfa_expect_on(td[td$model_id == unique(td$model_id)[2L], ], Inf, "glm HC1")
+  # The list is read model by model: "clusters" with HC1 is refused.
+  expect_error(
+    suppressWarnings(table_regression(
+      list(fl, fg),
+      vcov = list("CR1", "HC1"),
+      cluster = d$cl,
+      df = "clusters"
+    )),
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("a screen whose fits differ in df says so: G - 1 and residual df", {
+  skip_if_not_installed("clubSandwich")
+  d <- dfa_data()
+  # Every row of cluster 3 misses x2: its fit has 24 clusters and 190
+  # residual df, the fit of x1 25 clusters and 198 residual df.
+  d$x2[d$cl == 3] <- NA
+  note <- function(...) attr(suppressWarnings(table_regression_uv(...)), "note")
+  withr::local_options(spicy.language = "en")
+  n_res <- note(
+    d,
+    outcome = y,
+    predictors = c(x1, x2),
+    multivariable = FALSE,
+    df = "residual"
+  )
+  expect_match(
+    n_res,
+    "t distribution with the residual df of each model (set in `df`)",
+    fixed = TRUE
+  )
+  n_cl <- note(
+    d,
+    outcome = yb,
+    predictors = c(x1, x2),
+    method = "glm",
+    multivariable = FALSE,
+    vcov = "CR1",
+    cluster = d$cl,
+    df = "clusters"
+  )
+  expect_match(n_cl, "G the number of clusters of each model", fixed = TRUE)
+  # A fit of the screen whose class lacks the value is named.
+  d$time <- stats::rexp(nrow(d), exp(0.3 * d$x1))
+  expect_error(
+    table_regression_uv(
+      d,
+      outcome = survival::Surv(time, yb),
+      predictors = c(x1, x2),
+      method = "coxph",
+      df = "residual"
+    ),
+    "is not available for model 1 (class `coxph`)",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+})
+
+test_that(".df_rows() leaves a frame without rows to test as it is", {
+  rows <- data.frame(
+    term = c("a", "ref"),
+    estimate_type = "B",
+    estimate = c(1, 0),
+    std_error = c(NA, NA),
+    is_ref = c(FALSE, TRUE),
+    p_value = NA_real_,
+    stringsAsFactors = FALSE
+  )
+  # No row has a standard error: nothing is tested, not even a df column
+  # is added.
+  expect_identical(.df_rows(rows, 30, 0.95), rows)
+  expect_identical(.df_rows(rows[0L, ], 30, 0.95), rows[0L, ])
+  # An intercept-only ordinal model: no coefficient row, its cut-points
+  # alone take the df.
+  skip_if_not_installed("MASS")
+  d <- dfa_data()
+  d$ord <- cut(d$y, 3, labels = c("lo", "mid", "hi"), ordered_result = TRUE)
+  fp <- MASS::polr(ord ~ 1, data = d, Hess = TRUE)
+  td <- dfa_rows(dfa_tidy(fp, df = 30))
+  expect_identical(nrow(td), 2L)
+  dfa_expect_on(td, 30, label = "polr ~ 1")
+})
+
+# The scope of the note: named when the table shows tests that `df` did
+# not set, and only then.
+test_that("the note names the scope of df beside the tests it leaves", {
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- dfa_data()
+  note <- function(...) attr(suppressWarnings(table_regression(...)), "note")
+  fl <- lm(y ~ x1 + x2 + f, data = d)
+  fg <- mgcv::gam(y ~ x1 + s(x2), data = d)
+  withr::local_options(spicy.language = "en")
+  # Nothing else tested: no scope.
+  expect_match(
+    note(fl, df = 30),
+    "P-values and CIs: t distribution",
+    fixed = TRUE
+  )
+  # The smooth keeps its own test.
+  expect_match(
+    note(fg, df = "residual"),
+    "P-values and CIs of the coefficients: t distribution",
+    fixed = TRUE
+  )
+  # The intervals of the variance components, and the error terms of a
+  # selection model, keep theirs.
+  if (requireNamespace("lme4", quietly = TRUE)) {
+    fm <- suppressMessages(lme4::lmer(y ~ x1 + (1 | cl), data = d))
+    expect_match(
+      note(fm, df = Inf),
+      "P-values and CIs of the coefficients: normal distribution",
+      fixed = TRUE
+    )
+  }
+  if (requireNamespace("sampleSelection", quietly = TRUE)) {
+    d$sel <- as.integer(d$x2 > 0.3)
+    d$ysel <- ifelse(d$sel == 1L, d$y, NA)
+    fs <- sampleSelection::selection(sel ~ x2, ysel ~ x1, data = d)
+    expect_match(
+      note(fs, df = 30),
+      "P-values and CIs of the coefficients: t distribution with 30 df",
+      fixed = TRUE
+    )
+  }
+  # A partial F beside the coefficients and the AME.
+  expect_match(
+    note(fl, df = 30, show_columns = c("b", "p", "ame", "ame_p", "partial_f")),
+    "P-values and CIs of the coefficients and AME: t distribution",
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  nbsp <- intToUtf8(160L)
+  expect_match(
+    note(fg, df = "residual"),
+    paste0("Valeurs", nbsp, "p et IC des coefficients", nbsp, ": loi t"),
+    fixed = TRUE
+  )
+  expect_match(
+    note(fl, df = 30, show_columns = c("b", "p", "ame", "ame_p", "partial_f")),
+    paste0("IC des coefficients et des AME", nbsp, ":"),
+    fixed = TRUE
+  )
+})
+
+# ---- Refusals ------------------------------------------------------------
+
+test_that("df refuses what it cannot set", {
+  skip_if_not_installed("survival")
+  skip_if_not_installed("quantreg")
+  d <- dfa_data()
+  fl <- lm(y ~ x1 + x2, data = d)
+  fg <- glm(yb ~ x1 + x2, family = binomial, data = d)
+  d$time <- stats::rexp(nrow(d), exp(0.3 * d$x1))
+  fc <- survival::coxph(survival::Surv(time, yb) ~ x1 + x2, data = d)
+  fq <- suppressWarnings(quantreg::rq(y ~ x1 + x2, data = d))
   sat <- lm(y ~ x1 + x2, data = d[1:3, ])
   for (bad in list(
     "satterthwaite",
@@ -943,9 +1365,16 @@ test_that("df refuses what it cannot set", {
     class = "spicy_unsupported"
   )
   expect_error(
-    table_regression(fm, df = Inf),
-    class = "spicy_not_implemented"
+    table_regression(fc, df = "residual"),
+    class = "spicy_unsupported"
   )
+  expect_error(
+    suppressWarnings(table_regression(fq, vcov = "rank", df = 30)),
+    class = "spicy_unsupported"
+  )
+  # The same fits take the values their cells list.
+  expect_no_error(table_regression(fc, df = 30))
+  expect_no_error(suppressWarnings(table_regression(fq, df = "residual")))
   expect_error(
     suppressWarnings(table_regression(sat, df = "residual")),
     class = "spicy_unsupported"
@@ -966,7 +1395,8 @@ test_that("df refuses what it cannot set", {
       ci_method = "boot_percentile",
       df = 30
     )
-    table_regression(fm, df = Inf)
+    table_regression(fc, df = "residual")
+    table_regression(fq, vcov = "rank", df = 30)
     table_regression(sat, df = "residual")
   })
 })

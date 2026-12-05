@@ -1687,12 +1687,14 @@
   # The distribution the user set in `df` of table_regression(), said so
   # that it is not read as the default. One hole: the df. "_each": a
   # screen whose fits have different df.
-  note_pvalues_df_normal = "P-values and CIs: normal distribution (set in `df`).",
-  note_pvalues_df_t = "P-values and CIs: t distribution with %s df (set in `df`).",
-  note_pvalues_df_t_clusters = "P-values and CIs: t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set in `df`).",
-  note_pvalues_df_t_clusters_each = "P-values and CIs: t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set in `df`).",
-  note_pvalues_df_t_residual = "P-values and CIs: t distribution with %s residual df (set in `df`).",
-  note_pvalues_df_t_residual_each = "P-values and CIs: t distribution with the residual df of each model (set in `df`).",
+  note_df_scope_coefs = " of the coefficients",
+  note_df_scope_coefs_ame = " of the coefficients and AME",
+  note_pvalues_df_normal = "P-values and CIs%s: normal distribution (set in `df`).",
+  note_pvalues_df_t = "P-values and CIs%s: t distribution with %s df (set in `df`).",
+  note_pvalues_df_t_clusters = "P-values and CIs%s: t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set in `df`).",
+  note_pvalues_df_t_clusters_each = "P-values and CIs%s: t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set in `df`).",
+  note_pvalues_df_t_residual = "P-values and CIs%s: t distribution with %s residual df (set in `df`).",
+  note_pvalues_df_t_residual_each = "P-values and CIs%s: t distribution with the residual df of each model (set in `df`).",
   note_ci_profile = "%s%% CIs: profile likelihood.",
   note_ci_bootstrap_percentile = "%s%% CIs: bootstrap percentile.",
   # The interval of a Bayesian model in a table that also holds

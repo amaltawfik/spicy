@@ -1923,6 +1923,7 @@ build_ame_min_df_footer_block_from_frames <- function(frames) {
       b_df <- .ame_reference_df(f$coefs)
       a_df <- Filter(is.finite, f$coefs$df[f$coefs$estimate_type %in% "ame"])
       !isTRUE(f$info$extras$use_ame_satterthwaite) &&
+        is.null(f$info$extras$df_set) &&
         length(unique(b_df)) > 1L &&
         length(a_df) > 0L &&
         all(a_df %in% b_df)

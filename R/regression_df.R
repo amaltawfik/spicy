@@ -11,8 +11,10 @@
 # the table and the two screens pass. The rows that keep their own test
 # never reach it as B, beta or AME rows: the tests on several df (partial
 # F and chi-squared, the change tests of `nested = TRUE`), the variance
-# components, the edf rows of a smooth, the survival estimands, the
-# reference rows and the coefficients without an estimate.
+# components, the edf rows of a smooth, the survival estimands, the terms
+# of the error model of a selection fit, the reference rows and the
+# coefficients without an estimate. When the table shows some of them, the
+# note says the sentence of `df` covers the coefficients (and the AME).
 #
 # Which classes take which values is a column of the registry (.REG_DF,
 # R/table_regression_models.R). Decision of 2026-12-05 (step 3 of the plan
@@ -85,16 +87,6 @@ validate_df_form <- function(df, n_models, call = rlang::caller_env()) {
     spicy_abort(values, class = "spicy_invalid_input", call = call)
   }
   invisible(NULL)
-}
-
-# The `df` values a fit takes, from its cell of .REG_DF: none for a class
-# outside the registry; for a bundle of fits, those all its fits take.
-.df_support <- function(fit) {
-  if (inherits(fit, "spicy_screen")) {
-    return(Reduce(intersect, lapply(fit$fits, .df_support)))
-  }
-  cls <- .reg_vcov_class(fit)
-  if (is.na(cls)) character(0) else .reg_df_values(cls)
 }
 
 # Each model's `df`, before any frame is built: the form, then what the
@@ -191,31 +183,57 @@ validate_df_arg <- function(
         call = call
       )
     }
-    if (length(.df_support(m)) == 0L) {
-      # The fit of a bundle that refuses, named by its class.
-      bad <- if (inherits(m, "spicy_screen")) {
-        class(Find(function(f) length(.df_support(f)) == 0L, m$fits))[1L]
-      }
+    # The value as a token of the cells, checked on each fit of a bundle:
+    # the class must list it, under the condition of its parenthesis. A
+    # class outside the registry was read by `fallback` (refused above);
+    # a posterior was refused above too, so every class here lists some.
+    token <- if (is.character(v)) {
+      v
+    } else if (is.finite(v)) {
+      "number"
+    } else {
+      "Inf"
+    }
+    fits <- if (inherits(m, "spicy_screen")) m$fits else list(m)
+    lacking <- Find(
+      function(f) !token %in% .reg_df_values(.reg_vcov_class(f)),
+      fits
+    )
+    if (!is.null(lacking)) {
+      cls <- .reg_vcov_class(lacking)
       spicy_abort(
         c(
           sprintf(
-            "`df` is not yet available for %s.",
-            .reg_model_tag(models, i, panel, cls = bad)
+            "%s is not available for %s.",
+            shown,
+            .reg_model_tag(models, i, panel, cls = class(lacking)[1L])
           ),
-          "i" = sprintf(
-            "It is available for %s models.",
-            .fmt_and(paste0("`", .reg_df_classes(), "`"))
-          ),
+          "i" = .reg_df_why(cls, token),
+          "i" = "`table_regression_models()` lists the values of `df` each class takes.",
           "i" = keep
         ),
-        class = "spicy_not_implemented",
+        class = "spicy_unsupported",
         call = call
       )
     }
-    if (
-      identical(v, "clusters") &&
-        !.REG_DF_CONDITIONS[["vcov by clusters"]](vcov_list[[i]], cl_list[[i]])
-    ) {
+    failed <- unlist(lapply(fits, function(f) {
+      cond <- .reg_df_condition(.reg_vcov_class(f), token)
+      holds <- is.null(cond) ||
+        .REG_DF_CONDITIONS[[cond]](vcov_list[[i]], cl_list[[i]], f)
+      if (!holds) cond
+    }))
+    if (length(failed) && failed[[1L]] != "vcov by clusters") {
+      spicy_abort(
+        c(
+          sprintf("%s is not available for %s.", shown, tag),
+          "i" = .REG_DF_CONDITION_WHY[[failed[[1L]]]][[1L]],
+          "i" = .REG_DF_CONDITION_WHY[[failed[[1L]]]][[2L]]
+        ),
+        class = "spicy_unsupported",
+        call = call
+      )
+    }
+    if (length(failed)) {
       spicy_abort(
         c(
           sprintf(
@@ -240,15 +258,69 @@ validate_df_arg <- function(
 }
 
 # The df of one model for a value of `df`: the number (Inf included), the
-# clusters less one, or the residual df of the fit.
+# clusters less one (those of `cluster`, else those the fit was computed
+# by), or the residual df of the fit.
 .resolve_df_value <- function(value, fit, cluster) {
   if (identical(value, "clusters")) {
-    return(length(unique(cluster[!is.na(cluster)])) - 1)
+    g <- if (is.null(cluster)) {
+      .fit_cluster_count(fit)
+    } else {
+      length(unique(cluster[!is.na(cluster)]))
+    }
+    return(g - 1)
   }
   if (identical(value, "residual")) {
-    return(as.numeric(stats::df.residual(fit)))
+    return(.df_residual(fit))
   }
   as.numeric(value)
+}
+
+# The residual df of the mean model. A mixed model takes n - rank(X) of its
+# fixed part, the `dfmethod(residual)` of Stata's `mixed` and the
+# DDFM=RESIDUAL of SAS: their df.residual() also takes away the variance
+# parameters. rq, fixest and selection take the df their own summary uses;
+# the other classes their df.residual().
+.DF_MIXED <- c("lmerMod", "glmerMod", "glmmTMB", "lme", "gls")
+.df_residual <- function(fit) {
+  cls <- .reg_vcov_class(fit)
+  d <- switch(
+    if (cls %in% .DF_MIXED) "mixed" else cls,
+    mixed = stats::nobs(fit) - length(.df_fixed_coefs(fit)),
+    rq = length(fit$residuals) - length(stats::coef(fit)),
+    fixest = fixest::degrees_freedom(fit, "resid"),
+    selection = .selection_df(fit),
+    stats::df.residual(fit)
+  )
+  as.numeric(d)
+}
+
+# The estimated coefficients of the fixed part of a mixed model (of its
+# conditional part for glmmTMB), and of a gls.
+.df_fixed_coefs <- function(fit) {
+  b <- if (inherits(fit, "glmmTMB")) {
+    glmmTMB::fixef(fit)$cond
+  } else if (inherits(fit, "lme")) {
+    nlme::fixef(fit)
+  } else if (inherits(fit, "gls")) {
+    stats::coef(fit)
+  } else {
+    lme4::fixef(fit)
+  }
+  b[!is.na(b)]
+}
+
+# G, the clusters a fit computed its own variance by, for the classes whose
+# "clusters" holds "fit by clusters": the ids of a GEE, the `clusters` of
+# an estimatr fit, and for fixest the G of its own t test (the smallest G
+# of a multiway clustering).
+.fit_cluster_count <- function(fit) {
+  if (inherits(fit, "geeglm")) {
+    return(length(unique(fit$id)))
+  }
+  if (inherits(fit, c("lm_robust", "iv_robust"))) {
+    return(as.numeric(fit$nclusters))
+  }
+  fixest::degrees_freedom(fit, "t") + 1
 }
 
 # Test the rows of `rows` again on `d` df (Inf: the normal distribution).
@@ -261,7 +333,8 @@ validate_df_arg <- function(
   if (!is.data.frame(rows) || nrow(rows) == 0L) {
     return(rows)
   }
-  on <- !(rows$is_ref %in% TRUE) &
+  # The rows of a block may carry no is_ref column.
+  on <- !((rows$is_ref %||% logical(nrow(rows))) %in% TRUE) &
     is.finite(rows$estimate) &
     is.finite(rows$std_error) &
     rows$std_error > 0
@@ -360,7 +433,13 @@ validate_df_arg <- function(
     )
   }
   frame$info$extras$use_ame_satterthwaite <- FALSE
-  frame$info$extras$df_set <- list(value = value, df = d)
+  co <- frame$coefs
+  frame$info$extras$df_set <- list(
+    value = value,
+    df = d,
+    kept = .df_kept_tests(frame),
+    ame = any(co$estimate_type == "ame" & !(co$is_ref %in% TRUE))
+  )
   # The lm / glm label is derived at render time from `df_set`; the other
   # classes carry theirs.
   if (identical(vcov, "CR1S") && !frame$info$class %in% c("lm", "glm")) {
@@ -374,29 +453,61 @@ validate_df_arg <- function(
   frame
 }
 
+# TRUE when the frame shows a p-value or an interval that `df` left at its
+# own test: a coefficient row of another estimate type (partial F or
+# chi-squared, survival estimand), a smooth term, a term of the error model of a
+# selection fit, a variance component. The change tests of `nested = TRUE`
+# are computed after the frames and keep their own sentence.
+.df_kept_tests <- function(frame) {
+  tested <- function(x) {
+    is.data.frame(x) &&
+      nrow(x) > 0L &&
+      any(is.finite(x$p_value %||% NA) | is.finite(x$ci_lower %||% NA))
+  }
+  co <- frame$coefs
+  own <- co[
+    !co$estimate_type %in% c("B", "beta", "ame") & !(co$is_ref %in% TRUE),
+    ,
+    drop = FALSE
+  ]
+  tested(own) ||
+    tested(frame$info$extras$smooth_terms) ||
+    tested(frame$info$extras$error_terms) ||
+    tested(frame$info$random_effects$variance_components)
+}
+
 # The sentence of the note for a frame whose `df` the user set.
-# `df_set$df` holds one df, or those of the fits of a bundle.
+# `df_set$df` holds one df, or those of the fits of a bundle. When the table
+# also shows tests that `df` did not set (`df_set$kept`), the sentence says
+# which ones it covers: the coefficients, and the AME if there are some.
 .df_note <- function(df_set, decimal_mark = ".") {
   d <- df_set$df
   num <- function(x) {
     chartr(".", decimal_mark %||% ".", format(x, scientific = FALSE))
   }
+  scope <- if (!isTRUE(df_set$kept)) {
+    ""
+  } else if (isTRUE(df_set$ame)) {
+    spicy_str("note_df_scope_coefs_ame")
+  } else {
+    spicy_str("note_df_scope_coefs")
+  }
   switch(
     if (is.character(df_set$value)) df_set$value else "number",
     clusters = if (length(d) > 1L) {
-      spicy_str("note_pvalues_df_t_clusters_each")
+      spicy_fmt("note_pvalues_df_t_clusters_each", scope)
     } else {
-      spicy_fmt("note_pvalues_df_t_clusters", num(d))
+      spicy_fmt("note_pvalues_df_t_clusters", scope, num(d))
     },
     residual = if (length(d) > 1L) {
-      spicy_str("note_pvalues_df_t_residual_each")
+      spicy_fmt("note_pvalues_df_t_residual_each", scope)
     } else {
-      spicy_fmt("note_pvalues_df_t_residual", num(d))
+      spicy_fmt("note_pvalues_df_t_residual", scope, num(d))
     },
     number = if (is.finite(d)) {
-      spicy_fmt("note_pvalues_df_t", num(d))
+      spicy_fmt("note_pvalues_df_t", scope, num(d))
     } else {
-      spicy_str("note_pvalues_df_normal")
+      spicy_fmt("note_pvalues_df_normal", scope)
     }
   )
 }
