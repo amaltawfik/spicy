@@ -471,7 +471,8 @@ build_regression_footer_from_frames <- function(
         show_fit_stats = show_fit_stats
       ),
       if (coef_note && !thresholds_as_rows) thresholds,
-      if (coef_note) {
+      # Said only when a column shows an exponentiated value.
+      if (coef_note && any(c("b", "se", "ci") %in% show_columns)) {
         build_exponentiate_footer_block_from_frames(model_frames, show_columns)
       },
       build_exp_intercept_footer_block_from_frames(

@@ -157,3 +157,21 @@ test_that("exponentiate: mlogit (multinomial logit) -> OR", {
     tolerance = 1e-6
   )
 })
+
+test_that("exponentiate: the note says so only when a column shows it", {
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  note_of <- function(cols) {
+    paste(
+      capture.output(print(table_regression(
+        fit,
+        show_columns = cols,
+        exponentiate = TRUE
+      ))),
+      collapse = "\n"
+    )
+  }
+  expect_no_match(note_of(c("ame", "ame_p")), "exponentiated", fixed = TRUE)
+  expect_no_match(note_of("p"), "exponentiated", fixed = TRUE)
+  expect_match(note_of(c("b", "ame")), "exponentiated", fixed = TRUE)
+  expect_match(note_of(c("ci", "ame")), "exponentiated", fixed = TRUE)
+})
