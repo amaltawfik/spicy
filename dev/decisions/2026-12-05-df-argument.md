@@ -1,6 +1,6 @@
 # ADR 2026-12-05 : l'argument `df` de `table_regression()`
 
-**Statut** : lot (a) mis en œuvre le 2026-12-05 pour les classes `lm`, `glm`, `negbin` et `ivreg`. Le lot (b), les autres classes, suit dans la 0.15. L'étendue et les mots viennent des choix d'Amal du 2026-12-05 (« Large, avec "residual" », « "clusters" », « Tout en 0.15, je lance »). Les conventions de détail ont été arrêtées sous délégation.
+**Statut** : mis en œuvre le 2026-12-05 en deux lots, tous deux dans la 0.15. Le lot (a) ouvre `lm`, `glm`, `negbin` et `ivreg`. Le lot (b) ouvre toutes les autres classes qui ont un test de Wald. L'étendue et les mots viennent des choix d'Amal du 2026-12-05 (« Large, avec "residual" », « "clusters" », « Tout en 0.15, je lance »). Les conventions de détail ont été arrêtées sous délégation.
 
 ## Contexte
 
@@ -10,15 +10,15 @@ Le tableau choisit la loi de référence de chaque test d'après la classe du mo
 
 1. **`df` fixe la loi, jamais l'erreur standard.** L'estimation, l'erreur standard et la statistique restent. La valeur p et l'intervalle sont recalculés. `df = Inf` ne rend donc pas le tableau d'`ivregress` de Stata, dont la variance n'a pas le facteur de petit échantillon d'`AER::ivreg()`. L'aide le dit.
 
-2. **Valeurs.** `NULL` (défaut, rien ne change), `Inf` (loi normale), un nombre d'au moins 1, `"clusters"` (Student à G − 1 ddl), `"residual"` (Student sur les ddl résiduels, ceux de `stats::df.residual()`). Une liste donne une valeur par modèle et `NULL` y laisse un modèle au défaut. `"satterthwaite"` et `"kenward-roger"` ne sont pas des valeurs : ces mots restent libres pour les modèles mixtes du lot (b).
+2. **Valeurs.** `NULL` (défaut, rien ne change), `Inf` (loi normale), un nombre d'au moins 1, `"clusters"` (Student à G − 1 ddl), `"residual"` (Student sur les ddl résiduels, ceux de `stats::df.residual()`). Une liste donne une valeur par modèle et `NULL` y laisse un modèle au défaut. `"satterthwaite"` et `"kenward-roger"` ne sont pas des valeurs : ces mots restent libres.
 
 3. **G se compte sur l'échantillon d'estimation.** Une grappe dont toutes les lignes sont écartées par une valeur manquante ne compte pas.
 
-4. **Lignes couvertes.** Les lignes B, bêta et AME. Les tests à plusieurs ddl (F partiel, khi-deux partiel, statistiques de changement de `nested = TRUE`) gardent leur loi. Le point de recalcul traite déjà les blocs (seuils, effets d'échelle, composantes) que les classes du lot (b) apporteront.
+4. **Lignes couvertes.** Les lignes B, bêta et AME, et celles des blocs de seuils, d'échelle et de composantes. Gardent leur loi : les tests à plusieurs ddl (F partiel, khi-deux partiel, statistiques de changement de `nested = TRUE`), les composantes de variance, les lignes edf d'un terme lisse, les estimands de survie et les termes d'erreur d'un modèle de sélection.
 
-5. **Honoré ou refusé, jamais ignoré.** Refus `spicy_unsupported` : modèle bayésien, modèle lu par `fallback`, intervalle de profil, bootstrap par percentiles, `"clusters"` sans variance par grappes, `"residual"` sans ddl résiduels. Refus `spicy_not_implemented` : classe que le lot (b) n'a pas encore ouverte. Le registre des capacités porte une cellule `df` par classe (`.REG_DF`), `table_regression_models()` la montre et un test balaie toutes les fixtures.
+5. **Honoré ou refusé, jamais ignoré.** Tout refus a la classe `spicy_unsupported` : modèle bayésien, modèle lu par `fallback`, intervalle de profil, bootstrap par percentiles, valeur que la cellule de la classe ne liste pas, valeur dont la condition ne tient pas pour l'appel. Le registre des capacités porte une cellule `df` par classe (`.REG_DF`), `table_regression_models()` la montre et un test balaie toutes les fixtures.
 
-6. **La note dit toujours que la loi vient de `df`.** « P-values and CIs: normal distribution (set in `df`). », « P-values and CIs: t distribution with G − 1 = 47 df (set in `df`). ». Une seule phrase dit le test : sous `df`, le libellé de la variance `CR1S` perd « t(G−1) » et les phrases de Satterthwaite ne sortent plus.
+6. **La note dit toujours que la loi vient de `df`.** « P-values and CIs: normal distribution (set in `df`). », « P-values and CIs: t distribution with G − 1 = 47 df (set in `df`). ». Une seule phrase dit le test : sous `df`, le libellé de la variance `CR1S` perd « t(G−1) » et les phrases de Satterthwaite ne sortent plus. Quand le tableau montre aussi un test que `df` n'a pas fixé, la phrase donne sa portée : « P-values and CIs of the coefficients: … » ou « … of the coefficients and AME: … ».
 
 7. **`"clusters"` vaut aussi sous un bootstrap ou un jackknife par grappes**, où G est connu. Choix fait sous délégation, à confirmer par Amal.
 
@@ -52,10 +52,31 @@ Hors du package : cinq exemples imprimés des manuels de Stata refaits dans R (`
 ## Gardes
 
 - `tests/testthat/test-df_argument.R` : les étalons, l'invariance, les croisements (exponentiation en logit, en cloglog et pour un negbin, bêta, `p_adjust`, étoiles, `nested`, liste, criblages, sortie longue), G sur l'échantillon d'estimation, les notes en anglais et en français, les sept refus en cliché. Deux tests comptent les appels avec un témoin : `coef_test()` et `linear_contrast()` sont lancés sans `df` et ne le sont plus sous `df`.
-- `tests/testthat/test-registry_df.R` : chaque fixture du registre honore ou refuse `df` selon sa cellule.
+- `tests/testthat/test-df_argument.R`, lot (b) : l'invariance sur 31 fixtures, un étalon par famille recalculé à partir de l'estimation et de l'erreur standard du modèle, la portée de la note en anglais et en français.
+- `tests/testthat/test-registry_df.R` : chaque fixture du registre honore ou refuse `df` selon sa cellule, les lignes des blocs comprises. Un test dérive `"clusters"` de la colonne `vcov` et casse le jour où une classe gagne une variance par grappes sans que sa cellule `df` suive.
 - `tests/testthat/test-family-parity.R` : `df` parmi les arguments que transmettent les deux criblages.
 - `tests/testthat/test-cov-cluster-robust-df.R` : un seul `coef_test()` pour les lignes B d'un modèle sous CR2, avec des ddl égaux à ceux d'un appel direct.
 
-## Reste
+## Lot (b) : les autres classes
 
-Lot (b) : les autres classes. Trois points déjà lus pour lui. Le `dfmethod(satterthwaite)` de `mixed` rend les ddl de pbkrtest et non ceux de lmerTest. Stata prend min(G_q) − 1 pour un groupement multiple. Pour un modèle mixte, `"residual"` vaudra n − rang(X), la définition de `dfmethod(residual)` dans Stata et de `DDFM=RESIDUAL` dans SAS, et non `df.residual()` de lme4, qui retranche aussi les paramètres de variance.
+Décisions prises sous délégation, à rapporter à Amal.
+
+1. **`Inf` et un nombre : toute classe qui a un test de Wald.** Seuls les modèles bayésiens n'ont pas de cellule ouverte.
+
+2. **`"residual"` : là où la classe ou son logiciel teste déjà sur des ddl résiduels.** `df.residual()` pour `lm`, `glm`, `negbin`, `ivreg`, `nls`, `ols`, `Glm`, `lm_robust`, `iv_robust`, `svyglm` et `gam`, où il vaut n moins les ddl effectifs. n − rang(X) pour `lmerMod`, `glmerMod`, `glmmTMB`, `lme` et `gls` : c'est la définition de `dfmethod(residual)` dans Stata ([ME] mixed, p. 479) et de `DDFM=RESIDUAL` dans SAS, et non le `df.residual()` de lme4, qui retranche aussi les paramètres de variance. n − p pour `rq`, `degrees_freedom(fit, "resid")` pour fixest, `param$df` pour `selection`. Refusé ailleurs (modèles ordinaux, multinomiaux, à deux parties, de survie, censurés, bêta, `rlm`, `lrm`, GEE) : l'utilisateur donne un nombre.
+
+3. **`"clusters"` : dérivé de la colonne `vcov` du registre, sans jugement par classe.** La condition « vcov by clusters » vaut pour une classe qui prend une variance `CR*`, un bootstrap ou un jackknife par `cluster`. La condition « fit by clusters » vaut pour un ajustement qui porte ses grappes : l'`id` d'un `geeglm`, les `clusters` d'estimatr, le `cluster` de fixest, pour lequel G − 1 est `degrees_freedom(fit, "t")`, soit min(G_q) − 1 en groupement multiple, comme Stata. Un plan d'enquête refuse `"clusters"` : ses ddl sont ceux du plan.
+
+4. **`rq` refuse `df` sous `vcov = "rank"`**, dont les intervalles n'ont pas d'erreur standard.
+
+5. **Le raccourci `summary(fit, ddf = "lme4")` n'est pas gardé.** Le gain mesuré était inférieur à 5 % de la durée du tableau, sous le seuil de 20 % fixé avant la mesure. Sous `df`, le message qui conseille lmerTest ne sort pas.
+
+Deux défauts trouvés en route et corrigés dans le même commit : un `lme` sous `CR*` avec `df` s'arrêtait sur une erreur faute de `df.residual()` (`R/vcov.R`), et les seuils d'un `polr` n'étaient pas testés de nouveau faute de colonne `is_ref` (`.df_rows()`).
+
+Taille mesurée : 180 lignes ajoutées et 58 retirées dans `R/` hors registre et aide, contre 110 et 25 estimées avant de coder. S'y ajoutent 99 et 38 lignes dans le registre, 57 et 28 dans l'aide, 622 lignes de tests.
+
+## Limites connues
+
+- Un `coxph()` ajusté avec `cluster()` n'est pas reconnu comme portant ses grappes. `df = "clusters"` lui demande de passer `cluster` avec `vcov = "CR0"`, et le message de refus décrit les arguments de l'appel.
+- Pas d'étalon imprimé pour `dfmethod(residual)` : la définition est lue dans le manuel, et les tests recalculent la valeur p et l'intervalle dans R.
+- Le `dfmethod(satterthwaite)` de `mixed` rend les ddl de pbkrtest et non ceux de lmerTest. `df` ne le reproduit pas.

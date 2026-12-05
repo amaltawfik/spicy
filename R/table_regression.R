@@ -782,7 +782,10 @@
 #'   class accepts are in *Robust SE availability by model class*. With
 #'   `nested = TRUE`, the change test of each pair uses the same
 #'   estimator (a Wald test; see *Hierarchical (nested) model
-#'   comparison*). See *Inference and standard errors*.
+#'   comparison*). See *Inference and standard errors*. For the marginal
+#'   effects of a `glm()` under a clustered variance, see *Marginal
+#'   effects under a clustered variance* in the article
+#'   [Robust, IV, quantile and panel regression tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
 #' @param cluster Cluster identifier for cluster-robust variance
 #'   (used when `vcov` is `"CR0"`-`"CR3"` or a cluster-bootstrap /
 #'   cluster-jackknife). Three accepted forms (see *How to specify
@@ -858,8 +861,9 @@
 #'     \item `"residual"`: the t distribution with the residual df of the
 #'       model, those of `stats::df.residual()`. A mixed model (lme4,
 #'       glmmTMB, nlme) takes `n - rank(X)`, the observations less the
-#'       coefficients of its fixed part, as `dfmethod(residual)` of
-#'       Stata's `mixed` and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
+#'       coefficients of its fixed part (those of the conditional model
+#'       for a glmmTMB fit), as `dfmethod(residual)` of Stata's `mixed`
+#'       and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
 #'       `mgcv::gam()` takes `n` less its effective degrees of freedom.
 #'   }
 #'   A list gives one value per model, as for `vcov`, and `NULL` in the
@@ -895,9 +899,10 @@
 #'   test. `"residual"` is open where the software of the class tests on
 #'   residual df, and refused elsewhere: ordinal, multinomial,
 #'   zero-inflated and hurdle, survival, censored and beta models,
-#'   `MASS::rlm()` and GEE fits. `"clusters"` follows the `vcov` column,
-#'   and a survey design refuses it because its df are those of the
-#'   design. A value that a model does not take is an error of class
+#'   `MASS::rlm()`, `rms::lrm()` and GEE fits. `"clusters"` follows the
+#'   `vcov` column, and a survey design refuses it because its df are
+#'   those of the design. A value that a model does not take is an error
+#'   of class
 #'   `spicy_unsupported`, as is `df` for a Bayesian fit, for a model read
 #'   by `fallback`, with a profile-likelihood or bootstrap-percentile
 #'   interval, and for an `rq` fit under `vcov = "rank"`, whose intervals

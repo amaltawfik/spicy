@@ -541,13 +541,20 @@
   of the AME are recomputed, and the note says that the distribution
   was set in `df`. It reproduces a table computed with other software
   or under another convention, such as a clustered logit tested on z.
-  Under `"CR0"` to `"CR3"` the Satterthwaite degrees of freedom that
-  `df` replaces are not computed: for a logit of 20,000 rows in 2,000
-  clusters, the table takes about 1 second, against 4.5 at the default.
-  It covers `lm()`, `glm()`, `MASS::glm.nb()` and `AER::ivreg()`
-  models, and another class refuses it with an error.
-  `table_regression_uv()` and `table_regression_outcomes()` pass it on,
-  and `table_regression_models()` gains a `df` column.
+  `table_regression_uv()` and `table_regression_outcomes()` pass it on.
+
+* `table_regression()`: every class with a Wald test takes `df = Inf`
+  or a number, and the new `df` column of `table_regression_models()`
+  lists the classes that take `"residual"` and `"clusters"`. A mixed
+  model takes `n - rank(X)` for `"residual"`. A `geeglm()`, estimatr or
+  fixest fit computed by clusters takes its own clusters for
+  `"clusters"`. A model refuses with an error a value it does not take,
+  and a Bayesian fit refuses `df`.
+
+* `table_regression()`: under `"CR0"` to `"CR3"`, the Satterthwaite
+  degrees of freedom that `df` replaces are not computed. For a logit
+  of 20,000 rows in 2,000 clusters, the table takes about 1 second,
+  against 4.5 at the default.
 
 * `inline()` cites the degrees of freedom a table prints beside a
   partial test, with the tokens `partial_f_df_num`, `partial_f_df_den`

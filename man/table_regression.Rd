@@ -100,7 +100,10 @@ and \code{"bootstrap"}); see \link{table_regression_robust}. The values each
 class accepts are in \emph{Robust SE availability by model class}. With
 \code{nested = TRUE}, the change test of each pair uses the same
 estimator (a Wald test; see \emph{Hierarchical (nested) model
-comparison}). See \emph{Inference and standard errors}.}
+comparison}). See \emph{Inference and standard errors}. For the marginal
+effects of a \code{glm()} under a clustered variance, see \emph{Marginal
+effects under a clustered variance} in the article
+\href{https://amaltawfik.github.io/spicy/articles/table-regression-robust.html}{Robust, IV, quantile and panel regression tables}.}
 
 \item{cluster}{Cluster identifier for cluster-robust variance
 (used when \code{vcov} is \code{"CR0"}-\code{"CR3"} or a cluster-bootstrap /
@@ -171,8 +174,9 @@ multiway clustering).
 \item \code{"residual"}: the t distribution with the residual df of the
 model, those of \code{stats::df.residual()}. A mixed model (lme4,
 glmmTMB, nlme) takes \code{n - rank(X)}, the observations less the
-coefficients of its fixed part, as \code{dfmethod(residual)} of
-Stata's \code{mixed} and \code{DDFM=RESIDUAL} of SAS PROC GLIMMIX do. A
+coefficients of its fixed part (those of the conditional model
+for a glmmTMB fit), as \code{dfmethod(residual)} of Stata's \code{mixed}
+and \code{DDFM=RESIDUAL} of SAS PROC GLIMMIX do. A
 \code{mgcv::gam()} takes \code{n} less its effective degrees of freedom.
 }
 A list gives one value per model, as for \code{vcov}, and \code{NULL} in the
@@ -208,9 +212,10 @@ class takes. \code{Inf} and a number are open to every class with a Wald
 test. \code{"residual"} is open where the software of the class tests on
 residual df, and refused elsewhere: ordinal, multinomial,
 zero-inflated and hurdle, survival, censored and beta models,
-\code{MASS::rlm()} and GEE fits. \code{"clusters"} follows the \code{vcov} column,
-and a survey design refuses it because its df are those of the
-design. A value that a model does not take is an error of class
+\code{MASS::rlm()}, \code{rms::lrm()} and GEE fits. \code{"clusters"} follows the
+\code{vcov} column, and a survey design refuses it because its df are
+those of the design. A value that a model does not take is an error
+of class
 \code{spicy_unsupported}, as is \code{df} for a Bayesian fit, for a model read
 by \code{fallback}, with a profile-likelihood or bootstrap-percentile
 interval, and for an \code{rq} fit under \code{vcov = "rank"}, whose intervals
