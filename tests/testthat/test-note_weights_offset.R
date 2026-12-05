@@ -148,6 +148,21 @@ test_that("the count part's offset of a zero-inflated model", {
   expect_match(wo_note(fit), "Offset: log(t).", fixed = TRUE)
 })
 
+test_that("the one-sided formulas of a fixest call lose their tilde", {
+  skip_if_not_installed("fixest")
+  d <- wo_data()
+  expect_match(
+    wo_note(fixest::fepois(cnt ~ x | g, d, offset = ~ log(t))),
+    "Poisson regression (fixed effects). Offset: log(t). Std. errors:",
+    fixed = TRUE
+  )
+  expect_match(
+    wo_note(fixest::fepois(cnt ~ x | g, d, weights = ~w, offset = ~ log(t))),
+    "Weights: w. Offset: log(t).",
+    fixed = TRUE
+  )
+})
+
 test_that("the note in French", {
   withr::local_options(spicy.language = "fr")
   d <- wo_data()

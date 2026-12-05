@@ -83,6 +83,25 @@ test_that("the Gaussian tobit's sigma is the fit's scale", {
   )
 })
 
+test_that("a fenegbin fit shows the theta fixest estimates, after n", {
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("MASS")
+  set.seed(4)
+  d <- data.frame(x = rnorm(200), g = factor(sample(letters[1:6], 200, TRUE)))
+  d$y <- MASS::rnegbin(200, mu = exp(0.5 + 0.3 * d$x), theta = 2)
+  fit <- fixest::fenegbin(y ~ x | g, data = d)
+  expect_identical(
+    dd_rows(fit),
+    c("nobs", "theta", "pseudo_r2_mcfadden", "aic")
+  )
+  df <- as.data.frame(table_regression(fit))
+  expect_equal(
+    df[["B"]][df$variable == "theta" & df$.row_role == "fit_stat"],
+    unname(fit$theta),
+    tolerance = 1e-12
+  )
+})
+
 test_that("mgcv nb(theta) at a fixed theta has no default row", {
   skip_if_not_installed("mgcv")
   d <- .class_fixture_data()
