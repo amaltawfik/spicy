@@ -124,12 +124,15 @@
 #   label is measured over the columns it spans, which are widened until
 #   it fits (`.spicy_tt_typst_spans()`).
 # * A table wider than the space shrinks by the role of its columns, the
-#   labels first and by whole lines (`.spicy_tt_typst_shrink()`).
+#   labels first and by whole lines. Past the floors, the header rows are
+#   hyphenated and no column of numbers goes under the width of its
+#   cells (`.spicy_tt_typst_shrink()`).
 # * Quarto's template justifies paragraphs, and Typst hyphenates
 #   justified text, table cells and notes included. No other engine
 #   justifies a cell. The table is set ragged right, which also stops the
 #   hyphenation: a column narrower than its words wraps between words,
-#   never inside one, and the note reads flush left as in HTML and Word.
+#   never inside one (the header rows of a table past its floors
+#   excepted), and the note reads flush left as in HTML and Word.
 #
 # Each is a substitution on a line of tinytable's template; on another
 # template it matches nothing and the table is left as it came. `stub`
