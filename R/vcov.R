@@ -957,10 +957,16 @@ compute_coef_inference <- function(
       se_est <- ct$SE[cr_pos]
       stat <- ct$tstat[cr_pos]
       pval <- ct$p_Satt[cr_pos]
-      crit <- if (is.finite(df) && df > 0) {
-        stats::qt(1 - (1 - ci_level) / 2, df = df)
+      test_type <- "t"
+      if (is.finite(df) && df > 0) {
+        crit <- stats::qt(1 - (1 - ci_level) / 2, df = df)
       } else {
-        stats::qnorm(1 - (1 - ci_level) / 2)
+        # Satterthwaite df that are not finite: the interval, the p-value
+        # and the label all take the normal distribution.
+        df <- Inf
+        crit <- stats::qnorm(1 - (1 - ci_level) / 2)
+        pval <- 2 * stats::pnorm(abs(stat), lower.tail = FALSE)
+        test_type <- "z"
       }
       return(list(
         estimate = estimate,
@@ -970,7 +976,7 @@ compute_coef_inference <- function(
         p.value = unname(pval),
         ci_lower = estimate - crit * unname(se_est),
         ci_upper = estimate + crit * unname(se_est),
-        test_type = "t"
+        test_type = test_type
       ))
     }
   }

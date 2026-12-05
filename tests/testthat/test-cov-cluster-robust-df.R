@@ -20,7 +20,9 @@ test_that("glm CR2 + perfect separation: non-finite Satterthwaite df falls back 
   )
   xrow <- td[td$estimate_type == "B" & td$term == "x", ]
   expect_identical(nrow(xrow), 1L)
-  expect_false(is.finite(xrow$df)) # NaN Satterthwaite df hit the else arm
+  # NaN Satterthwaite df: the row is a z-test, df Inf.
+  expect_identical(xrow$df, Inf)
+  expect_identical(xrow$test_type, "z")
   expect_true(
     is.finite(xrow$conf.low) && # z fallback still produced a CI
       is.finite(xrow$conf.high)

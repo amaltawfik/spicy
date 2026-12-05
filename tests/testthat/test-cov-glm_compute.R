@@ -245,18 +245,22 @@ test_that("compute_coef_inference (glm path): CR2 with non-finite Satterthwaite 
     test = "z"
   )
 
-  # We entered the CR* Satterthwaite return block (test_type 't', not 'z')...
-  expect_identical(res$test_type, "t")
-  # ...and df was carried through as the (non-finite) Satterthwaite df.
-  expect_false(is.finite(res$df))
-  expect_identical(res$df, as.double(unname(ct$df_Satt[2L])))
+  # The interval, the p-value and the label all take the normal
+  # distribution, and the df are Inf.
+  expect_identical(res$test_type, "z")
+  expect_identical(res$df, Inf)
 
-  # Estimate / SE / statistic / p are carried straight through from the
-  # coef(fit) + clubSandwich::coef_test oracles for the 'trt' row.
+  # Estimate / SE / statistic are carried straight through from the
+  # coef(fit) + clubSandwich::coef_test oracles for the 'trt' row; p is
+  # the normal one.
   expect_equal(res$estimate, unname(stats::coef(fit)[2L]), tolerance = 1e-12)
   expect_equal(res$se, unname(ct$SE[2L]), tolerance = 1e-12)
   expect_equal(res$statistic, unname(ct$tstat[2L]), tolerance = 1e-12)
-  expect_equal(res$p.value, unname(ct$p_Satt[2L]), tolerance = 1e-12)
+  expect_equal(
+    res$p.value,
+    2 * stats::pnorm(-abs(unname(ct$tstat[2L]))),
+    tolerance = 1e-12
+  )
 
   # The CI bounds are FINITE. This is a strict proof that the qnorm
   # (else) branch executed rather than qt: qt(1 - alpha/2, df = NaN)
@@ -287,6 +291,49 @@ test_that("compute_coef_inference (glm path): CR2 with non-finite Satterthwaite 
     unname(stats::coef(fit)[2L]) + crit_z * unname(ct$SE[2L]),
     tolerance = 1e-10
   )
+})
+
+test_that("compute_coef_inference: non-finite Satterthwaite df with a nonzero SE give a z row", {
+  # The fit above has a zero SE. Here coef_test() is made to return
+  # non-finite df on a fit whose SE are not zero, so the p-value and the
+  # interval can be checked against the normal distribution.
+  skip_if_not_installed("clubSandwich")
+  set.seed(3)
+  d <- data.frame(g = rep(1:10, each = 6), x = rnorm(60))
+  d$y <- 1 + 0.4 * d$x + rnorm(10)[d$g] + rnorm(60)
+  fit <- lm(y ~ x, d)
+  vc <- clubSandwich::vcovCR(fit, type = "CR2", cluster = d$g)
+  ct_real <- clubSandwich::coef_test(
+    fit,
+    vcov = vc,
+    cluster = d$g,
+    test = "Satterthwaite"
+  )
+  local_mocked_bindings(
+    coef_test = function(...) {
+      out <- ct_real
+      out$df_Satt <- c(NaN, Inf)
+      out$p_Satt <- c(0.5, 0.5)
+      out
+    },
+    .package = "clubSandwich"
+  )
+  for (i in 1:2) {
+    r <- spicy:::compute_coef_inference(
+      fit,
+      i,
+      vc,
+      "CR2",
+      cluster = d$g,
+      ci_level = 0.95
+    )
+    stat <- ct_real$tstat[i]
+    se <- ct_real$SE[i]
+    expect_identical(r$test_type, "z")
+    expect_identical(r$df, Inf)
+    expect_equal(r$p.value, 2 * stats::pnorm(-abs(stat)))
+    expect_equal(r$ci_upper, unname(coef(fit)[i]) + stats::qnorm(0.975) * se)
+  }
 })
 
 
