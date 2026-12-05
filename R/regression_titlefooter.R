@@ -444,6 +444,7 @@ build_regression_footer_from_frames <- function(
   # model -- its type, which opens (a), and its standard errors, which
   # open (c) -- are kept apart, with the item of each model (`models`),
   # so that the merge words them as the side-by-side table does.
+  stars_on <- !is.null(resolve_stars_thresholds(stars))
   p <- list(
     # (a) What the numbers are: the model, its design, its working
     # correlation, its distribution, the scale of its coefficients, the
@@ -530,7 +531,7 @@ build_regression_footer_from_frames <- function(
           frames,
           decimal_mark,
           show_columns = show_columns,
-          stars = !is.null(resolve_stars_thresholds(stars))
+          stars = stars_on
         )
       },
       build_nested_pairwise_footer_block_from_frames(
@@ -552,8 +553,12 @@ build_regression_footer_from_frames <- function(
         re_test = re_test,
         decimal_mark = decimal_mark
       ),
-      build_ame_satterthwaite_footer_block_from_frames(frames, show_columns),
-      build_ame_min_df_footer_block_from_frames(frames),
+      build_ame_satterthwaite_footer_block_from_frames(
+        frames,
+        show_columns,
+        stars_on
+      ),
+      build_ame_min_df_footer_block_from_frames(frames, show_columns, stars_on),
       build_p_adjust_footer_block_from_frames(frames, p_adjust, show_columns),
       if (re_se_ci_shown) build_re_apvar_footer_block_from_frames(frames),
       if (re_se_ci_shown) {
@@ -1921,7 +1926,14 @@ build_abbreviations_footer_block_from_frames <- function(
 # lmerTest, estimatr CR2): each AME takes the smallest df of the
 # coefficients it depends on (.ame_rows_min_df()), which no
 # coefficient sentence says. A shared df or z needs no sentence.
-build_ame_min_df_footer_block_from_frames <- function(frames) {
+build_ame_min_df_footer_block_from_frames <- function(
+  frames,
+  show_columns = "ame_p",
+  stars = FALSE
+) {
+  if (!.ame_inference_shown(show_columns, stars)) {
+    return(NULL)
+  }
   hit <- vapply(frames, .ame_min_df_applies, logical(1))
   if (!any(hit)) {
     return(NULL)
@@ -1944,6 +1956,14 @@ build_ame_min_df_footer_block_from_frames <- function(frames) {
     all(a_df %in% b_df)
 }
 
+# TRUE when the table shows a test or an interval of an AME: a p-value,
+# an interval or a df column, or stars beside the AME. Without one, the
+# two AME inference sentences have nothing to speak of.
+.ame_inference_shown <- function(show_columns, stars = FALSE) {
+  any(c("ame_p", "ame_ci", "ame_df") %in% show_columns) ||
+    (isTRUE(stars) && "ame" %in% show_columns)
+}
+
 # TRUE when an AME sentence of its own speaks for the model's AME rows
 # (Satterthwaite df of the AME contrast, or the smallest df of the
 # coefficients), so that the inference sentence of the coefficients does
@@ -1958,9 +1978,10 @@ build_ame_min_df_footer_block_from_frames <- function(frames) {
 #                                             as class == "glm")
 build_ame_satterthwaite_footer_block_from_frames <- function(
   frames,
-  show_columns
+  show_columns = "ame_p",
+  stars = FALSE
 ) {
-  if (!any(.AME_COLUMN_TOKENS %in% show_columns)) {
+  if (!.ame_inference_shown(show_columns, stars)) {
     return(NULL)
   }
   if (!is.list(frames) || length(frames) == 0L) {

@@ -313,8 +313,9 @@
 #' t or df column without them, "CIs" for an interval column, and no
 #' sentence when the table shows none of them (`show_columns = c("b",
 #' "se")`). The AME columns count when the AME are tested on the same
-#' distribution, that is when no "AME inference" sentence speaks for them.
-#' In a table of several models, a sentence that holds for some of them
+#' distribution, that is when no "AME inference" sentence speaks for them;
+#' that sentence, in turn, comes only with an `ame_p`, `ame_ci` or `ame_df`
+#' column, or stars beside `ame`. In a table of several models, a sentence that holds for some of them
 #' only opens with their names ("Model 1: P-values: ..."). An `rms::Glm`
 #' with an estimated dispersion keeps the z test rms gives it, where its
 #' `glm` twin is tested on t.

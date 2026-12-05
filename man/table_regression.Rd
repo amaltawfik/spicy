@@ -1310,8 +1310,9 @@ to \code{"CR3"}. The sentence opens with what the table shows of what that
 distribution governs: "P-values" for a p column or stars, "Tests" for a
 t or df column without them, "CIs" for an interval column, and no
 sentence when the table shows none of them (\code{show_columns = c("b", "se")}). The AME columns count when the AME are tested on the same
-distribution, that is when no "AME inference" sentence speaks for them.
-In a table of several models, a sentence that holds for some of them
+distribution, that is when no "AME inference" sentence speaks for them;
+that sentence, in turn, comes only with an \code{ame_p}, \code{ame_ci} or \code{ame_df}
+column, or stars beside \code{ame}. In a table of several models, a sentence that holds for some of them
 only opens with their names ("Model 1: P-values: ..."). An \code{rms::Glm}
 with an estimated dispersion keeps the z test rms gives it, where its
 \code{glm} twin is tested on t.

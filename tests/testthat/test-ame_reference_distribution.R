@@ -94,7 +94,7 @@ test_that("lm and glm under CR2 keep their Satterthwaite AME", {
   expect_equal(a$df[match(me$term, a$term)], lc$df, tolerance = 1e-8)
   out <- capture.output(print(table_regression(
     lm(y ~ x * z, d),
-    show_columns = c("b", "ame"),
+    show_columns = c("b", "ame", "ame_p"),
     vcov = "CR2",
     cluster = .cf_cluster(NULL)
   )))
@@ -228,28 +228,23 @@ test_that("the note says the AME test when the df differ, and only then", {
   d <- ard_lme_data()
   f <- nlme::lme(y ~ xb * z, random = ~ 1 | g, data = d)
   en <- "AME inference: t distribution with the smallest df among the coefficients each effect depends on."
-  out <- capture.output(print(table_regression(
-    f,
-    show_columns = c("b", "ame")
-  )))
+  cols <- c("b", "ame", "ame_p")
+  out <- capture.output(print(table_regression(f, show_columns = cols)))
   expect_true(any(grepl(en, out, fixed = TRUE)))
   # Beside an lm, the sentence names its model.
   out <- capture.output(print(table_regression(
     list(f, lm(y ~ xb * z, d)),
-    show_columns = c("b", "ame")
+    show_columns = cols
   )))
   expect_true(any(grepl(paste0("Model 1: ", en), out, fixed = TRUE)))
   # A shared df: no sentence.
   out <- capture.output(print(table_regression(
     lm(y ~ xb * z, d),
-    show_columns = c("b", "ame")
+    show_columns = cols
   )))
   expect_false(any(grepl("AME inference", out, fixed = TRUE)))
   withr::local_options(spicy.language = "fr")
-  out <- capture.output(print(table_regression(
-    f,
-    show_columns = c("b", "ame")
-  )))
+  out <- capture.output(print(table_regression(f, show_columns = cols)))
   expect_true(any(grepl(
     "loi t au plus petit nombre de degr\u00e9s de libert\u00e9",
     out,

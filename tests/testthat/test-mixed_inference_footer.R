@@ -509,3 +509,66 @@ test_that("an inference key retired for the subject is an unknown label", {
     fixed = TRUE
   )
 })
+
+# ---- 10. The AME sentences need an AME test or interval shown -----------
+
+test_that("an AME test or interval: p, ci or df column, or stars beside ame", {
+  f <- spicy:::.ame_inference_shown
+  expect_true(f(c("b", "ame", "ame_p")))
+  expect_true(f(c("ame", "ame_ci")))
+  expect_true(f("ame_df"))
+  expect_true(f(c("b", "ame"), stars = TRUE))
+  expect_false(f(c("b", "se", "ame", "ame_se")))
+  expect_false(f(c("b", "se", "p", "ame")))
+  expect_false(f(c("b", "p"), stars = TRUE))
+  expect_false(f(character(0)))
+})
+
+test_that("glm under CR2: the Satterthwaite AME sentence needs an AME test", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- mtcars
+  d$g <- rep(1:8, 4)
+  fit <- glm(am ~ wt + hp, family = binomial, data = d)
+  note <- function(cols, stars = FALSE) {
+    attr(
+      suppressWarnings(table_regression(
+        fit,
+        vcov = "CR2",
+        cluster = ~g,
+        show_columns = cols,
+        stars = stars
+      )),
+      "note"
+    )
+  }
+  ame <- "AME inference: "
+  bare <- note(c("b", "se", "ame", "ame_se"))
+  expect_no_match(bare, ame, fixed = TRUE)
+  # Nor does the coefficients' sentence take the AME columns in its place.
+  expect_no_match(bare, "P-values|Tests|CIs:")
+  expect_match(note(c("b", "se", "ame", "ame_se", "ame_p")), ame, fixed = TRUE)
+  expect_match(note(c("b", "se", "ame", "ame_ci")), ame, fixed = TRUE)
+  expect_match(note(c("b", "se", "ame"), stars = TRUE), ame, fixed = TRUE)
+})
+
+test_that("the smallest-df AME sentence needs an AME test", {
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  ss <- lme4::sleepstudy
+  set.seed(3)
+  ss$w <- rep(rnorm(18), each = 10)
+  # A between-subject w and a within-subject Days: different df.
+  fit <- lmerTest::lmer(Reaction ~ Days * w + (1 | Subject), ss)
+  note <- function(cols) {
+    attr(suppressWarnings(table_regression(fit, show_columns = cols)), "note")
+  }
+  bare <- note(c("b", "ame"))
+  expect_no_match(bare, "AME inference", fixed = TRUE)
+  expect_no_match(bare, "P-values|Tests|CIs:")
+  expect_match(
+    note(c("b", "ame", "ame_p")),
+    "AME inference: t distribution with the smallest df",
+    fixed = TRUE
+  )
+})

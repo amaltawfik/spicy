@@ -1054,7 +1054,7 @@ test_that("glm AME + CR2: footer mentions glm-specific mechanism (coef_test)", {
     fit,
     vcov = "CR2",
     cluster = d$clinic,
-    show_columns = c("b", "ame")
+    show_columns = c("b", "ame", "ame_p")
   )
   note <- attr(out, "note")
   # Phase 7c22 (item e): footer trimmed -- pin the complete line for

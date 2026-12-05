@@ -19,7 +19,7 @@ test_that("AME-Satterthwaite footer no longer references Pustejovsky & Tipton", 
   out <- capture.output(print(
     table_regression(
       fit,
-      show_columns = c("b", "ame"),
+      show_columns = c("b", "ame", "ame_p"),
       vcov = "CR2",
       cluster = ~region
     )

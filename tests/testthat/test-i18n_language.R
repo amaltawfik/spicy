@@ -1979,7 +1979,7 @@ test_that("the reference-level, survival and AME notes follow the language", {
       lapply(classes, function(cl) {
         stub(class = cl, extras = list(use_ame_satterthwaite = TRUE))
       }),
-      "ame"
+      "ame_p"
     )
   }
   lead <- "Inf\u00E9rence sur les AME\u00A0: loi t aux degr\u00E9s de libert\u00E9 de Satterthwaite"
