@@ -1063,8 +1063,7 @@ fit_inc <- glm(good_health ~ income_k + age + sex, data = sh,
 ame_income <- function(type) {
   table_regression(fit_inc, show_columns = c("ame", "ame_ci"),
                    ame_type = type, keep = "income_k",
-                   show_intercept = FALSE, show_fit_stats = FALSE,
-                   digits = 3)
+                   show_fit_stats = FALSE, digits = 3)
 }
 table_stack(
   Slope = ame_income("slope"),

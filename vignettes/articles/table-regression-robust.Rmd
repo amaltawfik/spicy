@@ -341,7 +341,6 @@ table_regression(
   vcov = list("CR1", "CR2"),
   cluster = ~school_id,
   keep = c("award", "school_type", "immigrant"),
-  show_intercept = FALSE,
   show_columns = c("ame", "ame_se", "ame_df", "ame_p"),
   digits = 3
 )
@@ -382,7 +381,6 @@ table_regression(
   cluster = ~school_id,
   df = list(NULL, Inf),
   keep = "award",
-  show_intercept = FALSE,
   show_columns = c("ame", "ame_se", "ame_ci", "ame_p"),
   digits = 3
 )

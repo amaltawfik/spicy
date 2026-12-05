@@ -331,7 +331,7 @@ Poisson baseline shows them side by side:
 ame_pois <- function(type) {
   table_regression(fit_pois, show_columns = c("ame", "ame_ci"),
                    ame_type = type, keep = c("kid5", "ment"),
-                   show_intercept = FALSE, show_fit_stats = FALSE)
+                   show_fit_stats = FALSE)
 }
 table_stack(
   Slope = ame_pois("slope"),
