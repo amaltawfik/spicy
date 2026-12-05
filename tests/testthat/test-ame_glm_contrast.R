@@ -204,6 +204,46 @@ test_that("an offset-only variable has no AME row and the others keep their df",
   expect_true(all(a$test_type == "t"))
 })
 
+test_that("an aliased predictor has no AME and the others keep their df", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- agc_data()
+  d$x3 <- 2 * d$x1
+  f <- y ~ militaire + x1 + x3 + parti
+  environment(f) <- environment()
+  fit <- glm(f, family = binomial, data = d)
+  expect_true(is.na(stats::coef(fit)[["x3"]]))
+  # The AME of x3 is 0 with no SE: its row is left as is, with no
+  # fallback warning.
+  cls <- character(0)
+  tab <- withCallingHandlers(
+    table_regression(
+      fit,
+      vcov = "CR2",
+      cluster = d$pays,
+      show_columns = c("b", "ame", "ame_ci", "ame_p")
+    ),
+    warning = function(w) {
+      cls <<- c(cls, class(w))
+      invokeRestart("muffleWarning")
+    }
+  )
+  expect_false("spicy_fallback" %in% cls)
+  td <- as.data.frame(broom::tidy(tab))
+  a <- td[td$estimate_type == "ame", ]
+  expect_false("x3" %in% a$term)
+  expect_match(
+    attr(tab, "note"),
+    "Satterthwaite df (delta-method contrast)",
+    fixed = TRUE
+  )
+  o <- suppressWarnings(agc_me(fit, d, "CR2"))
+  keep <- o$key != "x3"
+  df <- suppressWarnings(agc_contrast_df(o, fit, d))[keep]
+  expect_equal(a$df[match(o$key[keep], a$term)], df, tolerance = 1e-8)
+  expect_true(all(a$test_type == "t"))
+})
+
 test_that("a weighted glm takes the df of its delta-method contrast", {
   skip_if_not_installed("clubSandwich")
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
