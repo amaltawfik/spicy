@@ -65,6 +65,11 @@ extraction, and row-wise summaries.
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md):
   percentages estimated under the design and a design-based test per
   item.
+  [`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md)
+  is the design twin of
+  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md):
+  one outcome across several groupings, with a design-based test per
+  block.
 - **Model-based continuous summary tables** with
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
   for linear-model reporting: classical / HC\* / cluster-robust /
@@ -185,7 +190,7 @@ renders them with the conventions of each model family:
 | Survival | [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), [`survival::survreg()`](https://rdrr.io/pkg/survival/man/survreg.html), [`rms::cph()`](https://rdrr.io/pkg/rms/man/cph.html), [`flexsurv::flexsurvreg()`](https://chjackson.github.io/flexsurv/reference/flexsurvreg.html) |
 | Survey-weighted | [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html), [`survey::svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html), [`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html) (design-based SEs) |
 | Population-averaged (GEE) | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) (native sandwich SEs, working correlation disclosed) |
-| Additive, proportions, selection | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html), [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html), [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html) |
+| Additive, proportions, selection | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html), [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html), [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) |
 | rms | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html), [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) |
 | Bayesian | [`rstanarm::stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html), [`rstanarm::stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html), [`brms::brm()`](https://paulbuerkner.com/brms/reference/brm.html) (posterior median, credible intervals, no p-values) |
 

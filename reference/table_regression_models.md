@@ -82,7 +82,7 @@ listed). A parenthesis in a cell gives the fits an item is limited to.
 | Population-averaged (GEE) | `geeglm` | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical (the fit's own) |
 | Additive, proportions, selection | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
 | Additive, proportions, selection | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x | z\) |
-| Additive, proportions, selection | `selection` | [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html) | no | \- | Error terms | classical |
+| Additive, proportions, selection | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
 | rms | `ols` | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) | yes | \- | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | rms | `lrm` | [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) | yes (per category for an ordinal outcome) | OR | Thresholds (ordinal outcome) | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 | rms | `Glm` | [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) | yes | link-dependent | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
@@ -134,7 +134,7 @@ and the fit statistics of each class, are on
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
 
 A sample-selection fit
-([`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+([`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
 `heckit()`, `treatReg()`) alone shows its two equations as column
 groups, `Outcome` then `Selection`. Beside a model of another class,
 each selection fit shows the same two groups, headed `<model>: Outcome`

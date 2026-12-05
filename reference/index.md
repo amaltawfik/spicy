@@ -85,6 +85,9 @@ degrees of freedom and tests, every number delegated to survey (Lumley).
   : Item battery table from a survey design
 - [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
   : Descriptive statistics from a survey design
+- [`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md)
+  : Describe one continuous outcome across several groupings, from a
+  survey design
 
 ## Regression tables
 
@@ -228,6 +231,7 @@ Documented here for direct invocation with custom arguments (e.g.,
   : Print method for multiple-response tables
 
 - [`print(`*`<spicy_outcome_table>`*`)`](https://amaltawfik.github.io/spicy/reference/print.spicy_outcome_table.md)
+  [`print(`*`<spicy_outcome_svy_table>`*`)`](https://amaltawfik.github.io/spicy/reference/print.spicy_outcome_table.md)
   : Print method for outcome tables
 
 - [`print(`*`<spicy_regression_frame>`*`)`](https://amaltawfik.github.io/spicy/reference/print.spicy_regression_frame.md)
@@ -295,6 +299,8 @@ Documented here for direct invocation with custom arguments (e.g.,
 
 - [`as.data.frame(`*`<spicy_outcome_table>`*`)`](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_outcome_table.md)
   [`as_tibble(`*`<spicy_outcome_table>`*`)`](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_outcome_table.md)
+  [`as.data.frame(`*`<spicy_outcome_svy_table>`*`)`](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_outcome_table.md)
+  [`as_tibble(`*`<spicy_outcome_svy_table>`*`)`](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_outcome_table.md)
   :
 
   Coerce a `spicy_outcome_table` to a plain data frame or tibble
@@ -357,6 +363,8 @@ Documented here for direct invocation with custom arguments (e.g.,
 
 - [`tidy(`*`<spicy_outcome_table>`*`)`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_outcome_table.md)
   [`glance(`*`<spicy_outcome_table>`*`)`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_outcome_table.md)
+  [`tidy(`*`<spicy_outcome_svy_table>`*`)`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_outcome_table.md)
+  [`glance(`*`<spicy_outcome_svy_table>`*`)`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_outcome_table.md)
   :
 
   Tidying methods for a `spicy_outcome_table`

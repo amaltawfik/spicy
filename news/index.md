@@ -21,7 +21,7 @@
   tabulated as linear models, the `lme` part of an
   [`mgcv::gamm()`](https://rdrr.io/pkg/mgcv/man/gamm.html) fit, whose
   random-effect rows were the smooth terms of the GAM, and a tobit-5
-  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   fit, whose second outcome equation was left out. A `coxph` fit with a
   sparse [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html)
   term keeps its table but refuses the RMST and risk-difference columns,
@@ -80,6 +80,29 @@
   interval went from \[-0.017, 0.611\] to \[-0.036, 0.630\]. Models
   tested on z do not change.
 
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  tests the AME of a [`glm()`](https://rdrr.io/r/stats/glm.html) or
+  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) model
+  under a cluster-robust variance (`"CR0"` to `"CR3"`) on the
+  Satterthwaite degrees of freedom of the effect itself, computed from
+  its delta-method contrast, as it does for an
+  [`lm()`](https://rdrr.io/r/stats/lm.html). It took the degrees of
+  freedom of the coefficient of the same name, and tested on z the
+  effects that have none: a predictor entered as `poly(x, 2)` or
+  `ns(x, 3)`, the levels of an ordered factor. Estimates and standard
+  errors do not change. On a logit with 40 clusters under `"CR2"`, an
+  AME went from 7.6 to 6.8 degrees of freedom and its p-value from .173
+  to .178. The note reads “AME inference: t-test with Satterthwaite df
+  (delta-method contrast).” Where the degrees of freedom cannot be
+  computed, the effect is tested on z and a warning says so.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  tests the AME of an [`lm()`](https://rdrr.io/r/stats/lm.html) under
+  `"CR1S"` on a t with G - 1 degrees of freedom, as its coefficients. It
+  took the Satterthwaite degrees of freedom, so that a predictor had two
+  p-values for one number: with 30 clusters, 23.1 degrees of freedom for
+  the AME and 29 for the coefficient.
+
 - The note of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   names a standard-error estimator the same way for every class.
@@ -107,16 +130,16 @@
   [`glance()`](https://generics.r-lib.org/reference/glance.html) read
   `log(wage)`, `I(parttime == "yes")` or `cbind(succ, fail)` where they
   read `wage`, `parttime` or `succ`. A
-  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   model is titled by its outcome variable instead of “outcome”. A
   namespace prefix is dropped: `survival::Surv(time, status)` reads
   `Surv(time, status)`.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a sample-selection model alone
-  ([`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-  [`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html))
+  ([`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html))
   shows its two equations as column groups, “Outcome” then “Selection”,
   with its error terms, n and AIC under the first, as a multinomial
   model alone shows its categories. Its default columns are B, SE and p:
@@ -677,9 +700,9 @@
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   shows the error terms of a sample-selection model
-  ([`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-  [`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html))
+  ([`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html))
   in an “Error terms” block: σ and ρ with their standard error and
   interval, and the inverse Mills ratio of a two-step fit. `keep` and
   `drop` select these rows by coefficient name, and
@@ -905,6 +928,21 @@
   with a warning and a note sentence, as in
   [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md).
 
+- New
+  [`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md),
+  the survey-design twin of
+  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
+  experimental: one continuous outcome summarized overall and within the
+  levels of each grouping variable, from a
+  [`survey::svydesign()`](https://rdrr.io/pkg/survey/man/svydesign.html)
+  or replicate-weights design. Means, standard errors and intervals are
+  estimated under the design, each level on its own degrees of freedom,
+  `n` is the observed count, and each grouping variable gets a
+  design-based test: a t-test for two levels, a Wald F test for three or
+  more.
+  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md)
+  points a design to it.
+
 - [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
   and
   [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
@@ -1037,6 +1075,23 @@
 
 ### Improvements and bug fixes
 
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  a coefficient whose Satterthwaite degrees of freedom are not finite is
+  tested on z. Its interval already was, its p-value and the test it
+  reported were not.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  the error for an invalid `vcov` lists `"CR1S"` among the valid values,
+  and a formula (`vcov = ~g`) is pointed to
+  `vcov = "CR2", cluster = ~g`.
+
+- The console table no longer pads a confidence bound inside its bracket
+  when a bound of another row is much wider: “\[0.29, 0.37 \]” is
+  printed “\[0.29, 0.37\]”.
+
+- In the Word document of a Quarto or R Markdown file, the factor levels
+  of a `table_regression(output = "tinytable")` keep their indent.
+
 - The sentence “Missing values removed” of a note counted, for a
   variable, rows that were already out of the table: a row with a
   missing `by`, with a missing or zero weight and, in
@@ -1109,7 +1164,7 @@
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a selection model with a binary outcome and a
-  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   model have titles of their own, and `exponentiate = TRUE` on a
   selection model no longer mentions an identity link.
 
@@ -1491,7 +1546,7 @@
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a robust `vcov` with `cluster` on a survey-design,
-  [`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
   `stanreg` or `brmsfit` model is refused with the reason of the class
   (the variance comes from the design or the posterior). An error about
   the cluster variable came first.
@@ -2337,10 +2392,10 @@
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   `p_adjust` leaves out of the family the intercepts of a multinomial
   model and of a
-  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   model, as it does other intercepts, and `show_intercept = FALSE`,
   `keep` and `drop` treat the intercepts of a
-  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   model as they do the intercept of other models.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):

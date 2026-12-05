@@ -14,6 +14,12 @@ tidy(x, ...)
 
 # S3 method for class 'spicy_outcome_table'
 glance(x, ...)
+
+# S3 method for class 'spicy_outcome_svy_table'
+tidy(x, ...)
+
+# S3 method for class 'spicy_outcome_svy_table'
+glance(x, ...)
 ```
 
 ## Arguments
@@ -21,7 +27,9 @@ glance(x, ...)
 - x:
 
   A `spicy_outcome_table` returned by
-  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md).
+  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
+  or a `spicy_outcome_svy_table` returned by
+  [`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md).
 
 - ...:
 
@@ -39,9 +47,12 @@ constant down the frame), `variable` (the grouping, or the outcome
 itself on the marginal row), `label`, `level` (`NA` on the marginal
 row), `.row_role` (`"summary"` on the marginal row, `"missing"` on the
 row of missing values the table adds, `"level"` otherwise), `estimate`
-(the mean), `std.error` (`sd / sqrt(n)`), `conf.low`, `conf.high`, `n`,
-`weighted_n` (the sum of the weights, `NA` without `weights`), `median`,
-`q1`, `q3`, `min`, `max`, `sd`: the statistics of
+(the mean), `std.error` (`sd / sqrt(n)`, the design-based standard error
+in
+[`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md)),
+`conf.low`, `conf.high`, `n`, `weighted_n` (the sum of the weights, `NA`
+without `weights`), `median`, `q1`, `q3`, `min`, `max`, `sd`: the
+statistics of
 [`tidy.spicy_continuous_table()`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_continuous_table.md).
 
 Two identity columns where the sibling has one, and deliberately: here
@@ -55,7 +66,8 @@ own comparison. Columns: `outcome`, `variable`, `label`, `n_levels`,
 `es_value`, `es_ci_lower`, `es_ci_upper`, `nobs` (the rows of the
 block's levels, a row of zero weight left out), `weighted_nobs` (the sum
 of their weights, `NA` without `weights`). Index by NAME rather than by
-position.
+position. The design twin has no effect size: its `es_*` columns are
+`NA`.
 
 `n_levels` counts the levels the TABLE displays, so a missing-value
 display level counts; the comparison behind `test_type` runs on the

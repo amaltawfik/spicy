@@ -9,6 +9,9 @@ table using
 ``` r
 # S3 method for class 'spicy_outcome_table'
 print(x, ...)
+
+# S3 method for class 'spicy_outcome_svy_table'
+print(x, ...)
 ```
 
 ## Arguments

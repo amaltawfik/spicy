@@ -567,7 +567,9 @@ thing that must not happen: set `p_value = FALSE` (and
 `statistic = FALSE`, `effect_size = "none"`), or use
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
 for a weighted comparison. The order-statistic median interval is
-refused for the same reason.
+refused for the same reason. A survey design object is
+[`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md),
+whose estimates and tests are design-based.
 
 ## Blocks and the group comparison
 
@@ -701,7 +703,9 @@ epidemiology (STROBE): Explanation and elaboration. *PLoS Medicine*,
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 for the transposed shape,
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
-for categorical outcomes.
+for categorical outcomes,
+[`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md)
+for a survey design.
 
 ## Examples
 

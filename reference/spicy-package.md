@@ -109,6 +109,10 @@ clock rather than the parent family's):
   [`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md),
   since 0.15.0
 
+- One outcome across several groupings under a survey design:
+  [`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md),
+  since 0.15.0
+
 - Stacked tables:
   [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md),
   with `table_regression(layout = "stacked")`, since 0.15.0
@@ -133,13 +137,13 @@ and
 methods of every table class, `spicy_categorical_table`,
 `spicy_categorical_svy_table`, `spicy_continuous_table`,
 `spicy_continuous_svy_table`, `spicy_continuous_lm_table`,
-`spicy_outcome_table`, `spicy_multiresponse_table`,
-`spicy_battery_table`, `spicy_battery_svy_table`,
-`spicy_regression_table` and `spicy_stack_table`, and the
-`output = "long"` frame of every table function, speak one vocabulary:
-broom's name wherever broom defines one, and one snake_case name per
-concept otherwise, the same in every function. The outputs of a stacked
-table
+`spicy_outcome_table`, `spicy_outcome_svy_table`,
+`spicy_multiresponse_table`, `spicy_battery_table`,
+`spicy_battery_svy_table`, `spicy_regression_table` and
+`spicy_stack_table`, and the `output = "long"` frame of every table
+function, speak one vocabulary: broom's name wherever broom defines one,
+and one snake_case name per concept otherwise, the same in every
+function. The outputs of a stacked table
 ([`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md))
 open with a `panel` column, the label of the panel a row belongs to. One
 exception, the estimates: `tidy()` gives them broom's names, and the

@@ -485,6 +485,13 @@ weight carries into this table. Every mean is unchanged by it; the SDs
 move, because their denominator is the sum of weights minus one, and
 that sum is exactly what rescaling changes.
 
+When the weights come with strata or clusters, pass the design to
+`table_outcome_svy(design, outcome, select = )` instead. survey then
+computes every statistic, the standard errors and degrees of freedom
+follow the design, and each block keeps a design-based test. See
+[*Summary tables from a survey
+design*](https://amaltawfik.github.io/spicy/articles/survey-tables.md).
+
 ## Citing a cell in running text
 
 Every cell is addressable by identity, so a number quoted in a sentence
@@ -696,7 +703,7 @@ table_outcome(
 [TABLE]
 
 Descriptive statistics of wellbeing_score
-{#tinytable_sdy0z5bz9pldpscencef .table .tinytable
+{#tinytable_ye3z5a2tdc9b5r862oeu .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

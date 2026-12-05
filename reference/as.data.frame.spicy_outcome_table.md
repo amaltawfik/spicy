@@ -24,6 +24,12 @@ as.data.frame(x, row.names = NULL, optional = FALSE, ...)
 
 # S3 method for class 'spicy_outcome_table'
 as_tibble(x, ...)
+
+# S3 method for class 'spicy_outcome_svy_table'
+as.data.frame(x, row.names = NULL, optional = FALSE, ...)
+
+# S3 method for class 'spicy_outcome_svy_table'
+as_tibble(x, ...)
 ```
 
 ## Arguments

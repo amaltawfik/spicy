@@ -7,11 +7,12 @@ clusters, the degrees of freedom count sampling units and not rows, and
 the tests are corrected for the design. A column of weights does not
 carry that information.
 
-spicy has three functions for these samples:
+spicy has four functions for these samples:
 [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
-[`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
+[`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md),
+[`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md)
 and
-[`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md).
+[`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md).
 They compute nothing themselves. Every number comes from the survey
 package (Lumley, 2004, 2010), and spicy adds what its other tables have:
 the same columns, the same outputs and the same typed view, with a note
@@ -300,6 +301,49 @@ observed count, and each percentage is
 domain. Each item is tested against `stype` by
 [`svychisq()`](https://rdrr.io/pkg/survey/man/svychisq.html), Rao-Scott
 corrected, and the four p-values are adjusted together by Holm’s method.
+
+## One outcome across several groupings
+
+[`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md)
+is the design twin of
+[`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md):
+one continuous outcome, summarized overall and then within the levels of
+each grouping variable.
+
+``` r
+
+table_outcome_svy(dclus1, api00, select = c(stype, sch.wide))
+#> Descriptive statistics of api00
+#> 
+#>                                                 95% CI                
+#>                                             ──────────────            
+#>  Variable │   M       SD     Min     Max      LL      UL     n    p   
+#> ──────────┼───────────────────────────────────────────────────────────
+#>  Overall  │ 644.17  105.75  411.00  905.00  593.68  694.66  183       
+#> ╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  stype    │                                                      .314 
+#>    E      │ 648.87  106.16  436.00  905.00  600.91  696.83  144       
+#>    H      │ 618.57   96.74  443.00  724.00  528.67  708.48   14       
+#>    M      │ 631.44  109.06  411.00  847.00  561.87  701.01   25       
+#> ╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  sch.wide │                                                      .055 
+#>    No     │ 608.04   89.56  411.00  759.00  542.47  673.62   23       
+#>    Yes    │ 649.36  107.12  436.00  905.00  599.12  699.61  160       
+#> 
+#> Note. N = 183 (weighted 6194). Design: cluster (dnum), 15 PSUs, with finite population correction; degrees of freedom vary by group (7–14). Std. errors: design-based (Taylor linearization). Confidence intervals and tests use the design degrees of freedom. P-values: design-based Wald test (stype); design-based t-test (sch.wide). The group comparison uses 12 (stype) and 13 (sch.wide) degrees of freedom (observed groups only). Each block compares api00 across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+```
+
+The `Overall` row is the row `table_continuous_svy(select = api00)`
+gives, and each level is the domain `table_continuous_svy(by = )` cuts,
+with the degrees of freedom of the clusters it retains. Each block
+carries its own test:
+[`svyttest()`](https://rdrr.io/pkg/survey/man/svyttest.html) for
+`sch.wide`, the Wald *F* of
+[`regTermTest()`](https://rdrr.io/pkg/survey/man/regTermTest.html) for
+the three types of school. A median or quartiles asked through
+`show_columns` follow `qrule = "math"`, as in the other design tables. A
+level declared on a factor but absent from the sample keeps its row,
+with `n = 0` and dashes.
 
 ## A stratum with one sampling unit
 

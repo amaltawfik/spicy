@@ -615,7 +615,9 @@ their interval have no weighted version here, and a p-value or an
 effect size silently computed unweighted beside weighted
 descriptives is the one thing that must not happen: set <code>p_value = FALSE</code> (and <code>statistic = FALSE</code>, <code>effect_size = "none"</code>), or use
 <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> for a weighted comparison. The
-order-statistic median interval is refused for the same reason.</p>
+order-statistic median interval is refused for the same reason. A
+survey design object is <code><a href="table_outcome_svy.html">table_outcome_svy()</a></code>, whose estimates and
+tests are design-based.</p>
     </div>
     <div class="section level2">
     <h2 id="blocks-and-the-group-comparison">Blocks and the group comparison<a class="anchor" aria-label="anchor" href="#blocks-and-the-group-comparison"></a></h2>
@@ -735,7 +737,8 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
     <div class="dont-index"><p><code><a href="table_continuous.html">table_continuous()</a></code> for the transposed shape,
-<code><a href="table_categorical.html">table_categorical()</a></code> for categorical outcomes.</p></div>
+<code><a href="table_categorical.html">table_categorical()</a></code> for categorical outcomes,
+<code><a href="table_outcome_svy.html">table_outcome_svy()</a></code> for a survey design.</p></div>
     </div>
 
     <div class="section level2">

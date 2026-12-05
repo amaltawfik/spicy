@@ -89,6 +89,12 @@ object returned by <code><a href="table_outcome.html">table_outcome()</a></code>
 <span><span class="fu">tidy</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'spicy_outcome_table'</span></span>
+<span><span class="fu">glance</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'spicy_outcome_svy_table'</span></span>
+<span><span class="fu">tidy</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
+<span></span>
+<span><span class="co"># S3 method for class 'spicy_outcome_svy_table'</span></span>
 <span><span class="fu">glance</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -97,7 +103,8 @@ object returned by <code><a href="table_outcome.html">table_outcome()</a></code>
 
 
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
-<dd><p>A <code>spicy_outcome_table</code> returned by <code><a href="table_outcome.html">table_outcome()</a></code>.</p></dd>
+<dd><p>A <code>spicy_outcome_table</code> returned by <code><a href="table_outcome.html">table_outcome()</a></code>, or a
+<code>spicy_outcome_svy_table</code> returned by <code><a href="table_outcome_svy.html">table_outcome_svy()</a></code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -116,7 +123,8 @@ name, constant down the frame), <code>variable</code> (the grouping, or the
 outcome itself on the marginal row), <code>label</code>, <code>level</code> (<code>NA</code> on the
 marginal row), <code>.row_role</code> (<code>"summary"</code> on the marginal row,
 <code>"missing"</code> on the row of missing values the table adds, <code>"level"</code>
-otherwise), <code>estimate</code> (the mean), <code>std.error</code> (<code>sd / sqrt(n)</code>),
+otherwise), <code>estimate</code> (the mean), <code>std.error</code> (<code>sd / sqrt(n)</code>, the
+design-based standard error in <code><a href="table_outcome_svy.html">table_outcome_svy()</a></code>),
 <code>conf.low</code>, <code>conf.high</code>, <code>n</code>, <code>weighted_n</code> (the sum of the weights,
 <code>NA</code> without <code>weights</code>), <code>median</code>, <code>q1</code>, <code>q3</code>, <code>min</code>, <code>max</code>, <code>sd</code>:
 the statistics of <code><a href="tidy.spicy_continuous_table.html">tidy.spicy_continuous_table()</a></code>.</p>
@@ -130,7 +138,8 @@ block's own comparison. Columns: <code>outcome</code>, <code>variable</code>, <c
 <code>p.value</code>, <code>es_type</code>, <code>es_value</code>, <code>es_ci_lower</code>, <code>es_ci_upper</code>,
 <code>nobs</code> (the rows of the block's levels, a row of zero weight left
 out), <code>weighted_nobs</code> (the sum of their weights, <code>NA</code> without
-<code>weights</code>). Index by NAME rather than by position.</p>
+<code>weights</code>). Index by NAME rather than by position. The design twin
+has no effect size: its <code>es_*</code> columns are <code>NA</code>.</p>
 <p><code>n_levels</code> counts the levels the TABLE displays, so a missing-value
 display level counts; the comparison behind <code>test_type</code> runs on the
 observed levels only, as it does everywhere in the family.</p>

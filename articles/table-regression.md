@@ -423,17 +423,19 @@ Inference is delegated to
 [`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html),
 or to `avg_comparisons()` for the changes `ame_type` asks for, and
 respects the chosen variance estimator. Under cluster-robust variance
-(covered in *Robust variance*), the AME inference shares the
-coefficient’s t-distribution and Satterthwaite-corrected degrees of
-freedom via
-[`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md),
-so `B` and AME are reported on the same inferential footing in the same
-table. `marginaleffects` is a Suggests dependency with two distinct
-failure modes: requesting AME columns *without the package installed* is
-a hard, classed error (`spicy_missing_pkg`, with the install hint),
-while a *computation* failure inside `marginaleffects` on an installed
-system warns (`spicy_fallback`) and dashes the AME cells, leaving the
-rest of the table intact.
+(covered in *Robust variance*), each AME is tested like the
+coefficients, on a t-distribution with Satterthwaite-corrected degrees
+of freedom: those of its own contrast, via
+[`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
+(the delta-method contrast for a
+[`glm()`](https://rdrr.io/r/stats/glm.html)), so `B` and AME are
+reported on the same inferential footing in the same table.
+`marginaleffects` is a Suggests dependency with two distinct failure
+modes: requesting AME columns *without the package installed* is a hard,
+classed error (`spicy_missing_pkg`, with the install hint), while a
+*computation* failure inside `marginaleffects` on an installed system
+warns (`spicy_fallback`) and dashes the AME cells, leaving the rest of
+the table intact.
 
 ## Multiple models side by side
 
@@ -1060,9 +1062,12 @@ contrast via
 whatever the formula (`I(x^2)`,
 [`poly()`](https://rdrr.io/r/stats/poly.html),
 [`log()`](https://rdrr.io/r/base/Log.html) and interactions included),
-so `B` and AME rows are both t-tests with Satterthwaite df. The note
-names the method; the df of each row, `B` and AME, are in the `df`
-column of
+so `B` and AME rows are both t-tests with Satterthwaite df. A
+[`glm()`](https://rdrr.io/r/stats/glm.html) follows the same rule: its
+AME is not linear in the coefficients, and the contrast is the Jacobian
+of the AME, from which `marginaleffects` computes its standard error
+(the delta method). The note names the method; the df of each row, `B`
+and AME, are in the `df` column of
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) on the
 table, or of `table_regression(..., output = "long")`.
 

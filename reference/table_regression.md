@@ -1400,13 +1400,13 @@ Inferential regimes for `lm` / `glm` (B and AME share the same regime):
   included), tested by
   [`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
   with its own Satterthwaite df. The AME of a `glm` is computed by
-  marginaleffects under the same variance, and each row takes the
-  Satterthwaite df of the coefficient of the same name (a predictor
-  entered as itself, a factor level). A row without such a coefficient
-  (a transformed predictor, `poly(x, 2)`) keeps the test of the `glm`: t
-  on the residual df when the dispersion is estimated, z otherwise. The
-  df differ from one coefficient to the next: `show_columns = "df"`
-  prints them in a column.
+  marginaleffects under the same variance, and each row is the
+  delta-method contrast of the coefficients (the Jacobian of the AME,
+  from which marginaleffects computes the SE), tested by
+  [`clubSandwich::linear_contrast()`](http://jepusto.github.io/clubSandwich/reference/linear_contrast.md)
+  with its own Satterthwaite df, whatever the formula. A row whose df
+  cannot be computed falls back to z, with a warning. The df differ from
+  one row to the next: `show_columns = "df"` prints them in a column.
 
 For other classes the t-vs-z axis follows the estimator's native
 reference distribution (e.g. `glmmTMB`, survival, ordinal, `betareg`,
@@ -1417,7 +1417,7 @@ A single [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)
 model sets its outcome categories as column groups; see
 [table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md).
 A single sample-selection model
-([`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+([`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
 `heckit()`, `treatReg()`) sets its two equations as column groups,
 "Outcome" then "Selection", in the language of the table, with its
 `Error terms`, n and AIC under the first. Beside a model of another
@@ -1490,8 +1490,9 @@ of its family (see *Pages by model family*); for `lm`, `glm`, GEE,
 convention: the CR1S small-sample scaling (equal to
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
 with `type = "HC1"`) with `t(G - 1)` inference, `G` the number of
-clusters. Use it to reproduce Stata tables; `"CR2"` (Bell-McCaffrey,
-Satterthwaite df) remains the recommended modern choice.
+clusters, for the coefficients and the AME alike. Use it to reproduce
+Stata tables; `"CR2"` (Bell-McCaffrey, Satterthwaite df) remains the
+recommended modern choice.
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) takes it too
 (see
 [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md)).
@@ -1511,9 +1512,9 @@ refused with a pointer to those fit options.
 
 Cluster-robust backends differ by class but are each cross-validated to
 the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
-clubSandwich (CR2 = Bell-McCaffrey, with Satterthwaite df for
-`lm`/`lme`/`lmer`/`ivreg`); `coxph`/`cph` use the Lin-Wei grouped-dfbeta
-sandwich (identical to `coxph(..., cluster=)`);
+clubSandwich (CR2 = Bell-McCaffrey, with Satterthwaite df);
+`coxph`/`cph` use the Lin-Wei grouped-dfbeta sandwich (identical to
+`coxph(..., cluster=)`);
 `survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and
 the Poisson and geometric `pscl` two-part fits use
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html).
@@ -1935,6 +1936,10 @@ interpreting interactions*.
 
 Allison, P.D. (2014). Measures of fit for logistic regression. *SAS
 Global Forum 2014*, Paper 1485-2014. SAS Institute.
+
+Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard errors
+for linear regression with multi-stage samples. *Survey Methodology*,
+28(2), 169-181.
 
 Cameron, A.C. & Windmeijer, F.A.G. (1997). An R-squared measure of
 goodness of fit for some common nonlinear regression models. *Journal of
