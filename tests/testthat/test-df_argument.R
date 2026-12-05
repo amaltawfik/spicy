@@ -63,7 +63,8 @@ test_that("df tests the B rows of an lm on the distribution asked for", {
   V <- list(
     classical = stats::vcov(fit),
     HC3 = sandwich::vcovHC(fit, type = "HC3"),
-    CR1 = clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR1")
+    CR1 = clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR1"),
+    CR2 = clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR2")
   )
   for (v in names(V)) {
     for (dd in list(Inf, 30, 12.5)) {
@@ -71,7 +72,7 @@ test_that("df tests the B rows of an lm on the distribution asked for", {
       td <- dfa_rows(dfa_tidy(
         fit,
         vcov = v,
-        cluster = if (v == "CR1") d$cl,
+        cluster = if (startsWith(v, "CR")) d$cl,
         df = dd
       ))
       ct <- lmtest::coeftest(fit, vcov. = as.matrix(V[[v]]), df = dd)
@@ -172,27 +173,32 @@ test_that("df = \"clusters\" takes G - 1 under a jackknife by clusters", {
   dfa_expect_on(td, 24)
 })
 
-test_that("df gives a glm under CR2 the naive-t and z tests of clubSandwich", {
+test_that("df gives a glm under CR1 and CR2 the naive-t and z tests of clubSandwich", {
   skip_if_not_installed("clubSandwich")
   d <- dfa_data()
   fit <- glm(yb ~ x1 + x2, family = binomial, data = d)
-  for (case in list(
-    list(df = "clusters", test = "naive-t", d = 24),
-    list(df = Inf, test = "z", d = Inf)
-  )) {
-    td <- dfa_rows(dfa_tidy(fit, vcov = "CR2", cluster = d$cl, df = case$df))
+  cases <- list(
+    list(v = "CR1", df = "clusters", test = "naive-t", d = 24),
+    list(v = "CR1", df = Inf, test = "z", d = Inf),
+    list(v = "CR2", df = "clusters", test = "naive-t", d = 24),
+    list(v = "CR2", df = Inf, test = "z", d = Inf)
+  )
+  expect_length(cases, 4L)
+  for (case in cases) {
+    td <- dfa_rows(dfa_tidy(fit, vcov = case$v, cluster = d$cl, df = case$df))
     ct <- clubSandwich::coef_test(
       fit,
-      vcov = "CR2",
+      vcov = case$v,
       cluster = d$cl,
       test = case$test
     )
     ci <- clubSandwich::conf_int(
       fit,
-      vcov = "CR2",
+      vcov = case$v,
       cluster = d$cl,
       test = case$test
     )
+    expect_identical(nrow(td), 3L)
     i <- match(names(stats::coef(fit)), td$term)
     expect_equal(td$std.error[i], ct$SE, tolerance = 1e-8)
     expect_equal(td$p.value[i], dfa_col(ct, "^p_"), tolerance = 1e-8)
@@ -423,6 +429,60 @@ test_that("standardized coefficients take the df, refit and posthoc", {
   }
 })
 
+test_that("standardized rows under CR keep the SE and statistic of the default", {
+  skip_if_not_installed("clubSandwich")
+  d <- dfa_data()
+  fits <- list(
+    lm = lm(y ~ x1 + x2, data = d),
+    glm = glm(yb ~ x1 + x2, family = binomial, data = d)
+  )
+  n_cases <- 0L
+  for (nm in names(fits)) {
+    for (v in c("CR1", "CR2")) {
+      for (st in c("refit", "posthoc")) {
+        lab <- paste(nm, v, st)
+        ref <- dfa_rows(
+          dfa_tidy(fits[[nm]], vcov = v, cluster = d$cl, standardized = st),
+          "beta"
+        )
+        td <- dfa_rows(
+          dfa_tidy(
+            fits[[nm]],
+            vcov = v,
+            cluster = d$cl,
+            standardized = st,
+            df = 30
+          ),
+          "beta"
+        )
+        expect_gt(nrow(td), 0L)
+        expect_identical(td$term, ref$term, label = lab)
+        expect_equal(
+          td$std.error,
+          ref$std.error,
+          tolerance = 1e-10,
+          label = lab
+        )
+        expect_equal(
+          td$statistic,
+          ref$statistic,
+          tolerance = 1e-10,
+          label = lab
+        )
+        expect_equal(
+          td$p.value,
+          2 * stats::pt(-abs(td$statistic), 30),
+          tolerance = 1e-10,
+          label = lab
+        )
+        dfa_expect_on(td, 30, label = lab)
+        n_cases <- n_cases + 1L
+      }
+    }
+  }
+  expect_identical(n_cases, 8L)
+})
+
 test_that("p_adjust and stars read the p-values of the df", {
   skip_if_not_installed("lmtest")
   d <- dfa_data()
@@ -568,6 +628,51 @@ test_that("a model whose df is set skips the Satterthwaite df of its AME", {
     )
   )
   dfa_expect_on(dfa_rows(as.data.frame(broom::tidy(out)), "ame"), 30)
+})
+
+test_that("a model whose df is set skips coef_test() for its B and beta rows", {
+  skip_if_not_installed("clubSandwich")
+  d <- dfa_data()
+  real <- clubSandwich::coef_test
+  n_calls <- 0L
+  local_mocked_bindings(
+    coef_test = function(...) {
+      n_calls <<- n_calls + 1L
+      real(...)
+    },
+    .package = "clubSandwich"
+  )
+  fits <- list(
+    lm = lm(y ~ x1 + x2, data = d),
+    glm = glm(yb ~ x1 + x2, family = binomial, data = d)
+  )
+  cases <- list(
+    B = list(),
+    refit = list(standardized = "refit"),
+    posthoc = list(standardized = "posthoc")
+  )
+  n_cases <- 0L
+  for (nm in names(fits)) {
+    for (cs in names(cases)) {
+      lab <- paste(nm, cs)
+      run <- function(...) {
+        args <- list(fits[[nm]], vcov = "CR2", cluster = d$cl)
+        do.call(dfa_tidy, c(args, cases[[cs]], list(...)))
+      }
+      # The control: without `df` the mock is on the path.
+      n_calls <- 0L
+      run()
+      expect_gte(n_calls, 1L, label = lab)
+      n_calls <- 0L
+      td <- run(df = 30)
+      expect_identical(n_calls, 0L, label = lab)
+      rows <- dfa_rows(td, if (cs == "B") "B" else "beta")
+      expect_gt(nrow(rows), 0L)
+      dfa_expect_on(rows, 30, label = lab)
+      n_cases <- n_cases + 1L
+    }
+  }
+  expect_identical(n_cases, 6L)
 })
 
 test_that("G is counted on the clusters of the estimation sample", {

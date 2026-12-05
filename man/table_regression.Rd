@@ -170,10 +170,11 @@ model, as for \code{vcov}, \code{NULL} leaving a model at its default.
 statistic stays, the p-value and the interval (estimate plus or minus
 the quantile times the standard error, on the link scale under
 \code{exponentiate = TRUE}) are recomputed. It reaches the coefficient
-rows, the standardized rows and the AME rows, under every \code{vcov}, and
-replaces the Satterthwaite df of \code{"CR0"} to \code{"CR3"} row by row. The
-tests on several df (partial F and chi-squared, the change tests of
-\code{nested = TRUE}) keep theirs. The note says that the distribution was
+rows, the standardized rows and the AME rows, under every \code{vcov}.
+Under \code{"CR0"} to \code{"CR3"} it replaces the Satterthwaite df row by row,
+and these df are then not computed, which saves their cost on a large
+model. The tests on several df (partial F and chi-squared, the change
+tests of \code{nested = TRUE}) keep theirs. The note says that the distribution was
 set in \code{df}.
 
 Stata tests \code{regress} on t, with \code{G - 1} df under \code{vce(cluster)}

@@ -395,11 +395,11 @@ as_regression_frame_validated <- function(
   if (!is.null(fallback) && .needs_fallback(fit)) {
     return(.fallback_frame(fit, fallback, ...))
   }
-  # Under `df` the AME rows skip their Satterthwaite df (.ame_df_set()).
+  # Under `df` the rows skip their Satterthwaite df (.df_in_force()).
   if (!is.null(df)) {
-    df_set_before <- .ame_state$df_set
-    .ame_state$df_set <- TRUE
-    on.exit(.ame_state$df_set <- df_set_before, add = TRUE)
+    df_set_before <- .df_state$set
+    .df_state$set <- TRUE
+    on.exit(.df_state$set <- df_set_before, add = TRUE)
   }
   # A bundle of fits hands `df` to the frame of each fit, and is not
   # tested again itself.

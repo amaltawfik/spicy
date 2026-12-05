@@ -324,6 +324,7 @@ standardize_algebraic_glm <- function(
   df_vec <- rep(.glm_wald_df(fit, vcov_type), length(b))
   use_satt <- startsWith(vcov_type, "CR") &&
     !is.null(cluster) &&
+    !.df_in_force() &&
     spicy_pkg_available("clubSandwich")
   if (use_satt) {
     df_satt_map <- compute_satt_df_per_coef(fit, vc, cluster)

@@ -857,10 +857,11 @@
 #'   statistic stays, the p-value and the interval (estimate plus or minus
 #'   the quantile times the standard error, on the link scale under
 #'   `exponentiate = TRUE`) are recomputed. It reaches the coefficient
-#'   rows, the standardized rows and the AME rows, under every `vcov`, and
-#'   replaces the Satterthwaite df of `"CR0"` to `"CR3"` row by row. The
-#'   tests on several df (partial F and chi-squared, the change tests of
-#'   `nested = TRUE`) keep theirs. The note says that the distribution was
+#'   rows, the standardized rows and the AME rows, under every `vcov`.
+#'   Under `"CR0"` to `"CR3"` it replaces the Satterthwaite df row by row,
+#'   and these df are then not computed, which saves their cost on a large
+#'   model. The tests on several df (partial F and chi-squared, the change
+#'   tests of `nested = TRUE`) keep theirs. The note says that the distribution was
 #'   set in `df`.
 #'
 #'   Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`

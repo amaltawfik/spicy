@@ -1116,7 +1116,12 @@ compute_wald_test <- function(
 # over them and read in compute_coef_inference(cr_test = ). NULL when the
 # CR* Satterthwaite path does not apply, FALSE when coef_test() fails.
 .cr_coef_test <- function(fit, vc, vcov_type, cluster) {
-  if (!startsWith(vcov_type, "CR") || vcov_type == "CR1S" || is.null(cluster)) {
+  if (
+    !startsWith(vcov_type, "CR") ||
+      vcov_type == "CR1S" ||
+      is.null(cluster) ||
+      .df_in_force()
+  ) {
     return(NULL)
   }
   tryCatch(

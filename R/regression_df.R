@@ -19,6 +19,13 @@
 # on cluster-robust inference for glm).
 # ---------------------------------------------------------------------------
 
+# TRUE while the frame of a fit whose `df` is set is built: set once by
+# as_regression_frame_validated() with on.exit(), as `.ame_state` carries
+# `ame_type` (R/regression_ame.R). Its B, beta and AME rows will be tested
+# again by .apply_df_to_frame(), so their Satterthwaite df are not computed.
+.df_state <- new.env(parent = emptyenv())
+.df_in_force <- function() isTRUE(.df_state$set)
+
 # The two values of `df` that are words.
 .DF_WORDS <- c("clusters", "residual")
 
