@@ -1115,7 +1115,15 @@
 # as they are. The styles are still the pending `style_tt()` calls at
 # this step: the indent is taken off each, so that tinytable adds
 # nothing, and the cells are placed by data row.
+#
+# The slots read here are tinytable's own. Under a version that names
+# them otherwise the table goes on untouched: the indent is lost in Word,
+# as it was, and nothing else breaks.
 .spicy_tt_md_indent <- function(tbl) {
+  tryCatch(.spicy_tt_md_indent_cells(tbl), error = function(e) tbl)
+}
+
+.spicy_tt_md_indent_cells <- function(tbl) {
   nbsp <- intToUtf8(0xA0)
   for (k in seq_along(tbl@lazy_style)) {
     e <- tbl@lazy_style[[k]]

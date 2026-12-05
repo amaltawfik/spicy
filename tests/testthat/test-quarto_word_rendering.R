@@ -417,7 +417,7 @@ test_that("docx target: tinytable levels keep their indent as no-break spaces", 
     arm = factor(rep(c("Control", "Drug"), 3))
   )
   rg <- table_regression(lm(y ~ arm, data = d), output = "tinytable")
-  nb4 <- strrep(" ", 4)
+  nb4 <- strrep("\u00A0", 4)
   md <- withr::with_options(
     list(knitr.in.progress = TRUE),
     .with_pandoc_to("docx", tinytable::save_tt(rg, output = "markdown"))
@@ -434,10 +434,16 @@ test_that("docx target: tinytable levels keep their indent as no-break spaces", 
   )
   md <- paste(md, collapse = "\n")
   expect_match(md, paste0("| ", nb4, "Control"), fixed = TRUE)
-  expect_false(grepl(strrep(" ", 5), md, fixed = TRUE))
+  expect_false(grepl(strrep("\u00A0", 5), md, fixed = TRUE))
   # Printed in a terminal, the grid keeps tinytable's own indent.
   txt <- paste(tinytable::save_tt(rg, output = "markdown"), collapse = "\n")
   expect_match(txt, "|  Control (ref.)", fixed = TRUE)
+})
+
+test_that("the indent step leaves alone a table whose slots it cannot read", {
+  # The step reads tinytable's own slots. An object without them goes on
+  # untouched instead of stopping the render.
+  expect_identical(.spicy_tt_md_indent(1), 1)
 })
 
 test_that("the pandoc escape takes the list marker off a cell", {
