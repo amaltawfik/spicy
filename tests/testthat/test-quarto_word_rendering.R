@@ -372,7 +372,8 @@ test_that("latex target: a gt table without a note keeps the minus sign", {
 test_that("docx target: tinytable prints labels, levels and title as typed", {
   skip_if_not_installed("tinytable")
   set.seed(1)
-  d <- data.frame(x = factor(sample(c("<none>", "b_c_"), 40, TRUE)))
+  lv <- c("<none>", "b_c_", "1. Yes", "- de 18 ans")
+  d <- data.frame(x = factor(rep(lv, 10), levels = lv))
   tt <- table_categorical(
     d,
     select = x,
@@ -388,9 +389,53 @@ test_that("docx target: tinytable prints labels, levels and title as typed", {
   expect_match(md, "Lab \\*\\*b\\*\\*", fixed = TRUE)
   expect_match(md, "\\<none\\>", fixed = TRUE)
   expect_match(md, "b\\_c\\_", fixed = TRUE)
+  # A level that opens with a list marker stays text, not a list item:
+  # the levels of a regression table open their cell.
+  d$y <- seq_len(nrow(d))
+  rg <- table_regression(lm(y ~ x, data = d), output = "tinytable")
+  rmd <- withr::with_options(
+    list(knitr.in.progress = TRUE),
+    .with_pandoc_to("docx", tinytable::save_tt(rg, output = "markdown"))
+  )
+  rmd <- paste(rmd, collapse = "\n")
+  expect_match(rmd, " 1\\. Yes ", fixed = TRUE)
+  expect_match(rmd, " \\- de 18 ans ", fixed = TRUE)
   expect_match(md, "Title \\*t\\* \\$a\\$", fixed = TRUE)
   # Printed in a terminal, the grid is plain text, as typed.
   txt <- paste(tinytable::save_tt(tt, output = "markdown"), collapse = "\n")
   expect_match(txt, "Lab **b**", fixed = TRUE)
   expect_match(txt, "b_c_", fixed = TRUE)
+})
+
+test_that("the pandoc escape takes the list marker off a cell", {
+  lv <- c(
+    "1. Yes",
+    "2) No",
+    "- de 18 ans",
+    "+ de 60 ans",
+    "a. Agree",
+    "(b) Disagree",
+    "-",
+    "ii. Second"
+  )
+  expect_identical(
+    .spicy_pandoc_escape(lv),
+    c(
+      "1\\. Yes",
+      "2\\) No",
+      "\\- de 18 ans",
+      "\\+ de 60 ans",
+      "a\\. Agree",
+      "(b\\) Disagree",
+      "\\-",
+      "ii\\. Second"
+    )
+  )
+  # Numbers, a marker inside the text, empty and missing: unchanged.
+  keep <- c("-0.15", "1.5", ".001", "a - b 1. c", "")
+  expect_identical(.spicy_pandoc_escape(keep), keep)
+  expect_identical(.spicy_pandoc_escape(NA_character_), NA_character_)
+  # Indented, and after the escape of `#`.
+  expect_identical(.spicy_pandoc_escape("  - x"), "  \\- x")
+  expect_identical(.spicy_pandoc_escape("#. x"), "\\#\\. x")
 })

@@ -1108,8 +1108,19 @@
 # Pandoc's markdown that prints as typed: the characters that open
 # emphasis, code, a link, a tag, math, a sub- or superscript, a citation
 # or a heading backslash-escaped, which pandoc reads as the character.
+# A grid cell is read as a block, so a text that opens with a list
+# marker ("- de 18 ans", "1. Yes", "(b) No", "ii. Second") became a
+# list item in Word, its marker dropped: the marker's dash, plus, period
+# or parenthesis is escaped too. A number ("-0.15", "1.5") is left alone.
 .spicy_pandoc_escape <- function(x) {
-  gsub("([\\\\*_`\\[\\]<>$~^@#])", "\\\\\\1", x, perl = TRUE)
+  x <- gsub("([\\\\*_`\\[\\]<>$~^@#])", "\\\\\\1", x, perl = TRUE)
+  x <- sub("^( *)([-+])(?=[ \t]|$)", "\\1\\\\\\2", x, perl = TRUE)
+  sub(
+    "^( *\\(?(?:[0-9]+|[A-Za-z]|[ivxlcdmIVXLCDM]+|\\\\#))([.)])(?=[ \t]|$)",
+    "\\1\\\\\\2",
+    x,
+    perl = TRUE
+  )
 }
 
 # The notes of a tinytable with each line of a note made a note of its
