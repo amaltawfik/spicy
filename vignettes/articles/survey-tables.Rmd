@@ -20,8 +20,9 @@ clusters, the degrees of freedom count sampling units and not rows, and
 the tests are corrected for the design. A column of weights does not
 carry that information.
 
-spicy has three functions for these samples: `table_continuous_svy()`,
-`table_categorical_svy()` and `table_battery_svy()`. They compute
+spicy has four functions for these samples: `table_continuous_svy()`,
+`table_categorical_svy()`, `table_battery_svy()` and
+`table_outcome_svy()`. They compute
 nothing themselves. Every number comes from the survey package (Lumley,
 2004, 2010), and spicy adds what its other tables have: the same
 columns, the same outputs and the same typed view, with a note that
@@ -183,6 +184,25 @@ observed count, and each percentage is `svymean()` on that domain.
 Each item is tested against `stype` by `svychisq()`, Rao-Scott
 corrected, and the four p-values are adjusted together by Holm's
 method.
+
+## One outcome across several groupings
+
+`table_outcome_svy()` is the design twin of `table_outcome()`: one
+continuous outcome, summarized overall and then within the levels of
+each grouping variable.
+
+```{r outcome}
+table_outcome_svy(dclus1, api00, select = c(stype, sch.wide))
+```
+
+The `Overall` row is the row `table_continuous_svy(select = api00)`
+gives, and each level is the domain `table_continuous_svy(by = )` cuts,
+with the degrees of freedom of the clusters it retains. Each block
+carries its own test: `svyttest()` for `sch.wide`, the Wald *F* of
+`regTermTest()` for the three types of school. A median or quartiles
+asked through `show_columns` follow `qrule = "math"`, as in the other
+design tables. A level declared on a factor but absent from the
+sample keeps its row, with `n = 0` and dashes.
 
 ## A stratum with one sampling unit
 

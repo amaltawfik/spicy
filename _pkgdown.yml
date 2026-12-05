@@ -190,6 +190,7 @@ reference:
       - table_categorical_svy
       - table_battery_svy
       - table_continuous_svy
+      - table_outcome_svy
   - title: Regression tables
     desc: >
       One or more fitted models side by side or one under the other, and
