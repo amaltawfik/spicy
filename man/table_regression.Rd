@@ -1329,7 +1329,8 @@ on the page of its family (see \emph{Pages by model family}); for \code{lm},
 
 \code{lm} also takes \code{"CR1S"}, the full Stata \verb{regress, vce(cluster)} convention: the CR1S small-sample scaling (equal to
 \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} with \code{type = "HC1"}) with \code{t(G - 1)} inference,
-\code{G} the number of clusters. Use it to reproduce Stata tables; \code{"CR2"}
+\code{G} the number of clusters, for the coefficients and the AME alike.
+Use it to reproduce Stata tables; \code{"CR2"}
 (Bell-McCaffrey, Satterthwaite df) remains the recommended modern
 choice. \code{AER::ivreg()} takes it too (see \link{table_regression_robust}).
 \code{"CR1S"} is refused for \code{glm} with an explanation: Stata's ML

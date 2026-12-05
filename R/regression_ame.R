@@ -155,13 +155,16 @@ extract_ame_rows <- function(
   # Path A: try Satterthwaite when AME is requested and THIS model has a
   # CR* matrix (`use_ame_satterthwaite` is set for the whole table when
   # any model has one). The rows carry the attribute
-  # "ame_satterthwaite", which the note reads.
+  # "ame_satterthwaite", which the note reads. Under "CR1S" the contrast
+  # takes the t(G - 1) of the coefficients (Stata's `regress,
+  # vce(cluster)`), and the note has no AME sentence.
   if (
     isTRUE(use_ame_satterthwaite) &&
       is.character(vcov_type) &&
       startsWith(vcov_type, "CR") &&
       !is.null(cluster)
   ) {
+    cr1s <- identical(vcov_type, "CR1S")
     rows <- tryCatch(
       extract_ame_satterthwaite(
         fit,
@@ -170,12 +173,13 @@ extract_ame_rows <- function(
         ci_level,
         model_id,
         outcome,
-        ame_type = ame_type
+        ame_type = ame_type,
+        test = if (cr1s) "naive-t" else "Satterthwaite"
       ),
       error = function(e) e
     )
     if (!inherits(rows, "error")) {
-      if (nrow(rows) > 0L) {
+      if (nrow(rows) > 0L && !cr1s) {
         attr(rows, "ame_satterthwaite") <- TRUE
       }
       return(rows)
@@ -228,7 +232,8 @@ extract_ame_satterthwaite <- function(
   ci_level,
   model_id,
   outcome,
-  ame_type = "slope"
+  ame_type = "slope",
+  test = "Satterthwaite"
 ) {
   if (!spicy_pkg_available("clubSandwich")) {
     # nocov start
@@ -279,7 +284,7 @@ extract_ame_satterthwaite <- function(
     vcov = vcov_type,
     cluster = cluster,
     contrasts = contrast_mat,
-    test = "Satterthwaite",
+    test = test,
     level = ci_level
   )
 

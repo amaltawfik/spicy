@@ -187,6 +187,44 @@ test_that("a model under another matrix in the table does not try the Satterthwa
   expect_true(all(a2$df == stats::df.residual(f2), na.rm = TRUE))
 })
 
+test_that("the AME of an lm under CR1S takes the t(G - 1) of its coefficients", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects")
+  d <- .ame_lm_data()
+  fit <- lm(y ~ x + g, data = d)
+  tb <- table_regression(
+    fit,
+    vcov = "CR1S",
+    cluster = d$cl,
+    show_columns = c("b", "ame", "ame_ci", "ame_p")
+  )
+  td <- as.data.frame(broom::tidy(tb))
+  a <- td[td$estimate_type == "ame", ]
+  b <- td[td$estimate_type == "B", ]
+  # G = 6 clusters: 5 df, for the AME as for the coefficients.
+  expect_true(all(a$df == 5))
+  expect_true(all(a$test_type == "t"))
+  # The AME of x is its coefficient: same SE, same test.
+  cols <- c("estimate", "std.error", "p.value", "conf.low", "conf.high")
+  expect_equal(
+    unlist(a[match("x", a$term), cols]),
+    unlist(b[match("x", b$term), cols]),
+    tolerance = 1e-10
+  )
+  # clubSandwich's naive-t contrast.
+  V <- clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR1S")
+  lc <- clubSandwich::linear_contrast(
+    fit,
+    vcov = V,
+    contrasts = rbind(x = c(0, 1, 0, 0)),
+    test = "naive-t"
+  )
+  expect_equal(a$df[a$term == "x"], lc$df)
+  expect_equal(a$conf.low[a$term == "x"], lc$CI_L, tolerance = 1e-10)
+  # No AME sentence: the estimator label already says t(G - 1).
+  expect_no_match(attr(tb, "note"), "AME inference", fixed = TRUE)
+})
+
 test_that("the note names Satterthwaite only for the AME rows that took its df", {
   skip_if_not_installed("clubSandwich")
   skip_if_not_installed("marginaleffects")
