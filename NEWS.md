@@ -160,8 +160,18 @@
   `nested = TRUE`, the change test of such a pair is the F test `anova()`
   reports (`f_change`; `lrt_change` is refused), and under an `HC*` vcov a
   Wald F-change. `feglm()` fits of these families follow their `glm()`
-  twins. Binomial, Poisson and `MASS::glm.nb()` fits keep their z test and
+  twins. A hierarchy of Gaussian `glm()` fits keeps `lrt_change`, the
+  chi-square of the normal likelihood, as its `lm()` twin does. Binomial,
+  Poisson and `MASS::glm.nb()` fits keep their z test and
   likelihood-ratio test.
+
+* `table_regression()` shows the dispersion or precision parameter a
+  model estimates among its default fit statistics, after the counts:
+  `theta` for a `MASS::glm.nb()` fit, `phi` for a `betareg::betareg()`
+  fit with a constant precision and `sigma` for a Gaussian
+  `AER::tobit()`. These rows were shown on request only. `alpha` stays
+  on request, and a parameter fixed in the call has no row. To drop the
+  row, give `show_fit_stats` without its token.
 
 * `table_regression()`: in `tidy()` and `output = "long"`, the terms of
   the zero-inflation, zero-hurdle and dispersion rows are keyed by their
@@ -568,6 +578,11 @@
   `table_continuous_lm()` under `by`, and the note keeps the overall N.
   `"none"` leaves the sentence out of the note.
 
+* `spicy_style()` gains `punct_space`. `punct_space = "narrow"` puts a
+  narrow no-break space before `:`, `;`, `!`, `?` and `%` and inside
+  guillemets in the French strings of the package, where the default
+  keeps a no-break space. The text you supply is not changed.
+
 * `table_categorical()`, `table_categorical_svy()`,
   `table_multiresponse()`, `table_battery()` and `table_battery_svy()`
   print the groups of `by` in the console as the rich outputs do: the
@@ -613,7 +628,11 @@
   beside the percentages of the answers by default, their percentage of
   every respondent under `percent_base = "total"`. With `by`, each group
   gets a block of columns and each item a chi-squared or Fisher's exact
-  test, Holm-adjusted by default. `inline()` cites its cells (#13).
+  test, Holm-adjusted by default. For a scale whose labels are too long
+  for their columns, `level_headers = "codes"` heads each column with
+  the code of its level and the note gives the key ("1 = Strongly
+  disagree; 2 = Disagree."). A named vector sets the headers by hand.
+  `inline()` cites its cells (#13).
 
 * New `table_battery_svy()`, the survey-design twin of `table_battery()`:
   the same table from a `survey::svydesign()` or replicate-weights
@@ -677,7 +696,9 @@
   cells stay blank. A theta or phi fixed in the call
   (`negative.binomial(theta)` in `glm()`, mgcv `nb(theta)` or
   `betar(theta)`) has no row. A negative-binomial `lme4::glmer()`
-  always shows its theta.
+  always shows its theta. `theta`, `delta` and `phi` are rows of the
+  default table when a model estimates the parameter, and `alpha` is
+  shown on request.
 
 * `table_regression()`: `show_fit_stats = "r2_deviance"` shows the
   deviance R-squared of a `glm()`, 1 - deviance / null deviance. It is
@@ -720,6 +741,12 @@
   `note_source = "Source: Swiss Health Survey 2022."`. It is printed as
   typed and closes the general note, after the definitions of the
   abbreviations and before the legend of the stars.
+
+* `note`, `note_add` and `note_source` accept a string in `I()`: markup
+  of the output, passed to it without escaping (Typst, LaTeX or HTML for
+  a tinytable, markdown for gt), as in
+  `note_add = I("Weighted data.#super[a]")`. Outputs without markup
+  print it as typed.
 
 ## Improvements and bug fixes
 
@@ -814,6 +841,11 @@
 * `table_regression()`: a note says that the AME of a tobit model is
   computed on the latent outcome.
 
+* `table_regression()`: a note says that the AME of a mixed model is
+  conditional on the estimated random effects, held fixed in its
+  standard errors. A linear model with random intercepts only has no
+  such sentence: its AME does not depend on them.
+
 * `table_regression()`: the AME of a `survreg()` model with a `strata()`
   term no longer shows a row of 0 for each stratum, and the AME of an
   `ordinal::clm()` model with `nominal =` covers the predictors with
@@ -834,6 +866,11 @@
 * `table_regression()`: a note says that the AIC of a survey-design
   model is the design-based AIC, and that it does not compare with the
   likelihood AIC of a model without a design in the same table.
+
+* `table_regression()`: the note names the weights and the offset of a
+  model as its call wrote them ("Weights: w. Offset: log(t)."). Only a
+  weighted `lm()` said it was weighted. Equal weights add no sentence,
+  and the weights of a survey design stay in the sentence of the design.
 
 * `table_regression()`: the refusal of `nested = TRUE` for a
   survey-design model points to `survey::regTermTest()` and `anova()`.
@@ -869,6 +906,9 @@
 * A console table too wide for the console repeats the header of a block
   ("Fixed effects:") in its second panel, where the rows of the block
   stood without it.
+
+* A table too wide for the console no longer splits a group of columns
+  between two panels: a regression table breaks between models.
 
 * The errors of `table_regression()` write a token as it is typed
   (`"aic"`), agree in number, point to the help page of the model
@@ -1131,7 +1171,10 @@
   columns on top of each other. Each column keeps at least its longest
   word, the label column wraps first, up to three lines, and the other
   columns give way after it. A column that gives way keeps only the
-  width its lines need, and the labels take the rest.
+  width its lines need, and the labels take the rest. A table that
+  still does not fit hyphenates its headers and never sets a column
+  narrower than its numbers. As a last resort it runs past the right
+  margin.
 
 * The note of a tinytable table follows a body resized with
   `tinytable::style_tt(fontsize = )`: it takes 0.9 of the size of the
@@ -1168,6 +1211,9 @@
   to their content: they all had the same, and "(Intercept)" was
   hyphenated.
 
+* gt tables: a note with two `$` ("Costs: $5 to $10.") prints as typed.
+  gt took the text between them for an equation.
+
 * In HTML, a tinytable or flextable table wider than the page scrolls
   within its frame. In a reveal.js slide a tinytable table takes 16 px,
   as a gt table does, and no longer the size of the text of the slide.
@@ -1175,6 +1221,12 @@
 * In LaTeX, the note of a tinytable table takes the line spacing of its
   own size. It kept the spacing of the text around it, too loose for a
   smaller note.
+
+* In a Word document knitted with Quarto, a `"tinytable"` table prints
+  its labels, levels, title and note as typed. Pandoc read them as
+  markdown: `*t*` turned italic, a level `<none>` disappeared, and a
+  label or a level that opens with a list marker ("1. Sex",
+  "- 18 or less") lost it.
 
 * `table_regression(re_test = "lrt")` tests the random effects of an
   `lme()` or glmmTMB model fitted inside a function or through
@@ -1225,6 +1277,9 @@
   `sandwich::vcovHC()` counts those rows in n while the hat values skip
   them, so every HC standard error was off (HC0 by n_nonzero/n, HC2 to
   HC5 by more). The error says to drop the rows and refit.
+
+* `table_regression()`: the error for a robust, cluster-robust or
+  resampled variance asked of an `rlm` fit says why it is not offered.
 
 * `table_categorical_svy()` and `table_continuous_svy()` say why a cell
   shows a dash. Under the default `options(survey.lonely.psu = "fail")`,
@@ -1383,6 +1438,10 @@
   to `survreg()` as a list no longer fails. The parameters of a flexsurv
   distribution keep two significant digits in the note ("rate = 0.00079"
   instead of "rate = 0.00").
+
+* `table_regression()`: when the `sigma` row of a `survreg()` model is
+  shown, the note names the distribution alone instead of repeating the
+  scale.
 
 * `table_regression()`: a `mgcv::gam(family = cox.ph())` model shows
   hazard ratios under `exponentiate = TRUE`, as `survival::coxph()` does.
