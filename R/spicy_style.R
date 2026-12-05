@@ -586,8 +586,10 @@
 #'   mark. `"nbsp"` (the default) keeps the no-break space (U+00A0) that the
 #'   French set writes before ":", ";", "!", "?" and "%" and inside the
 #'   guillemets: the usage of word processors, which every font and every
-#'   engine sets. `"narrow"` writes the narrow no-break space (U+202F) of
-#'   French typography in those places. It applies to the words spicy takes
+#'   engine sets. `"narrow"` writes the narrow no-break space (U+202F) in
+#'   all those places, the colon included, where the *Lexique des règles
+#'   typographiques en usage à l'Imprimerie nationale* (2002, p. 148-149)
+#'   asks for a no-break word space. It applies to the words spicy takes
 #'   from a language set (notes, titles, headers, row labels), never to the
 #'   text the user writes (labels, titles, notes, `options(spicy.labels)`),
 #'   and never to the no-break spaces around "=", "<" and ">", nor to the
