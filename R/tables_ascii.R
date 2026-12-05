@@ -1070,9 +1070,8 @@ spicy_print_table <- function(
   if (!is.null(title)) {
     attr(x, "title") <- title
   }
-  if (!is.null(note)) {
-    attr(x, "note") <- note
-  }
+  # The console has no markup: a raw note prints as typed.
+  attr(x, "note") <- .note_plain(note %||% attr(x, "note"))
 
   # Apply `display_labels` to x BEFORE the panel-split decision so
   # `ascii_table_panels()` measures column widths against the SHORT

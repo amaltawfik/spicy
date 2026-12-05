@@ -217,7 +217,8 @@
 #'   sentences of `note_add`. A single string replaces it, printed as typed
 #'   after the lead-in ("Note.", unless the string opens with one),
 #'   `note_add` after it, and `FALSE` removes it, as in every table
-#'   function.
+#'   function. A string in `I()` is markup of the output, passed to it
+#'   unescaped, as in [table_categorical()].
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the default)
 #'   uses `"Multiple responses"`. The workbook holds this one sheet: a
 #'   second call with the same `excel_path` replaces the file and does
@@ -635,6 +636,9 @@ table_multiresponse <- function(
     counted = counted
   )
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   .warn_ignored_output_args(output, names(match.call()))
   boot_n <- as.integer(boot_n)
   percent_digits <- as.integer(percent_digits)
@@ -1068,7 +1072,7 @@ table_multiresponse <- function(
         "group"
       )
     }
-    attr(out, "note") <- note_txt
+    attr(out, "note") <- .note_plain(note_txt)
     attr(out, "global_test") <- global_df
     return(out)
   }
@@ -1148,7 +1152,7 @@ table_multiresponse <- function(
   )
   attr(out, "structured") <- structured
   attr(out, "title") <- title_txt
-  attr(out, "note") <- note_txt
+  attr(out, "note") <- .note_plain(note_txt)
   attr(out, "global_test") <- global_df
   attr(out, "long_data") <- long
   # Read by tidy() / glance(): the item columns in row order, and the

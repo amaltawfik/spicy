@@ -145,7 +145,11 @@
   if (is.null(text) || !any(nzchar(text))) {
     return(list())
   }
-  lines <- unlist(strsplit(text, "\n", fixed = TRUE), use.names = FALSE)
+  # Plain text: a raw note is pasted as typed.
+  lines <- unlist(
+    strsplit(.note_plain(text), "\n", fixed = TRUE),
+    use.names = FALSE
+  )
   lines <- lines[nzchar(lines)]
   lapply(lines, function(ln) c(ln, rep("", max(0L, n_cols - 1L))))
 }

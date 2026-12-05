@@ -273,7 +273,16 @@ after the lead-in of the style, which a string opening with a lead-in
 of its own does not repeat (\code{note = "Note. Data weighted."}), and the
 legend of the stars stays below it. \code{""} keeps that legend alone, and
 no note at all without stars. \code{FALSE} removes the note from every
-output, the legend included.}
+output, the legend included.
+
+A string in \code{I()} is markup of the output, passed to it unescaped:
+Typst for a tinytable rendered in Typst, LaTeX in LaTeX, HTML in
+HTML, markdown for gt and in the markdown of tinytable
+(\code{note = I("Weighted data.#super[a]")}). The lead-in is still the
+style's. The console, the data frames, \code{attr(x, "note")}, Excel, the
+clipboard, flextable and Word have no markup and print it as typed.
+\code{note_add} and \code{note_source} accept \code{I()} the same way, for their
+own sentences only: the rest of the note is escaped as usual.}
 
 \item{note_add}{Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined

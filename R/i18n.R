@@ -2578,12 +2578,26 @@ spicy_labels <- function(language = NULL) {
 # Splitting BEFORE escaping keeps the lead-in recognizable whatever
 # characters it holds. A note that does not open with the lead-in is
 # escaped whole, with no emphasis.
-.note_markup <- function(note, escape, emph, lead = .note_lead()) {
+#
+# The raw segments of the note (`.note_raw_apply()`, a note given in
+# `I()`) are not escaped: their marks are removed, or kept for a later
+# step when `keep` is TRUE.
+.note_markup <- function(
+  note,
+  escape,
+  emph,
+  lead = .note_lead(),
+  keep = FALSE
+) {
+  out <- function(x) {
+    x <- .note_raw_apply(x, escape)
+    if (keep) x else .note_plain(x)
+  }
   split <- .note_prefix_split(note, lead)
   if (is.null(split)) {
-    return(escape(note))
+    return(out(note))
   }
-  paste0(emph(escape(split$marker)), escape(split$rest))
+  paste0(emph(escape(split$marker)), out(split$rest))
 }
 
 # The same in markdown (gt's `md()`, tinytable's grid table), where the
@@ -2591,16 +2605,19 @@ spicy_labels <- function(language = NULL) {
 # end of the text, so a prefix with no space after it, or one with a
 # space at either end, is left unmarked instead of being printed between
 # two literal asterisks.
+#
+# The raw segments are markdown already: passed as they are.
 .note_markdown <- function(note, escape = identity, lead = .note_lead()) {
+  out <- function(x) .note_plain(.note_raw_apply(x, escape))
   split <- .note_prefix_split(note, lead)
   if (
     is.null(split) ||
       grepl("^\\s|\\s$", split$marker) ||
       (nzchar(split$rest) && !grepl("^\\s", split$rest))
   ) {
-    return(escape(note))
+    return(out(note))
   }
-  paste0("*", escape(split$marker), "*", escape(split$rest))
+  paste0("*", escape(split$marker), "*", out(split$rest))
 }
 
 # Pattern matching a "companion" column header -- a sub-column that only means

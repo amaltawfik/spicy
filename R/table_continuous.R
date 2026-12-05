@@ -858,6 +858,14 @@
 #'     sochealth, select = c(bmi, wellbeing_score), by = sex,
 #'     output = "tinytable"
 #'   )
+#'   # A sentence of the note in Typst markup, passed unescaped by `I()`:
+#'   # the call of a footnote, set in superscript in a Typst document.
+#'   tt <- table_continuous(
+#'     sochealth, select = bmi,
+#'     note_add = I("Self-reported weight.#super[a]"),
+#'     output = "tinytable"
+#'   )
+#'   tinytable::save_tt(tt, output = "typst")
 #' }
 #' if (requireNamespace("gt", quietly = TRUE)) {
 #'   tbl <- table_continuous(
@@ -985,6 +993,9 @@ table_continuous <- function(
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   for (.lname in c(
     "statistic",
     "effect_size_ci",
@@ -2040,7 +2051,7 @@ table_continuous <- function(
     # re-renders the numbers itself must still be able to state what was
     # removed. See the `output` section of the docs.
     out <- .continuous_publish_long(result, missing_group_label)
-    attr(out, "note") <- table_note
+    attr(out, "note") <- .note_plain(table_note)
     return(out)
   }
 
@@ -2120,7 +2131,7 @@ table_continuous <- function(
 
   # --- return ---
   # Disclosure note: print() renders it under the table.
-  attr(result, "note") <- table_note
+  attr(result, "note") <- .note_plain(table_note)
   attr(result, "structured") <- .struct_attach_p_adjust(
     structured,
     p_adjust_info

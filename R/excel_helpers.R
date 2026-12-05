@@ -67,7 +67,11 @@
   if (is.null(note) || !any(nzchar(note))) {
     return(wb)
   }
-  lines <- unlist(strsplit(note, "\n", fixed = TRUE), use.names = FALSE)
+  # A spreadsheet has no markup: a raw note is written as typed.
+  lines <- unlist(
+    strsplit(.note_plain(note), "\n", fixed = TRUE),
+    use.names = FALSE
+  )
   wb <- .spicy_xl_add_data(
     wb,
     sheet = sheet,

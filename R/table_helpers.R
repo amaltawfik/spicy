@@ -2053,8 +2053,10 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   # sentences: the body, then the block of the abbreviations. A run ends
   # where a sentence ends, so mending the two apart gives the bytes of
   # mending them together.
+  # The table's own sentences lose any mark of a raw segment (a label
+  # from the data may hold one): only `add` and `source` carry raw text.
   mend <- function(x) {
-    x <- keep(x)
+    x <- .note_plain(keep(x))
     if (length(x)) .note_end_marks(paste(x, collapse = " "))
   }
   general <- c(
@@ -2064,9 +2066,9 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     keep(source)
   )
   lines <- c(
-    if (first_line) keep(abbreviations),
+    if (first_line) .note_plain(keep(abbreviations)),
     if (length(general)) paste(general, collapse = " "),
-    keep(probability)
+    .note_plain(keep(probability))
   )
   if (!length(lines)) {
     return(NULL)
@@ -2159,6 +2161,91 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   invisible(NULL)
 }
 
+# A raw segment of a note: text the user gave in `I()` (`note`,
+# `note_add`, `note_source`), markup of the output engine (Typst, LaTeX,
+# HTML, markdown). It travels inside the composed note between two
+# characters of the private use area, so the note stays one string from
+# its builder to the engines. The engines with markup pass the text
+# between them as it is, escaping only the rest (`.note_raw_apply()`);
+# every other exit (the console, the data frame, `attr(, "note")`,
+# Excel, the clipboard, flextable and Word) prints the text as typed,
+# the two characters removed (`.note_plain()`).
+.NOTE_RAW_OPEN <- intToUtf8(0xE000)
+.NOTE_RAW_CLOSE <- intToUtf8(0xE001)
+
+.note_raw_mark <- function(x) {
+  if (!is.character(x)) {
+    return(x)
+  }
+  x <- as.vector(x)
+  hit <- !is.na(x) & nzchar(x)
+  x[hit] <- paste0(.NOTE_RAW_OPEN, x[hit], .NOTE_RAW_CLOSE)
+  x
+}
+
+# A note argument (`note`, `note_add`, `note_source`) as the table carries
+# it, read after `.check_note_args()` the way `match.arg()` is read:
+# `note_add <- .note_raw_arg(note_add)`. The marks are removed from any
+# text received, so a mark in a note is always one of ours; a value in
+# `I()` is then marked raw. Idempotent: a value already read (no longer
+# in `I()`, each string one marked segment) comes back as it went in, so
+# a table that reads its arguments and hands them to another table
+# function (the stacked layout) keeps them raw.
+.note_raw_arg <- function(x) {
+  if (!is.character(x)) {
+    return(x)
+  }
+  if (inherits(x, "AsIs")) {
+    return(.note_raw_mark(.note_plain(as.vector(x))))
+  }
+  one <- paste0(
+    "^",
+    .NOTE_RAW_OPEN,
+    "[^",
+    .NOTE_RAW_OPEN,
+    .NOTE_RAW_CLOSE,
+    "]*",
+    .NOTE_RAW_CLOSE,
+    "$"
+  )
+  if (all(is.na(x) | !nzchar(x) | grepl(one, x, perl = TRUE))) {
+    return(x)
+  }
+  .note_plain(x)
+}
+
+# `f` (an escape, the minus sign) applied to the text outside the raw
+# segments of `x`, the segments and their marks kept.
+.note_raw_apply <- function(x, f) {
+  if (!is.character(x)) {
+    return(x)
+  }
+  rx <- paste0(.NOTE_RAW_OPEN, "[^", .NOTE_RAW_CLOSE, "]*", .NOTE_RAW_CLOSE)
+  vapply(
+    x,
+    function(s) {
+      if (is.na(s) || !grepl(.NOTE_RAW_OPEN, s, fixed = TRUE)) {
+        return(f(s))
+      }
+      m <- gregexpr(rx, s, perl = TRUE)
+      raw <- regmatches(s, m)[[1L]]
+      out <- vapply(regmatches(s, m, invert = TRUE)[[1L]], f, "")
+      paste(c(rbind(out, c(raw, ""))), collapse = "")
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
+}
+
+.note_plain <- function(x) {
+  if (!is.character(x)) {
+    return(x)
+  }
+  x[] <- gsub(.NOTE_RAW_OPEN, "", x, fixed = TRUE)
+  x[] <- gsub(.NOTE_RAW_CLOSE, "", x, fixed = TRUE)
+  x
+}
+
 # The note a table prints, from the one it built (`built`, which already
 # holds the sentences of `note_add`, before the abbreviations, and those
 # of `note_source`, last, see `.compose_note()`) and the two
@@ -2219,7 +2306,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     x
   }
   leads <- squash(leads[nzchar(leads)])
-  any(startsWith(squash(text), leads))
+  any(startsWith(squash(.note_plain(text)), leads))
 }
 
 # The lines of a note, each a paragraph of its own in every rendering
@@ -2464,7 +2551,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     }
   }
   rownames(out) <- NULL
-  attr(out, "note") <- note
+  attr(out, "note") <- .note_plain(note)
   out
 }
 

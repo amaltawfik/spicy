@@ -178,7 +178,8 @@
 #'   then the tests, and the sentences of `note_add`. A single string
 #'   replaces it, printed as typed after the lead-in ("Note.", unless the
 #'   string opens with one), `note_add` after it, and `FALSE` removes it,
-#'   as in every table function.
+#'   as in every table function. A string in `I()` is markup of the
+#'   output, passed to it unescaped, as in [table_categorical()].
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the default)
 #'   uses `"Item battery"`. The workbook holds this one sheet: a second
 #'   call with the same `excel_path` replaces the file and does not add a
@@ -465,6 +466,9 @@ table_battery <- function(
   .bat_check_level_headers_arg(level_headers)
   top_arg <- .bat_check_level_arg(top, "top")
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   .warn_ignored_output_args(output, names(match.call()))
   percent_digits <- as.integer(percent_digits)
   p_digits <- as.integer(p_digits)
@@ -911,7 +915,7 @@ table_battery <- function(
   )
   attr(long, "percent_base") <- percent_base
   if (identical(output, "long")) {
-    attr(long, "note") <- note_txt
+    attr(long, "note") <- .note_plain(note_txt)
     return(long)
   }
 
@@ -966,7 +970,7 @@ table_battery <- function(
   )
   attr(out, "structured") <- structured
   attr(out, "title") <- title_txt
-  attr(out, "note") <- note_txt
+  attr(out, "note") <- .note_plain(note_txt)
   attr(out, "long_data") <- long
   if (!is.null(nobs)) {
     rownames(nobs) <- items

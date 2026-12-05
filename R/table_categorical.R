@@ -1444,6 +1444,15 @@
 #'   legend of the stars stays below it. `""` keeps that legend alone, and
 #'   no note at all without stars. `FALSE` removes the note from every
 #'   output, the legend included.
+#'
+#'   A string in `I()` is markup of the output, passed to it unescaped:
+#'   Typst for a tinytable rendered in Typst, LaTeX in LaTeX, HTML in
+#'   HTML, markdown for gt and in the markdown of tinytable
+#'   (`note = I("Weighted data.#super[a]")`). The lead-in is still the
+#'   style's. The console, the data frames, `attr(x, "note")`, Excel, the
+#'   clipboard, flextable and Word have no markup and print it as typed.
+#'   `note_add` and `note_source` accept `I()` the same way, for their
+#'   own sentences only: the rest of the note is escaped as usual.
 #' @param note_add Sentences to add to the note: a character vector of one
 #'   or more strings, each printed as typed (no period is added) and joined
 #'   to the note by a space. They follow the sentences the table writes and
@@ -2170,6 +2179,9 @@ table_categorical <- function(
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   by_quo <- rlang::enquo(by)
   has_group <- !rlang::quo_is_null(by_quo)
   by_name <- NULL
@@ -3172,7 +3184,7 @@ table_categorical <- function(
       long_raw <- with_keys(with_label(long_raw))
       # Every data frame carries the note as print() shows it, and the
       # direction and the base of its percentages.
-      attr(long_raw, "note") <- .table_note(
+      attr(long_raw, "note") <- .note_plain(.table_note(
         .categorical_note(
           build_what_note(),
           build_missing_note(),
@@ -3182,7 +3194,7 @@ table_categorical <- function(
         note,
         note_add,
         note_source = note_source
-      )
+      ))
       attr(long_raw, "percent") <- percent
       attr(long_raw, "percent_base") <- percent_base
       return(long_raw)
@@ -3349,7 +3361,7 @@ table_categorical <- function(
       attr(out, "title") <- .categorical_title(NULL)
       # The whole note, as print() shows it, and the part that says what
       # the numbers are.
-      attr(out, "note") <- oneway_note
+      attr(out, "note") <- .note_plain(oneway_note)
       attr(out, "what_note") <- what_note
       attr(out, "indent_text") <- indent_text
       attr(out, "align") <- align
@@ -4917,7 +4929,7 @@ table_categorical <- function(
     )
     # Every data frame carries the note as print() shows it, and the
     # direction and the base of its percentages.
-    attr(out, "note") <- .table_note(
+    attr(out, "note") <- .note_plain(.table_note(
       .categorical_note(
         build_what_note(),
         build_missing_note(),
@@ -4929,7 +4941,7 @@ table_categorical <- function(
       note,
       note_add,
       note_source = note_source
-    )
+    ))
     attr(out, "percent") <- percent
     attr(out, "percent_base") <- percent_base
     return(out)
@@ -5347,7 +5359,7 @@ table_categorical <- function(
     attr(out, "title") <- .categorical_title(by_note)
     # The whole note, as print() shows it; `what_note`, `assoc_note` and
     # `abbrev_note` stay three of its parts, unprefixed.
-    attr(out, "note") <- table_note
+    attr(out, "note") <- .note_plain(table_note)
     attr(out, "what_note") <- what_note
     attr(out, "group_var") <- by_name
     # The label the title gives `by`, which print() words in the language

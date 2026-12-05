@@ -33,10 +33,12 @@
 #' @param note `NULL` (default) merges the notes of the panels; `FALSE`
 #'   removes the note; a string replaces the general note, printed after
 #'   the lead-in ("Note."), with the legend of the stars kept below it.
+#'   In `I()`, it is markup of the output, passed unescaped, as in
+#'   [table_categorical()].
 #' @param note_add Sentences added to the general note, before the
-#'   definitions of the abbreviations.
+#'   definitions of the abbreviations. `I()` as for `note`.
 #' @param note_source The source of the data, the last sentence of the
-#'   general note, after the sources of the panels.
+#'   general note, after the sources of the panels. `I()` as for `note`.
 #' @param output Output format, as in [table_regression()]: `"default"`
 #'   (a printable data frame), `"data.frame"`, `"long"`, `"tinytable"`,
 #'   `"gt"`, `"flextable"`, `"excel"`, `"clipboard"` or `"word"`.
@@ -215,6 +217,9 @@ table_stack <- function(
   output <- spicy_match_arg(output)
   validate_caption_arg(title, "title")
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   .warn_ignored_output_args(output, names(match.call()))
   validate_output_resources(output, excel_path, word_path)
   tables <- rlang::list2(...)
@@ -759,11 +764,14 @@ table_stack <- function(
   word_path = NULL,
   word_template = NULL
 ) {
+  # The object returned keeps the note as printed, a raw note as typed.
+  plain <- st
+  attr(plain, "note") <- .note_plain(attr(st, "note", exact = TRUE))
   switch(
     output,
-    default = st,
-    data.frame = as.data.frame(st),
-    long = .stack_long(st),
+    default = plain,
+    data.frame = as.data.frame(plain),
+    long = .stack_long(plain),
     tinytable = output_tinytable(st),
     gt = output_gt(st),
     flextable = output_flextable(st),

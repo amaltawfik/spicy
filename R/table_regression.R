@@ -1387,7 +1387,10 @@
 #'       embedded `"\n"`) after the lead-in of the style, which a string
 #'       opening with a lead-in of its own does not repeat, the sentences
 #'       of `note_add` after it; the legend of the stars stays on its line
-#'       below, and `note = ""` keeps that legend alone.
+#'       below, and `note = ""` keeps that legend alone. A `note` in
+#'       `I()` is markup of the output, passed to it unescaped, as in
+#'       [table_categorical()]; a `title` in `I()` is still printed as
+#'       typed.
 #'   }
 #'   Validation messages, the spanner row, and the in-body change-
 #'   stat rows are *not* affected -- they belong to the table
@@ -2692,6 +2695,9 @@ table_regression <- function(
   validate_logical_scalar(nested, "nested")
   validate_caption_arg(title, "title")
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   validate_digit_arg(digits, "digits")
   # At least one decimal, as in the descriptive tables: a p-value with
   # none printed ".015" in the table and "<1" in `inline()`.

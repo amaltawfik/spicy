@@ -40,13 +40,15 @@ otherwise; \code{FALSE} gives none; a string sets it.}
 
 \item{note}{\code{NULL} (default) merges the notes of the panels; \code{FALSE}
 removes the note; a string replaces the general note, printed after
-the lead-in ("Note."), with the legend of the stars kept below it.}
+the lead-in ("Note."), with the legend of the stars kept below it.
+In \code{I()}, it is markup of the output, passed unescaped, as in
+\code{\link[=table_categorical]{table_categorical()}}.}
 
 \item{note_add}{Sentences added to the general note, before the
-definitions of the abbreviations.}
+definitions of the abbreviations. \code{I()} as for \code{note}.}
 
 \item{note_source}{The source of the data, the last sentence of the
-general note, after the sources of the panels.}
+general note, after the sources of the panels. \code{I()} as for \code{note}.}
 
 \item{output}{Output format, as in \code{\link[=table_regression]{table_regression()}}: \code{"default"}
 (a printable data frame), \code{"data.frame"}, \code{"long"}, \code{"tinytable"},

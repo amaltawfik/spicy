@@ -105,6 +105,9 @@
 
   # ---- The arguments of the list ----------------------------------------
   .check_note_args(stack_note, note_add, note_source, call = env)
+  stack_note <- .note_raw_arg(stack_note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   validate_caption_arg(stack_title, "title", call = env)
   validate_logical_scalar(nested, "nested", call = env)
   outcome_labels <- arg("outcome_labels")

@@ -1236,11 +1236,12 @@ export_continuous_lm_table <- function(
     # The minus sign of the style in force, in the cells after the label
     # column and in the numbers of the note (`.apply_minus_sign()`).
     display_df <- .apply_minus_sign(display_df, decimal_mark = decimal_mark)
-    note_signed <- .apply_minus_sign(
+    # A raw note is printed as typed: flextable has no markup.
+    note_signed <- .note_plain(.apply_minus_sign(
       note,
       where = "note",
       decimal_mark = decimal_mark
-    )
+    ))
     ft <- flextable::flextable(display_df)
     ft <- flextable::set_header_df(ft, mapping = map, key = "col_keys")
     # ADJACENT header cells carrying the same non-empty TEXT are merged:
@@ -1360,7 +1361,7 @@ export_continuous_lm_table <- function(
     # re-inject the note as a `<div>` outside the table in HTML
     # contexts.
     if (!is.null(note) && nzchar(note)) {
-      attr(ft, "spicy_note") <- note
+      attr(ft, "spicy_note") <- .note_plain(note)
       attr(ft, "spicy_note_lead") <- .note_lead() # see .note_lead_keys()
     }
     # Same title the console prints -- for a by-table it names the

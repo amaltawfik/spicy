@@ -915,6 +915,9 @@ table_continuous_svy <- function(
   df_user <- cfg$df
   .check_note_labels_arg(note_labels)
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
 
   # One number of decimals for the table, or one per variable, as in the
   # sibling.
@@ -1449,7 +1452,7 @@ table_continuous_svy <- function(
       missing_group_label,
       effect_size = FALSE
     )
-    attr(out, "note") <- table_note
+    attr(out, "note") <- .note_plain(table_note)
     return(out)
   }
 
@@ -1474,7 +1477,7 @@ table_continuous_svy <- function(
     rep(list(tokens), length(numeric_cols)),
     numeric_cols
   )
-  attr(result, "note") <- table_note
+  attr(result, "note") <- .note_plain(table_note)
   # The title the console prints, from the helper every engine reads.
   attr(result, "title") <- .continuous_title(by_note)
   attr(result, "design_meta") <- meta

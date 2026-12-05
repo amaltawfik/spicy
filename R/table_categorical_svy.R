@@ -818,6 +818,9 @@ table_categorical_svy <- function(
   df_user <- cfg$df
   .check_note_labels_arg(note_labels)
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
 
   percent_digits <- validate_digit_arg(percent_digits, "percent_digits")
   for (.lname in c(
@@ -1435,7 +1438,7 @@ table_categorical_svy <- function(
   attr(result, "indent_text_excel_clipboard") <- indent_text_excel_clipboard
   # The title the console prints, from the helper every engine uses.
   attr(result, "title") <- .categorical_svy_title(by_note)
-  attr(result, "note") <- table_note
+  attr(result, "note") <- .note_plain(table_note)
   attr(result, "design_meta") <- meta
   attr(result, "glance_counts") <- do.call(rbind, glance_counts)
   attr(result, "chisq_statistic") <- chisq_statistic
@@ -1447,7 +1450,7 @@ table_categorical_svy <- function(
   # numbers, `as.data.frame()` of the object below.
   if (identical(output, "long")) {
     out <- .cat_svy_publish_long(result)
-    attr(out, "note") <- table_note
+    attr(out, "note") <- .note_plain(table_note)
     attr(out, "percent_base") <- percent_base
     return(out)
   }

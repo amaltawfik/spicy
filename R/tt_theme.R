@@ -779,7 +779,10 @@
     gsub("([]\\\\^-])", "\\\\\\1", marks),
     "][0-9])"
   )
-  gsub(pattern, intToUtf8(0x2212), x, perl = TRUE)
+  # The raw segments of a note (`.note_raw_apply()`) keep their hyphens.
+  .note_raw_apply(x, function(s) {
+    gsub(pattern, intToUtf8(0x2212), s, perl = TRUE)
+  })
 }
 
 # TRUE inside a knit to Word: tinytable writes its markdown grid there,
@@ -1069,13 +1072,16 @@
       # The numbers of the note take the minus sign in a Word document
       # only, as the cells do (`.spicy_tt_minus()`).
       sign <- if (.spicy_knit_docx()) minus else identity
+      # In a document, the note is escaped so that it prints as typed,
+      # its raw segments (`I()`) passed as markdown; in a terminal, both
+      # print as typed.
       tbl@notes <- .spicy_map_notes(
         .spicy_split_note_lines(tbl@notes),
         function(n) {
           if (knit) {
             .note_markdown(sign(n), .spicy_pandoc_escape, lead)
           } else {
-            n
+            .note_plain(n)
           }
         }
       )
@@ -1405,11 +1411,14 @@
     if (!nzchar(note) || !grepl(key, s, fixed = TRUE)) {
       next
     }
+    # The marks of a raw segment stay until the characters are mapped
+    # below, which leaves the segment as typed.
     tex <- .note_markup(
       minus(note),
       .spicy_latex_escape,
       .spicy_latex_emph,
-      lead
+      lead,
+      keep = TRUE
     )
     tex <- .spicy_note_lines(tex, br = "\\\\\n", space = "~")
     # A paragraph takes the leading in force where it ends: tabularray
@@ -1421,7 +1430,7 @@
     }
     s <- sub(key, paste0("note{}={", size, tex, "}"), s, fixed = TRUE)
   }
-  .spicy_latex_unicode(s)
+  .note_plain(.note_raw_apply(s, .spicy_latex_unicode))
 }
 
 .spicy_latex_emph <- function(p) paste0("\\emph{", p, "}")

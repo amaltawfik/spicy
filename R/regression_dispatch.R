@@ -129,6 +129,8 @@ output_default <- function(rendered, aligned, labels = NULL) {
   attr(rendered, "model_ids") <- prov$model_ids
   attr(rendered, "outcome") <- prov$outcome
   attr(rendered, "var_labels") <- labels
+  # The note as printed, a raw note (`I()`) as typed.
+  attr(rendered, "note") <- .note_plain(attr(rendered, "note", exact = TRUE))
   # This family bakes its display strings at build time, so the style
   # never had to survive the call -- until `inline()` re-formatted the
   # same body from the typed contract to cite one cell. The levers with
@@ -182,7 +184,7 @@ output_long <- function(aligned, note = NULL) {
   last <- c("partial_type", "exponentiated")
   long <- long[c(setdiff(names(long), last), last)]
   out <- maybe_as_tibble(long)
-  attr(out, "note") <- note
+  attr(out, "note") <- .note_plain(note)
   out
 }
 
@@ -2098,11 +2100,12 @@ output_flextable <- function(rendered) {
   ft <- .spicy_ft_html_frame(ft)
 
   title <- attr(rendered, "title")
-  note <- .apply_minus_sign(
+  # A raw note is printed as typed: flextable has no markup.
+  note <- .note_plain(.apply_minus_sign(
     .reg_bounds_note(rendered),
     where = "note",
     decimal_mark = struct$format_spec$decimal_mark
-  )
+  ))
   # APA Manual 7 Sections 7.10-7.11 (pp. 200-201): the caption is flush-left
   # (italic-styled by Word's "Table Caption" style at the OOXML level
   # when rendered into docx). Same helper as the descriptive

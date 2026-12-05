@@ -765,7 +765,10 @@ note and is printed as typed (multi-line notes accepted via
 embedded \code{"\\n"}) after the lead-in of the style, which a string
 opening with a lead-in of its own does not repeat, the sentences
 of \code{note_add} after it; the legend of the stars stays on its line
-below, and \code{note = ""} keeps that legend alone.
+below, and \code{note = ""} keeps that legend alone. A \code{note} in
+\code{I()} is markup of the output, passed to it unescaped, as in
+\code{\link[=table_categorical]{table_categorical()}}; a \code{title} in \code{I()} is still printed as
+typed.
 }
 Validation messages, the spanner row, and the in-body change-
 stat rows are \emph{not} affected -- they belong to the table

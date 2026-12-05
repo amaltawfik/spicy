@@ -263,7 +263,8 @@ respondents it holds or leaves out, the rows removed for a missing
 sentences of \code{note_add}. A single string replaces it, printed as typed
 after the lead-in ("Note.", unless the string opens with one),
 \code{note_add} after it, and \code{FALSE} removes it, as in every table
-function.}
+function. A string in \code{I()} is markup of the output, passed to it
+unescaped, as in \code{\link[=table_categorical]{table_categorical()}}.}
 
 \item{note_add}{Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined

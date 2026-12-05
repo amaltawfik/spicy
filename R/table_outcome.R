@@ -936,6 +936,9 @@ table_outcome <- function(
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   for (.lname in c(
     "overall",
     "drop_na",
@@ -1387,7 +1390,7 @@ table_outcome <- function(
     )
     rownames(out) <- NULL
     # The one attribute kept: the note, as print() shows it.
-    attr(out, "note") <- table_note
+    attr(out, "note") <- .note_plain(table_note)
     return(out)
   }
 
@@ -1413,7 +1416,7 @@ table_outcome <- function(
   attr(result, "overall") <- overall
   attr(result, "indent_text") <- indent_text
   attr(result, "indent_text_excel_clipboard") <- indent_text_excel_clipboard
-  attr(result, "note") <- table_note
+  attr(result, "note") <- .note_plain(table_note)
   # The title the console prints, from the helper every engine reads.
   attr(result, "title") <- .outcome_title(outcome_note)
   attr(result, "missing_labels") <- missing_labels

@@ -227,7 +227,8 @@ it, and \code{FALSE} removes it, as in \code{\link[=table_multiresponse]{table_m
 with "Note.": the design, the direction of the percentages, the
 base, the levels left out, the rows removed and the items without
 data, then the tests and the sentences of \code{note_add}. A single string
-replaces it, and \code{FALSE} removes it, as in \code{\link[=table_battery]{table_battery()}}.}
+replaces it, and \code{FALSE} removes it, as in \code{\link[=table_battery]{table_battery()}}. A
+string in \code{I()} is markup of the output, passed to it unescaped.}
 
 \item{note_add}{Sentences to add to the note: a character vector of one
 or more strings, each printed as typed (no period is added) and joined

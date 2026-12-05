@@ -20,8 +20,9 @@
   if (is.null(note) || !nzchar(note)) {
     return(ft)
   }
-  # The numbers of the note take the minus sign of the style in force.
-  note_signed <- .apply_minus_sign(note, where = "note")
+  # The numbers of the note take the minus sign of the style in force;
+  # a raw note is printed as typed, flextable having no markup.
+  note_signed <- .note_plain(.apply_minus_sign(note, where = "note"))
   lines <- .note_lines(note_signed)
   note_split <- .note_prefix_split(lines[[1L]])
   ft <- flextable::add_footer_lines(
@@ -335,7 +336,7 @@
 # dollar sign: gt reads any text between two of them as an equation in
 # HTML, escaped or not, and stops when the katex package is missing, so
 # it is written as the entity `&#36;`, which every output gt writes
-# reads as "$".
+# reads as "$". A raw note (`I()`) is markdown, passed as it is.
 .spicy_gt_note_md <- function(note, lead = .note_lead()) {
   escape <- function(x) {
     x <- gsub(

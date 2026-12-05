@@ -53,7 +53,14 @@ test_that("no function reassigns a display-family formal it received", {
             is.symbol(e[[2L]])
         ) {
           lhs <- as.character(e[[2L]])
-          if (lhs %in% fmls) {
+          rhs <- e[[3L]]
+          # `note <- .note_raw_arg(note)` reads the argument as
+          # `match.arg()` does: the same value, raw text marked.
+          read <- is.call(rhs) &&
+            identical(rhs[[1L]], as.symbol(".note_raw_arg")) &&
+            length(rhs) == 2L &&
+            identical(rhs[[2L]], e[[2L]])
+          if (lhs %in% fmls && !read) {
             offenders <<- c(offenders, paste0(fn_name, ":", lhs))
           }
         }

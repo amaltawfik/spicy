@@ -85,7 +85,8 @@
 #'   with "Note.": the design, the direction of the percentages, the
 #'   base, the levels left out, the rows removed and the items without
 #'   data, then the tests and the sentences of `note_add`. A single string
-#'   replaces it, and `FALSE` removes it, as in [table_battery()].
+#'   replaces it, and `FALSE` removes it, as in [table_battery()]. A
+#'   string in `I()` is markup of the output, passed to it unescaped.
 #' @inheritParams table_battery
 #' @inheritParams table_categorical_svy
 #'
@@ -300,6 +301,9 @@ table_battery_svy <- function(
   .bat_check_level_headers_arg(level_headers)
   top_arg <- .bat_check_level_arg(top, "top")
   .check_note_args(note, note_add, note_source)
+  note <- .note_raw_arg(note)
+  note_add <- .note_raw_arg(note_add)
+  note_source <- .note_raw_arg(note_source)
   .warn_ignored_output_args(output, names(match.call()))
   percent_digits <- as.integer(percent_digits)
   p_digits <- as.integer(p_digits)
