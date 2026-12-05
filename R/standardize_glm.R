@@ -488,6 +488,7 @@ glm_coefs_inference_table <- function(
   test = .glm_wald_test(fit_std)
 ) {
   cf <- stats::coef(fit_std)
+  cr_test <- .cr_coef_test(fit_std, vc_std, vcov_type, cluster)
   rows <- lapply(seq_along(cf), function(i) {
     if (is.na(cf[i])) {
       list(
@@ -507,7 +508,8 @@ glm_coefs_inference_table <- function(
         vcov_type,
         cluster,
         ci_level,
-        test = test
+        test = test,
+        cr_test = cr_test
       )
     }
   })

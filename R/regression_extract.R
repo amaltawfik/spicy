@@ -352,6 +352,7 @@ build_b_rows <- function(
   }
 
   wald_test <- if (inherits(fit, "glm")) .glm_wald_test(fit) else "t"
+  cr_test <- .cr_coef_test(fit, vc, vcov_type, cluster)
 
   rows <- lapply(seq_along(cf), function(i) {
     nm <- coef_names[i]
@@ -388,7 +389,8 @@ build_b_rows <- function(
         cluster = cluster,
         ci_level = ci_level,
         test = wald_test,
-        ci_method = ci_method
+        ci_method = ci_method,
+        cr_test = cr_test
       )
       ci_low_i <- inf$ci_lower
       ci_high_i <- inf$ci_upper

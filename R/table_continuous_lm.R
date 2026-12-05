@@ -2853,6 +2853,7 @@ fit_categorical_predictor_lm_rows <- function(
     # BY NAME -- positional indexing is exactly the silent
     # misalignment behind the ordered-`by` audit findings (a
     # contr.poly ".L" coefficient read as the displayed difference).
+    cr_test <- .cr_coef_test(fit, vc, vcov_type, cluster)
     for (i in seq_len(nlevels(x) - 1L)) {
       coef_idx <- match(paste0("x", levs[i + 1L]), names(cf))
       if (is.na(coef_idx)) {
@@ -2881,7 +2882,8 @@ fit_categorical_predictor_lm_rows <- function(
         vc = vc,
         vcov_type = vcov_type,
         cluster = cluster,
-        ci_level = ci_level
+        ci_level = ci_level,
+        cr_test = cr_test
       )
       out$estimate_type[row_idx] <- "difference"
       out$estimate[row_idx] <- inf$estimate

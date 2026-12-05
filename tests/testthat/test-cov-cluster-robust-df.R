@@ -29,6 +29,37 @@ test_that("glm CR2 + perfect separation: non-finite Satterthwaite df falls back 
   )
 })
 
+test_that("the B rows of a CR2 lm take one coef_test() for all coefficients", {
+  skip_if_not_installed("clubSandwich")
+  set.seed(31)
+  d <- data.frame(cl = rep(1:20, each = 5), x1 = rnorm(100), x2 = rnorm(100))
+  d$x3 <- rnorm(100) + rnorm(20)[d$cl]
+  d$y <- 1 + d$x1 - d$x3 + rnorm(100) + rnorm(20)[d$cl]
+  fit <- lm(y ~ x1 + x2 + x3, d)
+  real <- clubSandwich::coef_test
+  n_calls <- 0L
+  local_mocked_bindings(
+    coef_test = function(...) {
+      n_calls <<- n_calls + 1L
+      real(...)
+    },
+    .package = "clubSandwich"
+  )
+  td <- as.data.frame(broom::tidy(
+    table_regression(fit, vcov = "CR2", cluster = ~cl)
+  ))
+  b <- td[td$estimate_type == "B", ]
+  expect_identical(nrow(b), 4L)
+  expect_gte(n_calls, 1L)
+  expect_identical(n_calls, 1L)
+  ct <- real(
+    fit,
+    vcov = clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR2"),
+    test = "Satterthwaite"
+  )
+  expect_equal(b$df, unname(ct$df_Satt[match(b$term, rownames(ct))]))
+})
+
 test_that("estimatr lm_robust CR2: per-coefficient (varying) df is carried through", {
   skip_if_not_installed("estimatr")
   set.seed(8)

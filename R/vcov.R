@@ -833,7 +833,8 @@ compute_coef_inference <- function(
   test = c("t", "z"),
   df_resid = NULL,
   estimates = NULL,
-  ci_method = "wald"
+  ci_method = "wald",
+  cr_test = NULL
 ) {
   test <- match.arg(test)
   # Point estimates are stats::coef(fit) for most classes. Classes whose
@@ -929,15 +930,7 @@ compute_coef_inference <- function(
   }
 
   if (startsWith(vcov_type, "CR") && !is.null(cluster)) {
-    ct <- tryCatch(
-      clubSandwich::coef_test(
-        fit,
-        vcov = vc,
-        cluster = cluster,
-        test = "Satterthwaite"
-      ),
-      error = function(e) NULL
-    )
+    ct <- cr_test %||% .cr_coef_test(fit, vc, vcov_type, cluster)
     # Index the coef_test() rows by NAME (rank-deficient guard, see above):
     # coef_test() drops collinear columns, so a present coefficient may sit at a
     # different row than its full-vector position coef_idx.
@@ -1118,6 +1111,24 @@ compute_wald_test <- function(
   )
 }
 
+
+# One coef_test() for all coefficients, computed by the caller that loops
+# over them and read in compute_coef_inference(cr_test = ). NULL when the
+# CR* Satterthwaite path does not apply, FALSE when coef_test() fails.
+.cr_coef_test <- function(fit, vc, vcov_type, cluster) {
+  if (!startsWith(vcov_type, "CR") || vcov_type == "CR1S" || is.null(cluster)) {
+    return(NULL)
+  }
+  tryCatch(
+    clubSandwich::coef_test(
+      fit,
+      vcov = vc,
+      cluster = cluster,
+      test = "Satterthwaite"
+    ),
+    error = function(e) FALSE
+  )
+}
 
 # Map coef name -> Satterthwaite df via clubSandwich::coef_test on the
 # original glm. Returns NULL on failure (e.g., clubSandwich missing,
@@ -1579,6 +1590,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   # "<outcome>:<term>". Defaults to coefs$term (every other class).
   keys <- term_keys %||% coefs$term
   b_rows <- which(coefs$estimate_type == "B" & !(coefs$is_ref %in% TRUE))
+  cr_test <- if (length(b_rows)) .cr_coef_test(fit, vc, vcov_type, cluster)
   for (r in b_rows) {
     idx <- match(keys[r], names(cf))
     if (is.na(idx)) {
@@ -1592,7 +1604,8 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       cluster,
       ci_level,
       test = test,
-      estimates = cf
+      estimates = cf,
+      cr_test = cr_test
     )
     coefs$std_error[r] <- inf$se
     coefs$statistic[r] <- inf$statistic

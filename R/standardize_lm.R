@@ -489,6 +489,7 @@ coefs_inference_table <- function(
   intercept_to_na = TRUE
 ) {
   cf <- stats::coef(fit_std)
+  cr_test <- .cr_coef_test(fit_std, vc_std, vcov_type, cluster)
   rows <- lapply(seq_along(cf), function(i) {
     if (is.na(cf[i])) {
       list(
@@ -501,7 +502,15 @@ coefs_inference_table <- function(
         p.value = NA_real_
       )
     } else {
-      compute_coef_inference(fit_std, i, vc_std, vcov_type, cluster, ci_level)
+      compute_coef_inference(
+        fit_std,
+        i,
+        vc_std,
+        vcov_type,
+        cluster,
+        ci_level,
+        cr_test = cr_test
+      )
     }
   })
 
