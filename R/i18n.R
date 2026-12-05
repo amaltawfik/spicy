@@ -911,6 +911,13 @@
   # The scale of the AME of a tobit model: its prediction is the linear
   # predictor, the mean of the latent outcome.
   note_ame_tobit = "AME of a tobit model: computed on the latent (uncensored) outcome.",
+  # The AME of a mixed model: on the conditional predictions, each
+  # observation with the estimated random effects of its groups. A
+  # frequentist fit holds them fixed in the standard errors; a Bayesian
+  # one carries their uncertainty in the draws, so its sentence stops
+  # before that clause.
+  note_ame_mixed = "AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors.",
+  note_ame_mixed_bayes = "AME of a mixed model: conditional on the estimated group-level effects.",
   # The exponentiation note. The scope is the subject of the sentence:
   # every coefficient, or the models it names (one hole: the model
   # references, joined). The SE gloss names the mechanism behind the

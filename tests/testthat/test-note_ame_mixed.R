@@ -1,0 +1,141 @@
+# The note says which AME a mixed model gets: the average slope of the
+# conditional predictions, each observation with the estimated random
+# effects of its groups, held fixed in the standard errors. Not said for
+# an identity link with random intercepts only, whose AME does not depend
+# on the random effects, nor when no AME column is shown.
+
+am_data <- function() {
+  set.seed(5)
+  n <- 240
+  d <- data.frame(x = rnorm(n), g = factor(sample(letters[1:8], n, TRUE)))
+  u <- rnorm(8, 0, 0.6)[as.integer(d$g)]
+  s <- rnorm(8, 0, 0.3)[as.integer(d$g)]
+  d$yb <- rbinom(n, 1, plogis(0.3 + 0.8 * d$x + u))
+  d$y <- 1 + (0.5 + s) * d$x + u + rnorm(n)
+  d
+}
+
+am_note <- function(m, show_columns = c("b", "se", "ame", "ame_se")) {
+  out <- utils::capture.output(print(suppressWarnings(suppressMessages(
+    table_regression(m, show_columns = show_columns)
+  ))))
+  paste(out, collapse = "\n")
+}
+
+am_sentence <- "AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors."
+
+test_that("a logit glmer with an AME column: the sentence", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  fit <- lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
+  expect_match(am_note(fit), am_sentence, fixed = TRUE)
+})
+
+test_that("a random-intercept lmer: no sentence; a random slope: the sentence", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  ri <- lme4::lmer(y ~ x + (1 | g), d)
+  expect_no_match(am_note(ri), "AME of a mixed model", fixed = TRUE)
+  rs <- lme4::lmer(y ~ x + (x | g), d)
+  expect_match(am_note(rs), am_sentence, fixed = TRUE)
+})
+
+test_that("a glm beside a glmer: the sentence once", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  out <- am_note(list(
+    glm(yb ~ x, binomial, d),
+    lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
+  ))
+  expect_equal(
+    lengths(regmatches(
+      out,
+      gregexpr("AME of a mixed model", out, fixed = TRUE)
+    )),
+    1
+  )
+})
+
+test_that("the sentence in French", {
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  withr::local_options(spicy.language = "fr")
+  d <- am_data()
+  fit <- lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
+  expect_match(
+    am_note(fit),
+    paste0(
+      "AME d'un modèle mixte : conditionnel aux effets ",
+      "aléatoires estimés, tenus pour fixes dans les erreurs standards."
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("no AME column: no sentence", {
+  skip_if_not_installed("lme4")
+  d <- am_data()
+  fit <- lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
+  expect_no_match(
+    am_note(fit, show_columns = c("b", "se", "p")),
+    "AME of a mixed model",
+    fixed = TRUE
+  )
+})
+
+test_that("a logit glmmTMB gets the sentence too", {
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  fit <- glmmTMB::glmmTMB(yb ~ x + (1 | g), d, family = binomial)
+  expect_match(am_note(fit), am_sentence, fixed = TRUE)
+})
+
+test_that("a multilevel brms fit: the sentence without the standard errors", {
+  .skip_unless_local_stan()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("posterior")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  fit <- .stan_cached_fit(
+    "brms_multilevel",
+    .STAN_CACHE_PKGS_BRMS,
+    function() {
+      set.seed(5)
+      brms::brm(
+        Reaction ~ Days + (1 | Subject),
+        data = lme4::sleepstudy,
+        chains = 1,
+        iter = 400,
+        refresh = 0,
+        silent = 2,
+        backend = "rstan"
+      )
+    }
+  )
+  cols <- c("b", "ame")
+  # Identity link, random intercepts only: no sentence.
+  expect_no_match(am_note(fit, cols), "AME of a mixed model", fixed = TRUE)
+  # Read as a model with a random slope, the Bayesian sentence, which
+  # stops before the standard errors: the draws carry the group-level
+  # uncertainty.
+  local_mocked_bindings(
+    find_random_slopes = function(...) list(random = "Days"),
+    .package = "insight"
+  )
+  out <- am_note(fit, cols)
+  expect_match(
+    out,
+    "AME of a mixed model: conditional on the estimated group-level effects.",
+    fixed = TRUE
+  )
+  expect_no_match(out, "held fixed", fixed = TRUE)
+})
+
+test_that("a frame without a fit or without AME rows is not a mixed AME", {
+  fr <- as_regression_frame(lm(mpg ~ wt, mtcars))
+  expect_identical(.ame_mixed_kind(fr), NA_character_)
+})

@@ -246,7 +246,8 @@
 #' typical group (random effects at zero) nor the population-averaged
 #' effect, which integrates over the distribution of the random effects.
 #' In a linear mixed model with random intercepts only, the three are
-#' equal.
+#' equal. Otherwise the note of the table says that the AME is conditional
+#' on the estimated random effects, which its standard errors hold fixed.
 #'
 #' Cluster-robust variance. `lmer` and `lme` fits take `"CR0"` to `"CR3"`
 #' from [clubSandwich::vcovCR()], with Satterthwaite degrees of freedom

@@ -697,10 +697,55 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (tobit) {
     out <- c(out, spicy_str("note_ame_tobit"))
   }
+  # The AME of a mixed model is computed on the conditional predictions,
+  # each observation with the estimated random effects of its groups
+  # (.ame_mixed_kind()); said once for the table.
+  mixed <- vapply(frames, .ame_mixed_kind, character(1))
+  if ("frequentist" %in% mixed) {
+    out <- c(out, spicy_str("note_ame_mixed"))
+  }
+  if ("bayesian" %in% mixed) {
+    out <- c(out, spicy_str("note_ame_mixed_bayes"))
+  }
   if (length(out) == 0L) {
     return(NULL)
   }
   out
+}
+
+# Whether the AME rows of a frame rest on the estimated random effects:
+# "frequentist" for a mixed model whose AME the table shows (the random
+# effects held fixed in the delta method), "bayesian" for a multilevel
+# stanreg or brmsfit (the group-level effects vary with the draws), NA
+# otherwise. An identity link with random intercepts only gives NA: its
+# AME does not depend on the random effects. A link that cannot be read
+# keeps the sentence, but for an lme, linear by class.
+.ame_mixed_kind <- function(frame) {
+  fit <- attr(frame, "fit")
+  has_ame <- any(
+    frame$coefs$estimate_type == "ame" & !is.na(frame$coefs$estimate)
+  )
+  if (
+    !has_ame ||
+      is.null(fit) ||
+      !requireNamespace("insight", quietly = TRUE) ||
+      !isTRUE(insight::is_mixed_model(fit))
+  ) {
+    return(NA_character_)
+  }
+  link <- if (inherits(fit, "lme")) {
+    "identity"
+  } else {
+    tryCatch(stats::family(fit)$link, error = function(e) NA_character_)
+  }
+  slopes <- tryCatch(
+    insight::find_random_slopes(fit),
+    error = function(e) NULL
+  )
+  if (identical(link, "identity") && is.null(slopes)) {
+    return(NA_character_)
+  }
+  if (inherits(fit, c("stanreg", "brmsfit"))) "bayesian" else "frequentist"
 }
 
 # The sentences of footer themes, ready for the paragraph of the general
