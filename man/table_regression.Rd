@@ -1857,6 +1857,10 @@ and interpreting interactions}.
 Allison, P.D. (2014). Measures of fit for logistic regression.
 \emph{SAS Global Forum 2014}, Paper 1485-2014. SAS Institute.
 
+Bell, R.M. & McCaffrey, D.F. (2002). Bias reduction in standard
+errors for linear regression with multi-stage samples. \emph{Survey
+Methodology}, 28(2), 169-181.
+
 Cameron, A.C. & Windmeijer, F.A.G. (1997). An R-squared measure of
 goodness of fit for some common nonlinear regression models.
 \emph{Journal of Econometrics}, 77(2), 329-342.

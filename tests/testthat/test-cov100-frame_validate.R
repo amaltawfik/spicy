@@ -213,6 +213,32 @@ test_that("vcov = factor(...) errors with the single-string hint", {
   expect_no_match(conditionMessage(err), "forgotten `list()`", fixed = TRUE)
 })
 
+test_that("vcov = ~g points at `cluster`, not at a forgotten list()", {
+  fit <- lm(mpg ~ wt, data = mtcars)
+  err <- tryCatch(
+    table_regression(fit, vcov = ~cyl),
+    spicy_invalid_input = function(e) e
+  )
+  expect_s3_class(err, "spicy_invalid_input")
+  expect_match(conditionMessage(err), "class `formula`", fixed = TRUE)
+  expect_match(
+    conditionMessage(err),
+    "`vcov = \"CR2\", cluster = ~cluster_var`",
+    fixed = TRUE
+  )
+  expect_no_match(conditionMessage(err), "forgotten `list()`", fixed = TRUE)
+})
+
+test_that("the list of valid vcov scalars names CR1S", {
+  fit <- lm(mpg ~ wt, data = mtcars)
+  err <- tryCatch(
+    table_regression(fit, vcov = function(x) x),
+    spicy_invalid_input = function(e) e
+  )
+  expect_s3_class(err, "spicy_invalid_input")
+  expect_match(conditionMessage(err), "\"CR1S\"", fixed = TRUE)
+})
+
 
 # ---- validate_class_appropriate_tokens(): mixed show_columns arm (746-758) --
 

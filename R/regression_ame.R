@@ -893,7 +893,8 @@ extract_ame_marginaleffects <- function(
 #       -> z-asymptotic (df = Inf), as the coefficient rows.
 #
 #   * CR0-CR3 with cluster
-#       -> CR2 SE from our `vc`; df from clubSandwich::coef_test
+#       -> SE from our `vc` (the CR* type requested); df from
+#         clubSandwich::coef_test
 #         (Satterthwaite) on the **dominant** underlying coefficient
 #         (the coef whose name matches the AME row's `term_id`).
 #         t-statistic, p-value, and CI rebuilt from

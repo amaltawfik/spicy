@@ -1053,7 +1053,16 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
   # Catch any classed non-character object here and name the likely
   # cause.
   if (is.object(vcov) && !is.character(vcov)) {
-    hint <- if (!is.atomic(vcov)) {
+    hint <- if (inherits(vcov, "formula")) {
+      # A one-sided formula names the clusters, which `cluster` takes.
+      c(
+        "i" = paste0(
+          "A formula names the clusters: pass it to `cluster` with a ",
+          "cluster-robust estimator, ",
+          "`vcov = \"CR2\", cluster = ~cluster_var`."
+        )
+      )
+    } else if (!is.atomic(vcov)) {
       c(
         "i" = paste0(
           "A model object here usually means a forgotten `list()`: ",
@@ -1127,7 +1136,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           "`vcov` must be a single string or a list of strings.",
           "i" = paste0(
             "Valid scalars: \"classical\", \"HC0\"\u2013\"HC5\", ",
-            "\"CR0\"\u2013\"CR3\", \"bootstrap\", \"jackknife\", plus ",
+            "\"CR0\"\u2013\"CR3\", \"CR1S\", \"bootstrap\", \"jackknife\", plus ",
             "class-specific estimators (quantile regression: ",
             "\"nid\" / \"iid\" / \"ker\" / \"rank\")."
           )
