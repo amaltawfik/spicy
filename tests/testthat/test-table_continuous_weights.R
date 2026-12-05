@@ -141,9 +141,9 @@ test_that("weights = 1 collapses to the unweighted table, plus its disclosure", 
 })
 
 test_that("a zero-weight row leaves every statistic, min and max included", {
-  # The gtsummary {min}/{max} defect as a negative test: a weight-0
-  # outlier must not set the extremes (dev/weights_continuous_spec.md,
-  # annexe).
+  # The {min}/{max} defect of gtsummary (fixed in cardx 0.3.5) as a
+  # negative test: a weight-0 outlier must not set the extremes
+  # (dev/weights_continuous_spec.md, annexe).
   d <- data.frame(
     x = c(1, 2, 3, 4, 5, 7, 9, 999),
     w = c(0.5, 1, 1.5, 2, 1, 0.5, 2, 0)
