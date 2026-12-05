@@ -331,15 +331,20 @@
 # Section 7.14). Every ASCII punctuation
 # character is backslash-escaped, which CommonMark reads as that
 # character, so the rest prints exactly as typed: the stars of a
-# significance legend, the underscore of a variable name.
+# significance legend, the underscore of a variable name. Except the
+# dollar sign: gt reads any text between two of them as an equation in
+# HTML, escaped or not, and stops when the katex package is missing, so
+# it is written as the entity `&#36;`, which every output gt writes
+# reads as "$".
 .spicy_gt_note_md <- function(note, lead = .note_lead()) {
   escape <- function(x) {
-    gsub(
+    x <- gsub(
       "([\\x21-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E])",
       "\\\\\\1",
       x,
       perl = TRUE
     )
+    gsub("\\$", "&#36;", x, fixed = TRUE)
   }
   gt::md(.note_markdown(note, escape, lead))
 }
