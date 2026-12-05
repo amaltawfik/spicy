@@ -332,6 +332,10 @@
   note_survival_distribution = "Distribution\u00A0: %s",
   note_survival_scale = "\u00E9chelle\u00A0=\u00A0%s",
   note_survival_sep = "\u00A0; ",
+  note_reg_weights = "Pond\u00E9ration\u00A0: %s.",
+  note_reg_offset = "D\u00E9calage (offset)\u00A0: %s.",
+  note_reg_weights_unnamed = "Ajustement pond\u00E9r\u00E9.",
+  note_reg_offset_unnamed = "Ajustement avec d\u00E9calage (offset).",
 
   # -- table_regression(): the absolute survival estimands ------------------
   note_estimand_rmst = "dRMST\u00A0=\u00A0diff\u00E9rence de temps de survie moyen restreint sur [0, %s]",

@@ -673,6 +673,15 @@
   note_survival_distribution = "Distribution: %s",
   note_survival_scale = "scale\u00A0=\u00A0%s",
   note_survival_sep = "; ",
+  # The prior weights and the offset of a model, each as the call wrote
+  # it (one hole: the expression, `w`, `1/v`, `log(t)`; two offsets are
+  # joined by " + ").
+  note_reg_weights = "Weights: %s.",
+  note_reg_offset = "Offset: %s.",
+  # The same, when the call holds the values rather than an expression
+  # (a fit built by do.call() or rlang::inject()).
+  note_reg_weights_unnamed = "Weighted fit.",
+  note_reg_offset_unnamed = "Fit with an offset.",
 
   # -- table_regression(): title and type-footer templates -------------------
   # Decision 42. The %s holes are the family prefix and, where present,

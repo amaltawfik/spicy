@@ -462,6 +462,7 @@ build_regression_footer_from_frames <- function(
       # design is" then "where the standard errors come from" -- the
       # order the descriptive twins use.
       build_design_footer_block_from_frames(frames),
+      build_weights_offset_footer_block_from_frames(frames),
       build_design_aic_footer_block_from_frames(frames, show_fit_stats),
       build_gee_footer_block_from_frames(frames, decimal_mark = decimal_mark),
       build_survival_footer_block_from_frames(
@@ -1154,6 +1155,171 @@ build_design_footer_block_from_frames <- function(frames) {
   # models it holds for, so the design of a svyglm is not read as that of
   # the glm beside it.
   .note_lines_by_model(frames, idx, texts)
+}
+
+
+# The prior weights and the offset of each model, one sentence each
+# ("Weights: w. Offset: log(t)."), the expressions as the call wrote them.
+# The weights of a survey design are said by the design sentence, so a
+# design fit gets the offset sentence only. Equal weights, when their
+# values can be read, give no sentence: they do not change the fit. The
+# offset is that of the conditional (count, mean) part of the model. Weights
+# or an offset the call holds as values, not as an expression (do.call(),
+# rlang::inject()), are said without one ("Weighted fit."), so that a
+# model beside a "Weights: w." one is not read as unweighted.
+build_weights_offset_footer_block_from_frames <- function(frames) {
+  if (!is.list(frames) || length(frames) == 0L) {
+    return(NULL)
+  }
+  fits <- lapply(frames, function(f) attr(f, "fit"))
+  w <- vapply(fits, .reg_weights_text, character(1))
+  o <- vapply(fits, .reg_offset_text, character(1))
+  lines <- function(txt, key, key_unnamed) {
+    idx <- which(!is.na(txt))
+    if (length(idx) == 0L) {
+      return(NULL)
+    }
+    texts <- vapply(
+      txt[idx],
+      function(t) {
+        if (nzchar(t)) {
+          spicy_fmt(key, t)
+        } else {
+          spicy_str(key_unnamed)
+        }
+      },
+      character(1)
+    )
+    .note_lines_by_model(frames, idx, unname(texts))
+  }
+  c(
+    lines(w, "note_reg_weights", "note_reg_weights_unnamed"),
+    lines(o, "note_reg_offset", "note_reg_offset_unnamed")
+  )
+}
+
+# An expression of a call as the note prints it: `d$w` and `d[["w"]]` read
+# `w`, a one-sided formula (`~w`, fixest) loses its tilde. NA for a value
+# that is not an expression (a vector put in the call by do.call()).
+.reg_call_expr_text <- function(e) {
+  strip <- function(e) {
+    if (!is.call(e)) {
+      return(e)
+    }
+    if (identical(e[[1L]], as.name("$")) && length(e) == 3L) {
+      return(as.name(as.character(e[[3L]])))
+    }
+    if (
+      identical(e[[1L]], as.name("[[")) &&
+        length(e) == 3L &&
+        is.character(e[[3L]])
+    ) {
+      return(as.name(e[[3L]]))
+    }
+    for (i in seq_along(e)[-1L]) {
+      if (!is.null(e[[i]])) {
+        e[[i]] <- strip(e[[i]])
+      }
+    }
+    e
+  }
+  if (
+    inherits(e, "formula") || (is.call(e) && identical(e[[1L]], as.name("~")))
+  ) {
+    e <- e[[length(e)]]
+  }
+  if (!is.name(e) && !is.call(e)) {
+    return(NA_character_)
+  }
+  # An expression strip() cannot walk (an empty argument, `x[, 1]`) is
+  # printed as written.
+  e <- tryCatch(strip(e), error = function(err) e)
+  paste(deparse(e, width.cutoff = 500L), collapse = " ")
+}
+
+# The weights of a fit outside a survey design, as its call wrote them ("" when
+# the call holds their values, not an expression); NA without weights, or
+# with weights whose values are all equal. The `weights` of nlme's lme()
+# and gls() is a variance function, not prior weights: no sentence. A brms
+# fit writes its weights in the formula, `y | weights(w) ~ x`.
+.reg_weights_text <- function(fit) {
+  if (is.null(fit) || .is_design_fit(fit) || inherits(fit, c("lme", "gls"))) {
+    return(NA_character_)
+  }
+  e <- if (inherits(fit, "brmsfit")) {
+    # A formula that cannot be walked: the sentence without a name.
+    tryCatch(.brms_weights_expr(fit), error = function(err) "")
+  } else {
+    cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+    if (is.call(cl)) cl$weights
+  }
+  if (is.null(e)) {
+    return(NA_character_)
+  }
+  vals <- tryCatch(
+    stats::model.frame(fit)[["(weights)"]],
+    error = function(e) NULL
+  )
+  if (!is.numeric(vals) && is.numeric(e)) {
+    vals <- e
+  }
+  if (is.numeric(vals) && length(unique(vals)) == 1L) {
+    return(NA_character_)
+  }
+  txt <- .reg_call_expr_text(e)
+  if (is.na(txt)) "" else txt
+}
+
+# The expression of the weights() term of a brms formula's response
+# (`y | weights(w) ~ x` gives `w`), NULL without one.
+.brms_weights_expr <- function(fit) {
+  f <- tryCatch(fit$formula$formula, error = function(e) NULL)
+  find <- function(e) {
+    if (!is.call(e)) {
+      return(NULL)
+    }
+    if (identical(e[[1L]], as.name("weights"))) {
+      return(e[[2L]])
+    }
+    for (a in as.list(e)[-1L]) {
+      if (!is.null(r <- find(a))) return(r)
+    }
+  }
+  if (inherits(f, "formula") && length(f) == 3L) find(f[[2L]])
+}
+
+# The offset of a fit: the offset() terms of its conditional formula, then
+# the `offset =` argument of its call, joined by " + "; NA without one, ""
+# when the call holds its values.
+.reg_offset_text <- function(fit) {
+  if (is.null(fit)) {
+    return(NA_character_)
+  }
+  tt <- if (inherits(fit, c("zeroinfl", "hurdle"))) {
+    fit$terms$count
+  } else if (inherits(fit, "betareg")) {
+    fit$terms$mean
+  } else {
+    tryCatch(suppressWarnings(stats::terms(fit)), error = function(e) NULL)
+  }
+  out <- character(0)
+  if (inherits(tt, "terms") && length(attr(tt, "offset"))) {
+    v <- as.list(attr(tt, "variables"))[-1L]
+    out <- vapply(
+      v[attr(tt, "offset")],
+      function(e) .reg_call_expr_text(e[[2L]]),
+      character(1)
+    )
+  }
+  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+  if (is.call(cl) && !is.null(cl$offset)) {
+    out <- c(out, .reg_call_expr_text(cl$offset))
+  }
+  # An offset held as values gives the sentence without an expression ("").
+  if (length(out) == 0L) {
+    return(NA_character_)
+  }
+  if (anyNA(out)) "" else paste(unique(out), collapse = " + ")
 }
 
 
