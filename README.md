@@ -58,7 +58,9 @@ extraction, and row-wise summaries.
   counts – the design twins of the two families above, with the same
   statistic vocabulary and output engines. `table_battery_svy()` is the
   design twin of `table_battery()`: percentages estimated under the
-  design and a design-based test per item.
+  design and a design-based test per item. `table_outcome_svy()` is the
+  design twin of `table_outcome()`: one outcome across several
+  groupings, with a design-based test per block.
 - **Model-based continuous summary tables** with `table_continuous_lm()`
   for linear-model reporting: classical / HC\* / cluster-robust /
   bootstrap / jackknife variance, four effect-size families (f², Cohen’s

@@ -644,6 +644,15 @@
   A cell the design cannot estimate shows a dash, with a warning and a
   note sentence, as in `table_categorical_svy()`.
 
+* New `table_outcome_svy()`, the survey-design twin of `table_outcome()`,
+  experimental: one continuous outcome summarized overall and within the
+  levels of each grouping variable, from a `survey::svydesign()` or
+  replicate-weights design. Means, standard errors and intervals are
+  estimated under the design, each level on its own degrees of freedom,
+  `n` is the observed count, and each grouping variable gets a
+  design-based test: a t-test for two levels, a Wald F test for three or
+  more. `table_outcome()` points a design to it.
+
 * `table_categorical()` and `table_categorical_svy()` gain
   `factor_levels`, as in `freq()`: `"all"` shows the declared levels
   with no observation, at 0 in every column. These rows change no
