@@ -1258,11 +1258,16 @@ plain data frame – convenient to filter, join, or cite:</p>
 <span><span class="co">#&gt; 25                       -                                             classical, CR1</span></span>
 <span><span class="co">#&gt; 26                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
 <span><span class="co">#&gt; 27 distribution parameters                                                  classical</span></span>
-<span><span class="co">#&gt;                          df   fit_stats_default                                            fit_stats</span></span>
-<span><span class="co">#&gt; 24 none (not yet available) nobs, n_events, aic nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
-<span><span class="co">#&gt; 25 none (not yet available)           nobs, aic     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 26 none (not yet available) nobs, n_events, aic              nobs, n_events, aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 27 none (not yet available)           nobs, aic                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
+<span><span class="co">#&gt;                                          df   fit_stats_default</span></span>
+<span><span class="co">#&gt; 24 Inf, number, clusters (vcov by clusters) nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 25 Inf, number, clusters (vcov by clusters)           nobs, aic</span></span>
+<span><span class="co">#&gt; 26 Inf, number, clusters (vcov by clusters) nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 27                              Inf, number           nobs, aic</span></span>
+<span><span class="co">#&gt;                                               fit_stats</span></span>
+<span><span class="co">#&gt; 24 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
+<span><span class="co">#&gt; 25     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 26              nobs, n_events, aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 27                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
 <p>Each family has a help page of its own, listed on
 <code><a href="../reference/table_regression_models.html">?table_regression_models</a></code>:
 <code><a href="../reference/table_regression_mixed.html">?table_regression_mixed</a></code>,

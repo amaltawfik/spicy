@@ -245,8 +245,10 @@ hat values (standard errors about 0.1 to 0.3 percent apart).
 tests. <code>df = Inf</code> gives the z tests of Stata's <code>ivregress</code>, but not its
 standard errors: Stata's variance has no small-sample factor, so they
 are those of <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> times
-\(\sqrt{(N-k)/N}\). The other classes of this page
-refuse <code>df</code> for now.</p>
+\(\sqrt{(N-k)/N}\). An estimatr fit with
+<code>clusters</code> takes <code>df = "clusters"</code>, <code>G - 1</code> on its own clusters; <code>rlm</code>
+takes <code>Inf</code> or a number only, and <code>rq</code> refuses <code>df</code> under
+<code>vcov = "rank"</code>.</p>
 <p><strong><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code>.</strong> A <code>tobit</code> fit is a <code>survreg</code> model, and takes the
 same estimator: <code>"CR1"</code> from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, the CR0 sandwich
 scaled by \(G/(G-1)\), <code>G</code> the number of clusters. The other

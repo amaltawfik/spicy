@@ -713,7 +713,7 @@ table_regression(fit_ml, digits = 3)
 #>  n                       │  753                                         
 #>  AIC                     │ 3188.5                                       
 #> 
-#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 A model alone sets its two equations side by side: the wage equation
@@ -774,7 +774,7 @@ table_regression(list(Likelihood = fit_ml, Heckit = fit_2s), digits = 3)
 #>  n                         │  753                    753                   
 #>  AIC                       │ 3188.5                     –                  
 #> 
-#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: Likelihood: classical (Fisher information), Heckit: classical (two-step). P-values and CIs: t distribution with 740 df. Error terms: λ, coefficient of the inverse Mills ratio, an estimate of ρσ; σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. In a two-step fit, σ and ρ are derived from the estimates and have no standard error. AIC = Akaike information criterion.
+#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: Likelihood: classical (Fisher information), Heckit: classical (two-step). P-values: t distribution with 740 df. Error terms: λ, coefficient of the inverse Mills ratio, an estimate of ρσ; σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. In a two-step fit, σ and ρ are derived from the estimates and have no standard error. AIC = Akaike information criterion.
 ```
 
 The two-step method does not estimate ρ directly. It adds a regressor to
@@ -850,7 +850,7 @@ table_regression(list(OLS = fit_ols, Heckman = fit_ml),
 #>  R²                      │   0.12             –                               
 #>  Adj. R²                 │   0.12             –                               
 #> 
-#> Note. OLS: linear regression; Heckman: Heckman selection model. Heckman: Outcome observed for 428 of 753. Std. errors: OLS: classical (OLS), Heckman: classical (Fisher information). Heckman: P-values and CIs: t distribution with 740 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors.
+#> Note. OLS: linear regression; Heckman: Heckman selection model. Heckman: Outcome observed for 428 of 753. Std. errors: OLS: classical (OLS), Heckman: classical (Fisher information). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors.
 ```
 
 A year of education is worth 0.48 by least squares on the women who work
@@ -905,7 +905,7 @@ table_regression(list("Without city" = fit_ml0, "With city" = fit_ml),
 #>  Δχ²                       │     –                      1.993 (1)               
 #>  p (change)                │     –                       .158                   
 #> 
-#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution; degrees of freedom: 741 (Without city), 740 (With city). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection models. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values: t distribution; degrees of freedom: 741 (Without city), 740 (With city). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 Living in a city does not improve the wage equation: 1.99 on 1 degree of
@@ -941,7 +941,7 @@ table_regression(fit_bin)
 #>  n                       │  753                                     
 #>  AIC                     │ 1324.4                                   
 #> 
-#> Note. Heckman selection model (binary outcome). Outcome observed for 428 of 753. Outcome equation: probit. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 744 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection model (binary outcome). Outcome observed for 428 of 753. Outcome equation: probit. Std. errors: classical (Fisher information). P-values: t distribution with 744 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 ### Treatment-effects models
@@ -982,7 +982,7 @@ table_regression(fit_tr)
 #>  n                       │  753                                     
 #>  AIC                     │ 1711.5                                   
 #> 
-#> Note. Treatment-effects model. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 742 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Treatment-effects model. Std. errors: classical (Fisher information). P-values: t distribution with 742 df. Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 ### Dropping an error term
@@ -1020,7 +1020,7 @@ table_regression(fit_ml, drop = "sigma", show_columns = c("b", "se", "p"),
 #>  n                       │  753                                         
 #>  AIC                     │ 3188.5                                       
 #> 
-#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values and CIs: t distribution with 740 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
+#> Note. Heckman selection model. Outcome observed for 428 of 753. Std. errors: classical (Fisher information). P-values: t distribution with 740 df. Error terms: ρ, correlation of the selection and outcome errors. AIC = Akaike information criterion.
 ```
 
 ### What is refused

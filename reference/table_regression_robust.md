@@ -181,7 +181,9 @@ sets the reference distribution of the tests. `df = Inf` gives the z
 tests of Stata's `ivregress`, but not its standard errors: Stata's
 variance has no small-sample factor, so they are those of
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) times
-\\\sqrt{(N-k)/N}\\. The other classes of this page refuse `df` for now.
+\\\sqrt{(N-k)/N}\\. An estimatr fit with `clusters` takes
+`df = "clusters"`, `G - 1` on its own clusters; `rlm` takes `Inf` or a
+number only, and `rq` refuses `df` under `vcov = "rank"`.
 
 **[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html).** A `tobit`
 fit is a `survreg` model, and takes the same estimator: `"CR1"` from

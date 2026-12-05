@@ -92,9 +92,10 @@
   `ns(x, 3)`, the levels of an ordered factor. Estimates and standard
   errors do not change. On a logit with 40 clusters under `"CR2"`, an
   AME went from 7.6 to 6.8 degrees of freedom and its p-value from .173
-  to .178. The note reads “AME inference: t-test with Satterthwaite df
-  (delta-method contrast).” Where the degrees of freedom cannot be
-  computed, the effect is tested on z and a warning says so.
+  to .178. The note reads “AME inference: t distribution with
+  Satterthwaite df (delta-method contrast).” Where the degrees of
+  freedom cannot be computed, the effect is tested on z and a warning
+  says so.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   tests the AME of an [`lm()`](https://rdrr.io/r/stats/lm.html) under
@@ -120,6 +121,20 @@
   “cluster-robust”, as [`lm()`](https://rdrr.io/r/stats/lm.html) does. A
   label keeps the same lower-case form alone and after the name of a
   model, and the French note says what the English one says.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  the sentence of the note that gives the reference distribution opens
+  on what the table shows and names the distribution where it named the
+  test: “P-values and CIs: t distribution with Satterthwaite df.” under
+  a p column and an interval, “P-values: …” or “CIs: …” under one of the
+  two, “Tests: …” under a t or df column alone. A table that shows none
+  of them has no such sentence. It read “P-values: Satterthwaite t-test
+  (lmerTest).” whatever the columns. The AME sentence reads “AME
+  inference: t distribution with Satterthwaite df.” and is printed only
+  when the table shows a p-value, an interval or the df of an AME. The
+  `note_pvalues_*` keys of `spicy.labels` are gone: the
+  `note_inference_*` keys hold the sentence and the `note_dist_*` keys
+  the distribution.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   names a transformed outcome as the formula writes it, for every model
@@ -748,21 +763,27 @@
   standardized coefficients and of the AME are recomputed, and the note
   says that the distribution was set in `df`. It reproduces a table
   computed with other software or under another convention, such as a
-  clustered logit tested on z. Under `"CR0"` to `"CR3"` the
-  Satterthwaite degrees of freedom that `df` replaces are not computed:
-  for a logit of 20,000 rows in 2,000 clusters, the table takes about 1
-  second, against 4.5 at the default. It covers
-  [`lm()`](https://rdrr.io/r/stats/lm.html),
-  [`glm()`](https://rdrr.io/r/stats/glm.html),
-  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) and
-  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) models, and
-  another class refuses it with an error.
+  clustered logit tested on z.
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   and
   [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
-  pass it on, and
+  pass it on.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  every class with a Wald test takes `df = Inf` or a number, and the new
+  `df` column of
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
-  gains a `df` column.
+  lists the classes that take `"residual"` and `"clusters"`. A mixed
+  model takes `n - rank(X)` for `"residual"`. A
+  [`geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html), estimatr or
+  fixest fit computed by clusters takes its own clusters for
+  `"clusters"`. A model refuses with an error a value it does not take,
+  and a Bayesian fit refuses `df`.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  under `"CR0"` to `"CR3"`, the Satterthwaite degrees of freedom that
+  `df` replaces are not computed. For a logit of 20,000 rows in 2,000
+  clusters, the table takes about 1 second, against 4.5 at the default.
 
 - [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
   cites the degrees of freedom a table prints beside a partial test,
@@ -1939,8 +1960,7 @@
   “Median”.
 
 - Table notes name the statistical method, never the package that
-  computes it: “P-values: Satterthwaite t-test.” instead of “…
-  (lmerTest).”, “Percentage CIs: Wilson score.” instead of “wilson
+  computes it: “Percentage CIs: Wilson score.” instead of “wilson
   (survey::svyciprop).”, “Quantiles: Hyndman-Fan type 1.” instead of
   `qrule = "math"`. The hint to refit a
   [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model with
@@ -2582,6 +2602,17 @@
   and `show_intercept = FALSE` kept them.
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) now marks
   them in `is_intercept`.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  a table of AME columns alone no longer shows an empty intercept row.
+  The row shows when a displayed column has a value for it.
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
+  `output = "long"` keep it.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  under `exponentiate = TRUE`, the note says that the coefficients are
+  exponentiated only when the table shows their estimate, standard error
+  or interval.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   the standard-error note writes each model’s label in lower case after

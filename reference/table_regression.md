@@ -126,7 +126,11 @@ table_regression(
   The values each class accepts are in *Robust SE availability by model
   class*. With `nested = TRUE`, the change test of each pair uses the
   same estimator (a Wald test; see *Hierarchical (nested) model
-  comparison*). See *Inference and standard errors*.
+  comparison*). See *Inference and standard errors*. For the marginal
+  effects of a [`glm()`](https://rdrr.io/r/stats/glm.html) under a
+  clustered variance, see *Marginal effects under a clustered variance*
+  in the article [Robust, IV, quantile and panel regression
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html).
 
 - cluster:
 
@@ -191,28 +195,49 @@ table_regression(
 - df:
 
   The reference distribution of the Wald tests of the table, to
-  reproduce a table published with other software or another convention.
-  `NULL` (default) keeps the test of each class. `Inf` gives the normal
-  distribution; a number of at least 1, the t distribution with that
-  many degrees of freedom; `"clusters"`, the t distribution with `G - 1`
-  df, `G` the number of clusters of a variance computed by clusters
-  (`"CR0"` to `"CR3"`, `"CR1S"`, or a bootstrap or jackknife with
-  `cluster`); `"residual"`, the t distribution with the residual df of
-  the model
-  ([`stats::df.residual()`](https://rdrr.io/r/stats/df.residual.html)).
-  A list gives one value per model, as for `vcov`, `NULL` leaving a
-  model at its default.
+  reproduce a table published with other software or under another
+  convention. `NULL` (default) keeps the test of each class.
 
-  `df` changes the distribution, never the standard errors: the
-  statistic stays, the p-value and the interval (estimate plus or minus
+  - `Inf`: the normal distribution.
+
+  - A number of at least 1: the t distribution with that many degrees of
+    freedom.
+
+  - `"clusters"`: the t distribution with `G - 1` df, `G` being the
+    number of clusters of a variance computed by clusters (`"CR0"` to
+    `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with `cluster`) or of
+    a fit that carries its own clusters (the `id` of a
+    [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html),
+    the `clusters` of an estimatr fit, the `cluster` of a fixest fit,
+    whose `G` is the smallest of a multiway clustering).
+
+  - `"residual"`: the t distribution with the residual df of the model,
+    those of
+    [`stats::df.residual()`](https://rdrr.io/r/stats/df.residual.html).
+    A mixed model (lme4, glmmTMB, nlme) takes `n - rank(X)`, the
+    observations less the coefficients of its fixed part (those of the
+    conditional model for a glmmTMB fit), as `dfmethod(residual)` of
+    Stata's `mixed` and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
+    [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) takes `n`
+    less its effective degrees of freedom.
+
+  A list gives one value per model, as for `vcov`, and `NULL` in the
+  list leaves a model at its default.
+
+  `df` changes the distribution, never the standard errors. The
+  statistic stays. The p-value and the interval (estimate plus or minus
   the quantile times the standard error, on the link scale under
-  `exponentiate = TRUE`) are recomputed. It reaches the coefficient
-  rows, the standardized rows and the AME rows, under every `vcov`.
-  Under `"CR0"` to `"CR3"` it replaces the Satterthwaite df row by row,
-  and these df are then not computed, which saves their cost on a large
-  model. The tests on several df (partial F and chi-squared, the change
-  tests of `nested = TRUE`) keep theirs. The note says that the
-  distribution was set in `df`.
+  `exponentiate = TRUE`) are recomputed. This reaches the coefficient
+  rows, the standardized rows, the AME rows and the rows of the
+  threshold, scale and component blocks, under every `vcov`. Under
+  `"CR0"` to `"CR3"` the Satterthwaite df that `df` replaces are not
+  computed, which saves their cost on a large model. Some rows keep
+  their own test: the tests on several df (partial F and chi-squared,
+  the change tests of `nested = TRUE`), the variance components, the edf
+  rows of a smooth, the survival estimands and the error terms of a
+  selection model. The note says that the distribution was set in `df`
+  and, when the table also shows tests that keep theirs, that the
+  sentence covers the coefficients and the AME.
 
   Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`
   (`[R] regress`), but `logit`, `poisson` and `glm` on z, a
@@ -224,16 +249,20 @@ table_regression(
   a small-sample factor (Stata's `ivregress` without `small`) differs by
   its standard errors, which `df` does not change.
 
-  Available for `lm`, `glm` (incl.
-  [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)) and
-  [`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html) fits, the `df`
-  column of
-  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md);
-  another class refuses it (class `spicy_not_implemented`). Refused as
-  well (class `spicy_unsupported`): a Bayesian fit, a model read by
-  `fallback`, a profile-likelihood or bootstrap-percentile interval,
-  `"clusters"` without a variance computed by clusters, and `"residual"`
-  for a fit without residual df.
+  The `df` column of
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+  gives the values each class takes. `Inf` and a number are open to
+  every class with a Wald test. `"residual"` is open where the software
+  of the class tests on residual df, and refused elsewhere: ordinal,
+  multinomial, zero-inflated and hurdle, survival, censored and beta
+  models, [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
+  [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) and GEE fits.
+  `"clusters"` follows the `vcov` column, and a survey design refuses it
+  because its df are those of the design. A value that a model does not
+  take is an error of class `spicy_unsupported`, as is `df` for a
+  Bayesian fit, for a model read by `fallback`, with a
+  profile-likelihood or bootstrap-percentile interval, and for an `rq`
+  fit under `vcov = "rank"`, whose intervals have no standard error.
 
 - boot_n:
 
@@ -482,7 +511,8 @@ table_regression(
 - show_intercept:
 
   Whether to display the intercept row. Default `TRUE` (APA convention).
-  Hide via `FALSE`.
+  Hide via `FALSE`. The row shows only when a displayed column has a
+  value for it (not in a table of AME columns alone, for instance).
 
 - show_thresholds:
 
@@ -1429,13 +1459,21 @@ shares, "classical" followed by what it rests on ("classical (OLS)",
 "classical (Fisher information)" for every fit by maximum likelihood,
 "classical (model-based)" for `lmer`, `lme` and `gls`),
 "heteroskedasticity-robust (HC3)" or "cluster-robust (CR2), clusters by
-id". The test is named once, by a sentence of its own, where it is not
-read off the class: "P-values: Satterthwaite t-test, cluster-robust df."
-under `"CR0"` to `"CR3"`. In a table of several models, a sentence that
-holds for some of them only opens with their names ("Model 1: P-values:
-..."). An [`rms::Glm`](https://rdrr.io/pkg/rms/man/Glm.html) with an
-estimated dispersion keeps the z test rms gives it, where its `glm` twin
-is tested on t.
+id". The distribution of the tests is named once, by a sentence of its
+own, where it is not read off the class: "P-values and CIs: t
+distribution with cluster-robust Satterthwaite df." under `"CR0"` to
+`"CR3"`. The sentence names what the table shows: "P-values" for a p
+column or stars, "Tests" for a t or df column without them, "CIs" for an
+interval column built on that distribution. A table that shows none of
+them (`show_columns = c("b", "se")`) has no such sentence. The AME
+columns count as those of the coefficients do when the AME are tested on
+the same distribution. Where they are not, an "AME inference" sentence
+gives theirs, printed only with an `ame_p`, `ame_ci` or `ame_df` column,
+or with stars beside `ame`. In a table of several models, a sentence
+that holds for some of them only opens with their names ("Model 1:
+P-values: ..."). An [`rms::Glm`](https://rdrr.io/pkg/rms/man/Glm.html)
+with an estimated dispersion keeps the z test rms gives it, where its
+`glm` twin is tested on t.
 
 Inferential regimes for `lm` / `glm` (B and AME share the same regime):
 
@@ -2299,7 +2337,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = "region")
 }
@@ -2320,7 +2358,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = ~region:age_group)
 }
@@ -2341,7 +2379,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 # }
 
 # ---- The distribution of other software --------------------------
@@ -2508,7 +2546,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02              
 #>  Adj. R²         │    0.02              
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: Satterthwaite t-test, cluster-robust df.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: t distribution with cluster-robust Satterthwaite df.
 # }
 
 # ---- Tidy long format for downstream pipelines -------------------

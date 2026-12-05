@@ -464,46 +464,46 @@ table_regression_models()
 #> 37                  classical, CR0 (classical only without x = TRUE, y = TRUE)
 #> 38                                                   classical (the posterior)
 #> 39                                                   classical (the posterior)
-#>                                                    df
-#> 1  Inf, number, residual, clusters (vcov by clusters)
-#> 2  Inf, number, residual, clusters (vcov by clusters)
-#> 3  Inf, number, residual, clusters (vcov by clusters)
-#> 4                            none (not yet available)
-#> 5                            none (not yet available)
-#> 6                            none (not yet available)
-#> 7                            none (not yet available)
-#> 8  Inf, number, residual, clusters (vcov by clusters)
-#> 9                            none (not yet available)
-#> 10                           none (not yet available)
-#> 11                           none (not yet available)
-#> 12                           none (not yet available)
-#> 13                           none (not yet available)
-#> 14                           none (not yet available)
-#> 15                           none (not yet available)
-#> 16                           none (not yet available)
-#> 17                           none (not yet available)
-#> 18                           none (not yet available)
-#> 19                           none (not yet available)
-#> 20                           none (not yet available)
-#> 21                           none (not yet available)
-#> 22                           none (not yet available)
-#> 23                           none (not yet available)
-#> 24                           none (not yet available)
-#> 25                           none (not yet available)
-#> 26                           none (not yet available)
-#> 27                           none (not yet available)
-#> 28                           none (not yet available)
-#> 29                           none (not yet available)
-#> 30                           none (not yet available)
-#> 31                           none (not yet available)
-#> 32                           none (not yet available)
-#> 33                           none (not yet available)
-#> 34                           none (not yet available)
-#> 35                           none (not yet available)
-#> 36                           none (not yet available)
-#> 37                           none (not yet available)
-#> 38                none (a posterior has no Wald test)
-#> 39                none (a posterior has no Wald test)
+#>                                                                                                                         df
+#> 1                                                                       Inf, number, residual, clusters (vcov by clusters)
+#> 2                                                                       Inf, number, residual, clusters (vcov by clusters)
+#> 3                                                                       Inf, number, residual, clusters (vcov by clusters)
+#> 4                                                                                                              Inf, number
+#> 5                                                                                                    Inf, number, residual
+#> 6                                                                        Inf, number, residual, clusters (fit by clusters)
+#> 7                                                                        Inf, number, residual, clusters (fit by clusters)
+#> 8                                                                       Inf, number, residual, clusters (vcov by clusters)
+#> 9                                                                                 Inf, number, clusters (vcov by clusters)
+#> 10 Inf (vcov other than rank), number (vcov other than rank), residual (vcov other than rank), clusters (vcov by clusters)
+#> 11                                                                       Inf, number, residual, clusters (fit by clusters)
+#> 12                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 13                                                                                                   Inf, number, residual
+#> 14                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 15                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 16                                                                                                   Inf, number, residual
+#> 17                                                                                Inf, number, clusters (vcov by clusters)
+#> 18                                                                                Inf, number, clusters (vcov by clusters)
+#> 19                                                                                                             Inf, number
+#> 20                                                                                Inf, number, clusters (vcov by clusters)
+#> 21                                                                                Inf, number, clusters (vcov by clusters)
+#> 22                                                                                Inf, number, clusters (vcov by clusters)
+#> 23                                                                                Inf, number, clusters (vcov by clusters)
+#> 24                                                                                Inf, number, clusters (vcov by clusters)
+#> 25                                                                                Inf, number, clusters (vcov by clusters)
+#> 26                                                                                Inf, number, clusters (vcov by clusters)
+#> 27                                                                                                             Inf, number
+#> 28                                                                                                   Inf, number, residual
+#> 29                                                                                                             Inf, number
+#> 30                                                                                                             Inf, number
+#> 31                                                                                 Inf, number, clusters (fit by clusters)
+#> 32                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 33                                                                                Inf, number, clusters (vcov by clusters)
+#> 34                                                                                                   Inf, number, residual
+#> 35                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 36                                                                                Inf, number, clusters (vcov by clusters)
+#> 37                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 38                                                                                     none (a posterior has no Wald test)
+#> 39                                                                                     none (a posterior has no Wald test)
 #>                                                                                                                                                                                                                                                                                                                                                              fit_stats_default
 #> 1                                                                                                                                                                                                                                                                                                                                                             nobs, r2, adj_r2
 #> 2                                                                                                                                                                                                                                nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic (not quasi)
@@ -617,12 +617,12 @@ subset(table_regression_models(), family == "Mixed effects")
 #> 14         classical, CR0, CR1 (classical only for REML or the ordinal family)
 #> 15 classical, CR0-CR3 (classical only with contrasts other than the session's)
 #> 16                                                                   classical
-#>                          df
-#> 12 none (not yet available)
-#> 13 none (not yet available)
-#> 14 none (not yet available)
-#> 15 none (not yet available)
-#> 16 none (not yet available)
+#>                                                    df
+#> 12 Inf, number, residual, clusters (vcov by clusters)
+#> 13                              Inf, number, residual
+#> 14 Inf, number, residual, clusters (vcov by clusters)
+#> 15 Inf, number, residual, clusters (vcov by clusters)
+#> 16                              Inf, number, residual
 #>                                                                                                                                                                                                                                                                                                                                                              fit_stats_default
 #> 12                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
 #> 13                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic

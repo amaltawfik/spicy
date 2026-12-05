@@ -285,12 +285,19 @@ The fixed effects are tested as each engine tests them:
   the note. `gls`: t on n minus the number of coefficients.
 
 `show_columns = "df"` prints the degrees of freedom of each t test in a
-column, blank for a z test. The confidence interval uses the same
-reference distribution as the test. The AME rows take the variance
-matrix of the coefficient rows, model-based or robust, and are tested by
-Wald z. Beside the t rows of an `lmerTest` or `lme` fit, or of a `CR*`
-variance, an identity-link AME can therefore carry another p-value than
-the B of the same row; read it as a large-sample approximation.
+column, blank for a z test. `df` of
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+replaces these tests: `df = Inf` for z, a number for t on that many df,
+`df = "residual"` for t on `n - rank(X)` (Stata's
+`mixed, dfmethod(residual)`), and `df = "clusters"` for t on `G - 1`
+under a `CR*` variance. An ordinal `clmm` fit takes `Inf` or a number
+only. The variance components keep their own intervals and tests. The
+confidence interval uses the same reference distribution as the test.
+The AME rows take the variance matrix of the coefficient rows,
+model-based or robust, and are tested by Wald z. Beside the t rows of an
+`lmerTest` or `lme` fit, or of a `CR*` variance, an identity-link AME
+can therefore carry another p-value than the B of the same row; read it
+as a large-sample approximation.
 
 For a mixed model with a non-identity link, the AME averages the slopes
 of the conditional predictions: each observation is predicted with the
@@ -520,7 +527,7 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values and CIs: normal distribution, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 #> Linear mixed-effects regression: Reaction
 #> 
 #>  Variable                        │    B      SE        95% CI         p   
@@ -541,7 +548,7 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values and CIs: normal distribution, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 #> Hierarchical linear mixed-effects regression: Reaction
 #> 
 #>                                  Model 1                 Model 2          
@@ -567,6 +574,6 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>  Δχ²                     │     –                  116.46 (1)              
 #>  p (change)              │     –                    <.001                 
 #> 
-#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p < .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: normal distribution, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p < .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 # }
 ```

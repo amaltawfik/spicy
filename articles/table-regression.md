@@ -1048,7 +1048,7 @@ table_regression(
 #>  R²              │    0.02                                            
 #>  Adj. R²         │    0.02                                            
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. AME inference: t-test with Satterthwaite df. AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
+#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. AME inference: t distribution with Satterthwaite df. AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
 ```
 
 `CR2` (the Bell-McCaffrey adjustment) is the recommended default under
@@ -1669,8 +1669,7 @@ fit_inc <- glm(good_health ~ income_k + age + sex, data = sh,
 ame_income <- function(type) {
   table_regression(fit_inc, show_columns = c("ame", "ame_ci"),
                    ame_type = type, keep = "income_k",
-                   show_intercept = FALSE, show_fit_stats = FALSE,
-                   digits = 3)
+                   show_fit_stats = FALSE, digits = 3)
 }
 table_stack(
   Slope = ame_income("slope"),
@@ -1904,7 +1903,7 @@ table_regression(fit)
 #>  AIC                             │ 1755.6                                 
 #>  BIC                             │ 1774.8                                 
 #> 
-#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values and CIs: normal distribution, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 No `ICC` row appears here: a random-slope fit has no single intra-class

@@ -1134,7 +1134,7 @@ dynamic column choice).</p>
 <span><span class="co">#&gt;  R²              <span style="color: #9E9E9E;">│</span>    0.02                                            </span></span>
 <span><span class="co">#&gt;  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                                            </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values: Satterthwaite t-test, cluster-robust df. AME inference: t-test with Satterthwaite df. AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. AME inference: t distribution with Satterthwaite df. AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.</span></span></span></code></pre></div>
 <p><code>CR2</code> (the Bell-McCaffrey adjustment) is the recommended
 default under few clusters (Pustejovsky and Tipton 2018; Imbens and
 Kolesár 2016). Coefficient inference uses
@@ -1739,8 +1739,7 @@ the three one under the other:</p>
 <span><span class="va">ame_income</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">type</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_inc</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ame"</span>, <span class="st">"ame_ci"</span><span class="op">)</span>,</span>
 <span>                   ame_type <span class="op">=</span> <span class="va">type</span>, keep <span class="op">=</span> <span class="st">"income_k"</span>,</span>
-<span>                   show_intercept <span class="op">=</span> <span class="cn">FALSE</span>, show_fit_stats <span class="op">=</span> <span class="cn">FALSE</span>,</span>
-<span>                   digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span>                   show_fit_stats <span class="op">=</span> <span class="cn">FALSE</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="op">}</span></span>
 <span><span class="fu"><a href="../reference/table_stack.html">table_stack</a></span><span class="op">(</span></span>
 <span>  Slope <span class="op">=</span> <span class="fu">ame_income</span><span class="op">(</span><span class="st">"slope"</span><span class="op">)</span>,</span>
@@ -1965,7 +1964,7 @@ rows, so they align per model in a comparison table:</p>
 <span><span class="co">#&gt;  AIC                             <span style="color: #9E9E9E;">│</span> 1755.6                                 </span></span>
 <span><span class="co">#&gt;  BIC                             <span style="color: #9E9E9E;">│</span> 1774.8                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: Wald z-test, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values and CIs: normal distribution, large-sample approximation. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>No <code>ICC</code> row appears here: a random-slope fit has no
 single intra-class correlation, so the row is dropped automatically (the
 intercept-only case shows it).</p>
@@ -2078,23 +2077,23 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmpf9EA3F-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmpf9EA3F-1 table {
+<div id="spicy-gt-RtmpGfdf2S-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpGfdf2S-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 thead, #spicy-gt-Rtmpf9EA3F-1 tbody, #spicy-gt-Rtmpf9EA3F-1 tfoot, #spicy-gt-Rtmpf9EA3F-1 tr, #spicy-gt-Rtmpf9EA3F-1 td, #spicy-gt-Rtmpf9EA3F-1 th {
+#spicy-gt-RtmpGfdf2S-1 thead, #spicy-gt-RtmpGfdf2S-1 tbody, #spicy-gt-RtmpGfdf2S-1 tfoot, #spicy-gt-RtmpGfdf2S-1 tr, #spicy-gt-RtmpGfdf2S-1 td, #spicy-gt-RtmpGfdf2S-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 p {
+#spicy-gt-RtmpGfdf2S-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_table {
+#spicy-gt-RtmpGfdf2S-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2120,12 +2119,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_caption {
+#spicy-gt-RtmpGfdf2S-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_title {
+#spicy-gt-RtmpGfdf2S-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -2137,7 +2136,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_subtitle {
+#spicy-gt-RtmpGfdf2S-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2149,7 +2148,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_heading {
+#spicy-gt-RtmpGfdf2S-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2161,13 +2160,13 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_bottom_border {
+#spicy-gt-RtmpGfdf2S-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_col_headings {
+#spicy-gt-RtmpGfdf2S-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2182,7 +2181,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_col_heading {
+#spicy-gt-RtmpGfdf2S-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2202,7 +2201,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpGfdf2S-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2214,15 +2213,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpGfdf2S-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpGfdf2S-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_column_spanner {
+#spicy-gt-RtmpGfdf2S-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -2234,11 +2233,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   width: 100%;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_spanner_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_group_heading {
+#spicy-gt-RtmpGfdf2S-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2264,7 +2263,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   text-align: left;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_empty_group_heading {
+#spicy-gt-RtmpGfdf2S-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2279,15 +2278,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpGfdf2S-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpGfdf2S-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2306,7 +2305,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_stub {
+#spicy-gt-RtmpGfdf2S-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2319,7 +2318,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_stub_row_group {
+#spicy-gt-RtmpGfdf2S-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2333,15 +2332,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: top;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_row_group_first td {
+#spicy-gt-RtmpGfdf2S-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_row_group_first th {
+#spicy-gt-RtmpGfdf2S-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_summary_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2351,16 +2350,16 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_first_summary_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpGfdf2S-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_last_summary_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2370,7 +2369,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_grand_summary_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2380,7 +2379,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2390,7 +2389,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpGfdf2S-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2400,11 +2399,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_striped {
+#spicy-gt-RtmpGfdf2S-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_table_body {
+#spicy-gt-RtmpGfdf2S-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2413,7 +2412,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_footnotes {
+#spicy-gt-RtmpGfdf2S-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2427,7 +2426,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_footnote {
+#spicy-gt-RtmpGfdf2S-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2436,7 +2435,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_sourcenotes {
+#spicy-gt-RtmpGfdf2S-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2450,7 +2449,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_sourcenote {
+#spicy-gt-RtmpGfdf2S-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2458,112 +2457,112 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_left {
+#spicy-gt-RtmpGfdf2S-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_center {
+#spicy-gt-RtmpGfdf2S-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_right {
+#spicy-gt-RtmpGfdf2S-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_font_normal {
+#spicy-gt-RtmpGfdf2S-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_font_bold {
+#spicy-gt-RtmpGfdf2S-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_font_italic {
+#spicy-gt-RtmpGfdf2S-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_super {
+#spicy-gt-RtmpGfdf2S-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_footnote_marks {
+#spicy-gt-RtmpGfdf2S-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_asterisk {
+#spicy-gt-RtmpGfdf2S-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_indent_1 {
+#spicy-gt-RtmpGfdf2S-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_indent_2 {
+#spicy-gt-RtmpGfdf2S-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_indent_3 {
+#spicy-gt-RtmpGfdf2S-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_indent_4 {
+#spicy-gt-RtmpGfdf2S-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_indent_5 {
+#spicy-gt-RtmpGfdf2S-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .katex-display {
+#spicy-gt-RtmpGfdf2S-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpGfdf2S-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_sourcenote {
+#spicy-gt-RtmpGfdf2S-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_sourcenote {
+#spicy-gt-RtmpGfdf2S-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpGfdf2S-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpGfdf2S-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmpf9EA3F-1 .gt_spanner_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpGfdf2S-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_col_heading {
+#spicy-gt-RtmpGfdf2S-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpGfdf2S-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_column_spanner {
+#spicy-gt-RtmpGfdf2S-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpGfdf2S-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -2572,12 +2571,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpGfdf2S-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmpf9EA3F-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpGfdf2S-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
