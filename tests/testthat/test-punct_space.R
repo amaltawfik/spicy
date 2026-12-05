@@ -6,8 +6,8 @@ narrow <- spicy_style(punct_space = "narrow")
 
 # The two spaces made visible, so that a snapshot shows which one is set.
 ps_show <- function(x) {
-  x <- gsub(" ", "<U+00A0>", x, fixed = TRUE)
-  gsub(" ", "<U+202F>", x, fixed = TRUE)
+  x <- gsub("\u00a0", "<U+00A0>", x, fixed = TRUE)
+  gsub("\u202f", "<U+202F>", x, fixed = TRUE)
 }
 
 ps_print <- function(x) paste(capture.output(print(x)), collapse = "\n")
@@ -44,27 +44,27 @@ test_that("every French string takes the narrow space, and no hole breaks", {
   withr::local_options(spicy.language = "fr", spicy.style = narrow)
   got <- vapply(names(fr), spicy_str, character(1))
   # No no-break space left before the punctuation or inside the guillemets.
-  expect_false(any(grepl(" [:;!?»]", got)))
-  expect_false(any(grepl("« ", got)))
-  expect_false(any(grepl(" %(%|[^-+#0-9.$sdifeEgGxX%])", got)))
-  expect_false(any(grepl(" %$", got)))
+  expect_false(any(grepl("\u00a0[:;!?\u00bb]", got)))
+  expect_false(any(grepl("\u00ab\u00a0", got)))
+  expect_false(any(grepl("\u00a0%(%|[^-+#0-9.$sdifeEgGxX%])", got)))
+  expect_false(any(grepl("\u00a0%$", got)))
   # The other no-break spaces stay where they were: only the character
   # changes, and only at the places the rule names.
   changed <- got != fr
   expect_gt(sum(changed), 150L)
   expect_identical(
-    unname(gsub(" ", " ", got, fixed = TRUE)),
+    unname(gsub("\u202f", "\u00a0", got, fixed = TRUE)),
     unname(fr)
   )
   expect_identical(
-    unname(nchar(gsub("[^ ]", "", got))),
+    unname(nchar(gsub("[^\u202f]", "", got))),
     unname(lengths(regmatches(
       fr,
       gregexpr(spicy:::.SPICY_PUNCT_SPACE_RX, fr, perl = TRUE)
     )))
   )
   expect_true(all(grepl(
-    " ([:;!?%»])|« ",
+    "\u202f([:;!?%\u00bb])|\u00ab\u202f",
     got[changed]
   )))
   # "=", "<", ">" and the hole of a template keep U+00A0.
@@ -101,34 +101,34 @@ test_that("the lever has no effect in English", {
 test_that("the user's text keeps its spaces", {
   withr::local_options(
     spicy.language = "fr",
-    spicy.labels = list(note_label = "Lib : %s")
+    spicy.labels = list(note_label = "Lib\u00a0: %s")
   )
   withr::local_options(spicy.style = narrow)
-  expect_identical(spicy_str("note_label"), "Lib : %s")
+  expect_identical(spicy_str("note_label"), "Lib\u00a0: %s")
   d <- ps_data()
   out <- ps_print(table_categorical(
     d,
     g,
     by = h,
-    note_add = "Enquête « pilote » ; 95 %.",
-    note_source = "Source : données fictives."
+    note_add = "Enqu\u00eate \u00ab\u00a0pilote\u00a0\u00bb\u00a0; 95\u00a0%.",
+    note_source = "Source\u00a0: donn\u00e9es fictives."
   ))
   expect_match(
     out,
-    "Enquête « pilote » ; 95 %.",
+    "Enqu\u00eate \u00ab\u00a0pilote\u00a0\u00bb\u00a0; 95\u00a0%.",
     fixed = TRUE
   )
-  expect_match(out, "Source : données fictives.", fixed = TRUE)
+  expect_match(out, "Source\u00a0: donn\u00e9es fictives.", fixed = TRUE)
   # The note spicy writes takes the narrow space.
-  expect_match(out, "Valeur p :", fixed = TRUE)
+  expect_match(out, "Valeur\u00a0p\u202f:", fixed = TRUE)
 })
 
 test_that("a table call's style reaches its strings, and wins over the option", {
   withr::local_options(spicy.language = "fr")
   d <- ps_data()
   out <- ps_print(table_categorical(d, g, by = h, style = narrow))
-  expect_match(out, " :", fixed = TRUE)
-  expect_no_match(out, " :", fixed = TRUE)
+  expect_match(out, "\u202f:", fixed = TRUE)
+  expect_no_match(out, "\u00a0:", fixed = TRUE)
   withr::local_options(spicy.style = narrow)
   out <- ps_print(table_categorical(
     d,
@@ -136,49 +136,49 @@ test_that("a table call's style reaches its strings, and wins over the option", 
     by = h,
     style = spicy_style(punct_space = "nbsp")
   ))
-  expect_match(out, " :", fixed = TRUE)
-  expect_no_match(out, " ", fixed = TRUE)
+  expect_match(out, "\u00a0:", fixed = TRUE)
+  expect_no_match(out, "\u202f", fixed = TRUE)
 })
 
 test_that("freq() and cross_tab() read the lever from options(spicy.style)", {
   withr::local_options(spicy.language = "fr")
   d <- ps_data()
-  expect_no_match(ps_print(freq(d$g)), " ", fixed = TRUE)
+  expect_no_match(ps_print(freq(d$g)), "\u202f", fixed = TRUE)
   # A theme named in the option never sets the lever.
   withr::local_options(spicy.style = "apa")
-  expect_no_match(ps_print(freq(d$g)), " ", fixed = TRUE)
+  expect_no_match(ps_print(freq(d$g)), "\u202f", fixed = TRUE)
   withr::local_options(spicy.style = narrow)
   out <- ps_print(freq(d$g))
-  expect_match(out, " :", fixed = TRUE)
-  expect_no_match(out, " :", fixed = TRUE)
+  expect_match(out, "\u202f:", fixed = TRUE)
+  expect_no_match(out, "\u00a0:", fixed = TRUE)
   ct <- ps_print(cross_tab(d, g, h))
-  expect_match(ct, " :", fixed = TRUE)
-  expect_no_match(ct, " :", fixed = TRUE)
+  expect_match(ct, "\u202f:", fixed = TRUE)
+  expect_no_match(ct, "\u00a0:", fixed = TRUE)
 })
 
 test_that("varlist() titles its window with the lever of options(spicy.style)", {
   withr::local_options(spicy.language = "fr")
-  expect_identical(varlist_title(quote(d)), "vl : d")
+  expect_identical(varlist_title(quote(d)), "vl\u00a0: d")
   withr::local_options(spicy.style = narrow)
-  expect_identical(varlist_title(quote(d)), "vl : d")
-  expect_identical(varlist_title(quote(d[1:3])), "vl : d*")
+  expect_identical(varlist_title(quote(d)), "vl\u202f: d")
+  expect_identical(varlist_title(quote(d[1:3])), "vl\u202f: d*")
 })
 
 test_that("code_book() reads the lever from options(spicy.style)", {
   withr::local_options(spicy.language = "fr")
   d <- ps_data()
   before <- ps_print(code_book(d))
-  expect_match(before, "Observations :", fixed = TRUE)
+  expect_match(before, "Observations\u00a0:", fixed = TRUE)
   withr::local_options(spicy.style = narrow)
   out <- ps_print(code_book(d))
-  expect_match(out, "Observations :", fixed = TRUE)
-  expect_match(out, "pondérés :", fixed = TRUE)
-  expect_no_match(out, " :", fixed = TRUE)
+  expect_match(out, "Observations\u202f:", fixed = TRUE)
+  expect_match(out, "pond\u00e9r\u00e9s\u202f:", fixed = TRUE)
+  expect_no_match(out, "\u00a0:", fixed = TRUE)
   # The Typst source of the PDF writes the same note.
   typ <- withr::local_tempfile(fileext = ".typ")
   code_book(d, output = typ)
   src <- paste(readLines(typ, encoding = "UTF-8"), collapse = "\n")
-  expect_match(src, "pondérés :", fixed = TRUE)
+  expect_match(src, "pond\u00e9r\u00e9s\u202f:", fixed = TRUE)
 })
 
 test_that("a theme's own header still applies under the narrow space", {
@@ -191,7 +191,10 @@ test_that("a theme's own header still applies under the narrow space", {
     headers = c(note_class = "note_data")
   ))
   withr::defer(spicy:::.style_pop())
-  expect_identical(spicy:::.style_header("note_class"), "Données : %s")
+  expect_identical(
+    spicy:::.style_header("note_class"),
+    "Donn\u00e9es\u202f: %s"
+  )
 })
 
 test_that("a French table with the narrow space is pinned: console and Typst", {

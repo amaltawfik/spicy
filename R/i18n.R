@@ -1868,7 +1868,7 @@ spicy_str <- function(key) {
 # "?" and "%", and inside the guillemets, becomes the narrow no-break
 # space (U+202F) of French typography. The other no-break spaces stay:
 # around "=", "<", ">", between a number and its unit, and before a hole
-# of a template ("p %s"), whose "%" is no percent sign. Read for the
+# of a template (p, U+00A0, %s), whose "%" is no percent sign. Read for the
 # strings of a language set only (`spicy_str()`): the user's own text,
 # `options(spicy.labels)` included, is never touched.
 #
@@ -1878,12 +1878,12 @@ spicy_str <- function(key) {
 # the option. A string with no no-break space returns before the lever is
 # read.
 .SPICY_PUNCT_SPACE_RX <- paste0(
-  " (?=[:;!?»]|%(?![-+#0-9.$]*[sdifeEgGxX]))",
-  "|(?<=«) "
+  "\u00A0(?=[:;!?\u00BB]|%(?![-+#0-9.$]*[sdifeEgGxX]))",
+  "|(?<=\u00AB)\u00A0"
 )
 
 .punct_space <- function(x) {
-  if (!grepl(" ", x, fixed = TRUE)) {
+  if (!grepl("\u00A0", x, fixed = TRUE)) {
     return(x)
   }
   fmt <- .style_fmt()
@@ -1899,7 +1899,7 @@ spicy_str <- function(key) {
   if (!identical(fmt$punct_space, "narrow")) {
     return(x)
   }
-  gsub(.SPICY_PUNCT_SPACE_RX, " ", x, perl = TRUE)
+  gsub(.SPICY_PUNCT_SPACE_RX, "\u202F", x, perl = TRUE)
 }
 
 # Interpolated display label. The template is an `sprintf` format; the holes
