@@ -311,6 +311,8 @@ test_that("df that cannot be computed put the AME rows on z, with a warning", {
     )
   }
   z_rows <- function(a) {
+    # A table that lost its AME rows would pass every line below.
+    expect_gt(nrow(a), 0L)
     expect_true(all(a$test_type == "z"))
     expect_true(all(is.infinite(a$df)))
     expect_equal(
@@ -350,14 +352,34 @@ test_that("df that cannot be computed put the AME rows on z, with a warning", {
     z_rows(td[td$estimate_type == "ame", ])
     expect_no_match(attr(out, "note"), "AME inference", fixed = TRUE)
   })
-  # No Jacobian: the same fallback, with its reason.
-  local({
-    local_mocked_bindings(
-      components = function(...) stop("no Jacobian"),
-      .package = "marginaleffects"
-    )
-    expect_warning(out <- tb(), "no Jacobian", class = "spicy_fallback")
-    td <- broom::tidy(out)
-    z_rows(td[td$estimate_type == "ame", ])
-  })
+})
+
+# The Jacobian is read by marginaleffects::components(), which avg_slopes()
+# calls too: a mock of it stops the AME before the contrast, and the table
+# has no AME row left to look at. The helper is given what it would
+# receive from an AME whose Jacobian cannot be read.
+test_that("without a Jacobian every AME row with an SE is tested in z, with the reason", {
+  ame <- data.frame(
+    term = c("militaire", "x1", "x2"),
+    std.error = c(0.03, 0.005, NA)
+  )
+  w <- expect_warning(
+    df <- .glm_ame_contrast_df(
+      fit = NULL,
+      vc = NULL,
+      cluster = NULL,
+      jac = simpleError("no Jacobian"),
+      keep = rep(TRUE, 3L),
+      ame_table = ame
+    ),
+    class = "spicy_fallback"
+  )
+  expect_identical(df, rep(NA_real_, 3L))
+  # The row without SE (an aliased coefficient) is not named.
+  expect_match(
+    conditionMessage(w),
+    "z-test for `militaire`, `x1`.",
+    fixed = TRUE
+  )
+  expect_match(conditionMessage(w), "Reason: no Jacobian", fixed = TRUE)
 })

@@ -651,6 +651,16 @@ test_that("the refusals of the twin, one per branch", {
   )
   expect_error(table_outcome_svy(d, select = stype), "`outcome` is required")
   expect_error(table_outcome_svy(d, api00), "`select` is required")
+  err <- expect_error(
+    table_outcome_svy(d, api00, select = NULL),
+    class = "spicy_invalid_input"
+  )
+  expect_match(
+    conditionMessage(err),
+    "`select` selects no column",
+    fixed = TRUE
+  )
+  expect_match(conditionMessage(err), "where(is.factor)", fixed = TRUE)
   expect_error(
     table_outcome_svy(d, c(api00, api99), select = stype),
     "exactly one column"
