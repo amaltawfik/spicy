@@ -561,7 +561,8 @@
     "pseudo_r2_mcfadden (binomial, Poisson, negative binomial),",
     "pseudo_r2_nagelkerke (binomial, Poisson, negative binomial),",
     "pseudo_r2_tjur (binomial),",
-    "r2_deviance (nb, tw or a glm family but binomial), theta (nb()),",
+    "r2_deviance (nb() or tw() or a glm family other than binomial),",
+    "theta (nb()),",
     "alpha (nb()), phi (betar()), sigma (glm family or tw()), aic, aicc,",
     "bic, deviance, log_lik"
   ),
@@ -610,7 +611,7 @@
     "r2_deviance" %in% .glm_default_r2_kind(fit)
   },
   "not binomial" = function(fit) .glm_carries_r2_deviance(fit),
-  "nb, tw or a glm family but binomial" = function(fit) {
+  "nb() or tw() or a glm family other than binomial" = function(fit) {
     .glm_carries_r2_deviance(fit)
   },
   "with fixed_effects =" = function(fit) absorbs_fixed_effects(fit),

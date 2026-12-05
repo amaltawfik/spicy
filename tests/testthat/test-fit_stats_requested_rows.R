@@ -87,6 +87,10 @@ test_that("every class of the registry has a fixture, and every condition a pred
   expect_setequal(names(.REG_FIT_STATS_CONDITIONS), conds)
   expect_false(anyDuplicated(names(.REG_FIT_STATS_CONDITIONS)) > 0L)
   expect_true(all(vapply(.REG_FIT_STATS_CONDITIONS, is.function, logical(1))))
+  expect_identical(
+    .reg_cell_conditions(.REG_FIT_STATS[["gam"]])[["r2_deviance"]],
+    "nb() or tw() or a glm family other than binomial"
+  )
 })
 
 for (id in names(.CLASS_FIXTURES)) {
