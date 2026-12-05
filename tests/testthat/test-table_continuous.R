@@ -4302,7 +4302,7 @@ test_that("glance() without by returns NA test/ES, populated nobs", {
 
 test_that("ci = FALSE / show_n = FALSE render across every output (smoke matrix)", {
   skip_on_cran()
-  Sys.setenv(CLIPR_ALLOW = "TRUE")
+  withr::local_envvar(CLIPR_ALLOW = "TRUE")
   testthat::local_mocked_bindings(
     clipr_available = function(...) TRUE,
     write_clip = function(text, ...) invisible(text),
@@ -4563,7 +4563,7 @@ test_that("ci = FALSE / show_n = FALSE flow to excel and word", {
 test_that("clipboard text reflects ci = FALSE structurally", {
   skip_on_cran()
   skip_if_not_installed("clipr")
-  Sys.setenv(CLIPR_ALLOW = "TRUE")
+  withr::local_envvar(CLIPR_ALLOW = "TRUE")
   captured <- new.env()
   testthat::local_mocked_bindings(
     clipr_available = function(...) TRUE,
@@ -4643,7 +4643,7 @@ test_that("every align value renders cleanly across every rendered engine", {
   # word, excel, clipboard). Default tests cover the "decimal"
   # branch; this matrix smoke-tests the three alternatives so a
   # silent regression in any branch is caught.
-  Sys.setenv(CLIPR_ALLOW = "TRUE")
+  withr::local_envvar(CLIPR_ALLOW = "TRUE")
   testthat::local_mocked_bindings(
     clipr_available = function(...) TRUE,
     write_clip = function(text, ...) invisible(text),
@@ -5711,7 +5711,7 @@ test_that("show_columns overrules a contradictory show_n / ci", {
 
 test_that("show_columns reaches every output engine with the same columns", {
   skip_on_cran()
-  Sys.setenv(CLIPR_ALLOW = "TRUE")
+  withr::local_envvar(CLIPR_ALLOW = "TRUE")
   testthat::local_mocked_bindings(
     clipr_available = function(...) TRUE,
     write_clip = function(text, ...) invisible(text),
