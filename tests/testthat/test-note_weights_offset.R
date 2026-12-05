@@ -206,6 +206,26 @@ test_that("weights or an offset held as values: the sentence without a name", {
   )
 })
 
+test_that("weights held as values, read from the call when the model frame has none", {
+  # multinom()'s model frame keeps no "(weights)" column: the values the
+  # call holds decide whether the fit is weighted.
+  skip_if_not_installed("nnet")
+  d <- wo_data()
+  d$o3 <- cut(d$y, 3, labels = c("lo", "mid", "hi"))
+  fit_w <- function(w) {
+    do.call(
+      nnet::multinom,
+      list(o3 ~ x, data = d, weights = w, trace = FALSE)
+    )
+  }
+  expect_match(
+    wo_note(fit_w(d$w)),
+    "Multinomial logistic regression. Weighted fit. Reference outcome",
+    fixed = TRUE
+  )
+  expect_no_match(wo_note(fit_w(rep(2, nrow(d)))), "Weight", fixed = TRUE)
+})
+
 test_that("the weights of a brms formula are read from its response", {
   fake <- function(f) {
     structure(list(formula = list(formula = f)), class = "brmsfit")
