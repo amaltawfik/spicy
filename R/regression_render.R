@@ -275,6 +275,43 @@ render_regression_table <- function(
   term_meta <- .reg_term_meta(coefs)
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
+  # An intercept with no value in any displayed column of any model (a
+  # table of AME columns alone) leaves the display, typed view included.
+  # tidy() and the long output keep its row. A table it would empty keeps it.
+  icpt <- which(term_meta$is_intercept %in% TRUE)
+  blank <- vapply(
+    icpt,
+    function(i) {
+      v <- unlist(build_body_row(
+        term_meta[i, , drop = FALSE],
+        coefs,
+        col_spec,
+        model_ids,
+        label_map,
+        show_columns,
+        reference_label = reference_label,
+        reference_style = reference_style,
+        group_factor_levels = group_factor_levels,
+        stars_map = stars_map,
+        digits = digits,
+        p_digits = p_digits,
+        effect_size_digits = effect_size_digits,
+        fit_digits = fit_digits,
+        decimal_mark = decimal_mark,
+        labels = labels,
+        re_columns = re_columns
+      )[-1L])
+      all(is.na(v) | !nzchar(trimws(v)))
+    },
+    logical(1)
+  )
+  drop_terms <- term_meta$term[icpt[blank]]
+  if (length(drop_terms) && !all(term_meta$term %in% drop_terms)) {
+    coefs <- coefs[!coefs$term %in% drop_terms, , drop = FALSE]
+    aligned$coefs_aligned <- coefs
+    term_meta <- term_meta[!term_meta$term %in% drop_terms, , drop = FALSE]
+  }
+
   ref_level_map <- aligned$factor_ref_levels %||%
     setNames(character(0), character(0))
 

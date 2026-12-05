@@ -414,7 +414,9 @@ matching any pattern are removed, with the exemptions of \code{keep}.
 Mutually exclusive with \code{keep}. Default \code{NULL}.}
 
 \item{show_intercept}{Whether to display the intercept row.
-Default \code{TRUE} (APA convention). Hide via \code{FALSE}.}
+Default \code{TRUE} (APA convention). Hide via \code{FALSE}. The row shows
+only when a displayed column has a value for it (not in a table of
+AME columns alone, for instance).}
 
 \item{show_thresholds}{Ordinal models only: \code{TRUE} (default) shows
 the cut-points as a \code{Thresholds} block of rows, \code{FALSE} gives them
