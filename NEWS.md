@@ -1891,6 +1891,14 @@
   and `show_intercept = FALSE` kept them. `tidy()` now marks them in
   `is_intercept`.
 
+* `table_regression()`: a table of AME columns alone no longer shows
+  an empty intercept row. The row shows when a displayed column has a
+  value for it. `tidy()` and `output = "long"` keep it.
+
+* `table_regression()`: under `exponentiate = TRUE`, the note says that
+  the coefficients are exponentiated only when the table shows their
+  estimate, standard error or interval.
+
 * `table_regression()`: the standard-error note writes each model's
   label in lower case after the model's name ("Model 1: robust (HC1)"),
   as the other sentences of the note do. A label that opens with an
