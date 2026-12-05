@@ -2326,7 +2326,9 @@ build_gee_footer_block_from_frames <- function(frames, decimal_mark = ".") {
 #   flexsurv:   "Distribution: Weibull; shape = 1.33, scale = 531.05."
 #
 # `show_fit_stats`: when it holds "concordance", the C is a row of the
-# table and leaves the note, so the number is printed in one place.
+# table and leaves the note, so the number is printed in one place; when
+# it holds "sigma", the survreg scale is the sigma row and leaves the note
+# the same way, which then gives the distribution alone.
 build_survival_footer_block_from_frames <- function(
   frames,
   decimal_mark = ".",
@@ -2336,10 +2338,16 @@ build_survival_footer_block_from_frames <- function(
     return(NULL)
   }
   concordance_row <- "concordance" %in% show_fit_stats
+  scale_row <- "sigma" %in% show_fit_stats
 
   per_model <- lapply(seq_along(frames), function(i) {
     f <- frames[[i]]
-    txt <- .format_survival_for_frame(f, decimal_mark, concordance_row)
+    txt <- .format_survival_for_frame(
+      f,
+      decimal_mark,
+      concordance_row,
+      scale_row
+    )
     if (is.null(txt)) NULL else list(idx = i, text = txt)
   })
   per_model <- Filter(Negate(is.null), per_model)
@@ -2377,7 +2385,8 @@ build_survival_footer_block_from_frames <- function(
 .format_survival_for_frame <- function(
   frame,
   decimal_mark = ".",
-  concordance_row = FALSE
+  concordance_row = FALSE,
+  scale_row = FALSE
 ) {
   cls <- frame$info$class %||% ""
   if (cls %in% c("coxph", "cph", "svycoxph")) {
@@ -2386,7 +2395,7 @@ build_survival_footer_block_from_frames <- function(
     }
     .format_coxph_survival(frame, decimal_mark)
   } else if (cls == "survreg") {
-    .format_survreg_survival(frame, decimal_mark)
+    .format_survreg_survival(frame, decimal_mark, scale_row)
   } else if (cls == "flexsurvreg") {
     .format_flexsurv_survival(frame, decimal_mark)
   } else {
@@ -2437,7 +2446,11 @@ build_survival_footer_block_from_frames <- function(
 }
 
 
-.format_survreg_survival <- function(frame, decimal_mark = ".") {
+.format_survreg_survival <- function(
+  frame,
+  decimal_mark = ".",
+  scale_row = FALSE
+) {
   dist <- frame$info$extras$distribution
   scale <- frame$info$extras$scale_parameter
   parts <- character(0)
@@ -2447,7 +2460,7 @@ build_survival_footer_block_from_frames <- function(
       spicy_fmt("note_survival_distribution", .surv_note_dist(dist))
     )
   }
-  if (!is.null(scale) && is.finite(scale)) {
+  if (!scale_row && !is.null(scale) && is.finite(scale)) {
     parts <- c(
       parts,
       spicy_fmt("note_survival_scale", .footer_num(scale, 2L, decimal_mark))

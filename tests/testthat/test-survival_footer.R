@@ -113,6 +113,20 @@ test_that("survival footer fires for survreg with distribution + scale", {
   expect_match(out, nb("scale = "), fixed = TRUE)
 })
 
+test_that("with the sigma row shown, the survreg note gives the distribution alone", {
+  fit <- .fit_survreg_sf()
+  tbl <- table_regression(fit, show_fit_stats = c("nobs", "sigma"))
+  out <- paste(utils::capture.output(print(tbl)), collapse = "\n")
+  expect_match(out, "Distribution: Weibull. ", fixed = TRUE)
+  expect_no_match(out, nb("scale = "), fixed = TRUE)
+  df <- as.data.frame(tbl)
+  expect_equal(
+    df[["B"]][df$variable == "sigma" & df$.row_role == "fit_stat"],
+    unname(fit$scale),
+    tolerance = 1e-12
+  )
+})
+
 
 # ---- 4. flexsurv: distribution + aux parameters --------------------------
 

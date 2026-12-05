@@ -142,9 +142,10 @@
 #'     the note, which otherwise gives it with its standard error. `cph`
 #'     fits have no concordance row or note.
 #'   \item `"sigma"`: for `survreg`, the scale \eqn{\sigma}{sigma} of the
-#'     model, blank when strata give one scale per stratum. Asked for in a
-#'     table where every `survreg` fit is stratified, it is refused. See
-#'     [table_regression_tokens].
+#'     model, blank when strata give one scale per stratum. When the row
+#'     is shown, the scale leaves the note, which then names the
+#'     distribution alone. Asked for in a table where every `survreg` fit
+#'     is stratified, it is refused. See [table_regression_tokens].
 #' }
 #'
 #' @section Tied event times and the survival estimands:
