@@ -398,13 +398,46 @@ test_that("docx target: tinytable prints labels, levels and title as typed", {
     .with_pandoc_to("docx", tinytable::save_tt(rg, output = "markdown"))
   )
   rmd <- paste(rmd, collapse = "\n")
-  expect_match(rmd, " 1\\. Yes ", fixed = TRUE)
-  expect_match(rmd, " \\- de 18 ans ", fixed = TRUE)
+  expect_match(rmd, "1\\. Yes ", fixed = TRUE)
+  expect_match(rmd, "\\- de 18 ans ", fixed = TRUE)
   expect_match(md, "Title \\*t\\* \\$a\\$", fixed = TRUE)
   # Printed in a terminal, the grid is plain text, as typed.
   txt <- paste(tinytable::save_tt(tt, output = "markdown"), collapse = "\n")
   expect_match(txt, "Lab **b**", fixed = TRUE)
   expect_match(txt, "b_c_", fixed = TRUE)
+})
+
+test_that("docx target: tinytable levels keep their indent as no-break spaces", {
+  # pandoc strips the leading spaces of a grid cell, which is how
+  # tinytable writes `style_tt(indent = )`: the levels of a factor lost
+  # their indent in Word.
+  skip_if_not_installed("tinytable")
+  d <- data.frame(
+    y = c(1, 3, 2, 5, 4, 6),
+    arm = factor(rep(c("Control", "Drug"), 3))
+  )
+  rg <- table_regression(lm(y ~ arm, data = d), output = "tinytable")
+  nb4 <- strrep(" ", 4)
+  md <- withr::with_options(
+    list(knitr.in.progress = TRUE),
+    .with_pandoc_to("docx", tinytable::save_tt(rg, output = "markdown"))
+  )
+  md <- paste(md, collapse = "\n")
+  expect_match(md, paste0("| ", nb4, "Control (ref.)"), fixed = TRUE)
+  expect_match(md, paste0("| ", nb4, "Drug "), fixed = TRUE)
+  # The descriptive tables, whose levels already open with the spaces,
+  # keep four of them, not eight.
+  tc <- table_categorical(d, select = arm, output = "tinytable")
+  md <- withr::with_options(
+    list(knitr.in.progress = TRUE),
+    .with_pandoc_to("docx", tinytable::save_tt(tc, output = "markdown"))
+  )
+  md <- paste(md, collapse = "\n")
+  expect_match(md, paste0("| ", nb4, "Control"), fixed = TRUE)
+  expect_false(grepl(strrep(" ", 5), md, fixed = TRUE))
+  # Printed in a terminal, the grid keeps tinytable's own indent.
+  txt <- paste(tinytable::save_tt(rg, output = "markdown"), collapse = "\n")
+  expect_match(txt, "|  Control (ref.)", fixed = TRUE)
 })
 
 test_that("the pandoc escape takes the list marker off a cell", {

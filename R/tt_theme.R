@@ -1098,11 +1098,47 @@
         if (length(tbl@caption)) {
           tbl@caption <- .spicy_pandoc_escape(tbl@caption)
         }
+        tbl <- .spicy_tt_md_indent(tbl)
       }
       tbl
     },
     output = "markdown"
   )
+}
+
+# The indented cells of a markdown grid in a document. tinytable writes
+# `style_tt(indent = )` as ASCII spaces before the text, and pandoc strips
+# them from a grid cell: the factor levels of a regression table lost
+# their indent in Word. The indent is written instead as four no-break
+# spaces per level in the cell, as the descriptive tables write theirs
+# (`.spicy_tt_indent()`), whose cells already open with them and are left
+# as they are. The styles are still the pending `style_tt()` calls at
+# this step: the indent is taken off each, so that tinytable adds
+# nothing, and the cells are placed by data row.
+.spicy_tt_md_indent <- function(tbl) {
+  nbsp <- intToUtf8(0xA0)
+  for (k in seq_along(tbl@lazy_style)) {
+    e <- tbl@lazy_style[[k]]
+    ind <- if (is.call(e)) suppressWarnings(as.integer(e[["indent"]]))
+    if (
+      length(ind) != 1L ||
+        is.na(ind) ||
+        ind < 1L ||
+        !is.numeric(e[["i"]]) ||
+        !is.numeric(e[["j"]])
+    ) {
+      next
+    }
+    at <- tbl@index_body[e[["i"]]]
+    for (j in e[["j"]]) {
+      cell <- tbl@data_body[[j]][at]
+      add <- !startsWith(cell, nbsp)
+      tbl@data_body[[j]][at[add]] <- paste0(strrep(nbsp, 4L * ind), cell[add])
+    }
+    e[["indent"]] <- NULL
+    tbl@lazy_style[[k]] <- e
+  }
+  tbl
 }
 
 # Pandoc's markdown that prints as typed: the characters that open
