@@ -1537,6 +1537,15 @@
 #'   surrounding document and lets editorial conventions (Nature,
 #'   APA-strict, journal-specific) be applied without modifying the
 #'   call site.
+#' @param word_append Logical. `FALSE` (the default) writes a new
+#'   document, replacing any file at `word_path`. `TRUE` adds the table
+#'   at the end of the file at `word_path`, on a new page, with its
+#'   numbered caption and its note; the tables already there are left
+#'   unchanged, and the caption numbers run on. Tables of different
+#'   functions can share one file this way. If no file exists yet, it
+#'   is created. `word_template` is read only when the file is created:
+#'   given with `word_append = TRUE` for an existing file, it is ignored
+#'   with a warning.
 #' @param user_na Logical. If `TRUE` (the default), declared missing
 #'   values in the row variables and in `by` are treated as missing:
 #'   they join the `"(Missing)"` level under `drop_na = FALSE`, and
@@ -2145,6 +2154,7 @@ table_categorical <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   user_na = TRUE,
   style = NULL,
   v_digits
@@ -3731,11 +3741,12 @@ table_categorical <- function(
 
     if (output == "word") {
       .check_output_path(word_path, output)
+      validate_logical_scalar(word_append, "word_append")
       ft <- build_flextable_oneway(report_wide_char)
       # Same title the console prints, from the same helper: a table
       # that names itself on screen names itself in the document too.
       ft <- .spicy_ft_word_caption(ft, .categorical_title(NULL))
-      return(.spicy_save_docx(ft, word_path, word_template))
+      return(.spicy_save_docx(ft, word_path, word_template, word_append))
     }
 
     # Clipboard text is NOT decimal-padded: the padding character of
@@ -6053,9 +6064,10 @@ table_categorical <- function(
 
   if (output == "word") {
     .check_output_path(word_path, output)
+    validate_logical_scalar(word_append, "word_append")
     ft <- build_flextable(merge_ci_inline(report_wide_char))
     ft <- .spicy_ft_word_caption(ft, .categorical_title(by_note))
-    return(.spicy_save_docx(ft, word_path, word_template))
+    return(.spicy_save_docx(ft, word_path, word_template, word_append))
   }
 
   # Extend headers with CI columns for data/export formats. The headers

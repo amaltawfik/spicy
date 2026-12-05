@@ -545,10 +545,43 @@
   )
 }
 
+# Whether a Word route adds its table to the file at `word_path` rather
+# than writing a new one: `word_append = TRUE` and a file already there.
+# Absent, the file is created as without `word_append`, silently, as
+# `cat(append = TRUE)` does.
+.spicy_word_appends <- function(word_path, word_append) {
+  isTRUE(word_append) && !is.null(word_path) && file.exists(word_path)
+}
+
 # The document a Word route writes into: the user's `word_template`, or
 # officer's stock document. One helper for every table function that
 # writes Word, so the check on the path and its message are the same.
-.spicy_word_doc <- function(word_template = NULL) {
+#
+# When the table is appended (`.spicy_word_appends()`), the document is
+# the file at `word_path`, read back, with a page break after its last
+# table: each table added starts a new page, the first of the two
+# placements of APA 7 (section 7.6, one table per page). The tables
+# already there are left as they are, and their captions keep counting
+# through the same SEQ field. A template applies to the document as a
+# whole and is read only when the file is created, so one given here is
+# ignored with a warning.
+.spicy_word_doc <- function(
+  word_template = NULL,
+  word_path = NULL,
+  word_append = FALSE
+) {
+  if (.spicy_word_appends(word_path, word_append)) {
+    if (!is.null(word_template) && nzchar(word_template)) {
+      .warn_ignored(
+        "word_template",
+        paste(
+          "when `word_append = TRUE` adds to an existing file: a template",
+          "is read only when the file is created"
+        )
+      )
+    }
+    return(officer::body_add_break(officer::read_docx(path = word_path)))
+  }
   if (is.null(word_template) || !nzchar(word_template)) {
     return(officer::read_docx())
   }
@@ -563,13 +596,21 @@
 
 # Write the flextable of a descriptive table to `word_path`: through
 # `save_as_docx()` as before without a template, appended to the body
-# of the template otherwise.
-.spicy_save_docx <- function(ft, word_path, word_template = NULL) {
-  if (is.null(word_template) || !nzchar(word_template)) {
+# of the template or of the existing file (`word_append`) otherwise.
+.spicy_save_docx <- function(
+  ft,
+  word_path,
+  word_template = NULL,
+  word_append = FALSE
+) {
+  if (
+    (is.null(word_template) || !nzchar(word_template)) &&
+      !.spicy_word_appends(word_path, word_append)
+  ) {
     flextable::save_as_docx(ft, path = word_path)
   } else {
     doc <- flextable::body_add_flextable(
-      .spicy_word_doc(word_template),
+      .spicy_word_doc(word_template, word_path, word_append),
       value = ft,
       align = "center"
     )

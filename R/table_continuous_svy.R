@@ -898,6 +898,7 @@ table_continuous_svy <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -1551,6 +1552,7 @@ table_continuous_svy <- function(
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
+      word_append = word_append,
       note = table_note,
       structured = structured
     ))

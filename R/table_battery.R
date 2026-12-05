@@ -424,6 +424,7 @@ table_battery <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   style = NULL
 ) {
   # `select` has no default: the items ARE the battery.
@@ -781,6 +782,7 @@ table_battery <- function(
     clipboard_delim = clipboard_delim,
     word_path = word_path,
     word_template = word_template,
+    word_append = word_append,
     by_name = by_name,
     by_note = by_note,
     nobs = data.frame(
@@ -845,6 +847,7 @@ table_battery <- function(
   clipboard_delim,
   word_path,
   word_template,
+  word_append = FALSE,
   by_name,
   by_note,
   class,
@@ -948,6 +951,7 @@ table_battery <- function(
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
+      word_append = word_append,
       note = note_txt,
       header_layout = .mr_header_layout(cols),
       clipboard_label = "Battery table copied to clipboard.",

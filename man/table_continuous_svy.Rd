@@ -38,6 +38,7 @@ table_continuous_svy(
   clipboard_delim = "\\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -351,6 +352,16 @@ delegation keeps the rendered caption consistent with the
 surrounding document and lets editorial conventions (Nature,
 APA-strict, journal-specific) be applied without modifying the
 call site.}
+
+\item{word_append}{Logical. \code{FALSE} (the default) writes a new
+document, replacing any file at \code{word_path}. \code{TRUE} adds the table
+at the end of the file at \code{word_path}, on a new page, with its
+numbered caption and its note; the tables already there are left
+unchanged, and the caption numbers run on. Tables of different
+functions can share one file this way. If no file exists yet, it
+is created. \code{word_template} is read only when the file is created:
+given with \code{word_append = TRUE} for an existing file, it is ignored
+with a warning.}
 
 \item{verbose}{Logical. If \code{TRUE}, a message (class \code{spicy_info})
 names the non-numeric columns left out (default: \code{FALSE}).}

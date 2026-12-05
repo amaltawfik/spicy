@@ -212,7 +212,8 @@ table_stack <- function(
   excel_sheet = NULL,
   clipboard_delim = "\t",
   word_path = NULL,
-  word_template = NULL
+  word_template = NULL,
+  word_append = FALSE
 ) {
   output <- spicy_match_arg(output)
   validate_caption_arg(title, "title")
@@ -221,7 +222,7 @@ table_stack <- function(
   note_add <- .note_raw_arg(note_add)
   note_source <- .note_raw_arg(note_source)
   .warn_ignored_output_args(output, names(match.call()))
-  validate_output_resources(output, excel_path, word_path)
+  validate_output_resources(output, excel_path, word_path, word_append)
   tables <- rlang::list2(...)
   .stack_check_tables(tables)
   .stack_check_compatible(tables)
@@ -238,7 +239,8 @@ table_stack <- function(
     excel_sheet = excel_sheet,
     clipboard_delim = clipboard_delim,
     word_path = word_path,
-    word_template = word_template
+    word_template = word_template,
+    word_append = word_append
   )
 }
 
@@ -712,6 +714,7 @@ table_stack <- function(
   clipboard_delim,
   word_path,
   word_template,
+  word_append = FALSE,
   machine = NULL
 ) {
   old <- .stack_language_options(tables)
@@ -751,7 +754,8 @@ table_stack <- function(
     excel_sheet = excel_sheet,
     clipboard_delim = clipboard_delim,
     word_path = word_path,
-    word_template = word_template
+    word_template = word_template,
+    word_append = word_append
   )
 }
 
@@ -762,7 +766,8 @@ table_stack <- function(
   excel_sheet = NULL,
   clipboard_delim = "\t",
   word_path = NULL,
-  word_template = NULL
+  word_template = NULL,
+  word_append = FALSE
 ) {
   # The object returned keeps the note as printed, a raw note as typed.
   plain <- st
@@ -777,7 +782,7 @@ table_stack <- function(
     flextable = output_flextable(st),
     excel = output_excel(st, excel_path, excel_sheet),
     clipboard = output_clipboard(st, clipboard_delim),
-    word = output_word(st, word_path, word_template)
+    word = output_word(st, word_path, word_template, word_append)
   )
 }
 

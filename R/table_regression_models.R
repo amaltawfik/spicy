@@ -816,6 +816,7 @@
   "clipboard_delim",
   "word_path",
   "word_template",
+  "word_append",
   "style",
   "fallback"
 )

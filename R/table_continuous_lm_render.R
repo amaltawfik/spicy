@@ -735,6 +735,7 @@ export_continuous_lm_table <- function(
   clipboard_delim,
   word_path,
   word_template = NULL,
+  word_append = FALSE,
   note = NULL,
   title = NULL,
   labels = NULL,
@@ -751,6 +752,7 @@ export_continuous_lm_table <- function(
   }
   if (identical(output, "word")) {
     .check_output_path(word_path, output, call = call)
+    validate_logical_scalar(word_append, "word_append", call = call)
   }
   ci_pct <- .lm_ci_pct(ci_level)
   ci_ll <- .lm_key_ci_ll(ci_pct)
@@ -1352,7 +1354,7 @@ export_continuous_lm_table <- function(
       # names the grouping variable, which nothing else in the
       # document states.
       ft <- .spicy_ft_word_caption(ft, title)
-      return(.spicy_save_docx(ft, word_path, word_template))
+      return(.spicy_save_docx(ft, word_path, word_template, word_append))
     }
 
     # Tag with the shared `spicy_flextable` sub-class + stash the raw

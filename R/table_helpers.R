@@ -1373,6 +1373,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   clipboard_delim = "clipboard",
   word_path = "word",
   word_template = "word",
+  word_append = "word",
   blank_na_wide = "data.frame"
 )
 

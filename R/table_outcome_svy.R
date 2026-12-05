@@ -223,6 +223,7 @@ table_outcome_svy <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   user_na = TRUE,
   style = NULL
 ) {
@@ -817,6 +818,7 @@ table_outcome_svy <- function(
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
+      word_append = word_append,
       note = table_note,
       structured = structured
     ))

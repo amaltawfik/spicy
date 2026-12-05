@@ -2847,6 +2847,9 @@ test_that("every file output of the family returns its path, invisibly", {
   skip_if_not_installed("flextable")
   skip_if_not_installed("officer")
   builders <- .fo_builders()
+  svy <- requireNamespace("survey", quietly = TRUE) &&
+    utils::packageVersion("survey") >= "4.5"
+  expect_length(builders, 7L + 2L * svy)
   dir <- withr::local_tempdir()
   for (fn in names(builders)) {
     xl <- file.path(dir, paste0(fn, ".xlsx"))
@@ -2859,6 +2862,48 @@ test_that("every file output of the family returns its path, invisibly", {
     expect_false(res$visible, info = paste(fn, "word"))
     expect_identical(res$value, wd, info = paste(fn, "word"))
     expect_true(file.exists(wd), info = paste(fn, "word"))
+    # `word_append = TRUE` adds a second table to the same file.
+    res <- withVisible(
+      builders[[fn]]("word", word_path = wd, word_append = TRUE)
+    )
+    expect_false(res$visible, info = paste(fn, "word_append"))
+    expect_identical(res$value, wd, info = paste(fn, "word_append"))
+    s <- officer::docx_summary(officer::read_docx(wd))
+    expect_identical(
+      length(unique(s$table_index[s$content_type == "table cell"])),
+      2L,
+      info = paste(fn, "word_append")
+    )
+  }
+  # Every exported function that writes Word takes `word_append`, off by
+  # default: a function left out of the lot is caught here.
+  ns <- asNamespace("spicy")
+  writers <- Filter(
+    function(fn) {
+      f <- get(fn, envir = ns)
+      is.function(f) && "word_path" %in% names(formals(f))
+    },
+    getNamespaceExports("spicy")
+  )
+  expect_setequal(
+    writers,
+    c(
+      "table_battery",
+      "table_battery_svy",
+      "table_categorical",
+      "table_categorical_svy",
+      "table_continuous",
+      "table_continuous_lm",
+      "table_continuous_svy",
+      "table_multiresponse",
+      "table_outcome",
+      "table_outcome_svy",
+      "table_regression",
+      "table_stack"
+    )
+  )
+  for (fn in writers) {
+    expect_identical(formals(get(fn, envir = ns))$word_append, FALSE, info = fn)
   }
 })
 
@@ -3271,10 +3316,20 @@ test_that("an argument typed with no effect warns, naming only itself", {
       table_continuous_svy(des, select = bmi, by = sex, ...)
     }
   }
+  expect_length(
+    calls,
+    7L +
+      2L *
+        (requireNamespace("survey", quietly = TRUE) &&
+          utils::packageVersion("survey") >= "4.5")
+  )
   for (fn in names(calls)) {
     w <- ignored(calls[[fn]](word_path = path_docx))
     expect_length(w, 1L)
     expect_match(w, "`word_path` is ignored", fixed = TRUE, info = fn)
+    w <- ignored(calls[[fn]](word_append = TRUE))
+    expect_length(w, 1L)
+    expect_match(w, "`word_append` is ignored", fixed = TRUE, info = fn)
     w <- ignored(calls[[fn]](excel_path = path_xlsx))
     expect_length(w, 1L)
     expect_match(w, "`excel_path` is ignored", fixed = TRUE, info = fn)

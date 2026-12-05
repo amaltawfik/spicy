@@ -42,6 +42,7 @@ dispatch_regression_output <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   labels = NULL
 ) {
   output <- match.arg(
@@ -69,7 +70,7 @@ dispatch_regression_output <- function(
     flextable = output_flextable(rendered),
     excel = output_excel(rendered, excel_path, excel_sheet),
     clipboard = output_clipboard(rendered, clipboard_delim),
-    word = output_word(rendered, word_path, word_template),
+    word = output_word(rendered, word_path, word_template, word_append),
     # nocov start -- defensive: match.arg() above forbids any other
     # value, so this branch is unreachable in practice.
     spicy_abort(
@@ -3235,7 +3236,12 @@ clipboard_payload <- function(rendered, clipboard_delim) {
 
 # ---- word ----------------------------------------------------------------
 
-output_word <- function(rendered, word_path, word_template = NULL) {
+output_word <- function(
+  rendered,
+  word_path,
+  word_template = NULL,
+  word_append = FALSE
+) {
   if (
     !spicy_pkg_available("flextable") ||
       !spicy_pkg_available("officer")
@@ -3283,7 +3289,7 @@ output_word <- function(rendered, word_path, word_template = NULL) {
   # whether the user supplied a custom template or not. The caption
   # stays with the table through the keep-with-next that `paginate()`
   # sets above; flextable no longer reads a `keepnext` argument.
-  doc <- .spicy_word_doc(word_template)
+  doc <- .spicy_word_doc(word_template, word_path, word_append)
   doc <- flextable::body_add_flextable(
     doc,
     value = ft,

@@ -965,6 +965,7 @@ table_continuous <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -2122,6 +2123,7 @@ table_continuous <- function(
         clipboard_delim = clipboard_delim,
         word_path = word_path,
         word_template = word_template,
+        word_append = word_append,
         note = table_note,
         es_ci = isTRUE(attr(result, "show_effect_size_ci")),
         structured = structured
@@ -4196,6 +4198,7 @@ export_desc_table <- function(
   clipboard_delim,
   word_path,
   word_template = NULL,
+  word_append = FALSE,
   note = NULL,
   header_layout = NULL,
   clipboard_label = NULL,
@@ -4229,6 +4232,7 @@ export_desc_table <- function(
   }
   if (output == "word") {
     .check_output_path(word_path, output, call = call)
+    validate_logical_scalar(word_append, "word_append", call = call)
   }
   # The header layer, parameterized. Three closures -- how a bound key
   # is shortened for the engines, what header a key prints, and which
@@ -4836,7 +4840,7 @@ export_desc_table <- function(
     if (output == "word") {
       # Same title the console prints, from the same helper.
       ft <- .spicy_ft_word_caption(ft, title)
-      return(.spicy_save_docx(ft, word_path, word_template))
+      return(.spicy_save_docx(ft, word_path, word_template, word_append))
     }
 
     # Same title the console prints, from the same helper.

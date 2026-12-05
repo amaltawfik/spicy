@@ -4922,6 +4922,7 @@ validate_output_resources <- function(
   output,
   excel_path,
   word_path,
+  word_append = FALSE,
   call = rlang::caller_env()
 ) {
   if (identical(output, "excel")) {
@@ -4942,6 +4943,7 @@ validate_output_resources <- function(
 
   if (identical(output, "word")) {
     .check_output_path(word_path, output, call = call)
+    validate_logical_scalar(word_append, "word_append", call = call)
     if (!spicy_pkg_available("flextable")) {
       # nocov start
       spicy_abort(

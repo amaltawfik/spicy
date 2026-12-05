@@ -1839,6 +1839,7 @@ table_regression <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   style = NULL,
   fallback = NULL
 ) {
@@ -2902,7 +2903,7 @@ table_regression <- function(
 
   # Phase F -- output-dependent resource validation (file paths,
   # optional packages). Fires only for the selected output.
-  validate_output_resources(output, excel_path, word_path)
+  validate_output_resources(output, excel_path, word_path, word_append)
 
   # ====================================================================
   # End of validation cascade. Recycle vcov / cluster across models.
@@ -4400,6 +4401,7 @@ table_regression <- function(
     clipboard_delim = clipboard_delim,
     word_path = word_path,
     word_template = word_template,
+    word_append = word_append,
     labels = var_labs$terms
   )
 }

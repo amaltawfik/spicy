@@ -85,7 +85,8 @@
   "excel_sheet",
   "clipboard_delim",
   "word_path",
-  "word_template"
+  "word_template",
+  "word_append"
 )
 
 # `call` is the match.call() of table_regression(), `env` its frame (the
@@ -137,6 +138,7 @@
     output,
     arg("excel_path"),
     arg("word_path"),
+    arg("word_append"),
     call = env
   )
 
@@ -382,6 +384,7 @@
     clipboard_delim = arg("clipboard_delim"),
     word_path = arg("word_path"),
     word_template = arg("word_template"),
+    word_append = arg("word_append"),
     machine = list(ids = ids, term_order = term_order)
   )
 }

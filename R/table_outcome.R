@@ -877,6 +877,7 @@ table_outcome <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   user_na = TRUE,
   style = NULL,
   by
@@ -1486,6 +1487,7 @@ table_outcome <- function(
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
+      word_append = word_append,
       note = table_note,
       es_ci = isTRUE(effect_size_ci),
       structured = structured

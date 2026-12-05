@@ -770,6 +770,7 @@ table_categorical_svy <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   user_na = TRUE,
   style = NULL
 ) {
@@ -1485,6 +1486,7 @@ table_categorical_svy <- function(
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
+      word_append = word_append,
       note = table_note,
       header_layout = layout,
       clipboard_label = "Categorical table copied to clipboard.",
