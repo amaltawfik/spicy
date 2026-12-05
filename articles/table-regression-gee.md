@@ -183,32 +183,37 @@ table_regression(
 )
 #> Population-averaged linear regression (GEE) comparison: Weight
 #> 
-#>                       Independence           Exchangeable           AR(1)      
-#>                   ─────────────────────  ─────────────────────  ────────────── 
-#>  Variable       │    B       SE     p       B       SE     p       B       SE  
-#> ────────────────┼──────────────────────────────────────────────────────────────
-#>  (Intercept)    │    15.42  1.03  <.001     15.42  1.03  <.001     18.13  0.94 
-#>  Time           │     6.95  0.08  <.001      6.94  0.08  <.001      6.73  0.08 
-#>  Cu:            │                                                              
-#>    Cu000 (ref.) │      –     –     –          –     –     –          –     –   
-#>    Cu035        │    -0.86  1.57   .583     -0.84  1.56   .593     -0.47  1.44 
-#>    Cu175        │     1.76  1.88   .350      1.77  1.88   .345      1.21  1.79 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n              │   861                    861                    861          
-#>  Groups (Pig)   │    72                     72                     72          
-#>  QIC            │ 43158.6                43158.7                45131.0        
-#>  QICu           │ 43107.2                43107.6                45087.0        
+#>                       Independence           Exchangeable      
+#>                   ─────────────────────  ───────────────────── 
+#>  Variable       │    B       SE     p       B       SE     p   
+#> ────────────────┼──────────────────────────────────────────────
+#>  (Intercept)    │    15.42  1.03  <.001     15.42  1.03  <.001 
+#>  Time           │     6.95  0.08  <.001      6.94  0.08  <.001 
+#>  Cu:            │                                              
+#>    Cu000 (ref.) │      –     –     –          –     –     –    
+#>    Cu035        │    -0.86  1.57   .583     -0.84  1.56   .593 
+#>    Cu175        │     1.76  1.88   .350      1.77  1.88   .345 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n              │   861                    861                 
+#>  Groups (Pig)   │    72                     72                 
+#>  QIC            │ 43158.6                43158.7               
+#>  QICu           │ 43107.2                43107.6               
 #> 
-#>                   AR(1) 
-#>                   ───── 
-#>  Variable       │ p (B) 
-#> ────────────────┼───────
-#>  (Intercept)    │ <.001 
-#>  Time           │ <.001 
-#>  Cu:            │       
-#>    Cu000 (ref.) │  –    
-#>    Cu035        │  .744 
-#>    Cu175        │  .500 
+#>                           AR(1)         
+#>                   ───────────────────── 
+#>  Variable       │    B       SE     p   
+#> ────────────────┼───────────────────────
+#>  (Intercept)    │    18.13  0.94  <.001 
+#>  Time           │     6.73  0.08  <.001 
+#>  Cu:            │                       
+#>    Cu000 (ref.) │      –     –     –    
+#>    Cu035        │    -0.47  1.44   .744 
+#>    Cu175        │     1.21  1.79   .500 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n              │   861                 
+#>  Groups (Pig)   │    72                 
+#>  QIC            │ 45131.0               
+#>  QICu           │ 45087.0               
 #> 
 #> Note. Population-averaged linear regression (GEE) models. Independence: GEE working correlation: independence. Exchangeable: GEE working correlation: exchangeable (alpha = 0.77). AR(1): GEE working correlation: ar1 (alpha = 0.94). Std. errors: robust sandwich (GEE), clusters by Pig. QIC = quasi-likelihood under the independence model criterion; QICu = quasi-likelihood under the independence model criterion, penalized by the number of parameters.
 ```
@@ -425,7 +430,7 @@ table_regression(
 #>  Groups (subject) │ 111                                
 #>  Max cluster size │   4                                
 #> 
-#> Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Std. errors: robust sandwich (GEE), clusters by subject. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
+#> Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Std. errors: robust sandwich (GEE), clusters by subject. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors. AME = average marginal effect; CI = confidence interval.
 ```
 
 The AME column reads on the probability scale: 0.24 for the treatment

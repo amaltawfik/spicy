@@ -126,6 +126,7 @@ table (<code>"default"</code>), a wide or long numeric <code>data.frame</code>
 <span>  <span class="va">select</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  levels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  level_headers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sort <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  drop_na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -199,6 +200,29 @@ keeps its column, at 0, with a warning (class <code>spicy_unknown_name</code>).
 A level that a factor declares and nobody chose does not warn, nor
 does a number within the values the numeric items hold (3 on a 1-5
 scale); a number outside them does.</p></dd>
+
+
+<dt id="arg-level-headers">level_headers<a class="anchor" aria-label="anchor" href="#arg-level-headers"></a></dt>
+<dd><p>Short headers for the columns of the levels, when
+their labels are too long for the width of the table. <code>NULL</code> (the
+default) heads each column with its level. <code>"codes"</code> heads it with
+the code of the level: for a labelled column, the value it declares
+(<code>1</code> for <code>"[1] Strongly disagree"</code>); for numeric items, the value
+itself; otherwise the rank of the level in the scale (1, 2, ...). A
+named character vector gives the headers by hand, the names written
+as the table shows the levels (as the entries of <code>levels</code> and <code>top</code>)
+and the values the headers, for example
+<code>c("Strongly agree" = "SA", "Agree" = "A")</code>; the levels it does not
+name keep their label. The note gives the key of every level whose
+header is not its label ("1 = Strongly disagree; 2 = Disagree."), in
+the order of the columns, under every <code>abbreviations</code> rule of
+<code><a href="spicy_style.html">spicy_style()</a></code>, and the summary
+column of <code>top</code> joins the short headers (<code>"4 + 5"</code>). A name that is
+not a level shown is an error, and so are two columns under one
+header, and, under <code>"codes"</code>, one code for two labels or two codes
+for one label across the items. Only the headers change: the names of
+the data frames, the long output, <code><a href="inline.html">inline()</a></code>, <code>levels</code>, <code>top</code> and
+<code>sort</code> keep the levels.</p></dd>
 
 
 <dt id="arg-top">top<a class="anchor" aria-label="anchor" href="#arg-top"></a></dt>
@@ -385,7 +409,8 @@ left out, the weights, the rows removed and the items without data,
 then the tests, and the sentences of <code>note_add</code>. A single string
 replaces it, printed as typed after the lead-in ("Note.", unless the
 string opens with one), <code>note_add</code> after it, and <code>FALSE</code> removes it,
-as in every table function.</p></dd>
+as in every table function. A string in <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> is markup of the
+output, passed to it unescaped, as in <code><a href="table_categorical.html">table_categorical()</a></code>.</p></dd>
 
 
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>
@@ -743,6 +768,24 @@ article <a href="https://amaltawfik.github.io/spicy/articles/table-battery.html"
 <span class="r-out co"><span class="r-pr">#&gt;</span>  life_sat_standard      <span style="color: #9E9E9E;">│</span>      25.7           8      882 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Percentages are row percentages. Base: respondents who answered the item. The (Missing) column counts the respondents who did not answer the item. Answers left out of the percentages and the base: Neutral.</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Long labels: the columns headed by codes, the key in the note.</span></span></span>
+<span class="r-in"><span><span class="fu">table_battery</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  <span class="va">sat</span>,</span></span>
+<span class="r-in"><span>  select <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"life_sat_"</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  level_headers <span class="op">=</span> <span class="st">"codes"</span>,</span></span>
+<span class="r-in"><span>  top <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Satisfied"</span>, <span class="st">"Very satisfied"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Item battery</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable               <span style="color: #9E9E9E;">│</span>  1    2     3     4     5    4 + 5   n   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">────────────────────────┼──────────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  life_sat_health        <span style="color: #9E9E9E;">│</span> 7.4  14.2  24.0  25.1  29.4  54.4   1192 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  life_sat_work          <span style="color: #9E9E9E;">│</span> 7.6  16.3  26.4  30.3  19.5  49.7   1192 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  life_sat_relationships <span style="color: #9E9E9E;">│</span> 3.1  10.9  26.3  29.7  29.9  59.6   1192 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  life_sat_standard      <span style="color: #9E9E9E;">│</span> 6.4  17.1  26.0  31.5  19.0  50.5   1192 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Percentages are row percentages. Base: respondents who answered the item. 1 = Very dissatisfied; 2 = Dissatisfied; 3 = Neutral; 4 = Satisfied; 5 = Very satisfied.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># The integer items as they are: `levels` gives the scale.</span></span></span>
 <span class="r-in"><span><span class="fu">table_battery</span><span class="op">(</span><span class="va">sochealth</span>, select <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/starts_with.html" class="external-link">starts_with</a></span><span class="op">(</span><span class="st">"life_sat_"</span><span class="op">)</span>, levels <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">5</span><span class="op">)</span></span></span>

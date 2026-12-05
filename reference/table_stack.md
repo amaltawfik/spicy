@@ -67,17 +67,22 @@ table_stack(
 
   `NULL` (default) merges the notes of the panels; `FALSE` removes the
   note; a string replaces the general note, printed after the lead-in
-  ("Note."), with the legend of the stars kept below it.
+  ("Note."), with the legend of the stars kept below it. In
+  [`I()`](https://rdrr.io/r/base/AsIs.html), it is markup of the output,
+  passed unescaped, as in
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
 
 - note_add:
 
   Sentences added to the general note, before the definitions of the
-  abbreviations.
+  abbreviations. [`I()`](https://rdrr.io/r/base/AsIs.html) as for
+  `note`.
 
 - note_source:
 
   The source of the data, the last sentence of the general note, after
-  the sources of the panels.
+  the sources of the panels. [`I()`](https://rdrr.io/r/base/AsIs.html)
+  as for `note`.
 
 - output:
 

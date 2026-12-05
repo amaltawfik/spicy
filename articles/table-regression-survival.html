@@ -507,29 +507,33 @@ estimation sample:</p>
 <span>                    show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n"</span>, <span class="st">"n_events"</span>, <span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Univariable and multivariable Cox proportional hazards regression: Surv(time, status)</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                                  Univariable                   Multivariable </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ────────────────────────────────────────────  ───────────── </span></span></span>
-<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>  n   Events/total   HR      95% CI       p     Events/total </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼─────────────────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> 226       163/226  1.02  [1.00, 1.04]   .041        163/226 </span></span>
-<span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span> 226                                                         </span></span>
-<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>           110/136   –         –         –           110/136 </span></span>
-<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>             53/90  0.59  [0.43, 0.82]   .002          53/90 </span></span>
-<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> 226       163/226  1.61  [1.29, 2.02]  &lt;.001        163/226 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>                                                       226   </span></span>
-<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>                                                       163   </span></span>
-<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>                                                      1454.2 </span></span>
+<span><span class="co">#&gt;                                  Univariable                  </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ──────────────────────────────────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>  n   Events/total   HR      95% CI       p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼──────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> 226       163/226  1.02  [1.00, 1.04]   .041 </span></span>
+<span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span> 226                                          </span></span>
+<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>           110/136   –         –         –    </span></span>
+<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>             53/90  0.59  [0.43, 0.82]   .002 </span></span>
+<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> 226       163/226  1.61  [1.29, 2.02]  &lt;.001 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>                                              </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>                                              </span></span>
+<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>                                              </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                        Multivariable       </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ───────────────────────── </span></span></span>
-<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>  HR      95% CI       p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼───────────────────────────</span></span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span> 1.01  [0.99, 1.03]   .225 </span></span>
-<span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span>                           </span></span>
-<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>  –         –         –    </span></span>
-<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span> 0.57  [0.41, 0.80]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span> 1.60  [1.28, 2.00]  &lt;.001 </span></span>
+<span><span class="co">#&gt;                               Multivariable              </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ─────────────────────────────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span> Events/total   HR      95% CI       p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼─────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span>      163/226  1.01  [0.99, 1.03]   .225 </span></span>
+<span><span class="co">#&gt;  sex:          <span style="color: #9E9E9E;">│</span>                                         </span></span>
+<span><span class="co">#&gt;    Male (ref.) <span style="color: #9E9E9E;">│</span>      110/136   –         –         –    </span></span>
+<span><span class="co">#&gt;    Female      <span style="color: #9E9E9E;">│</span>        53/90  0.57  [0.41, 0.80]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  ph.ecog       <span style="color: #9E9E9E;">│</span>      163/226  1.60  [1.28, 2.00]  &lt;.001 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span>        226                              </span></span>
+<span><span class="co">#&gt;  Events        <span style="color: #9E9E9E;">│</span>        163                              </span></span>
+<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span>       1454.2                            </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The <code>Events/total</code> column carries the information a
@@ -713,23 +717,23 @@ table:</p>
 <span><span class="co">#&gt; 8        NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">cx</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpOMPuMI-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpOMPuMI-1 table {
+<div id="spicy-gt-RtmpEjpYYz-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpEjpYYz-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpOMPuMI-1 thead, #spicy-gt-RtmpOMPuMI-1 tbody, #spicy-gt-RtmpOMPuMI-1 tfoot, #spicy-gt-RtmpOMPuMI-1 tr, #spicy-gt-RtmpOMPuMI-1 td, #spicy-gt-RtmpOMPuMI-1 th {
+#spicy-gt-RtmpEjpYYz-1 thead, #spicy-gt-RtmpEjpYYz-1 tbody, #spicy-gt-RtmpEjpYYz-1 tfoot, #spicy-gt-RtmpEjpYYz-1 tr, #spicy-gt-RtmpEjpYYz-1 td, #spicy-gt-RtmpEjpYYz-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpOMPuMI-1 p {
+#spicy-gt-RtmpEjpYYz-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_table {
+#spicy-gt-RtmpEjpYYz-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -755,12 +759,12 @@ table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_caption {
+#spicy-gt-RtmpEjpYYz-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_title {
+#spicy-gt-RtmpEjpYYz-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -772,7 +776,7 @@ table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_subtitle {
+#spicy-gt-RtmpEjpYYz-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -784,7 +788,7 @@ table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_heading {
+#spicy-gt-RtmpEjpYYz-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -796,13 +800,13 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_bottom_border {
+#spicy-gt-RtmpEjpYYz-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_col_headings {
+#spicy-gt-RtmpEjpYYz-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -817,7 +821,7 @@ table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_col_heading {
+#spicy-gt-RtmpEjpYYz-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -837,7 +841,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpEjpYYz-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -849,15 +853,15 @@ table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpEjpYYz-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpEjpYYz-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner {
+#spicy-gt-RtmpEjpYYz-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -869,11 +873,11 @@ table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_spanner_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_group_heading {
+#spicy-gt-RtmpEjpYYz-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -899,7 +903,7 @@ table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_empty_group_heading {
+#spicy-gt-RtmpEjpYYz-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -914,15 +918,15 @@ table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpEjpYYz-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpEjpYYz-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -941,7 +945,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_stub {
+#spicy-gt-RtmpEjpYYz-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -954,7 +958,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_stub_row_group {
+#spicy-gt-RtmpEjpYYz-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -968,15 +972,15 @@ table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_row_group_first td {
+#spicy-gt-RtmpEjpYYz-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_row_group_first th {
+#spicy-gt-RtmpEjpYYz-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_summary_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -986,16 +990,16 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_first_summary_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpEjpYYz-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_last_summary_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1005,7 +1009,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_grand_summary_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1015,7 +1019,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1025,7 +1029,7 @@ table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpEjpYYz-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1035,11 +1039,11 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_striped {
+#spicy-gt-RtmpEjpYYz-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_table_body {
+#spicy-gt-RtmpEjpYYz-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1048,7 +1052,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_footnotes {
+#spicy-gt-RtmpEjpYYz-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1062,7 +1066,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_footnote {
+#spicy-gt-RtmpEjpYYz-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1071,7 +1075,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_sourcenotes {
+#spicy-gt-RtmpEjpYYz-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1085,7 +1089,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_sourcenote {
+#spicy-gt-RtmpEjpYYz-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1093,112 +1097,112 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_left {
+#spicy-gt-RtmpEjpYYz-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_center {
+#spicy-gt-RtmpEjpYYz-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_right {
+#spicy-gt-RtmpEjpYYz-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_font_normal {
+#spicy-gt-RtmpEjpYYz-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_font_bold {
+#spicy-gt-RtmpEjpYYz-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_font_italic {
+#spicy-gt-RtmpEjpYYz-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_super {
+#spicy-gt-RtmpEjpYYz-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_footnote_marks {
+#spicy-gt-RtmpEjpYYz-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_asterisk {
+#spicy-gt-RtmpEjpYYz-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_indent_1 {
+#spicy-gt-RtmpEjpYYz-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_indent_2 {
+#spicy-gt-RtmpEjpYYz-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_indent_3 {
+#spicy-gt-RtmpEjpYYz-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_indent_4 {
+#spicy-gt-RtmpEjpYYz-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_indent_5 {
+#spicy-gt-RtmpEjpYYz-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .katex-display {
+#spicy-gt-RtmpEjpYYz-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpEjpYYz-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_sourcenote {
+#spicy-gt-RtmpEjpYYz-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_sourcenote {
+#spicy-gt-RtmpEjpYYz-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpEjpYYz-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpEjpYYz-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpOMPuMI-1 .gt_spanner_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpEjpYYz-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_col_heading {
+#spicy-gt-RtmpEjpYYz-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpEjpYYz-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner {
+#spicy-gt-RtmpEjpYYz-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpEjpYYz-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1207,12 +1211,12 @@ table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpOMPuMI-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpEjpYYz-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpOMPuMI-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpEjpYYz-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

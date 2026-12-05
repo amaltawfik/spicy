@@ -214,6 +214,11 @@ residuals. The AIC and BIC of a `fixest` model are those of its
 [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) twin with
 the fixed effects as dummies; see
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
+A
+[`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html)
+fit shows its theta after `n`, and a Gaussian
+[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html) fit its scale
+`"sigma"`.
 
 - `"fixed_effects"`: the `Fixed effects:` block, on by default.
 

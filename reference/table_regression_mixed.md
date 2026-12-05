@@ -298,6 +298,8 @@ estimated random effects of its groups. It is neither the effect for a
 typical group (random effects at zero) nor the population-averaged
 effect, which integrates over the distribution of the random effects. In
 a linear mixed model with random intercepts only, the three are equal.
+Otherwise the note of the table says that the AME is conditional on the
+estimated random effects, which its standard errors hold fixed.
 
 Cluster-robust variance. `lmer` and `lme` fits take `"CR0"` to `"CR3"`
 from
@@ -370,12 +372,14 @@ the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
   [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html).
   Empty for `gls`.
 
+- `"theta"`, `"delta"`, `"phi"`: the dispersion of a negative-binomial
+  family or the precision of a beta family, a row of the default table
+  after the counts when the model estimates it.
+
 - On request: `"deviance"`, `"log_lik"` (the restricted log-likelihood
   of a REML fit), `"sigma"` (see
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
-  for its `glmmTMB` families), and the dispersion rows of a
-  negative-binomial or beta family (`"theta"`, `"alpha"`, `"delta"`,
-  `"phi"`).
+  for its `glmmTMB` families), and `"alpha"` (= 1/theta).
 
 - Refused when every model of the table is mixed: `"r2"`, `"adj_r2"`,
   `"omega2"`, `"f2"`, the pseudo-R-squared tokens and `"r2_deviance"`.

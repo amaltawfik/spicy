@@ -72,7 +72,7 @@ and Quarto 1.7 or later).
 code_book(sochealth, sex, age, smoking, bmi)
 #> Codebook
 #> 
-#> Date: 2026-12-04
+#> Date: 2026-12-05
 #> Observations: 1200
 #> Variables: 4
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -621,7 +621,9 @@ kept alongside the reference pages and rebuilt with each release.
 - [Publication-ready regression
   tables](https://amaltawfik.github.io/spicy/articles/table-regression.html)
   — the core guide, including the univariable screen
-  ([`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)).
+  ([`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md))
+  and the table of one exposure across several outcomes
+  ([`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)).
 - [Supported
   models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
   — the class-by-class capability map (39 model classes).

@@ -280,7 +280,7 @@ table_regression(
 #>  Weighted n        │ 7846                  255345910                 
 #>  AIC               │     –                      5166.0               
 #> 
-#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. glm(weights = ): Weights: w. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 ``` r
@@ -487,47 +487,51 @@ table_regression(
 )
 #> Survey-weighted logistic regression comparison: HI_CHOL
 #> 
-#>                                    Age, sex                     + race          
-#>                         ──────────────────────────────  ─────────────────────── 
-#>  Variable             │   OR         95% CI        p      OR         95% CI     
-#> ──────────────────────┼─────────────────────────────────────────────────────────
-#>  (Intercept)          │    0.01  [ 0.00,  0.01]  <.001     0.01  [ 0.00,  0.02] 
-#>  agecat:              │                                                         
-#>    (0,19] (ref.)      │     –          –          –         –          –        
-#>    (19,39]            │    9.78  [ 4.76, 20.07]  <.001     9.77  [ 4.66, 20.48] 
-#>    (39,59]            │   24.83  [11.39, 54.12]  <.001    24.84  [11.10, 55.56] 
-#>    (59,Inf]           │   20.82  [ 9.71, 44.63]  <.001    20.70  [ 9.36, 45.74] 
-#>  sex:                 │                                                         
-#>    Male (ref.)        │     –          –          –         –          –        
-#>    Female             │    1.23  [ 1.02,  1.48]   .035     1.24  [ 1.02,  1.50] 
-#>  race:                │                                                         
-#>    Hispanic (ref.)    │                                     –          –        
-#>    White              │                                    0.92  [ 0.77,  1.10] 
-#>    Black              │                                    0.65  [ 0.46,  0.91] 
-#>    Other              │                                    0.86  [ 0.40,  1.85] 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n                    │ 7846                            7846                    
-#>  AIC                  │ 5162.1                          5166.0                  
-#>  Effective parameters │    6.60                           12.90                 
+#>                                    Age, sex            
+#>                         ────────────────────────────── 
+#>  Variable             │   OR         95% CI        p   
+#> ──────────────────────┼────────────────────────────────
+#>  (Intercept)          │    0.01  [ 0.00,  0.01]  <.001 
+#>  agecat:              │                                
+#>    (0,19] (ref.)      │     –          –          –    
+#>    (19,39]            │    9.78  [ 4.76, 20.07]  <.001 
+#>    (39,59]            │   24.83  [11.39, 54.12]  <.001 
+#>    (59,Inf]           │   20.82  [ 9.71, 44.63]  <.001 
+#>  sex:                 │                                
+#>    Male (ref.)        │     –          –          –    
+#>    Female             │    1.23  [ 1.02,  1.48]   .035 
+#>  race:                │                                
+#>    Hispanic (ref.)    │                                
+#>    White              │                                
+#>    Black              │                                
+#>    Other              │                                
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                    │ 7846                           
+#>  AIC                  │ 5162.1                         
+#>  Effective parameters │    6.60                        
 #> 
-#>                      + race 
-#>                      ────── 
-#>  Variable          │ p (OR) 
-#> ───────────────────┼────────
-#>  (Intercept)       │  <.001 
-#>  agecat:           │        
-#>    (0,19] (ref.)   │   –    
-#>    (19,39]         │  <.001 
-#>    (39,59]         │  <.001 
-#>    (59,Inf]        │  <.001 
-#>  sex:              │        
-#>    Male (ref.)     │   –    
-#>    Female          │   .033 
-#>  race:             │        
-#>    Hispanic (ref.) │   –    
-#>    White           │   .316 
-#>    Black           │   .019 
-#>    Other           │   .674 
+#>                                     + race             
+#>                         ────────────────────────────── 
+#>  Variable             │   OR         95% CI        p   
+#> ──────────────────────┼────────────────────────────────
+#>  (Intercept)          │    0.01  [ 0.00,  0.02]  <.001 
+#>  agecat:              │                                
+#>    (0,19] (ref.)      │     –          –          –    
+#>    (19,39]            │    9.77  [ 4.66, 20.48]  <.001 
+#>    (39,59]            │   24.84  [11.10, 55.56]  <.001 
+#>    (59,Inf]           │   20.70  [ 9.36, 45.74]  <.001 
+#>  sex:                 │                                
+#>    Male (ref.)        │     –          –          –    
+#>    Female             │    1.24  [ 1.02,  1.50]   .033 
+#>  race:                │                                
+#>    Hispanic (ref.)    │     –          –          –    
+#>    White              │    0.92  [ 0.77,  1.10]   .316 
+#>    Black              │    0.65  [ 0.46,  0.91]   .019 
+#>    Other              │    0.86  [ 0.40,  1.85]   .674 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                    │ 7846                           
+#>  AIC                  │ 5166.0                         
+#>  Effective parameters │   12.90                        
 #> 
 #> Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
@@ -726,27 +730,31 @@ table_regression(
 )
 #> Survey-weighted linear regression comparison: api00
 #> 
-#>                         Linearization            Jackknife (JK1) 
-#>                ────────────────────────────────  ─────────────── 
-#>  Variable    │    B      SE         95% CI           B      SE   
-#> ─────────────┼───────────────────────────────────────────────────
-#>  (Intercept) │  819.28  21.39  [772.20, 866.36]    819.28  22.98 
-#>  ell         │   -0.52   0.32  [ -1.23,   0.20]     -0.52   0.35 
-#>  meals       │   -3.12   0.28  [ -3.74,  -2.51]     -3.12   0.30 
-#>  mobility    │   -0.17   0.44  [ -1.15,   0.81]     -0.17   0.54 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n           │  183                                183           
-#>  Weighted n  │ 6194                               6194           
-#>  AIC         │ 2004.7                             2007.1         
+#>                         Linearization           
+#>                ──────────────────────────────── 
+#>  Variable    │    B      SE         95% CI      
+#> ─────────────┼──────────────────────────────────
+#>  (Intercept) │  819.28  21.39  [772.20, 866.36] 
+#>  ell         │   -0.52   0.32  [ -1.23,   0.20] 
+#>  meals       │   -3.12   0.28  [ -3.74,  -2.51] 
+#>  mobility    │   -0.17   0.44  [ -1.15,   0.81] 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n           │  183                             
+#>  Weighted n  │ 6194                             
+#>  AIC         │ 2004.7                           
 #> 
-#>                Jackknife (JK1)  
-#>                ──────────────── 
-#>  Variable    │    95% CI (B)    
-#> ─────────────┼──────────────────
-#>  (Intercept) │ [768.70, 869.85] 
-#>  ell         │ [ -1.29,   0.26] 
-#>  meals       │ [ -3.78,  -2.47] 
-#>  mobility    │ [ -1.35,   1.02] 
+#>                        Jackknife (JK1)          
+#>                ──────────────────────────────── 
+#>  Variable    │    B      SE         95% CI      
+#> ─────────────┼──────────────────────────────────
+#>  (Intercept) │  819.28  22.98  [768.70, 869.85] 
+#>  ell         │   -0.52   0.35  [ -1.29,   0.26] 
+#>  meals       │   -3.12   0.30  [ -3.78,  -2.47] 
+#>  mobility    │   -0.17   0.54  [ -1.35,   1.02] 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n           │  183                             
+#>  Weighted n  │ 6194                             
+#>  AIC         │ 2007.1                           
 #> 
 #> Note. Survey-weighted linear regression models. Linearization: Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): Design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.
 ```

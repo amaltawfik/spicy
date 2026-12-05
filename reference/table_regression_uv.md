@@ -202,6 +202,16 @@ table_regression_uv(
   stars. `FALSE` removes the note from every output, the legend
   included.
 
+  A string in [`I()`](https://rdrr.io/r/base/AsIs.html) is markup of the
+  output, passed to it unescaped: Typst for a tinytable rendered in
+  Typst, LaTeX in LaTeX, HTML in HTML, markdown for gt and in the
+  markdown of tinytable (`note = I("Weighted data.#super[a]")`). The
+  lead-in is still the style's. The console, the data frames,
+  `attr(x, "note")`, Excel, the clipboard, flextable and Word have no
+  markup and print it as typed. `note_add` and `note_source` accept
+  [`I()`](https://rdrr.io/r/base/AsIs.html) the same way, for their own
+  sentences only: the rest of the note is escaped as usual.
+
 - note_add:
 
   Sentences to add to the note: a character vector of one or more
@@ -325,34 +335,39 @@ table_regression_uv(
 #> This message is displayed once per session.
 #> Univariable and multivariable logistic regression: smoking
 #> 
-#>                              Univariable                Multivariable     
-#>                    ───────────────────────────────  ───────────────────── 
-#>  Variable        │  n     OR      95% CI       p      OR        95% CI    
-#> ─────────────────┼────────────────────────────────────────────────────────
-#>  age             │ 1175  1.01  [1.00, 1.01]   .292     1.01  [1.00, 1.02] 
-#>  sex:            │ 1175                                                   
-#>    Female (ref.) │        –         –         –         –         –       
-#>    Male          │       0.95  [0.72, 1.26]   .713     0.96  [0.73, 1.28] 
-#>  education:      │ 1175                                                   
-#>    .L            │       0.53  [0.40, 0.70]  <.001     0.53  [0.40, 0.69] 
-#>    .Q            │       1.03  [0.81, 1.29]   .832     1.02  [0.81, 1.29] 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n               │                                  1175                  
-#>  R² (Tjur)       │                                     0.02               
-#>  R² (McFadden)   │                                     0.02               
-#>  AIC             │                                  1200.9                
+#>                              Univariable           
+#>                    ─────────────────────────────── 
+#>  Variable        │  n     OR      95% CI       p   
+#> ─────────────────┼─────────────────────────────────
+#>  age             │ 1175  1.01  [1.00, 1.01]   .292 
+#>  sex:            │ 1175                            
+#>    Female (ref.) │        –         –         –    
+#>    Male          │       0.95  [0.72, 1.26]   .713 
+#>  education:      │ 1175                            
+#>    .L            │       0.53  [0.40, 0.70]  <.001 
+#>    .Q            │       1.03  [0.81, 1.29]   .832 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │                                 
+#>  R² (Tjur)       │                                 
+#>  R² (McFadden)   │                                 
+#>  AIC             │                                 
 #> 
-#>                    Multivariable 
-#>                    ───────────── 
-#>  Variable        │        p (OR) 
-#> ─────────────────┼───────────────
-#>  age             │          .214 
-#>  sex:            │               
-#>    Female (ref.) │          –    
-#>    Male          │          .800 
-#>  education:      │               
-#>    .L            │         <.001 
-#>    .Q            │          .852 
+#>                           Multivariable         
+#>                    ──────────────────────────── 
+#>  Variable        │   OR        95% CI       p   
+#> ─────────────────┼──────────────────────────────
+#>  age             │    1.01  [1.00, 1.02]   .214 
+#>  sex:            │                              
+#>    Female (ref.) │     –         –         –    
+#>    Male          │    0.96  [0.73, 1.28]   .800 
+#>  education:      │                              
+#>    .L            │    0.53  [0.40, 0.69]  <.001 
+#>    .Q            │    1.02  [0.81, 1.29]   .852 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 1175                         
+#>  R² (Tjur)       │    0.02                      
+#>  R² (McFadden)   │    0.02                      
+#>  AIC             │ 1200.9                       
 #> 
 #> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
 
@@ -367,29 +382,33 @@ table_regression_uv(
 )
 #> Univariable and multivariable linear regression: wellbeing_score
 #> 
-#>                                  Univariable                 Multivariable 
-#>                    ────────────────────────────────────────  ───────────── 
-#>  Variable        │  n      B        95% CI        p     R²            B    
-#> ─────────────────┼─────────────────────────────────────────────────────────
-#>  age             │ 1200   0.04  [-0.02,  0.10]   .177  0.00           0.07 
-#>  sex:            │ 1200                                0.02                
-#>    Female (ref.) │         –          –          –                     –   
-#>    Male          │        3.89  [ 2.13,  5.64]  <.001                 4.27 
-#>  bmi             │ 1188  -0.60  [-0.83, -0.36]  <.001  0.02          -0.67 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n               │                                                 1188    
-#>  R²              │                                                    0.04 
-#>  Adj. R²         │                                                    0.04 
+#>                                  Univariable                
+#>                    ──────────────────────────────────────── 
+#>  Variable        │  n      B        95% CI        p     R²  
+#> ─────────────────┼──────────────────────────────────────────
+#>  age             │ 1200   0.04  [-0.02,  0.10]   .177  0.00 
+#>  sex:            │ 1200                                0.02 
+#>    Female (ref.) │         –          –          –          
+#>    Male          │        3.89  [ 2.13,  5.64]  <.001       
+#>  bmi             │ 1188  -0.60  [-0.83, -0.36]  <.001  0.02 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │                                          
+#>  R²              │                                          
+#>  Adj. R²         │                                          
 #> 
-#>                        Multivariable     
-#>                    ───────────────────── 
-#>  Variable        │   95% CI (B)    p (B) 
-#> ─────────────────┼───────────────────────
-#>  age             │ [ 0.01,  0.13]   .023 
-#>  sex:            │                       
-#>    Female (ref.) │       –          –    
-#>    Male          │ [ 2.52,  6.02]  <.001 
-#>  bmi             │ [-0.91, -0.44]  <.001 
+#>                            Multivariable          
+#>                    ────────────────────────────── 
+#>  Variable        │    B         95% CI        p   
+#> ─────────────────┼────────────────────────────────
+#>  age             │    0.07  [ 0.01,  0.13]   .023 
+#>  sex:            │                                
+#>    Female (ref.) │     –          –          –    
+#>    Male          │    4.27  [ 2.52,  6.02]  <.001 
+#>  bmi             │   -0.67  [-0.91, -0.44]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 1188                           
+#>  R²              │    0.04                        
+#>  Adj. R²         │    0.04                        
 #> 
 #> Note. Linear regression models. Each univariable model is fit on its own complete cases; n varies by predictor (1188–1200). Std. errors: classical (OLS). CI = confidence interval.
 # }

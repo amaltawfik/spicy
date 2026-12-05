@@ -35,6 +35,7 @@ spicy_style(
   sample_size = NULL,
   minus_sign = NULL,
   big_mark = NULL,
+  punct_space = NULL,
   v_digits
 )
 
@@ -226,7 +227,7 @@ spicy_style_names()
   degrees of freedom, p-values, codes and positions (the values of
   [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)),
   and any text the user writes (labels, notes, titles). A year is
-  grouped like any number: a variable of years summarised by
+  grouped like any number: a variable of years summarized by
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
   shows "2,023". A column that aligns its numbers on the decimal mark
   stays aligned. It cannot be a digit, the decimal mark or a minus sign.
@@ -239,6 +240,31 @@ spicy_style_names()
   `output = "excel"` keeps a number as a number and groups it through
   the cell's number format (`#,##0.00`): Excel then shows the separator
   of its own locale, not the character given here.
+
+- punct_space:
+
+  The space a language set puts before a punctuation mark. `"nbsp"` (the
+  default) keeps the no-break space (U+00A0) that the French set writes
+  before ":", ";", "!", "?" and "%" and inside the guillemets: the usage
+  of word processors, which every font and every engine sets. `"narrow"`
+  writes the narrow no-break space (U+202F) in all those places, the
+  colon included, where the *Lexique des règles typographiques en usage
+  à l'Imprimerie nationale* (2002, p. 148-149) asks for a no-break word
+  space. It applies to the words spicy takes from a language set (notes,
+  titles, headers, row labels), never to the text the user writes
+  (labels, titles, notes, `options(spicy.labels)`), and never to the
+  no-break spaces around "=", "\<" and "\>", nor to the thousands
+  separator of `big_mark`. The English set has no such space: there the
+  lever changes nothing. No theme and no language sets it.
+  [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md),
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  and
+  [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
+  (its print, Excel file and PDF), which take no `style`, read it from
+  `options(spicy.style)`, and so does the title of the window
+  [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
+  opens. The LaTeX of `output = "tinytable"` writes the narrow space as
+  LaTeX's thin space.
 
 - v_digits:
 

@@ -1107,7 +1107,7 @@ table_regression(afit, show_columns = c("b", "se", "p", "ame", "ame_p"))
 #>  AIC               │ 562.4                             
 #>  BIC               │ 583.5                             
 #> 
-#> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: Wald z-test, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 For a mixed model with a non-identity link, the AME averages the slopes

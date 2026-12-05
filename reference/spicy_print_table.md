@@ -173,17 +173,16 @@ spicy_print_table(
 
 - whole_spanners:
 
-  Logical. When `TRUE`, each group of `spanners` is laid out as a unit:
-  its columns widen until its label fits over them, and a split into
-  panels keeps them together, unless the group alone is wider than the
-  console. Used by the descriptive tables, whose spanners are the groups
-  of `by`. When `FALSE` (the default), a label wider than its columns is
-  truncated and a split may fall inside a group. `"fit"` keeps the split
-  of `FALSE` and widens the columns of the groups of a panel to their
-  labels when the panel, so widened, still fits the console; otherwise
-  its labels are truncated as under `FALSE`. Used by
-  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
-  whose spanners are the models.
+  Whether the columns of each group of `spanners` widen until its label
+  fits over them. `TRUE` always widens them (the descriptive tables,
+  whose spanners are the groups of `by`). `FALSE` (the default) never
+  does: a label wider than its columns is truncated. `"fit"` widens the
+  groups of a panel when the panel, so widened, still fits the console,
+  and truncates their labels otherwise
+  ([`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
+  whose spanners are the models). Whatever its value, a split into
+  panels keeps the columns of a group together, unless the group alone
+  is wider than the console.
 
 - width_groups:
 

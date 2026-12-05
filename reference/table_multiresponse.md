@@ -344,7 +344,10 @@ table_multiresponse(
   data in a group, then the tests, and the sentences of `note_add`. A
   single string replaces it, printed as typed after the lead-in
   ("Note.", unless the string opens with one), `note_add` after it, and
-  `FALSE` removes it, as in every table function.
+  `FALSE` removes it, as in every table function. A string in
+  [`I()`](https://rdrr.io/r/base/AsIs.html) is markup of the output,
+  passed to it unescaped, as in
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
 
 - note_add:
 

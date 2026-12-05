@@ -408,29 +408,33 @@ table_regression_uv(lung2, outcome = Surv(time, status),
                     show_columns = c("n", "n_events", "b", "ci", "p"))
 #> Univariable and multivariable Cox proportional hazards regression: Surv(time, status)
 #> 
-#>                                  Univariable                   Multivariable 
-#>                  ────────────────────────────────────────────  ───────────── 
-#>  Variable      │  n   Events/total   HR      95% CI       p     Events/total 
-#> ───────────────┼─────────────────────────────────────────────────────────────
-#>  age           │ 226       163/226  1.02  [1.00, 1.04]   .041        163/226 
-#>  sex:          │ 226                                                         
-#>    Male (ref.) │           110/136   –         –         –           110/136 
-#>    Female      │             53/90  0.59  [0.43, 0.82]   .002          53/90 
-#>  ph.ecog       │ 226       163/226  1.61  [1.29, 2.02]  <.001        163/226 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n             │                                                       226   
-#>  Events        │                                                       163   
-#>  AIC           │                                                      1454.2 
+#>                                  Univariable                  
+#>                  ──────────────────────────────────────────── 
+#>  Variable      │  n   Events/total   HR      95% CI       p   
+#> ───────────────┼──────────────────────────────────────────────
+#>  age           │ 226       163/226  1.02  [1.00, 1.04]   .041 
+#>  sex:          │ 226                                          
+#>    Male (ref.) │           110/136   –         –         –    
+#>    Female      │             53/90  0.59  [0.43, 0.82]   .002 
+#>  ph.ecog       │ 226       163/226  1.61  [1.29, 2.02]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │                                              
+#>  Events        │                                              
+#>  AIC           │                                              
 #> 
-#>                        Multivariable       
-#>                  ───────────────────────── 
-#>  Variable      │  HR      95% CI       p   
-#> ───────────────┼───────────────────────────
-#>  age           │ 1.01  [0.99, 1.03]   .225 
-#>  sex:          │                           
-#>    Male (ref.) │  –         –         –    
-#>    Female      │ 0.57  [0.41, 0.80]  <.001 
-#>  ph.ecog       │ 1.60  [1.28, 2.00]  <.001 
+#>                               Multivariable              
+#>                  ─────────────────────────────────────── 
+#>  Variable      │ Events/total   HR      95% CI       p   
+#> ───────────────┼─────────────────────────────────────────
+#>  age           │      163/226  1.01  [0.99, 1.03]   .225 
+#>  sex:          │                                         
+#>    Male (ref.) │      110/136   –         –         –    
+#>    Female      │        53/90  0.57  [0.41, 0.80]  <.001 
+#>  ph.ecog       │      163/226  1.60  [1.28, 2.00]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │        226                              
+#>  Events        │        163                              
+#>  AIC           │       1454.2                            
 #> 
 #> Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```

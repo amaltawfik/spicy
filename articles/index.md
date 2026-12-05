@@ -225,7 +225,7 @@
   beta regression
   ([`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html))
   and sample-selection models
-  ([`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  ([`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
   `heckit()`, `treatReg()`): smooth terms with their effective degrees
   of freedom, the precision submodel, the error terms of a selection
   model, and what each note says.

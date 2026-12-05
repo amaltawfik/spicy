@@ -131,6 +131,7 @@ institution.</p>
 <span>  sample_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  minus_sign <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  big_mark <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  punct_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">v_digits</span></span>
 <span><span class="op">)</span></span>
 <span></span>
@@ -316,7 +317,7 @@ means, estimates, interval bounds, test statistics, fit statistics
 decimals are never grouped. The exceptions: degrees of freedom,
 p-values, codes and positions (the values of <code><a href="code_book.html">code_book()</a></code>), and
 any text the user writes (labels, notes, titles). A year is grouped
-like any number: a variable of years summarised by
+like any number: a variable of years summarized by
 <code><a href="table_continuous.html">table_continuous()</a></code> shows "2,023". A column that aligns its numbers
 on the decimal mark stays aligned. It cannot be a digit, the decimal
 mark or a minus sign. <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code>, which take no <code>style</code>, read it from
@@ -327,6 +328,26 @@ already written as text take the separator. <code>output = "excel"</code> keeps 
 number as a number and groups it through the cell's number format
 (<code>#,##0.00</code>): Excel then shows the separator of its own locale, not the
 character given here.</p></dd>
+
+
+<dt id="arg-punct-space">punct_space<a class="anchor" aria-label="anchor" href="#arg-punct-space"></a></dt>
+<dd><p>The space a language set puts before a punctuation
+mark. <code>"nbsp"</code> (the default) keeps the no-break space (U+00A0) that the
+French set writes before ":", ";", "!", "?" and "%" and inside the
+guillemets: the usage of word processors, which every font and every
+engine sets. <code>"narrow"</code> writes the narrow no-break space (U+202F) in
+all those places, the colon included, where the <em>Lexique des règles
+typographiques en usage à l'Imprimerie nationale</em> (2002, p. 148-149)
+asks for a no-break word space. It applies to the words spicy takes
+from a language set (notes, titles, headers, row labels), never to the
+text the user writes (labels, titles, notes, <code>options(spicy.labels)</code>),
+and never to the no-break spaces around "=", "&lt;" and "&gt;", nor to the
+thousands separator of <code>big_mark</code>. The English set has no such space:
+there the lever changes nothing. No theme and no language sets it.
+<code><a href="freq.html">freq()</a></code>, <code><a href="cross_tab.html">cross_tab()</a></code> and <code><a href="code_book.html">code_book()</a></code> (its print, Excel file and
+PDF), which take no <code>style</code>, read it from <code>options(spicy.style)</code>, and
+so does the title of the window <code><a href="varlist.html">varlist()</a></code> opens. The LaTeX of
+<code>output = "tinytable"</code> writes the narrow space as LaTeX's thin space.</p></dd>
 
 
 <dt id="arg-v-digits">v_digits<a class="anchor" aria-label="anchor" href="#arg-v-digits"></a></dt>

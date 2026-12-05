@@ -887,7 +887,12 @@ table_regression(
     after the lead-in of the style, which a string opening with a
     lead-in of its own does not repeat, the sentences of `note_add`
     after it; the legend of the stars stays on its line below, and
-    `note = ""` keeps that legend alone.
+    `note = ""` keeps that legend alone. A `note` in
+    [`I()`](https://rdrr.io/r/base/AsIs.html) is markup of the output,
+    passed to it unescaped, as in
+    [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md);
+    a `title` in [`I()`](https://rdrr.io/r/base/AsIs.html) is still
+    printed as typed.
 
   Validation messages, the spanner row, and the in-body change- stat
   rows are *not* affected – they belong to the table structure, not to
@@ -1412,7 +1417,7 @@ A single [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)
 model sets its outcome categories as column groups; see
 [table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md).
 A single sample-selection model
-([`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+([`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
 `heckit()`, `treatReg()`) sets its two equations as column groups,
 "Outcome" then "Selection", in the language of the table, with its
 `Error terms`, n and AIC under the first. Beside a model of another
@@ -1805,6 +1810,11 @@ must not change the inferential family.
   tables (require the corresponding Suggests package). In a PDF, a
   `"flextable"` table wider than the page can be fitted with
   [`flextable::fit_to_width()`](https://davidgohel.github.io/flextable/reference/fit_to_width.html).
+  In Typst, a `"tinytable"` table that has a note and is wider than the
+  text block narrows its label columns first and never sets a column
+  narrower than its numbers. As a last resort it hyphenates its headers,
+  and when even that does not fit it runs past the right margin, without
+  a warning.
 
 - `"excel"` – writes to `excel_path` via
   [`openxlsx2::wb_save()`](https://janmarvin.github.io/openxlsx2/reference/wb_save.html)
@@ -2362,35 +2372,39 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 }
 #> Linear regression comparison: wellbeing_score
 #> 
-#>                         Classical                HC3                CR2      
-#>                    ────────────────────  ────────────────────  ───────────── 
-#>  Variable        │    B      SE     p       B      SE     p       B      SE  
-#> ─────────────────┼───────────────────────────────────────────────────────────
-#>  (Intercept)     │   65.20  1.66  <.001    65.20  1.61  <.001    65.20  1.76 
-#>  age             │    0.05  0.03   .130     0.05  0.03   .127     0.05  0.04 
-#>  sex:            │                                                           
-#>    Female (ref.) │     –     –     –         –     –     –         –     –   
-#>    Male          │    3.86  0.91  <.001     3.86  0.91  <.001     3.86  0.85 
-#>  smoking:        │                                                           
-#>    No (ref.)     │     –     –     –         –     –     –         –     –   
-#>    Yes           │   -1.72  1.11   .121    -1.72  1.11   .123    -1.72  1.52 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n               │ 1175                  1175                  1175          
-#>  R²              │    0.02                  0.02                  0.02       
-#>  Adj. R²         │    0.02                  0.02                  0.02       
+#>                         Classical                HC3          
+#>                    ────────────────────  ──────────────────── 
+#>  Variable        │    B      SE     p       B      SE     p   
+#> ─────────────────┼────────────────────────────────────────────
+#>  (Intercept)     │   65.20  1.66  <.001    65.20  1.61  <.001 
+#>  age             │    0.05  0.03   .130     0.05  0.03   .127 
+#>  sex:            │                                            
+#>    Female (ref.) │     –     –     –         –     –     –    
+#>    Male          │    3.86  0.91  <.001     3.86  0.91  <.001 
+#>  smoking:        │                                            
+#>    No (ref.)     │     –     –     –         –     –     –    
+#>    Yes           │   -1.72  1.11   .121    -1.72  1.11   .123 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 1175                  1175                 
+#>  R²              │    0.02                  0.02              
+#>  Adj. R²         │    0.02                  0.02              
 #> 
-#>                     CR2  
-#>                    ───── 
-#>  Variable        │ p (B) 
-#> ─────────────────┼───────
-#>  (Intercept)     │ <.001 
-#>  age             │  .285 
-#>  sex:            │       
-#>    Female (ref.) │  –    
-#>    Male          │  .007 
-#>  smoking:        │       
-#>    No (ref.)     │  –    
-#>    Yes           │  .313 
+#>                            CR2          
+#>                    ──────────────────── 
+#>  Variable        │    B      SE     p   
+#> ─────────────────┼──────────────────────
+#>  (Intercept)     │   65.20  1.76  <.001 
+#>  age             │    0.05  0.04   .285 
+#>  sex:            │                      
+#>    Female (ref.) │     –     –     –    
+#>    Male          │    3.86  0.85   .007 
+#>  smoking:        │                      
+#>    No (ref.)     │     –     –     –    
+#>    Yes           │   -1.72  1.52   .313 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 1175                 
+#>  R²              │    0.02              
+#>  Adj. R²         │    0.02              
 #> 
 #> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: Satterthwaite t-test, cluster-robust df.
 # }

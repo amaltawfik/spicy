@@ -579,7 +579,15 @@ after the lead-in of the style, which a string opening with a lead-in
 of its own does not repeat (<code>note = "Note. Data weighted."</code>), and the
 legend of the stars stays below it. <code>""</code> keeps that legend alone, and
 no note at all without stars. <code>FALSE</code> removes the note from every
-output, the legend included.</p></dd>
+output, the legend included.</p>
+<p>A string in <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> is markup of the output, passed to it unescaped:
+Typst for a tinytable rendered in Typst, LaTeX in LaTeX, HTML in
+HTML, markdown for gt and in the markdown of tinytable
+(<code>note = I("Weighted data.#super[a]")</code>). The lead-in is still the
+style's. The console, the data frames, <code>attr(x, "note")</code>, Excel, the
+clipboard, flextable and Word have no markup and print it as typed.
+<code>note_add</code> and <code>note_source</code> accept <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> the same way, for their
+own sentences only: the rest of the note is escaped as usual.</p></dd>
 
 
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>

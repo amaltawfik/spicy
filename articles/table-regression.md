@@ -615,36 +615,41 @@ table_regression_uv(sh, outcome = smoking,
                     family = binomial(), exponentiate = TRUE)
 #> Univariable and multivariable logistic regression: smoking
 #> 
-#>                                       Univariable            Multivariable 
-#>                             ───────────────────────────────  ───────────── 
-#>  Variable                 │  n     OR      95% CI       p            OR    
-#> ──────────────────────────┼────────────────────────────────────────────────
-#>  sex:                     │ 1175                                           
-#>    Female (ref.)          │        –         –         –               –   
-#>    Male                   │       0.95  [0.72, 1.26]   .713           0.96 
-#>  age                      │ 1175  1.01  [1.00, 1.01]   .292           1.01 
-#>  education:               │ 1175                                           
-#>    Lower secondary (ref.) │        –         –         –               –   
-#>    Upper secondary        │       0.62  [0.44, 0.87]   .005           0.62 
-#>    Tertiary               │       0.41  [0.28, 0.60]  <.001           0.40 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n                        │                                        1175    
-#>  R² (Tjur)                │                                           0.02 
-#>  R² (McFadden)            │                                           0.02 
-#>  AIC                      │                                        1200.9  
+#>                                       Univariable           
+#>                             ─────────────────────────────── 
+#>  Variable                 │  n     OR      95% CI       p   
+#> ──────────────────────────┼─────────────────────────────────
+#>  sex:                     │ 1175                            
+#>    Female (ref.)          │        –         –         –    
+#>    Male                   │       0.95  [0.72, 1.26]   .713 
+#>  age                      │ 1175  1.01  [1.00, 1.01]   .292 
+#>  education:               │ 1175                            
+#>    Lower secondary (ref.) │        –         –         –    
+#>    Upper secondary        │       0.62  [0.44, 0.87]   .005 
+#>    Tertiary               │       0.41  [0.28, 0.60]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                        │                                 
+#>  R² (Tjur)                │                                 
+#>  R² (McFadden)            │                                 
+#>  AIC                      │                                 
 #> 
-#>                                Multivariable     
-#>                             ──────────────────── 
-#>  Variable                 │ 95% CI (OR)   p (OR) 
-#> ──────────────────────────┼──────────────────────
-#>  sex:                     │                      
-#>    Female (ref.)          │      –          –    
-#>    Male                   │ [0.73, 1.28]    .800 
-#>  age                      │ [1.00, 1.02]    .214 
-#>  education:               │                      
-#>    Lower secondary (ref.) │      –          –    
-#>    Upper secondary        │ [0.44, 0.87]    .005 
-#>    Tertiary               │ [0.27, 0.59]   <.001 
+#>                                    Multivariable         
+#>                             ──────────────────────────── 
+#>  Variable                 │   OR        95% CI       p   
+#> ──────────────────────────┼──────────────────────────────
+#>  sex:                     │                              
+#>    Female (ref.)          │     –         –         –    
+#>    Male                   │    0.96  [0.73, 1.28]   .800 
+#>  age                      │    1.01  [1.00, 1.02]   .214 
+#>  education:               │                              
+#>    Lower secondary (ref.) │     –         –         –    
+#>    Upper secondary        │    0.62  [0.44, 0.87]   .005 
+#>    Tertiary               │    0.40  [0.27, 0.59]  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                        │ 1175                         
+#>  R² (Tjur)                │    0.02                      
+#>  R² (McFadden)            │    0.02                      
+#>  AIC                      │ 1200.9                       
 #> 
 #> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
@@ -663,6 +668,76 @@ same call takes `method = "coxph"` with a
 [`Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) outcome — see
 [*Survival regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.md).
+
+## One exposure, several outcomes
+
+The screen above holds the outcome fixed and varies the predictor. The
+transposed question is as common: does one exposure go with each of
+several outcomes?
+[`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
+fits one model per outcome, each with the same exposure and the same
+covariates, and shows the coefficient of the exposure for every outcome
+in one table:
+
+``` r
+
+table_regression_outcomes(
+  sochealth,
+  outcomes = c(wellbeing_score, bmi, life_sat_health),
+  exposure = age,
+  covariates = c(sex, smoking)
+)
+#> Linear regression of each outcome on age
+#> 
+#>  Outcome         │  n     B       95% CI        p   
+#> ─────────────────┼──────────────────────────────────
+#>  wellbeing_score │ 1175  0.05  [-0.01, 0.11]   .260 
+#>  bmi             │ 1163  0.04  [ 0.02, 0.05]  <.001 
+#>  life_sat_health │ 1167  0.00  [-0.00, 0.01]   .491 
+#> 
+#> Note. Linear regression models. One model per outcome, fitted separately. Adjusted for sex and smoking. Each model is fit on its own complete cases; n varies by outcome (1163–1175). Std. errors: classical (OLS). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.
+```
+
+Each row is a model of its own. The covariates enter every model and are
+named in the note, not shown in the table. Each model is fitted on its
+own complete cases, so the `n` column can differ from one row to the
+next (`complete_cases = TRUE` fits every model on the rows they share).
+
+The p-values are adjusted by default (`p_adjust = "holm"`). One exposure
+tested on k outcomes is a family of k tests, and the note counts the
+outcomes and the tests. `p_adjust = "none"` gives the unadjusted
+p-values.
+
+Outcomes of different types take different models. A named list in
+`family` gives a family to the outcomes fitted by
+[`glm()`](https://rdrr.io/r/stats/glm.html), the others stay linear, and
+under `exponentiate = TRUE` each outcome names its own measure:
+
+``` r
+
+table_regression_outcomes(
+  sochealth,
+  outcomes = c(bmi, dentist_12m),
+  exposure = age,
+  covariates = c(sex, smoking),
+  family = list(dentist_12m = binomial()),
+  exponentiate = TRUE
+)
+#> Regression of each outcome on age
+#> 
+#>  Outcome          │  n    Estimate     95% CI       p   
+#> ──────────────────┼─────────────────────────────────────
+#>  bmi (B)          │ 1163      0.04  [0.02, 0.05]  <.001 
+#>  dentist_12m (OR) │ 1175      1.01  [1.00, 1.02]   .064 
+#> 
+#> Note. bmi: linear regression; dentist_12m: logistic regression. One model per outcome, fitted separately. Adjusted for sex and smoking. dentist_12m: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; n varies by outcome (1163–1175). Std. errors: bmi: classical (OLS), dentist_12m: classical (Fisher information). P-values adjusted across the 2 outcomes for 2 tests (Holm method). CI = confidence interval.
+```
+
+When every outcome has the same measure, the column is headed by it
+instead (“B”, “OR”, “IRR”).
+
+A factor exposure gives each outcome a block of rows, one per level, and
+the block’s header carries the `n` of its model.
 
 ## Hierarchical / nested regression
 

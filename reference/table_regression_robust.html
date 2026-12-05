@@ -273,7 +273,8 @@ AIC: the 2SLS R-squared is not the classical one. Asked for, it is the
 R-squared of <code>ivreg()</code>, on the structural residuals. The AIC and BIC of
 a <code>fixest</code> model are those of its <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>
 twin with the fixed effects as dummies; see
-<a href="table_regression_tokens.html">table_regression_tokens</a>.</p><ul><li><p><code>"fixed_effects"</code>: the <code>Fixed effects:</code> block, on by default.</p></li>
+<a href="table_regression_tokens.html">table_regression_tokens</a>. A <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code> fit shows its theta
+after <code>n</code>, and a Gaussian <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code> fit its scale <code>"sigma"</code>.</p><ul><li><p><code>"fixed_effects"</code>: the <code>Fixed effects:</code> block, on by default.</p></li>
 <li><p><code>"within_r2"</code>: the R-squared of the model with the fixed effects
 partialed out, a default for <code>feols</code> except an IV one, on request
 for <code>estimatr</code>. GLM-family <code>fixest</code> fits report fixest's McFadden

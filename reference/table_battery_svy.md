@@ -28,6 +28,7 @@ table_battery_svy(
   select,
   by = NULL,
   levels = NULL,
+  level_headers = NULL,
   top = NULL,
   sort = "",
   drop_na = TRUE,
@@ -95,6 +96,30 @@ table_battery_svy(
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md).
   Given, `levels` is the scale: a level that no item holds shows at 0,
   and any other answer is left out of the domain, and the note names it.
+
+- level_headers:
+
+  Short headers for the columns of the levels, when their labels are too
+  long for the width of the table. `NULL` (the default) heads each
+  column with its level. `"codes"` heads it with the code of the level:
+  for a labelled column, the value it declares (`1` for
+  `"[1] Strongly disagree"`); for numeric items, the value itself;
+  otherwise the rank of the level in the scale (1, 2, ...). A named
+  character vector gives the headers by hand, the names written as the
+  table shows the levels (as the entries of `levels` and `top`) and the
+  values the headers, for example
+  `c("Strongly agree" = "SA", "Agree" = "A")`; the levels it does not
+  name keep their label. The note gives the key of every level whose
+  header is not its label ("1 = Strongly disagree; 2 = Disagree."), in
+  the order of the columns, under every `abbreviations` rule of
+  [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md),
+  and the summary column of `top` joins the short headers (`"4 + 5"`). A
+  name that is not a level shown is an error, and so are two columns
+  under one header, and, under `"codes"`, one code for two labels or two
+  codes for one label across the items. Only the headers change: the
+  names of the data frames, the long output,
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md),
+  `levels`, `top` and `sort` keep the levels.
 
 - top:
 
@@ -286,6 +311,8 @@ table_battery_svy(
   and the sentences of `note_add`. A single string replaces it, and
   `FALSE` removes it, as in
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md).
+  A string in [`I()`](https://rdrr.io/r/base/AsIs.html) is markup of the
+  output, passed to it unescaped.
 
 - note_add:
 

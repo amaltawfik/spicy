@@ -289,8 +289,10 @@ refuses the token.
 
 - For these dispersion rows (`"theta"`, `"alpha"`, `"delta"`, `"phi"`),
   a column whose model lacks the parameter is blank, so a Poisson model
-  can stand beside an NB2 model, or NB1 beside NB2. A parameter fixed in
-  the call is not an estimate and has no row:
+  can stand beside an NB2 model, or NB1 beside NB2. `"theta"`, `"delta"`
+  and `"phi"` are rows of the default table when a model estimates the
+  parameter; `"alpha"` is shown on request. A parameter fixed in the
+  call is not an estimate and has no row:
   `MASS::negative.binomial(theta)` in
   [`glm()`](https://rdrr.io/r/stats/glm.html), mgcv's `negbin(theta)`,
   and `nb(theta)` or `betar(theta)` with `theta > 0`. Such a
@@ -418,8 +420,16 @@ renderer per-row en-dashes the inappropriate cell); `coxph` and `cph`
 fits get `c("nobs", "n_events", "aic")`, and a `svycoxph` fit gets
 `c("nobs", "weighted_nobs", "n_events")`, since a design-based fit has
 no AIC; GEE fits get `c("nobs", "n_groups", "max_cluster_size")` (the
-cluster structure, Stata `xtgee`-header style). When `nested = TRUE`,
-the class-aware default is extended with change tokens
+cluster structure, Stata `xtgee`-header style). A model that estimates a
+dispersion or precision parameter adds its row after the counts:
+`"theta"` for an NB2 fit, `"delta"` for an NB1 fit, `"phi"` for a beta
+fit with a constant precision, and `"sigma"` for a Gaussian
+[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html). The row leaves
+the default as soon as a model of the table refuses it, as a `glmmTMB`
+fit with a `dispformula` beside a `glm.nb()`. Named in `show_fit_stats`,
+the token is refused for that table too: to show the parameter, put the
+model that has it in a table without the model that refuses it. When
+`nested = TRUE`, the class-aware default is extended with change tokens
 (`c("r2_change", "f_change", "p_change")` for lm,
 `c("lrt_change", "p_change")` for glm, `c("f_change", "p_change")` for a
 glm whose dispersion is estimated). The order of tokens in
@@ -452,10 +462,10 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   (not quasi), `"bic"` (not quasi), `"deviance"`, `"log_lik"` (not
   quasi).
 
-- `negbin`. Default: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`.
-  Available: `"nobs"`, `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"`,
-  `"r2_deviance"`, `"theta"`, `"alpha"`, `"rmse"`, `"aic"`, `"aicc"`,
-  `"bic"`, `"deviance"`, `"log_lik"`.
+- `negbin`. Default: `"nobs"`, `"theta"`, `"pseudo_r2_mcfadden"`,
+  `"aic"`. Available: `"nobs"`, `"pseudo_r2_mcfadden"`,
+  `"pseudo_r2_nagelkerke"`, `"r2_deviance"`, `"theta"`, `"alpha"`,
+  `"rmse"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
 - `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`, `"aic"`,
   `"aicc"`, `"bic"`, `"log_lik"`.
@@ -475,21 +485,21 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `ivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`.
 
-- `tobit`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"sigma"`,
-  `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
+- `tobit`. Default: `"nobs"`, `"sigma"` (Gaussian), `"aic"`. Available:
+  `"nobs"`, `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
 
 - `rq`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"aic"`,
   `"aicc"`, `"log_lik"`.
 
 - `fixest`. Default: `"fixed_effects"` (with fixed effects), `"nobs"`,
-  `"r2"` (feols, not IV), `"within_r2"` (feols with fixed effects, not
-  IV), `"pseudo_r2_mcfadden"` (GLM family), `"aic"` (not IV). Available:
-  `"nobs"`, `"r2"` (feols), `"adj_r2"` (feols), `"pseudo_r2_mcfadden"`
-  (GLM family), `"theta"` (negative binomial), `"alpha"` (negative
-  binomial), `"fixed_effects"` (with fixed effects), `"within_r2"`
-  (feols with fixed effects), `"n_groups"` (with fixed effects),
-  `"sigma"` (not negative binomial), `"aic"`, `"aicc"`, `"bic"`,
-  `"deviance"`, `"log_lik"`.
+  `"theta"` (negative binomial), `"r2"` (feols, not IV), `"within_r2"`
+  (feols with fixed effects, not IV), `"pseudo_r2_mcfadden"` (GLM
+  family), `"aic"` (not IV). Available: `"nobs"`, `"r2"` (feols),
+  `"adj_r2"` (feols), `"pseudo_r2_mcfadden"` (GLM family), `"theta"`
+  (negative binomial), `"alpha"` (negative binomial), `"fixed_effects"`
+  (with fixed effects), `"within_r2"` (feols with fixed effects),
+  `"n_groups"` (with fixed effects), `"sigma"` (not negative binomial),
+  `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
 **Mixed effects**
 
@@ -498,15 +508,17 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   `"r2_marginal"`, `"r2_conditional"`, `"n_groups"`, `"icc"`, `"sigma"`,
   `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
-- `glmerMod`. Default: `"nobs"`, `"n_groups"`, `"icc"` (binomial or
-  Poisson family), `"r2_marginal"`, `"r2_conditional"`, `"aic"`,
-  `"bic"`. Available: `"nobs"`, `"theta"` (negative binomial), `"alpha"`
-  (negative binomial), `"r2_marginal"`, `"r2_conditional"`,
-  `"n_groups"`, `"icc"` (binomial or Poisson family), `"sigma"` (not
-  negative binomial), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
-  `"log_lik"`.
+- `glmerMod`. Default: `"nobs"`, `"n_groups"`, `"theta"` (negative
+  binomial), `"icc"` (binomial or Poisson family), `"r2_marginal"`,
+  `"r2_conditional"`, `"aic"`, `"bic"`. Available: `"nobs"`, `"theta"`
+  (negative binomial), `"alpha"` (negative binomial), `"r2_marginal"`,
+  `"r2_conditional"`, `"n_groups"`, `"icc"` (binomial or Poisson
+  family), `"sigma"` (not negative binomial), `"aic"`, `"aicc"`,
+  `"bic"`, `"deviance"`, `"log_lik"`.
 
-- `glmmTMB`. Default: `"nobs"`, `"n_groups"`, `"icc"` (Gaussian, no
+- `glmmTMB`. Default: `"nobs"`, `"n_groups"`, `"theta"` (NB2 family, no
+  dispersion formula), `"delta"` (NB1 family, no dispersion formula),
+  `"phi"` (beta family, no dispersion formula), `"icc"` (Gaussian, no
   dispersion formula), `"r2_marginal"` (no ordinal or beta family,
   zero-inflation or dispersion formula), `"r2_conditional"` (no ordinal,
   beta or truncated family, zero-inflation or dispersion formula),
@@ -554,13 +566,13 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 **Counts, two-part**
 
-- `zeroinfl`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"theta"`
-  (negative binomial), `"alpha"` (negative binomial), `"aic"`, `"aicc"`,
-  `"bic"`, `"log_lik"`.
+- `zeroinfl`. Default: `"nobs"`, `"theta"` (negative binomial), `"aic"`.
+  Available: `"nobs"`, `"theta"` (negative binomial), `"alpha"`
+  (negative binomial), `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
 
-- `hurdle`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"theta"`
-  (negative binomial), `"alpha"` (negative binomial), `"aic"`, `"aicc"`,
-  `"bic"`, `"log_lik"`.
+- `hurdle`. Default: `"nobs"`, `"theta"` (negative binomial), `"aic"`.
+  Available: `"nobs"`, `"theta"` (negative binomial), `"alpha"`
+  (negative binomial), `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
 
 **Survival**
 
@@ -596,19 +608,21 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 **Additive, proportions, selection**
 
-- `gam`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit, binary
-  outcome), `"pseudo_r2_mcfadden"` (binomial, Poisson, negative
-  binomial), `"r2_deviance"` (Gaussian, Gamma, Tweedie), `"aic"` (not
-  quasi). Available: `"nobs"`, `"adj_r2"`, `"pseudo_r2_mcfadden"`
-  (binomial, Poisson, negative binomial), `"pseudo_r2_nagelkerke"`
-  (binomial, Poisson, negative binomial), `"pseudo_r2_tjur"` (binomial),
-  `"r2_deviance"` (nb, tw or a glm family but binomial), `"theta"`
-  (nb()), `"alpha"` (nb()), `"phi"` (betar()), `"sigma"` (glm family or
-  tw()), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
-
-- `betareg`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`,
-  `"pseudo_r2_ferrari"`, `"phi"`, `"aic"`, `"aicc"`, `"bic"`,
+- `gam`. Default: `"nobs"`, `"theta"` (nb()), `"phi"` (betar()),
+  `"pseudo_r2_tjur"` (binomial logit, binary outcome),
+  `"pseudo_r2_mcfadden"` (binomial, Poisson, negative binomial),
+  `"r2_deviance"` (Gaussian, Gamma, Tweedie), `"aic"` (not quasi).
+  Available: `"nobs"`, `"adj_r2"`, `"pseudo_r2_mcfadden"` (binomial,
+  Poisson, negative binomial), `"pseudo_r2_nagelkerke"` (binomial,
+  Poisson, negative binomial), `"pseudo_r2_tjur"` (binomial),
+  `"r2_deviance"` (nb() or tw() or a glm family other than binomial),
+  `"theta"` (nb()), `"alpha"` (nb()), `"phi"` (betar()), `"sigma"` (glm
+  family or tw()), `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
   `"log_lik"`.
+
+- `betareg`. Default: `"nobs"`, `"phi"` (constant precision), `"aic"`.
+  Available: `"nobs"`, `"pseudo_r2_ferrari"`, `"phi"`, `"aic"`,
+  `"aicc"`, `"bic"`, `"log_lik"`.
 
 - `selection`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"aic"`,
   `"aicc"`, `"bic"`, `"log_lik"`.

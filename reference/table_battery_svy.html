@@ -114,6 +114,7 @@ those of <code><a href="table_battery.html">table_battery()</a></code>.</p>
 <span>  <span class="va">select</span>,</span>
 <span>  by <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  levels <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  level_headers <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  top <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sort <span class="op">=</span> <span class="st">""</span>,</span>
 <span>  drop_na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -178,6 +179,29 @@ scale from the items, under the rules of the section <em>Items and
 levels</em> of <code><a href="table_battery.html">table_battery()</a></code>. Given, <code>levels</code> is the scale: a level
 that no item holds shows at 0, and any other answer is left out of
 the domain, and the note names it.</p></dd>
+
+
+<dt id="arg-level-headers">level_headers<a class="anchor" aria-label="anchor" href="#arg-level-headers"></a></dt>
+<dd><p>Short headers for the columns of the levels, when
+their labels are too long for the width of the table. <code>NULL</code> (the
+default) heads each column with its level. <code>"codes"</code> heads it with
+the code of the level: for a labelled column, the value it declares
+(<code>1</code> for <code>"[1] Strongly disagree"</code>); for numeric items, the value
+itself; otherwise the rank of the level in the scale (1, 2, ...). A
+named character vector gives the headers by hand, the names written
+as the table shows the levels (as the entries of <code>levels</code> and <code>top</code>)
+and the values the headers, for example
+<code>c("Strongly agree" = "SA", "Agree" = "A")</code>; the levels it does not
+name keep their label. The note gives the key of every level whose
+header is not its label ("1 = Strongly disagree; 2 = Disagree."), in
+the order of the columns, under every <code>abbreviations</code> rule of
+<code><a href="spicy_style.html">spicy_style()</a></code>, and the summary
+column of <code>top</code> joins the short headers (<code>"4 + 5"</code>). A name that is
+not a level shown is an error, and so are two columns under one
+header, and, under <code>"codes"</code>, one code for two labels or two codes
+for one label across the items. Only the headers change: the names of
+the data frames, the long output, <code><a href="inline.html">inline()</a></code>, <code>levels</code>, <code>top</code> and
+<code>sort</code> keep the levels.</p></dd>
 
 
 <dt id="arg-top">top<a class="anchor" aria-label="anchor" href="#arg-top"></a></dt>
@@ -345,7 +369,8 @@ it, and <code>FALSE</code> removes it, as in <code><a href="table_multiresponse.
 with "Note.": the design, the direction of the percentages, the
 base, the levels left out, the rows removed and the items without
 data, then the tests and the sentences of <code>note_add</code>. A single string
-replaces it, and <code>FALSE</code> removes it, as in <code><a href="table_battery.html">table_battery()</a></code>.</p></dd>
+replaces it, and <code>FALSE</code> removes it, as in <code><a href="table_battery.html">table_battery()</a></code>. A
+string in <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> is markup of the output, passed to it unescaped.</p></dd>
 
 
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>

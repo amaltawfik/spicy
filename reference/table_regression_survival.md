@@ -190,8 +190,10 @@ is reported beside `n`. `survreg` and `flexsurvreg` fits default to
   note.
 
 - `"sigma"`: for `survreg`, the scale \\\sigma\\ of the model, blank
-  when strata give one scale per stratum. Asked for in a table where
-  every `survreg` fit is stratified, it is refused. See
+  when strata give one scale per stratum. When the row is shown, the
+  scale leaves the note, which then names the distribution alone. Asked
+  for in a table where every `survreg` fit is stratified, it is refused.
+  See
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md).
 
 ## Tied event times and the survival estimands

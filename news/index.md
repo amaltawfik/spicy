@@ -21,7 +21,7 @@
   tabulated as linear models, the `lme` part of an
   [`mgcv::gamm()`](https://rdrr.io/pkg/mgcv/man/gamm.html) fit, whose
   random-effect rows were the smooth terms of the GAM, and a tobit-5
-  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
   fit, whose second outcome equation was left out. A `coxph` fit with a
   sparse [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html)
   term keeps its table but refuses the RMST and risk-difference columns,
@@ -107,16 +107,16 @@
   [`glance()`](https://generics.r-lib.org/reference/glance.html) read
   `log(wage)`, `I(parttime == "yes")` or `cbind(succ, fail)` where they
   read `wage`, `parttime` or `succ`. A
-  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
   model is titled by its outcome variable instead of “outcome”. A
   namespace prefix is dropped: `survival::Surv(time, status)` reads
   `Surv(time, status)`.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a sample-selection model alone
-  ([`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
-  [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
-  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html))
+  ([`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+  [`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html))
   shows its two equations as column groups, “Outcome” then “Selection”,
   with its error terms, n and AIC under the first, as a multinomial
   model alone shows its categories. Its default columns are B, SE and p:
@@ -242,9 +242,24 @@
   F-change.
   [`feglm()`](https://lrberge.github.io/fixest/reference/feglm.html)
   fits of these families follow their
-  [`glm()`](https://rdrr.io/r/stats/glm.html) twins. Binomial, Poisson
+  [`glm()`](https://rdrr.io/r/stats/glm.html) twins. A hierarchy of
+  Gaussian [`glm()`](https://rdrr.io/r/stats/glm.html) fits keeps
+  `lrt_change`, the chi-square of the normal likelihood, as its
+  [`lm()`](https://rdrr.io/r/stats/lm.html) twin does. Binomial, Poisson
   and [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) fits
   keep their z test and likelihood-ratio test.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  shows the dispersion or precision parameter a model estimates among
+  its default fit statistics, after the counts: `theta` for a
+  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) fit,
+  `phi` for a
+  [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html)
+  fit with a constant precision and `sigma` for a Gaussian
+  [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html). These rows
+  were shown on request only. `alpha` stays on request, and a parameter
+  fixed in the call has no row. To drop the row, give `show_fit_stats`
+  without its token.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   in [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
@@ -662,9 +677,9 @@
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   shows the error terms of a sample-selection model
-  ([`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
-  [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
-  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html))
+  ([`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+  [`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html))
   in an “Error terms” block: σ and ρ with their standard error and
   interval, and the inverse Mills ratio of a two-step fit. `keep` and
   `drop` select these rows by coefficient name, and
@@ -792,6 +807,12 @@
   under `by`, and the note keeps the overall N. `"none"` leaves the
   sentence out of the note.
 
+- [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
+  gains `punct_space`. `punct_space = "narrow"` puts a narrow no-break
+  space before `:`, `;`, `!`, `?` and `%` and inside guillemets in the
+  French strings of the package, where the default keeps a no-break
+  space. The text you supply is not changed.
+
 - [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
   [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md),
   [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md),
@@ -859,7 +880,10 @@
   answers by default, their percentage of every respondent under
   `percent_base = "total"`. With `by`, each group gets a block of
   columns and each item a chi-squared or Fisher’s exact test,
-  Holm-adjusted by default.
+  Holm-adjusted by default. For a scale whose labels are too long for
+  their columns, `level_headers = "codes"` heads each column with the
+  code of its level and the note gives the key (“1 = Strongly disagree;
+  2 = Disagree.”). A named vector sets the headers by hand.
   [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
   cites its cells
   ([\#13](https://github.com/amaltawfik/spicy/issues/13)).
@@ -952,7 +976,9 @@
   [`glm()`](https://rdrr.io/r/stats/glm.html), mgcv `nb(theta)` or
   `betar(theta)`) has no row. A negative-binomial
   [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) always
-  shows its theta.
+  shows its theta. `theta`, `delta` and `phi` are rows of the default
+  table when a model estimates the parameter, and `alpha` is shown on
+  request.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   `show_fit_stats = "r2_deviance"` shows the deviance R-squared of a
@@ -1002,6 +1028,12 @@
   `note_source = "Source: Swiss Health Survey 2022."`. It is printed as
   typed and closes the general note, after the definitions of the
   abbreviations and before the legend of the stars.
+
+- `note`, `note_add` and `note_source` accept a string in
+  [`I()`](https://rdrr.io/r/base/AsIs.html): markup of the output,
+  passed to it without escaping (Typst, LaTeX or HTML for a tinytable,
+  markdown for gt), as in `note_add = I("Weighted data.#super[a]")`.
+  Outputs without markup print it as typed.
 
 ### Improvements and bug fixes
 
@@ -1077,7 +1109,7 @@
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a selection model with a binary outcome and a
-  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
   model have titles of their own, and `exponentiate = TRUE` on a
   selection model no longer mentions an identity link.
 
@@ -1134,6 +1166,12 @@
   outcome.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  a note says that the AME of a mixed model is conditional on the
+  estimated random effects, held fixed in its standard errors. A linear
+  model with random intercepts only has no such sentence: its AME does
+  not depend on them.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   the AME of a
   [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
   with a [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) term
@@ -1164,6 +1202,13 @@
   a note says that the AIC of a survey-design model is the design-based
   AIC, and that it does not compare with the likelihood AIC of a model
   without a design in the same table.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  the note names the weights and the offset of a model as its call wrote
+  them (“Weights: w. Offset: log(t).”). Only a weighted
+  [`lm()`](https://rdrr.io/r/stats/lm.html) said it was weighted. Equal
+  weights add no sentence, and the weights of a survey design stay in
+  the sentence of the design.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   the refusal of `nested = TRUE` for a survey-design model points to
@@ -1218,6 +1263,9 @@
 - A console table too wide for the console repeats the header of a block
   (“Fixed effects:”) in its second panel, where the rows of the block
   stood without it.
+
+- A table too wide for the console no longer splits a group of columns
+  between two panels: a regression table breaks between models.
 
 - The errors of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
@@ -1443,7 +1491,7 @@
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a robust `vcov` with `cluster` on a survey-design,
-  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
   `stanreg` or `brmsfit` model is refused with the reason of the class
   (the variance comes from the design or the posterior). An error about
   the cluster variable came first.
@@ -1586,7 +1634,9 @@
   top of each other. Each column keeps at least its longest word, the
   label column wraps first, up to three lines, and the other columns
   give way after it. A column that gives way keeps only the width its
-  lines need, and the labels take the rest.
+  lines need, and the labels take the rest. A table that still does not
+  fit hyphenates its headers and never sets a column narrower than its
+  numbers. As a last resort it runs past the right margin.
 
 - The note of a tinytable table follows a body resized with
   `tinytable::style_tt(fontsize = )`: it takes 0.9 of the size of the
@@ -1628,6 +1678,9 @@
   proportion to their content: they all had the same, and “(Intercept)”
   was hyphenated.
 
+- gt tables: a note with two `$` (“Costs: \$5 to \$10.”) prints as
+  typed. gt took the text between them for an equation.
+
 - In HTML, a tinytable or flextable table wider than the page scrolls
   within its frame. In a reveal.js slide a tinytable table takes 16 px,
   as a gt table does, and no longer the size of the text of the slide.
@@ -1635,6 +1688,12 @@
 - In LaTeX, the note of a tinytable table takes the line spacing of its
   own size. It kept the spacing of the text around it, too loose for a
   smaller note.
+
+- In a Word document knitted with Quarto, a `"tinytable"` table prints
+  its labels, levels, title and note as typed. Pandoc read them as
+  markdown: `*t*` turned italic, a level `<none>` disappeared, and a
+  label or a level that opens with a list marker (“1. Sex”, “- 18 or
+  less”) lost it.
 
 - `table_regression(re_test = "lrt")` tests the random effects of an
   [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) or glmmTMB model
@@ -1694,6 +1753,10 @@
   counts those rows in n while the hat values skip them, so every HC
   standard error was off (HC0 by n_nonzero/n, HC2 to HC5 by more). The
   error says to drop the rows and refit.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  the error for a robust, cluster-robust or resampled variance asked of
+  an `rlm` fit says why it is not offered.
 
 - [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
   and
@@ -1896,6 +1959,12 @@
   0.00”).
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  when the `sigma` row of a
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model is
+  shown, the note names the distribution alone instead of repeating the
+  scale.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a `mgcv::gam(family = cox.ph())` model shows hazard ratios under
   `exponentiate = TRUE`, as
   [`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)
@@ -1914,6 +1983,16 @@
   with `clusters` and `se_type = "stata"` takes the label of
   `vcov = "CR1S"`, “cluster-robust (CR1S, Stata vce(cluster), t(G−1))”,
   instead of “Robust (Stata HC1)”.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+  an `estimatr` model fitted with `se_type = "none"` gives its table
+  under estimatr 2.1.0, where it failed with “non-numeric argument to
+  mathematical function”. The `sigma` token of `show_fit_stats` stays
+  refused for
+  [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html)
+  and
+  [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
+  models under every version of estimatr.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   refuses with a clear error an mgcv model fitted from a list of
@@ -2258,10 +2337,10 @@
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   `p_adjust` leaves out of the family the intercepts of a multinomial
   model and of a
-  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
   model, as it does other intercepts, and `show_intercept = FALSE`,
   `keep` and `drop` treat the intercepts of a
-  [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
   model as they do the intercept of other models.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):

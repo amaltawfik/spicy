@@ -604,41 +604,45 @@ table_regression(
 )
 #> Linear regression comparison: wellbeing_score
 #> 
-#>                                 Unadjusted                   Adjusted         
-#>                       ──────────────────────────────  ─────────────────────── 
-#>  Variable           │    B         95% CI        p       B         95% CI     
-#> ────────────────────┼─────────────────────────────────────────────────────────
-#>  (Intercept)        │   69.36  [68.36, 70.37]  <.001    64.18  [60.87, 67.49] 
-#>  smoking:           │                                                         
-#>    No (ref.)        │     –          –          –         –          –        
-#>    Yes              │   -1.72  [-3.91,  0.47]   .124    -1.73  [-3.90,  0.43] 
-#>  age                │                                    0.04  [-0.02,  0.10] 
-#>  sex:               │                                                         
-#>    Female (ref.)    │                                     –          –        
-#>    Male             │                                    3.88  [ 2.11,  5.65] 
-#>  physical_activity: │                                                         
-#>    No (ref.)        │                                     –          –        
-#>    Yes              │                                    2.70  [ 0.93,  4.48] 
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  n                  │ 1175                            1175                    
-#>  R²                 │    0.00                            0.03                 
-#>  Adj. R²            │    0.00                            0.02                 
+#>                                 Unadjusted           
+#>                       ────────────────────────────── 
+#>  Variable           │    B         95% CI        p   
+#> ────────────────────┼────────────────────────────────
+#>  (Intercept)        │   69.36  [68.36, 70.37]  <.001 
+#>  smoking:           │                                
+#>    No (ref.)        │     –          –          –    
+#>    Yes              │   -1.72  [-3.91,  0.47]   .124 
+#>  age                │                                
+#>  sex:               │                                
+#>    Female (ref.)    │                                
+#>    Male             │                                
+#>  physical_activity: │                                
+#>    No (ref.)        │                                
+#>    Yes              │                                
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                  │ 1175                           
+#>  R²                 │    0.00                        
+#>  Adj. R²            │    0.00                        
 #> 
-#>                       Adjusted 
-#>                       ──────── 
-#>  Variable           │    p (B) 
-#> ────────────────────┼──────────
-#>  (Intercept)        │    <.001 
-#>  smoking:           │          
-#>    No (ref.)        │     –    
-#>    Yes              │     .117 
-#>  age                │     .171 
-#>  sex:               │          
-#>    Female (ref.)    │     –    
-#>    Male             │    <.001 
-#>  physical_activity: │          
-#>    No (ref.)        │     –    
-#>    Yes              │     .003 
+#>                                  Adjusted            
+#>                       ────────────────────────────── 
+#>  Variable           │    B         95% CI        p   
+#> ────────────────────┼────────────────────────────────
+#>  (Intercept)        │   64.18  [60.87, 67.49]  <.001 
+#>  smoking:           │                                
+#>    No (ref.)        │     –          –          –    
+#>    Yes              │   -1.73  [-3.90,  0.43]   .117 
+#>  age                │    0.04  [-0.02,  0.10]   .171 
+#>  sex:               │                                
+#>    Female (ref.)    │     –          –          –    
+#>    Male             │    3.88  [ 2.11,  5.65]  <.001 
+#>  physical_activity: │                                
+#>    No (ref.)        │     –          –          –    
+#>    Yes              │    2.70  [ 0.93,  4.48]   .003 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                  │ 1175                           
+#>  R²                 │    0.03                        
+#>  Adj. R²            │    0.02                        
 #> 
 #> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
 ```
@@ -1006,7 +1010,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_29g99qto8n12gsld2fhq .table
+Categorical table by education {#tinytable_2wk8plung80ldzfa8gi2 .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

@@ -24,6 +24,7 @@ table_battery(
   select,
   by = NULL,
   levels = NULL,
+  level_headers = NULL,
   top = NULL,
   sort = "",
   drop_na = TRUE,
@@ -94,6 +95,30 @@ table_battery(
   `spicy_unknown_name`). A level that a factor declares and nobody chose
   does not warn, nor does a number within the values the numeric items
   hold (3 on a 1-5 scale); a number outside them does.
+
+- level_headers:
+
+  Short headers for the columns of the levels, when their labels are too
+  long for the width of the table. `NULL` (the default) heads each
+  column with its level. `"codes"` heads it with the code of the level:
+  for a labelled column, the value it declares (`1` for
+  `"[1] Strongly disagree"`); for numeric items, the value itself;
+  otherwise the rank of the level in the scale (1, 2, ...). A named
+  character vector gives the headers by hand, the names written as the
+  table shows the levels (as the entries of `levels` and `top`) and the
+  values the headers, for example
+  `c("Strongly agree" = "SA", "Agree" = "A")`; the levels it does not
+  name keep their label. The note gives the key of every level whose
+  header is not its label ("1 = Strongly disagree; 2 = Disagree."), in
+  the order of the columns, under every `abbreviations` rule of
+  [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md),
+  and the summary column of `top` joins the short headers (`"4 + 5"`). A
+  name that is not a level shown is an error, and so are two columns
+  under one header, and, under `"codes"`, one code for two labels or two
+  codes for one label across the items. Only the headers change: the
+  names of the data frames, the long output,
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md),
+  `levels`, `top` and `sort` keep the levels.
 
 - top:
 
@@ -303,7 +328,9 @@ table_battery(
   and the sentences of `note_add`. A single string replaces it, printed
   as typed after the lead-in ("Note.", unless the string opens with
   one), `note_add` after it, and `FALSE` removes it, as in every table
-  function.
+  function. A string in [`I()`](https://rdrr.io/r/base/AsIs.html) is
+  markup of the output, passed to it unescaped, as in
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
 
 - note_add:
 
@@ -691,6 +718,24 @@ table_battery(
 #>  life_sat_standard      │      25.7           8      882 
 #> 
 #> Note. Percentages are row percentages. Base: respondents who answered the item. The (Missing) column counts the respondents who did not answer the item. Answers left out of the percentages and the base: Neutral.
+
+# Long labels: the columns headed by codes, the key in the note.
+table_battery(
+  sat,
+  select = starts_with("life_sat_"),
+  level_headers = "codes",
+  top = c("Satisfied", "Very satisfied")
+)
+#> Item battery
+#> 
+#>  Variable               │  1    2     3     4     5    4 + 5   n   
+#> ────────────────────────┼──────────────────────────────────────────
+#>  life_sat_health        │ 7.4  14.2  24.0  25.1  29.4  54.4   1192 
+#>  life_sat_work          │ 7.6  16.3  26.4  30.3  19.5  49.7   1192 
+#>  life_sat_relationships │ 3.1  10.9  26.3  29.7  29.9  59.6   1192 
+#>  life_sat_standard      │ 6.4  17.1  26.0  31.5  19.0  50.5   1192 
+#> 
+#> Note. Percentages are row percentages. Base: respondents who answered the item. 1 = Very dissatisfied; 2 = Dissatisfied; 3 = Neutral; 4 = Satisfied; 5 = Very satisfied.
 
 # The integer items as they are: `levels` gives the scale.
 table_battery(sochealth, select = starts_with("life_sat_"), levels = 1:5)

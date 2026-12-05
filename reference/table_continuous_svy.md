@@ -370,6 +370,16 @@ table_continuous_svy(
   stars. `FALSE` removes the note from every output, the legend
   included.
 
+  A string in [`I()`](https://rdrr.io/r/base/AsIs.html) is markup of the
+  output, passed to it unescaped: Typst for a tinytable rendered in
+  Typst, LaTeX in LaTeX, HTML in HTML, markdown for gt and in the
+  markdown of tinytable (`note = I("Weighted data.#super[a]")`). The
+  lead-in is still the style's. The console, the data frames,
+  `attr(x, "note")`, Excel, the clipboard, flextable and Word have no
+  markup and print it as typed. `note_add` and `note_source` accept
+  [`I()`](https://rdrr.io/r/base/AsIs.html) the same way, for their own
+  sentences only: the rest of the note is escaped as usual.
+
 - note_add:
 
   Sentences to add to the note: a character vector of one or more
