@@ -10,43 +10,16 @@
 # covr:::exclude() traces with NA srcrefs and it dies with
 #   Error in seq.default(df[i, "first_line"], df[i, "last_line"]) :
 #     'from' must be a finite number
-# That error is an invocation bug, not a covr or package bug: the
-# 2026-08-27 full-suite run through THIS script completed with zero
-# NA traces (18800 traces, register n-264 rectified).
-#
-# The exclude() wrapper below is kept as a SENTINEL: it drops any
-# NA-srcref trace instead of dying and prints which files produced
-# them, so a recurrence is named rather than fatal. Session-local --
-# no project file is touched.
+# covr 4.0.0 no longer dies on those traces (r-lib/covr#641), so the
+# exclude() wrapper this script carried is gone; a source reload still
+# records nothing, and the contract below stands.
 
 args <- commandArgs(trailingOnly = TRUE)
 filter <- if (length(args) >= 1L) args[[1L]] else ""
 outfile <- if (length(args) >= 2L) args[[2L]] else "cov_out.rds"
-
-orig_exclude <- covr:::exclude
-patched <- function(coverage, ...) {
-  df <- as.data.frame(coverage, sort = FALSE)
-  bad <- !is.finite(df$first_line) | !is.finite(df$last_line)
-  if (any(bad)) {
-    message(
-      "NA_SRCREF_TRACES: ",
-      sum(bad),
-      " of ",
-      length(coverage),
-      "; files: ",
-      paste(unique(as.character(df$filename[bad])), collapse = " | ")
-    )
-    cls <- class(coverage)
-    att <- attributes(coverage)
-    coverage <- coverage[!bad]
-    att$names <- names(coverage)
-    attributes(coverage) <- att
-    class(coverage) <- cls
-  }
-  orig_exclude(coverage, ...)
+if (utils::packageVersion("covr") < "4.0.0") {
+  stop("tools/coverage.R needs covr >= 4.0.0.", call. = FALSE)
 }
-environment(patched) <- asNamespace("covr")
-utils::assignInNamespace("exclude", patched, ns = "covr")
 
 # The instrumented package is INSTALLED into a temp lib by covr; the
 # test code must load THAT copy (load_package = "installed"), never
