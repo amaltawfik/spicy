@@ -1062,12 +1062,12 @@ test_that("the robust-SE and mixed p-value lines follow the language", {
   )
   expect_match(
     en$tmb,
-    "P-values: Wald z-test, large-sample approximation.",
+    "P-values and CIs: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
   expect_match(
     en$lmer,
-    "P-values: Satterthwaite t-test, cluster-robust df.",
+    "P-values and CIs: t distribution with cluster-robust Satterthwaite df.",
     fixed = TRUE
   )
   expect_identical(
@@ -1086,18 +1086,16 @@ test_that("the robust-SE and mixed p-value lines follow the language", {
   expect_match(
     fr$tmb,
     nb(
-      "Valeurs p\u00A0: test z de Wald, approximation pour grands \u00E9chantillons."
+      "Valeurs p et IC\u00A0: loi normale, approximation pour grands \u00E9chantillons."
     ),
     fixed = TRUE
   )
   expect_match(
     fr$lmer,
-    paste0(
-      nb(
-        "Valeurs p\u00A0: test t de Satterthwaite, degr\u00E9s de libert\u00E9 "
-      ),
-      "robustes aux grappes."
-    ),
+    nb(paste0(
+      "Valeurs p et IC\u00A0: loi t aux degr\u00E9s de libert\u00E9 de ",
+      "Satterthwaite robustes aux grappes."
+    )),
     fixed = TRUE
   )
   expect_false(any(grepl("cluster-robust|p-values", unlist(fr))))

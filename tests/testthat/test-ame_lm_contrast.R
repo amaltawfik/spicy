@@ -266,7 +266,7 @@ test_that("the note names Satterthwaite only for the AME rows that took its df",
   expect_no_match(note(tb), "AME inference", fixed = TRUE)
   expect_match(
     note(tb),
-    "P-values: Satterthwaite t-test, cluster-robust df.",
+    "P-values: t distribution with cluster-robust Satterthwaite df.",
     fixed = TRUE
   )
 })

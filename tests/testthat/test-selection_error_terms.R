@@ -136,7 +136,7 @@ test_that("every row tests on summary()'s t with the residual df", {
     )
     expect_match(
       .sel_note(table_regression(fit)),
-      "P-values and CIs: t distribution with 740 df.",
+      "P-values: t distribution with 740 df.",
       fixed = TRUE
     )
   }
@@ -269,7 +269,7 @@ test_that("an OLS fit on the selected cases sits beside the selection model", {
   # The t line holds for the selection model only, and says so.
   expect_match(
     note,
-    "ML: P-values and CIs: t distribution with 740 df.",
+    "ML: P-values: t distribution with 740 df.",
     fixed = TRUE
   )
   expect_match(note, "ML: Outcome observed for 428 of 753.", fixed = TRUE)
@@ -288,7 +288,7 @@ test_that("selection models at different df share one P-values sentence", {
   expect_match(
     note,
     paste0(
-      "P-values and CIs: t distribution; degrees of freedom: ",
+      "P-values: t distribution; degrees of freedom: ",
       "741 (Without, city); 740 (City)."
     ),
     fixed = TRUE
@@ -298,7 +298,7 @@ test_that("selection models at different df share one P-values sentence", {
   expect_match(
     .sel_note(table_regression(list(A = ml0, B = .sel_ml(d)))),
     paste0(
-      nb("Valeurs p et IC\u00a0: loi t\u00a0; degrés de liberté"),
+      nb("Valeurs p\u00a0: loi t\u00a0; degrés de liberté"),
       "\u00a0: 741 (A), 740 (B)."
     ),
     fixed = TRUE

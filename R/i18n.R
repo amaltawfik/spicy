@@ -1120,7 +1120,7 @@
   test_lm_f = "F-test from the linear model",
   test_lm_chi2 = "Wald chi-squared test from the linear model",
   # Under `vcov = "CR0"` to `"CR3"`: the t on Satterthwaite df, in the
-  # words of table_regression() (`note_pvalues_satterthwaite_cr`), and the
+  # words of table_regression() (`note_dist_t_satterthwaite_cr`), and the
   # HTZ F of clubSandwich::Wald_test(), under the name of its method (the
   # approximate Hotelling's T-squared test of Pustejovsky and Tipton).
   test_lm_t_satterthwaite_cr = "Satterthwaite t-test, cluster-robust df",
@@ -1672,29 +1672,43 @@
   # the analyst (load lmerTest) is a message, never a note
   # (`inform_lmertest_hint()`). The cluster-robust line pairs with the
   # standard-error line, which names the CR estimator.
-  note_pvalues_satterthwaite_cr = "P-values: Satterthwaite t-test, cluster-robust df.",
-  note_pvalues_satterthwaite = "P-values: Satterthwaite t-test.",
-  note_pvalues_wald = "P-values: Wald z-test, large-sample approximation.",
-  note_pvalues_containment = "P-values: t-test with containment df.",
+  #
+  # The sentence names what the table shows of the tests and intervals the
+  # distribution governs (`.inference_subject_key()`): the p-values (a p
+  # column, or stars on a coefficient), the tests (a t or df column
+  # without them), the CIs (an interval column of a Wald interval). Two
+  # holes: the scope of `df` (empty otherwise), then the distribution.
+  note_inference_p_ci = "P-values and CIs%s: %s.",
+  note_inference_p = "P-values%s: %s.",
+  note_inference_ci = "CIs%s: %s.",
+  note_inference_tests_ci = "Tests and CIs%s: %s.",
+  note_inference_tests = "Tests%s: %s.",
+  # The distributions: the law, never the test, so that it reads for the
+  # intervals as for the p-values.
+  note_dist_t_satterthwaite_cr = "t distribution with cluster-robust Satterthwaite df",
+  note_dist_t_satterthwaite = "t distribution with Satterthwaite df",
+  note_dist_normal_large = "normal distribution, large-sample approximation",
+  note_dist_t_containment = "t distribution with containment df",
   # A selection model: summary() tests on a t with the residual df of the
   # fit, and the intervals use the same t. One hole: the df.
-  note_pvalues_t_df = "P-values and CIs: t distribution with %s df.",
+  note_dist_t_df = "t distribution with %s df",
   # Several such models whose df differ: one sentence, the df of each
   # model ("740 (Model 1)"), as the design sentence gives them. Not
   # "residual": under lm_robust(se_type = "CR0") the df are G - 1.
-  note_pvalues_t_df_models = "P-values and CIs: t distribution; degrees of freedom: %s.",
-  note_pvalues_t_df_item = "%s (%s)",
+  note_dist_t_df_models = "t distribution; degrees of freedom: %s",
+  note_dist_t_df_item = "%s (%s)",
   # The distribution the user set in `df` of table_regression(), said so
   # that it is not read as the default. One hole: the df. "_each": a
-  # screen whose fits have different df.
+  # screen whose fits have different df. The scope says which tests `df`
+  # set when the table shows others.
   note_df_scope_coefs = " of the coefficients",
   note_df_scope_coefs_ame = " of the coefficients and AME",
-  note_pvalues_df_normal = "P-values and CIs%s: normal distribution (set in `df`).",
-  note_pvalues_df_t = "P-values and CIs%s: t distribution with %s df (set in `df`).",
-  note_pvalues_df_t_clusters = "P-values and CIs%s: t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set in `df`).",
-  note_pvalues_df_t_clusters_each = "P-values and CIs%s: t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set in `df`).",
-  note_pvalues_df_t_residual = "P-values and CIs%s: t distribution with %s residual df (set in `df`).",
-  note_pvalues_df_t_residual_each = "P-values and CIs%s: t distribution with the residual df of each model (set in `df`).",
+  note_dist_df_normal = "normal distribution (set in `df`)",
+  note_dist_df_t = "t distribution with %s df (set in `df`)",
+  note_dist_df_t_clusters = "t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set in `df`)",
+  note_dist_df_t_clusters_each = "t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set in `df`)",
+  note_dist_df_t_residual = "t distribution with %s residual df (set in `df`)",
+  note_dist_df_t_residual_each = "t distribution with the residual df of each model (set in `df`)",
   note_ci_profile = "%s%% CIs: profile likelihood.",
   note_ci_bootstrap_percentile = "%s%% CIs: bootstrap percentile.",
   # The interval of a Bayesian model in a table that also holds

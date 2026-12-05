@@ -112,8 +112,8 @@ test_that("glmmTMB frame labels Wald z under a CR* vcov_kind", {
     info = list(class = "glmmTMB", ci_method = "wald", vcov_kind = "CR2")
   )
   expect_identical(
-    spicy:::.mixed_inference_label_for_frame(fr),
-    "P-values: Wald z-test, large-sample approximation."
+    spicy:::.mixed_inference_label_for_frame(fr)$dist,
+    "normal distribution, large-sample approximation"
   )
 })
 

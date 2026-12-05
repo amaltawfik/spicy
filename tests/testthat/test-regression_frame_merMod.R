@@ -231,7 +231,7 @@ test_that("lmer: without lmerTest, the hint to refit is a message, once per sess
   note <- paste(attr(table_regression(fit), "note"), collapse = " ")
   expect_match(
     note,
-    "P-values: Wald z-test, large-sample approximation.",
+    "P-values and CIs: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
   expect_no_match(note, "lmerTest", fixed = TRUE)

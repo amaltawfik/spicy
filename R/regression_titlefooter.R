@@ -526,7 +526,12 @@ build_regression_footer_from_frames <- function(
         decimal_mark = decimal_mark
       ),
       if (coef_note) {
-        build_mixed_inference_footer_block_from_frames(frames, decimal_mark)
+        build_mixed_inference_footer_block_from_frames(
+          frames,
+          decimal_mark,
+          show_columns = show_columns,
+          stars = !is.null(resolve_stars_thresholds(stars))
+        )
       },
       build_nested_pairwise_footer_block_from_frames(
         frames,
@@ -1917,19 +1922,7 @@ build_abbreviations_footer_block_from_frames <- function(
 # coefficients it depends on (.ame_rows_min_df()), which no
 # coefficient sentence says. A shared df or z needs no sentence.
 build_ame_min_df_footer_block_from_frames <- function(frames) {
-  hit <- vapply(
-    frames,
-    function(f) {
-      b_df <- .ame_reference_df(f$coefs)
-      a_df <- Filter(is.finite, f$coefs$df[f$coefs$estimate_type %in% "ame"])
-      !isTRUE(f$info$extras$use_ame_satterthwaite) &&
-        is.null(f$info$extras$df_set) &&
-        length(unique(b_df)) > 1L &&
-        length(a_df) > 0L &&
-        all(a_df %in% b_df)
-    },
-    logical(1)
-  )
+  hit <- vapply(frames, .ame_min_df_applies, logical(1))
   if (!any(hit)) {
     return(NULL)
   }
@@ -1939,6 +1932,24 @@ build_ame_min_df_footer_block_from_frames <- function(frames) {
     idx,
     rep(spicy_str("note_ame_min_df"), length(idx))
   )
+}
+
+.ame_min_df_applies <- function(f) {
+  b_df <- .ame_reference_df(f$coefs)
+  a_df <- Filter(is.finite, f$coefs$df[f$coefs$estimate_type %in% "ame"])
+  !isTRUE(f$info$extras$use_ame_satterthwaite) &&
+    is.null(f$info$extras$df_set) &&
+    length(unique(b_df)) > 1L &&
+    length(a_df) > 0L &&
+    all(a_df %in% b_df)
+}
+
+# TRUE when an AME sentence of its own speaks for the model's AME rows
+# (Satterthwaite df of the AME contrast, or the smallest df of the
+# coefficients), so that the inference sentence of the coefficients does
+# not reach them (`.inference_shown()`).
+.ame_own_sentence <- function(f) {
+  isTRUE(f$info$extras$use_ame_satterthwaite) || .ame_min_df_applies(f)
 }
 
 # Frame-aware sibling of build_ame_satterthwaite_footer_block(). Reads
@@ -2704,12 +2715,18 @@ build_random_effects_footer_block_from_frames <- function(
 # for lmer when sample sizes are small), Wald z (large-sample
 # approximation), or containment df.
 #
-# Single-model output (no prefix):
-#   "P-values: Satterthwaite t-test."
-# Multi-model: prefixed "Model k: ...".
+# The sentence is the one place where the subject (what the table shows of
+# the tests and intervals, `.inference_shown()`), the scope of `df` and the
+# distribution are put together:
+#   "P-values and CIs: t distribution with Satterthwaite df."
+#   "CIs: normal distribution, large-sample approximation."
+# A model whose table shows none of them gets no sentence. Multi-model:
+# prefixed "Model k: ...".
 build_mixed_inference_footer_block_from_frames <- function(
   frames,
-  decimal_mark = "."
+  decimal_mark = ".",
+  show_columns = c("b", "se", "ci", "p"),
+  stars = FALSE
 ) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
@@ -2717,35 +2734,51 @@ build_mixed_inference_footer_block_from_frames <- function(
 
   per_model <- lapply(seq_along(frames), function(i) {
     f <- frames[[i]]
-    txt <- .mixed_inference_label_for_frame(f, decimal_mark)
-    if (is.null(txt)) NULL else list(idx = i, text = txt)
+    lab <- .mixed_inference_label_for_frame(f, decimal_mark)
+    key <- .inference_subject_key(.inference_shown(f, show_columns, stars))
+    if (is.null(lab) || is.null(key)) {
+      return(NULL)
+    }
+    list(
+      idx = i,
+      key = key,
+      lab = lab,
+      text = spicy_fmt(key, lab$scope, lab$dist)
+    )
   })
   per_model <- Filter(Negate(is.null), per_model)
   if (length(per_model) == 0L) {
     return(NULL)
   }
   # Every model tested on a t whose residual df differ (two selection fits
-  # with different predictors): one sentence, the df of each model after
-  # the distribution they share, as the design sentence gives them.
-  dfs <- lapply(per_model, function(pm) attr(pm$text, "t_df"))
+  # with different predictors), under one subject: one sentence, the df of
+  # each model after the distribution they share, as the design sentence
+  # gives them.
+  dfs <- lapply(per_model, function(pm) pm$lab$t_df)
+  keys <- vapply(per_model, function(pm) pm$key, character(1))
   if (
     length(per_model) == length(frames) &&
       length(frames) > 1L &&
       !any(vapply(dfs, is.null, logical(1))) &&
-      length(unique(unlist(dfs))) > 1L
+      length(unique(unlist(dfs))) > 1L &&
+      length(unique(keys)) == 1L
   ) {
     items <- vapply(
       per_model,
       function(pm) {
         spicy_fmt(
-          "note_pvalues_t_df_item",
-          attr(pm$text, "t_df"),
+          "note_dist_t_df_item",
+          pm$lab$t_df,
           .model_ref(frames, pm$idx)
         )
       },
       character(1)
     )
-    return(spicy_fmt("note_pvalues_t_df_models", .join_note_vars(items)))
+    return(spicy_fmt(
+      keys[1L],
+      "",
+      spicy_fmt("note_dist_t_df_models", .join_note_vars(items))
+    ))
   }
 
   # One bare line when every model of the table is tested the same way
@@ -2891,9 +2924,12 @@ build_nested_gam_footer_block_from_frames <- function(
 }
 
 
-# Pick the right one-line annotation for a single frame. NULL when the
-# frame is neither a mixed-effects fit, nor a selection model, nor a fit
-# tested on cluster-robust Satterthwaite df.
+# The distribution a single frame's coefficients are tested on, as
+# `list(dist, scope, t_df)`: the label of the distribution, the scope of
+# `df` ("" otherwise) and, for a t whose df the label carries, those df
+# (merged across models by the builder). NULL when the frame is neither a
+# mixed-effects fit, nor a selection model, nor a fit tested on
+# cluster-robust Satterthwaite df, nor one whose `df` the user set.
 #
 # Dispatch on (class, ci_method) instead of just class: lmer fits
 # are normalized to class == "lmerMod" regardless of whether
@@ -2904,6 +2940,11 @@ build_nested_gam_footer_block_from_frames <- function(
   # always, so that it is not read as the default.
   if (!is.null(frame$info$extras$df_set)) {
     return(.df_note(frame$info$extras$df_set, decimal_mark))
+  }
+  dist <- function(key) list(dist = spicy_str(key), scope = "")
+  t_df <- function(df) {
+    df <- format(df, scientific = FALSE)
+    list(dist = spicy_fmt("note_dist_t_df", df), scope = "", t_df = df)
   }
   cls <- frame$info$class %||% ""
   ci <- frame$info$ci_method %||% ""
@@ -2924,7 +2965,7 @@ build_nested_gam_footer_block_from_frames <- function(
       !identical(vk, "CR1S") &&
       cls %in% c("lmerMod", "lme", "ivreg", "lm", "glm", "negbin")
   ) {
-    return(spicy_str("note_pvalues_satterthwaite_cr"))
+    return(dist("note_dist_t_satterthwaite_cr"))
   }
   # estimatr computes the same df under its CR2 (Bell-McCaffrey, per
   # coefficient: `fit$df` fractional); under CR0 and "stata" it tests on
@@ -2935,31 +2976,77 @@ build_nested_gam_footer_block_from_frames <- function(
   ) {
     se_type <- frame$info$extras$se_type
     if (identical(se_type, "CR2")) {
-      return(spicy_str("note_pvalues_satterthwaite_cr"))
+      return(dist("note_dist_t_satterthwaite_cr"))
     }
     df <- unique(frame$coefs$df[is.finite(frame$coefs$df)])
     if (identical(se_type, "CR0") && length(df) == 1L) {
-      df <- format(df, scientific = FALSE)
-      return(structure(spicy_fmt("note_pvalues_t_df", df), t_df = df))
+      return(t_df(df))
     }
   }
   if (cls == "lmerMod" && identical(ci, "satterthwaite")) {
-    return(spicy_str("note_pvalues_satterthwaite"))
+    return(dist("note_dist_t_satterthwaite"))
   }
   # A selection model tests on summary()'s t with the residual df, which
-  # the sentence carries (`t_df`) for the builder to merge.
+  # the label carries (`t_df`) for the builder to merge.
   if (cls == "selection" && isTRUE(is.finite(frame$info$extras$selection_df))) {
-    df <- format(frame$info$extras$selection_df, scientific = FALSE)
-    return(structure(spicy_fmt("note_pvalues_t_df", df), t_df = df))
+    return(t_df(frame$info$extras$selection_df))
   }
   switch(
     cls,
     "lmerMod" = ,
     "glmerMod" = ,
-    "glmmTMB" = spicy_str("note_pvalues_wald"),
-    "lme" = spicy_str("note_pvalues_containment"),
+    "glmmTMB" = dist("note_dist_normal_large"),
+    "lme" = dist("note_dist_t_containment"),
     NULL
   )
+}
+
+# What a frame's row shows of the tests and intervals its inference
+# sentence governs, as `list(p, tests, ci)`. `p`: a p column, or stars on
+# a coefficient (the cells of `apply_stars`, R/regression_render.R).
+# `tests`: a t or df column. `ci`: an interval column, when the interval
+# is a Wald interval on the distribution of the tests (an allow-list: a
+# method not classed here stays out, and the sentence says less rather
+# than too much). The AME columns count as their coefficient twins when
+# the AME are tested on that distribution, i.e. when no AME sentence of
+# their own speaks for the model (`.ame_own_sentence()`).
+.inference_shown <- function(frame, show_columns, stars = FALSE) {
+  cols <- show_columns
+  co <- frame$coefs
+  if (
+    any(co$estimate_type %in% "ame" & !is.na(co$estimate)) &&
+      !.ame_own_sentence(frame)
+  ) {
+    twin <- c(
+      ame = "b",
+      ame_se = "se",
+      ame_ci = "ci",
+      ame_p = "p",
+      ame_df = "df"
+    )
+    cols <- c(cols, unname(twin[intersect(names(twin), show_columns)]))
+  }
+  list(
+    p = "p" %in% cols || (isTRUE(stars) && any(c("b", "beta") %in% cols)),
+    tests = any(c("t", "df") %in% cols),
+    ci = "ci" %in%
+      cols &&
+      (frame$info$ci_method %||% "") %in% c("wald", "satterthwaite")
+  )
+}
+
+# The key of the inference sentence for what `.inference_shown()` found:
+# five subjects, {P-values, Tests, none} x {CIs, none} less the empty one,
+# whose sentence is then not said (NULL).
+.inference_subject_key <- function(shown) {
+  ci <- isTRUE(shown$ci)
+  if (isTRUE(shown$p)) {
+    if (ci) "note_inference_p_ci" else "note_inference_p"
+  } else if (isTRUE(shown$tests)) {
+    if (ci) "note_inference_tests_ci" else "note_inference_tests"
+  } else if (ci) {
+    "note_inference_ci"
+  }
 }
 
 

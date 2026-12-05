@@ -302,7 +302,7 @@ test_that("an inference sentence of some models only names them", {
   )
   expect_match(
     note,
-    "Model 1: P-values: Wald z-test, large-sample approximation.",
+    "Model 1: P-values: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
   note <- nl_note(
@@ -351,10 +351,88 @@ test_that("the standard-error sentence groups the models of one label", {
 test_that("an lm under a CR vcov names its Satterthwaite df", {
   skip_on_cran()
   fit <- .class_fixture("lm")
-  sat <- "P-values: Satterthwaite t-test, cluster-robust df."
+  sat <- "P-values and CIs: t distribution with cluster-robust Satterthwaite df."
   expect_match(nl_note(fit, "lm", "CR2", "en"), sat, fixed = TRUE)
   expect_no_match(nl_note(fit, "lm", "HC3", "en"), sat, fixed = TRUE)
   expect_no_match(nl_note(fit, "lm", "CR1S", "en"), sat, fixed = TRUE)
+})
+
+# The invariant of the inference sentence: whenever it names the intervals
+# ("... and CIs: <distribution>."), the multiplier of every B interval is
+# the quantile of that distribution, under the default variance and under
+# CR2 where the class takes it. A class that announced a distribution its
+# intervals do not follow would fail here.
+test_that("the intervals follow the distribution the note announces", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  check <- function(fit, id, m, clu = NULL) {
+    args <- list(fit, show_columns = c("b", "se", "ci", "p"))
+    if (!is.null(m)) {
+      args$vcov <- m
+      args$cluster <- if (is.function(clu)) clu(fit) else clu
+    }
+    tb <- tryCatch(
+      suppressWarnings(suppressMessages(do.call(table_regression, args))),
+      error = function(e) NULL
+    )
+    note <- attr(tb, "note") %||% ""
+    hit <- regmatches(
+      note,
+      regexec("and CIs(?: of [^:]*)?: ([^:]*?)\\.(?:\\s|$)", note, perl = TRUE)
+    )
+    hit <- hit[[1L]]
+    if (length(hit) == 0L) {
+      return(NULL)
+    }
+    tag <- paste(id, m %||% "(default)", hit[2L])
+    td <- broom::tidy(tb)
+    td <- td[
+      td$estimate_type == "B" &
+        !td$exponentiated &
+        is.finite(td$conf.high) &
+        td$std.error > 0,
+      ,
+      drop = FALSE
+    ]
+    expect_gt(nrow(td), 0L, label = tag)
+    mult <- (td$conf.high - td$estimate) / td$std.error
+    # The df the label states, else those of each row.
+    df_said <- regmatches(hit[2L], regexec("with ([0-9.]+) df", hit[2L]))[[1L]]
+    q <- if (startsWith(hit[2L], "normal")) {
+      rep(stats::qnorm(0.975), nrow(td))
+    } else if (length(df_said) == 2L) {
+      rep(stats::qt(0.975, as.numeric(df_said[2L])), nrow(td))
+    } else {
+      stats::qt(0.975, td$df)
+    }
+    expect_equal(mult, q, tolerance = 1e-6, label = tag)
+    tag
+  }
+  checked <- character(0)
+  reg <- .supported_models_registry()
+  for (id in names(.CLASS_FIXTURES)) {
+    fit <- .class_fixture(id)
+    cl <- .CLASS_FIXTURES[[id]]$class
+    ok <- setdiff(.reg_cell_tokens(reg$vcov[reg$class == cl]), nl_refused[[id]])
+    clu <- .CLASS_FIXTURES[[id]]$cluster
+    checked <- c(checked, check(fit, id, NULL))
+    if ("CR2" %in% ok) {
+      checked <- c(checked, check(fit, id, "CR2", clu))
+    }
+  }
+  if (requireNamespace("lmerTest", quietly = TRUE)) {
+    fit <- lmerTest::lmer(y ~ x + (1 | g), .class_fixture_data())
+    checked <- c(checked, check(fit, "lmerTest", NULL))
+  }
+  # The sweep reaches the distributions of the mixed models and the
+  # cluster-robust one.
+  dists <- c("normal", "containment", "cluster-robust Satterthwaite")
+  if (requireNamespace("lmerTest", quietly = TRUE)) {
+    dists <- c(dists, "with Satterthwaite df")
+  }
+  for (d in dists) {
+    expect_true(any(grepl(d, checked, fixed = TRUE)), label = d)
+  }
 })
 
 test_that("model names that hold a comma are joined by a semicolon", {
@@ -376,7 +454,10 @@ test_that("model names that hold a comma are joined by a semicolon", {
   }
   expect_match(
     out("en"),
-    "A, CR1; A, CR2: P-values: Satterthwaite t-test, cluster-robust df.",
+    paste0(
+      "A, CR1; A, CR2: P-values: t distribution with cluster-robust ",
+      "Satterthwaite df."
+    ),
     fixed = TRUE
   )
   expect_match(

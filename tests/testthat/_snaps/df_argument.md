@@ -3,13 +3,13 @@
     Code
       notes()
     Output
-      Note. Linear regression models. Std. errors: classical (OLS). P-values and CIs: t distribution with 30 df (set in `df`). 
+      Note. Linear regression models. Std. errors: classical (OLS). P-values: t distribution with 30 df (set in `df`). 
       
-      Note. Linear regression models. Std. errors: classical (OLS). Model 1: P-values and CIs: t distribution with 30 df (set in `df`). 
+      Note. Linear regression models. Std. errors: classical (OLS). Model 1: P-values: t distribution with 30 df (set in `df`). 
       
-      Note. Linear regression models. Std. errors: classical (OLS). Model 1: P-values and CIs: normal distribution (set in `df`). Model 2: P-values and CIs: t distribution with 197 residual df (set in `df`). 
+      Note. Linear regression models. Std. errors: classical (OLS). Model 1: P-values: normal distribution (set in `df`). Model 2: P-values: t distribution with 197 residual df (set in `df`). 
       
-      Note. Logistic regression. Std. errors: cluster-robust (CR2), clusters by cl. P-values and CIs: normal distribution (set in `df`). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; AIC = Akaike information criterion. 
+      Note. Logistic regression. Std. errors: cluster-robust (CR2), clusters by cl. P-values: normal distribution (set in `df`). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; AIC = Akaike information criterion. 
       
 
 ---
@@ -17,13 +17,13 @@
     Code
       notes()
     Output
-      Note. Modèles de régression linéaire. Erreurs standards : classiques (MCO). Valeurs p et IC : loi t à 30 degrés de liberté (fixée par `df`). 
+      Note. Modèles de régression linéaire. Erreurs standards : classiques (MCO). Valeurs p : loi t à 30 degrés de liberté (fixée par `df`). 
       
-      Note. Modèles de régression linéaire. Erreurs standards : classiques (MCO). Modèle 1 : Valeurs p et IC : loi t à 30 degrés de liberté (fixée par `df`). 
+      Note. Modèles de régression linéaire. Erreurs standards : classiques (MCO). Modèle 1 : Valeurs p : loi t à 30 degrés de liberté (fixée par `df`). 
       
-      Note. Modèles de régression linéaire. Erreurs standards : classiques (MCO). Modèle 1 : Valeurs p et IC : loi normale (fixée par `df`). Modèle 2 : Valeurs p et IC : loi t à 197 degrés de liberté résiduels (fixée par `df`). 
+      Note. Modèles de régression linéaire. Erreurs standards : classiques (MCO). Modèle 1 : Valeurs p : loi normale (fixée par `df`). Modèle 2 : Valeurs p : loi t à 197 degrés de liberté résiduels (fixée par `df`). 
       
-      Note. Régression logistique. Erreurs standards : robustes aux grappes (CR2), grappes définies par cl. Valeurs p et IC : loi normale (fixée par `df`). AME d'un prédicteur continu : pente moyenne (dY/dX). AME = effet marginal moyen ; AIC = critère d'information d'Akaike. 
+      Note. Régression logistique. Erreurs standards : robustes aux grappes (CR2), grappes définies par cl. Valeurs p : loi normale (fixée par `df`). AME d'un prédicteur continu : pente moyenne (dY/dX). AME = effet marginal moyen ; AIC = critère d'information d'Akaike. 
       
 
 # df refuses what it cannot set

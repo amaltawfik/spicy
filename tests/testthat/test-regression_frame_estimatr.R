@@ -170,13 +170,13 @@ test_that("lm_robust clustered: the label names the cluster variable", {
 })
 
 test_that("lm_robust under clustered CR2 names its Satterthwaite df", {
-  sat <- "P-values: Satterthwaite t-test, cluster-robust df."
+  sat <- "t distribution with cluster-robust Satterthwaite df."
   fit <- .fit_lm_robust_cluster()
   # estimatr tests each coefficient on Bell-McCaffrey df, fractional.
   expect_true(any(fit$df != round(fit$df)))
   expect_match(
     attr(table_regression(fit, output = "data.frame"), "note"),
-    sat,
+    paste("P-values and CIs:", sat),
     fixed = TRUE
   )
   # Beside an lm under CR2, the sentence holds for both and is bare.
@@ -189,7 +189,7 @@ test_that("lm_robust under clustered CR2 names its Satterthwaite df", {
     ),
     "note"
   )
-  expect_match(note, sat, fixed = TRUE)
+  expect_match(note, paste("P-values:", sat), fixed = TRUE)
   expect_no_match(note, "LM: P-values", fixed = TRUE)
   # Under CR0 and "stata" estimatr tests on G - 1: no Satterthwaite
   # sentence. CR0 says its t, "stata" has it in its label (CR1S).
@@ -227,10 +227,11 @@ test_that("lm_robust and iv_robust under clustered CR0 name their t(G - 1)", {
   expect_identical(unique(b$df), 19)
   t19 <- "P-values and CIs: t distribution with 19 df."
   expect_match(attr(table_regression(b), "note"), t19, fixed = TRUE)
-  # Two models on the same t: one bare sentence.
+  # Two models on the same t: one bare sentence (no CI column by default).
+  t19_p <- "P-values: t distribution with 19 df."
   expect_match(
     attr(table_regression(list(A = a, B = b)), "note"),
-    paste("Std. errors: cluster-robust (CR0), clusters by g.", t19),
+    paste("Std. errors: cluster-robust (CR0), clusters by g.", t19_p),
     fixed = TRUE
   )
   # On two t: the df of each model, merged as for selection models.
@@ -242,7 +243,7 @@ test_that("lm_robust and iv_robust under clustered CR0 name their t(G - 1)", {
   # Beside an lm, the sentence names its model.
   expect_match(
     attr(table_regression(list(A = a, B = lm(y ~ x, data = d))), "note"),
-    paste0("A: ", t19),
+    paste0("A: ", t19_p),
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")

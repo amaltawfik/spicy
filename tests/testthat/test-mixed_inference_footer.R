@@ -71,7 +71,10 @@ test_that("footer annotates lmerModLmerTest fits with Satterthwaite line", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_mixed_inference_footer_block_from_frames(list(fr))
   # Pin the complete footer sentence, not just the method fragments.
-  expect_identical(out, "P-values: Satterthwaite t-test.")
+  expect_identical(
+    out,
+    "P-values and CIs: t distribution with Satterthwaite df."
+  )
 })
 
 
@@ -85,7 +88,7 @@ test_that("footer annotates lmerMod (no lmerTest) with the Wald z method", {
   # Pin the complete sentence: the method, and no advice to the analyst.
   expect_identical(
     out,
-    "P-values: Wald z-test, large-sample approximation."
+    "P-values and CIs: normal distribution, large-sample approximation."
   )
 })
 
@@ -102,7 +105,10 @@ test_that("footer annotates glmer with Wald z", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_mixed_inference_footer_block_from_frames(list(fr))
   # Pin the complete footer sentence for the glmer class.
-  expect_identical(out, "P-values: Wald z-test, large-sample approximation.")
+  expect_identical(
+    out,
+    "P-values and CIs: normal distribution, large-sample approximation."
+  )
 })
 
 test_that("footer annotates glmmTMB with Wald z", {
@@ -114,7 +120,10 @@ test_that("footer annotates glmmTMB with Wald z", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_mixed_inference_footer_block_from_frames(list(fr))
   # Pin the complete footer sentence for the glmmTMB class.
-  expect_identical(out, "P-values: Wald z-test, large-sample approximation.")
+  expect_identical(
+    out,
+    "P-values and CIs: normal distribution, large-sample approximation."
+  )
 })
 
 test_that("footer annotates lme with containment df", {
@@ -127,7 +136,10 @@ test_that("footer annotates lme with containment df", {
   fr <- as_regression_frame(fit, model_id = "M1")
   out <- spicy:::build_mixed_inference_footer_block_from_frames(list(fr))
   # Pin the complete footer sentence for the nlme class.
-  expect_identical(out, "P-values: t-test with containment df.")
+  expect_identical(
+    out,
+    "P-values and CIs: t distribution with containment df."
+  )
 })
 
 
@@ -171,7 +183,7 @@ test_that("footer consolidates identical per-model lines (no 'Model k:' prefix)"
   # Pin the single consolidated sentence exactly.
   expect_identical(
     out,
-    "P-values: Wald z-test, large-sample approximation."
+    "P-values and CIs: normal distribution, large-sample approximation."
   )
 })
 
@@ -194,8 +206,9 @@ test_that("footer prefixes per model in multi-model lists", {
   expect_identical(
     out,
     paste0(
-      "Model 1: P-values: Wald z-test, large-sample approximation.\n",
-      "Model 2: P-values: t-test with containment df."
+      "Model 1: P-values and CIs: normal distribution, large-sample ",
+      "approximation.\n",
+      "Model 2: P-values and CIs: t distribution with containment df."
     )
   )
 })
@@ -211,7 +224,7 @@ test_that("table_regression() footer surfaces the inference annotation", {
   # The full footer sentence must survive rendering as one printed line.
   expect_match(
     combined,
-    "P-values: Wald z-test, large-sample approximation.",
+    "P-values and CIs: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
 })
@@ -228,8 +241,12 @@ test_that("orchestrator path keeps the Satterthwaite footer (default ci_method)"
   )
   out <- table_regression(fit)
   note <- paste(attr(out, "note"), collapse = "\n")
-  expect_match(note, "P-values: Satterthwaite t-test.", fixed = TRUE)
-  expect_false(grepl("Wald z-test", note, fixed = TRUE))
+  expect_match(
+    note,
+    "P-values and CIs: t distribution with Satterthwaite df.",
+    fixed = TRUE
+  )
+  expect_false(grepl("normal distribution", note, fixed = TRUE))
 })
 
 test_that("CR* on mixed fits names the cluster-robust Satterthwaite df", {
@@ -243,8 +260,252 @@ test_that("CR* on mixed fits names the cluster-robust Satterthwaite df", {
   note <- paste(attr(out, "note"), collapse = "\n")
   expect_match(
     note,
-    "P-values: Satterthwaite t-test, cluster-robust df.",
+    "P-values and CIs: t distribution with cluster-robust Satterthwaite df.",
     fixed = TRUE
   )
-  expect_false(grepl("P-values: Satterthwaite t-test.", note, fixed = TRUE))
+  expect_false(grepl("with Satterthwaite df", note, fixed = TRUE))
+})
+
+
+# ---- 9. The subject follows the columns shown ---------------------------
+
+test_that("the subject of the sentence: five subjects and none", {
+  key <- function(p = FALSE, tests = FALSE, ci = FALSE) {
+    spicy:::.inference_subject_key(list(p = p, tests = tests, ci = ci))
+  }
+  expect_identical(key(p = TRUE, ci = TRUE), "note_inference_p_ci")
+  expect_identical(key(p = TRUE), "note_inference_p")
+  expect_identical(key(ci = TRUE), "note_inference_ci")
+  expect_identical(key(tests = TRUE, ci = TRUE), "note_inference_tests_ci")
+  expect_identical(key(tests = TRUE), "note_inference_tests")
+  # P-values name the tests already: a t column beside them adds nothing.
+  expect_identical(key(p = TRUE, tests = TRUE), "note_inference_p")
+  expect_null(key())
+})
+
+test_that("what the table shows: stars, t and df, intervals, AME columns", {
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  fr <- as_regression_frame(fit, model_id = "M1")
+  shown <- function(cols, stars = FALSE) {
+    unlist(spicy:::.inference_shown(fr, cols, stars))
+  }
+  expect_identical(
+    shown(c("b", "se", "ci", "p")),
+    c(p = TRUE, tests = FALSE, ci = TRUE)
+  )
+  # Stars on a coefficient stand for its p-value, on B as on beta.
+  expect_identical(
+    shown(c("b", "se"), stars = TRUE),
+    c(p = TRUE, tests = FALSE, ci = FALSE)
+  )
+  expect_true(shown("beta", stars = TRUE)[["p"]])
+  expect_false(shown("se", stars = TRUE)[["p"]])
+  expect_identical(
+    shown(c("b", "t")),
+    c(p = FALSE, tests = TRUE, ci = FALSE)
+  )
+  expect_true(shown("df")[["tests"]])
+  # An interval that is not a Wald interval on the same distribution is
+  # outside the sentence.
+  fr_prof <- fr
+  fr_prof$info$ci_method <- "profile"
+  expect_false(spicy:::.inference_shown(fr_prof, "ci")$ci)
+  # No AME rows: the AME columns show nothing of this model.
+  expect_identical(
+    shown(c("ame", "ame_ci", "ame_p"), stars = TRUE),
+    c(p = FALSE, tests = FALSE, ci = FALSE)
+  )
+  # AME rows tested on the coefficients' z: the AME columns count as
+  # their coefficient twins, stars on the AME included.
+  fr_ame <- fr
+  ame <- fr$coefs[fr$coefs$term == "Days", , drop = FALSE]
+  ame$estimate_type <- "ame"
+  fr_ame$coefs <- rbind(fr$coefs, ame)
+  expect_identical(
+    unlist(spicy:::.inference_shown(fr_ame, c("ame_ci", "ame_df"))),
+    c(p = FALSE, tests = TRUE, ci = TRUE)
+  )
+  expect_true(spicy:::.inference_shown(fr_ame, "ame", stars = TRUE)$p)
+  # The same rows under an AME sentence of their own: they do not count.
+  fr_ame$info$extras$use_ame_satterthwaite <- TRUE
+  expect_identical(
+    unlist(spicy:::.inference_shown(fr_ame, c("ame", "ame_ci", "ame_p"))),
+    c(p = FALSE, tests = FALSE, ci = FALSE)
+  )
+})
+
+test_that("the sentence follows the columns of the table", {
+  skip_if_not_installed("lmerTest")
+  fit <- lmerTest::lmer(
+    Reaction ~ Days + (1 | Subject),
+    data = lme4::sleepstudy
+  )
+  note <- function(...) attr(table_regression(fit, ...), "note")
+  dist <- ": t distribution with Satterthwaite df."
+  expect_match(
+    note(show_columns = c("b", "se", "ci")),
+    paste0("CIs", dist),
+    fixed = TRUE
+  )
+  expect_false(grepl("P-values", note(show_columns = c("b", "se", "ci"))))
+  expect_match(
+    note(show_columns = c("b", "se", "p")),
+    paste0("P-values", dist),
+    fixed = TRUE
+  )
+  expect_match(
+    note(show_columns = c("b", "se", "ci", "p")),
+    paste0("P-values and CIs", dist),
+    fixed = TRUE
+  )
+  expect_match(
+    note(show_columns = c("b", "se", "t", "df")),
+    paste0("Tests", dist),
+    fixed = TRUE
+  )
+  expect_match(
+    note(show_columns = c("b", "se", "t", "ci")),
+    paste0("Tests and CIs", dist),
+    fixed = TRUE
+  )
+  expect_match(
+    note(show_columns = c("b", "se"), stars = TRUE),
+    paste0("P-values", dist),
+    fixed = TRUE
+  )
+  expect_false(grepl("distribution", note(show_columns = c("b", "se"))))
+})
+
+test_that("two models whose subjects differ get one sentence each", {
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  fr1 <- as_regression_frame(fit, model_id = "M1")
+  fr2 <- fr1
+  fr2$info$ci_method <- "profile"
+  out <- spicy:::build_mixed_inference_footer_block_from_frames(
+    list(fr1, fr2),
+    show_columns = c("b", "ci", "p")
+  )
+  expect_identical(
+    out,
+    paste0(
+      "Model 1: P-values and CIs: normal distribution, large-sample ",
+      "approximation.\n",
+      "Model 2: P-values: normal distribution, large-sample approximation."
+    )
+  )
+  # Neither shows anything the distribution governs: no sentence.
+  expect_null(spicy:::build_mixed_inference_footer_block_from_frames(
+    list(fr1, fr2),
+    show_columns = c("b", "se")
+  ))
+})
+
+test_that("table_stack() keeps the subject of each panel", {
+  skip_if_not_installed("lmerTest")
+  fit <- lmerTest::lmer(
+    Reaction ~ Days + (1 | Subject),
+    data = lme4::sleepstudy
+  )
+  note <- attr(
+    suppressMessages(table_stack(
+      A = table_regression(fit, show_columns = c("b", "se", "ci", "p")),
+      B = table_regression(fit, show_columns = c("b", "se", "ci")),
+      C = table_regression(fit, show_columns = c("b", "se"))
+    )),
+    "note"
+  )
+  expect_match(
+    note,
+    paste(
+      "A: P-values and CIs: t distribution with Satterthwaite df.",
+      "B: CIs: t distribution with Satterthwaite df."
+    ),
+    fixed = TRUE
+  )
+  expect_no_match(note, "C: ", fixed = TRUE)
+})
+
+test_that("a table of AME alone keeps the sentence only where it governs them", {
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("broom")
+  ss <- lme4::sleepstudy
+  d <- mtcars
+  d$g <- rep(1:8, 4)
+  cols <- c("ame", "ame_se", "ame_p")
+  run <- function(fit, ...) {
+    suppressWarnings(suppressMessages(
+      table_regression(fit, show_columns = cols, ...)
+    ))
+  }
+  # The AME have their own sentence: the coefficients' one is not said.
+  gone <- list(
+    glm_cr2 = run(
+      glm(am ~ wt + hp, family = binomial, data = d),
+      vcov = "CR2",
+      cluster = ~g
+    ),
+    lmertest = run(lmerTest::lmer(Reaction ~ Days + (Days | Subject), ss))
+  )
+  for (id in names(gone)) {
+    note <- attr(gone[[id]], "note")
+    expect_match(note, "AME inference: ", fixed = TRUE, label = id)
+    expect_no_match(note, "P-values", fixed = TRUE, label = id)
+  }
+  # The AME are tested on the coefficients' distribution: the sentence
+  # stays, and the p-value shown is the one of the distribution it names.
+  kept <- list(
+    lme = list(
+      run(nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, data = ss)),
+      "P-values: t distribution with containment df.",
+      "t"
+    ),
+    glmer = list(
+      run(lme4::glmer(
+        am ~ wt + (1 | g),
+        family = binomial,
+        data = transform(d, wt = wt - mean(wt))
+      )),
+      "P-values: normal distribution, large-sample approximation.",
+      "z"
+    ),
+    glmmTMB = list(
+      run(glmmTMB::glmmTMB(Reaction ~ Days + (1 | Subject), data = ss)),
+      "P-values: normal distribution, large-sample approximation.",
+      "z"
+    ),
+    df = list(
+      run(lm(mpg ~ wt + hp, data = mtcars), df = 30),
+      "P-values: t distribution with 30 df (set in `df`).",
+      "t30"
+    )
+  )
+  for (id in names(kept)) {
+    tb <- kept[[id]][[1L]]
+    expect_match(attr(tb, "note"), kept[[id]][[2L]], fixed = TRUE, label = id)
+    td <- broom::tidy(tb)
+    am <- td[td$estimate_type == "ame", , drop = FALSE]
+    expect_gt(nrow(am), 0L)
+    stat <- abs(am$estimate / am$std.error)
+    want <- switch(
+      kept[[id]][[3L]],
+      z = 2 * stats::pnorm(-stat),
+      t = 2 * stats::pt(-stat, am$df),
+      t30 = 2 * stats::pt(-stat, 30)
+    )
+    expect_equal(am$p.value, want, tolerance = 1e-8, label = id)
+  }
+  expect_true(all(is.finite(broom::tidy(kept$lme[[1L]])$df)))
+})
+
+test_that("an inference key retired for the subject is an unknown label", {
+  withr::local_options(spicy.labels = list(note_pvalues_satterthwaite = "x"))
+  expect_error(
+    table_regression(lm(mpg ~ wt, data = mtcars)),
+    "Unknown: \"note_pvalues_satterthwaite\"",
+    fixed = TRUE
+  )
 })

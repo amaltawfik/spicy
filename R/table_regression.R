@@ -305,13 +305,19 @@
 #' ("classical (OLS)", "classical (Fisher information)" for every fit by
 #' maximum likelihood, "classical (model-based)" for `lmer`, `lme` and
 #' `gls`), "heteroskedasticity-robust (HC3)" or "cluster-robust (CR2),
-#' clusters by id". The test is named once, by a sentence of its own,
-#' where it is not read off the class: "P-values: Satterthwaite t-test,
-#' cluster-robust df." under `"CR0"` to `"CR3"`. In a table of several
-#' models, a sentence that holds for some of them only opens with their
-#' names ("Model 1: P-values: ..."). An `rms::Glm` with an estimated
-#' dispersion keeps the z test rms gives it, where its `glm` twin is
-#' tested on t.
+#' clusters by id". The distribution of the tests is named once, by a
+#' sentence of its own, where it is not read off the class: "P-values and
+#' CIs: t distribution with cluster-robust Satterthwaite df." under `"CR0"`
+#' to `"CR3"`. The sentence opens with what the table shows of what that
+#' distribution governs: "P-values" for a p column or stars, "Tests" for a
+#' t or df column without them, "CIs" for an interval column, and no
+#' sentence when the table shows none of them (`show_columns = c("b",
+#' "se")`). The AME columns count when the AME are tested on the same
+#' distribution, that is when no "AME inference" sentence speaks for them.
+#' In a table of several models, a sentence that holds for some of them
+#' only opens with their names ("Model 1: P-values: ..."). An `rms::Glm`
+#' with an estimated dispersion keeps the z test rms gives it, where its
+#' `glm` twin is tested on t.
 #'
 #' Inferential regimes for `lm` / `glm` (B and AME share the same
 #' regime):

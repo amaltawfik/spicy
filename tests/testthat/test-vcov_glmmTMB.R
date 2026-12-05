@@ -421,7 +421,7 @@ test_that("table_regression(vcov = 'CR0' / 'CR1') shows glmmTMB's sandwich SEs",
   )
   expect_match(
     note,
-    "P-values: Wald z-test, large-sample approximation.",
+    "P-values and CIs: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
   # A user cluster is honored and named as the user wrote it.
@@ -447,7 +447,7 @@ test_that("table_regression(vcov = 'CR0' / 'CR1') shows glmmTMB's sandwich SEs",
   )
   expect_match(
     note1,
-    "P-values: Wald z-test, large-sample approximation.",
+    "P-values and CIs: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
 })

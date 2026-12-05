@@ -1299,14 +1299,14 @@ test_that("the note names the scope of df beside the tests it leaves", {
     fs <- sampleSelection::selection(sel ~ x2, ysel ~ x1, data = d)
     expect_match(
       note(fs, df = 30),
-      "P-values and CIs of the coefficients: t distribution with 30 df",
+      "P-values of the coefficients: t distribution with 30 df",
       fixed = TRUE
     )
   }
   # A partial F beside the coefficients and the AME.
   expect_match(
     note(fl, df = 30, show_columns = c("b", "p", "ame", "ame_p", "partial_f")),
-    "P-values and CIs of the coefficients and AME: t distribution",
+    "P-values of the coefficients and AME: t distribution",
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")
@@ -1318,7 +1318,7 @@ test_that("the note names the scope of df beside the tests it leaves", {
   )
   expect_match(
     note(fl, df = 30, show_columns = c("b", "p", "ame", "ame_p", "partial_f")),
-    paste0("IC des coefficients et des AME", nbsp, ":"),
+    paste0("Valeurs", nbsp, "p des coefficients et des AME", nbsp, ":"),
     fixed = TRUE
   )
 })

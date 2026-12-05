@@ -1431,7 +1431,7 @@ test_that("cluster_name – `df$col` extracted to 'col' for the footer", {
     attr(out, "note"),
     paste(
       "Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region.",
-      "P-values: Satterthwaite t-test, cluster-robust df.",
+      "P-values and CIs: t distribution with cluster-robust Satterthwaite df.",
       nb("CI = confidence interval.")
     )
   )
@@ -1454,7 +1454,7 @@ test_that("cluster_name – bare symbol extracted as variable name", {
     attr(out, "note"),
     paste(
       "Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region_vec.",
-      "P-values: Satterthwaite t-test, cluster-robust df.",
+      "P-values and CIs: t distribution with cluster-robust Satterthwaite df.",
       nb("CI = confidence interval.")
     )
   )
@@ -1486,7 +1486,7 @@ test_that("cluster_name – list(...) with named elements per model", {
       "Note. Linear regression models. Std. errors: ",
       "Model 1: cluster-robust (CR2), clusters by region; ",
       "Model 2: cluster-robust (CR2), clusters by clinic. ",
-      "P-values: Satterthwaite t-test, cluster-robust df."
+      "P-values: t distribution with cluster-robust Satterthwaite df."
     )
   )
 })

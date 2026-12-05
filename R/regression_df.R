@@ -476,10 +476,12 @@ validate_df_arg <- function(
     tested(frame$info$random_effects$variance_components)
 }
 
-# The sentence of the note for a frame whose `df` the user set.
-# `df_set$df` holds one df, or those of the fits of a bundle. When the table
-# also shows tests that `df` did not set (`df_set$kept`), the sentence says
-# which ones it covers: the coefficients, and the AME if there are some.
+# The distribution and the scope of the inference sentence for a frame
+# whose `df` the user set (the sentence is composed by
+# build_mixed_inference_footer_block_from_frames()). `df_set$df` holds one
+# df, or those of the fits of a bundle. When the table also shows tests
+# that `df` did not set (`df_set$kept`), the scope says which ones the
+# sentence covers: the coefficients, and the AME if there are some.
 .df_note <- function(df_set, decimal_mark = ".") {
   d <- df_set$df
   num <- function(x) {
@@ -492,22 +494,23 @@ validate_df_arg <- function(
   } else {
     spicy_str("note_df_scope_coefs")
   }
-  switch(
+  dist <- switch(
     if (is.character(df_set$value)) df_set$value else "number",
     clusters = if (length(d) > 1L) {
-      spicy_fmt("note_pvalues_df_t_clusters_each", scope)
+      spicy_str("note_dist_df_t_clusters_each")
     } else {
-      spicy_fmt("note_pvalues_df_t_clusters", scope, num(d))
+      spicy_fmt("note_dist_df_t_clusters", num(d))
     },
     residual = if (length(d) > 1L) {
-      spicy_fmt("note_pvalues_df_t_residual_each", scope)
+      spicy_str("note_dist_df_t_residual_each")
     } else {
-      spicy_fmt("note_pvalues_df_t_residual", scope, num(d))
+      spicy_fmt("note_dist_df_t_residual", num(d))
     },
     number = if (is.finite(d)) {
-      spicy_fmt("note_pvalues_df_t", scope, num(d))
+      spicy_fmt("note_dist_df_t", num(d))
     } else {
-      spicy_fmt("note_pvalues_df_normal", scope)
+      spicy_str("note_dist_df_normal")
     }
   )
+  list(dist = dist, scope = scope)
 }

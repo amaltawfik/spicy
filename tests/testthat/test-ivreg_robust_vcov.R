@@ -230,7 +230,7 @@ test_that("the note names the estimator and, under CR*, the df of the p-values",
   expect_match(out_cr, "cluster-robust (CR2), clusters by state", fixed = TRUE)
   expect_match(
     out_cr,
-    "P-values: Satterthwaite t-test, cluster-robust df.",
+    "P-values and CIs: t distribution with cluster-robust Satterthwaite df.",
     fixed = TRUE
   )
   expect_no_match(out_hc, "Satterthwaite", fixed = TRUE)
