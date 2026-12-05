@@ -1071,12 +1071,25 @@
       sign <- if (.spicy_knit_docx()) minus else identity
       tbl@notes <- .spicy_map_notes(
         .spicy_split_note_lines(tbl@notes),
-        function(n) if (knit) .note_markdown(sign(n), lead = lead) else n
+        function(n) {
+          if (knit) {
+            .note_markdown(sign(n), .spicy_pandoc_escape, lead)
+          } else {
+            n
+          }
+        }
       )
       tbl
     },
     output = "markdown"
   )
+}
+
+# Pandoc's markdown that prints as typed: the characters that open
+# emphasis, code, a link, a tag, math, a sub- or superscript, a citation
+# or a heading backslash-escaped, which pandoc reads as the character.
+.spicy_pandoc_escape <- function(x) {
+  gsub("([\\\\*_`\\[\\]<>$~^@#])", "\\\\\\1", x, perl = TRUE)
 }
 
 # The notes of a tinytable with each line of a note made a note of its
