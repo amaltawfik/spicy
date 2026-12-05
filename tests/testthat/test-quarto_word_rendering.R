@@ -368,3 +368,29 @@ test_that("latex target: a gt table without a note keeps the minus sign", {
     gsub("(?<=& |\\{)-(?=[0-9])", "\\\\ensuremath{-}", ascii, perl = TRUE)
   )
 })
+
+test_that("docx target: tinytable prints labels, levels and title as typed", {
+  skip_if_not_installed("tinytable")
+  set.seed(1)
+  d <- data.frame(x = factor(sample(c("<none>", "b_c_"), 40, TRUE)))
+  tt <- table_categorical(
+    d,
+    select = x,
+    labels = c(x = "Lab **b**"),
+    output = "tinytable"
+  )
+  tt@caption <- "Title *t* $a$"
+  md <- withr::with_options(
+    list(knitr.in.progress = TRUE),
+    .with_pandoc_to("docx", tinytable::save_tt(tt, output = "markdown"))
+  )
+  md <- paste(md, collapse = "\n")
+  expect_match(md, "Lab \\*\\*b\\*\\*", fixed = TRUE)
+  expect_match(md, "\\<none\\>", fixed = TRUE)
+  expect_match(md, "b\\_c\\_", fixed = TRUE)
+  expect_match(md, "Title \\*t\\* \\$a\\$", fixed = TRUE)
+  # Printed in a terminal, the grid is plain text, as typed.
+  txt <- paste(tinytable::save_tt(tt, output = "markdown"), collapse = "\n")
+  expect_match(txt, "Lab **b**", fixed = TRUE)
+  expect_match(txt, "b_c_", fixed = TRUE)
+})

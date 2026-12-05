@@ -1085,6 +1085,20 @@
           }
         }
       )
+      # The cells, headers and title of a document are escaped the same
+      # way: a label such as "b_c_" or "<none>" prints as typed.
+      if (knit) {
+        for (j in seq_along(tbl@data_body)) {
+          if (is.character(tbl@data_body[[j]])) {
+            tbl@data_body[[j]] <- .spicy_pandoc_escape(tbl@data_body[[j]])
+          }
+        }
+        tbl@group_data_j[] <- lapply(tbl@group_data_j, .spicy_pandoc_escape)
+        tbl@names <- .spicy_pandoc_escape(tbl@names)
+        if (length(tbl@caption)) {
+          tbl@caption <- .spicy_pandoc_escape(tbl@caption)
+        }
+      }
       tbl
     },
     output = "markdown"
