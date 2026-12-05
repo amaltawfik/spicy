@@ -898,11 +898,11 @@
   note_abbrev_sep = "; ",
   # The AME inference line under a cluster-robust vcov. One hole: empty,
   # or one of the two qualifiers (leading space included).
-  note_ame_satterthwaite = "AME inference: t-test with Satterthwaite df%s.",
+  note_ame_satterthwaite = "AME inference: t distribution with Satterthwaite df%s.",
   note_ame_satterthwaite_qual_both = " (closed-form for lm; delta-method contrast for glm)",
   note_ame_satterthwaite_qual_glm = " (delta-method contrast)",
   # The AME test of a model whose coefficients have different df.
-  note_ame_min_df = "AME inference: t-test on the smallest df among the coefficients each effect depends on.",
+  note_ame_min_df = "AME inference: t distribution with the smallest df among the coefficients each effect depends on.",
   # The quantity the AME of a continuous predictor is, one sentence per
   # `ame_type` of table_regression(), the default included.
   note_ame_slope = "AME of a continuous predictor: average slope (dY/dX).",

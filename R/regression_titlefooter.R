@@ -1991,7 +1991,7 @@ build_ame_satterthwaite_footer_block_from_frames <- function(
   # Tipton 2018 reference and the clubSandwich function name belong in
   # the help page (`?table_regression`), not in every table footer
   # (methodological references go in the surrounding text). The footer keeps the
-  # actionable summary "t-test with Satterthwaite df", with a one-word
+  # actionable summary "t distribution with Satterthwaite df", with a one-word
   # qualifier when the lm / glm paths diverge.
   qualifier <- if (any_lm && any_glm) {
     spicy_str("note_ame_satterthwaite_qual_both")

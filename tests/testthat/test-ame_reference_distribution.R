@@ -227,7 +227,7 @@ test_that("the note says the AME test when the df differ, and only then", {
   skip_if_not_installed("nlme")
   d <- ard_lme_data()
   f <- nlme::lme(y ~ xb * z, random = ~ 1 | g, data = d)
-  en <- "AME inference: t-test on the smallest df among the coefficients each effect depends on."
+  en <- "AME inference: t distribution with the smallest df among the coefficients each effect depends on."
   out <- capture.output(print(table_regression(
     f,
     show_columns = c("b", "ame")
@@ -251,7 +251,7 @@ test_that("the note says the AME test when the df differ, and only then", {
     show_columns = c("b", "ame")
   )))
   expect_true(any(grepl(
-    "test t sur le plus petit nombre de degr\u00e9s de libert\u00e9",
+    "loi t au plus petit nombre de degr\u00e9s de libert\u00e9",
     out,
     fixed = TRUE
   )))

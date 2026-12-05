@@ -1982,7 +1982,7 @@ test_that("the reference-level, survival and AME notes follow the language", {
       "ame"
     )
   }
-  lead <- "Inf\u00E9rence sur les AME\u00A0: test t avec degr\u00E9s de libert\u00E9 de Satterthwaite"
+  lead <- "Inf\u00E9rence sur les AME\u00A0: loi t aux degr\u00E9s de libert\u00E9 de Satterthwaite"
   expect_identical(satt("lm"), paste0(lead, "."))
   expect_identical(
     satt("glm"),

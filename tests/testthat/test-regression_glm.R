@@ -1061,7 +1061,7 @@ test_that("glm AME + CR2: footer mentions glm-specific mechanism (coef_test)", {
   # the glm path.
   expect_match(
     note,
-    "AME inference: t-test with Satterthwaite df (delta-method contrast).",
+    "AME inference: t distribution with Satterthwaite df (delta-method contrast).",
     fixed = TRUE
   )
   expect_false(grepl("clubSandwich::", note, fixed = TRUE))
@@ -1364,7 +1364,7 @@ test_that("E2E: CR2 + glm + AME + Satterthwaite + nested Wald test", {
   # Phase 7c22 (item e): trimmed wording -- pin the full line.
   expect_match(
     note,
-    "AME inference: t-test with Satterthwaite df (delta-method contrast).",
+    "AME inference: t distribution with Satterthwaite df (delta-method contrast).",
     fixed = TRUE
   )
   # Change rows live in the body now. Under CR2 the change test is the
@@ -3111,7 +3111,7 @@ test_that("AME-Satterthwaite footer: mixed lm + glm uses compound wording", {
   expect_match(
     note,
     paste0(
-      "AME inference: t-test with Satterthwaite df ",
+      "AME inference: t distribution with Satterthwaite df ",
       "(closed-form for lm; delta-method contrast for glm)."
     ),
     fixed = TRUE

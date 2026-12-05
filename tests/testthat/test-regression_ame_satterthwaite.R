@@ -354,11 +354,12 @@ test_that("table_regression – CR2 + AME triggers the Satterthwaite footer", {
     show_columns = c("b", "se", "p", "ame", "ame_p")
   )
   note <- attr(out, "note")
-  # Phase 7c22 (item e): footer trimmed -- "t-test with Satterthwaite
-  # df" (no Pustejovsky & Tipton ref, no clubSandwich function name).
+  # Phase 7c22 (item e): footer trimmed -- "t distribution with
+  # Satterthwaite df" (no Pustejovsky & Tipton ref, no clubSandwich
+  # function name).
   expect_match(
     note,
-    "AME inference: t-test with Satterthwaite df",
+    "AME inference: t distribution with Satterthwaite df",
     fixed = TRUE
   )
   expect_false(grepl("Pustejovsky", note, fixed = TRUE))
