@@ -215,8 +215,12 @@ test_that("structured and rich engines encode the FE cells correctly", {
   )
   expect_false(any(grepl("^FE: ", b$Variable)))
   # Console: the lm column stays blank on FE rows, and the block
-  # leads the fit stats in the mixed default too.
-  out <- capture.output(print(tb))
+  # leads the fit stats in the mixed default too. Wide enough for one
+  # panel: a split repeats the block under each model it keeps whole.
+  out <- withr::with_options(
+    list(width = 120),
+    capture.output(print(tb))
+  )
   i_fe <- grep("Fixed effects:", out, fixed = TRUE)
   expect_length(i_fe, 1L)
   expect_lt(i_fe, grep("^ n\\s", out)[1])

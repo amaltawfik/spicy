@@ -121,16 +121,15 @@ stacked panels, continuation panels leave out every group none of
 whose rows has a data cell there. An alternative to
 \code{fit_stats_start}, not to be combined with it. Defaults to \code{NULL}.}
 
-\item{whole_spanners}{Logical. When \code{TRUE}, each group of \code{spanners}
-is laid out as a unit: its columns widen until its label fits over
-them, and a split into panels keeps them together, unless the group
-alone is wider than the console. Used by the descriptive tables,
-whose spanners are the groups of \code{by}. When \code{FALSE} (the default), a
-label wider than its columns is truncated and a split may fall inside
-a group. \code{"fit"} keeps the split of \code{FALSE} and widens the columns of
-the groups of a panel to their labels when the panel, so widened,
-still fits the console; otherwise its labels are truncated as under
-\code{FALSE}. Used by \code{\link[=table_regression]{table_regression()}}, whose spanners are the models.}
+\item{whole_spanners}{Whether the columns of each group of \code{spanners}
+widen until its label fits over them. \code{TRUE} always widens them (the
+descriptive tables, whose spanners are the groups of \code{by}). \code{FALSE}
+(the default) never does: a label wider than its columns is
+truncated. \code{"fit"} widens the groups of a panel when the panel, so
+widened, still fits the console, and truncates their labels
+otherwise (\code{\link[=table_regression]{table_regression()}}, whose spanners are the models).
+Whatever its value, a split into panels keeps the columns of a group
+together, unless the group alone is wider than the console.}
 
 \item{width_groups}{Optional list of integer vectors of rows, each a
 group of rows laid out in its own column widths (see

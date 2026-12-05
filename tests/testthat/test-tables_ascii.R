@@ -647,6 +647,92 @@ test_that("whole_spanners = \"fit\" widens a group only where the panel fits", {
   expect_true(all(nchar(narrow, type = "width") <= 24L))
 })
 
+test_that("every value of whole_spanners keeps each group in one panel", {
+  df <- data.frame(
+    V = "row",
+    a1 = "11.1",
+    a2 = "22.2",
+    b1 = "33.3",
+    b2 = "44.4",
+    c1 = "55.5",
+    c2 = "66.6"
+  )
+  groups <- list(A = 2:3, B = 4:5, C = 6:7)
+  # Units without groups: the panels of whole groups, with no column
+  # widened to its label.
+  expect_identical(
+    spicy:::ascii_table_panels(
+      df,
+      console_width = 32,
+      padding = 2L,
+      first_column_line = TRUE,
+      row_total_line = FALSE,
+      sticky_cols = 1L,
+      units = groups
+    ),
+    list(1:3, c(1L, 4:5), c(1L, 6:7))
+  )
+  print_at <- function(whole) {
+    withr::with_options(
+      list(width = 32),
+      capture.output(spicy_print_table(
+        df,
+        align_left_cols = 1L,
+        spanners = groups,
+        whole_spanners = whole
+      ))
+    )
+  }
+  for (whole in list(FALSE, "fit")) {
+    out <- print_at(whole)
+    expect_identical(sum(grepl("^ V ", out)), 3L)
+    expect_identical(out, print_at(TRUE))
+  }
+})
+
+test_that("a regression table split by width keeps each model whole", {
+  fits <- list(
+    lm(mpg ~ wt, mtcars),
+    lm(mpg ~ wt + hp, mtcars),
+    lm(mpg ~ wt + hp + qsec, mtcars),
+    lm(mpg ~ wt + hp + qsec + am, mtcars)
+  )
+  cols <- c("b", "se", "ci", "p")
+  heads <- function(out) {
+    out[grepl("^ Variable ", out)]
+  }
+  # Each panel heads the four columns of whole models: no "p (B)" left
+  # over from a model cut in two.
+  for (width in c(80, 120)) {
+    out <- withr::with_options(
+      list(width = width),
+      capture.output(print(table_regression(fits, show_columns = cols)))
+    )
+    h <- heads(out)
+    expect_gt(length(h), 1L)
+    expect_false(any(grepl("(B)", out, fixed = TRUE)))
+    n_b <- lengths(regmatches(h, gregexpr(" B ", h, fixed = TRUE)))
+    n_p <- lengths(regmatches(h, gregexpr(" p ", h, fixed = TRUE)))
+    expect_identical(n_b, n_p)
+  }
+  # A table that fits prints as before, on one panel.
+  out <- withr::with_options(
+    list(width = 200),
+    capture.output(print(table_regression(fits, show_columns = cols)))
+  )
+  expect_length(heads(out), 1L)
+  # A stacked table splits by model as well, and keeps its labels cut as
+  # before when they do not fit their columns.
+  ta <- table_regression(fits[1:3], show_columns = cols)
+  out <- withr::with_options(
+    list(width = 80),
+    capture.output(print(table_stack(A = ta, B = ta)))
+  )
+  h <- heads(out)
+  expect_length(h, 3L)
+  expect_false(any(grepl("(B)", out, fixed = TRUE)))
+})
+
 test_that("ascii_group_header heads the columns of a group", {
   labels <- c("Variable", "F n", "F %", "M n", "M %", "x 1", "p")
   groups <- list(

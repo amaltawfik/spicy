@@ -780,6 +780,9 @@ ascii_table_total_width <- function(
 # out as units: a panel takes a group whole, and the group's columns widen
 # to its label, unless the group alone is wider than the console, when its
 # columns split as single ones do. NULL lays out every column on its own.
+# `units` (default `groups`) are the groups a panel takes whole; passing
+# them without `groups` keeps a group together without widening its
+# columns to its label (`whole_spanners` FALSE or "fit").
 ascii_table_panels <- function(
   df,
   console_width,
@@ -788,7 +791,8 @@ ascii_table_panels <- function(
   row_total_line,
   sticky_cols,
   groups = NULL,
-  width_groups = NULL
+  width_groups = NULL,
+  units = groups
 ) {
   cols <- seq_len(ncol(df))
   if (length(cols) <= 1L) {
@@ -840,24 +844,24 @@ ascii_table_panels <- function(
     return(list(cols)) # nocov
   }
 
-  units <- list()
+  laid <- list()
   for (col in remaining_cols) {
-    group <- Filter(function(g) col %in% g, groups)
+    group <- Filter(function(g) col %in% g, units)
     unit <- if (length(group)) intersect(group[[1L]], remaining_cols) else col
     if (col != unit[[1L]]) {
       next
     }
     if (length(unit) > 1L && width_of(c(sticky_cols, unit)) > console_width) {
-      units <- c(units, as.list(unit))
+      laid <- c(laid, as.list(unit))
     } else {
-      units[[length(units) + 1L]] <- unit
+      laid[[length(laid) + 1L]] <- unit
     }
   }
 
   panels <- list()
   current <- sticky_cols
 
-  for (unit in units) {
+  for (unit in laid) {
     candidate <- sort(c(current, unit))
 
     if (
@@ -984,16 +988,15 @@ ascii_table_panels <- function(
 #'   stacked panels, continuation panels leave out every group none of
 #'   whose rows has a data cell there. An alternative to
 #'   `fit_stats_start`, not to be combined with it. Defaults to `NULL`.
-#' @param whole_spanners Logical. When `TRUE`, each group of `spanners`
-#'   is laid out as a unit: its columns widen until its label fits over
-#'   them, and a split into panels keeps them together, unless the group
-#'   alone is wider than the console. Used by the descriptive tables,
-#'   whose spanners are the groups of `by`. When `FALSE` (the default), a
-#'   label wider than its columns is truncated and a split may fall inside
-#'   a group. `"fit"` keeps the split of `FALSE` and widens the columns of
-#'   the groups of a panel to their labels when the panel, so widened,
-#'   still fits the console; otherwise its labels are truncated as under
-#'   `FALSE`. Used by [table_regression()], whose spanners are the models.
+#' @param whole_spanners Whether the columns of each group of `spanners`
+#'   widen until its label fits over them. `TRUE` always widens them (the
+#'   descriptive tables, whose spanners are the groups of `by`). `FALSE`
+#'   (the default) never does: a label wider than its columns is
+#'   truncated. `"fit"` widens the groups of a panel when the panel, so
+#'   widened, still fits the console, and truncates their labels
+#'   otherwise ([table_regression()], whose spanners are the models).
+#'   Whatever its value, a split into panels keeps the columns of a group
+#'   together, unless the group alone is wider than the console.
 #' @param width_groups Optional list of integer vectors of rows, each a
 #'   group of rows laid out in its own column widths (see
 #'   [build_ascii_table()]). The split by width measures each group in its
@@ -1102,7 +1105,8 @@ spicy_print_table <- function(
     row_total_line = row_total_line,
     sticky_cols = align_left_cols,
     groups = if (isTRUE(whole_spanners)) spanners,
-    width_groups = width_groups
+    width_groups = width_groups,
+    units = spanners
   )
 
   txt <- vapply(
