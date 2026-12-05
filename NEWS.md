@@ -531,6 +531,21 @@
   model of the table has a t test. `"ame_df"` does the same for the test
   of each average marginal effect.
 
+* `table_regression()` gains `df`, the reference distribution of the
+  Wald tests of a table: `Inf` for the normal distribution, a number
+  for a t distribution with that many degrees of freedom, `"clusters"`
+  for G - 1 under a variance computed by clusters, `"residual"` for the
+  residual degrees of freedom of the model. A list gives one value per
+  model. The standard errors do not change: the p-values and the
+  intervals of the coefficients, of the standardized coefficients and
+  of the AME are recomputed, and the note says that the distribution
+  was set in `df`. It reproduces a table computed with other software
+  or under another convention, such as a clustered logit tested on z.
+  It covers `lm()`, `glm()`, `MASS::glm.nb()` and `AER::ivreg()`
+  models, and another class refuses it with an error.
+  `table_regression_uv()` and `table_regression_outcomes()` pass it on,
+  and `table_regression_models()` gains a `df` column.
+
 * `inline()` cites the degrees of freedom a table prints beside a
   partial test, with the tokens `partial_f_df_num`, `partial_f_df_den`
   and `partial_chi2_df`:
