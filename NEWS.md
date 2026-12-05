@@ -52,6 +52,25 @@
   from [-0.017, 0.611] to [-0.036, 0.630]. Models tested on z do not
   change.
 
+* `table_regression()` tests the AME of a `glm()` or `MASS::glm.nb()`
+  model under a cluster-robust variance (`"CR0"` to `"CR3"`) on the
+  Satterthwaite degrees of freedom of the effect itself, computed from
+  its delta-method contrast, as it does for an `lm()`. It took the
+  degrees of freedom of the coefficient of the same name, and tested on
+  z the effects that have none: a predictor entered as `poly(x, 2)` or
+  `ns(x, 3)`, the levels of an ordered factor. Estimates and standard
+  errors do not change. On a logit with 40 clusters under `"CR2"`, an
+  AME went from 7.6 to 6.8 degrees of freedom and its p-value from .173
+  to .178. The note reads "AME inference: t-test with Satterthwaite df
+  (delta-method contrast)." Where the degrees of freedom cannot be
+  computed, the effect is tested on z and a warning says so.
+
+* `table_regression()` tests the AME of an `lm()` under `"CR1S"` on a t
+  with G - 1 degrees of freedom, as its coefficients. It took the
+  Satterthwaite degrees of freedom, so that a predictor had two p-values
+  for one number: with 30 clusters, 23.1 degrees of freedom for the AME
+  and 29 for the coefficient.
+
 * The note of `table_regression()` names a standard-error estimator the
   same way for every class. "classical (Fisher information)" replaces
   "Wald asymptotic (z)" for the models fitted by likelihood, and
@@ -758,6 +777,21 @@
   print it as typed.
 
 ## Improvements and bug fixes
+
+* `table_regression()`: a coefficient whose Satterthwaite degrees of
+  freedom are not finite is tested on z. Its interval already was, its
+  p-value and the test it reported were not.
+
+* `table_regression()`: the error for an invalid `vcov` lists `"CR1S"`
+  among the valid values, and a formula (`vcov = ~g`) is pointed to
+  `vcov = "CR2", cluster = ~g`.
+
+* The console table no longer pads a confidence bound inside its
+  bracket when a bound of another row is much wider: "[0.29, 0.37    ]"
+  is printed "[0.29, 0.37]".
+
+* In the Word document of a Quarto or R Markdown file, the factor levels
+  of a `table_regression(output = "tinytable")` keep their indent.
 
 * The sentence "Missing values removed" of a note counted, for a
   variable, rows that were already out of the table: a row with a

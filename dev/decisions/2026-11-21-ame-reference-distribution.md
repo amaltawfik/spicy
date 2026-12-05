@@ -74,3 +74,59 @@ Règle 1 : aucune phrase, celle des coefficients vaut pour les AME. Règle 2 : u
 ## Gardes
 
 `tests/testthat/test-ame_reference_distribution.R` : balayage de propriété sur les fixtures (z donne z, un `df` partagé donne ce `df`, des `df` différents donnent un `df` pris parmi eux), liste fermée des quatre exceptions, étalons sur n = 24 (`ols`, `gls`, `ivreg`, `lm_robust` et `iv_robust` classiques contre `lm` et `avg_slopes(df = 21)`), `lme` contre `emmeans::emtrends(mode = "containment")` sur un prédicteur entre groupes seul et pris dans une interaction, lmerTest, la note en anglais et en français.
+
+## Complément du 2026-12-05 : l'AME d'un `glm` sous variance groupée
+
+**Statut** : décision d'Amal du 2026-12-05 sur la proposition du 2026-12-04 (option B, « contraste partout »), mise en œuvre le même jour, branche `lot-glm-cluster`.
+
+Ce complément remplace, pour le `glm`, la première ligne de « Ne changent pas ». Sous `"CR0"` à `"CR3"`, le `lm` garde la règle du 2026-11-21.
+
+### Mesure
+
+Sous `vcov = "CR0"` à `"CR3"`, l'AME d'un `glm` prenait les degrés de liberté de Satterthwaite du coefficient de même nom. Deux défauts.
+
+1. Une ligne sans coefficient de même nom était testée en loi normale : l'AME de `x` sous `poly(x, 2)` ou `ns(x, 3)`, les niveaux d'un facteur ordonné. Dans la simulation du dossier (logit, grappes dépendantes, 2 000 réplications par cellule), ces lignes couvrent entre 86,5 et 93,2 % pour un niveau nominal de 95 %. Sous CR2, les degrés de liberté du contraste donnent entre 93,5 et 95,0 %.
+2. L'appariement par nom ignorait les autres coefficients dont l'AME dépend, ceux de `I(x^2)` ou de `d:x`.
+
+Pour une ligne qui a un coefficient de même nom, les deux calculs se valent dans la simulation : les couvertures diffèrent d'un point au plus. Sous l'hypothèse nulle avec une corrélation intra-grappe de 0,30, le contraste rejette plus souvent dans un plan (7,5 et 8,3 % contre 5,6 et 6,6 %) et tombe plus près de 5 % dans un autre (5,0 et 5,1 % contre 3,8 et 3,3 %).
+
+### Règle
+
+L'AME d'un `glm` ou d'un `glm.nb` sous `"CR0"` à `"CR3"` est testé en t sur les degrés de liberté de Satterthwaite de son contraste de la méthode delta. Le contraste est la ligne du jacobien de l'AME par rapport aux coefficients. Il passe à `clubSandwich::linear_contrast(test = "Satterthwaite")` avec la variance et les grappes du tableau. C'est la règle du `lm`, où le contraste est exact.
+
+`extract_ame_glm()` lit le jacobien par `marginaleffects::components(, "jacobian")` avant le retrait des lignes d'offset, et `.glm_ame_contrast_df()` rend un nombre par ligne d'AME. L'appariement par nom disparaît. `components()` date de marginaleffects 0.29.0, la version que `DESCRIPTION` exige déjà.
+
+Si les degrés de liberté ne se calculent pas ou ne sont pas finis, la ligne est testée en loi normale et l'appel lève un avertissement de classe `spicy_fallback` qui nomme les termes concernés.
+
+La note dit « AME inference: t-test with Satterthwaite df (delta-method contrast). », en français « (contraste par la méthode delta) ». Le qualificatif « dominant-coefficient approximation » disparaît.
+
+### Ce qui bouge
+
+Estimation et erreur standard ne changent pas. Degrés de liberté, p et intervalle changent. Sur le générateur simulé des tests (logit, 1 142 lignes, 40 grappes dont 8 informatives), sous CR2 :
+
+| Ligne | Avant | Après |
+|---|---|---|
+| indicatrice 0/1 | t(7,6), p = 0,173 | t(6,8), p = 0,178 |
+| `x1` | t(23,7), p = 0,003 | t(17,7), p = 0,005 |
+| `x1` sous `poly(x1, 2)` | z, p = 0,0002 | t(23,5), p = 0,0011 |
+| facteur ordonné, niveau médian | z, p < 0,0001 | t(31,4), p < 0,0001 |
+| facteur ordonné, niveau haut | z, p = 0,0022 | t(15,8), p = 0,0075 |
+
+Durée mesurée de l'appel à `linear_contrast()` : 2 à 6 % de celle du tableau (0,01 s pour 500 lignes et 25 grappes, 8,7 s pour 20 000 lignes et 2 000 grappes).
+
+### Ce que les sources disent, et ne disent pas
+
+Aucun texte ne fixe les degrés de liberté d'un effet marginal sous variance groupée. Bell et McCaffrey (2002, p. 179) écrivent pour les GLM : « Theorem 3 does not extend to GLMs because the weights are estimated from the data, and we have not investigated the properties of BRL in this context. » Les degrés de liberté de Satterthwaite d'un coefficient de `glm` sont donc déjà une heuristique, et ceux du contraste ont le même statut. Pustejovsky et Tipton (2018) les définissent pour un contraste linéaire fixe d'un modèle linéaire. Le choix repose sur la simulation, pas sur une démonstration.
+
+Stata et marginaleffects testent ces effets en loi normale. La simulation l'écarte : 84 à 94 % de couverture selon le plan et la variance.
+
+### Retouches du même lot
+
+- L'AME d'un `lm` sous `"CR1S"` est testé en t à G − 1 degrés de liberté, comme ses coefficients. Il prenait les degrés de liberté de Satterthwaite, et un prédicteur avait deux p pour le même nombre (30 grappes : 23,1 degrés de liberté pour l'AME, 29 pour le coefficient). La note n'a plus de phrase sur l'AME : le libellé de la variance dit déjà t(G − 1).
+- Un coefficient dont les degrés de liberté de Satterthwaite ne sont pas finis est testé en loi normale pour l'intervalle, la valeur p et le test déclaré. Seul l'intervalle l'était.
+- Le message d'erreur de `vcov` cite `"CR1S"` parmi les valeurs admises, et une formule est renvoyée vers `vcov = "CR2", cluster = ~g`.
+- L'aide de `table_regression()` donne la référence de Bell et McCaffrey (2002). Les commentaires qui attribuaient l'approximation à Pustejovsky et Tipton sont retirés.
+
+### Gardes
+
+`tests/testthat/test-ame_glm_contrast.R` : erreur standard contre `avg_slopes()` sous la variance de clubSandwich, degrés de liberté contre `linear_contrast()` sur le jacobien, interaction, `poly()`, facteur ordonné, `glm.nb`, Gamma, variable présente dans l'offset seul, ajustement pondéré, `ame_type` unit et sd, et le repli en loi normale avec son avertissement.
