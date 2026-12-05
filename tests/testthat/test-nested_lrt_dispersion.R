@@ -63,7 +63,16 @@ test_that("nested pairs with an estimated dispersion take anova()'s F test", {
     g0 <- glm(f("wt"), data = mt, family = fams[[nm]][[1L]])
     g1 <- glm(f("wt + hp"), data = mt, family = fams[[nm]][[1L]])
     av <- anova(g0, g1, test = "F")
-    out <- as.data.frame(table_regression(list(g0, g1), nested = TRUE))
+    # The gaussian / identity glm points at its lm() twin, once per model.
+    caveats <- 0L
+    out <- withCallingHandlers(
+      as.data.frame(table_regression(list(g0, g1), nested = TRUE)),
+      spicy_caveat = function(w) {
+        caveats <<- caveats + 1L
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_identical(caveats, if (nm == "gaussian") 2L else 0L, label = nm)
     got <- function(v) out[["Model 2: B"]][out$variable == v]
     expect_equal(got("f_change"), av$F[2L], tolerance = 1e-10, label = nm)
     expect_equal(got("p_change"), av[["Pr(>F)"]][2L], tolerance = 1e-10)
