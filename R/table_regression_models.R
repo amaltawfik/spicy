@@ -404,26 +404,30 @@
     "pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma),",
     "aic (not quasi)"
   ),
-  negbin = "nobs, pseudo_r2_mcfadden, aic",
+  negbin = "nobs, theta, pseudo_r2_mcfadden, aic",
   rlm = "nobs",
   nls = "nobs, aic",
   lm_robust = "fixed_effects (with fixed_effects =), nobs, r2, adj_r2",
   iv_robust = "nobs",
   ivreg = "nobs",
-  tobit = "nobs, aic",
+  tobit = "nobs, sigma (Gaussian), aic",
   rq = "nobs, aic",
   fixest = paste(
-    "fixed_effects (with fixed effects), nobs, r2 (feols, not IV),",
+    "fixed_effects (with fixed effects), nobs, theta (negative binomial),",
+    "r2 (feols, not IV),",
     "within_r2 (feols with fixed effects, not IV),",
     "pseudo_r2_mcfadden (GLM family), aic (not IV)"
   ),
   lmerMod = "nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic",
   glmerMod = paste(
-    "nobs, n_groups, icc (binomial or Poisson family), r2_marginal,",
-    "r2_conditional, aic, bic"
+    "nobs, n_groups, theta (negative binomial),",
+    "icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic"
   ),
   glmmTMB = paste(
-    "nobs, n_groups, icc (Gaussian, no dispersion formula),",
+    "nobs, n_groups, theta (NB2 family, no dispersion formula),",
+    "delta (NB1 family, no dispersion formula),",
+    "phi (beta family, no dispersion formula),",
+    "icc (Gaussian, no dispersion formula),",
     "r2_marginal (no ordinal or beta family, zero-inflation or dispersion",
     "formula),",
     "r2_conditional (no ordinal, beta or truncated family, zero-inflation",
@@ -436,8 +440,8 @@
   clmm = "nobs, n_groups, aic, bic",
   multinom = "nobs, pseudo_r2_mcfadden, aic",
   mlogit = "nobs, aic",
-  zeroinfl = "nobs, aic",
-  hurdle = "nobs, aic",
+  zeroinfl = "nobs, theta (negative binomial), aic",
+  hurdle = "nobs, theta (negative binomial), aic",
   coxph = "nobs, n_events, aic",
   survreg = "nobs, aic",
   cph = "nobs, n_events, aic",
@@ -447,11 +451,12 @@
   svycoxph = "nobs, weighted_nobs, n_events",
   geeglm = "nobs, n_groups, max_cluster_size",
   gam = paste(
-    "nobs, pseudo_r2_tjur (binomial logit, binary outcome),",
+    "nobs, theta (nb()), phi (betar()),",
+    "pseudo_r2_tjur (binomial logit, binary outcome),",
     "pseudo_r2_mcfadden (binomial, Poisson, negative binomial),",
     "r2_deviance (Gaussian, Gamma, Tweedie), aic (not quasi)"
   ),
-  betareg = "nobs, aic",
+  betareg = "nobs, phi (constant precision), aic",
   selection = "nobs, aic",
   ols = "nobs, r2",
   lrm = paste(
@@ -639,6 +644,10 @@
     is.finite(.merMod_link_distribution_variance(fit, 1))
   },
   "no strata" = function(fit) .survreg_single_scale(fit),
+  "Gaussian" = function(fit) identical(fit$dist, "gaussian"),
+  "constant precision" = function(fit) {
+    length(stats::coef(fit, model = "precision")) == 1L
+  },
   # glmmTMB: the dispersion parameters and the scale, as
   # .glmmTMB_dispersion_stats() gives them, and the rows the frame takes
   # from the fit.
@@ -713,6 +722,35 @@
   }
   cond <- cond[[token]]
   is.na(cond) || isTRUE(.REG_FIT_STATS_CONDITIONS[[cond]](fit))
+}
+
+# The dispersion and precision tokens of the default `show_fit_stats`:
+# those the column `fit_stats_default` offers for one model of the table
+# at least (an estimated theta, delta or phi; the sigma of a Gaussian
+# tobit). A token the validation refuses for this table, because a model
+# of its family has dispersion covariates, stays out: a default table
+# does not error.
+.default_dispersion_tokens <- function(models, show_columns) {
+  Filter(
+    function(tk) {
+      offered <- any(vapply(
+        models,
+        .reg_offers,
+        logical(1),
+        token = tk,
+        column = "fit_stats_default"
+      ))
+      offered &&
+        !inherits(
+          tryCatch(
+            validate_class_appropriate_tokens(models, show_columns, tk),
+            spicy_invalid_input = function(e) e
+          ),
+          "spicy_invalid_input"
+        )
+    },
+    c("theta", "delta", "phi", "sigma")
+  )
 }
 
 # The arguments of table_regression() that belong to some families only,

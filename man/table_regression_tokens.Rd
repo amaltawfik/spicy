@@ -265,6 +265,8 @@ same \eqn{\phi}{phi} as \code{y ~ x}.
 \item For these dispersion rows (\code{"theta"}, \code{"alpha"}, \code{"delta"},
 \code{"phi"}), a column whose model lacks the parameter is blank, so a
 Poisson model can stand beside an NB2 model, or NB1 beside NB2.
+\code{"theta"}, \code{"delta"} and \code{"phi"} are rows of the default table when
+a model estimates the parameter; \code{"alpha"} is shown on request.
 A parameter fixed in the call is not an estimate and has no row:
 \code{MASS::negative.binomial(theta)} in \code{glm()}, mgcv's
 \code{negbin(theta)}, and \code{nb(theta)} or \code{betar(theta)} with
@@ -382,7 +384,16 @@ en-dashes the inappropriate cell); \code{coxph} and \code{cph} fits get
 \code{c("nobs", "weighted_nobs", "n_events")}, since a design-based fit has
 no AIC; GEE fits get
 \code{c("nobs", "n_groups", "max_cluster_size")} (the cluster
-structure, Stata \code{xtgee}-header style). When \code{nested = TRUE}, the
+structure, Stata \code{xtgee}-header style). A model that estimates a
+dispersion or precision parameter adds its row after the counts:
+\code{"theta"} for an NB2 fit, \code{"delta"} for an NB1 fit, \code{"phi"} for a beta
+fit with a constant precision, and \code{"sigma"} for a Gaussian
+\code{AER::tobit}. The row leaves the default as soon as a model of the table
+refuses it, as a \code{glmmTMB} fit with a \code{dispformula} beside a
+\code{glm.nb()}. Named in \code{show_fit_stats}, the token is refused for that
+table too: to show the parameter, put the model that has it in a table
+without the model that refuses it. When
+\code{nested = TRUE}, the
 class-aware default is extended with change tokens
 (\code{c("r2_change", "f_change", "p_change")} for lm,
 \code{c("lrt_change", "p_change")} for glm, \code{c("f_change", "p_change")}
@@ -403,7 +414,7 @@ tokens need
 \itemize{
 \item \code{lm}. Default: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"weighted_nobs"} (weighted fit), \code{"r2"}, \code{"adj_r2"}, \code{"omega2"}, \code{"sigma"}, \code{"rmse"}, \code{"f2"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 \item \code{glm}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not quasi). Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (not binomial), \code{"sigma"}, \code{"rmse"}, \code{"aic"} (not quasi), \code{"aicc"} (not quasi), \code{"bic"} (not quasi), \code{"deviance"}, \code{"log_lik"} (not quasi).
-\item \code{negbin}. Default: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"r2_deviance"}, \code{"theta"}, \code{"alpha"}, \code{"rmse"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{negbin}. Default: \code{"nobs"}, \code{"theta"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"r2_deviance"}, \code{"theta"}, \code{"alpha"}, \code{"rmse"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 \item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{nls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 }
@@ -413,16 +424,16 @@ tokens need
 \item \code{lm_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =).
 \item \code{iv_robust}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
 \item \code{ivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
-\item \code{tobit}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{tobit}. Default: \code{"nobs"}, \code{"sigma"} (Gaussian), \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{rq}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"log_lik"}.
-\item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 }
 
 \strong{Mixed effects}
 \itemize{
 \item \code{lmerMod}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"icc"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"n_groups"}, \code{"icc"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
-\item \code{glmerMod}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"icc"} (binomial or Poisson family), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"n_groups"}, \code{"icc"} (binomial or Poisson family), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
-\item \code{glmmTMB}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"icc"} (Gaussian, no dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"alpha"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"n_groups"}, \code{"icc"} (Gaussian, no dispersion formula), \code{"sigma"} (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"} (no ordinal, truncated or beta family), \code{"log_lik"}.
+\item \code{glmerMod}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (negative binomial), \code{"icc"} (binomial or Poisson family), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"n_groups"}, \code{"icc"} (binomial or Poisson family), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{glmmTMB}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (Gaussian, no dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"alpha"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"n_groups"}, \code{"icc"} (Gaussian, no dispersion formula), \code{"sigma"} (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"} (no ordinal, truncated or beta family), \code{"log_lik"}.
 \item \code{lme}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"icc"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"n_groups"}, \code{"icc"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{gls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 }
@@ -442,8 +453,8 @@ tokens need
 
 \strong{Counts, two-part}
 \itemize{
-\item \code{zeroinfl}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
-\item \code{hurdle}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{zeroinfl}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"aic"}. Available: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{hurdle}. Default: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"aic"}. Available: \code{"nobs"}, \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 }
 
 \strong{Survival}
@@ -468,8 +479,8 @@ tokens need
 
 \strong{Additive, proportions, selection}
 \itemize{
-\item \code{gam}. Default: \code{"nobs"}, \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma, Tweedie), \code{"aic"} (not quasi). Available: \code{"nobs"}, \code{"adj_r2"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson, negative binomial), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (nb() or tw() or a glm family other than binomial), \code{"theta"} (nb()), \code{"alpha"} (nb()), \code{"phi"} (betar()), \code{"sigma"} (glm family or tw()), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
-\item \code{betareg}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_ferrari"}, \code{"phi"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{gam}. Default: \code{"nobs"}, \code{"theta"} (nb()), \code{"phi"} (betar()), \code{"pseudo_r2_tjur"} (binomial logit, binary outcome), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma, Tweedie), \code{"aic"} (not quasi). Available: \code{"nobs"}, \code{"adj_r2"}, \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"pseudo_r2_nagelkerke"} (binomial, Poisson, negative binomial), \code{"pseudo_r2_tjur"} (binomial), \code{"r2_deviance"} (nb, tw or a glm family but binomial), \code{"theta"} (nb()), \code{"alpha"} (nb()), \code{"phi"} (betar()), \code{"sigma"} (glm family or tw()), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{betareg}. Default: \code{"nobs"}, \code{"phi"} (constant precision), \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_ferrari"}, \code{"phi"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{selection}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 }
 

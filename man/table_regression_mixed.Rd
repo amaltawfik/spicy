@@ -343,11 +343,13 @@ grouping factors there is no single ICC, and the note says so.
 Schielzeth (2013), the variance explained by the fixed effects
 alone and by the fixed and random effects together; the values
 match \code{performance::r2_nakagawa()}. Empty for \code{gls}.
+\item \code{"theta"}, \code{"delta"}, \code{"phi"}: the dispersion of a
+negative-binomial family or the precision of a beta family, a row of
+the default table after the counts when the model estimates it.
 \item On request: \code{"deviance"}, \code{"log_lik"} (the restricted
 log-likelihood of a REML fit), \code{"sigma"} (see
-\link{table_regression_tokens} for its \code{glmmTMB} families), and the dispersion
-rows of a negative-binomial or beta family (\code{"theta"}, \code{"alpha"},
-\code{"delta"}, \code{"phi"}).
+\link{table_regression_tokens} for its \code{glmmTMB} families), and \code{"alpha"}
+(= 1/theta).
 \item Refused when every model of the table is mixed: \code{"r2"},
 \code{"adj_r2"}, \code{"omega2"}, \code{"f2"}, the pseudo-R-squared tokens and
 \code{"r2_deviance"}. They have no definition for a mixed model; the

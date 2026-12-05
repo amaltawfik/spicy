@@ -2389,6 +2389,21 @@ table_regression <- function(
       show_fit_stats <- c("nobs", "aic")
     }
     show_fit_stats <- unique(show_fit_stats)
+    # The dispersion or precision parameter a model estimates (theta,
+    # delta, phi, the sigma of a Gaussian tobit): a default row right
+    # after the counts, before the measures of fit
+    # (.default_dispersion_tokens()).
+    disp_tokens <- .default_dispersion_tokens(models, show_columns)
+    if (length(disp_tokens) > 0L) {
+      at <- match("nobs", show_fit_stats, nomatch = 0L)
+      while (
+        at < length(show_fit_stats) &&
+          show_fit_stats[at + 1L] %in% c("weighted_nobs", "n_groups")
+      ) {
+        at <- at + 1L
+      }
+      show_fit_stats <- append(show_fit_stats, disp_tokens, after = at)
+    }
     # The Fixed effects block renders at the TOP of the fit block
     # (etable / journal placement), so the token must lead the vector
     # even when an lm arm contributed first in a mixed table. An

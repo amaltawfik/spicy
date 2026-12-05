@@ -267,6 +267,8 @@
 #'   \item For these dispersion rows (`"theta"`, `"alpha"`, `"delta"`,
 #'     `"phi"`), a column whose model lacks the parameter is blank, so a
 #'     Poisson model can stand beside an NB2 model, or NB1 beside NB2.
+#'     `"theta"`, `"delta"` and `"phi"` are rows of the default table when
+#'     a model estimates the parameter; `"alpha"` is shown on request.
 #'     A parameter fixed in the call is not an estimate and has no row:
 #'     `MASS::negative.binomial(theta)` in `glm()`, mgcv's
 #'     `negbin(theta)`, and `nb(theta)` or `betar(theta)` with
@@ -384,7 +386,16 @@
 #' `c("nobs", "weighted_nobs", "n_events")`, since a design-based fit has
 #' no AIC; GEE fits get
 #' `c("nobs", "n_groups", "max_cluster_size")` (the cluster
-#' structure, Stata `xtgee`-header style). When `nested = TRUE`, the
+#' structure, Stata `xtgee`-header style). A model that estimates a
+#' dispersion or precision parameter adds its row after the counts:
+#' `"theta"` for an NB2 fit, `"delta"` for an NB1 fit, `"phi"` for a beta
+#' fit with a constant precision, and `"sigma"` for a Gaussian
+#' `AER::tobit`. The row leaves the default as soon as a model of the table
+#' refuses it, as a `glmmTMB` fit with a `dispformula` beside a
+#' `glm.nb()`. Named in `show_fit_stats`, the token is refused for that
+#' table too: to show the parameter, put the model that has it in a table
+#' without the model that refuses it. When
+#' `nested = TRUE`, the
 #' class-aware default is extended with change tokens
 #' (`c("r2_change", "f_change", "p_change")` for lm,
 #' `c("lrt_change", "p_change")` for glm, `c("f_change", "p_change")`

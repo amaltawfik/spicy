@@ -312,11 +312,13 @@
 #'     Schielzeth (2013), the variance explained by the fixed effects
 #'     alone and by the fixed and random effects together; the values
 #'     match `performance::r2_nakagawa()`. Empty for `gls`.
+#'   \item `"theta"`, `"delta"`, `"phi"`: the dispersion of a
+#'     negative-binomial family or the precision of a beta family, a row of
+#'     the default table after the counts when the model estimates it.
 #'   \item On request: `"deviance"`, `"log_lik"` (the restricted
 #'     log-likelihood of a REML fit), `"sigma"` (see
-#'     [table_regression_tokens] for its `glmmTMB` families), and the dispersion
-#'     rows of a negative-binomial or beta family (`"theta"`, `"alpha"`,
-#'     `"delta"`, `"phi"`).
+#'     [table_regression_tokens] for its `glmmTMB` families), and `"alpha"`
+#'     (= 1/theta).
 #'   \item Refused when every model of the table is mixed: `"r2"`,
 #'     `"adj_r2"`, `"omega2"`, `"f2"`, the pseudo-R-squared tokens and
 #'     `"r2_deviance"`. They have no definition for a mixed model; the

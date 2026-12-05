@@ -160,7 +160,8 @@
 #' R-squared of `ivreg()`, on the structural residuals. The AIC and BIC of
 #' a `fixest` model are those of its `lm()`, `glm()` or `MASS::glm.nb()`
 #' twin with the fixed effects as dummies; see
-#' [table_regression_tokens].
+#' [table_regression_tokens]. A `fixest::fenegbin()` fit shows its theta
+#' after `n`, and a Gaussian `AER::tobit` fit its scale `"sigma"`.
 #' \itemize{
 #'   \item `"fixed_effects"`: the `Fixed effects:` block, on by default.
 #'   \item `"within_r2"`: the R-squared of the model with the fixed effects

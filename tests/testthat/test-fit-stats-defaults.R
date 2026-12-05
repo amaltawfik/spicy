@@ -76,7 +76,11 @@ test_that("the default R-squared rows follow the family of each class", {
     mcf
   )
   expect_identical(fs_tokens(glm(cnt ~ x, poisson, d)), mcf)
-  expect_identical(fs_tokens(MASS::glm.nb(cnt ~ x, d)), mcf)
+  # glm.nb adds its theta after n (an estimated dispersion).
+  expect_identical(
+    fs_tokens(MASS::glm.nb(cnt ~ x, d)),
+    c("nobs", "theta", "pseudo_r2_mcfadden", "aic")
+  )
   expect_identical(fs_tokens(MASS::polr(ord ~ x, d, Hess = TRUE)), mcf)
   expect_identical(fs_tokens(ordinal::clm(ord ~ x, data = d)), mcf)
   expect_identical(fs_tokens(nnet::multinom(mn ~ x, d, trace = FALSE)), mcf)

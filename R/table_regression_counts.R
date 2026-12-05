@@ -105,12 +105,12 @@
 #' [table_regression_mixed].
 #'
 #' @section Fit statistics:
-#' The dispersion of a negative-binomial fit is an opt-in fit-statistic
-#' row: `"theta"` and `"alpha"` (= 1/theta, the Stata `nbreg` convention)
-#' for NB2 fits, among them `zeroinfl` and `hurdle` with
-#' `dist = "negbin"`, whose theta is that of the count part; `"delta"` for
-#' NB1 fits (glmmTMB `nbinom1`). A Poisson column in the same table is
-#' blank on these rows. See [table_regression_tokens]
+#' The dispersion of a negative-binomial fit is a fit-statistic row of the
+#' default table: `"theta"` for NB2 fits, among them `zeroinfl` and
+#' `hurdle` with `dist = "negbin"`, whose theta is that of the count part;
+#' `"delta"` for NB1 fits (glmmTMB `nbinom1`). `"alpha"` (= 1/theta, the
+#' Stata `nbreg` convention) is shown on request. A Poisson column in the
+#' same table is blank on these rows. See [table_regression_tokens]
 #' for the classes each token covers.
 #'
 #' @section What is refused, and why:

@@ -313,14 +313,18 @@ test_that("a GAM shows the default R2 rows of its glm twin", {
   for (fit in list(
     mgcv::gam(yb ~ x, family = binomial("probit"), data = d),
     mgcv::gam(cbind(k, tr - k) ~ x, family = binomial, data = d),
-    mgcv::gam(yp ~ s(x), family = poisson, data = d),
-    mgcv::gam(ynb ~ s(x), family = mgcv::nb(), data = d)
+    mgcv::gam(yp ~ s(x), family = poisson, data = d)
   )) {
     expect_identical(
       default_rows(fit),
       c("nobs", "pseudo_r2_mcfadden", "aic")
     )
   }
+  # An estimated nb() adds its theta after n.
+  expect_identical(
+    default_rows(mgcv::gam(ynb ~ s(x), family = mgcv::nb(), data = d)),
+    c("nobs", "theta", "pseudo_r2_mcfadden", "aic")
+  )
   for (fit in list(
     mgcv::gam(yn ~ s(z), data = d),
     mgcv::gam(yg ~ s(x), family = Gamma("log"), data = d),
@@ -333,14 +337,15 @@ test_that("a GAM shows the default R2 rows of its glm twin", {
     default_rows(mgcv::gam(yp ~ s(x), family = quasipoisson, data = d)),
     "nobs"
   )
-  # mgcv's other extended families have no twin and no R2 row.
+  # mgcv's other extended families have no twin and no R2 row; an
+  # estimated betar() shows its phi after n.
   expect_identical(
     default_rows(mgcv::gam(
       I((yb + 0.5) / 2) ~ x,
       family = mgcv::betar(),
       data = d
     )),
-    c("nobs", "aic")
+    c("nobs", "phi", "aic")
   )
 })
 

@@ -1,6 +1,6 @@
-# Opt-in dispersion fit-stat rows for MASS::glm.nb: theta (NB2,
-# V = mu + mu^2/theta) and alpha = 1/theta (the Stata nbreg
-# convention). Oracle: fit$theta itself.
+# Dispersion fit-stat rows for MASS::glm.nb: theta (NB2,
+# V = mu + mu^2/theta), a default row, and alpha = 1/theta (the Stata
+# nbreg convention), on request. Oracle: fit$theta itself.
 
 .nb_fit <- function() {
   data(bioChemists, package = "pscl")
@@ -34,14 +34,56 @@ test_that("theta and alpha render with the fit's own values", {
 })
 
 
-test_that("dispersion tokens stay out of the default negbin block", {
+test_that("theta is a row of the default negbin block, after n; alpha is not", {
   skip_if_not_installed("MASS")
   skip_if_not_installed("pscl")
+  fit <- .nb_fit()
+  df <- as.data.frame(table_regression(fit))
+  fs <- df[df$.row_role == "fit_stat", ]
+  expect_identical(fs$variable, c("nobs", "theta", "pseudo_r2_mcfadden", "aic"))
+  expect_equal(
+    fs[["B"]][fs$variable == "theta"],
+    unname(fit$theta),
+    tolerance = 1e-12
+  )
   out <- paste(
-    capture.output(print(table_regression(.nb_fit()))),
+    capture.output(print(table_regression(fit))),
     collapse = "\n"
   )
-  expect_false(grepl("dispersion", out, fixed = TRUE))
+  expect_match(out, "θ (dispersion)", fixed = TRUE)
+  expect_false(grepl("α", out, fixed = TRUE))
+})
+
+
+test_that("a theta fixed in the call gives no default row", {
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("pscl")
+  data(bioChemists, package = "pscl")
+  fit <- stats::glm(
+    art ~ fem + ment,
+    data = bioChemists,
+    family = MASS::negative.binomial(2)
+  )
+  df <- as.data.frame(table_regression(fit))
+  expect_false("theta" %in% df$variable)
+})
+
+
+test_that("Poisson beside glm.nb: the default theta row, blank for Poisson", {
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("pscl")
+  fit <- .nb_fit()
+  fit_pois <- stats::glm(
+    art ~ fem + mar + kid5 + ment,
+    data = fit$model,
+    family = poisson
+  )
+  df <- as.data.frame(table_regression(list(Poisson = fit_pois, NB = fit)))
+  fs <- df[df$.row_role == "fit_stat", ]
+  expect_identical(fs$variable[1:2], c("nobs", "theta"))
+  theta <- fs[fs$variable == "theta", ]
+  expect_equal(theta[["NB: B"]], unname(fit$theta), tolerance = 1e-12)
+  expect_true(is.na(theta[["Poisson: B"]]))
 })
 
 

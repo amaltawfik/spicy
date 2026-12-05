@@ -49,7 +49,7 @@ as_regression_frame.negbin <- function(
   frame$info$extras$title_prefix <- "Negative-binomial regression"
   frame$info$extras$theta <- as.numeric(fit$theta %||% NA_real_)
   frame$info$extras$se_theta <- as.numeric(fit$SE.theta %||% NA_real_)
-  # Dispersion as opt-in fit-stat rows: theta (MASS/R convention,
+  # Dispersion as fit-stat rows: theta (MASS/R convention, a default row;
   # V = mu + mu^2/theta) and its reciprocal alpha (the Stata
   # `nbreg` convention). Smaller theta / larger alpha = stronger
   # overdispersion; Poisson is the theta -> Inf limit.

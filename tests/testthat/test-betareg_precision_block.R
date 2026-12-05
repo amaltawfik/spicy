@@ -192,12 +192,12 @@ test_that("show_components = FALSE omits the block and its note", {
   tab <- table_regression(b2, show_components = FALSE)
   out <- paste(capture.output(print(tab)), collapse = "\n")
   expect_false(grepl("Precision", out, fixed = TRUE))
-  expect_identical(
-    as.data.frame(tab)$variable,
-    as.data.frame(table_regression(
-      betareg::betareg(share ~ income + persons, data = d)
-    ))$variable
-  )
+  # The constant-precision fit adds its default phi row, which a modeled
+  # precision does not have.
+  const <- as.data.frame(table_regression(
+    betareg::betareg(share ~ income + persons, data = d)
+  ))$variable
+  expect_identical(as.data.frame(tab)$variable, setdiff(const, "phi"))
 })
 
 test_that("exponentiate leaves the Precision block on its link scale", {

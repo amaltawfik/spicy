@@ -1,4 +1,5 @@
-# Opt-in precision fit-stat row for betareg::betareg(): phi
+# Precision fit-stat row for betareg::betareg(), a default row at a
+# constant precision: phi
 # (Ferrari & Cribari-Neto 2004; Var(y) = mu(1-mu)/(1+phi)).
 # Oracle: coef(fit, model = "precision") itself.
 
@@ -42,13 +43,36 @@ test_that("phi renders with the fit's own precision estimate", {
 })
 
 
-test_that("phi stays out of the default betareg block", {
+test_that("phi is a row of the default betareg block at constant precision", {
   skip_if_not_installed("betareg")
+  fit <- .br_fit()
+  df <- as.data.frame(table_regression(fit))
+  fs <- df[df$.row_role == "fit_stat", ]
+  expect_identical(fs$variable, c("nobs", "phi", "aic"))
+  expect_equal(
+    fs[["B"]][fs$variable == "phi"],
+    unname(stats::coef(fit, model = "precision")),
+    tolerance = 1e-12
+  )
   out <- paste(
-    capture.output(print(table_regression(.br_fit()))),
+    capture.output(print(table_regression(fit))),
     collapse = "\n"
   )
-  expect_false(grepl("precision", out, fixed = TRUE))
+  expect_match(out, "φ (precision)", fixed = TRUE)
+})
+
+
+test_that("a modeled precision keeps phi out of the default, alone or beside", {
+  skip_if_not_installed("betareg")
+  fit <- .br_fit()
+  fit_v <- betareg::betareg(
+    yield ~ batch + temp | temp,
+    data = get("GasolineYield")
+  )
+  for (m in list(fit_v, list(fit, fit_v))) {
+    df <- as.data.frame(table_regression(m))
+    expect_false("phi" %in% df$variable)
+  }
 })
 
 

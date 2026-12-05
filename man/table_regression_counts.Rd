@@ -130,12 +130,12 @@ and cover the zero-inflation and dispersion blocks; see
 
 \section{Fit statistics}{
 
-The dispersion of a negative-binomial fit is an opt-in fit-statistic
-row: \code{"theta"} and \code{"alpha"} (= 1/theta, the Stata \code{nbreg} convention)
-for NB2 fits, among them \code{zeroinfl} and \code{hurdle} with
-\code{dist = "negbin"}, whose theta is that of the count part; \code{"delta"} for
-NB1 fits (glmmTMB \code{nbinom1}). A Poisson column in the same table is
-blank on these rows. See \link{table_regression_tokens}
+The dispersion of a negative-binomial fit is a fit-statistic row of the
+default table: \code{"theta"} for NB2 fits, among them \code{zeroinfl} and
+\code{hurdle} with \code{dist = "negbin"}, whose theta is that of the count part;
+\code{"delta"} for NB1 fits (glmmTMB \code{nbinom1}). \code{"alpha"} (= 1/theta, the
+Stata \code{nbreg} convention) is shown on request. A Poisson column in the
+same table is blank on these rows. See \link{table_regression_tokens}
 for the classes each token covers.
 }
 
