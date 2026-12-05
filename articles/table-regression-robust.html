@@ -158,8 +158,9 @@ case below.</p>
 with wage, education, experience and ethnicity. <code>Fatalities</code>
 is a panel of the 48 contiguous states from 1982 to 1988, with traffic
 deaths and the tax on beer. <code>PSID1976</code> holds 753 married
-women, their hours of paid work, and for the 428 who work, their
-wage.</p>
+women, their hours of paid work, and for the 428 who work, their wage.
+The section on marginal effects takes a fourth data set, a school trial
+that ships with clubSandwich.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"CPS1988"</span>, package <span class="op">=</span> <span class="st">"AER"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"Fatalities"</span>, package <span class="op">=</span> <span class="st">"AER"</span><span class="op">)</span></span>
@@ -512,6 +513,124 @@ freedom this low, the default remains the cautious reading. The
 the classes that take the argument.</p>
 </div>
 <div class="section level2">
+<h2 id="marginal-effects-under-a-clustered-variance">Marginal effects under a clustered variance<a class="anchor" aria-label="anchor" href="#marginal-effects-under-a-clustered-variance"></a>
+</h2>
+<p>A logit coefficient is a difference in log odds. Many tables report
+an average marginal effect (AME) beside it or in its place, a difference
+in probability. Under a clustered variance an AME has its own standard
+error and its own degrees of freedom, and with few clusters both weigh
+on the conclusion.</p>
+<p>The Achievement Awards demonstration offered a cash award to the
+seniors of Israeli high schools who completed the Bagrut, the
+matriculation certificate (Angrist and Lavy, 2009). The schools were
+matched in pairs, and one school of each pair was drawn to receive the
+program, which ran for the seniors of 2001 (Pustejovsky and Tipton,
+2018, section 5.1). The example keeps the girls of that cohort: 1,861
+students in 34 schools, 16 of which had the award.</p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"AchievementAwardsRCT"</span>, package <span class="op">=</span> <span class="st">"clubSandwich"</span><span class="op">)</span></span>
+<span><span class="va">girls</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">AchievementAwardsRCT</span>, <span class="va">year</span> <span class="op">==</span> <span class="st">"2001"</span> <span class="op">&amp;</span> <span class="va">sex</span> <span class="op">==</span> <span class="st">"Girl"</span><span class="op">)</span></span>
+<span><span class="va">girls</span><span class="op">$</span><span class="va">award</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">girls</span><span class="op">$</span><span class="va">treated</span>, levels <span class="op">=</span> <span class="fl">0</span><span class="op">:</span><span class="fl">1</span>, labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"No"</span>, <span class="st">"Yes"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">girls</span><span class="op">$</span><span class="va">quartile</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">girls</span><span class="op">$</span><span class="va">qrtl</span>, ordered <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="va">fit_award</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span></span>
+<span>  <span class="va">Bagrut_status</span> <span class="op">~</span> <span class="va">award</span> <span class="op">+</span> <span class="va">school_type</span> <span class="op">+</span> <span class="va">quartile</span> <span class="op">+</span> <span class="va">father_ed</span> <span class="op">+</span> <span class="va">mother_ed</span> <span class="op">+</span></span>
+<span>    <span class="va">siblings</span> <span class="op">+</span> <span class="va">immigrant</span>,</span>
+<span>  family <span class="op">=</span> <span class="va">binomial</span>, data <span class="op">=</span> <span class="va">girls</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>CR1 <span class="op">=</span> <span class="va">fit_award</span>, CR2 <span class="op">=</span> <span class="va">fit_award</span><span class="op">)</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"CR1"</span>, <span class="st">"CR2"</span><span class="op">)</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="op">~</span><span class="va">school_id</span>,</span>
+<span>  keep <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"award"</span>, <span class="st">"school_type"</span>, <span class="st">"immigrant"</span><span class="op">)</span>,</span>
+<span>  show_intercept <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ame"</span>, <span class="st">"ame_se"</span>, <span class="st">"ame_df"</span>, <span class="st">"ame_p"</span><span class="op">)</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression comparison: Bagrut_status</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;                              CR1                           CR2              </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ────────────────────────────  ──────────────────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>   AME      SE     df     p      AME      SE     df     p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼────────────────────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  award:        <span style="color: #9E9E9E;">│</span>                                                            </span></span>
+<span><span class="co">#&gt;    No (ref.)   <span style="color: #9E9E9E;">│</span>     –      –       –    –         –      –       –    –    </span></span>
+<span><span class="co">#&gt;    Yes         <span style="color: #9E9E9E;">│</span>    0.094  0.042  20.1   .035     0.094  0.044  18.2   .049 </span></span>
+<span><span class="co">#&gt;  school_type:  <span style="color: #9E9E9E;">│</span>                                                            </span></span>
+<span><span class="co">#&gt;    Arab (ref.) <span style="color: #9E9E9E;">│</span>     –      –       –    –         –      –       –    –    </span></span>
+<span><span class="co">#&gt;    Religious   <span style="color: #9E9E9E;">│</span>   -0.099  0.050   8.2   .081    -0.099  0.056   6.0   .131 </span></span>
+<span><span class="co">#&gt;    Secular     <span style="color: #9E9E9E;">│</span>   -0.117  0.047  12.4   .028    -0.117  0.051  10.5   .043 </span></span>
+<span><span class="co">#&gt;  immigrant     <span style="color: #9E9E9E;">│</span>    0.139  0.051   9.3   .023     0.139  0.065   6.8   .070 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span> 1861                          1861                         </span></span>
+<span><span class="co">#&gt;  R² (Tjur)     <span style="color: #9E9E9E;">│</span>    0.34                          0.34                      </span></span>
+<span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>    0.32                          0.32                      </span></span>
+<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1541.0                        1541.0                       </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: CR1: cluster-robust (CR1), clusters by school_id; CR2: cluster-robust (CR2), clusters by school_id. P-values: Satterthwaite t-test, cluster-robust df. AME inference: t-test with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<p>The model also holds the quartile of prior achievement, the education
+of both parents and the number of siblings, which <code>keep</code>
+leaves out of the table. On average, the award raises the probability of
+the certificate by 9.4 percentage points.</p>
+<p>From CR1 to CR2, the standard error of that effect grows by 7%, and
+that of the immigrant indicator by 26%. The <code>"ame_df"</code>
+columns give the degrees of freedom of each test. There are 34 schools,
+and the effect of the award is tested on 20.1 degrees of freedom under
+CR1 and 18.2 under CR2. The award went to schools: its effect compares
+16 schools with 18, however many students they enroll. Pustejovsky and
+Tipton (2018, section 5.1) meet the same loss in their analysis of the
+girls of this trial, 18.1 degrees of freedom where the usual rule counts
+34, and put it down to a treatment “assigned at the cluster level”.
+Other rows go lower. Six religious schools enroll girls and the
+immigrant girls sit in 15 schools: their rows have 6.0 and 6.8 degrees
+of freedom under CR2.</p>
+<p>An AME takes the degrees of freedom of its own contrast, a rule that
+<a href="table-regression.html#cluster-robust-cr"><em>Publication-ready
+regression tables</em></a> describes.</p>
+<p>Programs do not read this standard error on the same distribution.
+Stata’s <code>margins</code> uses the normal distribution after a logit:
+its default “typically is to use the standard normal distribution”
+(StataCorp, 2025a, p. 1676). marginaleffects does the same by default.
+<code>df = Inf</code> gives that reading:</p>
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
+<span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Satterthwaite <span class="op">=</span> <span class="va">fit_award</span>, Normal <span class="op">=</span> <span class="va">fit_award</span><span class="op">)</span>,</span>
+<span>  vcov <span class="op">=</span> <span class="st">"CR1"</span>,</span>
+<span>  cluster <span class="op">=</span> <span class="op">~</span><span class="va">school_id</span>,</span>
+<span>  df <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="cn">NULL</span>, <span class="cn">Inf</span><span class="op">)</span>,</span>
+<span>  keep <span class="op">=</span> <span class="st">"award"</span>,</span>
+<span>  show_intercept <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ame"</span>, <span class="st">"ame_se"</span>, <span class="st">"ame_ci"</span>, <span class="st">"ame_p"</span><span class="op">)</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">3</span></span>
+<span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression comparison: Bagrut_status</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;                              Satterthwaite                               Normal                 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                 ──────────────────────────────────────  ────────────────────────────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>   AME      SE        95% CI        p      AME      SE        95% CI        p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼────────────────────────────────────────────────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  award:        <span style="color: #9E9E9E;">│</span>                                                                                </span></span>
+<span><span class="co">#&gt;    No (ref.)   <span style="color: #9E9E9E;">│</span>     –      –           –          –         –      –           –          –    </span></span>
+<span><span class="co">#&gt;    Yes         <span style="color: #9E9E9E;">│</span>    0.094  0.042  [0.007, 0.181]   .035     0.094  0.042  [0.013, 0.175]   .024 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n             <span style="color: #9E9E9E;">│</span> 1861                                    1861                                   </span></span>
+<span><span class="co">#&gt;  R² (Tjur)     <span style="color: #9E9E9E;">│</span>    0.34                                    0.34                                </span></span>
+<span><span class="co">#&gt;  R² (McFadden) <span style="color: #9E9E9E;">│</span>    0.32                                    0.32                                </span></span>
+<span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 1541.0                                  1541.0                                 </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: cluster-robust (CR1), clusters by school_id. Satterthwaite: P-values: Satterthwaite t-test, cluster-robust df. Normal: P-values and CIs: normal distribution (set in `df`). Satterthwaite: AME inference: t-test with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<p>The estimate and the standard error are those of the first table. The
+p-value is .035 on the Satterthwaite degrees of freedom and .024 on the
+normal distribution, and the CR2 column above gave .049. One effect of
+9.4 points comes with three p-values, according to the variance and to
+the distribution a program takes by default.</p>
+<p><code>df</code> reproduces a table computed elsewhere. For an
+analysis of one’s own, with a treatment assigned to a few dozen
+clusters, the choice of the previous sections holds for marginal effects
+too: CR2 and its degrees of freedom.</p>
+</div>
+<div class="section level2">
 <h2 id="panel-data-the-within-estimator">Panel data: the within estimator<a class="anchor" aria-label="anchor" href="#panel-data-the-within-estimator"></a>
 </h2>
 <p>In the pooled regression above, states with a higher beer tax have
@@ -519,7 +638,7 @@ more traffic deaths. States differ in many ways that the model ignores,
 and a panel allows a comparison of each state with itself. Fixed effects
 for state and year do that, either as dummy variables in an
 <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> or absorbed by <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lsdv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">frate</span> <span class="op">~</span> <span class="va">beertax</span> <span class="op">+</span> <span class="va">state</span> <span class="op">+</span> <span class="va">year</span>, data <span class="op">=</span> <span class="va">Fatalities</span><span class="op">)</span></span>
 <span><span class="va">within</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span><span class="va">frate</span> <span class="op">~</span> <span class="va">beertax</span> <span class="op">|</span> <span class="va">state</span> <span class="op">+</span> <span class="va">year</span>, data <span class="op">=</span> <span class="va">Fatalities</span><span class="op">)</span></span>
 <span></span>
@@ -560,7 +679,7 @@ at the higher level can be identified” (Bell, Fairbrother &amp; Jones,
 the seven years has no coefficient.</p>
 <p><code>show_fit_stats</code> adds the statistics specific to these
 models, the number of groups and the within R².</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">within</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"fixed_effects"</span>, <span class="st">"nobs"</span>, <span class="st">"n_groups"</span>, <span class="st">"r2"</span>, <span class="st">"within_r2"</span><span class="op">)</span></span>
@@ -591,7 +710,7 @@ variation left within states and years.</p>
 <p>Like estimatr, fixest sets the variance in the fit, with
 <code>vcov =</code> or <code>cluster =</code> in <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols()</a></code>.
 The table reports it and names it.</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">within_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols</a></span><span class="op">(</span></span>
 <span>  <span class="va">frate</span> <span class="op">~</span> <span class="va">beertax</span> <span class="op">|</span> <span class="va">state</span> <span class="op">+</span> <span class="va">year</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">Fatalities</span>, cluster <span class="op">=</span> <span class="op">~</span><span class="va">state</span></span>
@@ -633,7 +752,7 @@ The table reports it and names it.</p>
 .001, .080, .092 and .012. The estimators of
 <code><a href="../reference/table_regression.html">table_regression()</a></code> are refused for a fixest fit, with the
 way to obtain them in fixest:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">within</span>, vcov <span class="op">=</span> <span class="st">"HC3"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `vcov = "HC3"` is not available for `fixest` models.</span></span>
@@ -643,7 +762,7 @@ way to obtain them in fixest:</p>
 digit across software, because the small-sample corrections differ. The
 dummy-variable <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> under three estimators, next to
 fixest:</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    <span class="st">"LSDV, CR1"</span> <span class="op">=</span> <span class="va">lsdv</span>, <span class="st">"LSDV, CR1S"</span> <span class="op">=</span> <span class="va">lsdv</span>, <span class="st">"LSDV, CR2"</span> <span class="op">=</span> <span class="va">lsdv</span>,</span>
@@ -703,7 +822,7 @@ p-values lie between .08 and .13. The classical one was .001.</p>
 states. A Poisson model with the population as exposure and the same two
 fixed effects is <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fepois()</a></code>, and <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fenegbin()</a></code>
 relaxes the equality of mean and variance.</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fepois</a></span><span class="op">(</span></span>
 <span>  <span class="va">fatal</span> <span class="op">~</span> <span class="va">beertax</span> <span class="op">|</span> <span class="va">state</span> <span class="op">+</span> <span class="va">year</span>,</span>
 <span>  offset <span class="op">=</span> <span class="op">~</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">pop</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">Fatalities</span>, cluster <span class="op">=</span> <span class="op">~</span><span class="va">state</span></span>
@@ -741,7 +860,7 @@ by 0.71 in the Poisson model, 95% CI [0.52, 0.96].</p>
 <p>Average marginal effects are available for <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">feols()</a></code> and
 for a GLM without fixed effects. For a GLM with fixed effects they are
 refused, and the message gives the reason.</p>
-<div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fp</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ame"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> AME columns are not available for `fixest`.</span></span>
@@ -763,7 +882,7 @@ instrument with the treatment “is the only assumption that can be
 directly tested”, and the first-stage model “should be examined closely
 to assess the strength of the instrument”. The first stage is an
 ordinary <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, and its table comes first.</p>
-<div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">first</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span></span>
 <span>  <span class="va">education</span> <span class="op">~</span> <span class="va">feducation</span> <span class="op">+</span> <span class="va">meducation</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">working</span></span>
@@ -791,7 +910,7 @@ ordinary <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">l
 instruments, of endogeneity and of overidentification have no place in
 the table. They come from <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of the fit, and
 <code>note_add</code> can carry them.</p>
-<div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">iv</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">ivreg</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">wage</span><span class="op">)</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">|</span></span>
 <span>    <span class="va">feducation</span> <span class="op">+</span> <span class="va">meducation</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
@@ -809,7 +928,7 @@ al., 2020, p. 429). <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" clas
 <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code> and <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code> do
 the calculation, and their fits go in one table with the least-squares
 model.</p>
-<div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ols_w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">wage</span><span class="op">)</span> <span class="op">~</span> <span class="va">education</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span>,</span>
 <span>  data <span class="op">=</span> <span class="va">working</span></span>
@@ -855,7 +974,7 @@ coefficient.</p>
 to <code>"CR3"</code> and <code>"CR1S"</code> with a
 <code>cluster</code>. The values are those of
 <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">iv_robust()</a></code>.</p>
-<div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"ivreg(), HC1"</span> <span class="op">=</span> <span class="va">iv</span>, <span class="st">"iv_robust(), HC1"</span> <span class="op">=</span> <span class="va">iv_rob</span><span class="op">)</span>,</span>
 <span>  vcov <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"HC1"</span>, <span class="st">"classical"</span><span class="op">)</span>,</span>
@@ -880,7 +999,7 @@ to <code>"CR3"</code> and <code>"CR1S"</code> with a
 <p><code>"HC2"</code> to <code>"HC5"</code> are refused. They weight
 each residual by its leverage, which AER and estimatr do not define the
 same way for two-stage least squares, and the error says so.</p>
-<div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">iv</span>, vcov <span class="op">=</span> <span class="st">"HC3"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> `vcov = "HC3"` is not available for `ivreg` models.</span></span>
@@ -895,7 +1014,7 @@ zero. Least squares on all the rows treats these zeros as ordinary
 values. The tobit model posits a latent variable, here the desired
 hours, that is observed only when it is positive (Gelman et al., 2020,
 p. 284).</p>
-<div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tob</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">tobit</a></span><span class="op">(</span></span>
 <span>  <span class="va">hours</span> <span class="op">~</span> <span class="va">nwincome</span> <span class="op">+</span> <span class="va">education</span> <span class="op">+</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span></span>
 <span>    <span class="va">youngkids</span> <span class="op">+</span> <span class="va">oldkids</span>,</span>
@@ -940,7 +1059,7 @@ zero whatever the change.</p>
 <p>The same holds for the average marginal effects of a tobit fit: they
 are average slopes of the latent variable, and the note under the table
 says so.</p>
-<div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">tob</span>,</span>
 <span>  show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ame"</span>, <span class="st">"ame_ci"</span><span class="op">)</span>,</span>
@@ -951,10 +1070,10 @@ says so.</p>
 <span><span class="co">#&gt;  Variable        <span style="color: #9E9E9E;">│</span>    B       AME          95% CI        </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼───────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span>  965.31                               </span></span>
-<span><span class="co">#&gt;  education       <span style="color: #9E9E9E;">│</span>   80.65    80.65  [   38.35,  122.95] </span></span>
+<span><span class="co">#&gt;  education       <span style="color: #9E9E9E;">│</span>   80.65    80.65  [   38.34,  122.95] </span></span>
 <span><span class="co">#&gt;  experience      <span style="color: #9E9E9E;">│</span>  131.56    91.93  [   76.26,  107.60] </span></span>
 <span><span class="co">#&gt;  I(experience^2) <span style="color: #9E9E9E;">│</span>   -1.86                               </span></span>
-<span><span class="co">#&gt;  youngkids       <span style="color: #9E9E9E;">│</span> -894.02  -894.02  [-1113.30, -674.75] </span></span>
+<span><span class="co">#&gt;  youngkids       <span style="color: #9E9E9E;">│</span> -894.02  -894.02  [-1113.32, -674.73] </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n               <span style="color: #9E9E9E;">│</span>  753                                  </span></span>
 <span><span class="co">#&gt;  σ̂               <span style="color: #9E9E9E;">│</span> 1122.02                               </span></span>
@@ -973,7 +1092,7 @@ models a quantile, and several quantiles show whether a predictor acts
 in the same way at the bottom and at the top of the distribution.
 <code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code> fits one quantile at a time. A table of
 several quantiles takes a list of fits, one per <code>tau</code>.</p>
-<div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q10</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">rq</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">wage</span><span class="op">)</span> <span class="op">~</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">education</span> <span class="op">+</span> <span class="va">ethnicity</span>,</span>
 <span>  tau <span class="op">=</span> <span class="fl">0.10</span>, data <span class="op">=</span> <span class="va">CPS1988</span></span>
@@ -1017,7 +1136,7 @@ it depends on the density of the outcome around the quantile. The tokens
 are those of quantreg. For an <code>rq</code> fit,
 <code>"classical"</code> is <code>"nid"</code>, the sandwich that allows
 unequal densities.</p>
-<div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q50_cps</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">rq</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">wage</span><span class="op">)</span> <span class="op">~</span> <span class="va">experience</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">experience</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">education</span> <span class="op">+</span> <span class="va">ethnicity</span>,</span>
 <span>  tau <span class="op">=</span> <span class="fl">0.5</span>, data <span class="op">=</span> <span class="va">cps</span></span>
@@ -1069,7 +1188,7 @@ the standard errors and the p-values of the table stay empty.</p>
 <p>For clustered data, <code>vcov = "bootstrap"</code> with a
 <code>cluster</code> runs the wild gradient bootstrap of Hagemann
 (2017). The median death rate of the panel, clustered by state:</p>
-<div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb29"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">q_frate</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">rq</a></span><span class="op">(</span><span class="va">frate</span> <span class="op">~</span> <span class="va">beertax</span> <span class="op">+</span> <span class="va">year</span>, tau <span class="op">=</span> <span class="fl">0.5</span>, data <span class="op">=</span> <span class="va">Fatalities</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
@@ -1088,7 +1207,7 @@ the standard errors and the p-values of the table stay empty.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">               ─────────────────────────────────────  ───────────────────────────────────── </span></span></span>
 <span><span class="co">#&gt;  Variable    <span style="color: #9E9E9E;">│</span>    B      SE        95% CI        p       B      SE        95% CI        p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────────────────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  (Intercept) <span style="color: #9E9E9E;">│</span>   1.654  0.116  [1.426, 1.882]  &lt;.001    1.654  0.154  [1.353, 1.955]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  (Intercept) <span style="color: #9E9E9E;">│</span>   1.654  0.116  [1.426, 1.882]  &lt;.001    1.654  0.154  [1.352, 1.955]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  beertax     <span style="color: #9E9E9E;">│</span>   0.424  0.060  [0.306, 0.542]  &lt;.001    0.424  0.202  [0.028, 0.820]   .036 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span> 336                                    336                                   </span></span>
@@ -1110,7 +1229,7 @@ the survival columns. The quantile of a fit is set in
 <p>Everything above renders through the rich output engines. The three
 models of the beer tax, with standard errors clustered by state, as a
 <code>gt</code> table:</p>
-<div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb30"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Pooled <span class="op">=</span> <span class="va">pooled</span>, <span class="st">"Dummies (LSDV)"</span> <span class="op">=</span> <span class="va">lsdv</span>, <span class="st">"Within"</span> <span class="op">=</span> <span class="va">within_cl</span><span class="op">)</span>,</span>
@@ -1120,23 +1239,23 @@ models of the beer tax, with standard errors clustered by state, as a
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpqMJfDW-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpqMJfDW-1 table {
+<div id="spicy-gt-RtmpI24FS3-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpI24FS3-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpqMJfDW-1 thead, #spicy-gt-RtmpqMJfDW-1 tbody, #spicy-gt-RtmpqMJfDW-1 tfoot, #spicy-gt-RtmpqMJfDW-1 tr, #spicy-gt-RtmpqMJfDW-1 td, #spicy-gt-RtmpqMJfDW-1 th {
+#spicy-gt-RtmpI24FS3-1 thead, #spicy-gt-RtmpI24FS3-1 tbody, #spicy-gt-RtmpI24FS3-1 tfoot, #spicy-gt-RtmpI24FS3-1 tr, #spicy-gt-RtmpI24FS3-1 td, #spicy-gt-RtmpI24FS3-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpqMJfDW-1 p {
+#spicy-gt-RtmpI24FS3-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_table {
+#spicy-gt-RtmpI24FS3-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1162,12 +1281,12 @@ models of the beer tax, with standard errors clustered by state, as a
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_caption {
+#spicy-gt-RtmpI24FS3-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_title {
+#spicy-gt-RtmpI24FS3-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1179,7 +1298,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_subtitle {
+#spicy-gt-RtmpI24FS3-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1191,7 +1310,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_heading {
+#spicy-gt-RtmpI24FS3-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1203,13 +1322,13 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_bottom_border {
+#spicy-gt-RtmpI24FS3-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_col_headings {
+#spicy-gt-RtmpI24FS3-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1224,7 +1343,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_col_heading {
+#spicy-gt-RtmpI24FS3-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1244,7 +1363,7 @@ models of the beer tax, with standard errors clustered by state, as a
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpI24FS3-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1256,15 +1375,15 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpI24FS3-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpI24FS3-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_column_spanner {
+#spicy-gt-RtmpI24FS3-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1276,11 +1395,11 @@ models of the beer tax, with standard errors clustered by state, as a
   width: 100%;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_spanner_row {
+#spicy-gt-RtmpI24FS3-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_group_heading {
+#spicy-gt-RtmpI24FS3-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1306,7 +1425,7 @@ models of the beer tax, with standard errors clustered by state, as a
   text-align: left;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_empty_group_heading {
+#spicy-gt-RtmpI24FS3-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1321,15 +1440,15 @@ models of the beer tax, with standard errors clustered by state, as a
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpI24FS3-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpI24FS3-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_row {
+#spicy-gt-RtmpI24FS3-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1348,7 +1467,7 @@ models of the beer tax, with standard errors clustered by state, as a
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_stub {
+#spicy-gt-RtmpI24FS3-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1361,7 +1480,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_stub_row_group {
+#spicy-gt-RtmpI24FS3-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1375,15 +1494,15 @@ models of the beer tax, with standard errors clustered by state, as a
   vertical-align: top;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_row_group_first td {
+#spicy-gt-RtmpI24FS3-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_row_group_first th {
+#spicy-gt-RtmpI24FS3-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_summary_row {
+#spicy-gt-RtmpI24FS3-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1393,16 +1512,16 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_first_summary_row {
+#spicy-gt-RtmpI24FS3-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpI24FS3-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_last_summary_row {
+#spicy-gt-RtmpI24FS3-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1412,7 +1531,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_grand_summary_row {
+#spicy-gt-RtmpI24FS3-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1422,7 +1541,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpI24FS3-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1432,7 +1551,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpI24FS3-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1442,11 +1561,11 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_striped {
+#spicy-gt-RtmpI24FS3-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_table_body {
+#spicy-gt-RtmpI24FS3-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1455,7 +1574,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_footnotes {
+#spicy-gt-RtmpI24FS3-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1469,7 +1588,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_footnote {
+#spicy-gt-RtmpI24FS3-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1478,7 +1597,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_sourcenotes {
+#spicy-gt-RtmpI24FS3-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1492,7 +1611,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_sourcenote {
+#spicy-gt-RtmpI24FS3-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1500,112 +1619,112 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_left {
+#spicy-gt-RtmpI24FS3-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_center {
+#spicy-gt-RtmpI24FS3-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_right {
+#spicy-gt-RtmpI24FS3-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_font_normal {
+#spicy-gt-RtmpI24FS3-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_font_bold {
+#spicy-gt-RtmpI24FS3-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_font_italic {
+#spicy-gt-RtmpI24FS3-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_super {
+#spicy-gt-RtmpI24FS3-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_footnote_marks {
+#spicy-gt-RtmpI24FS3-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_asterisk {
+#spicy-gt-RtmpI24FS3-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_indent_1 {
+#spicy-gt-RtmpI24FS3-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_indent_2 {
+#spicy-gt-RtmpI24FS3-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_indent_3 {
+#spicy-gt-RtmpI24FS3-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_indent_4 {
+#spicy-gt-RtmpI24FS3-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_indent_5 {
+#spicy-gt-RtmpI24FS3-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .katex-display {
+#spicy-gt-RtmpI24FS3-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpI24FS3-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_sourcenote {
+#spicy-gt-RtmpI24FS3-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_sourcenote {
+#spicy-gt-RtmpI24FS3-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpI24FS3-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpI24FS3-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpqMJfDW-1 .gt_spanner_row {
+#spicy-gt-RtmpI24FS3-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpI24FS3-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_col_heading {
+#spicy-gt-RtmpI24FS3-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpI24FS3-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_column_spanner {
+#spicy-gt-RtmpI24FS3-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpI24FS3-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1614,12 +1733,12 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpqMJfDW-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpI24FS3-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpqMJfDW-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpI24FS3-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1824,6 +1943,9 @@ models of the beer tax, with standard errors clustered by state, as a
 <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a>
 </h2>
 <ul>
+<li>Angrist, J. D., &amp; Lavy, V. (2009). The effects of high stakes
+high school achievement awards: Evidence from a randomized trial.
+<em>American Economic Review</em>, 99(4), 1384–1414.</li>
 <li>Bell, A., Fairbrother, M., &amp; Jones, K. (2019). Fixed and random
 effects models: Making an informed choice. <em>Quality &amp;
 Quantity</em>, 53(2), 1051–1074.</li>

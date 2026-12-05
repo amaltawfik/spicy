@@ -48,7 +48,8 @@ cross-section of 28,155 employed American men, with wage, education,
 experience and ethnicity. `Fatalities` is a panel of the 48 contiguous
 states from 1982 to 1988, with traffic deaths and the tax on beer.
 `PSID1976` holds 753 married women, their hours of paid work, and for
-the 428 who work, their wage.
+the 428 who work, their wage. The section on marginal effects takes a
+fourth data set, a school trial that ships with clubSandwich.
 
 ``` r
 
@@ -429,6 +430,136 @@ follow the convention of a journal. With degrees of freedom this low,
 the default remains the cautious reading. The `df` column of
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
 lists the classes that take the argument.
+
+## Marginal effects under a clustered variance
+
+A logit coefficient is a difference in log odds. Many tables report an
+average marginal effect (AME) beside it or in its place, a difference in
+probability. Under a clustered variance an AME has its own standard
+error and its own degrees of freedom, and with few clusters both weigh
+on the conclusion.
+
+The Achievement Awards demonstration offered a cash award to the seniors
+of Israeli high schools who completed the Bagrut, the matriculation
+certificate (Angrist and Lavy, 2009). The schools were matched in pairs,
+and one school of each pair was drawn to receive the program, which ran
+for the seniors of 2001 (Pustejovsky and Tipton, 2018, section 5.1). The
+example keeps the girls of that cohort: 1,861 students in 34 schools, 16
+of which had the award.
+
+``` r
+
+data("AchievementAwardsRCT", package = "clubSandwich")
+girls <- subset(AchievementAwardsRCT, year == "2001" & sex == "Girl")
+girls$award <- factor(girls$treated, levels = 0:1, labels = c("No", "Yes"))
+girls$quartile <- factor(girls$qrtl, ordered = FALSE)
+
+fit_award <- glm(
+  Bagrut_status ~ award + school_type + quartile + father_ed + mother_ed +
+    siblings + immigrant,
+  family = binomial, data = girls
+)
+
+table_regression(
+  list(CR1 = fit_award, CR2 = fit_award),
+  vcov = list("CR1", "CR2"),
+  cluster = ~school_id,
+  keep = c("award", "school_type", "immigrant"),
+  show_intercept = FALSE,
+  show_columns = c("ame", "ame_se", "ame_df", "ame_p"),
+  digits = 3
+)
+#> Logistic regression comparison: Bagrut_status
+#> 
+#>                              CR1                           CR2              
+#>                  ────────────────────────────  ──────────────────────────── 
+#>  Variable      │   AME      SE     df     p      AME      SE     df     p   
+#> ───────────────┼────────────────────────────────────────────────────────────
+#>  award:        │                                                            
+#>    No (ref.)   │     –      –       –    –         –      –       –    –    
+#>    Yes         │    0.094  0.042  20.1   .035     0.094  0.044  18.2   .049 
+#>  school_type:  │                                                            
+#>    Arab (ref.) │     –      –       –    –         –      –       –    –    
+#>    Religious   │   -0.099  0.050   8.2   .081    -0.099  0.056   6.0   .131 
+#>    Secular     │   -0.117  0.047  12.4   .028    -0.117  0.051  10.5   .043 
+#>  immigrant     │    0.139  0.051   9.3   .023     0.139  0.065   6.8   .070 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │ 1861                          1861                         
+#>  R² (Tjur)     │    0.34                          0.34                      
+#>  R² (McFadden) │    0.32                          0.32                      
+#>  AIC           │ 1541.0                        1541.0                       
+#> 
+#> Note. Logistic regression models. Std. errors: CR1: cluster-robust (CR1), clusters by school_id; CR2: cluster-robust (CR2), clusters by school_id. P-values: Satterthwaite t-test, cluster-robust df. AME inference: t-test with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; AIC = Akaike information criterion.
+```
+
+The model also holds the quartile of prior achievement, the education of
+both parents and the number of siblings, which `keep` leaves out of the
+table. On average, the award raises the probability of the certificate
+by 9.4 percentage points.
+
+From CR1 to CR2, the standard error of that effect grows by 7%, and that
+of the immigrant indicator by 26%. The `"ame_df"` columns give the
+degrees of freedom of each test. There are 34 schools, and the effect of
+the award is tested on 20.1 degrees of freedom under CR1 and 18.2 under
+CR2. The award went to schools: its effect compares 16 schools with 18,
+however many students they enroll. Pustejovsky and Tipton (2018, section
+5.1) meet the same loss in their analysis of the girls of this trial,
+18.1 degrees of freedom where the usual rule counts 34, and put it down
+to a treatment “assigned at the cluster level”. Other rows go lower. Six
+religious schools enroll girls and the immigrant girls sit in 15
+schools: their rows have 6.0 and 6.8 degrees of freedom under CR2.
+
+An AME takes the degrees of freedom of its own contrast, a rule that
+[*Publication-ready regression
+tables*](https://amaltawfik.github.io/spicy/articles/table-regression.html#cluster-robust-cr)
+describes.
+
+Programs do not read this standard error on the same distribution.
+Stata’s `margins` uses the normal distribution after a logit: its
+default “typically is to use the standard normal distribution”
+(StataCorp, 2025a, p. 1676). marginaleffects does the same by default.
+`df = Inf` gives that reading:
+
+``` r
+
+table_regression(
+  list(Satterthwaite = fit_award, Normal = fit_award),
+  vcov = "CR1",
+  cluster = ~school_id,
+  df = list(NULL, Inf),
+  keep = "award",
+  show_intercept = FALSE,
+  show_columns = c("ame", "ame_se", "ame_ci", "ame_p"),
+  digits = 3
+)
+#> Logistic regression comparison: Bagrut_status
+#> 
+#>                              Satterthwaite                               Normal                 
+#>                  ──────────────────────────────────────  ────────────────────────────────────── 
+#>  Variable      │   AME      SE        95% CI        p      AME      SE        95% CI        p   
+#> ───────────────┼────────────────────────────────────────────────────────────────────────────────
+#>  award:        │                                                                                
+#>    No (ref.)   │     –      –           –          –         –      –           –          –    
+#>    Yes         │    0.094  0.042  [0.007, 0.181]   .035     0.094  0.042  [0.013, 0.175]   .024 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │ 1861                                    1861                                   
+#>  R² (Tjur)     │    0.34                                    0.34                                
+#>  R² (McFadden) │    0.32                                    0.32                                
+#>  AIC           │ 1541.0                                  1541.0                                 
+#> 
+#> Note. Logistic regression models. Std. errors: cluster-robust (CR1), clusters by school_id. Satterthwaite: P-values: Satterthwaite t-test, cluster-robust df. Normal: P-values and CIs: normal distribution (set in `df`). Satterthwaite: AME inference: t-test with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+```
+
+The estimate and the standard error are those of the first table. The
+p-value is .035 on the Satterthwaite degrees of freedom and .024 on the
+normal distribution, and the CR2 column above gave .049. One effect of
+9.4 points comes with three p-values, according to the variance and to
+the distribution a program takes by default.
+
+`df` reproduces a table computed elsewhere. For an analysis of one’s
+own, with a treatment assigned to a few dozen clusters, the choice of
+the previous sections holds for marginal effects too: CR2 and its
+degrees of freedom.
 
 ## Panel data: the within estimator
 
@@ -932,10 +1063,10 @@ table_regression(
 #>  Variable        │    B       AME          95% CI        
 #> ─────────────────┼───────────────────────────────────────
 #>  (Intercept)     │  965.31                               
-#>  education       │   80.65    80.65  [   38.35,  122.95] 
+#>  education       │   80.65    80.65  [   38.34,  122.95] 
 #>  experience      │  131.56    91.93  [   76.26,  107.60] 
 #>  I(experience^2) │   -1.86                               
-#>  youngkids       │ -894.02  -894.02  [-1113.30, -674.75] 
+#>  youngkids       │ -894.02  -894.02  [-1113.32, -674.73] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n               │  753                                  
 #>  σ̂               │ 1122.02                               
@@ -1084,7 +1215,7 @@ table_regression(
 #>                ─────────────────────────────────────  ───────────────────────────────────── 
 #>  Variable    │    B      SE        95% CI        p       B      SE        95% CI        p   
 #> ─────────────┼──────────────────────────────────────────────────────────────────────────────
-#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.353, 1.955]  <.001 
+#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.352, 1.955]  <.001 
 #>  beertax     │   0.424  0.060  [0.306, 0.542]  <.001    0.424  0.202  [0.028, 0.820]   .036 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n           │ 336                                    336                                   
@@ -1126,6 +1257,9 @@ pkgdown_dark_gt(
 
 ## References
 
+- Angrist, J. D., & Lavy, V. (2009). The effects of high stakes high
+  school achievement awards: Evidence from a randomized trial. *American
+  Economic Review*, 99(4), 1384–1414.
 - Bell, A., Fairbrother, M., & Jones, K. (2019). Fixed and random
   effects models: Making an informed choice. *Quality & Quantity*,
   53(2), 1051–1074.
