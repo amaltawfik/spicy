@@ -1632,11 +1632,11 @@ columns, numeric, each interval split into its two bounds.
 HTML / Word / PDF tables (require the corresponding
 Suggests package). In a PDF, a \code{"flextable"} table wider than
 the page can be fitted with \code{flextable::fit_to_width()}. In
-Typst, a \code{"tinytable"} table with a note that is wider than the
-text block narrows its label columns first, never sets a column
-narrower than its numbers, and hyphenates its headers as a last
-resort; when even that does not fit, it runs past the right
-margin without a warning.
+Typst, a \code{"tinytable"} table that has a note and is wider than
+the text block narrows its label columns first and never sets
+a column narrower than its numbers. As a last resort it
+hyphenates its headers, and when even that does not fit it runs
+past the right margin, without a warning.
 \item \code{"excel"} -- writes to \code{excel_path} via
 \code{openxlsx2::wb_save()} and returns the path invisibly.
 \item \code{"word"} -- writes to \code{word_path} via
