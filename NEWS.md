@@ -567,6 +567,13 @@
   `table_regression()` has: the table is written into a copy of that
   Word document and takes its styles and its page setup.
 
+* Every function that writes a Word file gains `word_append`. With
+  `word_append = TRUE`, the table is added at the end of the file at
+  `word_path`, on a new page, with its numbered caption and its note,
+  and the tables already in the file are left as they were. Tables of
+  different functions can share one file. The default, `FALSE`, still
+  writes a new file.
+
 * `table_regression()` gains `partial_type` for the per-term tests
   (`partial_f`, `partial_chi2`) and the partial effect sizes. `"II"`
   (default, unchanged) tests each term after the others and ignores the
