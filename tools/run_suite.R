@@ -6,8 +6,9 @@
 #
 #   Rscript tools/run_suite.R [out_dir]
 #
-# Writes <out_dir>/suite_results.csv (one row per test block) and
-# prints the one-line verdict; exits non-zero when any test fails.
+# Writes <out_dir>/suite_results.csv (one row per test block, with its
+# elapsed seconds in `real`) and prints the one-line verdict; exits
+# non-zero when any test fails.
 # out_dir defaults to tools/ itself (created if missing, validated
 # before the run); suite_results.csv is gitignored.
 
@@ -110,7 +111,16 @@ res <- as.data.frame(testthat::test_local(
 ))
 csv <- file.path(out_dir, "suite_results.csv")
 utils::write.csv(
-  res[, c("file", "test", "passed", "failed", "error", "warning", "skipped")],
+  res[, c(
+    "file",
+    "test",
+    "passed",
+    "failed",
+    "error",
+    "warning",
+    "skipped",
+    "real"
+  )],
   csv,
   row.names = FALSE
 )
