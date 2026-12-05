@@ -541,6 +541,9 @@
   of the AME are recomputed, and the note says that the distribution
   was set in `df`. It reproduces a table computed with other software
   or under another convention, such as a clustered logit tested on z.
+  Under `"CR0"` to `"CR3"` the Satterthwaite degrees of freedom that
+  `df` replaces are not computed: for a logit of 20,000 rows in 2,000
+  clusters, the table takes about 1 second, against 4.5 at the default.
   It covers `lm()`, `glm()`, `MASS::glm.nb()` and `AER::ivreg()`
   models, and another class refuses it with an error.
   `table_regression_uv()` and `table_regression_outcomes()` pass it on,
@@ -799,6 +802,14 @@
   print it as typed.
 
 ## Improvements and bug fixes
+
+* `table_regression()` under `vcov = "CR0"`, `"CR1"`, `"CR2"` or
+  `"CR3"`: the Satterthwaite tests of the coefficients are computed once
+  per model. They were computed again for every coefficient, so a table
+  of ten coefficients did the work ten times. For a model of 5,000 rows
+  in 500 clusters, the table takes about 1 second instead of 5 to 8. No
+  number of the table changes. `table_continuous_lm()` gains the same
+  for a categorical predictor of three levels or more.
 
 * `table_regression()`: a coefficient whose Satterthwaite degrees of
   freedom are not finite is tested on z. Its interval already was, its
