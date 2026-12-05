@@ -233,6 +233,12 @@
 #' }
 #' `show_columns = "df"` prints the degrees of freedom of each t test in
 #' a column, blank for a z test.
+#' `df` of [table_regression()] replaces these tests: `df = Inf` for z,
+#' a number for t on that many df, `df = "residual"` for t on
+#' `n - rank(X)` (Stata's `mixed, dfmethod(residual)`), and
+#' `df = "clusters"` for t on `G - 1` under a `CR*` variance. An ordinal
+#' `clmm` fit takes `Inf` or a number only. The variance components keep
+#' their own intervals and tests.
 #' The confidence interval uses the same reference distribution as the
 #' test. The AME rows take the variance matrix of the coefficient rows,
 #' model-based or robust, and are tested by Wald z. Beside the t rows of

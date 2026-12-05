@@ -133,8 +133,10 @@
 #' tests. `df = Inf` gives the z tests of Stata's `ivregress`, but not its
 #' standard errors: Stata's variance has no small-sample factor, so they
 #' are those of `AER::ivreg()` times
-#' \eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. The other classes of this page
-#' refuse `df` for now.
+#' \eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. An estimatr fit with
+#' `clusters` takes `df = "clusters"`, `G - 1` on its own clusters; `rlm`
+#' takes `Inf` or a number only, and `rq` refuses `df` under
+#' `vcov = "rank"`.
 #'
 #' **`AER::tobit`.** A `tobit` fit is a `survreg` model, and takes the
 #' same estimator: `"CR1"` from [sandwich::vcovCL()], the CR0 sandwich

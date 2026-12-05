@@ -842,27 +842,43 @@
 #'   `"boot_percentile"` for a Bayesian fit, raises
 #'   `spicy_invalid_input`.
 #' @param df The reference distribution of the Wald tests of the table,
-#'   to reproduce a table published with other software or another
-#'   convention.
-#'   `NULL` (default) keeps the test of each class. `Inf` gives the normal
-#'   distribution; a number of at least 1, the t distribution with that
-#'   many degrees of freedom; `"clusters"`, the t distribution with
-#'   `G - 1` df, `G` the number of clusters of a variance computed by
-#'   clusters (`"CR0"` to `"CR3"`, `"CR1S"`, or a bootstrap or jackknife
-#'   with `cluster`); `"residual"`, the t distribution with the residual
-#'   df of the model (`stats::df.residual()`). A list gives one value per
-#'   model, as for `vcov`, `NULL` leaving a model at its default.
+#'   to reproduce a table published with other software or under another
+#'   convention. `NULL` (default) keeps the test of each class.
+#'   \itemize{
+#'     \item `Inf`: the normal distribution.
+#'     \item A number of at least 1: the t distribution with that many
+#'       degrees of freedom.
+#'     \item `"clusters"`: the t distribution with `G - 1` df, `G` being
+#'       the number of clusters of a variance computed by clusters
+#'       (`"CR0"` to `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with
+#'       `cluster`) or of a fit that carries its own clusters (the `id`
+#'       of a `geepack::geeglm()`, the `clusters` of an estimatr fit, the
+#'       `cluster` of a fixest fit, whose `G` is the smallest of a
+#'       multiway clustering).
+#'     \item `"residual"`: the t distribution with the residual df of the
+#'       model, those of `stats::df.residual()`. A mixed model (lme4,
+#'       glmmTMB, nlme) takes `n - rank(X)`, the observations less the
+#'       coefficients of its fixed part, as `dfmethod(residual)` of
+#'       Stata's `mixed` and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
+#'       `mgcv::gam()` takes `n` less its effective degrees of freedom.
+#'   }
+#'   A list gives one value per model, as for `vcov`, and `NULL` in the
+#'   list leaves a model at its default.
 #'
-#'   `df` changes the distribution, never the standard errors: the
-#'   statistic stays, the p-value and the interval (estimate plus or minus
+#'   `df` changes the distribution, never the standard errors. The
+#'   statistic stays. The p-value and the interval (estimate plus or minus
 #'   the quantile times the standard error, on the link scale under
-#'   `exponentiate = TRUE`) are recomputed. It reaches the coefficient
-#'   rows, the standardized rows and the AME rows, under every `vcov`.
-#'   Under `"CR0"` to `"CR3"` it replaces the Satterthwaite df row by row,
-#'   and these df are then not computed, which saves their cost on a large
-#'   model. The tests on several df (partial F and chi-squared, the change
-#'   tests of `nested = TRUE`) keep theirs. The note says that the distribution was
-#'   set in `df`.
+#'   `exponentiate = TRUE`) are recomputed. This reaches the coefficient
+#'   rows, the standardized rows, the AME rows and the rows of the
+#'   threshold, scale and component blocks, under every `vcov`. Under
+#'   `"CR0"` to `"CR3"` the Satterthwaite df that `df` replaces are not
+#'   computed, which saves their cost on a large model. Some rows keep
+#'   their own test: the tests on several df (partial F and chi-squared,
+#'   the change tests of `nested = TRUE`), the variance components, the
+#'   edf rows of a smooth, the survival estimands and the error terms of
+#'   a selection model. The note says that the distribution was set in
+#'   `df` and, when the table also shows tests that keep theirs, that the
+#'   sentence covers the coefficients and the AME.
 #'
 #'   Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`
 #'   (`[R] regress`), but `logit`, `poisson` and `glm` on z, a
@@ -874,13 +890,18 @@
 #'   a small-sample factor (Stata's `ivregress` without `small`) differs
 #'   by its standard errors, which `df` does not change.
 #'
-#'   Available for `lm`, `glm` (incl. `MASS::glm.nb`) and `AER::ivreg`
-#'   fits, the `df` column of [table_regression_models()]; another class
-#'   refuses it (class `spicy_not_implemented`). Refused as well (class
-#'   `spicy_unsupported`): a Bayesian fit, a model read by `fallback`, a
-#'   profile-likelihood or bootstrap-percentile interval, `"clusters"`
-#'   without a variance computed by clusters, and `"residual"` for a fit
-#'   without residual df.
+#'   The `df` column of [table_regression_models()] gives the values each
+#'   class takes. `Inf` and a number are open to every class with a Wald
+#'   test. `"residual"` is open where the software of the class tests on
+#'   residual df, and refused elsewhere: ordinal, multinomial,
+#'   zero-inflated and hurdle, survival, censored and beta models,
+#'   `MASS::rlm()` and GEE fits. `"clusters"` follows the `vcov` column,
+#'   and a survey design refuses it because its df are those of the
+#'   design. A value that a model does not take is an error of class
+#'   `spicy_unsupported`, as is `df` for a Bayesian fit, for a model read
+#'   by `fallback`, with a profile-likelihood or bootstrap-percentile
+#'   interval, and for an `rq` fit under `vcov = "rank"`, whose intervals
+#'   have no standard error.
 #' @param standardized Standardization method for the `"beta"`
 #'   column. One of `"none"` (default), `"refit"`, `"posthoc"`,
 #'   `"basic"`, `"smart"`, `"pseudo"`. `"pseudo"` is *glm only*

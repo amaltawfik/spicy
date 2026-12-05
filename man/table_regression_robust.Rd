@@ -160,8 +160,10 @@ hat values (standard errors about 0.1 to 0.3 percent apart).
 tests. \code{df = Inf} gives the z tests of Stata's \code{ivregress}, but not its
 standard errors: Stata's variance has no small-sample factor, so they
 are those of \code{AER::ivreg()} times
-\eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. The other classes of this page
-refuse \code{df} for now.
+\eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. An estimatr fit with
+\code{clusters} takes \code{df = "clusters"}, \code{G - 1} on its own clusters; \code{rlm}
+takes \code{Inf} or a number only, and \code{rq} refuses \code{df} under
+\code{vcov = "rank"}.
 
 \strong{\code{AER::tobit}.} A \code{tobit} fit is a \code{survreg} model, and takes the
 same estimator: \code{"CR1"} from \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}}, the CR0 sandwich

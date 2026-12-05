@@ -155,27 +155,43 @@ Requesting \code{"hdi"} for a frequentist fit, or \code{"profile"} /
 \code{spicy_invalid_input}.}
 
 \item{df}{The reference distribution of the Wald tests of the table,
-to reproduce a table published with other software or another
-convention.
-\code{NULL} (default) keeps the test of each class. \code{Inf} gives the normal
-distribution; a number of at least 1, the t distribution with that
-many degrees of freedom; \code{"clusters"}, the t distribution with
-\code{G - 1} df, \code{G} the number of clusters of a variance computed by
-clusters (\code{"CR0"} to \code{"CR3"}, \code{"CR1S"}, or a bootstrap or jackknife
-with \code{cluster}); \code{"residual"}, the t distribution with the residual
-df of the model (\code{stats::df.residual()}). A list gives one value per
-model, as for \code{vcov}, \code{NULL} leaving a model at its default.
+to reproduce a table published with other software or under another
+convention. \code{NULL} (default) keeps the test of each class.
+\itemize{
+\item \code{Inf}: the normal distribution.
+\item A number of at least 1: the t distribution with that many
+degrees of freedom.
+\item \code{"clusters"}: the t distribution with \code{G - 1} df, \code{G} being
+the number of clusters of a variance computed by clusters
+(\code{"CR0"} to \code{"CR3"}, \code{"CR1S"}, a bootstrap or a jackknife with
+\code{cluster}) or of a fit that carries its own clusters (the \code{id}
+of a \code{geepack::geeglm()}, the \code{clusters} of an estimatr fit, the
+\code{cluster} of a fixest fit, whose \code{G} is the smallest of a
+multiway clustering).
+\item \code{"residual"}: the t distribution with the residual df of the
+model, those of \code{stats::df.residual()}. A mixed model (lme4,
+glmmTMB, nlme) takes \code{n - rank(X)}, the observations less the
+coefficients of its fixed part, as \code{dfmethod(residual)} of
+Stata's \code{mixed} and \code{DDFM=RESIDUAL} of SAS PROC GLIMMIX do. A
+\code{mgcv::gam()} takes \code{n} less its effective degrees of freedom.
+}
+A list gives one value per model, as for \code{vcov}, and \code{NULL} in the
+list leaves a model at its default.
 
-\code{df} changes the distribution, never the standard errors: the
-statistic stays, the p-value and the interval (estimate plus or minus
+\code{df} changes the distribution, never the standard errors. The
+statistic stays. The p-value and the interval (estimate plus or minus
 the quantile times the standard error, on the link scale under
-\code{exponentiate = TRUE}) are recomputed. It reaches the coefficient
-rows, the standardized rows and the AME rows, under every \code{vcov}.
-Under \code{"CR0"} to \code{"CR3"} it replaces the Satterthwaite df row by row,
-and these df are then not computed, which saves their cost on a large
-model. The tests on several df (partial F and chi-squared, the change
-tests of \code{nested = TRUE}) keep theirs. The note says that the distribution was
-set in \code{df}.
+\code{exponentiate = TRUE}) are recomputed. This reaches the coefficient
+rows, the standardized rows, the AME rows and the rows of the
+threshold, scale and component blocks, under every \code{vcov}. Under
+\code{"CR0"} to \code{"CR3"} the Satterthwaite df that \code{df} replaces are not
+computed, which saves their cost on a large model. Some rows keep
+their own test: the tests on several df (partial F and chi-squared,
+the change tests of \code{nested = TRUE}), the variance components, the
+edf rows of a smooth, the survival estimands and the error terms of
+a selection model. The note says that the distribution was set in
+\code{df} and, when the table also shows tests that keep theirs, that the
+sentence covers the coefficients and the AME.
 
 Stata tests \code{regress} on t, with \code{G - 1} df under \code{vce(cluster)}
 (\verb{[R] regress}), but \code{logit}, \code{poisson} and \code{glm} on z, a
@@ -187,13 +203,18 @@ with the residual df. A Stata \verb{logistic, vce(cluster)} table is
 a small-sample factor (Stata's \code{ivregress} without \code{small}) differs
 by its standard errors, which \code{df} does not change.
 
-Available for \code{lm}, \code{glm} (incl. \code{MASS::glm.nb}) and \code{AER::ivreg}
-fits, the \code{df} column of \code{\link[=table_regression_models]{table_regression_models()}}; another class
-refuses it (class \code{spicy_not_implemented}). Refused as well (class
-\code{spicy_unsupported}): a Bayesian fit, a model read by \code{fallback}, a
-profile-likelihood or bootstrap-percentile interval, \code{"clusters"}
-without a variance computed by clusters, and \code{"residual"} for a fit
-without residual df.}
+The \code{df} column of \code{\link[=table_regression_models]{table_regression_models()}} gives the values each
+class takes. \code{Inf} and a number are open to every class with a Wald
+test. \code{"residual"} is open where the software of the class tests on
+residual df, and refused elsewhere: ordinal, multinomial,
+zero-inflated and hurdle, survival, censored and beta models,
+\code{MASS::rlm()} and GEE fits. \code{"clusters"} follows the \code{vcov} column,
+and a survey design refuses it because its df are those of the
+design. A value that a model does not take is an error of class
+\code{spicy_unsupported}, as is \code{df} for a Bayesian fit, for a model read
+by \code{fallback}, with a profile-likelihood or bootstrap-percentile
+interval, and for an \code{rq} fit under \code{vcov = "rank"}, whose intervals
+have no standard error.}
 
 \item{boot_n}{Number of bootstrap replicates when
 \code{vcov = "bootstrap"}, and of the bootstrap of the RMST and

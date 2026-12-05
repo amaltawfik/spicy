@@ -262,6 +262,12 @@ named in the note. \code{gls}: t on n minus the number of coefficients.
 }
 \code{show_columns = "df"} prints the degrees of freedom of each t test in
 a column, blank for a z test.
+\code{df} of \code{\link[=table_regression]{table_regression()}} replaces these tests: \code{df = Inf} for z,
+a number for t on that many df, \code{df = "residual"} for t on
+\code{n - rank(X)} (Stata's \verb{mixed, dfmethod(residual)}), and
+\code{df = "clusters"} for t on \code{G - 1} under a \verb{CR*} variance. An ordinal
+\code{clmm} fit takes \code{Inf} or a number only. The variance components keep
+their own intervals and tests.
 The confidence interval uses the same reference distribution as the
 test. The AME rows take the variance matrix of the coefficient rows,
 model-based or robust, and are tested by Wald z. Beside the t rows of
