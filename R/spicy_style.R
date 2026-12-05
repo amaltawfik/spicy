@@ -1561,9 +1561,23 @@ print.spicy_style <- function(x, ...) {
         call = call
       )
     }
+    # A theme NAME in the option is built from the registry, which takes
+    # milliseconds, and `freq()` or `cross_tab()` read the option once per
+    # number they format. The theme built is kept against the option's
+    # value, as `options(spicy.labels)` is: any other value builds again,
+    # and a name the registry refuses raises every time.
+    if (is.character(style)) {
+      if (!identical(.spicy_style_cache$name, style)) {
+        .spicy_style_cache$style <- .style_resolve_object(style, call = call)
+        .spicy_style_cache$name <- style
+      }
+      return(.spicy_style_cache$style)
+    }
   }
   .style_resolve_object(style, call = call)
 }
+
+.spicy_style_cache <- new.env(parent = emptyenv())
 
 # The typography a language brings with it -- the LOWEST-priority lever
 # layer: an explicit argument and any style outrank it. Returns a plain

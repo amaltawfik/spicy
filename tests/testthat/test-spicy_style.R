@@ -1396,3 +1396,25 @@ test_that("a style with only argument levers needs no format context", {
   expect_match(console(table_regression(fixed_fit(), style = s)), "37\\.2273")
   expect_null(spicy:::.style_fmt())
 })
+
+test_that("a theme named in options(spicy.style) is built once per value", {
+  withr::local_options(spicy.style = "apa")
+  apa <- spicy:::.style_resolve(NULL)
+  expect_identical(apa, spicy_style("apa"))
+  expect_identical(spicy:::.style_resolve(NULL), apa)
+  # Another value builds again: nothing outlives the option.
+  withr::local_options(spicy.style = "jama")
+  expect_identical(spicy:::.style_resolve(NULL), spicy_style("jama"))
+  withr::local_options(spicy.style = "lancet")
+  expect_identical(spicy:::.style_big_mark(), spicy_style("lancet")$big_mark)
+  # A name the registry refuses raises on every call, and leaves the
+  # theme in force before it untouched.
+  withr::local_options(spicy.style = "nope")
+  for (i in 1:2) {
+    expect_error(spicy:::.style_resolve(NULL), class = "spicy_invalid_input")
+  }
+  withr::local_options(spicy.style = "fr")
+  expect_error(spicy:::.style_resolve(NULL), "comes with the language")
+  withr::local_options(spicy.style = "lancet")
+  expect_identical(spicy:::.style_resolve(NULL), spicy_style("lancet"))
+})
