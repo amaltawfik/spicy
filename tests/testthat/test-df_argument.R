@@ -161,6 +161,55 @@ test_that("df tests the B rows of a negbin and an ivreg: coeftest() oracle", {
   }
 })
 
+test_that("df tests an exponentiated negbin: coefci() oracle", {
+  skip_if_not_installed("lmtest")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("MASS")
+  d <- dfa_data()
+  # The negbin is exponentiated after the frame boundary, the glm in its
+  # method: this is the other path.
+  fit <- MASS::glm.nb(cnt ~ x1 + x2, data = d)
+  V <- list(
+    classical = stats::vcov(fit),
+    CR1 = as.matrix(clubSandwich::vcovCR(fit, cluster = d$cl, type = "CR1"))
+  )
+  expect_length(V, 2L)
+  for (v in names(V)) {
+    td <- dfa_rows(dfa_tidy(
+      fit,
+      vcov = v,
+      cluster = if (v == "CR1") d$cl,
+      exponentiate = TRUE,
+      df = 30
+    ))
+    ct <- lmtest::coeftest(fit, vcov. = V[[v]], df = 30)
+    ci <- lmtest::coefci(fit, vcov. = V[[v]], df = 30)
+    i <- match(rownames(ct), td$term)
+    expect_length(i, 3L)
+    expect_false(anyNA(i), label = v)
+    expect_equal(
+      td$estimate[i],
+      exp(unname(ct[, 1L])),
+      tolerance = 1e-8,
+      label = v
+    )
+    expect_equal(td$p.value[i], unname(ct[, 4L]), tolerance = 1e-8, label = v)
+    expect_equal(
+      td$conf.low[i],
+      exp(unname(ci[, 1L])),
+      tolerance = 1e-8,
+      label = v
+    )
+    expect_equal(
+      td$conf.high[i],
+      exp(unname(ci[, 2L])),
+      tolerance = 1e-8,
+      label = v
+    )
+    dfa_expect_on(td, 30, label = v)
+  }
+})
+
 test_that("df = \"clusters\" takes G - 1 under a jackknife by clusters", {
   d <- dfa_data()
   fit <- lm(y ~ x1 + x2, data = d)
