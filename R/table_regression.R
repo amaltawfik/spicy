@@ -393,8 +393,8 @@
 #'
 #' Cluster-robust backends differ by class but are each cross-validated
 #' to the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
-#' \pkg{clubSandwich} (CR2 = Bell-McCaffrey, with Satterthwaite df for
-#' `lm`/`lme`/`lmer`/`ivreg`); `coxph`/`cph` use the Lin-Wei grouped-dfbeta
+#' \pkg{clubSandwich} (CR2 = Bell-McCaffrey, with Satterthwaite df);
+#' `coxph`/`cph` use the Lin-Wei grouped-dfbeta
 #' sandwich (identical to `coxph(..., cluster=)`);
 #' `survreg`/`tobit`/`gam`/`polr`/`clm`/`betareg`/`mlogit`/`multinom` and the
 #' Poisson and geometric `pscl` two-part fits use

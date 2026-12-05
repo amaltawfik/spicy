@@ -1348,8 +1348,8 @@ those fit options.
 
 Cluster-robust backends differ by class but are each cross-validated
 to the field-standard oracle: \code{lm}/\code{glm}/\code{lmer}/\code{lme}/\code{ivreg} use
-\pkg{clubSandwich} (CR2 = Bell-McCaffrey, with Satterthwaite df for
-\code{lm}/\code{lme}/\code{lmer}/\code{ivreg}); \code{coxph}/\code{cph} use the Lin-Wei grouped-dfbeta
+\pkg{clubSandwich} (CR2 = Bell-McCaffrey, with Satterthwaite df);
+\code{coxph}/\code{cph} use the Lin-Wei grouped-dfbeta
 sandwich (identical to \code{coxph(..., cluster=)});
 \code{survreg}/\code{tobit}/\code{gam}/\code{polr}/\code{clm}/\code{betareg}/\code{mlogit}/\code{multinom} and the
 Poisson and geometric \code{pscl} two-part fits use
