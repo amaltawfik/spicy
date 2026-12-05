@@ -55,6 +55,7 @@ table_categorical_svy(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   user_na = TRUE,
   style = NULL
 )
@@ -434,6 +435,17 @@ table_categorical_svy(
   the rendered caption consistent with the surrounding document and lets
   editorial conventions (Nature, APA-strict, journal-specific) be
   applied without modifying the call site.
+
+- word_append:
+
+  Logical. `FALSE` (the default) writes a new document, replacing any
+  file at `word_path`. `TRUE` adds the table at the end of the file at
+  `word_path`, on a new page, with its numbered caption and its note;
+  the tables already there are left unchanged, and the caption numbers
+  run on. Tables of different functions can share one file this way. If
+  no file exists yet, it is created. `word_template` is read only when
+  the file is created: given with `word_append = TRUE` for an existing
+  file, it is ignored with a warning.
 
 - user_na:
 

@@ -142,6 +142,7 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <span>  cluster <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  ci_method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wald"</span>, <span class="st">"profile"</span>, <span class="st">"boot_percentile"</span>, <span class="st">"hdi"</span><span class="op">)</span>,</span>
+<span>  df <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  boot_n <span class="op">=</span> <span class="fl">1000L</span>,</span>
 <span>  tau <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  at_time <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -193,6 +194,7 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <span>  clipboard_delim <span class="op">=</span> <span class="st">"\t"</span>,</span>
 <span>  word_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_template <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  word_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fallback <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -293,6 +295,46 @@ interval; see <a href="table_regression_bayesian.html">table_regression_bayesian
 Requesting <code>"hdi"</code> for a frequentist fit, or <code>"profile"</code> /
 <code>"boot_percentile"</code> for a Bayesian fit, raises
 <code>spicy_invalid_input</code>.</p></dd>
+
+
+<dt id="arg-df">df<a class="anchor" aria-label="anchor" href="#arg-df"></a></dt>
+<dd><p>The reference distribution of the Wald tests of the table,
+to reproduce a table published with other software or another
+convention.
+<code>NULL</code> (default) keeps the test of each class. <code>Inf</code> gives the normal
+distribution; a number of at least 1, the t distribution with that
+many degrees of freedom; <code>"clusters"</code>, the t distribution with
+<code>G - 1</code> df, <code>G</code> the number of clusters of a variance computed by
+clusters (<code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>, or a bootstrap or jackknife
+with <code>cluster</code>); <code>"residual"</code>, the t distribution with the residual
+df of the model (<code><a href="https://rdrr.io/r/stats/df.residual.html" class="external-link">stats::df.residual()</a></code>). A list gives one value per
+model, as for <code>vcov</code>, <code>NULL</code> leaving a model at its default.</p>
+<p><code>df</code> changes the distribution, never the standard errors: the
+statistic stays, the p-value and the interval (estimate plus or minus
+the quantile times the standard error, on the link scale under
+<code>exponentiate = TRUE</code>) are recomputed. It reaches the coefficient
+rows, the standardized rows and the AME rows, under every <code>vcov</code>.
+Under <code>"CR0"</code> to <code>"CR3"</code> it replaces the Satterthwaite df row by row,
+and these df are then not computed, which saves their cost on a large
+model. The tests on several df (partial F and chi-squared, the change
+tests of <code>nested = TRUE</code>) keep theirs. The note says that the distribution was
+set in <code>df</code>.</p>
+<p>Stata tests <code>regress</code> on t, with <code>G - 1</code> df under <code>vce(cluster)</code>
+(<code>[R] regress</code>), but <code>logit</code>, <code>poisson</code> and <code>glm</code> on z, a
+cluster-robust variance included (<code>[SVY] svy estimation</code>), and
+<code>margins</code> on z unless the estimation command stores residual df
+(<code>[R] margins</code>). SAS PROC GENMOD tests on z, PROC GLIMMIX a GLM on t
+with the residual df. A Stata <code>logistic, vce(cluster)</code> table is
+<code>vcov = "CR1", df = Inf</code> (see Examples). Software whose variance lacks
+a small-sample factor (Stata's <code>ivregress</code> without <code>small</code>) differs
+by its standard errors, which <code>df</code> does not change.</p>
+<p>Available for <code>lm</code>, <code>glm</code> (incl. <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>) and <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg</a></code>
+fits, the <code>df</code> column of <code><a href="table_regression_models.html">table_regression_models()</a></code>; another class
+refuses it (class <code>spicy_not_implemented</code>). Refused as well (class
+<code>spicy_unsupported</code>): a Bayesian fit, a model read by <code>fallback</code>, a
+profile-likelihood or bootstrap-percentile interval, <code>"clusters"</code>
+without a variance computed by clusters, and <code>"residual"</code> for a fit
+without residual df.</p></dd>
 
 
 <dt id="arg-boot-n">boot_n<a class="anchor" aria-label="anchor" href="#arg-boot-n"></a></dt>
@@ -1099,6 +1141,18 @@ APA-strict, journal-specific) be applied without modifying the
 call site.</p></dd>
 
 
+<dt id="arg-word-append">word_append<a class="anchor" aria-label="anchor" href="#arg-word-append"></a></dt>
+<dd><p>Logical. <code>FALSE</code> (the default) writes a new
+document, replacing any file at <code>word_path</code>. <code>TRUE</code> adds the table
+at the end of the file at <code>word_path</code>, on a new page, with its
+numbered caption and its note; the tables already there are left
+unchanged, and the caption numbers run on. Tables of different
+functions can share one file this way. If no file exists yet, it
+is created. <code>word_template</code> is read only when the file is created:
+given with <code>word_append = TRUE</code> for an existing file, it is ignored
+with a warning.</p></dd>
+
+
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
@@ -1428,7 +1482,9 @@ with its own Satterthwaite df, whatever the formula. A row whose
 df cannot be computed falls back to z, with a warning.
 The df differ from one row to the next:
 <code>show_columns = "df"</code> prints them in a column.</p></li>
-</ul><p>For other classes the t-vs-z axis follows the estimator's native
+</ul><p><code>df</code> replaces these regimes, for the B and the AME rows alike: <code>df = Inf</code> tests the AME of a <code>glm</code> under <code>"CR1"</code> on z, as Stata's <code>margins</code>
+does after <code>logistic, vce(cluster)</code>.
+For other classes the t-vs-z axis follows the estimator's native
 reference distribution (e.g. <code>glmmTMB</code>, survival, ordinal,
 <code>betareg</code>, <code>mlogit</code> use z; <code>lm</code>, <code>lme</code>, <code>lmer</code>, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols</a></code> use t).</p>
 <p>A single <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> model sets its outcome categories as column
@@ -2147,6 +2203,41 @@ broom integration:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.</span></span>
+<span class="r-in"><span><span class="co"># }</span></span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># ---- The distribution of other software --------------------------</span></span></span>
+<span class="r-in"><span><span class="co"># Stata's `logistic, vce(cluster)` scales the sandwich by G/(G - 1),</span></span></span>
+<span class="r-in"><span><span class="co"># the CR1 of clubSandwich, and tests on the normal distribution:</span></span></span>
+<span class="r-in"><span><span class="co"># `df = Inf` gives its p-values and intervals. `region` has six levels</span></span></span>
+<span class="r-in"><span><span class="co"># only: the example reproduces a convention, and with so few clusters</span></span></span>
+<span class="r-in"><span><span class="co"># the default test remains the cautious reading.</span></span></span>
+<span class="r-in"><span><span class="co"># \donttest{</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"clubSandwich"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="va">fit_logit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, family <span class="op">=</span> <span class="va">binomial</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  <span class="fu">table_regression</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="va">fit_logit</span>,</span></span>
+<span class="r-in"><span>    vcov <span class="op">=</span> <span class="st">"CR1"</span>,</span></span>
+<span class="r-in"><span>    cluster <span class="op">=</span> <span class="op">~</span><span class="va">region</span>,</span></span>
+<span class="r-in"><span>    df <span class="op">=</span> <span class="cn">Inf</span>,</span></span>
+<span class="r-in"><span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Logistic regression: smoking</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>   OR      SE      95% CI       p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)     <span style="color: #9E9E9E;">│</span>    0.21  0.05  [0.13, 0.34]  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age             <span style="color: #9E9E9E;">│</span>    1.01  0.01  [0.99, 1.02]   .344 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sex:            <span style="color: #9E9E9E;">│</span>                                    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Female (ref.) <span style="color: #9E9E9E;">│</span>     –     –         –         –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Male          <span style="color: #9E9E9E;">│</span>    0.95  0.10  [0.77, 1.18]   .642 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n               <span style="color: #9E9E9E;">│</span> 1175                               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  R² (Tjur)       <span style="color: #9E9E9E;">│</span>    0.00                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  R² (McFadden)   <span style="color: #9E9E9E;">│</span>    0.00                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 1218.5                             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set in `df`). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>

@@ -356,6 +356,80 @@ as the routine choice. With four clusters, that choice rests on fewer
 than two degrees of freedom: these data cannot settle the question at
 the level of the region.
 
+## The distribution behind a test
+
+A cluster-robust variance gives a standard error. The p-value and the
+interval also depend on the distribution the statistic is compared with,
+and software does not agree on it. A count model of the traffic deaths
+shows how much that choice weighs: a Poisson regression on the beer tax,
+with the population as exposure and standard errors clustered by state.
+
+``` r
+
+pois <- glm(
+  fatal ~ beertax + offset(log(pop)),
+  family = poisson, data = Fatalities
+)
+
+table_regression(
+  list(Satterthwaite = pois, Normal = pois, "t(G - 1)" = pois),
+  vcov = "CR1",
+  cluster = ~state,
+  df = list(NULL, Inf, "clusters"),
+  exponentiate = TRUE,
+  show_intercept = FALSE,
+  show_columns = c("b", "se", "df", "p"),
+  digits = 3
+)
+#> Poisson regression comparison: fatal
+#> 
+#>                         Satterthwaite                   Normal                      t(G - 1)           
+#>                  ───────────────────────────  ───────────────────────────  ─────────────────────────── 
+#>  Variable      │    IRR      SE    df    p       IRR      SE    df    p       IRR      SE    df    p   
+#> ───────────────┼───────────────────────────────────────────────────────────────────────────────────────
+#>  beertax       │     1.268  0.080  5.7  .010      1.268  0.080      <.001      1.268  0.080  47  <.001 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n             │   336                          336                          336                       
+#>  R² (McFadden) │     0.23                         0.23                         0.23                    
+#>  AIC           │ 17931.8                      17931.8                      17931.8                     
+#> 
+#> Note. Poisson regression models. Offset: log(pop). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust (CR1), clusters by state. Satterthwaite: P-values: Satterthwaite t-test, cluster-robust df. Normal: P-values and CIs: normal distribution (set in `df`). t(G - 1): P-values and CIs: t distribution with G − 1 = 47 df (set in `df`). IRR = incidence rate ratio; AIC = Akaike information criterion.
+```
+
+The three columns share the rate ratio and its standard error. The
+p-value is .010 in the first and below .001 in the two others, and the
+95% interval is \[1.09, 1.48\] in the first and \[1.12, 1.43\] in the
+second.
+
+The first column is the default: under `"CR0"` to `"CR3"`, a coefficient
+is tested on a t distribution with Satterthwaite degrees of freedom, for
+a [`glm()`](https://rdrr.io/r/stats/glm.html) as for an
+[`lm()`](https://rdrr.io/r/stats/lm.html). `df` sets another
+distribution and leaves the standard errors alone. `df = Inf` is the
+normal distribution, the convention of Stata’s `logit` and `poisson`
+under `vce(cluster)` (StataCorp, 2025b, p. 111), whose variance is this
+CR1 (StataCorp, 2025c, p. 289). `df = "clusters"` is a t distribution
+with G − 1 degrees of freedom, the rule of Stata’s `regress` (StataCorp,
+2025a, p. 2551). A number gives a t distribution with that many degrees
+of freedom, and `"residual"` takes the residual degrees of freedom of
+the model. `NULL` in the list leaves a model at its default. The note
+names the distribution and says that it was set in `df`. The columns of
+average marginal effects follow the same rule.
+
+The Stata manual grants that “t statistics are appropriate with the
+robust (linearization) variance estimator”, and that using z “yields a
+nontrivial difference only when there is a small number of clusters (\<
+50)” (StataCorp, 2025b, p. 111). With 48 states, a t distribution with
+47 degrees of freedom changes little indeed. The Satterthwaite degrees
+of freedom are far lower, 5.7 for 48 states, the situation the previous
+section describes.
+
+`df` serves to reproduce a table computed with other software, or to
+follow the convention of a journal. With degrees of freedom this low,
+the default remains the cautious reading. The `df` column of
+[`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+lists the classes that take the argument.
+
 ## Panel data: the within estimator
 
 In the pooled regression above, states with a higher beer tax have more
@@ -1076,5 +1150,9 @@ pkgdown_dark_gt(
   cluster-robust variance estimation and hypothesis testing in fixed
   effects models. *Journal of Business & Economic Statistics*, 36(4),
   672–683.
+- StataCorp. (2025a). *Stata 19 base reference manual*. Stata Press.
+- StataCorp. (2025b). *Stata 19 survey data reference manual*. Stata
+  Press.
+- StataCorp. (2025c). *Stata 19 user’s guide*. Stata Press.
 - Zeileis, A. (2004). Econometric computing with HC and HAC covariance
   matrix estimators. *Journal of Statistical Software*, 11(10), 1–17.

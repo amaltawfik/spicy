@@ -130,9 +130,10 @@ table_regression_outcomes(
   ...), each by its full name: an unknown or abbreviated name is an
   error. `nested`, `layout`, `keep`, `drop`, `factor_layout = "flat"`,
   `outcome_labels` and `standardized` do not apply to a table of
-  outcomes and are refused. `cluster` must be a single vector with one
-  value per row of `data`; it is aligned to each model's own estimation
-  sample.
+  outcomes and are refused. `df` sets the distribution of the tests of
+  every model; `df = "residual"` takes the residual df of each fit.
+  `cluster` must be a single vector with one value per row of `data`; it
+  is aligned to each model's own estimation sample.
 
 - note_labels:
 

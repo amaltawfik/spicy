@@ -738,6 +738,32 @@
   model of the table has a t test. `"ame_df"` does the same for the test
   of each average marginal effect.
 
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  gains `df`, the reference distribution of the Wald tests of a table:
+  `Inf` for the normal distribution, a number for a t distribution with
+  that many degrees of freedom, `"clusters"` for G - 1 under a variance
+  computed by clusters, `"residual"` for the residual degrees of freedom
+  of the model. A list gives one value per model. The standard errors do
+  not change: the p-values and the intervals of the coefficients, of the
+  standardized coefficients and of the AME are recomputed, and the note
+  says that the distribution was set in `df`. It reproduces a table
+  computed with other software or under another convention, such as a
+  clustered logit tested on z. Under `"CR0"` to `"CR3"` the
+  Satterthwaite degrees of freedom that `df` replaces are not computed:
+  for a logit of 20,000 rows in 2,000 clusters, the table takes about 1
+  second, against 4.5 at the default. It covers
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) and
+  [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) models, and
+  another class refuses it with an error.
+  [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
+  and
+  [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
+  pass it on, and
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
+  gains a `df` column.
+
 - [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
   cites the degrees of freedom a table prints beside a partial test,
   with the tokens `partial_f_df_num`, `partial_f_df_den` and
@@ -789,6 +815,13 @@
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   has: the table is written into a copy of that Word document and takes
   its styles and its page setup.
+
+- Every function that writes a Word file gains `word_append`. With
+  `word_append = TRUE`, the table is added at the end of the file at
+  `word_path`, on a new page, with its numbered caption and its note,
+  and the tables already in the file are left as they were. Tables of
+  different functions can share one file. The default, `FALSE`, still
+  writes a new file.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type` for the per-term tests (`partial_f`,
@@ -1074,6 +1107,16 @@
   Outputs without markup print it as typed.
 
 ### Improvements and bug fixes
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  under `vcov = "CR0"`, `"CR1"`, `"CR2"` or `"CR3"`: the Satterthwaite
+  tests of the coefficients are computed once per model. They were
+  computed again for every coefficient, so a table of ten coefficients
+  did the work ten times. For a model of 5,000 rows in 500 clusters, the
+  table takes about 1 second instead of 5 to 8. No number of the table
+  changes.
+  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
+  gains the same for a categorical predictor of three levels or more.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
   a coefficient whose Satterthwaite degrees of freedom are not finite is

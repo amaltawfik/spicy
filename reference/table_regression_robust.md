@@ -175,7 +175,13 @@ least squares does not define uniquely, and
 [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
 use different hat values (standard errors about 0.1 to 0.3 percent
 apart). `"bootstrap"` and `"jackknife"` are refused: they refit an
-[`lm()`](https://rdrr.io/r/stats/lm.html).
+[`lm()`](https://rdrr.io/r/stats/lm.html). `df` of
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+sets the reference distribution of the tests. `df = Inf` gives the z
+tests of Stata's `ivregress`, but not its standard errors: Stata's
+variance has no small-sample factor, so they are those of
+[`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) times
+\\\sqrt{(N-k)/N}\\. The other classes of this page refuse `df` for now.
 
 **[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html).** A `tobit`
 fit is a `survreg` model, and takes the same estimator: `"CR1"` from

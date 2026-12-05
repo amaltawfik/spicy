@@ -242,7 +242,9 @@ outcome a shorter label in the title.</p></dd>
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Passed to <code><a href="table_regression.html">table_regression()</a></code> (<code>exponentiate</code>, <code>vcov</code>,
 <code>cluster</code>, <code>p_adjust</code>, <code>digits</code>, <code>output</code>, ...), each by its full
-name: an unknown or abbreviated name is an error.
+name: an unknown or abbreviated name is an error. <code>df</code> sets the
+distribution of the tests of every model; <code>df = "residual"</code> takes the
+residual df of each fit.
 <code>nested</code> and <code>layout</code> are not
 meaningful for a screen and are refused. <code>cluster</code> must be a
 single vector with one value per row of <code>data</code>; it is aligned to

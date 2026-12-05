@@ -38,11 +38,13 @@ table_regression_models()
 
 A data frame with one row per supported engine and columns `family`,
 `class`, `engine`, `ame`, `exponentiate`, `blocks`, `vcov` (the values
-of `vcov` the class accepts), `fit_stats_default` (the fit-statistic
-rows of a one-model table under the default `show_fit_stats`, in their
-order) and `fit_stats` (the tokens of `show_fit_stats` that give a row
-for one model; the change tokens, which need `nested = TRUE`, are not
-listed). A parenthesis in a cell gives the fits an item is limited to.
+of `vcov` the class accepts), `df` (the values of `df` the class
+accepts, `none` with the reason otherwise), `fit_stats_default` (the
+fit-statistic rows of a one-model table under the default
+`show_fit_stats`, in their order) and `fit_stats` (the tokens of
+`show_fit_stats` that give a row for one model; the change tokens, which
+need `nested = TRUE`, are not listed). A parenthesis in a cell gives the
+fits an item is limited to.
 
 ## Supported classes
 
@@ -462,6 +464,46 @@ table_regression_models()
 #> 37                  classical, CR0 (classical only without x = TRUE, y = TRUE)
 #> 38                                                   classical (the posterior)
 #> 39                                                   classical (the posterior)
+#>                                                    df
+#> 1  Inf, number, residual, clusters (vcov by clusters)
+#> 2  Inf, number, residual, clusters (vcov by clusters)
+#> 3  Inf, number, residual, clusters (vcov by clusters)
+#> 4                            none (not yet available)
+#> 5                            none (not yet available)
+#> 6                            none (not yet available)
+#> 7                            none (not yet available)
+#> 8  Inf, number, residual, clusters (vcov by clusters)
+#> 9                            none (not yet available)
+#> 10                           none (not yet available)
+#> 11                           none (not yet available)
+#> 12                           none (not yet available)
+#> 13                           none (not yet available)
+#> 14                           none (not yet available)
+#> 15                           none (not yet available)
+#> 16                           none (not yet available)
+#> 17                           none (not yet available)
+#> 18                           none (not yet available)
+#> 19                           none (not yet available)
+#> 20                           none (not yet available)
+#> 21                           none (not yet available)
+#> 22                           none (not yet available)
+#> 23                           none (not yet available)
+#> 24                           none (not yet available)
+#> 25                           none (not yet available)
+#> 26                           none (not yet available)
+#> 27                           none (not yet available)
+#> 28                           none (not yet available)
+#> 29                           none (not yet available)
+#> 30                           none (not yet available)
+#> 31                           none (not yet available)
+#> 32                           none (not yet available)
+#> 33                           none (not yet available)
+#> 34                           none (not yet available)
+#> 35                           none (not yet available)
+#> 36                           none (not yet available)
+#> 37                           none (not yet available)
+#> 38                none (a posterior has no Wald test)
+#> 39                none (a posterior has no Wald test)
 #>                                                                                                                                                                                                                                                                                                                                                              fit_stats_default
 #> 1                                                                                                                                                                                                                                                                                                                                                             nobs, r2, adj_r2
 #> 2                                                                                                                                                                                                                                nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic (not quasi)
@@ -575,6 +617,12 @@ subset(table_regression_models(), family == "Mixed effects")
 #> 14         classical, CR0, CR1 (classical only for REML or the ordinal family)
 #> 15 classical, CR0-CR3 (classical only with contrasts other than the session's)
 #> 16                                                                   classical
+#>                          df
+#> 12 none (not yet available)
+#> 13 none (not yet available)
+#> 14 none (not yet available)
+#> 15 none (not yet available)
+#> 16 none (not yet available)
 #>                                                                                                                                                                                                                                                                                                                                                              fit_stats_default
 #> 12                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
 #> 13                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic

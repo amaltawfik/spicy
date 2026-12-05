@@ -189,6 +189,7 @@ covariate adjustment (see <code>effect_size</code>).</p>
 <span>  clipboard_delim <span class="op">=</span> <span class="st">"\t"</span>,</span>
 <span>  word_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_template <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  word_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  user_na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  style <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -800,6 +801,18 @@ delegation keeps the rendered caption consistent with the
 surrounding document and lets editorial conventions (Nature,
 APA-strict, journal-specific) be applied without modifying the
 call site.</p></dd>
+
+
+<dt id="arg-word-append">word_append<a class="anchor" aria-label="anchor" href="#arg-word-append"></a></dt>
+<dd><p>Logical. <code>FALSE</code> (the default) writes a new
+document, replacing any file at <code>word_path</code>. <code>TRUE</code> adds the table
+at the end of the file at <code>word_path</code>, on a new page, with its
+numbered caption and its note; the tables already there are left
+unchanged, and the caption numbers run on. Tables of different
+functions can share one file this way. If no file exists yet, it
+is created. <code>word_template</code> is read only when the file is created:
+given with <code>word_append = TRUE</code> for an existing file, it is ignored
+with a warning.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>

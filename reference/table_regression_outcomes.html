@@ -207,6 +207,8 @@ else <code>"Regression of each outcome on &lt;exposure&gt;"</code>.</p></dd>
 name: an unknown or abbreviated name is an error. <code>nested</code>, <code>layout</code>,
 <code>keep</code>, <code>drop</code>, <code>factor_layout = "flat"</code>, <code>outcome_labels</code> and
 <code>standardized</code> do not apply to a table of outcomes and are refused.
+<code>df</code> sets the distribution of the tests of every model;
+<code>df = "residual"</code> takes the residual df of each fit.
 <code>cluster</code> must be a single vector with one value per row of <code>data</code>;
 it is aligned to each model's own estimation sample.</p></dd>
 

@@ -739,6 +739,40 @@ if (requireNamespace("flextable", quietly = TRUE)) {
 }
 ```
 
+To collect several tables in one Word file, give each call the same
+`word_path` and set `word_append = TRUE` from the second call on. Each
+table is added at the end of the file, on a new page, with its caption
+and its note, and the tables already in the file stay as they were. The
+captions are numbered by a Word field, so the numbers run on from one
+table to the next, whichever function wrote the table. The first call
+leaves `word_append` off, so running the script again starts a new file.
+
+``` r
+
+path <- "tables.docx"
+table_continuous(
+  sochealth,
+  select = c(bmi, wellbeing_score),
+  by = sex,
+  output = "word",
+  word_path = path
+)
+table_categorical(
+  sochealth,
+  select = c(smoking, education),
+  by = sex,
+  output = "word",
+  word_path = path,
+  word_append = TRUE
+)
+table_regression(
+  lm(wellbeing_score ~ age + sex + education, data = sochealth),
+  output = "word",
+  word_path = path,
+  word_append = TRUE
+)
+```
+
 ## House styles
 
 Everything above uses spicy’s defaults: two decimals, APA-style *p*
@@ -1010,7 +1044,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_9faist0qdnk1wkdlv3fm .table
+Categorical table by education {#tinytable_ubqhyyyoqtqxi73mwb1o .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

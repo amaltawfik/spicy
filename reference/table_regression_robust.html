@@ -240,7 +240,13 @@ match <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.ht
 residual by a leverage, which two-stage least squares does not define
 uniquely, and <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> and <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code> use different
 hat values (standard errors about 0.1 to 0.3 percent apart).
-<code>"bootstrap"</code> and <code>"jackknife"</code> are refused: they refit an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>.</p>
+<code>"bootstrap"</code> and <code>"jackknife"</code> are refused: they refit an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>.
+<code>df</code> of <code><a href="table_regression.html">table_regression()</a></code> sets the reference distribution of the
+tests. <code>df = Inf</code> gives the z tests of Stata's <code>ivregress</code>, but not its
+standard errors: Stata's variance has no small-sample factor, so they
+are those of <code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code> times
+\(\sqrt{(N-k)/N}\). The other classes of this page
+refuse <code>df</code> for now.</p>
 <p><strong><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code>.</strong> A <code>tobit</code> fit is a <code>survreg</code> model, and takes the
 same estimator: <code>"CR1"</code> from <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>, the CR0 sandwich
 scaled by \(G/(G-1)\), <code>G</code> the number of clusters. The other

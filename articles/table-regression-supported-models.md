@@ -491,16 +491,16 @@ subset(table_regression_models(), family == "Survival")
 #> 25 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)
 #> 26 Survival         cph              rms::cph()                     no                           HR
 #> 27 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)
-#>                     blocks                                                       vcov   fit_stats_default
-#> 24                       -                                             classical, CR0 nobs, n_events, aic
-#> 25                       -                                             classical, CR1           nobs, aic
-#> 26                       - classical, CR0 (classical only without x = TRUE, y = TRUE) nobs, n_events, aic
-#> 27 distribution parameters                                                  classical           nobs, aic
-#>                                               fit_stats
-#> 24 nobs, n_events, aic, aicc, bic, log_lik, concordance
-#> 25     nobs, sigma (no strata), aic, aicc, bic, log_lik
-#> 26              nobs, n_events, aic, aicc, bic, log_lik
-#> 27                        nobs, aic, aicc, bic, log_lik
+#>                     blocks                                                       vcov
+#> 24                       -                                             classical, CR0
+#> 25                       -                                             classical, CR1
+#> 26                       - classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 27 distribution parameters                                                  classical
+#>                          df   fit_stats_default                                            fit_stats
+#> 24 none (not yet available) nobs, n_events, aic nobs, n_events, aic, aicc, bic, log_lik, concordance
+#> 25 none (not yet available)           nobs, aic     nobs, sigma (no strata), aic, aicc, bic, log_lik
+#> 26 none (not yet available) nobs, n_events, aic              nobs, n_events, aic, aicc, bic, log_lik
+#> 27 none (not yet available)           nobs, aic                        nobs, aic, aicc, bic, log_lik
 ```
 
 Each family has a help page of its own, listed on

@@ -27,6 +27,7 @@ table_regression(
   cluster = NULL,
   ci_level = 0.95,
   ci_method = c("wald", "profile", "boot_percentile", "hdi"),
+  df = NULL,
   boot_n = 1000L,
   tau = NULL,
   at_time = NULL,
@@ -78,6 +79,7 @@ table_regression(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
+  word_append = FALSE,
   style = NULL,
   fallback = NULL
 )
@@ -185,6 +187,53 @@ table_regression(
   [table_regression_bayesian](https://amaltawfik.github.io/spicy/reference/table_regression_bayesian.md).
   Requesting `"hdi"` for a frequentist fit, or `"profile"` /
   `"boot_percentile"` for a Bayesian fit, raises `spicy_invalid_input`.
+
+- df:
+
+  The reference distribution of the Wald tests of the table, to
+  reproduce a table published with other software or another convention.
+  `NULL` (default) keeps the test of each class. `Inf` gives the normal
+  distribution; a number of at least 1, the t distribution with that
+  many degrees of freedom; `"clusters"`, the t distribution with `G - 1`
+  df, `G` the number of clusters of a variance computed by clusters
+  (`"CR0"` to `"CR3"`, `"CR1S"`, or a bootstrap or jackknife with
+  `cluster`); `"residual"`, the t distribution with the residual df of
+  the model
+  ([`stats::df.residual()`](https://rdrr.io/r/stats/df.residual.html)).
+  A list gives one value per model, as for `vcov`, `NULL` leaving a
+  model at its default.
+
+  `df` changes the distribution, never the standard errors: the
+  statistic stays, the p-value and the interval (estimate plus or minus
+  the quantile times the standard error, on the link scale under
+  `exponentiate = TRUE`) are recomputed. It reaches the coefficient
+  rows, the standardized rows and the AME rows, under every `vcov`.
+  Under `"CR0"` to `"CR3"` it replaces the Satterthwaite df row by row,
+  and these df are then not computed, which saves their cost on a large
+  model. The tests on several df (partial F and chi-squared, the change
+  tests of `nested = TRUE`) keep theirs. The note says that the
+  distribution was set in `df`.
+
+  Stata tests `regress` on t, with `G - 1` df under `vce(cluster)`
+  (`[R] regress`), but `logit`, `poisson` and `glm` on z, a
+  cluster-robust variance included (`[SVY] svy estimation`), and
+  `margins` on z unless the estimation command stores residual df
+  (`[R] margins`). SAS PROC GENMOD tests on z, PROC GLIMMIX a GLM on t
+  with the residual df. A Stata `logistic, vce(cluster)` table is
+  `vcov = "CR1", df = Inf` (see Examples). Software whose variance lacks
+  a small-sample factor (Stata's `ivregress` without `small`) differs by
+  its standard errors, which `df` does not change.
+
+  Available for `lm`, `glm` (incl.
+  [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)) and
+  [`AER::ivreg`](https://rdrr.io/pkg/AER/man/ivreg.html) fits, the `df`
+  column of
+  [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md);
+  another class refuses it (class `spicy_not_implemented`). Refused as
+  well (class `spicy_unsupported`): a Bayesian fit, a model read by
+  `fallback`, a profile-likelihood or bootstrap-percentile interval,
+  `"clusters"` without a variance computed by clusters, and `"residual"`
+  for a fit without residual df.
 
 - boot_n:
 
@@ -1012,6 +1061,17 @@ table_regression(
   editorial conventions (Nature, APA-strict, journal-specific) be
   applied without modifying the call site.
 
+- word_append:
+
+  Logical. `FALSE` (the default) writes a new document, replacing any
+  file at `word_path`. `TRUE` adds the table at the end of the file at
+  `word_path`, on a new page, with its numbered caption and its note;
+  the tables already there are left unchanged, and the caption numbers
+  run on. Tables of different functions can share one file this way. If
+  no file exists yet, it is created. `word_template` is read only when
+  the file is created: given with `word_append = TRUE` for an existing
+  file, it is ignored with a warning.
+
 - style:
 
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
@@ -1408,10 +1468,12 @@ Inferential regimes for `lm` / `glm` (B and AME share the same regime):
   cannot be computed falls back to z, with a warning. The df differ from
   one row to the next: `show_columns = "df"` prints them in a column.
 
-For other classes the t-vs-z axis follows the estimator's native
-reference distribution (e.g. `glmmTMB`, survival, ordinal, `betareg`,
-`mlogit` use z; `lm`, `lme`, `lmer`,
-[`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) use t).
+`df` replaces these regimes, for the B and the AME rows alike:
+`df = Inf` tests the AME of a `glm` under `"CR1"` on z, as Stata's
+`margins` does after `logistic, vce(cluster)`. For other classes the
+t-vs-z axis follows the estimator's native reference distribution (e.g.
+`glmmTMB`, survival, ordinal, `betareg`, `mlogit` use z; `lm`, `lme`,
+`lmer`, [`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) use t).
 
 A single [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)
 model sets its outcome categories as column groups; see
@@ -2280,6 +2342,41 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  Adj. R²         │    0.02                              
 #> 
 #> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values: Satterthwaite t-test, cluster-robust df. CI = confidence interval.
+# }
+
+# ---- The distribution of other software --------------------------
+# Stata's `logistic, vce(cluster)` scales the sandwich by G/(G - 1),
+# the CR1 of clubSandwich, and tests on the normal distribution:
+# `df = Inf` gives its p-values and intervals. `region` has six levels
+# only: the example reproduces a convention, and with so few clusters
+# the default test remains the cautious reading.
+# \donttest{
+if (requireNamespace("clubSandwich", quietly = TRUE)) {
+  fit_logit <- glm(smoking ~ age + sex, family = binomial, data = sochealth)
+  table_regression(
+    fit_logit,
+    vcov = "CR1",
+    cluster = ~region,
+    df = Inf,
+    exponentiate = TRUE
+  )
+}
+#> Logistic regression: smoking
+#> 
+#>  Variable        │   OR      SE      95% CI       p   
+#> ─────────────────┼────────────────────────────────────
+#>  (Intercept)     │    0.21  0.05  [0.13, 0.34]  <.001 
+#>  age             │    1.01  0.01  [0.99, 1.02]   .344 
+#>  sex:            │                                    
+#>    Female (ref.) │     –     –         –         –    
+#>    Male          │    0.95  0.10  [0.77, 1.18]   .642 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 1175                               
+#>  R² (Tjur)       │    0.00                            
+#>  R² (McFadden)   │    0.00                            
+#>  AIC             │ 1218.5                             
+#> 
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set in `df`). CI = confidence interval; AIC = Akaike information criterion.
 # }
 
 # \donttest{
