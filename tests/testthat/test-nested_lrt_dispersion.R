@@ -83,6 +83,55 @@ test_that("nested pairs with an estimated dispersion take anova()'s F test", {
   )
 })
 
+test_that("a gaussian glm hierarchy has the lrt_change of its lm twin", {
+  mt <- mtcars
+  fs <- c("f_change", "lrt_change", "p_change")
+  l0 <- lm(mpg ~ wt, data = mt)
+  l1 <- lm(mpg ~ wt + hp, data = mt)
+  g0 <- glm(mpg ~ wt, data = mt, family = gaussian())
+  g1 <- glm(mpg ~ wt + hp, data = mt, family = gaussian())
+  # The gaussian / identity glm warns that lm() is its twin.
+  got <- function(fits) {
+    out <- suppressWarnings(as.data.frame(table_regression(
+      fits,
+      nested = TRUE,
+      show_fit_stats = fs
+    )))
+    stats::setNames(out[["Model 2: B"]][match(fs, out$variable)], fs)
+  }
+  lm_row <- got(list(l0, l1))
+  glm_row <- got(list(g0, g1))
+  # The same model gives the same row, whichever function fitted it.
+  expect_equal(glm_row, lm_row, tolerance = 1e-10)
+  ll <- -2 * (as.numeric(logLik(l0)) - as.numeric(logLik(l1)))
+  expect_equal(unname(glm_row["lrt_change"]), ll, tolerance = 1e-10)
+  # A log link: the chi-square on the exact normal likelihood.
+  k0 <- glm(mpg ~ wt, data = mt, family = gaussian("log"))
+  k1 <- glm(mpg ~ wt + hp, data = mt, family = gaussian("log"))
+  log_row <- got(list(k0, k1))
+  expect_equal(
+    unname(log_row["lrt_change"]),
+    -2 * (as.numeric(logLik(k0)) - as.numeric(logLik(k1))),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    unname(log_row["f_change"]),
+    anova(k0, k1, test = "F")$F[2L],
+    tolerance = 1e-10
+  )
+  skip_if_not_installed("lmtest")
+  expect_equal(
+    unname(glm_row["lrt_change"]),
+    lmtest::lrtest(g0, g1)$Chisq[2L],
+    tolerance = 1e-10
+  )
+  expect_equal(
+    unname(log_row["lrt_change"]),
+    lmtest::lrtest(k0, k1)$Chisq[2L],
+    tolerance = 1e-10
+  )
+})
+
 test_that("an HC1 nested Gamma pair takes the Wald F of lmtest::waldtest()", {
   skip_if_not_installed("sandwich")
   skip_if_not_installed("lmtest")

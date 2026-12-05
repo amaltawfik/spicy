@@ -904,27 +904,27 @@
       error: spicy_invalid_input, spicy_error
         Token `"lrt_change"` in `show_fit_stats` compares adjacent models: it needs `nested = TRUE` and at least two models.
         i Pass the models from the smallest to the largest, with `nested = TRUE`.
-      Received by 76:
+      Received by 77:
         "lrt_change": bam, betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv,
             feols_nofe, fepois, fepois_nofe, flexsurvreg, gam, gam_betar,
-            gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
-            glm_probit, glmer, glmer_nb, glmmTMB, glmmTMB_beta, glmmTMB_disp,
-            glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_ordinal,
-            glmmTMB_reml, glmmTMB_zi, gls, hurdle, hurdle_negbin, iv_robust,
-            ivreg, lm, lm_robust, lm_robust_fe, lm_weighted, lme, lme_contrasts,
-            lmer, lmer_ml, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mlogit,
-            multinom, nls, ols, ols_xy, polr, rms_Glm, rms_Glm_logit, rms_Glm_xy,
-            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
-            svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
-            zeroinfl_negbin
+            gam_logit, gam_nb, geeglm, glm.nb, glm_gaussian, glm_logit,
+            glm_poisson, glm_probit, glmer, glmer_nb, glmmTMB, glmmTMB_beta,
+            glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2,
+            glmmTMB_ordinal, glmmTMB_reml, glmmTMB_zi, gls, hurdle,
+            hurdle_negbin, iv_robust, ivreg, lm, lm_robust, lm_robust_fe,
+            lm_weighted, lme, lme_contrasts, lmer, lmer_ml, lrm, lrm_ordinal,
+            lrm_robcov, lrm_xy, mlogit, multinom, nls, ols, ols_xy, polr,
+            rms_Glm, rms_Glm_logit, rms_Glm_xy, selection, survreg,
+            survreg_robust, survreg_strata, svycoxph, svyglm, svyglm_binomial,
+            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"lrt_change"` in `show_fit_stats` is not computed for models whose dispersion is estimated.
         i Their nested test is the F test `anova()` reports, on the deviance change over the estimated dispersion.
         i Use `"f_change"` + `"p_change"`, which is also what `nested = TRUE` selects for this hierarchy by default.
-      Received by 3:
-        "lrt_change": glm_gamma, glm_gaussian, glm_quasi
+      Received by 2:
+        "lrt_change": glm_gamma, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
         Token `"lrt_change"` in `show_fit_stats` is not defined for `rlm` models.

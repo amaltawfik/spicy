@@ -2535,7 +2535,12 @@ validate_class_appropriate_tokens <- function(
   all_disp <- any(c("lrt_change", "f_change") %in% show_fit_stats) &&
     length(eff_models) > 0L &&
     all(vapply(eff_models, has_estimated_dispersion, logical(1)))
-  if (all_disp && "lrt_change" %in% show_fit_stats) {
+  # A gaussian hierarchy has the chi-square of its lm twin.
+  if (
+    all_disp &&
+      "lrt_change" %in% show_fit_stats &&
+      !all(vapply(eff_models, is_gaussian_glm, logical(1)))
+  ) {
     spicy_abort(
       c(
         paste0(

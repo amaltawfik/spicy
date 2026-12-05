@@ -186,6 +186,14 @@ is_dispersion_pair <- function(fit_prev, fit_curr) {
   has_estimated_dispersion(fit_prev) && has_estimated_dispersion(fit_curr)
 }
 
+# A gaussian glm estimates its dispersion, but its likelihood is the exact
+# normal one of its lm twin: its hierarchy also has the likelihood-ratio
+# chi-square of that lm (lrt_change), computed the same way.
+is_gaussian_glm <- function(fit) {
+  identical(class(fit)[1L], "glm") &&
+    identical(stats::family(fit)$family, "gaussian")
+}
+
 # A pair BOTH of whose members are rms fits (ols, lrm, cph, Glm, psm,
 # orm -- every class in the family carries "rms"). Such a pair has its
 # own two-model comparison function and rides neither generic path; see
@@ -1215,7 +1223,15 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
     ft <- dispersion_f_test(lrt_stat, fit_prev, fit_curr)
     f_stat <- ft$f
     p_val <- ft$p
-    lrt_stat <- NA_real_
+    # A gaussian pair keeps the chi-square of its lm twin
+    # (compute_one_pair_lm()), beside the F test that carries p_change.
+    lrt_stat <- if (is_gaussian_glm(fit_prev) && is_gaussian_glm(fit_curr)) {
+      -2 *
+        (as.numeric(stats::logLik(fit_prev)) -
+          as.numeric(stats::logLik(fit_curr)))
+    } else {
+      NA_real_
+    }
     lrt_df <- ft$df1
     df2 <- ft$df2
   }
