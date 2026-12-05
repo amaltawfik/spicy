@@ -1869,6 +1869,11 @@ test_that("level_headers refuses what it cannot display", {
     class = "spicy_invalid_input"
   )
   expect_error(
+    .bat_tbl(level_headers = c(Neutre = "N", Autre = "A")),
+    "\"Neutre\", \"Autre\", which are not among the levels shown",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
     .bat_tbl(levels = .BAT_SL[-3], level_headers = c(Neutral = "N")),
     "not among the levels shown",
     class = "spicy_invalid_input"
