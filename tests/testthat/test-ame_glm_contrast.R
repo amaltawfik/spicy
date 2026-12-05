@@ -96,3 +96,228 @@ test_that("the SE of a glm AME under CR1 and CR2 is the delta method under vcovC
     }
   }
 })
+
+# ---- The df: the Satterthwaite df of the delta-method contrast ------------
+
+# The oracle: the Jacobian of the AME, from marginaleffects, tested by
+# clubSandwich::linear_contrast().
+agc_contrast_df <- function(o, fit, d) {
+  J <- marginaleffects::components(o$me, "jacobian")
+  clubSandwich::linear_contrast(
+    fit,
+    vcov = o$V,
+    cluster = d$pays,
+    contrasts = J,
+    test = "Satterthwaite"
+  )$df
+}
+
+test_that("the AME of a glm under CR* takes the df of its delta-method contrast", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- agc_data()
+  fit <- agc_glm("main", d)
+  for (type in c("CR1", "CR2")) {
+    o <- agc_me(fit, d, type)
+    a <- agc_ame(fit, d, vcov = type)
+    i <- match(o$key, a$term)
+    df <- agc_contrast_df(o, fit, d)
+    expect_equal(a$df[i], df, tolerance = 1e-8, label = type)
+    expect_true(all(a$test_type == "t"))
+    # p and interval from the estimate, the SE and those df.
+    expect_equal(
+      a$p.value[i],
+      2 * stats::pt(-abs(o$me$estimate / o$me$std.error), df),
+      tolerance = 1e-8
+    )
+    expect_equal(
+      a$conf.high[i],
+      o$me$estimate + stats::qt(0.975, df) * o$me$std.error,
+      tolerance = 1e-8
+    )
+    # The HTZ Wald test of each row has the same df.
+    J <- marginaleffects::components(o$me, "jacobian")
+    htz <- vapply(
+      seq_len(nrow(J)),
+      function(r) {
+        clubSandwich::Wald_test(
+          fit,
+          constraints = J[r, , drop = FALSE],
+          vcov = o$V,
+          test = "HTZ"
+        )$df_denom
+      },
+      numeric(1)
+    )
+    expect_equal(a$df[i], htz, tolerance = 1e-6, label = type)
+  }
+  # Few informative clusters: the df of militaire sit far below G - 1 = 39,
+  # and below the df of its coefficient (7.6 under CR2).
+  a <- agc_ame(fit, d, vcov = "CR2")
+  expect_lt(a$df[a$term == "militaire"], 7.6)
+})
+
+test_that("interaction, poly(), ordered factor, glm.nb and Gamma take the contrast df", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("MASS")
+  d <- agc_data()
+  fits <- list(
+    interaction = agc_glm("interaction", d),
+    poly = agc_glm("poly", d),
+    ordered = agc_glm("ordered", d),
+    nb = MASS::glm.nb(cnt ~ x1 + parti, data = d),
+    gamma = glm(pos ~ x1 + parti, family = Gamma(link = "log"), data = d)
+  )
+  for (nm in names(fits)) {
+    fit <- fits[[nm]]
+    o <- agc_me(fit, d, "CR2")
+    a <- agc_ame(fit, d, vcov = "CR2")
+    i <- match(o$key, a$term)
+    expect_false(anyNA(i), label = nm)
+    expect_equal(
+      a$df[i],
+      agc_contrast_df(o, fit, d),
+      tolerance = 1e-8,
+      label = nm
+    )
+    # Every row is a t-test: poly() and the ordered levels left z.
+    expect_true(all(a$test_type == "t"), label = nm)
+  }
+})
+
+test_that("an offset-only variable has no AME row and the others keep their df", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- agc_data()
+  set.seed(5)
+  d$expo <- runif(nrow(d), 0.5, 3)
+  d$ev <- rpois(nrow(d), d$expo * exp(-1 + 0.3 * d$x1))
+  fit <- glm(ev ~ x1 + parti + offset(log(expo)), family = poisson, data = d)
+  o <- agc_me(fit, d, "CR2")
+  a <- agc_ame(fit, d, vcov = "CR2")
+  expect_false("expo" %in% a$term)
+  # The Jacobian rows of the variables the table keeps, in its order.
+  keep <- o$key != "expo"
+  df <- agc_contrast_df(o, fit, d)[keep]
+  expect_equal(a$df[match(o$key[keep], a$term)], df, tolerance = 1e-8)
+  expect_true(all(a$test_type == "t"))
+})
+
+test_that("a weighted glm takes the df of its delta-method contrast", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- agc_data()
+  set.seed(6)
+  d$w <- runif(nrow(d), 0.5, 2)
+  f <- agc_formulas$main
+  environment(f) <- environment()
+  # Non-integer weights: glm() warns of non-integer successes.
+  fit <- suppressWarnings(glm(f, family = binomial, data = d, weights = w))
+  V <- clubSandwich::vcovCR(fit, type = "CR2", cluster = d$pays)
+  # The AME of a weighted fit is the weighted average of the unit slopes.
+  me <- marginaleffects::avg_slopes(fit, vcov = V, wts = d$w, newdata = d)
+  J <- marginaleffects::components(me, "jacobian")
+  df <- clubSandwich::linear_contrast(
+    fit,
+    vcov = V,
+    cluster = d$pays,
+    contrasts = J,
+    test = "Satterthwaite"
+  )$df
+  a <- agc_ame(fit, d, vcov = "CR2")
+  i <- match(me$term, a$term)
+  expect_equal(a$std.error[i], me$std.error, tolerance = 1e-8)
+  expect_equal(a$df[i], df, tolerance = 1e-8)
+})
+
+test_that("ame_type = \"unit\" and \"sd\" take the df of their own contrast", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- agc_data()
+  fit <- agc_glm("main", d)
+  V <- clubSandwich::vcovCR(fit, type = "CR2", cluster = d$pays)
+  for (at in c("unit", "sd")) {
+    me <- spicy:::.spicy_avg_ame(fit, at, vcov = V, newdata = d)
+    J <- marginaleffects::components(me, "jacobian")
+    df <- clubSandwich::linear_contrast(
+      fit,
+      vcov = V,
+      cluster = d$pays,
+      contrasts = J,
+      test = "Satterthwaite"
+    )$df
+    a <- agc_ame(fit, d, vcov = "CR2", ame_type = at)
+    expect_equal(
+      a$df[match(me$term, a$term)],
+      df,
+      tolerance = 1e-8,
+      label = at
+    )
+  }
+})
+
+test_that("df that cannot be computed put the AME rows on z, with a warning", {
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- agc_data()
+  fit <- agc_glm("main", d)
+  tb <- function() {
+    table_regression(
+      fit,
+      vcov = "CR2",
+      cluster = d$pays,
+      show_columns = c("b", "ame", "ame_ci", "ame_p")
+    )
+  }
+  z_rows <- function(a) {
+    expect_true(all(a$test_type == "z"))
+    expect_true(all(is.infinite(a$df)))
+    expect_equal(
+      a$p.value,
+      2 * stats::pnorm(-abs(a$estimate / a$std.error))
+    )
+    expect_equal(a$conf.high, a$estimate + stats::qnorm(0.975) * a$std.error)
+  }
+  real <- clubSandwich::linear_contrast
+  # One row whose df are not finite: that row alone, named in the warning.
+  local({
+    local_mocked_bindings(
+      linear_contrast = function(...) {
+        out <- real(...)
+        out$df[1L] <- NaN
+        out
+      },
+      .package = "clubSandwich"
+    )
+    expect_warning(out <- tb(), "`militaire`", class = "spicy_fallback")
+    td <- broom::tidy(out)
+    a <- td[td$estimate_type == "ame", ]
+    z_rows(a[a$term == "militaire", ])
+    expect_true(all(a$test_type[a$term != "militaire"] == "t"))
+    # The other rows took Satterthwaite df: the note says so.
+    expect_match(attr(out, "note"), "delta-method contrast", fixed = TRUE)
+  })
+  # The contrast cannot be tested: every row, and the note no longer
+  # names Satterthwaite for the AME.
+  local({
+    local_mocked_bindings(
+      linear_contrast = function(...) stop("synthetic failure"),
+      .package = "clubSandwich"
+    )
+    expect_warning(out <- tb(), "synthetic failure", class = "spicy_fallback")
+    td <- broom::tidy(out)
+    z_rows(td[td$estimate_type == "ame", ])
+    expect_no_match(attr(out, "note"), "AME inference", fixed = TRUE)
+  })
+  # No Jacobian: the same fallback, with its reason.
+  local({
+    local_mocked_bindings(
+      components = function(...) stop("no Jacobian"),
+      .package = "marginaleffects"
+    )
+    expect_warning(out <- tb(), "no Jacobian", class = "spicy_fallback")
+    td <- broom::tidy(out)
+    z_rows(td[td$estimate_type == "ame", ])
+  })
+})

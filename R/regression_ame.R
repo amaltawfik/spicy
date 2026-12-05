@@ -122,11 +122,10 @@ extract_ame_rows <- function(
   # represent the link-scale AME (= beta for numeric, no link-derivative
   # weighting), not the response-scale AME users expect.
   #
-  # We always use marginaleffects for glm, with optional Satterthwaite-
-  # df augmentation under CR*: the Pustejovsky & Tipton (2018, Section 4)
-  # approximation is to use the Satterthwaite df of the **dominant**
-  # underlying coefficient (the same coef whose name matches the AME
-  # term_id) as the df of the AME t-statistic.
+  # We always use marginaleffects for glm. Under CR*, each AME row takes
+  # the Satterthwaite df of its delta-method contrast (the Jacobian
+  # marginaleffects computed for the SE, passed to
+  # `clubSandwich::linear_contrast()`), the rule of Path A.
   #
   # Both paths read the data again from the environment of the fit
   # (marginaleffects, or expand.model.frame() for a transformed
@@ -898,14 +897,14 @@ extract_ame_marginaleffects <- function(
 #       -> z-asymptotic (df = Inf), as the coefficient rows.
 #
 #   * CR0-CR3 with cluster
-#       -> SE from our `vc` (the CR* type requested); df from
-#         clubSandwich::coef_test
-#         (Satterthwaite) on the **dominant** underlying coefficient
-#         (the coef whose name matches the AME row's `term_id`).
-#         t-statistic, p-value, and CI rebuilt from
-#         (AME, SE_CR, df_Satt).
-#         This is the Pustejovsky & Tipton (2018, Section 4) approximation
-#         for nonlinear contrasts under cluster correlation.
+#       -> SE from our `vc` (the CR* type requested); df the
+#         Satterthwaite df of the delta-method contrast: the Jacobian of
+#         the AME in the coefficients, which marginaleffects computed for
+#         the SE, tested by clubSandwich::linear_contrast(), as the
+#         contrast of an lm (Path A). t-statistic, p-value and CI rebuilt
+#         from (AME, SE_CR, df). Df that are not finite, or a contrast
+#         that cannot be tested, put the row on z with a spicy_fallback
+#         warning.
 extract_ame_glm <- function(
   fit,
   vc,
@@ -962,20 +961,23 @@ extract_ame_glm <- function(
   if (is.null(ame_table)) {
     return(empty_coefs_long())
   }
+  use_satt <- startsWith(vcov_type, "CR") &&
+    !is.null(cluster) &&
+    spicy_pkg_available("clubSandwich")
+  # The Jacobian is read before the offset rows go, row for row.
+  jac <- if (use_satt) {
+    tryCatch(
+      marginaleffects::components(ame_table, "jacobian"),
+      error = function(e) e
+    )
+  }
+  keep <- !as.character(ame_table$term) %in% .offset_only_vars(fit)
   ame_table <- .drop_offset_ame_rows(ame_table, fit)
   if (nrow(ame_table) == 0L) {
     return(empty_coefs_long())
   }
-
-  # CR* augmentation: Satterthwaite df from clubSandwich, mapped to
-  # AME rows via the dominant-coef approximation.
-  use_satt <- startsWith(vcov_type, "CR") &&
-    !is.null(cluster) &&
-    spicy_pkg_available("clubSandwich")
-  df_satt_map <- if (use_satt) {
-    compute_satt_df_per_coef(fit, vc, cluster)
-  } else {
-    NULL
+  satt_df <- if (use_satt) {
+    .glm_ame_contrast_df(fit, vc, cluster, jac, keep, ame_table)
   }
 
   factor_meta <- detect_factor_term_meta(fit)
@@ -1030,16 +1032,21 @@ extract_ame_glm <- function(
     df_i <- ame_df
     test_type_i <- if (is.finite(ame_df)) "t" else "z"
 
-    if (!is.null(df_satt_map) && term_id %in% names(df_satt_map)) {
-      df_i <- unname(df_satt_map[term_id])
-      if (is.finite(df_i) && df_i > 0 && !is.na(se_i) && se_i > 0) {
-        stat_i <- est_i / se_i
+    if (!is.null(satt_df) && !is.na(se_i) && se_i > 0) {
+      stat_i <- est_i / se_i
+      if (is.finite(satt_df[i]) && satt_df[i] > 0) {
+        df_i <- satt_df[i]
         p_i <- 2 * stats::pt(abs(stat_i), df = df_i, lower.tail = FALSE)
         crit <- stats::qt(1 - (1 - ci_level) / 2, df = df_i)
-        ci_lo_i <- est_i - crit * se_i
-        ci_hi_i <- est_i + crit * se_i
         test_type_i <- "t"
+      } else {
+        df_i <- Inf
+        p_i <- 2 * stats::pnorm(abs(stat_i), lower.tail = FALSE)
+        crit <- stats::qnorm(1 - (1 - ci_level) / 2)
+        test_type_i <- "z"
       }
+      ci_lo_i <- est_i - crit * se_i
+      ci_hi_i <- est_i + crit * se_i
     }
 
     # Reconstruct factor metadata locally (same rationale as
@@ -1107,10 +1114,62 @@ extract_ame_glm <- function(
   out$`.spicy_var` <- NULL
   out$`.spicy_lvl_pos` <- NULL
   # The note names Satterthwaite only when a row took its df.
-  if (!is.null(df_satt_map) && any(out$term %in% names(df_satt_map))) {
+  if (any(is.finite(satt_df) & satt_df > 0)) {
     attr(out, "ame_satterthwaite") <- TRUE
   }
   out
+}
+
+# The Satterthwaite df of the AME rows of a glm under a CR* matrix `vc`:
+# the delta-method contrast `jac` (the Jacobian of the AME in the
+# coefficients, its rows those of the AME table before the offset rows
+# left, `keep`) tested by clubSandwich::linear_contrast(). Only the df
+# are read: the estimate of the contrast is J'b, not the AME. A row whose
+# df are not finite, or every row when the contrast cannot be tested,
+# takes the normal distribution, with a spicy_fallback warning that
+# names them. A row without SE (an aliased coefficient) is left as
+# marginaleffects returned it.
+.glm_ame_contrast_df <- function(fit, vc, cluster, jac, keep, ame_table) {
+  df <- tryCatch(
+    {
+      if (inherits(jac, "error")) {
+        stop(jac)
+      }
+      J <- jac[keep, , drop = FALSE]
+      lc <- clubSandwich::linear_contrast(
+        fit,
+        vcov = vc,
+        cluster = cluster,
+        contrasts = J,
+        test = "Satterthwaite"
+      )
+      as.numeric(lc$df)
+    },
+    error = function(e) e
+  )
+  reason <- NULL
+  if (inherits(df, "error")) {
+    reason <- conditionMessage(df)
+    df <- rep(NA_real_, nrow(ame_table))
+  }
+  se <- ame_table$std.error
+  bad <- !(is.finite(df) & df > 0) & !is.na(se) & se > 0
+  if (any(bad)) {
+    lab <- unique(as.character(ame_table$term[bad]))
+    spicy_warn(
+      c(
+        paste0(
+          "The Satterthwaite df of the AME could not be computed; ",
+          "falling back to a z-test for ",
+          paste0("`", lab, "`", collapse = ", "),
+          "."
+        ),
+        "x" = if (!is.null(reason)) paste0("Reason: ", reason)
+      ),
+      class = "spicy_fallback"
+    )
+  }
+  df
 }
 
 

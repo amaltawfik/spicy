@@ -15,7 +15,7 @@ ard_tidy <- function(fit, ...) {
 # cannot grow: a new entry is a new decision.
 ard_exceptions <- c(
   "lm|CR2" = "clubSandwich's Satterthwaite df of the AME contrast",
-  "glm_logit|CR2" = "Satterthwaite df of the dominant coefficient",
+  "glm_logit|CR2" = "clubSandwich's Satterthwaite df of the AME delta-method contrast",
   stanreg = "a posterior has no test",
   brmsfit = "a posterior has no test"
 )
@@ -75,16 +75,23 @@ test_that("lm and glm under CR2 keep their Satterthwaite AME", {
   a <- td[td$estimate_type == "ame" & td$term == "x", ]
   expect_identical(a$test_type, "t")
   expect_false(any(abs(a$df - td$df[td$estimate_type == "B"]) < 1e-6))
-  # glm: the df of the dominant coefficient.
-  td <- ard_tidy(
-    .class_fixture("glm_logit"),
-    vcov = "CR2",
-    cluster = .cf_cluster(NULL)
+  # glm: the Satterthwaite df of the delta-method contrast, the Jacobian
+  # of the AME tested by linear_contrast().
+  fit <- .class_fixture("glm_logit")
+  cl <- .cf_cluster(NULL)
+  td <- ard_tidy(fit, vcov = "CR2", cluster = .cf_cluster(NULL))
+  a <- td[td$estimate_type == "ame", ]
+  expect_identical(unique(a$test_type), "t")
+  V <- clubSandwich::vcovCR(fit, cluster = cl, type = "CR2")
+  me <- marginaleffects::avg_slopes(fit, vcov = V)
+  lc <- clubSandwich::linear_contrast(
+    fit,
+    vcov = V,
+    cluster = cl,
+    contrasts = marginaleffects::components(me, "jacobian"),
+    test = "Satterthwaite"
   )
-  expect_equal(
-    td$df[td$estimate_type == "ame"],
-    td$df[td$estimate_type == "B" & td$term == "x"]
-  )
+  expect_equal(a$df[match(me$term, a$term)], lc$df, tolerance = 1e-8)
   out <- capture.output(print(table_regression(
     lm(y ~ x * z, d),
     show_columns = c("b", "ame"),

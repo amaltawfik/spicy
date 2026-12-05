@@ -1247,12 +1247,12 @@ whatever the formula (\code{poly()}, \code{I()}, \code{log()}, \code{splines::ns
 and interactions included), tested by
 \code{\link[clubSandwich:linear_contrast]{clubSandwich::linear_contrast()}} with its own Satterthwaite df.
 The AME of a \code{glm} is computed by marginaleffects under the same
-variance, and each row takes the Satterthwaite df of the
-coefficient of the same name (a predictor entered as itself, a
-factor level). A row without such a coefficient (a transformed
-predictor, \code{poly(x, 2)}) keeps the test of the \code{glm}: t on the
-residual df when the dispersion is estimated, z otherwise.
-The df differ from one coefficient to the next:
+variance, and each row is the delta-method contrast of the
+coefficients (the Jacobian of the AME, from which marginaleffects
+computes the SE), tested by \code{\link[clubSandwich:linear_contrast]{clubSandwich::linear_contrast()}}
+with its own Satterthwaite df, whatever the formula. A row whose
+df cannot be computed falls back to z, with a warning.
+The df differ from one row to the next:
 \code{show_columns = "df"} prints them in a column.
 }
 For other classes the t-vs-z axis follows the estimator's native

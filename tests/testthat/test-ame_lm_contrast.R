@@ -244,7 +244,7 @@ test_that("the note names Satterthwaite only for the AME rows that took its df",
   # ...and it names the model it is about.
   expect_match(
     note(tb),
-    "Model 2: AME inference: t-test with Satterthwaite df (dominant-coefficient approximation).",
+    "Model 2: AME inference: t-test with Satterthwaite df (delta-method contrast).",
     fixed = TRUE
   )
   # A Path A failure: the AME rows fall back, and the note says nothing

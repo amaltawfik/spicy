@@ -1988,14 +1988,14 @@ test_that("the reference-level, survival and AME notes follow the language", {
   expect_identical(satt("lm"), paste0(lead, "."))
   expect_identical(
     satt("glm"),
-    paste0(lead, " (approximation par le coefficient dominant).")
+    paste0(lead, " (contraste par la m\u00E9thode delta).")
   )
   expect_identical(
     satt(c("lm", "glm")),
     paste0(
       lead,
-      " (formule exacte pour lm\u00A0; approximation par le coefficient ",
-      "dominant pour glm)."
+      " (formule exacte pour lm\u00A0; contraste par la m\u00E9thode ",
+      "delta pour glm)."
     )
   )
 })

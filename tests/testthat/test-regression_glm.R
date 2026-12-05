@@ -1010,7 +1010,7 @@ test_that("glm AME: classical vcov uses z-asymptotic (df = Inf, test_type = 'z')
   expect_true(all(ame$test_type == "z"))
 })
 
-test_that("glm AME + CR2: Satterthwaite df from coef_test on dominant coef", {
+test_that("glm AME + CR2: Satterthwaite df of the delta-method contrast", {
   set.seed(1)
   n <- 200L
   d <- data.frame(
@@ -1028,23 +1028,17 @@ test_that("glm AME + CR2: Satterthwaite df from coef_test on dominant coef", {
   ))
   ame <- td[td$estimate_type == "ame", ]
   expect_true(all(ame$test_type == "t"))
-  # Cross-check: AME df_Satt should equal the dominant-coef df_Satt
-  ct <- clubSandwich::coef_test(
+  # Cross-check: the df of linear_contrast() on the Jacobian of the AME.
+  V <- clubSandwich::vcovCR(fit, cluster = d$clinic, type = "CR2")
+  me <- marginaleffects::avg_slopes(fit, vcov = V)
+  lc <- clubSandwich::linear_contrast(
     fit,
-    vcov = "CR2",
+    vcov = V,
     cluster = d$clinic,
+    contrasts = marginaleffects::components(me, "jacobian"),
     test = "Satterthwaite"
   )
-  expect_equal(
-    ame$df[ame$term == "x1"],
-    unname(ct$df_Satt[rownames(ct) == "x1"]),
-    tolerance = 1e-10
-  )
-  expect_equal(
-    ame$df[ame$term == "x2"],
-    unname(ct$df_Satt[rownames(ct) == "x2"]),
-    tolerance = 1e-10
-  )
+  expect_equal(ame$df[match(me$term, ame$term)], lc$df, tolerance = 1e-10)
 })
 
 test_that("glm AME + CR2: footer mentions glm-specific mechanism (coef_test)", {
@@ -1067,7 +1061,7 @@ test_that("glm AME + CR2: footer mentions glm-specific mechanism (coef_test)", {
   # the glm path.
   expect_match(
     note,
-    "AME inference: t-test with Satterthwaite df (dominant-coefficient approximation).",
+    "AME inference: t-test with Satterthwaite df (delta-method contrast).",
     fixed = TRUE
   )
   expect_false(grepl("clubSandwich::", note, fixed = TRUE))
@@ -1370,7 +1364,7 @@ test_that("E2E: CR2 + glm + AME + Satterthwaite + nested Wald test", {
   # Phase 7c22 (item e): trimmed wording -- pin the full line.
   expect_match(
     note,
-    "AME inference: t-test with Satterthwaite df (dominant-coefficient approximation).",
+    "AME inference: t-test with Satterthwaite df (delta-method contrast).",
     fixed = TRUE
   )
   # Change rows live in the body now. Under CR2 the change test is the
@@ -3103,7 +3097,7 @@ test_that("AME-Satterthwaite footer: mixed lm + glm uses compound wording", {
     note,
     paste0(
       "AME inference: t-test with Satterthwaite df ",
-      "(closed-form for lm; dominant-coefficient approximation for glm)."
+      "(closed-form for lm; delta-method contrast for glm)."
     ),
     fixed = TRUE
   )

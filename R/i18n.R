@@ -899,8 +899,8 @@
   # The AME inference line under a cluster-robust vcov. One hole: empty,
   # or one of the two qualifiers (leading space included).
   note_ame_satterthwaite = "AME inference: t-test with Satterthwaite df%s.",
-  note_ame_satterthwaite_qual_both = " (closed-form for lm; dominant-coefficient approximation for glm)",
-  note_ame_satterthwaite_qual_glm = " (dominant-coefficient approximation)",
+  note_ame_satterthwaite_qual_both = " (closed-form for lm; delta-method contrast for glm)",
+  note_ame_satterthwaite_qual_glm = " (delta-method contrast)",
   # The AME test of a model whose coefficients have different df.
   note_ame_min_df = "AME inference: t-test on the smallest df among the coefficients each effect depends on.",
   # The quantity the AME of a continuous predictor is, one sentence per
