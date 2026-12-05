@@ -178,6 +178,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `rlm` models.
+        i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "CR0": rlm
@@ -400,6 +401,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `rlm` models.
+        i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "CR1": rlm
@@ -683,6 +685,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `rlm` models.
+        i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "CR1S": rlm
@@ -968,6 +971,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `rlm` models.
+        i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "CR2": rlm
@@ -1254,6 +1258,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `rlm` models.
+        i clubSandwich has no `rlm` method: it would compute the cluster-robust variance of a least-squares fit.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "CR3": rlm
@@ -1543,6 +1548,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `rlm` models.
+        i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "HC0": rlm
@@ -1829,6 +1835,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `rlm` models.
+        i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "HC1": rlm
@@ -2122,6 +2129,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `rlm` models.
+        i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "HC2": rlm
@@ -2415,6 +2423,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `rlm` models.
+        i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "HC3": rlm
@@ -2708,6 +2717,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `rlm` models.
+        i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "HC4": rlm
@@ -3001,6 +3011,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `rlm` models.
+        i sandwich builds these estimators for `rlm` from its psi function and takes the leverages of HC2-HC5 from the last reweighted least-squares step. spicy has not validated them for an M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "HC5": rlm
@@ -3299,6 +3310,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `rlm` models.
+        i The bootstrap and the jackknife refit by least squares, not by the M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "bootstrap": rlm
@@ -3880,6 +3892,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `rlm` models.
+        i The bootstrap and the jackknife refit by least squares, not by the M-estimator.
         i This class supports: classical. See ?table_regression.
       Received by 1:
         vcov = "jackknife": rlm

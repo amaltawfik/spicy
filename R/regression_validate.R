@@ -1559,6 +1559,30 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           call = call
         )
       }
+      # rlm: why, by family of values. sandwich has estfun() and bread()
+      # methods for rlm but takes the hat values of HC2-HC5 from the last
+      # reweighted least-squares step; clubSandwich dispatches rlm to its
+      # lm method; the resamplers refit with lm.wfit().
+      why <- if (inherits(models[[i]], "rlm")) {
+        if (startsWith(vt, "HC")) {
+          paste0(
+            "sandwich builds these estimators for `rlm` from its psi ",
+            "function and takes the leverages of HC2-HC5 from the last ",
+            "reweighted least-squares step. spicy has not validated them ",
+            "for an M-estimator."
+          )
+        } else if (startsWith(vt, "CR")) {
+          paste0(
+            "clubSandwich has no `rlm` method: it would compute the ",
+            "cluster-robust variance of a least-squares fit."
+          )
+        } else if (vt %in% c("bootstrap", "jackknife")) {
+          paste0(
+            "The bootstrap and the jackknife refit by least squares, not ",
+            "by the M-estimator."
+          )
+        }
+      }
       spicy_abort(
         c(
           sprintf(
@@ -1566,6 +1590,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             vt,
             class(models[[i]])[1L]
           ),
+          "i" = why,
           "i" = paste(
             .vcov_supports_sentence(models[[i]]),
             sprintf("See %s.", .reg_help_page(models[[i]]))
