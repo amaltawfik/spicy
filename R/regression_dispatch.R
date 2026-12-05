@@ -3279,15 +3279,15 @@ output_word <- function(rendered, word_path, word_template = NULL) {
   # is added to the docx body below.
   ft <- flextable::paginate(ft, hdr_ftr = TRUE)
 
-  # --- Save via officer: gives us `split = FALSE` (row cant-split) +
-  # `keepnext = TRUE` (keep table together with its caption) uniformly,
-  # whether the user supplied a custom template or not.
+  # --- Save via officer: `split = FALSE` keeps each row on one page,
+  # whether the user supplied a custom template or not. The caption
+  # stays with the table through the keep-with-next that `paginate()`
+  # sets above; flextable no longer reads a `keepnext` argument.
   doc <- .spicy_word_doc(word_template)
   doc <- flextable::body_add_flextable(
     doc,
     value = ft,
     align = "center",
-    keepnext = TRUE,
     split = FALSE
   )
   print(doc, target = word_path)
