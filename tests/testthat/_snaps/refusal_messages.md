@@ -4145,7 +4145,7 @@
       ----
       warning: spicy_caveat, spicy_warning
         Model 2 is a gaussian / identity glm.
-        i This is mathematically equivalent to `lm()`. Refitting with `lm()` gives access to the variance-explained partial effect sizes (partial_f2 / <U+03B7><U+00B2> / <U+03C9><U+00B2>) and to the Satterthwaite-corrected AME path under CR* variance, neither of which is defined for the glm route.
+        i This is mathematically equivalent to `lm()`. Refitting with `lm()` gives access to the variance-explained partial effect sizes (partial_f2 / <U+03B7><U+00B2> / <U+03C9><U+00B2>), which are not defined for the glm route.
       Received by 1:
         nested = TRUE: glm_gaussian
       ----

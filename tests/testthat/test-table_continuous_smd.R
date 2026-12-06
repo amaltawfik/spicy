@@ -158,7 +158,7 @@ test_that("the SMD is computed on the weighted moments the table displays", {
   )
   expect_equal(r$smd_value[[1L]], rd$smd_value[[1L]], tolerance = 1e-15)
   # `rescale = TRUE` restores scale invariance and is the recommended
-  # form for sampling weights until the `_svy` twins land.
+  # form for sampling weights: the `_svy` twin has no `smd`.
   rr <- table_continuous(
     d,
     select = x,

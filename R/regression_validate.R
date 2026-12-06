@@ -4842,7 +4842,7 @@ emit_standardized_caveat_if_needed <- function(
       ),
       it$lines,
       "i" = caveat_msg,
-      "i" = "Friedrich (1982); Cohen, Cohen, West & Aiken (2003) \u00A77.7."
+      "i" = "Friedrich (1982); Cohen, Cohen, West & Aiken (2003) \u00A77.5."
     )
   }
   items <- list(lines = lines)

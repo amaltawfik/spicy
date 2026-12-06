@@ -2102,7 +2102,7 @@ build_standardized_caveat_footer_block_from_frames <- function(
   # negative-space contrast ("components are NOT standardized first"),
   # the convention's software genealogy (SPSS / Stata regress,beta /
   # lm.beta), and the literature citations (Friedrich 1982; Cohen et
-  # al. 2003 s7.7) are reader pedagogy and live in the *Standardized
+  # al. 2003 s7.5) are reader pedagogy and live in the *Standardized
   # coefficients* section of ?table_regression -- a publication table
   # note cites no literature and names no other software. The
   # differs-from-"refit" clause stays: it is the interpretive caveat

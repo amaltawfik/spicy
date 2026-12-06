@@ -572,7 +572,7 @@ test_that("gam parametric coefs match parameters::model_parameters() (oracle)", 
 
 # ---- 10. Robust SE: spicy forms the sandwich (R/vcov_mgcv.R) -------------
 
-test_that("gam / bam CR2 standard errors equal the glm's cluster sandwich", {
+test_that("gam / bam CR1 standard errors equal the glm's cluster sandwich", {
   skip_if_not_installed("mgcv")
   skip_if_not_installed("sandwich")
   skip_if_not_installed("clubSandwich")

@@ -2778,7 +2778,7 @@ table_regression <- function(
   # gaussian-glm caveat: the user fitted glm() with the default
   # (gaussian / identity) family, which is mathematically equivalent
   # to lm() but loses access to the variance-explained effect sizes
-  # (partial_f2 / \u03B7\u00B2 / \u03C9\u00B2) and to the AME-Satterthwaite path A.
+  # (partial_f2 / \u03B7\u00B2 / \u03C9\u00B2).
   # Following the "transparency over rejection" rule, we accept the
   # fit and surface the suggestion via spicy_caveat.
   for (i in seq_along(models)) {
@@ -2802,9 +2802,8 @@ table_regression <- function(
             "i" = paste0(
               "This is mathematically equivalent to `lm()`. Refitting ",
               "with `lm()` gives access to the variance-explained ",
-              "partial effect sizes (partial_f2 / \u03B7\u00B2 / \u03C9\u00B2) and to the ",
-              "Satterthwaite-corrected AME path under CR* variance, ",
-              "neither of which is defined for the glm route."
+              "partial effect sizes (partial_f2 / \u03B7\u00B2 / \u03C9\u00B2), ",
+              "which are not defined for the glm route."
             )
           ),
           class = "spicy_caveat"
