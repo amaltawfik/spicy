@@ -584,9 +584,12 @@ options</em>):</p>
 <p>When all models share the same DV, the DV appears in the title. Use a
 named list — e.g. <code>list(Crude = m1, Adjusted = m2)</code> — to set
 the spanner labels explicitly; pass <code>model_labels = c(...)</code>
-to override the names from the list. When such labels replace the names
-of different DVs, an “Outcome” row says which model has which
-(<code>outcome_labels = FALSE</code> removes it).</p>
+to override the names from the list. Labels given to every model head
+the columns as typed, in place of the names of different DVs;
+<code>outcome_labels = c(...)</code> adds an “Outcome” row that names
+the DV of each model. Unnamed models that share a DV with some of the
+others are headed “Model 1”, “Model 2”, …, and get that row by
+default.</p>
 </div>
 <div class="section level2">
 <h2 id="models-one-under-the-other">Models one under the other<a class="anchor" aria-label="anchor" href="#models-one-under-the-other"></a>
@@ -596,9 +599,9 @@ sparse table, and the default drops the confidence intervals to save
 width. <code>layout = "stacked"</code> sets the models one under the
 other instead: each model gets a panel with the columns it would have on
 its own, its interval included, opened by a row with its label. As side
-by side, models with different outcomes, labeled here by their names in
-the list, get an “Outcome” row under each label
-(<code>outcome_labels = FALSE</code> removes it).</p>
+by side, the names given in the list label the panels as typed, and
+<code>outcome_labels = c(...)</code> opens each panel on an “Outcome”
+row.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Wellbeing <span class="op">=</span> <span class="va">m_wellbeing</span>, BMI <span class="op">=</span> <span class="va">m_bmi</span><span class="op">)</span>,</span>
@@ -609,7 +612,6 @@ the list, get an “Outcome” row under each label
 <span><span class="co">#&gt;  Variable        <span style="color: #9E9E9E;">│</span>    B      SE       95% CI        p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  Wellbeing:      <span style="color: #9E9E9E;">│</span>                                      </span></span>
-<span><span class="co">#&gt;  Outcome         <span style="color: #9E9E9E;">│</span>           wellbeing_score            </span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span>   65.20  1.66  [61.95, 68.45]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>    0.05  0.03  [-0.01,  0.11]   .130 </span></span>
 <span><span class="co">#&gt;  sex:            <span style="color: #9E9E9E;">│</span>                                      </span></span>
@@ -624,7 +626,6 @@ the list, get an “Outcome” row under each label
 <span><span class="co">#&gt;  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                              </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  BMI:            <span style="color: #9E9E9E;">│</span>                                      </span></span>
-<span><span class="co">#&gt;  Outcome         <span style="color: #9E9E9E;">│</span>                 bmi                  </span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span>   23.98  0.40  [23.20, 24.75]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>    0.04  0.01  [ 0.02,  0.05]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  sex:            <span style="color: #9E9E9E;">│</span>                                      </span></span>
@@ -652,7 +653,6 @@ with its own header, here the odds ratios of a logistic model:</p>
 <span><span class="co">#&gt;  Variable        <span style="color: #9E9E9E;">│</span>    B      SE       95% CI        p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  BMI:            <span style="color: #9E9E9E;">│</span>                                      </span></span>
-<span><span class="co">#&gt;  Outcome         <span style="color: #9E9E9E;">│</span>                 bmi                  </span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span>   23.98  0.40  [23.20, 24.75]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>    0.04  0.01  [ 0.02,  0.05]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  sex:            <span style="color: #9E9E9E;">│</span>                                      </span></span>
@@ -669,7 +669,6 @@ with its own header, here the odds ratios of a logistic model:</p>
 <span><span class="co">#&gt;  Dentist:        <span style="color: #9E9E9E;">│</span>                                      </span></span>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span>   OR      SE      95% CI       p     </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  Outcome         <span style="color: #9E9E9E;">│</span>            dentist_12m               </span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span>    1.66  0.39  [1.05, 2.62]   .030   </span></span>
 <span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>    1.01  0.00  [1.00, 1.02]   .064   </span></span>
 <span><span class="co">#&gt;  sex:            <span style="color: #9E9E9E;">│</span>                                      </span></span>
@@ -690,10 +689,10 @@ side by side: one sentence gives the type of each model, one its
 standard errors, and a sentence that holds for one panel only opens with
 its label. A table without a name takes its label from
 <code>panel_labels</code>, else from a title you typed for it, else from
-its outcome. As in the stacked layout, panels of different outcomes
-whose labels do not name them open on an “Outcome” row, here under the
-header of the logistic panel; a table built with
-<code>outcome_labels = FALSE</code> takes none.</p>
+its outcome, else “Panel k”. As in the stacked layout, a panel labeled
+“Panel k” opens on an “Outcome” row when the panels have different
+outcomes; a label you gave takes none, and neither does a table built
+with <code>outcome_labels = FALSE</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="univariable-screening">Univariable screening<a class="anchor" aria-label="anchor" href="#univariable-screening"></a>
@@ -2076,23 +2075,23 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpiweuHF-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpiweuHF-1 table {
+<div id="spicy-gt-RtmpGXrpTU-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpGXrpTU-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpiweuHF-1 thead, #spicy-gt-RtmpiweuHF-1 tbody, #spicy-gt-RtmpiweuHF-1 tfoot, #spicy-gt-RtmpiweuHF-1 tr, #spicy-gt-RtmpiweuHF-1 td, #spicy-gt-RtmpiweuHF-1 th {
+#spicy-gt-RtmpGXrpTU-1 thead, #spicy-gt-RtmpGXrpTU-1 tbody, #spicy-gt-RtmpGXrpTU-1 tfoot, #spicy-gt-RtmpGXrpTU-1 tr, #spicy-gt-RtmpGXrpTU-1 td, #spicy-gt-RtmpGXrpTU-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpiweuHF-1 p {
+#spicy-gt-RtmpGXrpTU-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_table {
+#spicy-gt-RtmpGXrpTU-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2118,12 +2117,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_caption {
+#spicy-gt-RtmpGXrpTU-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_title {
+#spicy-gt-RtmpGXrpTU-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -2135,7 +2134,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_subtitle {
+#spicy-gt-RtmpGXrpTU-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2147,7 +2146,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_heading {
+#spicy-gt-RtmpGXrpTU-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2159,13 +2158,13 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_bottom_border {
+#spicy-gt-RtmpGXrpTU-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_col_headings {
+#spicy-gt-RtmpGXrpTU-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2180,7 +2179,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_col_heading {
+#spicy-gt-RtmpGXrpTU-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2200,7 +2199,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpGXrpTU-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2212,15 +2211,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpGXrpTU-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpGXrpTU-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_column_spanner {
+#spicy-gt-RtmpGXrpTU-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -2232,11 +2231,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   width: 100%;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_spanner_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_group_heading {
+#spicy-gt-RtmpGXrpTU-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2262,7 +2261,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   text-align: left;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_empty_group_heading {
+#spicy-gt-RtmpGXrpTU-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2277,15 +2276,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpGXrpTU-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpGXrpTU-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2304,7 +2303,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_stub {
+#spicy-gt-RtmpGXrpTU-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2317,7 +2316,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_stub_row_group {
+#spicy-gt-RtmpGXrpTU-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2331,15 +2330,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: top;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_row_group_first td {
+#spicy-gt-RtmpGXrpTU-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_row_group_first th {
+#spicy-gt-RtmpGXrpTU-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_summary_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2349,16 +2348,16 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_first_summary_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpGXrpTU-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_last_summary_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2368,7 +2367,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_grand_summary_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2378,7 +2377,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2388,7 +2387,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpGXrpTU-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2398,11 +2397,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_striped {
+#spicy-gt-RtmpGXrpTU-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_table_body {
+#spicy-gt-RtmpGXrpTU-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2411,7 +2410,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_footnotes {
+#spicy-gt-RtmpGXrpTU-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2425,7 +2424,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_footnote {
+#spicy-gt-RtmpGXrpTU-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2434,7 +2433,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_sourcenotes {
+#spicy-gt-RtmpGXrpTU-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2448,7 +2447,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_sourcenote {
+#spicy-gt-RtmpGXrpTU-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2456,112 +2455,112 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_left {
+#spicy-gt-RtmpGXrpTU-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_center {
+#spicy-gt-RtmpGXrpTU-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_right {
+#spicy-gt-RtmpGXrpTU-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_font_normal {
+#spicy-gt-RtmpGXrpTU-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_font_bold {
+#spicy-gt-RtmpGXrpTU-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_font_italic {
+#spicy-gt-RtmpGXrpTU-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_super {
+#spicy-gt-RtmpGXrpTU-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_footnote_marks {
+#spicy-gt-RtmpGXrpTU-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_asterisk {
+#spicy-gt-RtmpGXrpTU-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_indent_1 {
+#spicy-gt-RtmpGXrpTU-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_indent_2 {
+#spicy-gt-RtmpGXrpTU-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_indent_3 {
+#spicy-gt-RtmpGXrpTU-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_indent_4 {
+#spicy-gt-RtmpGXrpTU-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_indent_5 {
+#spicy-gt-RtmpGXrpTU-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .katex-display {
+#spicy-gt-RtmpGXrpTU-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpGXrpTU-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_sourcenote {
+#spicy-gt-RtmpGXrpTU-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_sourcenote {
+#spicy-gt-RtmpGXrpTU-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpGXrpTU-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpGXrpTU-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpiweuHF-1 .gt_spanner_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpGXrpTU-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_col_heading {
+#spicy-gt-RtmpGXrpTU-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpGXrpTU-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_column_spanner {
+#spicy-gt-RtmpGXrpTU-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpGXrpTU-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -2570,12 +2569,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpiweuHF-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpGXrpTU-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpiweuHF-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpGXrpTU-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

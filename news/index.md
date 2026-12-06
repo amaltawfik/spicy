@@ -413,8 +413,11 @@ output may still change.
   (`keep = "log(bili)"`), besides regular expressions. `labels` renames
   the rows of the blocks (`"s(age)"`, `"rho"`).
 
-- Models with different outcomes whose headers do not name them get an
-  “Outcome” row, which `outcome_labels` labels or removes.
+- Models with different outcomes get an “Outcome” row when their column
+  headers are spicy’s (“Model 1”, “Model 2”): unnamed models that share
+  an outcome, or the unnamed slots of a partly named list. Labels given
+  to every model head the columns as typed, without the row.
+  `outcome_labels` forces the row or removes it.
 
 - `reference_label` attaches without a space when it opens on `,`, `;`,
   or `:`: `", ref."` gives “T0 (2018), ref.”.

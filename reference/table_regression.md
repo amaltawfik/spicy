@@ -742,17 +742,19 @@ table_regression(
 
   The **Outcome body row**, which names the outcome of each model under
   the column headers. `NULL` (default) shows it when the models do not
-  all have the same outcome and the column headers do not name them:
-  models named in the list or by `model_labels`, or an outcome that
-  several of the models share. Otherwise the title (one outcome) or the
-  column headers (the outcomes of unnamed models, all different) name
-  them, and the row is left out. A character vector of length
-  `length(models)` forces the row with those values (the spanner stays
-  as `"Model 1, ..."` unless `model_labels` is also supplied), a single
-  model included. `FALSE` removes the row. With `layout = "stacked"`,
-  the row opens each panel, under the same rule, the labels of the
-  panels taking the place of the column headers; a vector gives each
-  panel its label.
+  all have the same outcome and the column headers are spicy's own:
+  `"Model 1"`, `"Model 2"`, ... for unnamed models that share an
+  outcome, or for the models a partly named list leaves unnamed.
+  Otherwise the row is left out: the title names an outcome all the
+  models share, the column headers name the outcomes of unnamed models
+  when they all differ, and labels given to every model (in the list or
+  by `model_labels`) head the columns as typed. A character vector of
+  length `length(models)` forces the row with those values (the spanner
+  stays as `"Model 1, ..."` unless `model_labels` is also supplied), a
+  single model included. `FALSE` removes the row. With
+  `layout = "stacked"`, the row opens each panel, under the same rule,
+  the labels of the panels taking the place of the column headers; a
+  vector gives each panel its label.
   [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
   applies the rule to tables built separately, a table built with
   `FALSE` taking no row. A multinomial model alone has no Outcome row,
@@ -1408,11 +1410,12 @@ statistics. A row with the label of the model opens each panel:
 all differ, else "Model k". The panels share one column header when they
 have the same columns, and each opens with its own header otherwise (an
 odds ratio beside a coefficient, a multinomial model with its outcome
-categories in columns). Models with different outcomes that the labels
-of the panels do not name open each panel on an Outcome row, under its
-label row (`outcome_labels`), as the tables built alone do in
-[`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md).
-`vcov` and `cluster` lists give each panel its own estimator. Under
+categories in columns). Models with different outcomes whose panels are
+labeled "Model k" open each panel on an Outcome row, under its label row
+(`outcome_labels`), as the tables built alone do in
+[`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md);
+a label given in the list or by `model_labels` takes no row. `vcov` and
+`cluster` lists give each panel its own estimator. Under
 `nested = TRUE`, the change statistics of each model sit in its own
 panel, labeled "vs" the model before it. The type of each model, its
 standard errors and the adjustment of its p-values are worded as in the

@@ -480,9 +480,11 @@ table_regression(list(m_wellbeing, m_bmi))
 When all models share the same DV, the DV appears in the title. Use a
 named list — e.g. `list(Crude = m1, Adjusted = m2)` — to set the spanner
 labels explicitly; pass `model_labels = c(...)` to override the names
-from the list. When such labels replace the names of different DVs, an
-“Outcome” row says which model has which (`outcome_labels = FALSE`
-removes it).
+from the list. Labels given to every model head the columns as typed, in
+place of the names of different DVs; `outcome_labels = c(...)` adds an
+“Outcome” row that names the DV of each model. Unnamed models that share
+a DV with some of the others are headed “Model 1”, “Model 2”, …, and get
+that row by default.
 
 ## Models one under the other
 
@@ -490,10 +492,9 @@ Side by side, models that share few predictors leave a wide and sparse
 table, and the default drops the confidence intervals to save width.
 `layout = "stacked"` sets the models one under the other instead: each
 model gets a panel with the columns it would have on its own, its
-interval included, opened by a row with its label. As side by side,
-models with different outcomes, labeled here by their names in the list,
-get an “Outcome” row under each label (`outcome_labels = FALSE` removes
-it).
+interval included, opened by a row with its label. As side by side, the
+names given in the list label the panels as typed, and
+`outcome_labels = c(...)` opens each panel on an “Outcome” row.
 
 ``` r
 
@@ -506,7 +507,6 @@ table_regression(
 #>  Variable        │    B      SE       95% CI        p   
 #> ─────────────────┼──────────────────────────────────────
 #>  Wellbeing:      │                                      
-#>  Outcome         │           wellbeing_score            
 #>  (Intercept)     │   65.20  1.66  [61.95, 68.45]  <.001 
 #>  age             │    0.05  0.03  [-0.01,  0.11]   .130 
 #>  sex:            │                                      
@@ -521,7 +521,6 @@ table_regression(
 #>  Adj. R²         │    0.02                              
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  BMI:            │                                      
-#>  Outcome         │                 bmi                  
 #>  (Intercept)     │   23.98  0.40  [23.20, 24.75]  <.001 
 #>  age             │    0.04  0.01  [ 0.02,  0.05]  <.001 
 #>  sex:            │                                      
@@ -554,7 +553,6 @@ table_stack(
 #>  Variable        │    B      SE       95% CI        p   
 #> ─────────────────┼──────────────────────────────────────
 #>  BMI:            │                                      
-#>  Outcome         │                 bmi                  
 #>  (Intercept)     │   23.98  0.40  [23.20, 24.75]  <.001 
 #>  age             │    0.04  0.01  [ 0.02,  0.05]  <.001 
 #>  sex:            │                                      
@@ -571,7 +569,6 @@ table_stack(
 #>  Dentist:        │                                      
 #>                  │   OR      SE      95% CI       p     
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  Outcome         │            dentist_12m               
 #>  (Intercept)     │    1.66  0.39  [1.05, 2.62]   .030   
 #>  age             │    1.01  0.00  [1.00, 1.02]   .064   
 #>  sex:            │                                      
@@ -593,10 +590,10 @@ The notes of the panels are merged as the note of the same models side
 by side: one sentence gives the type of each model, one its standard
 errors, and a sentence that holds for one panel only opens with its
 label. A table without a name takes its label from `panel_labels`, else
-from a title you typed for it, else from its outcome. As in the stacked
-layout, panels of different outcomes whose labels do not name them open
-on an “Outcome” row, here under the header of the logistic panel; a
-table built with `outcome_labels = FALSE` takes none.
+from a title you typed for it, else from its outcome, else “Panel k”. As
+in the stacked layout, a panel labeled “Panel k” opens on an “Outcome”
+row when the panels have different outcomes; a label you gave takes
+none, and neither does a table built with `outcome_labels = FALSE`.
 
 ## Univariable screening
 

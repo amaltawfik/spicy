@@ -226,13 +226,13 @@ it describes the model ("Linear regression: bmi"), not the panel. The
 rows of a panel follow, in the order of its table: coefficients, blocks
 (thresholds, random effects, components), fit statistics.
 
-When the panels have different outcomes and their labels do not name
-them (labels given in `...`, by `panel_labels` or by a title), a panel
-of one outcome opens on an "Outcome" row under its label row, by the
-rule of `outcome_labels` in
+When the panels have different outcomes and a panel is labeled "Panel
+k", that panel opens on an "Outcome" row under its label row when it has
+one outcome, by the rule of `outcome_labels` in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
-A panel that has its own Outcome row keeps it, and a table built with
-`outcome_labels = FALSE` takes none.
+A label you gave (in `...`, by `panel_labels` or by a title) takes no
+row. A panel that has its own Outcome row keeps it, and a table built
+with `outcome_labels = FALSE` takes none.
 
 When every panel has the same column headers, one header heads the whole
 table. Otherwise the header of the first panel heads it and each later
@@ -371,7 +371,6 @@ table_stack(
 #>  Variable        │    B      SE       95% CI        p   
 #> ─────────────────┼──────────────────────────────────────
 #>  BMI:            │                                      
-#>  Outcome         │                 bmi                  
 #>  (Intercept)     │   23.95  0.39  [23.18, 24.71]  <.001 
 #>  age             │    0.04  0.01  [ 0.02,  0.05]  <.001 
 #>  sex:            │                                      
@@ -385,7 +384,6 @@ table_stack(
 #>  Dentist:        │                                      
 #>                  │   OR      SE      95% CI       p     
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  Outcome         │            dentist_12m               
 #>  (Intercept)     │    1.56  0.36  [1.00, 2.44]   .052   
 #>  age             │    1.01  0.00  [1.00, 1.02]   .044   
 #>  sex:            │                                      
@@ -407,7 +405,6 @@ table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
 #>  Variable        │    B      SE       95% CI        p   
 #> ─────────────────┼──────────────────────────────────────
 #>  BMI:            │                                      
-#>  Outcome         │                 bmi                  
 #>  (Intercept)     │   23.95  0.39  [23.18, 24.71]  <.001 
 #>  age             │    0.04  0.01  [ 0.02,  0.05]  <.001 
 #>  sex:            │                                      
@@ -419,7 +416,6 @@ table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
 #>  Adj. R²         │    0.02                              
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Dentist:        │                                      
-#>  Outcome         │             dentist_12m              
 #>  (Intercept)     │    0.44  0.23  [-0.00,  0.89]   .052 
 #>  age             │    0.01  0.00  [ 0.00,  0.02]   .044 
 #>  sex:            │                                      

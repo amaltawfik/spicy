@@ -175,7 +175,7 @@ are the fit statistics of `show_fit_stats`, in its order, the change
 rows of `nested = TRUE` included. The title is the one of the full
 table; the note keeps what describes the models and their fit, and
 leaves out what describes coefficients. Models with different outcomes
-get an Outcome row when the column headers do not name them
+get an Outcome row by the rule of `outcome_labels`
 (`outcome_labels = FALSE` removes it). `"none"` goes alone, and
 `show_fit_stats = FALSE` is refused with it, as is `layout = "stacked"`;
 an empty `show_columns` (`character(0)`, `FALSE`) is an error that
