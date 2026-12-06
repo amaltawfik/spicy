@@ -126,8 +126,9 @@ coefficients.
     weight, a cluster-robust type for an `lme()` model with contrasts of
     its own, and a single cluster.
   * A token that no model can fill: `show_fit_stats = "icc"` without a
-    mixed model, `"r2_change"` without `nested = TRUE`,
-    `show_columns = "n"` outside `table_regression_uv()`.
+    mixed model, `"r2_change"` without `nested = TRUE`, a
+    pseudo-R-squared for a survey-design model, `show_columns = "n"`,
+    `"r2"`, or `"adj_r2"` outside `table_regression_uv()`.
   * A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
 
@@ -186,11 +187,20 @@ coefficients.
 * Titles and notes name the statistical method, never the package that
   computes it, and titles spell the model by its family and link:
   "Linear mixed-effects regression" without "(glmmTMB)",
-  "Negative-binomial GAM", "IV regression (2SLS)".
+  "Negative-binomial GAM", "IV regression (2SLS)". The hint to refit an
+  `lmer()` model with lmerTest is a message, shown once per session.
 
 * The note names a standard-error estimator the same way for every
   class: "classical (Fisher information)", "classical (OLS)",
-  "cluster-robust". "Wald asymptotic (z)" is gone.
+  "cluster-robust". "Wald asymptotic (z)" is gone, and a `coxph()` or
+  `survreg()` model fitted with `cluster` or `robust = TRUE` names its
+  robust variance: "cluster-robust (Lin-Wei)", "robust (Huber)".
+
+* The note names the weights and the offset of a model as its call wrote
+  them ("Weights: w. Offset: log(t)."). It says what the intercept
+  estimates under `exponentiate = TRUE` (the baseline odds, risk, rate,
+  or mean), and that the AME of a mixed model are conditional on its
+  estimated random effects.
 
 * The note names the distribution behind the columns shown: "P-values
   and CIs: t distribution with Satterthwaite df." The `note_pvalues_*`
@@ -404,6 +414,11 @@ output may still change.
   rows in 500 clusters takes about 1 second, where it took 5 to 8.
 
 * Average marginal effects:
+  * The AME cells stay empty, with a warning, when the data changed
+    after the fit (rows dropped, values recoded). The AME were averaged
+    over the new data.
+  * A variable that enters the model only through `offset()` no longer
+    has an AME row.
   * `svyolr()`: the standard errors were several times too large or too
     small, and are corrected.
   * The AME use the fitted spline basis and offset of `svyglm()`, the
@@ -412,7 +427,8 @@ output may still change.
     whose factor has a level without observations, and `clm(nominal = )`
     those of its nominal predictors.
   * `lm()` under a cluster-robust `vcov`: the Satterthwaite degrees of
-    freedom hold whatever the formula (`I()`, `poly()`, splines).
+    freedom hold whatever the formula (`I()`, `poly()`, splines), and
+    for `"ame_p"` or `"ame_ci"` shown without `"ame"`.
   * `lrm()`, `ols()`, and `Glm()` under `vcov = "CR0"`: the AME take the
     cluster-robust standard errors of their coefficients, and a
     `robcov()` or `bootcov()` fit starts from its model-based variance.
