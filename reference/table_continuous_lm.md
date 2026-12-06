@@ -1516,8 +1516,11 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 }
 #> Registered S3 methods overwritten by 'clubSandwich':
 #>   method                from    
+#>   bread.iv_robust       estimatr
+#>   bread.lm_robust       estimatr
 #>   bread.mlm             sandwich
 #>   model.frame.iv_robust estimatr
+#>   model.frame.lm_robust estimatr
 #> Continuous outcomes by group
 #> 
 #>                     M                     95% CI                           
