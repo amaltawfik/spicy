@@ -601,7 +601,7 @@ pkgdown_dark_gt(
 * Lavrakas, P. J. (Ed.). (2008). *Encyclopedia of survey research
   methods*. SAGE Publications. (Entry "Sampling error", p. 787.)
 * Lee, H. (2008). Jackknife variance estimation. In P. J. Lavrakas
-  (Ed.), *Encyclopedia of survey research methods* (p. 404). SAGE
+  (Ed.), *Encyclopedia of survey research methods* (pp. 403--404). SAGE
   Publications.
 * Lumley, T. (2004). Analysis of complex survey samples. *Journal of
   Statistical Software*, 9(8), 1--19.
