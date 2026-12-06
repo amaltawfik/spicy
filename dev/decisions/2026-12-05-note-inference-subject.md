@@ -63,7 +63,7 @@ B est retenue. Elle applique une règle que la note suit déjà ailleurs : la ph
 ## Limites connues
 
 - Le message que lme4 reçoit une fois par session dit encore « Wald z-tests ». C'est un message et non une phrase de la note.
-- Dans `table_stack()`, la phrase d'inférence vient après celle des effets aléatoires. L'ordre est antérieur au lot.
+- Dans `table_stack()`, la phrase d'inférence vient après celle des effets aléatoires quand les panneaux n'ont pas le même sujet, parce que `merge_kind()` (`R/table_stack.R`) place d'abord les phrases que tous les panneaux portent, puis celles d'une partie des panneaux. L'ordre est antérieur au lot.
 - `table_continuous_lm()` garde « P-values: Satterthwaite t-test, cluster-robust df. ». Les tableaux descriptifs nomment le test de leurs valeurs p (décision du 2026-10-24), et le lot ne les touche pas.
 - Les clés françaises nouvelles (cinq sujets, treize lois, deux phrases d'AME) attendent la relecture d'Amal.
 

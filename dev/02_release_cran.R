@@ -2,10 +2,9 @@
 # 02_release_cran.R
 # Full CRAN release workflow for the spicy package
 #
-# 0.13.0 edition: the day-J sequence below encodes decisions 49-52
-# (dev/decisions_amal_2026-08.md). Target date: 2026-09-30 -- the
-# rolling 6-month update count drops to 5 that day (fallback window:
-# after October 11, count 4).
+# The day-J sequence. Decisions 49-52 (dev/decisions_amal_2026-08.md)
+# froze the Title and the Description at 0.13.0. Cadence: one CRAN
+# update a month at most (rule of 2026-11-18).
 # ==================================================
 
 library(devtools)
@@ -16,8 +15,11 @@ library(sessioninfo)
 
 # 00 PREFLIGHT GUARDS -------
 # - Local branch in sync:  git pull origin main
-# - CI matrix green on the last push (macOS + Ubuntu included):
+# - CI matrix green on the last push, read job by job. The R-devel job
+#   is continue-on-error: the run shows green when that job fails (it
+#   did on two pushes in a row on 2026-12-05).
 #     gh run list --workflow=R-CMD-check.yaml --limit 1
+#     gh run view <id> --json jobs --jq '.jobs[] | [.name, .conclusion] | @tsv'
 # - Stan pair guard (register n.297): the machine runs the MATCHED
 #   r-universe pair StanHeaders/rstan 2.39.0.9000. Do NOT let
 #   update.packages() reinstall CRAN StanHeaders alone before CRAN
@@ -25,22 +27,20 @@ library(sessioninfo)
 #   Stan tests are local-only, so this gates nothing on CRAN itself.
 
 # 01 DAY-J EDITS (one dedicated commit, BEFORE any check) -------
-# a. Version: 0.12.0.9000 -> 0.13.0 (kills the "large components" NOTE)
+# a. Version: x.y.z.9000 -> the release number (kills the "large
+#    components" NOTE). NEWS.md: the development heading takes the
+#    number too.
 usethis::use_version("minor")
-# b. DESCRIPTION Title  <- decision 50 (frozen wording):
-#      Publication-Ready Tables for Descriptive Statistics and
-#      Regression Models
-# c. DESCRIPTION Description <- decision 51 (frozen 125-word text in
-#    dev/decisions_amal_2026-08.md; wrap at 80 columns).
-# d. Sync R/spicy-package.R with the new Title/Description vocabulary
-#    (its roxygen title + @description still mirror the OLD text --
-#    addendum to decision 51), then:
+# b. DESCRIPTION Title and Description are frozen (decisions 50 and
+#    51): leave them, or sync R/spicy-package.R if one changes.
 devtools::document()
-# e. cran-comments.md: rewrite for 0.13.0 with the cadence sentence
-#    ("this release consolidates a full development cycle; the
-#    package has moved to a slower release cadence").
-# f. Spell check MUST run after the Description edit -- new words may
-#    need inst/WORDLIST additions:
+# c. README.md prints the citation with the version:
+devtools::build_readme()
+# d. cran-comments.md: rewrite for the release (test environments,
+#    check results, a short note on what changes). submit_cran() sends
+#    the file as it is: no line that is not true yet.
+# e. Spell check MUST run after the NEWS and DESCRIPTION edits -- new
+#    words may need inst/WORDLIST additions:
 devtools::spell_check()
 
 # 02 LOCAL BARRIER (on the edited tree) -------
@@ -51,7 +51,12 @@ devtools::test() # expect FAIL 0 (run tools/run_suite.R for the CSV)
 # most the incoming NOTE.
 #
 # (a) Strict. devtools::check() sets NOT_CRAN = "true" by default, so
-#     EVERY test runs, skip_on_cran() ones included (about 70 min).
+#     EVERY test runs, skip_on_cran() ones included. The Stan fixtures
+#     have no cache under R CMD check and are sampled again: about two
+#     hours in all. A fit that crashes R ends the tests with no summary
+#     (2026-12-06, after an RcppEigen update), so run the Stan files
+#     alone first, with a reporter that names each test:
+#     devtools::test(filter = "_stan|stan_", reporter = "location")
 withr::with_envvar(
   c(CLIPR_ALLOW = "FALSE"),
   devtools::check(remote = TRUE, manual = TRUE)
@@ -73,7 +78,9 @@ withr::with_envvar(
 #     own dependencies (testthat and the vignette builder stay). It
 #     catches a suggested package used without a guard in an example or
 #     a test, which (a) and (b) cannot see on a machine that has them
-#     all. Expected verdict: 0 errors.
+#     all. Expected verdict: 0 errors. R CMD check stops at the first
+#     example that fails: read which step each error names, fix, and
+#     run again until the examples of the last help page have run.
 withr::with_envvar(
   c(CLIPR_ALLOW = "FALSE"),
   devtools::check(
@@ -113,5 +120,5 @@ devtools::release()
 
 # 07 AFTER ACCEPTANCE -------
 # Immediately (standing rule):
-#   git tag v0.13.0 && git push origin v0.13.0
+#   git tag vX.Y.Z && git push origin vX.Y.Z
 # then run dev/03_post_release.R
