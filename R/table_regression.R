@@ -257,9 +257,10 @@
 #' share one column header when they have the same columns, and each opens
 #' with its own header otherwise (an odds ratio beside a coefficient, a
 #' multinomial model with its outcome categories in columns). Models with
-#' different outcomes that the labels of the panels do not name open each
-#' panel on an Outcome row, under its label row (`outcome_labels`), as the
-#' tables built alone do in [table_stack()]. `vcov`
+#' different outcomes whose panels are labeled "Model k" open each panel
+#' on an Outcome row, under its label row (`outcome_labels`), as the
+#' tables built alone do in [table_stack()]; a label given in the list or
+#' by `model_labels` takes no row. `vcov`
 #' and `cluster` lists give each panel its own estimator. Under
 #' `nested = TRUE`, the change statistics of each
 #' model sit in its own panel, labeled "vs" the model before it. The type
@@ -1289,11 +1290,13 @@
 #' @param outcome_labels The **Outcome body row**, which names the
 #'   outcome of each model under the column headers. `NULL` (default)
 #'   shows it when the models do not all have the same outcome and the
-#'   column headers do not name them: models named in the list or by
-#'   `model_labels`, or an outcome that several of the models share.
-#'   Otherwise the title (one outcome) or the column headers (the
-#'   outcomes of unnamed models, all different) name them, and the row
-#'   is left out. A character vector of length `length(models)` forces
+#'   column headers are spicy's own: `"Model 1"`, `"Model 2"`, ... for
+#'   unnamed models that share an outcome, or for the models a partly
+#'   named list leaves unnamed. Otherwise the row is left out: the title
+#'   names an outcome all the models share, the column headers name the
+#'   outcomes of unnamed models when they all differ, and labels given to
+#'   every model (in the list or by `model_labels`) head the columns as
+#'   typed. A character vector of length `length(models)` forces
 #'   the row with those values (the spanner stays as `"Model 1, ..."`
 #'   unless `model_labels` is also supplied), a single model included.
 #'   `FALSE` removes the row. With `layout = "stacked"`, the row opens
@@ -4346,15 +4349,27 @@ table_regression <- function(
   )
 
   # A table of models with different outcomes names them in its Outcome
-  # row when neither its title (which names a shared outcome) nor its
-  # column headers (the outcomes, when they are all distinct and the
-  # models unlabeled) do: it has no other place for them.
-  # `outcome_labels = FALSE` keeps the row out.
+  # row when its column headers are spicy's own: "Model 1", "Model 2", ...
+  # for unlabeled models that share an outcome, or for the slots a
+  # partly named list leaves unnamed. Unlabeled models whose outcomes
+  # all differ are headed by those outcomes. Labels the caller gave to
+  # every model (`model_labels`, or a name for each slot of `models`)
+  # head the columns and win: the table names its models as the caller
+  # did. A selection model beside another class keeps the row, which
+  # names its selection variable. `outcome_labels` forces the row, and
+  # `FALSE` keeps it out.
   if (is.null(outcome_labels) && n_models >= 2L) {
     dvs <- vapply(frames, function(f) f$info$dv %||% NA_character_, "")
+    slot_names <- names(models)
+    all_labeled <- !mn_exploded &&
+      (!is.null(model_labels) ||
+        (!is.null(slot_names) &&
+          all(!is.na(slot_names) & nzchar(slot_names))))
     if (
       length(unique(dvs)) > 1L &&
-        (!is.null(named_model_labels) || sel_mixed || anyDuplicated(dvs) > 0L)
+        (sel_mixed ||
+          (!all_labeled &&
+            (!is.null(named_model_labels) || anyDuplicated(dvs) > 0L)))
     ) {
       outcome_labels <- vapply(
         frames_render,

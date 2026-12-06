@@ -1941,31 +1941,39 @@ test_that("default show_columns context-aware: single keeps CI, multi drops it",
 })
 
 
-test_that("outcome_labels – NULL shows the row when DVs differ + names supplied", {
+test_that("outcome_labels = NULL: a row under spicy's headers, none under the caller's", {
   skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mt)
   m2 <- lm(hp ~ wt, data = mt)
-  # The column headers name the models, not their outcomes: the row does.
-  out <- table_regression(list("Step 1" = m1, "Step 2" = m2))
-  expect_true("Outcome" %in% out$Variable)
-  cells <- trimws(unlist(out[out$Variable == "Outcome", -1L]))
-  expect_true(all(c("mpg", "hp") %in% cells))
-  # FALSE removes it.
-  out0 <- table_regression(
-    list("Step 1" = m1, "Step 2" = m2),
-    outcome_labels = FALSE
-  )
-  expect_false("Outcome" %in% out0$Variable)
-  # Outcomes that several unnamed models share: "Model k" headers, a row.
   m3 <- lm(mpg ~ wt + hp, data = mt)
-  out3 <- table_regression(list(m1, m3, m2))
-  expect_true("Outcome" %in% out3$Variable)
-  # Explicit opt-in still works.
-  out2 <- table_regression(
+  has_row <- function(x) "Outcome" %in% x$Variable
+  # Every model labeled, in the list or by `model_labels`: the columns are
+  # headed as typed, and no row, even when two models share an outcome.
+  expect_false(has_row(table_regression(list("Step 1" = m1, "Step 2" = m2))))
+  expect_false(has_row(table_regression(
+    list(m1, m2),
+    model_labels = c("Step 1", "Step 2")
+  )))
+  expect_false(has_row(table_regression(list(A = m1, B = m3, C = m2))))
+  # A slot left unnamed is headed "Model k": the row names the outcomes.
+  part <- table_regression(list("Step 1" = m1, m2))
+  expect_true(has_row(part))
+  cells <- trimws(unlist(part[part$Variable == "Outcome", -1L]))
+  expect_true(all(c("mpg", "hp") %in% cells))
+  # Outcomes that several unnamed models share: "Model k" headers, a row.
+  expect_true(has_row(table_regression(list(m1, m3, m2))))
+  # Unnamed models whose outcomes all differ: the outcomes head the
+  # columns, and no row.
+  expect_false(has_row(table_regression(list(m1, m2))))
+  # Labels given force the row, and FALSE removes it.
+  expect_true(has_row(table_regression(
     list("Step 1" = m1, "Step 2" = m2),
     outcome_labels = c("Fuel", "Power")
-  )
-  expect_true("Outcome" %in% out2$Variable)
+  )))
+  expect_false(has_row(table_regression(
+    list(m1, m3, m2),
+    outcome_labels = FALSE
+  )))
 })
 
 test_that("the console prints the Outcome row across the columns of a model", {
@@ -1975,7 +1983,10 @@ test_that("the console prints the Outcome row across the columns of a model", {
     Wellbeing = lm(wellbeing_score ~ age + sex, data = sochealth),
     BMI = lm(bmi ~ age + sex, data = sochealth)
   )
-  shown <- capture.output(print(table_regression(models)))
+  shown <- capture.output(print(table_regression(
+    models,
+    outcome_labels = c("wellbeing_score", "bmi")
+  )))
   bare <- capture.output(print(table_regression(
     models,
     outcome_labels = FALSE
@@ -1991,9 +2002,9 @@ test_that("the console prints the Outcome row across the columns of a model", {
     outcome_labels = c("Well-being score (0 to 100)", "BMI")
   )))
   expect_match(long, "Well-being score (0 to 100)", fixed = TRUE, all = FALSE)
-  # Two models of one outcome: each names it.
+  # Two models of one outcome, unnamed: each names it.
   three <- capture.output(print(table_regression(
-    c(models, list(Age = lm(bmi ~ age, data = sochealth)))
+    unname(c(models, list(lm(bmi ~ age, data = sochealth))))
   )))
   row <- three[[grep("^ Outcome ", three)]]
   expect_length(gregexpr("bmi", row, fixed = TRUE)[[1L]], 2L)
@@ -2008,6 +2019,7 @@ test_that("tinytable and Word merge the Outcome row over each model", {
     Wellbeing = lm(wellbeing_score ~ age + sex, data = sochealth),
     BMI = lm(bmi ~ age + sex, data = sochealth)
   )
+  outcomes <- c("wellbeing_score", "bmi")
   # Side by side, the columns of each model (B, SE, p); stacked, the
   # columns of the panel (B, SE, LL, UL, p). The row comes first in the
   # body of a table, second in a panel, under its label row.
@@ -2015,7 +2027,12 @@ test_that("tinytable and Word merge the Outcome row over each model", {
     list(layout = "columns", rows = c(1L, 1L), cols = c(2L, 5L), n = 3L),
     list(layout = "stacked", rows = c(2L, 12L), cols = c(2L, 2L), n = 5L)
   )) {
-    tt <- table_regression(models, layout = case$layout, output = "tinytable")
+    tt <- table_regression(
+      models,
+      outcome_labels = outcomes,
+      layout = case$layout,
+      output = "tinytable"
+    )
     html <- tinytable::save_tt(tt, output = "html")
     for (k in 1:2) {
       expect_match(
@@ -2038,6 +2055,7 @@ test_that("tinytable and Word merge the Outcome row over each model", {
     p <- withr::local_tempfile(fileext = ".docx")
     table_regression(
       models,
+      outcome_labels = outcomes,
       layout = case$layout,
       output = "word",
       word_path = p
@@ -2086,11 +2104,12 @@ test_that("Excel merges the Outcome row over each model, out of the widths", {
   reg <- function(...) {
     function(p) table_regression(..., output = "excel", excel_path = p)
   }
+  outcomes <- c("wellbeing_score", "bmi")
   stack <- function(labels) {
     function(p) {
       table_stack(
-        A = table_regression(wb, outcome_labels = labels),
-        B = table_regression(bmi, outcome_labels = labels),
+        A = table_regression(wb, outcome_labels = labels[[1L]]),
+        B = table_regression(bmi, outcome_labels = labels[[2L]]),
         output = "excel",
         excel_path = p
       )
@@ -2099,13 +2118,17 @@ test_that("Excel merges the Outcome row over each model, out of the widths", {
   # The merged cells of the Outcome row, and the widths of the table
   # without the row: the label widens no column.
   for (case in list(
-    list(reg(models), reg(models, outcome_labels = FALSE), c("B5:D5", "E5:G5")),
     list(
-      reg(models, layout = "stacked"),
+      reg(models, outcome_labels = outcomes),
+      reg(models, outcome_labels = FALSE),
+      c("B5:D5", "E5:G5")
+    ),
+    list(
+      reg(models, layout = "stacked", outcome_labels = outcomes),
       reg(models, layout = "stacked", outcome_labels = FALSE),
       c("B6:F6", "B16:F16")
     ),
-    list(stack(NULL), stack(FALSE), c("B4:F4", "B14:F14")),
+    list(stack(outcomes), stack(c(FALSE, FALSE)), c("B4:F4", "B14:F14")),
     list(reg(bmi, outcome_labels = "Body mass index"), reg(bmi), "B5:F5")
   )) {
     with <- sheet(case[[1L]])
@@ -4189,8 +4212,8 @@ test_that("show_columns = \"none\": headers, labels and the Outcome row", {
     )))
     expect_false(any(grepl("…", out, fixed = TRUE)))
   }
-  # Different outcomes head the columns, or fill the Outcome row when the
-  # columns carry labels, which `outcome_labels = FALSE` removes.
+  # Different outcomes head the columns. Labels given to the models head
+  # them instead, and the Outcome row names the outcomes on request.
   d <- stats::na.omit(sochealth[c("bmi", "wellbeing_score", "age")])
   a <- stats::lm(bmi ~ age, data = d)
   b <- stats::lm(wellbeing_score ~ age, data = d)
@@ -4198,20 +4221,23 @@ test_that("show_columns = \"none\": headers, labels and the Outcome row", {
     names(table_regression(list(a, b), show_columns = "none")),
     c("Variable", "bmi", "wellbeing_score")
   )
-  labeled <- table_regression(list(A = a, B = b), show_columns = "none")
+  expect_false(
+    "outcome" %in%
+      as_structured(table_regression(
+        list(A = a, B = b),
+        show_columns = "none"
+      ))$body$.row_role
+  )
+  labeled <- table_regression(
+    list(A = a, B = b),
+    show_columns = "none",
+    outcome_labels = c("bmi", "wellbeing_score")
+  )
   st <- as_structured(labeled)
   expect_identical(st$body$.row_role[1L], "outcome")
   expect_identical(
     unname(st$outcome_labels_by_col),
     c("bmi", "wellbeing_score")
-  )
-  expect_false(
-    "outcome" %in%
-      as_structured(table_regression(
-        list(A = a, B = b),
-        show_columns = "none",
-        outcome_labels = FALSE
-      ))$body$.row_role
   )
   # Outcomes that repeat cannot head the columns: the row names them.
   rep_dv <- as_structured(table_regression(

@@ -328,13 +328,16 @@
 # typed views and the clipboard always run; `engines` adds the rich ones
 # ("tinytable", "flextable", "gt", "excel", "word"). An engine whose
 # package is missing is passed over rather than skipped, so the others
-# still run.
+# still run. `typed`: whether the caller labeled the panels (recycled),
+# whose labels then take no Outcome row; `FALSE` for spicy's own labels
+# ("Panel k", "Model k").
 .st_expect_oracle <- function(
   st,
   tabs,
   build_st = NULL,
   build_k = NULL,
-  engines = character(0)
+  engines = character(0),
+  typed = TRUE
 ) {
   own <- attr(st, "panel_rows")
   sec <- attr(st, "section_rows")
@@ -342,7 +345,11 @@
   n <- length(tabs)
   # The tables alone as the stack opens them: an Outcome row where its
   # rule gives one, which each engine then writes as for the table.
-  opened <- spicy:::.stack_outcome_rows(tabs, names(attr(st, "panels")))
+  opened <- spicy:::.stack_outcome_rows(
+    tabs,
+    names(attr(st, "panels")),
+    rep_len(typed, n)
+  )
   for (k in seq_len(n)) {
     if (!is.null(build_k) && !identical(opened[[k]], tabs[[k]])) {
       build_k[[k]] <- local({
@@ -1252,7 +1259,6 @@ test_that("a stack split by width repeats a group and drops empty rows", {
     c(
       "Variable",
       "Employment:",
-      "Outcome",
       "(Intercept)",
       "age",
       "sex:",
@@ -2102,12 +2108,18 @@ test_that("a table of table_regression_uv() is a panel", {
   uv <- table_regression_uv(d, outcome = bmi, predictors = c(age, sex))
   t_glm <- table_regression(.st_glm())
   st <- table_stack(Screen = uv, Dentist = t_glm)
-  # The screen opens on the Outcome row of its outcome.
+  # Under the label given, the screen is the table built.
+  expect_identical(attr(st, "panels")$Screen, uv)
+  .st_expect_oracle(st, list(uv, t_glm))
+  # Under a label of the stack's own ("Panel k": two panels share an
+  # outcome), it opens on the Outcome row of its outcome.
+  t_bmi <- table_regression(.st_lm())
+  st3 <- table_stack(uv, t_glm, t_bmi)
   expect_identical(
-    attr(st, "panels")$Screen,
+    attr(st3, "panels")[[1L]],
     spicy:::.reg_add_outcome_row(uv, "bmi")
   )
-  .st_expect_oracle(st, list(uv, t_glm))
+  .st_expect_oracle(st3, list(uv, t_glm, t_bmi), typed = FALSE)
   # The title the screen builds is not a label; its outcome is.
   expect_false(attr(uv, "spicy_title_typed"))
   expect_identical(
@@ -2149,7 +2161,10 @@ test_that("the console prints the Outcome row of a panel across its columns", {
   printed <- function(...) capture.output(print(table_stack(...)))
   m1 <- stats::lm(mpg ~ wt, data = mtcars)
   m2 <- stats::lm(qsec ~ wt, data = mtcars)
-  side <- table_regression(list(A = m1, B = m2))
+  side <- table_regression(
+    list(A = m1, B = m2),
+    outcome_labels = c("mpg", "qsec")
+  )
   bare <- table_regression(list(A = m1, B = m2), outcome_labels = FALSE)
   shown <- printed(First = side, Second = side)
   at <- grep("^ Outcome ", shown)
@@ -2157,20 +2172,24 @@ test_that("the console prints the Outcome row of a panel across its columns", {
   # The outcomes widen no column.
   expect_identical(shown[-at], printed(First = bare, Second = bare))
   # A panel of one model: its label over all its columns, the label given
-  # or the one the stack gives.
+  # or the one the stack gives under its own labels ("Panel k": two
+  # panels share an outcome).
   one <- printed(
-    A = table_regression(.st_lm(), outcome_labels = "Body mass index"),
-    B = table_regression(.st_glm())
+    table_regression(.st_lm(), outcome_labels = "Body mass index"),
+    table_regression(.st_glm()),
+    table_regression(.st_lm())
   )
   at <- grep("^ Outcome ", one)
-  expect_length(at, 2L)
+  expect_length(at, 3L)
   expect_match(one[[at[[1L]]]], "Body mass index", fixed = TRUE)
   expect_match(one[[at[[2L]]]], "dentist_12m", fixed = TRUE)
+  expect_match(one[[at[[3L]]]], "bmi", fixed = TRUE)
   expect_identical(
     one[-at],
     printed(
-      A = table_regression(.st_lm(), outcome_labels = FALSE),
-      B = table_regression(.st_glm(), outcome_labels = FALSE)
+      table_regression(.st_lm(), outcome_labels = FALSE),
+      table_regression(.st_glm(), outcome_labels = FALSE),
+      table_regression(.st_lm(), outcome_labels = FALSE)
     )
   )
 })
@@ -2221,21 +2240,35 @@ test_that("panels of models with different outcomes open on an Outcome row", {
     list(rows = rows, labels = unname(lab[!is.na(lab)]))
   }
   models <- list(BMI = .st_lm(), Dentist = .st_glm())
-  st <- outcomes(stacked(models))
-  # The first row of each panel, under its label row.
+  # Outcomes repeated over unnamed models label no panel: "Model k", and
+  # a row each, the first row of its panel, under its label row.
+  rep3 <- c(unname(models), list(.st_lm()))
+  st <- outcomes(stacked(rep3))
   expect_identical(
     st$rows,
-    unname(vapply(attr(stacked(models), "panel_rows"), min, integer(1)))
+    unname(vapply(attr(stacked(rep3), "panel_rows"), min, integer(1)))
   )
-  expect_identical(st$labels, c("bmi", "dentist_12m"))
+  expect_identical(st$labels, c("bmi", "dentist_12m", "bmi"))
+  .st_expect_oracle(
+    stacked(rep3),
+    lapply(rep3, table_regression),
+    typed = FALSE
+  )
+  # Panels the caller named take no row; a slot left unnamed does.
+  expect_length(outcomes(stacked(models))$rows, 0L)
+  expect_length(
+    outcomes(stacked(rep3, model_labels = c("A", "B", "C")))$rows,
+    0L
+  )
+  part <- outcomes(stacked(list(BMI = .st_lm(), .st_glm())))
+  expect_length(part$rows, 1L)
+  expect_identical(part$labels, "dentist_12m")
   # The outcomes label the panels, or the models share one: no row.
   expect_length(outcomes(stacked(unname(models)))$rows, 0L)
-  same <- list(A = .st_lm(), B = stats::lm(bmi ~ age, data = .st_data()))
+  same <- list(.st_lm(), stats::lm(bmi ~ age, data = .st_data()))
   expect_length(outcomes(stacked(same))$rows, 0L)
-  # Outcomes repeated over unnamed models label no panel: a row each.
-  expect_length(outcomes(stacked(c(unname(models), list(.st_lm()))))$rows, 3L)
   # FALSE removes the rows; labels given replace the outcomes.
-  expect_length(outcomes(stacked(models, outcome_labels = FALSE))$rows, 0L)
+  expect_length(outcomes(stacked(rep3, outcome_labels = FALSE))$rows, 0L)
   expect_identical(
     outcomes(stacked(
       models,
@@ -2245,9 +2278,9 @@ test_that("panels of models with different outcomes open on an Outcome row", {
   )
   # A multinomial panel labels its row once.
   skip_if_not_installed("nnet")
-  mn <- outcomes(stacked(list(Health = .st_lm(), Employment = .st_mn())))
-  expect_length(mn$rows, 2L)
-  expect_identical(mn$labels, c("bmi", "employment_status"))
+  mn <- outcomes(stacked(list(Health = .st_lm(), .st_mn())))
+  expect_length(mn$rows, 1L)
+  expect_identical(mn$labels, "employment_status")
 })
 
 test_that("a stack builds each panel once, its messages given once", {
@@ -2317,33 +2350,53 @@ test_that("table_stack() opens its panels on an Outcome row by the same rule", {
   }
   t1 <- table_regression(.st_lm())
   t2 <- table_regression(.st_glm())
-  # Different outcomes, panels named: a row each, labeled by the outcome.
-  st <- table_stack(A = t1, B = t2)
-  expect_identical(unname(label_of(st)), c("bmi", "dentist_12m"))
+  t3 <- table_regression(stats::lm(bmi ~ age, data = .st_data()))
+  # Different outcomes, two panels of one outcome: "Panel k", and a row
+  # each, labeled by the outcome.
+  st <- table_stack(t1, t2, t3)
+  expect_identical(
+    names(attr(st, "panels")),
+    spicy_fmt("label_panel_name", 1:3)
+  )
+  expect_identical(unname(label_of(st)), c("bmi", "dentist_12m", "bmi"))
+  # Labels the caller gave, in `...`, by `panel_labels` or by a title:
+  # no row.
+  expect_length(rows(table_stack(A = t1, B = t2, C = t3)), 0L)
+  expect_length(
+    rows(table_stack(t1, t2, t3, panel_labels = c("A", "B", "C"))),
+    0L
+  )
+  titled <- table_regression(.st_glm(), title = "Dental visits")
+  expect_identical(
+    unname(label_of(table_stack(t1, titled, t3))),
+    c("bmi", NA, "bmi")
+  )
   # Panels labeled by their outcomes, or one outcome: no row.
   expect_length(rows(table_stack(t1, t2)), 0L)
-  t3 <- table_regression(stats::lm(bmi ~ age, data = .st_data()))
-  expect_length(rows(table_stack(A = t1, B = t3)), 0L)
+  expect_length(rows(table_stack(t1, t3)), 0L)
   # The choice made at the build wins: FALSE takes none, a label stays.
   off <- table_regression(.st_lm(), outcome_labels = FALSE)
   expect_identical(
-    unname(label_of(table_stack(A = off, B = t2))),
-    c(NA, "dentist_12m")
+    unname(label_of(table_stack(off, t2, t3))),
+    c(NA, "dentist_12m", "bmi")
   )
   own <- table_regression(.st_lm(), outcome_labels = "Body mass index")
   expect_identical(
     unname(label_of(table_stack(A = own, B = t2))),
-    c("Body mass index", "dentist_12m")
+    c("Body mass index", NA)
   )
   # A panel of several outcomes keeps its own row and counts: the panel
   # of bmi alone beside it takes one.
-  side <- table_regression(list(X = .st_lm(), Y = .st_glm()))
-  st <- table_stack(S = side, B = t3)
+  side <- table_regression(
+    list(X = .st_lm(), Y = .st_glm()),
+    outcome_labels = c("bmi", "dentist_12m")
+  )
+  st <- table_stack(side, t3)
   expect_identical(
-    as_structured(attr(st, "panels")$S),
+    as_structured(attr(st, "panels")[[1L]]),
     as_structured(side)
   )
-  expect_identical(unname(label_of(st)[["B"]]), "bmi")
+  expect_identical(unname(label_of(st)[[2L]]), "bmi")
 })
 
 test_that("the stacked layout and table_stack() build the same table", {
@@ -2362,21 +2415,36 @@ test_that("the stacked layout and table_stack() build the same table", {
     Survival = .st_cox()
   )
   same <- list(A = stats::lm(bmi ~ age, data = d), B = .st_lm())
+  # Each set, and the Outcome rows its panels open on: under "Model k",
+  # the tables given to table_stack() carry them, as `panel_labels` are
+  # the caller's.
   sets <- list(
-    fits,
-    unname(fits),
-    same,
-    unname(same),
-    list(fits$BMI, fits$Dentist, same$A)
+    list(fits, NULL),
+    list(unname(fits), NULL),
+    list(same, NULL),
+    list(unname(same), NULL),
+    list(
+      list(fits$BMI, fits$Dentist, same$A),
+      c("bmi", "dentist_12m", "bmi")
+    )
   )
   printed <- function(x) {
     attr(x, "title") <- NULL
     capture.output(print(x))
   }
   cells <- function(x) lapply(seq_along(x), function(j) x[[j]])
-  for (models in sets) {
+  for (set in sets) {
+    models <- set[[1L]]
     st <- table_regression(models, layout = "stacked")
-    tabs <- unname(lapply(models, table_regression))
+    tabs <- if (is.null(set[[2L]])) {
+      unname(lapply(models, table_regression))
+    } else {
+      unname(Map(
+        function(m, lab) table_regression(m, outcome_labels = lab),
+        models,
+        set[[2L]]
+      ))
+    }
     alt <- table_stack(!!!tabs, panel_labels = names(attr(st, "panels")))
     expect_identical(cells(alt), cells(st))
     expect_identical(printed(alt), printed(st))

@@ -167,9 +167,12 @@ test_that("the Typst source of two models with their CI", {
   )
   # `education` is an ordered factor: the message on its contrasts is
   # shown once per session, so it depends on the files run before this one.
+  # The Outcome row spans the columns of each model, which Typst measures
+  # with none of them.
   typ <- suppressMessages(.tw_typst(table_regression(
     m,
     show_columns = c("b", "ci", "p"),
+    outcome_labels = c("wellbeing_score", "bmi"),
     output = "tinytable"
   )))
   expect_snapshot(cat(typ))

@@ -629,11 +629,13 @@ are outcome categories or equations, relabeled via
 \item{outcome_labels}{The \strong{Outcome body row}, which names the
 outcome of each model under the column headers. \code{NULL} (default)
 shows it when the models do not all have the same outcome and the
-column headers do not name them: models named in the list or by
-\code{model_labels}, or an outcome that several of the models share.
-Otherwise the title (one outcome) or the column headers (the
-outcomes of unnamed models, all different) name them, and the row
-is left out. A character vector of length \code{length(models)} forces
+column headers are spicy's own: \code{"Model 1"}, \code{"Model 2"}, ... for
+unnamed models that share an outcome, or for the models a partly
+named list leaves unnamed. Otherwise the row is left out: the title
+names an outcome all the models share, the column headers name the
+outcomes of unnamed models when they all differ, and labels given to
+every model (in the list or by \code{model_labels}) head the columns as
+typed. A character vector of length \code{length(models)} forces
 the row with those values (the spanner stays as \code{"Model 1, ..."}
 unless \code{model_labels} is also supplied), a single model included.
 \code{FALSE} removes the row. With \code{layout = "stacked"}, the row opens
@@ -1254,9 +1256,10 @@ else the outcomes when they all differ, else "Model k". The panels
 share one column header when they have the same columns, and each opens
 with its own header otherwise (an odds ratio beside a coefficient, a
 multinomial model with its outcome categories in columns). Models with
-different outcomes that the labels of the panels do not name open each
-panel on an Outcome row, under its label row (\code{outcome_labels}), as the
-tables built alone do in \code{\link[=table_stack]{table_stack()}}. \code{vcov}
+different outcomes whose panels are labeled "Model k" open each panel
+on an Outcome row, under its label row (\code{outcome_labels}), as the
+tables built alone do in \code{\link[=table_stack]{table_stack()}}; a label given in the list or
+by \code{model_labels} takes no row. \code{vcov}
 and \code{cluster} lists give each panel its own estimator. Under
 \code{nested = TRUE}, the change statistics of each
 model sit in its own panel, labeled "vs" the model before it. The type

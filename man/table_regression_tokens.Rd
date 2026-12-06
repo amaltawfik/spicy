@@ -166,8 +166,8 @@ the rows are the fit statistics of \code{show_fit_stats}, in its order,
 the change rows of \code{nested = TRUE} included. The title is the one of
 the full table; the note keeps what describes the models and their
 fit, and leaves out what describes coefficients. Models with
-different outcomes get an Outcome row when the column headers do not
-name them (\code{outcome_labels = FALSE} removes it). \code{"none"} goes alone, and
+different outcomes get an Outcome row by the rule of \code{outcome_labels}
+(\code{outcome_labels = FALSE} removes it). \code{"none"} goes alone, and
 \code{show_fit_stats = FALSE} is refused with it, as is \code{layout = "stacked"}; an empty \code{show_columns} (\code{character(0)}, \code{FALSE}) is an
 error that points to \code{"none"}. The arguments that act on coefficients
 only are ignored, with one \code{spicy_ignored_arg} warning naming those

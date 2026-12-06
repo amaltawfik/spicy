@@ -76,7 +76,6 @@
                      ──────────────────  ────────────── 
        Variable    │   B     SE     p      B     SE   p 
       ─────────────┼────────────────────────────────────
-       Outcome     │        mpg                         
        (Intercept) │ 37.29  1.88  <.001                 
        wt          │ -5.34  0.56  <.001                 
        ar1         │                      0.57  0.12  – 
@@ -92,19 +91,18 @@
     Output
       Régression — comparaison de modèles
       
-                                     OLS                AR       
-                             ───────────────────  ────────────── 
-       Variable            │   B     ES     p       B     ES   p 
-      ─────────────────────┼─────────────────────────────────────
-       Variable dépendante │         mpg                         
-       (Intercept)         │ 37,29  1,88  <0,001                 
-       wt                  │ -5,34  0,56  <0,001                 
-       ar1                 │                       0,57  0,12  – 
-       intercept           │                       2,41  0,15  – 
-      ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-       n                   │ 32                   48             
-       R²                  │  0,75                  –            
-       R² ajusté           │  0,74                  –            
+                             OLS                AR       
+                     ───────────────────  ────────────── 
+       Variable    │   B     ES     p       B     ES   p 
+      ─────────────┼─────────────────────────────────────
+       (Intercept) │ 37,29  1,88  <0,001                 
+       wt          │ -5,34  0,56  <0,001                 
+       ar1         │                       0,57  0,12  – 
+       intercept   │                       2,41  0,15  – 
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+       n           │ 32                   48             
+       R²          │  0,75                  –            
+       R² ajusté   │  0,74                  –            
       
       Note. OLS : régression linéaire ; AR : régression. Erreurs standards : OLS : classiques (MCO). AR : Estimations, erreurs standards, tests et intervalles tels que rendus par broom::tidy().
 

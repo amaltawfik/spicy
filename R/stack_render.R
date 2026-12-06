@@ -25,10 +25,12 @@
 
 # The Outcome row of the panels, by the rule of the models side by side:
 # when the outcomes differ from one panel to another and the labels of
-# the panels do not name them, a panel of one outcome opens on a row
-# that names it. A panel with an Outcome row keeps it; a table built with
+# the panels are spicy's own ("Panel k", "Model k"), a panel of one
+# outcome opens on a row that names it. A label the caller gave
+# (`typed`, one flag per panel) wins: its panel takes no row. A panel
+# with an Outcome row keeps it; a table built with
 # `outcome_labels = FALSE` takes none.
-.stack_outcome_rows <- function(tables, panel_labels) {
+.stack_outcome_rows <- function(tables, panel_labels, typed = NULL) {
   outcomes <- lapply(tables, function(t) {
     unique(attr(t, "outcome", exact = TRUE))
   })
@@ -38,11 +40,13 @@
   ) {
     return(tables)
   }
+  typed <- typed %||% rep(FALSE, length(tables))
   for (k in seq_along(tables)) {
     t <- tables[[k]]
     role <- attr(t, "structured", exact = TRUE)$body$.row_role
     if (
-      length(outcomes[[k]]) == 1L &&
+      !typed[[k]] &&
+        length(outcomes[[k]]) == 1L &&
         !anyNA(outcomes[[k]]) &&
         !isFALSE(attr(t, "spicy_outcome_row", exact = TRUE)) &&
         !"outcome" %in% role

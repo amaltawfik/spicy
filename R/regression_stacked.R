@@ -518,10 +518,18 @@
 # of the side-by-side table: `model_labels`, else the names of `models`
 # (an unnamed slot filled with its default), else the outcomes when they
 # all differ (their display, or their names when two displays coincide),
-# else "Model k".
+# else "Model k". Attribute "typed": the panels the caller labeled
+# (`model_labels`, a name in `models`), whose label wins over an Outcome
+# row (`.stack_outcome_rows()`).
 .reg_stacked_panel_labels <- function(models, model_labels, frames) {
   lab <- .resolve_model_labels(models, model_labels)
   if (!is.null(lab)) {
+    nms <- names(models)
+    attr(lab, "typed") <- if (is.null(model_labels)) {
+      !is.na(nms) & nzchar(nms)
+    } else {
+      rep(TRUE, length(lab))
+    }
     return(lab)
   }
   n <- length(models)

@@ -56,12 +56,12 @@
 #' rows of a panel follow, in the order of its table: coefficients, blocks
 #' (thresholds, random effects, components), fit statistics.
 #'
-#' When the panels have different outcomes and their labels do not name
-#' them (labels given in `...`, by `panel_labels` or by a title), a panel
-#' of one outcome opens on an "Outcome" row under its label row, by the
-#' rule of `outcome_labels` in [table_regression()]. A panel that has its
-#' own Outcome row keeps it, and a table built with
-#' `outcome_labels = FALSE` takes none.
+#' When the panels have different outcomes and a panel is labeled
+#' "Panel k", that panel opens on an "Outcome" row under its label row
+#' when it has one outcome, by the rule of `outcome_labels` in
+#' [table_regression()]. A label you gave (in `...`, by `panel_labels`
+#' or by a title) takes no row. A panel that has its own Outcome row
+#' keeps it, and a table built with `outcome_labels = FALSE` takes none.
 #'
 #' When every panel has the same column headers, one header heads the
 #' whole table. Otherwise the header of the first panel heads it and each
@@ -622,21 +622,27 @@ table_stack <- function(
   old <- .stack_language_options(tables)
   on.exit(options(old), add = TRUE)
   outcomes <- .stack_panel_outcomes(tables)
+  title_typed <- vapply(
+    tables,
+    function(t) {
+      title_t <- attr(t, "title", exact = TRUE)
+      isTRUE(attr(t, "spicy_title_typed", exact = TRUE)) &&
+        is.character(title_t) &&
+        length(title_t) == 1L &&
+        nzchar(title_t)
+    },
+    logical(1),
+    USE.NAMES = FALSE
+  )
   out <- vapply(
     seq_len(n),
     function(k) {
-      title_k <- attr(tables[[k]], "title", exact = TRUE)
       if (named[[k]]) {
         dot_names[[k]]
       } else if (!is.null(panel_labels)) {
         panel_labels[[k]]
-      } else if (
-        isTRUE(attr(tables[[k]], "spicy_title_typed", exact = TRUE)) &&
-          is.character(title_k) &&
-          length(title_k) == 1L &&
-          nzchar(title_k)
-      ) {
-        title_k
+      } else if (title_typed[[k]]) {
+        attr(tables[[k]], "title", exact = TRUE)
       } else if (!is.null(outcomes)) {
         outcomes[[k]]
       } else {
@@ -659,6 +665,10 @@ table_stack <- function(
       call = call
     )
   }
+  # The panels the caller labeled (a name in `...`, `panel_labels`, a
+  # typed title): their label wins over an Outcome row. Read and removed
+  # by `.table_stack_impl()`.
+  attr(out, "typed") <- named | !is.null(panel_labels) | title_typed
   out
 }
 
@@ -721,7 +731,11 @@ table_stack <- function(
   on.exit(options(old), add = TRUE)
   pushed <- .style_restore(tables[[1L]])
   on.exit(.style_end(pushed), add = TRUE)
-  tables <- .stack_outcome_rows(tables, panel_labels)
+  # Which panels the caller labeled (`.stack_panel_labels()`,
+  # `.reg_stacked_panel_labels()`): the Outcome rows need it, nothing else.
+  typed <- attr(panel_labels, "typed", exact = TRUE)
+  attr(panel_labels, "typed") <- NULL
+  tables <- .stack_outcome_rows(tables, panel_labels, typed)
   note_txt <- .stack_note(
     tables,
     panel_labels,
