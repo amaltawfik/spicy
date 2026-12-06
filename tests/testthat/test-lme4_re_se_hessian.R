@@ -482,7 +482,17 @@ test_that("a correlation and an intercept at 0 keep the SE of glmmTMB", {
     REML = TRUE,
     control = .tight_tmb()
   )
-  .expect_tmb_agrees(f1, t1)
+  # The glmmTMB fit asks nlminb for a tolerance it cannot reach, and where
+  # it stops varies: on R-devel (Ubuntu) its SEs came up to 7e-5 away
+  # from ours in two CI runs of 2026-12-05, after three that passed, and
+  # ours had not moved. The dense likelihood is evaluated at the lmer
+  # optimum and carries the tight comparison.
+  .expect_tmb_agrees(f1, t1, tolerance = 1e-3)
+  expect_equal(
+    sqrt(diag(spicy:::.merMod_re_sdcor_vcov(f1))),
+    .dense_se(f1),
+    tolerance = 1e-5
+  )
 })
 
 
