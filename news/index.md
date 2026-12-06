@@ -205,8 +205,9 @@ their coefficients.
     [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model with
     contrasts of its own, and a single cluster.
   - A token that no model can fill: `show_fit_stats = "icc"` without a
-    mixed model, `"r2_change"` without `nested = TRUE`,
-    `show_columns = "n"` outside
+    mixed model, `"r2_change"` without `nested = TRUE`, a
+    pseudo-R-squared for a survey-design model, `show_columns = "n"`,
+    `"r2"`, or `"adj_r2"` outside
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md).
   - A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
@@ -284,11 +285,23 @@ their coefficients.
 - Titles and notes name the statistical method, never the package that
   computes it, and titles spell the model by its family and link:
   “Linear mixed-effects regression” without “(glmmTMB)”,
-  “Negative-binomial GAM”, “IV regression (2SLS)”.
+  “Negative-binomial GAM”, “IV regression (2SLS)”. The hint to refit an
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model with lmerTest
+  is a message, shown once per session.
 
 - The note names a standard-error estimator the same way for every
   class: “classical (Fisher information)”, “classical (OLS)”,
-  “cluster-robust”. “Wald asymptotic (z)” is gone.
+  “cluster-robust”. “Wald asymptotic (z)” is gone, and a
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+  fitted with `cluster` or `robust = TRUE` names its robust variance:
+  “cluster-robust (Lin-Wei)”, “robust (Huber)”.
+
+- The note names the weights and the offset of a model as its call wrote
+  them (“Weights: w. Offset: log(t).”). It says what the intercept
+  estimates under `exponentiate = TRUE` (the baseline odds, risk, rate,
+  or mean), and that the AME of a mixed model are conditional on its
+  estimated random effects.
 
 - The note names the distribution behind the columns shown: “P-values
   and CIs: t distribution with Satterthwaite df.” The `note_pvalues_*`
@@ -565,6 +578,12 @@ output may still change.
 
 - Average marginal effects:
 
+  - The AME cells stay empty, with a warning, when the data changed
+    after the fit (rows dropped, values recoded). The AME were averaged
+    over the new data.
+  - A variable that enters the model only through
+    [`offset()`](https://rdrr.io/r/stats/offset.html) no longer has an
+    AME row.
   - [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html): the
     standard errors were several times too large or too small, and are
     corrected.
@@ -582,7 +601,8 @@ output may still change.
   - [`lm()`](https://rdrr.io/r/stats/lm.html) under a cluster-robust
     `vcov`: the Satterthwaite degrees of freedom hold whatever the
     formula ([`I()`](https://rdrr.io/r/base/AsIs.html),
-    [`poly()`](https://rdrr.io/r/stats/poly.html), splines).
+    [`poly()`](https://rdrr.io/r/stats/poly.html), splines), and for
+    `"ame_p"` or `"ame_ci"` shown without `"ame"`.
   - [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
     [`ols()`](https://rdrr.io/pkg/rms/man/ols.html), and
     [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) under

@@ -1852,10 +1852,10 @@ table_regression(list(m1, m2, m3), nested = TRUE)
 A [`glm()`](https://rdrr.io/r/stats/glm.html) with `family = gaussian`
 and `link = "identity"` is mathematically equivalent to
 [`lm()`](https://rdrr.io/r/stats/lm.html) but lacks the variance-
-explained effect-size family (`partial_f2 / η² / ω²`) and the
-Satterthwaite-corrected AME path. Following the *transparency over
-rejection* rule, spicy accepts the fit and emits a `spicy_caveat`
-suggesting a refit with [`lm()`](https://rdrr.io/r/stats/lm.html).
+explained effect-size family (`partial_f2 / η² / ω²`). Following the
+*transparency over rejection* rule, spicy accepts the fit and emits a
+`spicy_caveat` suggesting a refit with
+[`lm()`](https://rdrr.io/r/stats/lm.html).
 
 ## Mixed-effects models
 

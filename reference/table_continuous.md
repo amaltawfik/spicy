@@ -982,7 +982,9 @@ frequency weight is a number of copies, so the weighted SMD is **not
 invariant to the scale of the weights** (multiplying every weight by ten
 moves it, as it moves the `SD` column). `rescale = TRUE` normalizes the
 weights to sum to *n*, restores scale invariance, and is the form to use
-for sampling weights until the dedicated survey-design functions land.
+for sampling weights:
+[`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
+has no `smd`.
 
 A cell is an en-dash when the diagnostic applies but cannot be
 estimated: both groups constant at different values (an infinite
