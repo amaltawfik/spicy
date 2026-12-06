@@ -1514,13 +1514,9 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
     vcov = "CR2"
   )
 }
-#> Registered S3 methods overwritten by 'clubSandwich':
-#>   method                from    
-#>   bread.iv_robust       estimatr
-#>   bread.lm_robust       estimatr
-#>   bread.mlm             sandwich
-#>   model.frame.iv_robust estimatr
-#>   model.frame.lm_robust estimatr
+#> Registered S3 method overwritten by 'clubSandwich':
+#>   method    from    
+#>   bread.mlm sandwich
 #> Continuous outcomes by group
 #> 
 #>                     M                     95% CI                           
