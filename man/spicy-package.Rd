@@ -430,11 +430,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Amal Tawfik \email{amal.tawfik@hesav.ch} (\href{https://orcid.org/0009-0006-2422-1555}{ORCID}) (\href{https://ror.org/04j47fz63}{ROR}) [copyright holder]
+\strong{Maintainer}: Amal Tawfik \email{amal.tawfik@hesav.ch} (\href{https://orcid.org/0009-0006-2422-1555}{ORCID}) (ROR: 04j47fz63, \verb{https://ror.org/04j47fz63}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Amal Tawfik \email{amal.tawfik@hesav.ch} (\href{https://orcid.org/0009-0006-2422-1555}{ORCID}) (\href{https://ror.org/04j47fz63}{ROR}) [copyright holder]
+  \item Amal Tawfik \email{amal.tawfik@hesav.ch} (\href{https://orcid.org/0009-0006-2422-1555}{ORCID}) (ROR: 04j47fz63, \verb{https://ror.org/04j47fz63}) [copyright holder]
 }
 
 }
