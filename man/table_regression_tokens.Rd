@@ -499,13 +499,14 @@ tokens need
 }
 
 \examples{
+\dontshow{if (requireNamespace("marginaleffects", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 fit <- lm(mpg ~ wt + hp, data = mtcars)
 print(table_regression(
   fit,
   show_columns = c("all_b", "ame"),
   show_fit_stats = c("nobs", "r2", "sigma", "aic")
 ))
-
+\dontshow{\}) # examplesIf}
 }
 \references{
 \if{latex}{\out{\raggedright{}}}American Psychological Association (2020). \emph{Publication manual of the

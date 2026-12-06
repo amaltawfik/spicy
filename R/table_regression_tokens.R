@@ -472,7 +472,7 @@
 #'   the pages of the model families listed under *Pages by model family*
 #'   in [table_regression()].
 #'
-#' @examples
+#' @examplesIf requireNamespace("marginaleffects", quietly = TRUE)
 #' fit <- lm(mpg ~ wt + hp, data = mtcars)
 #' print(table_regression(
 #'   fit,
