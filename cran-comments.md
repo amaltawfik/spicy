@@ -1,6 +1,8 @@
 ## Test environments
 
 * Local: Windows 11, R 4.6.2 (with and without the suggested packages)
+* GitHub Actions: Windows (R-release), macOS (R-release), Ubuntu
+  (R-release, R-devel, R-oldrel-1)
 
 ## R CMD check results
 
