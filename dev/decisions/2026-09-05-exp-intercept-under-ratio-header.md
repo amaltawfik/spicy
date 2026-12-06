@@ -118,7 +118,8 @@ qu'un réglage de l'utilisateur.
 
 - Une phrase de plus dans la note d'un tableau exponentié qui montre
   son intercept.
-- Un intercept renommé par `labels` garde « (Intercept) » dans la note.
+- Un intercept renommé par `labels` porte ce libellé dans la note
+  (ajout du 2026-11-13, plus haut).
 
 ## Pointeurs
 

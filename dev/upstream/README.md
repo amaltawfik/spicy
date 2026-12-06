@@ -9,7 +9,7 @@ listés pour mémoire.
 | Cible | Rapport | Date | Statut (2026-11-13) | Dossier |
 |---|---|---|---|---|
 | survey 4.5 | courriel au mainteneur : deff() sur svyby, svychisq() sur plans répliqués | 2026-08-21 | envoyé, sans réponse | [survey-4.5-deff-svyby-svychisq-report.md](survey-4.5-deff-svyby-svychisq-report.md) |
-| quantreg 6.1 | courriel au mainteneur : nobs() absente, cluster bootstrap | 2026-07-23 | envoyé, sans réponse | [quantreg-nobs-bic-boot-cluster.md](quantreg-nobs-bic-boot-cluster.md) |
+| quantreg 6.1 | courriel au mainteneur : nobs() absente, cluster bootstrap | 2026-07-23 | envoyé | [quantreg-nobs-bic-boot-cluster.md](quantreg-nobs-bic-boot-cluster.md) |
 | DescTools | [#184](https://github.com/AndriSignorell/DescTools/issues/184) SomersDelta ASE | 2026-07-23 | ouvert | [desctools-somersdelta-row-ase.md](desctools-somersdelta-row-ase.md) |
 | parameters | [#1243](https://github.com/easystats/parameters/issues/1243) standardize_parameters posthoc, brmsfit | 2026-07-22 | fermé 2026-11-05 par la PR #1292 | [parameters-standardize-posthoc-brmsfit.md](parameters-standardize-posthoc-brmsfit.md) |
 | merDeriv | [#10](https://github.com/nctingwang/merDeriv/issues/10) vcov(full = TRUE) cubique | 2026-07-22 | ouvert | [merderiv-vcov-full-cubic-cost.md](merderiv-vcov-full-cubic-cost.md) |
@@ -20,7 +20,7 @@ listés pour mémoire.
 | performance | [#937](https://github.com/easystats/performance/issues/937) check_singularity.lme() à plusieurs niveaux | 2026-08-21 | corrigé upstream 2026-09-27, PR #953, dans performance 0.19.0 (CRAN) | — |
 | tableone | [#114](https://github.com/kaz-yos/tableone/issues/114) SMD catégoriel faux sur niveaux disjoints | 2026-08-21 | ouvert | — |
 | data.table | [#7887](https://github.com/Rdatatable/data.table/issues/7887) as.data.table() récursif sur Surv | 2026-08-23 | ouvert | — |
-| covr | [#641](https://github.com/r-lib/covr/issues/641) package_coverage() et pkgload::load_all() | 2026-08-23 | fermé 2026-11-08 par la PR #695, pas encore sur CRAN (covr 3.6.5) | — |
+| covr | [#641](https://github.com/r-lib/covr/issues/641) package_coverage() et pkgload::load_all() | 2026-08-23 | fermé 2026-11-08 par la PR #695, corrigé depuis covr 4.0.0 (CRAN, 2026-11-16) ; enveloppe retirée de `tools/coverage.R` le 2026-12-05 | — |
 | ordinal 2026.7-26 | [#76](https://github.com/runehaubo/ordinal/issues/76) clmm() permute les liens cloglog et loglog (switch C), patch de 8 lignes testé | 2026-10-09 | ouvert | [ordinal-clmm-cloglog-loglog-links.md](ordinal-clmm-cloglog-loglog-links.md) |
 | sandwich 3.1-3 | courriel au mainteneur : bread.gam() omet la dispersion, sandwich d'un gam déflaté de φ² pour les familles à dispersion libre, patch testé | 2026-10-10 | corrigé en dev le 2026-10-12 (codeberg #1, PR #2) ; vcovCL gaussien passe à HC1 par défaut, oracles à surveiller | [sandwich-bread-gam-dispersion.md](sandwich-bread-gam-dispersion.md) |
 | mgcv 1.9-4 | courriel au mainteneur : residuals(type = "working") de bam() = résidus de déviance, de gam() à lien non canonique = résidu de Newton (y − μ)/(mu.eta·α), $weights = poids de Fisher | 2026-10-10 | envoyé, sans réponse | [mgcv-working-residuals.md](mgcv-working-residuals.md) |

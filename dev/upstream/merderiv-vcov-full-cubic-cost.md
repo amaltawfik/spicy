@@ -3,7 +3,7 @@
 - **Cible** : merDeriv
 - **Canal** : GitHub, nctingwang/merDeriv#10, https://github.com/nctingwang/merDeriv/issues/10
 - **Envoyé** : 2026-07-22
-- **Statut** : ouvert au 2026-09-06
+- **Statut** : ouvert au 2026-12-06
 - **Côté spicy** : erreurs standard des composantes de variance des modèles mixtes
 
 ---

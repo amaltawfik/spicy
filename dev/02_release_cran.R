@@ -42,6 +42,10 @@ devtools::build_readme()
 # e. Spell check MUST run after the NEWS and DESCRIPTION edits -- new
 #    words may need inst/WORDLIST additions:
 devtools::spell_check()
+# f. The codebook showcase of the site (pkgdown/assets/codebook/, not in
+#    the tarball) is rebuilt when the output of code_book() changed
+#    since the last release. Needs Quarto 1.7, pdftools and magick:
+#      Rscript dev/make_codebook_showcase.R
 
 # 02 LOCAL BARRIER (on the edited tree) -------
 devtools::test() # expect FAIL 0 (run tools/run_suite.R for the CSV)

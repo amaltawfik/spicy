@@ -3,7 +3,7 @@
 - **Cible** : quantreg 6.1
 - **Canal** : courriel au mainteneur, faute de tracker public
 - **Envoyé** : 2026-07-23
-- **Statut** : envoyé, sans réponse connue au 2026-09-06
+- **Statut** : envoyé
 - **Côté spicy** : regression_frame_quantreg_AER.R, erreurs standard rq
 
 ---

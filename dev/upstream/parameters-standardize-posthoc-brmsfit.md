@@ -3,7 +3,7 @@
 - **Cible** : easystats/parameters (via effectsize)
 - **Canal** : GitHub, easystats/parameters#1243, https://github.com/easystats/parameters/issues/1243
 - **Envoyé** : 2026-07-22
-- **Statut** : ouvert au 2026-09-06
+- **Statut** : fermé le 2026-11-05 par la PR #1292
 - **Côté spicy** : gate Bayes dans tests/testthat/test-stan_bayes_gates_re.R (commentaire renvoyant ici)
 
 ---

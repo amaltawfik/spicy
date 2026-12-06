@@ -3,7 +3,7 @@
 - **Cible** : DescTools 0.99.60
 - **Canal** : GitHub, AndriSignorell/DescTools#184, https://github.com/AndriSignorell/DescTools/issues/184
 - **Envoyé** : 2026-07-23
-- **Statut** : ouvert au 2026-09-06
+- **Statut** : ouvert au 2026-12-06
 - **Côté spicy** : oracle interne survival::concordance ; correctif byrow proposé upstream
 
 ---
