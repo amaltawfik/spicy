@@ -658,6 +658,7 @@ test_that("HC3 flows through to every univariable fit", {
 })
 
 test_that("an unknown vcov lists the values of the fits the screen wraps", {
+  skip_on_cran()
   d <- .uv_soc()
   msg <- conditionMessage(expect_error(
     table_regression_uv(
@@ -688,6 +689,7 @@ test_that("an unknown vcov lists the values of the fits the screen wraps", {
 })
 
 test_that("a screen asked for a dispersion row is refused, naming the families", {
+  skip_on_cran()
   d <- .uv_soc()
   err <- expect_error(
     table_regression_uv(
@@ -1637,6 +1639,7 @@ test_that("terms.spicy_uv_screen returns outcome ~ all predictors, backtick-safe
 
 
 test_that("uv titles use the glm family titles and reach the French bridge", {
+  skip_on_cran()
   d <- mtcars
   ig <- suppressWarnings(table_regression_uv(
     d,
@@ -1721,6 +1724,7 @@ test_that("a Gamma screen tests each fit as its summary() does", {
 })
 
 test_that("Tjur's R-squared of a univariable glm screen is checked on its fits", {
+  skip_on_cran()
   # The gate compared flags of the unfolded fits with flags of the screen
   # object: a recycling warning on every default call, and a refusal of
   # an explicit request without the multivariable model.

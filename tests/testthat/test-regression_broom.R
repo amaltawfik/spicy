@@ -151,6 +151,7 @@ test_that("glance – df.residual is numeric (not integer) – Satterthwaite-saf
 })
 
 test_that("glance – logLik matches broom::glance() of lm and glm", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt + cyl, data = mt)
   m2 <- glm(am ~ wt, data = mt, family = binomial)
   g <- broom::glance(table_regression(list(m1, m2)))
@@ -162,6 +163,7 @@ test_that("glance – logLik matches broom::glance() of lm and glm", {
 })
 
 test_that("glance – logLik is NA for a model without a likelihood", {
+  skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mt)
   m2 <- glm(am ~ wt, data = mt, family = quasibinomial)
   g <- broom::glance(table_regression(list(m1, m2)))
@@ -170,6 +172,7 @@ test_that("glance – logLik is NA for a model without a likelihood", {
 })
 
 test_that("glance – a table saved before the columns existed gives NA", {
+  skip_on_cran()
   x <- table_regression(list(lm(mpg ~ wt, data = mt), lm(mpg ~ hp, data = mt)))
   fs <- attr(x, "spicy_fit_stats")
   expect_true(all(c("log_lik", "concordance", "concordance_se") %in% names(fs)))
@@ -184,6 +187,7 @@ test_that("glance – a table saved before the columns existed gives NA", {
 })
 
 test_that("glance – logLik matches stats::logLik() of lmer and polr", {
+  skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("numDeriv")
   m1 <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
@@ -195,6 +199,7 @@ test_that("glance – logLik matches stats::logLik() of lmer and polr", {
 })
 
 test_that("glance – a Cox model gives broom's logLik, concordance and its SE", {
+  skip_on_cran()
   skip_if_not_installed("survival")
   fit <- survival::coxph(
     survival::Surv(time, status) ~ age + sex,
@@ -217,6 +222,7 @@ test_that("glance – a Cox model gives broom's logLik, concordance and its SE",
 })
 
 test_that("glance – a svycoxph model gives the concordance of the fit", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   skip_if_not_installed("survival")
   lung <- survival::lung
@@ -580,6 +586,7 @@ test_that("tidy – one row per (model_id, term, estimate_type, outcome_level)",
 })
 
 test_that("tidy and the long output say which rows are exponentiated", {
+  skip_on_cran()
   # The column closes both data frames; TRUE on the B rows of an
   # exponentiated fit, FALSE on its AME rows, on a linear model beside it,
   # and on every row when nothing is exponentiated.
@@ -614,6 +621,7 @@ test_that("tidy and the long output say which rows are exponentiated", {
 })
 
 test_that("cut-points stay on their scale, flagged as such", {
+  skip_on_cran()
   skip_if_not_installed("MASS")
   d <- mt
   d$gear_o <- factor(d$gear, ordered = TRUE)
@@ -626,6 +634,7 @@ test_that("cut-points stay on their scale, flagged as such", {
 })
 
 test_that("a component block is flagged by its own exponentiation", {
+  skip_on_cran()
   skip_if_not_installed("pscl")
   set.seed(7)
   d <- data.frame(x = rnorm(200))

@@ -1509,6 +1509,7 @@ test_that("cross_tab() refuses an empty-string level of `y` or `by`, and counts 
 })
 
 test_that("a weighted count of 1e7 or more prints whole, not in scientific notation", {
+  skip_on_cran()
   d <- data.frame(
     x = c("a", "b", "a"),
     y = c("u", "v", "v"),

@@ -2762,6 +2762,7 @@ test_that("a lonely unit at stage 2 takes the general sentence", {
 })
 
 test_that("the missing values removed of a variable are counted among the rows of N", {
+  skip_on_cran()
   # A row missing `by` leaves N before the variable's own missing values
   # are counted, and is not counted again: N less the count is the sum of
   # the n column.
@@ -2785,6 +2786,7 @@ test_that("the missing values removed of a variable are counted among the rows o
 })
 
 test_that("the CI of the design-based table is glossed as that of the mean", {
+  skip_on_cran()
   skip_if_not_installed("survey")
   data(api, package = "survey")
   des <- survey::svydesign(ids = ~1, weights = ~pw, data = apistrat)

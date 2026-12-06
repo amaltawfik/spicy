@@ -1608,6 +1608,7 @@ test_that("`p_value = NULL`, the default, shows the p-value", {
 })
 
 test_that("a block's missing values leave out the rows the outcome or the weight took out", {
+  skip_on_cran()
   # N less the outcome's count less a variable's count is the sum of the
   # n of that variable's block: a row missing both the outcome and the
   # variable is counted once, with the outcome.

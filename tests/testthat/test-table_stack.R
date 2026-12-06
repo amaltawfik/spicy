@@ -656,6 +656,7 @@ test_that("table_stack() reaches every rich engine, each panel its table", {
 # ---- 2. layout = "stacked": one panel per model ------------------------------
 
 test_that("layout = 'stacked' gives one panel per model, the model alone", {
+  skip_on_cran()
   models <- list(BMI = .st_lm(), Dentist = .st_glm())
   st <- table_regression(models, layout = "stacked")
   expect_s3_class(st, "spicy_stack_table")
@@ -2623,6 +2624,7 @@ test_that("a multinomial model beside others keeps or hides its intercepts", {
 })
 
 test_that("note, note_add: removed, replaced, completed", {
+  skip_on_cran()
   t1 <- table_regression(.st_lm())
   t2 <- table_regression(.st_glm())
   expect_null(attr(table_stack(A = t1, B = t2, note = FALSE), "note"))
@@ -3026,6 +3028,7 @@ test_that("a stack split by width cuts each panel in its own widths", {
 })
 
 test_that("width groups lay out each group of rows in its own widths", {
+  skip_on_cran()
   df <- data.frame(
     a = c("x", "a long label", "y"),
     b = c("1", "", "123456"),
@@ -3834,6 +3837,7 @@ test_that("a stacked table refuses fixest models with fixed effects only", {
 })
 
 test_that("a fallback panel keeps its own sentence out of the std. errors one", {
+  skip_on_cran()
   skip_if_not_installed("broom")
   ar <- stats::arima(datasets::lh, order = c(1, 0, 0))
   ols <- lm(mpg ~ wt, data = mtcars)
@@ -3884,6 +3888,7 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
 })
 
 test_that("note_source: the panels' and the stack's, last in the general note", {
+  skip_on_cran()
   t1 <- table_regression(.st_lm())
   t2 <- table_regression(.st_glm())
   merged <- attr(table_stack(A = t1, B = t2), "note")

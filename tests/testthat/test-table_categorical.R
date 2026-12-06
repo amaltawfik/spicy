@@ -8401,6 +8401,7 @@ test_that("the engines draw the rule above the Total row", {
 # ---- factor_levels and empty declared levels (issue #12) -----------------
 
 test_that("factor_levels = 'all' and levels_keep show an empty declared level", {
+  skip_on_cran()
   d <- data.frame(x = factor(c("a", "a", "b", NA), levels = c("a", "b", "c")))
   # Oracles independent of the table: counts on the declared levels, and
   # percentages on the observed values (the default `percent_base`).
@@ -8866,6 +8867,7 @@ test_that("a `by` level that is the empty string is refused", {
 })
 
 test_that("the missing values removed of a variable are counted among the rows of N", {
+  skip_on_cran()
   # A row missing `by` leaves N before the variable's own missing values
   # are counted: counted again, N less the count fell short of the Total.
   set.seed(101)

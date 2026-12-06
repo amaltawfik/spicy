@@ -1398,6 +1398,7 @@ test_that("a style with only argument levers needs no format context", {
 })
 
 test_that("a theme named in options(spicy.style) is built once per value", {
+  skip_on_cran()
   withr::local_options(spicy.style = "apa")
   apa <- spicy:::.style_resolve(NULL)
   expect_identical(apa, spicy_style("apa"))

@@ -108,6 +108,7 @@ test_that("the row percentages are those of prop.table(table()) for each item", 
 })
 
 test_that("one item agrees with freq()", {
+  skip_on_cran()
   d <- .bat_sat()
   fr <- freq(d, life_sat_work, output = "data.frame")
   fr <- fr[!is.na(fr$value), ]
@@ -229,6 +230,7 @@ test_that("by: the percentages of each group, a chi-squared per item, Holm by ha
 })
 
 test_that("p_adjust = \"none\" leaves the p-values raw", {
+  skip_on_cran()
   d <- .bat_sat()
   df <- .bat_tbl(by = sex, p_adjust = "none", output = "data.frame")
   raw <- vapply(
@@ -243,6 +245,7 @@ test_that("p_adjust = \"none\" leaves the p-values raw", {
 })
 
 test_that("top adds up its levels, and with by keeps only itself and n", {
+  skip_on_cran()
   df <- .bat_tbl(top = c("Very satisfied", "Satisfied"), output = "data.frame")
   top_col <- "Very satisfied + Satisfied"
   expect_identical(
@@ -287,6 +290,7 @@ test_that("percent_base = \"total\" adds the column of missing answers to the ba
 })
 
 test_that("levels leaves a level out of the percentages and the base", {
+  skip_on_cran()
   d <- .bat_sat()
   shown <- .BAT_SL[-3L]
   df <- .bat_tbl(levels = shown, output = "data.frame")
@@ -309,6 +313,7 @@ test_that("levels leaves a level out of the percentages and the base", {
 })
 
 test_that("a level nobody chose keeps its column, at 0", {
+  skip_on_cran()
   df <- table_battery(.bat_small(), c(q1, q2), output = "data.frame")
   expect_identical(df$Unused, c(0, 0))
   long <- table_battery(.bat_small(), c(q1, q2), output = "long")
@@ -504,6 +509,7 @@ test_that("glance() of a table without its recorded sizes counts the rows", {
 })
 
 test_that("the default note says what the percentages and the base are", {
+  skip_on_cran()
   tbl <- .bat_tbl()
   expect_identical(
     attr(tbl, "note"),
@@ -549,6 +555,7 @@ test_that("items whose levels differ are refused, the item named", {
 })
 
 test_that("a top level outside the levels shown, or a bad sort, is refused", {
+  skip_on_cran()
   expect_error(
     .bat_tbl(top = "Nope"),
     "`top` names",
@@ -590,6 +597,7 @@ test_that("a top level outside the levels shown, or a bad sort, is refused", {
 })
 
 test_that("a level named like a column the table keeps for itself is refused", {
+  skip_on_cran()
   for (nm in c(
     "Variable",
     "variable",
@@ -619,6 +627,7 @@ test_that("a level named like a column the table keeps for itself is refused", {
 # ---- the scale -----------------------------------------------------------------
 
 test_that("items without declared levels take the union of their values", {
+  skip_on_cran()
   # Numbers sorted: the value 4, which item a never holds, is a column at 0.
   d <- data.frame(a = c(1L, 2L, 5L, 3L), b = c(5L, 4L, 4L, 1L))
   df <- table_battery(d, c(a, b), output = "data.frame")
@@ -636,6 +645,7 @@ test_that("items without declared levels take the union of their values", {
 })
 
 test_that("levels is the scale: a level nobody holds at 0, other answers left out", {
+  skip_on_cran()
   # A numeric item with a value nobody chose.
   d <- data.frame(a = c(1, 2, 2, 7), b = c(2, 2, 1, 1))
   # 3, 4 and 5 lie within the values held (1 to 7): points of the scale
@@ -663,6 +673,7 @@ test_that("levels is the scale: a level nobody holds at 0, other answers left ou
 })
 
 test_that("a levels entry no item declares or holds warns; a declared one does not", {
+  skip_on_cran()
   d <- data.frame(a = c("A", "B", "A"), b = c("B", "B", "A"))
   expect_warning(
     df <- table_battery(
@@ -702,6 +713,7 @@ test_that("a levels entry no item declares or holds warns; a declared one does n
 })
 
 test_that("factor and non-factor items are refused together, unless levels says the scale", {
+  skip_on_cran()
   d <- data.frame(a = factor(c("x", "y")), b = c("x", "y"))
   expect_error(
     table_battery(d, c(a, b)),
@@ -750,6 +762,7 @@ test_that("sort orders the rows on top, a level or the labels", {
 })
 
 test_that("name+ sorts on the labels shown, and the keywords win over a level", {
+  skip_on_cran()
   d <- .bat_sat()
   labs <- c(
     life_sat_health = "D health",
@@ -783,6 +796,7 @@ test_that("name+ sorts on the labels shown, and the keywords win over a level", 
 })
 
 test_that("a level sorts on all the groups together under by", {
+  skip_on_cran()
   # Group A puts q1 first, the groups together put q2 first; the bases of
   # the items in group A differ, so only the pooled bases give the order.
   d <- data.frame(
@@ -1218,6 +1232,7 @@ test_that("a subset of the table prints as the data frame it is", {
 # ---- the remaining contract -------------------------------------------------------
 
 test_that("the long pct is the share of the base, as prop.table() gives it", {
+  skip_on_cran()
   d <- .bat_sat()
   long <- .bat_tbl(output = "long")
   for (v in .BAT_ITEMS) {
@@ -1229,6 +1244,7 @@ test_that("the long pct is the share of the base, as prop.table() gives it", {
 })
 
 test_that("decimal_mark writes the percentages with its mark", {
+  skip_on_cran()
   df <- .bat_tbl(output = "data.frame")
   shown <- attr(.bat_tbl(decimal_mark = ","), "display_df")
   expect_identical(
@@ -1255,6 +1271,7 @@ test_that("note_labels names an item in the note, labels in the rows", {
 })
 
 test_that("drop_na = FALSE says an item has no data in a group, and the base it keeps", {
+  skip_on_cran()
   d <- .bat_small()
   tbl <- table_battery(d, c(q1, q2), by = g, drop_na = FALSE)
   expect_match(attr(tbl, "note"), "No data for q2 in B.", fixed = TRUE)
@@ -1300,6 +1317,7 @@ test_that("drop_na = FALSE says an item has no data in a group, and the base it 
 }
 
 test_that("percent_base: the numbers of PSPP on the valid and the total base", {
+  skip_on_cran()
   # PSPP 2.0.0 on the same 40 cases: FREQUENCIES (its Valid Percent and
   # Percent columns) and CTABLES (ROWPCT.VALIDN; ROWPCT.COUNT with
   # MISSING=INCLUDE on a user-missing code), pinned to one decimal.
@@ -1333,6 +1351,7 @@ test_that("percent_base: the numbers of PSPP on the valid and the total base", {
 })
 
 test_that("percent_base = \"valid\": the percentages of the answers, the missing ones counted", {
+  skip_on_cran()
   d <- .bat_sat()
   d$life_sat_work[1:30] <- NA
   valid <- .bat_tbl(drop_na = FALSE, output = "data.frame")
@@ -1409,6 +1428,7 @@ test_that("percent_base = \"valid\": the percentages of the answers, the missing
 })
 
 test_that("sort and the edges follow the base of the percentages", {
+  skip_on_cran()
   d <- data.frame(
     a = factor(
       c(rep("Yes", 6), rep("No", 2), rep(NA, 12)),
@@ -1435,6 +1455,7 @@ test_that("sort and the edges follow the base of the percentages", {
 })
 
 test_that("percent_base = \"valid\": the machine outputs, the note and inline()", {
+  skip_on_cran()
   skip_if_not_installed("broom")
   d <- .bat_pb_40()
   x <- table_battery(d, c(q1, q2), drop_na = FALSE)
@@ -1596,6 +1617,7 @@ test_that("every engine keeps the statistic under a group of one column", {
 })
 
 test_that("the header of the summary column breaks before its +, never after", {
+  skip_on_cran()
   # The space after each "+" is a no-break space in the header only: a
   # narrow column broke after the "+" ("5 +" over "6"). The key keeps its
   # ordinary spaces: the column name, `sort` and `inline()` address it.
@@ -1659,6 +1681,7 @@ test_that("the header of the summary column breaks before its +, never after", {
 }
 
 test_that("level_headers = \"codes\" heads factor levels with their rank", {
+  skip_on_cran()
   x <- .bat_tbl(level_headers = "codes")
   expect_identical(.bat_headers(x), c(as.character(1:5), "n"))
   expect_true(endsWith(attr(x, "note"), .bat_key(1:5)))
@@ -1693,6 +1716,7 @@ test_that("level_headers = \"codes\" heads factor levels with their rank", {
 })
 
 test_that("level_headers = \"codes\" heads labelled levels with their values", {
+  skip_on_cran()
   x <- table_battery(
     .bat_sat_labelled(),
     tidyselect::all_of(.BAT_ITEMS),
@@ -1737,6 +1761,7 @@ test_that("level_headers = \"codes\" heads labelled levels with their values", {
 })
 
 test_that("a named level_headers abbreviates the levels it names", {
+  skip_on_cran()
   x <- .bat_tbl(
     level_headers = c("Very satisfied" = "VS", "Very dissatisfied" = "VD")
   )
@@ -1763,6 +1788,7 @@ test_that("a named level_headers abbreviates the levels it names", {
 })
 
 test_that("the summary column of top joins the short headers", {
+  skip_on_cran()
   top <- c("Very satisfied", "Satisfied")
   x <- .bat_tbl(level_headers = "codes", top = top, sort = "Satisfied-")
   expect_identical(.bat_headers(x)[[6L]], "5 +\u00A04")
@@ -1788,6 +1814,7 @@ test_that("the summary column of top joins the short headers", {
 })
 
 test_that("level_headers heads the levels of every group under by", {
+  skip_on_cran()
   x <- .bat_tbl(by = sex, level_headers = "codes")
   hd <- .bat_headers(x)
   expect_identical(
@@ -1804,6 +1831,7 @@ test_that("level_headers heads the levels of every group under by", {
 })
 
 test_that("the key stays under every abbreviations rule, and in French", {
+  skip_on_cran()
   none <- .bat_tbl(
     level_headers = "codes",
     style = spicy_style(abbreviations = "none")
@@ -1847,6 +1875,7 @@ test_that("the key stays under every abbreviations rule, and in French", {
 })
 
 test_that("level_headers refuses what it cannot display", {
+  skip_on_cran()
   expect_error(.bat_tbl(level_headers = "code"), class = "spicy_invalid_input")
   expect_error(
     .bat_tbl(level_headers = c("VS", "S")),
@@ -1897,6 +1926,7 @@ test_that("level_headers refuses what it cannot display", {
 })
 
 test_that("codes that read two ways are an error that names the items", {
+  skip_on_cran()
   # One code, two labels.
   d <- data.frame(
     a = labelled::labelled(c(1, 2, 1), labels = c(Yes = 1, No = 2)),

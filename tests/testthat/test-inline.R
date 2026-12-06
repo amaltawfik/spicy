@@ -724,6 +724,7 @@ test_that("an interval with blank bounds refuses like the scalar does", {
 })
 
 test_that("the % of the (Missing) row says why it is empty", {
+  skip_on_cran()
   d <- data.frame(x = factor(c("a", "a", "b", "b", "b", NA, NA)))
   ct <- table_categorical(d, x)
   err <- tryCatch(inline(ct, x, "(Missing)", "pct"), error = function(e) e)
@@ -1848,6 +1849,7 @@ test_that("the errors of inline() name inline(), not one of its helpers", {
 }
 
 test_that("a battery cites a level of its scale with `level`, a group with `model`", {
+  skip_on_cran()
   tbl <- .il_bat(top = c("4", "5"), drop_na = FALSE, percent_base = "total")
   shown <- attr(tbl, "display_df")
   oracle <- 100 * mean(sochealth$life_sat_work %in% 3)

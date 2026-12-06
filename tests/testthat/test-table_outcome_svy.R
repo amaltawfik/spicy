@@ -336,6 +336,7 @@ test_that("`qrule` reaches survey, and the note names the rule", {
 })
 
 test_that("the domains match gtsummary 2.7.0, whose quantiles are qrule 'math'", {
+  skip_on_cran()
   # Constants read off gtsummary 2.7.0 (survey 4.5), never called here:
   #   tb <- gtsummary::tbl_svycontinuous(
   #     dclus1, variable = api00, include = c(stype, sch.wide),
@@ -868,6 +869,7 @@ test_that("`p_adjust` adjusts the p-values of the blocks", {
 # ---- the note ----------------------------------------------------------------
 
 test_that("the note: the design, the inference, then what the table says", {
+  skip_on_cran()
   d <- .osvy_design("clus1")
   note <- attr(table_outcome_svy(d, api00, select = c(stype, sch.wide)), "note")
   expect_true(startsWith(note, nb("Note. N = 183 (weighted 6194). ")))

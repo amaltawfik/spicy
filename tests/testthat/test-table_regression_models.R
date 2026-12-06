@@ -69,6 +69,7 @@ test_that("the rendered documentation table covers every registry row", {
 })
 
 test_that("the table of one family keeps its classes and drops the Family column", {
+  skip_on_cran()
   reg <- table_regression_models()
   md <- strsplit(
     spicy:::.render_supported_models_md("Survival"),
@@ -93,6 +94,7 @@ test_that("the table of one family keeps its classes and drops the Family column
 })
 
 test_that("the table of families of the README comes from the registry, notes included", {
+  skip_on_cran()
   reg <- table_regression_models()
   md <- strsplit(spicy:::.render_family_engines_md(), "\n", fixed = TRUE)[[1]]
   fams <- unique(reg$family)
@@ -139,6 +141,7 @@ test_that("the table of families of the README comes from the registry, notes in
 })
 
 test_that("the README shows the table of families the registry renders", {
+  skip_on_cran()
   readme <- testthat::test_path("..", "..", "README.md")
   skip_if_not(file.exists(readme), "README.md not in this tree")
   lines <- readLines(readme, warn = FALSE, encoding = "UTF-8")
@@ -155,6 +158,7 @@ test_that("the README shows the table of families the registry renders", {
 })
 
 test_that("every argument of table_regression() is common or of a family", {
+  skip_on_cran()
   args <- names(formals(table_regression))
   fam <- names(.REG_FAMILY_ARGS)
   expect_length(intersect(fam, .REG_COMMON_ARGS), 0L)
@@ -166,6 +170,7 @@ test_that("every argument of table_regression() is common or of a family", {
 })
 
 test_that("an argument of a family is documented on the page of its family", {
+  skip_on_cran()
   # The Usage block is generated from .REG_FAMILY_ARGS: the argument must
   # also be named in the rest of the page. Source tree when available, the
   # built package's Rd database otherwise.
@@ -206,6 +211,7 @@ test_that("an argument of a family is documented on the page of its family", {
 })
 
 test_that("the default fit statistics of a page come from the registry", {
+  skip_on_cran()
   expect_identical(
     .render_fit_stats_default("coxph"),
     "`c(\"nobs\", \"n_events\", \"aic\")`"
@@ -225,6 +231,7 @@ test_that("the default fit statistics of a page come from the registry", {
 })
 
 test_that("a registry cell is split on its top-level commas", {
+  skip_on_cran()
   expect_identical(
     .reg_cell_tokens(
       "classical, HC0-HC2, CR1 (only without x = TRUE, y = TRUE)"
@@ -241,6 +248,7 @@ test_that("a registry cell is split on its top-level commas", {
 
 # Phase 3 matrix: rd-vcov-classes:help-topic-aliases
 test_that("each model family has a help page of its own", {
+  skip_on_cran()
   wanted <- c(
     "table_regression_models",
     "table_regression_mixed",
@@ -363,6 +371,7 @@ test_that("tidy / glance / as_structured / as.data.frame work for every registry
 })
 
 test_that("a refusal sends a fit to the help page of its family", {
+  skip_on_cran()
   fake <- function(cls) structure(list(), class = cls)
   expect_identical(
     .reg_help_page(fake(c("tobit", "survreg"))),

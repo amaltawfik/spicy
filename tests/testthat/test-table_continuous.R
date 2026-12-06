@@ -6908,6 +6908,7 @@ test_that("the Word header merges the CI spanner and no empty cell", {
 })
 
 test_that("the missing values removed of a variable are counted among the rows of N", {
+  skip_on_cran()
   # A row missing `by` leaves N before the variable's own missing values
   # are counted, and is not counted again: N less the count is the sum of
   # the n column.
@@ -6925,6 +6926,7 @@ test_that("the missing values removed of a variable are counted among the rows o
 })
 
 test_that("the CI is glossed as that of the mean only when it is the only CI", {
+  skip_on_cran()
   note <- function(x) attr(x, "note")
   bare <- nb("CI = confidence interval;")
   of_mean <- nb("CI = confidence interval of the mean;")
@@ -7019,6 +7021,7 @@ test_that("the CI is glossed as that of the mean only when it is the only CI", {
 })
 
 test_that("the sentences of note_add stand before the abbreviations (APA 7.14)", {
+  skip_on_cran()
   base <- attr(table_continuous(sochealth, age), "note")
   out <- attr(
     table_continuous(sochealth, age, note_add = "Respondents aged 25 to 64."),
@@ -7085,6 +7088,7 @@ test_that("`note_source` is refused when empty, NA, or with `note = FALSE`", {
 })
 
 test_that("the note reads: the table's sentences, note_add, abbreviations, note_source", {
+  skip_on_cran()
   out <- attr(
     table_continuous(
       sochealth,

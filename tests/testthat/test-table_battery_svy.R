@@ -141,6 +141,7 @@ test_that("the row percentages are svymean()'s, and n the observed count", {
 })
 
 test_that("a design with weights alone gives the weighted proportions by hand", {
+  skip_if_not_installed("survey", "4.5")
   d <- .bsvy_built()
   df <- table_battery_svy(
     .bsvy_built_design(d),
@@ -207,6 +208,7 @@ test_that("by: svymean() in each group, svychisq() per item, Holm by hand", {
 })
 
 test_that("a data frame is refused, and so is a statistic the family refuses", {
+  skip_if_not_installed("survey", "4.5")
   d <- .bsvy_built()
   expect_error(
     table_battery_svy(d, c(q1, q2)),
@@ -228,6 +230,7 @@ test_that("a data frame is refused, and so is a statistic the family refuses", {
 })
 
 test_that("the French table translates its title, the note and the missing column", {
+  skip_if_not_installed("survey", "4.5")
   withr::local_options(spicy.language = "fr")
   tbl <- table_battery_svy(
     .bsvy_built_design(),
@@ -1465,6 +1468,7 @@ test_that("the console heads the groups of `by` above their columns", {
 }
 
 test_that("level_headers heads the columns of the twin, the key in the note", {
+  skip_on_cran()
   des <- .bsvy_built_design()
   x <- table_battery_svy(des, c(q1, q2), level_headers = "codes")
   expect_identical(.bsvy_headers(x), c(as.character(1:4), "n"))

@@ -3653,6 +3653,7 @@ test_that("an output path is a single path with the extension of its format", {
 })
 
 test_that("a row selection that leaves no coefficient row is refused", {
+  skip_on_cran()
   # A model whose `keep`, `drop` or `show_intercept = FALSE` removes
   # every coefficient row used to come back as a bare header, without
   # fit statistics, note or typed view.
@@ -3749,6 +3750,7 @@ test_that("gt rules off the Thresholds and Random effects blocks", {
 })
 
 test_that("a label that holds the word Total draws no total rule", {
+  skip_on_cran()
   # The console used to rule off as a total any row whose label held the
   # word "Total": a regression table has no totals row.
   fit <- stats::lm(mpg ~ hp + wt, data = mtcars)
@@ -4511,6 +4513,7 @@ test_that("the outputs that head LL and UL define them in their note", {
 }
 
 test_that("a non-syntactic variable is shown without its backticks", {
+  skip_on_cran()
   d <- .nonsyn_data()
   fit <- lm(y ~ `revenu mensuel (CHF)` + `statut pro`, d)
   out <- capture.output(print(table_regression(fit)))
@@ -4526,6 +4529,7 @@ test_that("a non-syntactic variable is shown without its backticks", {
 })
 
 test_that("interactions, transforms and the outcome drop the backticks; a level keeps its own", {
+  skip_on_cran()
   d <- .nonsyn_data()
   fit <- lm(`mon y` ~ `a b` * g + log(`a b`), d)
   out <- capture.output(print(table_regression(fit)))
@@ -4539,6 +4543,7 @@ test_that("interactions, transforms and the outcome drop the backticks; a level 
 })
 
 test_that("labels name a non-syntactic variable bare or backticked", {
+  skip_on_cran()
   d <- .nonsyn_data()
   fit <- lm(y ~ `revenu mensuel (CHF)` + `statut pro`, d)
   for (lab in list(
@@ -4561,6 +4566,7 @@ test_that("labels name a non-syntactic variable bare or backticked", {
 })
 
 test_that("the univariable screen fits and shows non-syntactic predictors", {
+  skip_on_cran()
   d <- .nonsyn_data()
   out <- capture.output(print(table_regression_uv(
     d,
@@ -4573,6 +4579,7 @@ test_that("the univariable screen fits and shows non-syntactic predictors", {
 })
 
 test_that("the rich outputs show a non-syntactic variable without backticks", {
+  skip_on_cran()
   skip_if_not_installed("tinytable")
   d <- .nonsyn_data()
   fit <- lm(y ~ `revenu mensuel (CHF)` + `statut pro`, d)
@@ -4583,6 +4590,7 @@ test_that("the rich outputs show a non-syntactic variable without backticks", {
 })
 
 test_that("the events of a non-syntactic factor are counted per level", {
+  skip_on_cran()
   set.seed(3)
   d <- data.frame(
     yb = rbinom(100, 1, 0.5),
@@ -4603,6 +4611,7 @@ test_that("the events of a non-syntactic factor are counted per level", {
 })
 
 test_that("a name already backticked, empty or missing is not ticked again", {
+  skip_on_cran()
   expect_identical(
     spicy:::.reg_tick_names(c(NA, "", "`a b`", "a b", "x")),
     c(NA, "", "`a b`", "`a b`", "x")

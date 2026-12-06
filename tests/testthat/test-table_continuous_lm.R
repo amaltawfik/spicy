@@ -7225,6 +7225,7 @@ test_that("the Word header merges the spanners and no empty cell", {
 })
 
 test_that("the missing values removed of an outcome are counted among the rows of N", {
+  skip_on_cran()
   # A row missing `by` leaves N before the outcome's own missing values
   # are counted, and is not counted again: N less the count is the n.
   set.seed(101)
@@ -7241,6 +7242,7 @@ test_that("the missing values removed of an outcome are counted among the rows o
 })
 
 test_that("a row is counted once, for the first variable that takes it out", {
+  skip_on_cran()
   # A missing or zero weight, then `by`, then each covariate in the order
   # of the call, then each outcome among the rows complete on all of
   # them: N less the counts of the covariates and of an outcome is the n
