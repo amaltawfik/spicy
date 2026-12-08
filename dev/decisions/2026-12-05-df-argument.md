@@ -77,6 +77,6 @@ Taille mesurée : 180 lignes ajoutées et 58 retirées dans `R/` hors registre e
 
 ## Limites connues
 
-- Un `coxph()` ajusté avec `cluster()` n'est pas reconnu comme portant ses grappes. `df = "clusters"` lui demande de passer `cluster` avec `vcov = "CR0"`, et le message de refus décrit les arguments de l'appel.
+- Un `coxph()` ajusté avec `cluster()` n'est pas reconnu comme portant ses grappes. `df = "clusters"` lui demande de passer `cluster` avec `vcov = "CR0"`, et le message de refus décrit les arguments de l'appel. Message corrigé le 2026-12-08, la limite reste (ADR 2026-12-08-defauts-connus).
 - Pas d'étalon imprimé pour `dfmethod(residual)` : la définition est lue dans le manuel, et les tests recalculent la valeur p et l'intervalle dans R.
 - Le `dfmethod(satterthwaite)` de `mixed` rend les ddl de pbkrtest et non ceux de lmerTest. `df` ne le reproduit pas.
