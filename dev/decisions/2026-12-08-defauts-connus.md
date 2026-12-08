@@ -2,7 +2,9 @@
 
 **Statut** : décidé sous délégation le 2026-12-08, sur la demande d'Amal
 (« on va corriger les défauts que tu as relevés, go continue commit
-push »). Les choix techniques sont à relire avec lui.
+push »). Relu et validé par Amal le 2026-12-09 (« parfait ») : les choix
+techniques, la phrase française de `test_lm_t_satterthwaite_cr`, et les
+IC de Wald d'un écart type proche de 0 gardés tels quels.
 
 ## Contexte
 
