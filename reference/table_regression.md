@@ -899,8 +899,12 @@ table_regression(
   names (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the
   spelling of [`lm()`](https://rdrr.io/r/stats/lm.html), `"sexMale"` for
   rms's `"sex=Male"` and `"age:sexMale"` for `"age * sex=Male"`), each
-  naming one row. The reference level of a factor takes the name its
-  coefficient would have: `c(sexFemale = "Women")` renames the row
+  naming one row. A spline or polynomial of rms (`rcs()`, `pol()`,
+  `lsp()`) has one row per column, named as rms names them (`"age"`,
+  `"age'"`, `"age''"`): a label given to the variable or to the term
+  (`"rcs(age, 4)"`) reaches each of them, rms's mark kept, and a label
+  given to one row wins. The reference level of a factor takes the name
+  its coefficient would have: `c(sexFemale = "Women")` renames the row
   `Female (ref.)` to `Women (ref.)` when `Female` is the reference, the
   mark of `reference_label` kept. They keep that form whatever the
   language of the table. A class with no `terms` component

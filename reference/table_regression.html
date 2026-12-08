@@ -968,7 +968,11 @@ it has one row), and the coefficient names
 (<code>"(Intercept)"</code>, <code>"sexMale"</code>; those of an <code>rms</code> fit in the spelling
 of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code>"sexMale"</code> for rms's <code>"sex=Male"</code> and <code>"age:sexMale"</code>
 for <code>"age * sex=Male"</code>), each naming one
-row. The reference level of a factor takes the name its coefficient
+row. A spline or polynomial of rms (<code>rcs()</code>, <code>pol()</code>, <code>lsp()</code>) has
+one row per column, named as rms names them (<code>"age"</code>, <code>"age'"</code>,
+<code>"age''"</code>): a label given to the variable or to the term
+(<code>"rcs(age, 4)"</code>) reaches each of them, rms's mark kept, and a label
+given to one row wins. The reference level of a factor takes the name its coefficient
 would have: <code>c(sexFemale = "Women")</code> renames the row
 <code>Female (ref.)</code> to <code>Women (ref.)</code> when <code>Female</code> is the reference,
 the mark of <code>reference_label</code> kept.

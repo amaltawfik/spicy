@@ -194,11 +194,17 @@ on fits without random effects.
     deviance, see `re_scale`) and a Wald CI symmetric on the log of the
     standard deviation, which stays above 0, and on
     \\\mathrm{atanh}(\rho)\\ for a correlation. Wald can be optimistic
-    near the boundary of a variance; `"profile"` respects it. The
-    Hessian takes a few dozen evaluations of the deviance: under a
-    second for an `lmer` fit of 20,000 observations. A `glmer` fit above
-    10,000 observations has no Hessian stored by lme4, and its
-    computation then takes about a quarter of the time of the fit.
+    near the boundary of a variance; `"profile"` respects it. A standard
+    deviation close to 0 that the fit does not call singular has a large
+    SE on the log scale, and its interval then runs from near 0 to an
+    implausible upper bound (as in glmmTMB and nlme, whose intervals are
+    Wald on the same scale): it says only that the data hardly inform
+    the component. A profile interval, or a fit without the term,
+    answers better. The Hessian takes a few dozen evaluations of the
+    deviance: under a second for an `lmer` fit of 20,000 observations. A
+    `glmer` fit above 10,000 observations has no Hessian stored by lme4,
+    and its computation then takes about a quarter of the time of the
+    fit.
 
   - `"profile"`: profile-likelihood intervals from
     `confint(fit, method = "profile")`, the route lme4 documents. They
@@ -504,8 +510,8 @@ if (requireNamespace("lme4", quietly = TRUE)) {
                    data = lme4::sleepstudy, REML = FALSE)
   print(table_regression(list(m1, m2), nested = TRUE))
 }
-#> P-values of the `lme4::lmer()` model are Wald z-tests, a large-sample approximation.
-#> ℹ For Satterthwaite t-tests, which suit models with few groups, refit with `lmerTest::lmer()` (install lmerTest if needed).
+#> P-values and CIs of the `lme4::lmer()` model use the normal distribution, a large-sample approximation.
+#> ℹ For a t distribution with Satterthwaite df, which suits models with few groups, refit with `lmerTest::lmer()` (install lmerTest if needed).
 #> This message is displayed once per session.
 #> Linear mixed-effects regression: Reaction
 #> 

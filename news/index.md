@@ -142,8 +142,9 @@ their coefficients.
   `clm()`, it keeps the offset, and the `"equidistant"` or `"symmetric"`
   thresholds of a `clm()`. Nagelkerke’s n is the sum of the weights.
 
-- A beta, ordered beta, or beta-binomial `glmmTMB()` mixed model no
-  longer reports the Nakagawa R2, which was wrong for these families.
+- A beta, ordered beta, beta-binomial, or Conway-Maxwell binomial
+  `glmmTMB()` mixed model no longer reports the Nakagawa R2, which was
+  wrong for these families.
 
 - An IV
   [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
@@ -226,6 +227,13 @@ their coefficients.
   `keep`, `drop`, `labels`, and
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) take these
   names.
+
+- A label given to the variable of an rms spline or polynomial
+  ([`rcs()`](https://rdrr.io/pkg/rms/man/rms.trans.html),
+  [`pol()`](https://rdrr.io/pkg/rms/man/rms.trans.html),
+  [`lsp()`](https://rdrr.io/pkg/rms/man/rms.trans.html)), or to its
+  term, names every column: “Age”, “Age’”, “Age’’”, where only the first
+  was labeled.
 
 - An ordinal [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) model is
   read as [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) is: its
@@ -509,6 +517,10 @@ output may still change.
 
 - In HTML, a long note no longer widens a tinytable or gt table, and a
   tinytable or flextable table wider than the page scrolls.
+
+- A flextable table in an HTML page or a revealjs slide keeps
+  flextable’s style sheet: its cells no longer take the font size and
+  line height of the page, which ran a table off its slide.
 
 - In Typst, a tinytable table wider than the page wraps its label column
   first and never sets a column narrower than its numbers. The note

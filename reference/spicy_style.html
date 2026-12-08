@@ -347,7 +347,10 @@ there the lever changes nothing. No theme and no language sets it.
 <code><a href="freq.html">freq()</a></code>, <code><a href="cross_tab.html">cross_tab()</a></code> and <code><a href="code_book.html">code_book()</a></code> (its print, Excel file and
 PDF), which take no <code>style</code>, read it from <code>options(spicy.style)</code>, and
 so does the title of the window <code><a href="varlist.html">varlist()</a></code> opens. The LaTeX of
-<code>output = "tinytable"</code> writes the narrow space as LaTeX's thin space.</p></dd>
+<code>output = "tinytable"</code> and <code>output = "gt"</code> writes the narrow space as
+a no-break space of a sixth of an em. Under babel's French, which
+Quarto loads for <code>lang: fr</code>, babel's own rule sets the space before
+":" and ";".</p></dd>
 
 
 <dt id="arg-v-digits">v_digits<a class="anchor" aria-label="anchor" href="#arg-v-digits"></a></dt>

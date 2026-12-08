@@ -263,8 +263,10 @@ spicy_style_names()
   (its print, Excel file and PDF), which take no `style`, read it from
   `options(spicy.style)`, and so does the title of the window
   [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
-  opens. The LaTeX of `output = "tinytable"` writes the narrow space as
-  LaTeX's thin space.
+  opens. The LaTeX of `output = "tinytable"` and `output = "gt"` writes
+  the narrow space as a no-break space of a sixth of an em. Under
+  babel's French, which Quarto loads for `lang: fr`, babel's own rule
+  sets the space before ":" and ";".
 
 - v_digits:
 
