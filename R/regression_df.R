@@ -234,14 +234,26 @@ validate_df_arg <- function(
       )
     }
     if (length(failed)) {
+      # A fit with its own robust variance (coxph or survreg with
+      # `cluster`, rms robcov()): the note calls it cluster-robust, so
+      # the message must not call it classical.
+      own <- is.null(cl_list[[i]]) &&
+        any(vapply(fits, .fit_own_robust_vcov, logical(1)))
       spicy_abort(
         c(
-          sprintf(
-            "`df = \"clusters\"` needs a variance computed by clusters, and %s has `vcov = \"%s\"`%s.",
-            tag,
-            vcov_list[[i]],
-            if (is.null(cl_list[[i]])) " without `cluster`" else ""
-          ),
+          if (own) {
+            sprintf(
+              "`df = \"clusters\"` cannot count the clusters of the robust variance %s computes itself.",
+              tag
+            )
+          } else {
+            sprintf(
+              "`df = \"clusters\"` needs a variance computed by clusters, and %s has `vcov = \"%s\"`%s.",
+              tag,
+              vcov_list[[i]],
+              if (is.null(cl_list[[i]])) " without `cluster`" else ""
+            )
+          },
           "i" = paste0(
             "G, the number of clusters, is known for a cluster-robust ",
             "variance (\"CR0\" to \"CR3\", \"CR1S\") or a bootstrap or ",
@@ -255,6 +267,15 @@ validate_df_arg <- function(
     }
   }
   invisible(NULL)
+}
+
+# Whether a fit carries a robust variance it computed itself: survival's
+# `naive.var` (coxph, survreg with `cluster` or `robust = TRUE`), rms's
+# `clusterInfo` (robcov()).
+.fit_own_robust_vcov <- function(f) {
+  !isS4(f) &&
+    is.list(f) &&
+    (!is.null(f[["naive.var"]]) || !is.null(f[["clusterInfo"]]))
 }
 
 # The df of one model for a value of `df`: the number (Inf included), the

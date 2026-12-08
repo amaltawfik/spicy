@@ -816,6 +816,8 @@ table_stack <- function(
 # sentence instead, in the language of the stack. Any other sentence that
 # every panel carries is printed once, first in its kind; one only some
 # panels carry follows, opening with their labels, panel after panel.
+# The inference paragraph keeps first the order of each panel's own
+# paragraph: the inference sentences before the random-effects one.
 # The abbreviations are defined once over the panels, the legends of the
 # stars likewise. A panel built with `note = FALSE` contributes nothing;
 # one built with a typed note contributes it in place of its own
@@ -845,8 +847,15 @@ table_stack <- function(
   # `note = FALSE` carries none: the sentences of the others keep their
   # labels. After a label, a sentence for which `lower` is TRUE (a type,
   # the scope of exponentiated coefficients) goes on in lower case, as
-  # side by side.
-  merge_kind <- function(by_panel, lower = function(x) FALSE) {
+  # side by side. With `positional`, a sentence first takes its place in
+  # the panels' own paragraph (the inference sentence before the
+  # random-effects sentence, as in each panel), the rule above deciding
+  # among sentences of the same place.
+  merge_kind <- function(
+    by_panel,
+    lower = function(x) FALSE,
+    positional = FALSE
+  ) {
     s <- unique(unlist(by_panel[live], use.names = FALSE))
     if (!length(s)) {
       return(character(0))
@@ -856,8 +865,19 @@ table_stack <- function(
     })
     shared <- vapply(has, all, logical(1))
     first <- vapply(has, function(h) which(h)[[1L]], integer(1))
+    pos <- if (positional) {
+      vapply(
+        s,
+        function(x) {
+          min(unlist(lapply(by_panel[live], match, x = x)), na.rm = TRUE)
+        },
+        numeric(1)
+      )
+    } else {
+      numeric(length(s))
+    }
     vapply(
-      order(!shared, ifelse(shared, 0L, first)),
+      order(pos, !shared, ifelse(shared, 0L, first)),
       function(i) {
         if (shared[[i]]) {
           s[[i]]
@@ -1030,9 +1050,10 @@ table_stack <- function(
     inference = c(
       vcov_txt,
       if (!is.null(vcov_txt)) merge_kind(kind("vcov", fb)),
-      merge_kind(kind(
-        if (is.null(vcov_txt)) c("vcov", "inference") else "inference"
-      )),
+      merge_kind(
+        kind(if (is.null(vcov_txt)) c("vcov", "inference") else "inference"),
+        positional = TRUE
+      ),
       extra$inference
     ),
     definitions = merge_kind(kind("definitions")),

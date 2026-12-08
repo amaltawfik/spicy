@@ -314,6 +314,19 @@ test_that("self-impl refuses cbind() binomial -> falls through to performance", 
   )
 })
 
+test_that("a Conway-Maxwell binomial fit gets no R^2", {
+  # insight takes the binomial branch for this family whatever its
+  # dispersion: the family alone decides, so a stand-in object suffices.
+  fit <- structure(
+    list(family = list(family = "combinomial", link = "logit")),
+    class = c("glm", "lm")
+  )
+  expect_identical(
+    spicy:::.nakagawa_r2(fit),
+    list(marginal = NA_real_, conditional = NA_real_)
+  )
+})
+
 test_that("a beta-binomial glmmTMB fit gets no R^2, the binomial keeps its own", {
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("performance")

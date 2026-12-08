@@ -1761,6 +1761,7 @@ test_that("a glmmTMB offset variable gets no AME row", {
   )
   co <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
   a <- co[co$estimate_type == "ame" & !co$is_ref, ]
+  at_optimum(fit)
   ame <- function(...) {
     as.data.frame(suppressWarnings(suppressMessages(
       marginaleffects::avg_slopes(fit, ...)

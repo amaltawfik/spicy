@@ -864,6 +864,33 @@ as_regression_frame.Glm <- function(
 }
 
 
+# The rows of each spline or polynomial of rms (rcs(), pol(), lsp()),
+# one per column as rms names them ("x", "x'", "x''"), keyed by the term
+# label ("rcs(x, 4)") and by its variable ("x"), so that a label given
+# to either reaches every column (.reg_variable_labels()). A list, empty
+# when the fit has no such term.
+.rms_expanded_rows <- function(fit) {
+  D <- fit$Design
+  cn <- names(stats::coef(fit))
+  out <- list()
+  for (tl in names(fit$assign)) {
+    v <- tryCatch(all.vars(str2lang(tl)), error = function(e) NULL)
+    if (
+      length(v) != 1L ||
+        !isTRUE(
+          D$assume[match(v, D$name)] %in%
+            c("rcspline", "polynomial", "lspline")
+        )
+    ) {
+      next
+    }
+    out[[tl]] <- cn[fit$assign[[tl]]]
+    out[[v]] <- out[[tl]]
+  }
+  out
+}
+
+
 # The terms rms names by their variable although the formula transforms
 # it: rms::Design() names a term by the variable inside its call, "bili"
 # for log(bili) and "age" for I(age^2), and keeps the formula's spelling

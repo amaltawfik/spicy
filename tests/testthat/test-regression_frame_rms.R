@@ -1757,3 +1757,31 @@ test_that("a weighted binary lrm has the R2 of its glm twin and of its expanded 
   expect_equal(gs$pseudo_r2_nagelkerke, nag, tolerance = 1e-6)
   expect_equal(gs$pseudo_r2_mcfadden, fs$pseudo_r2_mcfadden, tolerance = 1e-6)
 })
+
+test_that("a label given to an rms spline or polynomial reaches each of its columns", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  set.seed(1)
+  d <- data.frame(x = runif(120, 0, 10), z = rnorm(120))
+  d$y <- sin(d$x) + 0.5 * d$z + rnorm(120, sd = 0.3)
+  rcs <- rms::rcs
+  pol <- rms::pol
+  fit <- rms::ols(y ~ rcs(x, 4) + pol(z, 2), data = d)
+  # The displayed label of each row (the second column).
+  rows <- function(labels) {
+    out <- table_regression(fit, labels = labels, output = "data.frame")
+    out[[2L]]
+  }
+  # The variable: every column, rms's mark kept.
+  r <- rows(c(x = "Dose", z = "Score"))
+  expect_true(all(c("Dose", "Dose'", "Dose''", "Score", "Score^2") %in% r))
+  expect_false(any(c("x'", "x''", "z^2") %in% r))
+  # The term label does the same.
+  expect_true(all(
+    c("Dose", "Dose'", "Dose''") %in% rows(c("rcs(x, 4)" = "Dose"))
+  ))
+  # A label given to one row wins over the variable's.
+  r <- rows(c(x = "Dose", "x''" = "Dose, third column"))
+  expect_true(all(c("Dose", "Dose'", "Dose, third column") %in% r))
+  expect_false("Dose''" %in% r)
+})

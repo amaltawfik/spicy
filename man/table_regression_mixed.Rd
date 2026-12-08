@@ -184,7 +184,13 @@ of the deviance, see \code{re_scale}) and a Wald CI symmetric on the
 log of the standard deviation, which stays above 0, and on
 \eqn{\mathrm{atanh}(\rho)}{atanh(rho)} for a correlation. Wald
 can be optimistic near the boundary of a variance; \code{"profile"}
-respects it. The Hessian takes a few dozen evaluations of the
+respects it. A standard deviation close to 0 that the fit does
+not call singular has a large SE on the log scale, and its
+interval then runs from near 0 to an implausible upper bound
+(as in glmmTMB and nlme, whose intervals are Wald on the same
+scale): it says only that the data hardly inform the
+component. A profile interval, or a fit without the term,
+answers better. The Hessian takes a few dozen evaluations of the
 deviance: under a second for an \code{lmer} fit of 20,000
 observations. A \code{glmer} fit above 10,000 observations has no
 Hessian stored by lme4, and its computation then takes about a

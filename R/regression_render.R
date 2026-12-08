@@ -1950,6 +1950,19 @@ resolve_label <- function(term, labels) {
       terms[row] <- user[[k]]
     }
   }
+  # A spline or polynomial of rms has one row per column, named as rms
+  # names them ("x", "x'", "x''"). A label given to the variable or to
+  # the term reaches each of them, rms's mark kept ("Age", "Age'"); a
+  # label given to the row itself wins.
+  for (fit in Filter(function(m) inherits(m, "rms"), models)) {
+    ex <- .rms_expanded_rows(fit)
+    for (k in intersect(names(ex), names(user))) {
+      v <- ex[[k]][[1L]]
+      for (r in setdiff(ex[[k]], names(user))) {
+        terms[[r]] <- paste0(user[[k]], substring(r, nchar(v) + 1L))
+      }
+    }
+  }
   list(outcomes = outcomes, terms = if (length(terms) > 0L) terms)
 }
 

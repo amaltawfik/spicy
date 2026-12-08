@@ -65,6 +65,20 @@
 # avg_slopes() reports for it. One table, so its Jacobian and its draws
 # serve the robust, ordinal and Bayesian steps that read them.
 .spicy_avg_ame <- function(model, ame_type = "slope", ...) {
+  # marginaleffects reads the random effects of a glmmTMB fit at the last
+  # point TMB evaluated (`parList()` defaults to `last.par`), which
+  # sdreport() leaves off the optimum: the AME of a negative binomial
+  # fit departed from the derivative of predict() by 4e-6 to 1e-5
+  # (relative), and moved with the object's history. They are held at
+  # the optimum for the call, and the fit is left as it came.
+  if (inherits(model, "glmmTMB")) {
+    env <- model$obj$env
+    if (is.environment(env) && !is.null(env$last.par.best)) {
+      old <- env$last.par
+      env$last.par <- env$last.par.best
+      on.exit(env$last.par <- old, add = TRUE)
+    }
+  }
   args <- list(...)
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its

@@ -157,3 +157,16 @@ ame_test_data <- function(n = 300, seed = 20261119) {
   )
   d
 }
+
+# marginaleffects reads the random effects of a glmmTMB fit at the last
+# point TMB evaluated, which sdreport() leaves off the optimum; spicy holds
+# them at the optimum (.spicy_avg_ame()). An oracle that calls
+# marginaleffects on the fit holds it there too. Other classes pass as
+# they are.
+at_optimum <- function(fit) {
+  if (inherits(fit, "glmmTMB")) {
+    env <- fit$obj$env
+    env$last.par <- env$last.par.best
+  }
+  invisible(fit)
+}

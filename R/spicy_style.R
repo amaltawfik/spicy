@@ -598,7 +598,10 @@
 #'   [freq()], [cross_tab()] and [code_book()] (its print, Excel file and
 #'   PDF), which take no `style`, read it from `options(spicy.style)`, and
 #'   so does the title of the window [varlist()] opens. The LaTeX of
-#'   `output = "tinytable"` writes the narrow space as LaTeX's thin space.
+#'   `output = "tinytable"` and `output = "gt"` writes the narrow space as
+#'   a no-break space of a sixth of an em. Under babel's French, which
+#'   Quarto loads for `lang: fr`, babel's own rule sets the space before
+#'   ":" and ";".
 #' @param v_digits Defunct. Renamed `effect_size_digits` in spicy 0.14.0;
 #'   supplying `v_digits` is an error (class `spicy_defunct`).
 #'

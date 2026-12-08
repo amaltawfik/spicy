@@ -215,3 +215,16 @@ test_that("a French table with the narrow space is pinned: console and Typst", {
   note <- grep("Note.", strsplit(typ, "\n", fixed = TRUE)[[1L]], value = TRUE)
   expect_snapshot(cat(ps_show(note)))
 })
+
+test_that("LaTeX sets the narrow space as no-break glue, not a kern", {
+  # Under babel's French a kern such as `\,` and babel's own space before
+  # ":" and ";" add up; babel replaces glue instead.
+  expect_identical(
+    spicy:::.spicy_latex_unicode("Note\u202f: a\u202f; 5\u202f%"),
+    paste0(
+      "Note\\nobreak\\hskip.16667em\\relax : ",
+      "a\\nobreak\\hskip.16667em\\relax ; ",
+      "5\\nobreak\\hskip.16667em\\relax %"
+    )
+  )
+})

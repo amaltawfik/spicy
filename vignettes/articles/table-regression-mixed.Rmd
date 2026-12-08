@@ -536,7 +536,8 @@ cloglog — and Poisson log fits, cross-validated against
 families — multi-trial binomial, negative binomial, Gamma,
 zero-inflation — to `performance`, a Suggests dependency: absent, the
 R² rows render as NA and the rest of the table is unaffected. A beta,
-ordered beta or beta-binomial fit gets no R² rows. The distribution
+ordered beta, beta-binomial or Conway-Maxwell binomial fit gets no R²
+rows. The distribution
 variance `performance` uses for these families is the approximation of
 a log link, applied to their logit link: the R² of a beta fit changes
 when the outcome y is recoded 1 − y, and the conditional R² of a

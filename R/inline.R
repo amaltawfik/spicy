@@ -247,6 +247,22 @@ inline <- function(
       class = "spicy_invalid_input"
     )
   }
+  # freq() and cross_tab() print a table to read and keep no structured
+  # view: say so here, rather than let as_structured() name itself.
+  quick <- c(spicy_freq_table = "freq()", spicy_cross_table = "cross_tab()")
+  hit <- names(quick)[vapply(names(quick), inherits, logical(1), x = x)]
+  if (length(hit)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "`inline()` cites a cell of a `table_*()` table, not of `%s`.",
+          quick[[hit[[1L]]]]
+        ),
+        "i" = "`table_categorical()` gives the same counts and percentages in a table `inline()` reads."
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
   # The table's own style, back in force for the length of this call --
   # otherwise the sentence re-formats under spicy's defaults and quotes
   # a number the table never printed: a Lancet p-value at four decimals

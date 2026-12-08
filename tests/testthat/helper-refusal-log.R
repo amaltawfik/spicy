@@ -208,6 +208,7 @@
     "risk_diff_p"
   )
   done <- character()
+  checked <- 0L
   for (r in rows) {
     toks <- .refusal_remedy_tokens(r$message)
     if (length(toks) == 0L) {
@@ -261,6 +262,17 @@
         next
       }
       testthat::expect_null(err, label = paste("remedy", key))
+      checked <- checked + 1L
     }
+  }
+  # No refusal of these classes proposes a token (the Stan classes today),
+  # or their fixtures are not installed: say so rather than leave an
+  # empty test.
+  if (checked == 0L) {
+    testthat::skip(paste(
+      "no refusal of",
+      paste(ids, collapse = ", "),
+      "proposes a token"
+    ))
   }
 }

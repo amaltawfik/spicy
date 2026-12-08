@@ -1567,11 +1567,14 @@
     perl = TRUE
   )
   # The no-break space takes LaTeX's own tie, `~`, which every engine
-  # and every font sets as a no-break space.
+  # and every font sets as a no-break space. The narrow no-break space is
+  # glue, not `\,`: under babel French, babel adds its own space before
+  # ":" and ";" after a kern such as `\,` (the two add up) but replaces
+  # glue. Without babel the width is that of `\,`.
   text <- c(
     "\\hphantom{0}",
     "\\hphantom{,}",
-    "\\,",
+    "\\nobreak\\hskip.16667em\\relax ",
     "~",
     "\\ensuremath{-}",
     "\\ensuremath{\\pm}",

@@ -4004,3 +4004,26 @@ test_that("note_source: the panels' and the stack's, last in the general note", 
     class = "spicy_invalid_input"
   )
 })
+
+test_that("the stacked note keeps each panel's order: inference, then random effects", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("lmerTest")
+  data("sleepstudy", package = "lme4", envir = environment())
+  wald <- suppressMessages(table_regression(
+    lme4::lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
+  ))
+  satt <- table_regression(
+    lmerTest::lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
+  )
+  at <- function(note, x) regexpr(x, note, fixed = TRUE)[[1L]]
+  # The random-effects sentence is the same in both panels, the
+  # inference sentences differ: as in each panel, they come first.
+  note <- attr(table_stack(satt, wald, panel_labels = c("S", "W")), "note")
+  expect_gt(at(note, "S: P-values and CIs"), 0L)
+  expect_gt(at(note, "W: P-values and CIs"), at(note, "S: P-values and CIs"))
+  expect_gt(at(note, "Random effects"), at(note, "W: P-values and CIs"))
+  # Each panel's own note has the same order.
+  own <- attr(satt, "note")
+  expect_gt(at(own, "Random effects"), at(own, "P-values and CIs"))
+})

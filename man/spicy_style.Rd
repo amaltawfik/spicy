@@ -202,7 +202,10 @@ there the lever changes nothing. No theme and no language sets it.
 \code{\link[=freq]{freq()}}, \code{\link[=cross_tab]{cross_tab()}} and \code{\link[=code_book]{code_book()}} (its print, Excel file and
 PDF), which take no \code{style}, read it from \code{options(spicy.style)}, and
 so does the title of the window \code{\link[=varlist]{varlist()}} opens. The LaTeX of
-\code{output = "tinytable"} writes the narrow space as LaTeX's thin space.}
+\code{output = "tinytable"} and \code{output = "gt"} writes the narrow space as
+a no-break space of a sixth of an em. Under babel's French, which
+Quarto loads for \code{lang: fr}, babel's own rule sets the space before
+":" and ";".}
 
 \item{v_digits}{Defunct. Renamed \code{effect_size_digits} in spicy 0.14.0;
 supplying \code{v_digits} is an error (class \code{spicy_defunct}).}

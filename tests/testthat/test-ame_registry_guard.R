@@ -103,13 +103,12 @@ ag_known_rows <- list()
 ag_known_values <- list()
 
 # AME estimates held to a wider tolerance than 1e-6, each with its reason.
-# glmmTMB NB fits: the predictions marginaleffects takes from the fit
-# depart from predict() by up to 1.7e-4 (relative), so the slope departs
-# from the derivative of predict() whatever the step (nbinom2: 0.48366588
-# at the default step and at 1e-7, against 0.48366774 for the oracle and
-# for a centered difference of predict(); nbinom1: 0.3830045 against
-# 0.3830088). Measured 2026-11-20, glmmTMB 1.1.15, marginaleffects 1.0.0.
-ag_est_tolerance <- c(glmmTMB_nbinom2 = 1e-4, glmmTMB_nbinom1 = 1e-4)
+# Empty since 2026-12-08: the glmmTMB negative binomial fits departed
+# from the oracle by 4e-6 and 1e-5 (relative) because marginaleffects
+# read their random effects at TMB's last evaluated point, off the
+# optimum after sdreport(); .spicy_avg_ame() now holds them at the
+# optimum.
+ag_est_tolerance <- numeric(0)
 
 # ---- The hand oracles -------------------------------------------------------
 

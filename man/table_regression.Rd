@@ -768,7 +768,11 @@ it has one row), and the coefficient names
 (\code{"(Intercept)"}, \code{"sexMale"}; those of an \code{rms} fit in the spelling
 of \code{lm()}, \code{"sexMale"} for rms's \code{"sex=Male"} and \code{"age:sexMale"}
 for \code{"age * sex=Male"}), each naming one
-row. The reference level of a factor takes the name its coefficient
+row. A spline or polynomial of rms (\code{rcs()}, \code{pol()}, \code{lsp()}) has
+one row per column, named as rms names them (\code{"age"}, \code{"age'"},
+\code{"age''"}): a label given to the variable or to the term
+(\code{"rcs(age, 4)"}) reaches each of them, rms's mark kept, and a label
+given to one row wins. The reference level of a factor takes the name its coefficient
 would have: \code{c(sexFemale = "Women")} renames the row
 \code{Female (ref.)} to \code{Women (ref.)} when \code{Female} is the reference,
 the mark of \code{reference_label} kept.

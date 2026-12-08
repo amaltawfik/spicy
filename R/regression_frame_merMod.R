@@ -272,7 +272,8 @@ as_regression_frame.glmerMod <- function(
 
 
 # Once-per-session hint for a plain lme4::lmer() fit, whose fixed-effect
-# p-values are Wald z-tests. The table note names the method; the advice
+# p-values and CIs use the normal distribution (Wald z), in the words of
+# the table note, which names the distribution; the advice
 # (refit with lmerTest) is for the analyst, not the reader of the table,
 # so it lives here and in ?table_regression_mixed. Same mechanism as
 # inform_polynomial_pedagogy(). Never fired for glmer (Wald z is the
@@ -280,8 +281,8 @@ as_regression_frame.glmerMod <- function(
 inform_lmertest_hint <- function() {
   rlang::inform(
     c(
-      "P-values of the `lme4::lmer()` model are Wald z-tests, a large-sample approximation.",
-      "i" = "For Satterthwaite t-tests, which suit models with few groups, refit with `lmerTest::lmer()` (install lmerTest if needed)."
+      "P-values and CIs of the `lme4::lmer()` model use the normal distribution, a large-sample approximation.",
+      "i" = "For a t distribution with Satterthwaite df, which suits models with few groups, refit with `lmerTest::lmer()` (install lmerTest if needed)."
     ),
     class = c("spicy_lmertest_info", "spicy_info"),
     .frequency = "once",

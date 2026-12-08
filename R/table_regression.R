@@ -1416,7 +1416,11 @@
 #'   (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the spelling
 #'   of `lm()`, `"sexMale"` for rms's `"sex=Male"` and `"age:sexMale"`
 #'   for `"age * sex=Male"`), each naming one
-#'   row. The reference level of a factor takes the name its coefficient
+#'   row. A spline or polynomial of rms (`rcs()`, `pol()`, `lsp()`) has
+#'   one row per column, named as rms names them (`"age"`, `"age'"`,
+#'   `"age''"`): a label given to the variable or to the term
+#'   (`"rcs(age, 4)"`) reaches each of them, rms's mark kept, and a label
+#'   given to one row wins. The reference level of a factor takes the name its coefficient
 #'   would have: `c(sexFemale = "Women")` renames the row
 #'   `Female (ref.)` to `Women (ref.)` when `Female` is the reference,
 #'   the mark of `reference_label` kept.
@@ -4604,8 +4608,8 @@ table_regression <- function(
 }
 
 
-# Display names for a list of fitted models: their names when all are
-# named, positional "Model k" otherwise. Every warning that cites a
+# Display names for a list of fitted models: the name a model is given,
+# positional "Model k" otherwise. Every warning that cites a
 # model goes through here, and binds the result to `mod_labels` --
 # never `labels`, the user's per-coefficient row-label vector still
 # needed by the renderer downstream: shadowing it in a warning block
@@ -4618,11 +4622,15 @@ table_regression <- function(
   if (!is.null(panel$name)) {
     return(panel$name)
   }
-  if (!is.null(names(models)) && all(nzchar(names(models)))) {
-    names(models)
-  } else {
-    paste("Model", seq_along(models))
+  # Slot by slot, as the column headers: a partly named list keeps the
+  # names it gives and numbers the others.
+  out <- paste("Model", seq_along(models))
+  nms <- names(models)
+  if (!is.null(nms)) {
+    given <- !is.na(nms) & nzchar(nms)
+    out[given] <- nms[given]
   }
+  out
 }
 
 # The identifiers of the models of a list, `model_id` of the machine

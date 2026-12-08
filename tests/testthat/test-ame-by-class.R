@@ -26,6 +26,7 @@ ame_rows <- function(fr) {
 # `wts`: marginaleffects averages with equal weights unless told
 # otherwise, so a design fit's oracle carries the sampling weights.
 oracle_slopes <- function(fit, df = Inf, wts = FALSE) {
+  at_optimum(fit)
   as.data.frame(suppressWarnings(suppressMessages(
     marginaleffects::avg_slopes(fit, conf_level = 0.95, df = df, wts = wts)
   )))
@@ -404,6 +405,7 @@ test_that("glmmTMB CR0 / CR1 AME: marginaleffects' delta method on the sandwich"
   # route reaches the same glmmTMB sandwich, clustered on getGroups() --
   # `g`, the one grouping factor here -- through marginaleffects' own
   # delta method.
+  at_optimum(fit)
   orc <- as.data.frame(suppressWarnings(
     marginaleffects::avg_slopes(fit, vcov = "HC0")
   ))

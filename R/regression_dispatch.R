@@ -2311,7 +2311,12 @@ print.spicy_flextable <- function(x, ...) {
     h <- flextable::htmltools_value(x = x)
     h_str <- as.character(h)
     h_str <- .spicy_ft_html_postprocess(h_str, note, lead)
-    print(htmltools::browsable(htmltools::HTML(h_str)))
+    # Keep flextable's style sheet, which as.character() drops.
+    page <- htmltools::attachDependencies(
+      htmltools::HTML(h_str),
+      htmltools::findDependencies(h)
+    )
+    print(htmltools::browsable(page))
     return(invisible(NULL))
   }
   NextMethod()
@@ -2373,7 +2378,10 @@ knit_print.spicy_flextable <- function(x, ...) {
   h <- flextable::htmltools_value(x = x)
   h_str <- as.character(h)
   h_str <- .spicy_ft_html_postprocess(h_str, note, lead)
-  knitr::asis_output(h_str)
+  # as.character() drops flextable's own HTML dependency (tabwid.css):
+  # pass it on, or the page's CSS sizes the cells (40 px type on a
+  # revealjs slide, the table running off it).
+  knitr::asis_output(h_str, meta = htmltools::findDependencies(h))
 }
 
 # ---- excel ---------------------------------------------------------------

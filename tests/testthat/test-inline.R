@@ -1889,3 +1889,18 @@ test_that("a battery cites a level of its scale with `level`, a group with `mode
     class = "spicy_invalid_input"
   )
 })
+
+test_that("inline() refuses freq() and cross_tab() in its own words", {
+  d <- data.frame(g = factor(c("a", "b", "b")), h = factor(c("x", "y", "x")))
+  e <- expect_error(
+    inline(freq(d, g), g, "a", "n"),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(e), "not of `freq()`", fixed = TRUE)
+  expect_no_match(conditionMessage(e), "as_structured", fixed = TRUE)
+  e <- expect_error(
+    inline(cross_tab(d, g, h), g, "a", "n"),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(e), "not of `cross_tab()`", fixed = TRUE)
+})

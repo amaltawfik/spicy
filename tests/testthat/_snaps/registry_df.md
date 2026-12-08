@@ -5,6 +5,27 @@
     Output
       ----
       error: spicy_unsupported, spicy_error
+        `df = "clusters"` cannot count the clusters of the robust variance this model class (`coxph`) computes itself.
+        i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
+        i Pass `cluster` with such a `vcov`, or give the df as a number.
+      Received by 1:
+        `df = "clusters"`: coxph_cluster
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "clusters"` cannot count the clusters of the robust variance this model class (`lrm`) computes itself.
+        i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
+        i Pass `cluster` with such a `vcov`, or give the df as a number.
+      Received by 1:
+        `df = "clusters"`: lrm_robcov
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "clusters"` cannot count the clusters of the robust variance this model class (`survreg`) computes itself.
+        i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
+        i Pass `cluster` with such a `vcov`, or give the df as a number.
+      Received by 1:
+        `df = "clusters"`: survreg_robust
+      ----
+      error: spicy_unsupported, spicy_error
         `df = "clusters"` is not available for this model class (`clmm`).
         i This class has no variance computed by clusters, so G is unknown: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
@@ -138,8 +159,8 @@
         `df = "clusters"` needs a variance computed by clusters, and this model class (`coxph`) has `vcov = "classical"` without `cluster`.
         i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
         i Pass `cluster` with such a `vcov`, or give the df as a number.
-      Received by 3:
-        `df = "clusters"`: coxph, coxph_cluster, coxph_strata
+      Received by 2:
+        `df = "clusters"`: coxph, coxph_strata
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`cph`) has `vcov = "classical"` without `cluster`.
@@ -211,8 +232,8 @@
         `df = "clusters"` needs a variance computed by clusters, and this model class (`lrm`) has `vcov = "classical"` without `cluster`.
         i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
         i Pass `cluster` with such a `vcov`, or give the df as a number.
-      Received by 4:
-        `df = "clusters"`: lrm, lrm_ordinal, lrm_robcov, lrm_xy
+      Received by 3:
+        `df = "clusters"`: lrm, lrm_ordinal, lrm_xy
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`mlogit`) has `vcov = "classical"` without `cluster`.
@@ -260,8 +281,8 @@
         `df = "clusters"` needs a variance computed by clusters, and this model class (`survreg`) has `vcov = "classical"` without `cluster`.
         i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
         i Pass `cluster` with such a `vcov`, or give the df as a number.
-      Received by 3:
-        `df = "clusters"`: survreg, survreg_robust, survreg_strata
+      Received by 2:
+        `df = "clusters"`: survreg, survreg_strata
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`tobit`) has `vcov = "classical"` without `cluster`.

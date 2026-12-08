@@ -166,6 +166,10 @@ test_that("knit_print.spicy_flextable embeds the note via the post-processor", {
   expect_match(as.character(ko), "spicy-ft-note", fixed = TRUE)
   # The full note TEXT made it into the payload (em-split rendered form).
   expect_match(as.character(ko), "<em>Note.</em> knit ft.</div>", fixed = TRUE)
+  # flextable's style sheet travels with the payload: without it the
+  # page's CSS sizes the cells (a revealjs slide set them in 40 px type).
+  deps <- vapply(attr(ko, "knit_meta"), function(d) d$name, character(1))
+  expect_true("tabwid" %in% deps)
 })
 
 test_that("print.spicy_flextable non-interactive delegates to NextMethod()", {

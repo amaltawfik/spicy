@@ -1724,9 +1724,13 @@ validate_regression_frame <- function(frame) {
   #     instead of joining the binomial's (1.000 against 0.627 on a fit
   #     at the boundary, above the binomial in 25 of 27 simulated data
   #     sets), and insight's help lists the family as not yet validated.
+  #   * Conway-Maxwell binomial (combinomial): insight takes the binomial
+  #     branch, pi^2 / (3 * mean trials), whatever the dispersion; at
+  #     dispersion 0.2, 1 and 2.72 the distribution variance stays
+  #     0.2188 (measured 2026-12-08, insight 1.7.0, glmmTMB 1.1.15.2).
   # The rows stay empty, as for an ordinal family.
   fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
-  if (isTRUE(fam %in% c("beta", "ordbeta", "betabinomial"))) {
+  if (isTRUE(fam %in% c("beta", "ordbeta", "betabinomial", "combinomial"))) {
     return(.nakagawa_na())
   }
   # Self-implementation: Gaussian + Bernoulli (binomial 1-trial) +

@@ -275,7 +275,7 @@ test_that("a CR vcov names the Satterthwaite df of its tests", {
   for (v in c("CR0", "CR2")) {
     expect_match(
       note_of("physical_activity", v),
-      "P-value: Satterthwaite t-test, cluster-robust df.",
+      "P-value: t-test with cluster-robust Satterthwaite df.",
       fixed = TRUE
     )
   }
