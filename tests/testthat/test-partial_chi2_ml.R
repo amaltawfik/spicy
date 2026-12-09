@@ -1224,3 +1224,57 @@ test_that("the note of a tinytable names each test after its models", {
     fixed = TRUE
   )))
 })
+
+# ---- Audit round: df of the likelihood ratio, reference refit, notes -----
+
+test_that("an aliased coefficient is not a df of the likelihood ratio", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  v <- survival::veteran
+  v$k2 <- 2 * v$karno
+  # karno and k2 are one column: without karno, k2 takes its place, and
+  # the refit changes no estimable coefficient, for survreg as for coxph.
+  for (fit in list(
+    survival::survreg(
+      survival::Surv(time, status) ~ trt + karno + k2 + age,
+      data = v
+    ),
+    survival::coxph(
+      survival::Surv(time, status) ~ trt + karno + k2 + age,
+      data = v
+    )
+  )) {
+    res <- .with_warnings(table_regression(
+      fit,
+      show_columns = c("b", "partial_chi2")
+    ))
+    msg <- vapply(res$warnings, conditionMessage, character(1))
+    expect_true(any(grepl(
+      "`karno` in model M1 is not computed: the refit without it changes no estimable coefficient",
+      msg,
+      fixed = TRUE
+    )))
+    expect_false("karno" %in% names(.pchi_rows(res$value)))
+  }
+  # An interaction with an empty cell (ph.ecog 3 x sex): 2 df, not 3.
+  d <- survival::lung[!is.na(survival::lung$inst), ]
+  fit <- survival::survreg(
+    survival::Surv(time, status) ~ age + factor(ph.ecog) * sex,
+    data = d
+  )
+  expect_true(anyNA(stats::coef(fit)))
+  x <- broom::tidy(table_regression(fit, show_columns = c("b", "partial_chi2")))
+  x <- x[x$estimate_type == "partial_chi2" & grepl(":", x$term), ]
+  f0 <- survival::survreg(
+    survival::Surv(time, status) ~ age + factor(ph.ecog) + sex,
+    data = d
+  )
+  lr <- 2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(f0)))
+  expect_equal(unique(x$df), 2)
+  expect_equal(unique(x$estimate), lr, tolerance = 1e-8)
+  expect_equal(
+    unique(x$p.value),
+    stats::pchisq(lr, 2, lower.tail = FALSE),
+    tolerance = 1e-10
+  )
+})

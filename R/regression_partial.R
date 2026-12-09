@@ -1309,10 +1309,19 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   "where its data is visible (not on a data frame local to a function)"
 )
 
+# The number of coefficients a fit estimates: its aliased coefficients
+# (NA) are not parameters, though the log-likelihood of a survreg counts
+# them in its "df".
+.ml_n_estimated <- function(fit) {
+  sum(!is.na(stats::coef(fit)))
+}
+
 # The Type II likelihood-ratio test of `term_label`: the fit refitted
 # without the term and its higher-order relatives against the fit (or,
 # when relatives contain the term, against the refit without the
-# relatives alone). list(chi2, df), or list(reason) when a refit fails.
+# relatives alone). Its df is the number of coefficients the larger fit
+# estimates beyond the smaller one. list(chi2, df), or list(reason) when a
+# refit fails.
 .ml_type2_lrt <- function(fit, trm, asgn, term_label) {
   masks <- type2_nested_column_masks(trm, asgn[!is.na(asgn)], term_label)
   labels <- attr(trm, "term.labels")
@@ -1330,10 +1339,10 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   if (!is.null(with$reason)) {
     return(with)
   }
-  ll_base <- stats::logLik(base$fit)
-  ll_with <- stats::logLik(with$fit)
-  df <- attr(ll_with, "df") - attr(ll_base, "df")
-  chi2 <- 2 * (as.numeric(ll_with) - as.numeric(ll_base))
+  ll_base <- as.numeric(stats::logLik(base$fit))
+  ll_with <- as.numeric(stats::logLik(with$fit))
+  df <- .ml_n_estimated(with$fit) - .ml_n_estimated(base$fit)
+  chi2 <- 2 * (ll_with - ll_base)
   if (!is.finite(chi2) || !isTRUE(df >= 1)) {
     return(list(
       reason = "the refit without it changes no estimable coefficient"
