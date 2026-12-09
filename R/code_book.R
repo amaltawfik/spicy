@@ -309,9 +309,11 @@
 #'   code_book(tibble::tibble(trust))$values
 #' }
 #'
+#' \donttest{
 #' if (requireNamespace("openxlsx2", quietly = TRUE)) {
 #'   path <- tempfile(fileext = ".xlsx")
 #'   code_book(sochealth, output = path)
+#' }
 #' }
 #'
 #' # The Typst source of the PDF, which `output = "<path>.pdf"` compiles
