@@ -489,6 +489,10 @@ output may still change.
   it: a table without its rows no longer refits the null model, which
   took minutes on some `glmmTMB()` fits.
 
+* With `show_re = FALSE`, the table of an lme4 model no longer computes
+  the standard errors of its random effects: on a million rows it takes
+  about 1.5 seconds, where it took 12 to 15.
+
 * Average marginal effects:
   * The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
@@ -546,6 +550,11 @@ output may still change.
 
 * The random-effects test of a `clmm()` model with the cloglog or loglog
   link and a single random intercept is corrected.
+
+* The random-effects test was missing from the note of an lme4,
+  glmmTMB, or `clmm()` model with a transformed term (`log(x)`,
+  `factor(x)`, `poly(x, 2)`) or an `offset()` term. With an `offset =`
+  argument, the test ignored the offset and was wrong.
 
 * With `nested = TRUE`, the AICc row of fixest, Cox, and ordinal models
   shows the AICc, not its change, and ΔAICc no longer counts one

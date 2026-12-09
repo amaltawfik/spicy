@@ -105,3 +105,17 @@ Reprendre la hessienne stockée pour `glmer` seulement, et garder merDeriv pour 
 ## Garde
 
 `tests/testthat/test-lme4_re_se_hessian.R` : valeurs épinglées, accord à 1e-5 avec glmmTMB sur les modèles du tableau, `lmer` pondéré contre la vraisemblance dense, paramètres proches de 0 (hessienne stockée et pas absolu), `nAGQ = 0` et `nAGQ = 10`, ajustement intact après le tableau, intervalle atanh, binomial négatif sans erreur standard, note du profil REML.
+
+## Suite du 2026-12-09 : coût sur de grands `lmer`
+
+Point 18 de la liste de la 0.15. Profilage de 1e5 à 1e6 lignes (`dev/_source/2026-12-09/item18/rapport_profilage.md`). La hessienne fait 47 à 90 % du temps du tableau d'un `lmer`. Le tableau par défaut coûte 0,6 fois l'ajustement en ordonnée aléatoire, à 1e6 lignes comme à 1e5, et autour d'une fois en pente aléatoire à 1e5 (environ 5 s des deux côtés). Le critère du plan, un tableau au plus aussi long que l'ajustement, est donc tenu aux tailles visées.
+
+Ce qui a changé (commits `bb3007fb` à `7598dee2`) :
+
+- Sous `show_re = FALSE`, la hessienne n'est plus calculée. Aucun lecteur ne la voit : ni les cellules, ni `tidy()`, ni la sortie longue, ni la note de `df`, qui ne compte plus les composantes de variance masquées. À 1e6 lignes le tableau passe de 12-15 s à 1,5 s.
+- `re_columns` sans `"se"` ni `"ci"` ne dispense pas du calcul : `tidy()` et la sortie longue exposent ces colonnes.
+- Le nul REML du test LR est lu sur le `lm` déjà ajusté, sans `gls()`. Égal à gls à 6e-16 près sur 425 appels des tests. gls reste pour un `lm` de rang incomplet et des poids nuls, où il ne rend pas de valeur.
+
+Ce qui n'a pas changé : `r = 2`. `numDeriv::hessian()` 2016.8-1.1 échoue avec `r = 1` (indice hors limites dans l'extrapolation). L'écart entre `r = 2` et `r = 4` va de 2e-8 à 1e-5 sur les 24 modèles de la garde.
+
+Option laissée de côté : dériver σ analytiquement et ne différencier qu'en θ, soit 5 évaluations au lieu de 13 en ordonnée aléatoire et 25 au lieu de 41 en pente aléatoire. Elle touche la fonction que cette décision a fixée, pour un tableau qui tient déjà le critère. À rouvrir si un utilisateur se plaint du temps du tableau par défaut.
