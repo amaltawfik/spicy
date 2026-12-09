@@ -643,13 +643,14 @@ test_that("compute_partial_f_for_term declines what it cannot test", {
 
 # ---- Robust variance -------------------------------------------------------
 
-test_that("the term-level tests are model-based under every vcov", {
+test_that("the term-level tests are Wald tests of a robust or resampled vcov", {
   skip_on_cran()
   skip_if_not_installed("sandwich")
   skip_if_not_installed("clubSandwich")
-  # The rule partial_chi2 already followed: the likelihood-ratio and F
-  # tests come from the refits and the model's dispersion, whatever the
-  # standard errors beside them. Neither is refused under a robust vcov.
+  # A likelihood ratio or a classical F next to robust standard errors
+  # would test the term under the assumptions the robust variance drops:
+  # under `vcov`, the test of a term is the Wald test of that variance,
+  # W / q for the F and W for the chi-square (test-partial_chi2_ml.R).
   d <- .pf_data()
   cases <- list(
     list(glm(mpg ~ wt + cyl, data = d, family = Gamma("log")), "partial_f"),
@@ -661,7 +662,27 @@ test_that("the term-level tests are model-based under every vcov", {
     tok <- cs[[2L]]
     ref <- .pf_rows(table_regression(fit, show_columns = c("b", tok)), tok)
     expect_identical(nrow(ref), 3L)
-    for (v in c("HC3", "CR2", "bootstrap", "jackknife")) {
+    # HC3, by hand: the block Wald of the coefficients of each term.
+    V <- sandwich::vcovHC(fit, type = "HC3")
+    b <- stats::coef(fit)
+    w <- function(cols) drop(crossprod(b[cols], solve(V[cols, cols], b[cols])))
+    q <- if (identical(tok, "partial_f")) c(1, 2) else c(1, 1)
+    got <- .pf_rows(
+      table_regression(fit, show_columns = c("b", "se", tok), vcov = "HC3"),
+      tok
+    )
+    expect_equal(
+      got$estimate[got$term == "wt"],
+      w("wt") / q[1L],
+      tolerance = 1e-8
+    )
+    expect_equal(
+      got$estimate[got$term == "cyl6"],
+      w(c("cyl6", "cyl8")) / q[2L],
+      tolerance = 1e-8
+    )
+    # The other variances: a test of their own, never the model-based one.
+    for (v in c("CR2", "bootstrap", "jackknife")) {
       args <- list(fit, show_columns = c("b", "se", tok), vcov = v)
       if (v == "CR2") {
         args$cluster <- ~gear
@@ -670,8 +691,9 @@ test_that("the term-level tests are model-based under every vcov", {
         args$boot_n <- 20L
       }
       got <- .pf_rows(suppressWarnings(do.call(table_regression, args)), tok)
-      expect_equal(got$estimate, ref$estimate, tolerance = 1e-12, label = v)
-      expect_equal(got$p.value, ref$p.value, tolerance = 1e-12, label = v)
+      expect_identical(nrow(got), 3L, label = v)
+      expect_true(all(is.finite(got$estimate)), label = v)
+      expect_false(isTRUE(all.equal(got$estimate, ref$estimate)), label = v)
     }
   }
 })

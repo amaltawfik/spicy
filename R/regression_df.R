@@ -10,7 +10,9 @@
 # it, the dispatch boundary as_regression_frame_validated(), through which
 # the table and the two screens pass. The rows that keep their own test
 # never reach it as B, beta or AME rows: the tests on several df (partial
-# F and chi-squared, the change tests of `nested = TRUE`), the variance
+# chi-squared, the classical partial F, the change tests of `nested =
+# TRUE`; the Wald F of a robust variance follows the coefficients,
+# .align_wald_f_rows()), the variance
 # components, the edf rows of a smooth, the survival estimands, the terms
 # of the error model of a selection fit, the reference rows and the
 # coefficients without an estimate. When the table shows some of them, the
@@ -454,6 +456,9 @@ validate_df_arg <- function(
     )
   }
   frame$info$extras$use_ame_satterthwaite <- FALSE
+  # The Wald F of a robust variance follows the coefficients
+  # (R/regression_partial.R); the Wald chi-square keeps its chi^2(q).
+  frame <- .align_wald_f_rows(frame)
   co <- frame$coefs
   frame$info$extras$df_set <- list(
     value = value,
@@ -475,8 +480,9 @@ validate_df_arg <- function(
 }
 
 # TRUE when the frame shows a p-value or an interval that `df` left at its
-# own test: a coefficient row of another estimate type (partial F or
-# chi-squared, survival estimand), a smooth term, a term of the error model of a
+# own test: a coefficient row of another estimate type (partial
+# chi-squared, a partial F but the Wald F of a robust variance, survival
+# estimand), a smooth term, a term of the error model of a
 # selection fit, a variance component. The change tests of `nested = TRUE`
 # are computed after the frames and keep their own sentence.
 .df_kept_tests <- function(frame) {
@@ -486,8 +492,15 @@ validate_df_arg <- function(
       any(is.finite(x$p_value %||% NA) | is.finite(x$ci_lower %||% NA))
   }
   co <- frame$coefs
+  # The Wald F of a robust variance is tested on `df` too.
+  set <- c(
+    "B",
+    "beta",
+    "ame",
+    if (identical(frame$info$extras$partial_f_test, "wald")) "partial_f"
+  )
   own <- co[
-    !co$estimate_type %in% c("B", "beta", "ame") & !(co$is_ref %in% TRUE),
+    !co$estimate_type %in% set & !(co$is_ref %in% TRUE),
     ,
     drop = FALSE
   ]

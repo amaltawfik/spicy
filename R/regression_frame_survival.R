@@ -70,6 +70,8 @@ as_regression_frame.coxph <- function(
   .refuse_inherited_subclass(fit)
 
   coefs <- .coxph_coefs(fit, ci_level = ci_level)
+  # The robust matrix, computed once when the term tests read it too.
+  vc <- .partial_chi2_vcov(fit, vcov, cluster, show_columns)
   # CR* -> Lin-Wei grouped-dfbeta robust SE (Wald z); a no-op for the default.
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
@@ -77,7 +79,8 @@ as_regression_frame.coxph <- function(
     vcov,
     cluster,
     ci_level,
-    test = "z"
+    test = "z",
+    vc = vc
   )
   # RMST / risk-difference estimand rows (g-computation + bootstrap;
   # R/regression_survival_estimands.R). NULL when no estimand token is
@@ -123,7 +126,9 @@ as_regression_frame.coxph <- function(
   }
 
   ex <- .apply_exp_to_survival_frame(coefs, info, exponentiate)
-  frame <- new_regression_frame(ex$coefs, ex$info, fit)
+  pc <- .attach_partial_chi2_ml(ex$coefs, fit, show_columns, vc, model_id)
+  ex$info$extras$partial_chi2_test <- pc$test
+  frame <- new_regression_frame(pc$coefs, ex$info, fit)
   # Outcome event counts ("n_events" column): the Surv status column
   # is the per-row event indicator for RIGHT-censored single-record
   # data (2-column Surv). Counting-process / start-stop responses
@@ -176,6 +181,8 @@ as_regression_frame.survreg <- function(
   .refuse_inherited_subclass(fit)
 
   coefs <- .survreg_coefs(fit, ci_level = ci_level)
+  # The robust matrix, computed once when the term tests read it too.
+  vc <- .partial_chi2_vcov(fit, vcov, cluster, show_columns)
   # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
@@ -183,7 +190,8 @@ as_regression_frame.survreg <- function(
     vcov,
     cluster,
     ci_level,
-    test = "z"
+    test = "z",
+    vc = vc
   )
   # Response-scale (predicted survival time) AME via marginaleffects.
   coefs <- .attach_ame_to_frame_coefs(
@@ -237,7 +245,9 @@ as_regression_frame.survreg <- function(
   }
 
   ex <- .apply_exp_to_survival_frame(coefs, info, exponentiate)
-  new_regression_frame(ex$coefs, ex$info, fit)
+  pc <- .attach_partial_chi2_ml(ex$coefs, fit, show_columns, vc, model_id)
+  ex$info$extras$partial_chi2_test <- pc$test
+  new_regression_frame(pc$coefs, ex$info, fit)
 }
 
 
@@ -536,7 +546,9 @@ as_regression_frame.survreg <- function(
     # ignore baseline-hazard uncertainty (anti-conservative). The canonical
     # Cox effect measure is the hazard ratio (exponentiate).
     ame = FALSE,
-    partial_effect_size = FALSE,
+    # The term-level chi-square (`partial_chi2`, regression_partial.R);
+    # no variance-explained partial.
+    partial_effect_size = TRUE,
     classical_r2 = FALSE,
     nested_lrt = TRUE,
     exponentiate = TRUE, # hazard ratios are the canonical report
@@ -681,7 +693,8 @@ as_regression_frame.survreg <- function(
 
   supports <- list(
     ame = TRUE,
-    partial_effect_size = FALSE,
+    # The term-level chi-square (`partial_chi2`, regression_partial.R).
+    partial_effect_size = TRUE,
     classical_r2 = FALSE,
     nested_lrt = TRUE,
     exponentiate = exp_ok,

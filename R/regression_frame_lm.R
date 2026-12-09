@@ -79,6 +79,8 @@ as_regression_frame.lm <- function(
     ci_method = ci_method
   )
   frame$info$vcov_matrix <- legacy$vcov_matrix
+  # The Wald F of a robust variance is tested on the df of the coefficients.
+  frame <- .align_wald_f_rows(frame)
   # Outcome event counts (binomial fits; no-op otherwise -- the
   # orchestrator gate errors on frames left without event data).
   if ("n_events" %in% show_columns) {
@@ -331,7 +333,9 @@ as_regression_frame.glm <- function(fit, ...) {
     exp_applied = isTRUE(legacy$exp_applied),
     exp_header = legacy$exp_header %||% NA_character_,
     boot_n_valid = legacy$boot_n_valid %||% NA_integer_,
-    standardized_used = legacy$standardized_used %||% NA_character_
+    standardized_used = legacy$standardized_used %||% NA_character_,
+    partial_chi2_test = legacy$partial_chi2_test,
+    partial_f_test = legacy$partial_f_test
   )
 
   list(

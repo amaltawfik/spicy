@@ -198,13 +198,16 @@ extract_lm_phase1 <- function(
   }
 
   # ---- Partial effect-size rows (Step 6 + Phase 3 Step 3) ----------------
+  # Under a robust variance the term-level tests are its Wald tests.
+  partial_wald <- !.is_model_vcov(vcov_type)
   if (any(.PARTIAL_ES_TOKENS %in% show_columns)) {
     partial_rows <- extract_partial_effect_rows(
       fit = fit,
       ci_level = ci_level,
       show_columns = show_columns,
       model_id = model_id,
-      outcome = outcome
+      outcome = outcome,
+      vcov_matrix = if (partial_wald) vc
     )
     if (nrow(partial_rows) > 0L) {
       coefs_long$model_term <- rep(NA_character_, nrow(coefs_long))
@@ -267,6 +270,11 @@ extract_lm_phase1 <- function(
     # Wald change test reads it back, so a bootstrap is drawn once and
     # the block test and the coefficients agree to the last digit.
     vcov_matrix = vc,
+    # The test of the partial chi-square rows, which the note names.
+    partial_chi2_test = if (partial_wald) "wald" else "lrt",
+    # And of the partial F rows: the Wald F of the robust variance, whose
+    # denominator df follow the coefficient tests (.align_wald_f_rows()).
+    partial_f_test = if (partial_wald) "wald" else "classical",
     # Standardization method ACTUALLY applied ("posthoc" after a refit
     # fallback); the footer discloses the difference.
     standardized_used = standardized_used

@@ -678,14 +678,14 @@ test_that("a screen refusal names the wrapped classes, not `uv_screen`", {
       outcome = survival::Surv(time, status),
       predictors = c(age, sex),
       method = "coxph",
-      show_columns = c("b", "partial_chi2")
+      show_columns = c("b", "partial_f2")
     ),
     error = identity
   )
   expect_s3_class(err, "spicy_invalid_input")
   expect_match(
     conditionMessage(err),
-    "Term-level columns (`partial_*`) are not available",
+    "is not defined for `coxph` models",
     fixed = TRUE
   )
   # The class the user passed, never the composite's internal name.

@@ -181,7 +181,8 @@ test_that("coxph: supports flags are correct", {
   # AME is undefined for Cox PH (ambiguous survival scale, unreliable SEs):
   # report hazard ratios via exponentiate instead.
   expect_false(sp$ame)
-  expect_false(sp$partial_effect_size)
+  # The term-level chi-square (`partial_chi2`).
+  expect_true(sp$partial_effect_size)
   expect_false(sp$classical_r2)
   expect_true(sp$nested_lrt)
 })

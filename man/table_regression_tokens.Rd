@@ -38,7 +38,8 @@ AME of the table has a t test.
 \code{"partial_eta2"}, \code{"partial_omega2"}, each with a paired
 \verb{_ci} companion (\code{"partial_f2_ci"}, \code{"partial_eta2_ci"},
 \code{"partial_omega2_ci"}).
-\item Term-level test -- \code{lm}, \code{glm} and mixed-effects models:
+\item Term-level test -- \code{lm}, \code{glm}, \code{coxph}, \code{survreg}, \code{polr}
+and mixed-effects models:
 \code{"partial_chi2"} and its twin \code{"partial_f"}, the term-level
 test. By default (\code{partial_type = "II"}) each term is tested
 under the marginality-respecting hypothesis that excludes any
@@ -67,30 +68,77 @@ estimate differs by the IRLS convergence error only, and
 the F the variance-explained partials are built on, so a gaussian \code{glm} and its \code{lm()} twin print the same
 value. A token is refused when no model of the table carries it,
 and when a model carries the other one while that one is not
-requested (each test has its own column: ask for both). Both come
-from the refits and the model's own dispersion (the residual
-variance of an \code{lm}) whatever \code{vcov}.
-For the mixed models, \code{"partial_chi2"} is the Wald chi-square
-of the same hypothesis; see \link{table_regression_mixed}. Rendered as \code{value (df)} to
+requested (each test has its own column: ask for both). For
+\code{coxph}, \code{survreg} and \code{polr}, \code{"partial_chi2"} is the
+likelihood-ratio chi-square of \code{car::Anova(type = 2, test.statistic = "LR")} (\code{drop1(test = "Chisq")} for an additive
+model), from refits of the model's own call without the term, on
+the rows of the model: strata, clusters, weights, ties, offset and
+distribution are kept. A refit that fails or does not converge
+leaves the cell empty, with a warning. Like \code{update()}, a refit
+reads the data the model's call names: if that data has changed
+since the fit, the test uses the new values.
+
+\if{html}{\out{<div class="sourceCode">}}\preformatted{The test each model shows, by class, `partial_type` and variance
+(the note names it):
+\\itemize\{
+  \\item `lm`, `"partial_f"`: the classical F, from refits under
+    Type II, from the sum-to-zero coefficients under Type III.
+  \\item `glm` whose dispersion is fixed, `"partial_chi2"`: the
+    likelihood ratio, from refits under Type II, from a refit on the
+    sum-to-zero design under Type III.
+  \\item `glm` whose dispersion is estimated, `"partial_f"`: the F
+    of the deviance change over the dispersion, from the same
+    refits under both types.
+  \\item `coxph`, `survreg`, `polr`, `"partial_chi2"`: the
+    likelihood ratio under Type II, the Wald chi-square with the
+    model's variance under Type III.
+  \\item Mixed-effects models, `"partial_chi2"`: the Wald
+    chi-square under both types.
+  \\item Every class, under a robust or cluster-robust variance (the
+    `vcov` argument, or a `coxph` or `survreg` fit with `cluster`
+    or `robust = TRUE`): the Wald test with that variance under
+    both types, the chi-square \eqn{W} for `"partial_chi2"` and
+    the F \eqn{W / q} for `"partial_f"`. The Wald F is tested on
+    the distribution of the coefficient tests of the same model:
+    on \eqn{(q, d)} when they are t tests on \eqn{d} df (the
+    residual df, \eqn{G - 1}, or the value of `df`), on
+    \eqn{(q, \infty)}{(q, Inf)} when they are z tests. The Wald
+    chi-square keeps its \eqn{\chi^2(q)}{chi-square(q)}
+    distribution, whatever `df`.
+  \\item `lm`, and `glm` whose dispersion is estimated, under
+    `vcov = "CR0"` to `"CR3"` without `df`: the
+    coefficients are t tests on df of their own, and
+    `"partial_f"` is the approximate Hotelling's T-squared (HTZ)
+    test with cluster-robust df, equal to the t test of the
+    coefficient when the term has one df. With `df`, it is the
+    Wald F on \eqn{(q, df)}.
+\}
+The variance-explained partials of an `lm` keep the classical F
+under a robust variance: they are functions of the sums of
+squares, which the variance estimator does not change.
+For the mixed models, `"partial_chi2"` is the Wald chi-square
+of the same hypothesis; see [table_regression_mixed]. Rendered as `value (df)` to
 disambiguate factor terms (k-1 df) from numeric terms (1 df),
-and the partial F as \code{F (q, df)} with both of its degrees of
-freedom, \code{3.45 (2, 28)}, as Stata and SAS report them: each cell
+and the partial F as `F (q, df)` with both of its degrees of
+freedom, `3.45 (2, 28)`, as Stata and SAS report them: each cell
 carries the residual df of its own model, and the note defines
 the statistic only. The console and the rich outputs (tinytable,
 gt, flextable, Word, the clipboard) print the test in one column
 under the statistic's header, and Excel writes the statistic as a
-number with its df in the number format (\verb{0.00" (2, 28)"}).
-\code{output = "data.frame"} and \code{\link[=as_structured]{as_structured()}} keep the statistic
+number with its df in the number format (`0.00" (2, 28)"`).
+`output = "data.frame"` and [as_structured()] keep the statistic
 and its df as numbers, in the statistic's column, then
-\code{"<column>: df"} and, for the F, \code{"<column>: residual df"}.
-\code{tidy()} has them in \code{df} and \code{df.residual}, and \code{inline()} cites
+`"<column>: df"` and, for the F, `"<column>: residual df"`.
+`tidy()` has them in `df` and `df.residual`, and `inline()` cites
 the statistic alone. The test and the partial effect sizes belong
 to the whole term: under the header row of a factor (the grouped
-\code{factor_layout}) they are shown once, on that row, and the level
+`factor_layout`) they are shown once, on that row, and the level
 rows leave the cell empty. In the flat layout each level row
-carries them. \code{tidy()} and the long output keep them
-on every level row, and \code{inline()} reads them by the variable, or
+carries them. `tidy()` and the long output keep them
+on every level row, and `inline()` reads them by the variable, or
 by the variable and any of its levels.
+}\if{html}{\out{</div>}}
+
 \item Variance explained per fit -- \code{lm} only: \code{"r2"},
 \code{"adj_r2"}. Like \code{"n"}, these are \emph{per-fit} columns: they are
 populated by \code{\link[=table_regression_uv]{table_regression_uv()}} screens, where each

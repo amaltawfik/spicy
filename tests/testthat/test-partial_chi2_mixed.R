@@ -236,7 +236,22 @@ test_that("the chi^2 legend names the test each class runs", {
   expect_identical(legends(.fit_glmmTMB_pchi()), wald)
   expect_identical(legends(.fit_lme_factor_pchi()), wald)
   expect_identical(legends(fit_glm), lrt)
-  expect_identical(legends(list(fit_glm, fit_lmer)), c(lrt, wald))
+  # Two tests in one table: one entry each, its symbol naming its model.
+  note <- attr(
+    table_regression(
+      list(fit_glm, fit_lmer),
+      show_columns = c("b", "partial_chi2")
+    ),
+    "note"
+  )
+  expect_match(
+    note,
+    nb(paste0(
+      "\u03C7\u00B2 (Model 1) = partial likelihood-ratio chi-squared (Type II); ",
+      "\u03C7\u00B2 (Model 2) = partial Wald chi-squared (Type II)"
+    )),
+    fixed = TRUE
+  )
   withr::local_options(spicy.language = "fr")
   expect_identical(
     legends(fit_lmer),

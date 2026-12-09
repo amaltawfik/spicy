@@ -2065,8 +2065,10 @@ absorbs_fixed_effects <- function(model) {
 # lm, a glm whose dispersion is estimated), which carry `partial_chi2` (a
 # glm whose dispersion is fixed, glm.nb, the mixed models), and how a
 # message names each one, by its position among `models` and its class
-# (and family). A fit in neither set has no term-level test (coxph,
-# GEE, svyglm, gam, fixest, rlm, ...).
+# (and family). A fit in neither set has no term-level test (GEE,
+# svyglm, svycoxph, cph, gam, fixest, rlm, ...). coxph, survreg and polr
+# carry `partial_chi2` (their frames declare it in
+# `supports$partial_effect_size`).
 .term_test_facts <- function(models, eff_models) {
   owner <- unlist(lapply(seq_along(models), function(i) {
     m <- models[[i]]
@@ -2084,7 +2086,18 @@ absorbs_fixed_effects <- function(model) {
     vapply(
       eff_models,
       function(f) {
-        glm_or_nb <- class(f)[1L] %in% c("glm", "negbin")
+        # The first class, so that the survey and rms fits that inherit
+        # coxph, survreg or polr are not counted.
+        glm_or_nb <- class(f)[1L] %in%
+          c(
+            "glm",
+            "negbin",
+            "coxph",
+            "coxph.penal",
+            "survreg",
+            "tobit",
+            "polr"
+          )
         glm_or_nb || inherits(f, c("merMod", "glmmTMB", "lme"))
       },
       logical(1)
@@ -2140,8 +2153,9 @@ absorbs_fixed_effects <- function(model) {
       paste0(
         q("partial_chi2"),
         " is the likelihood-ratio chi-square of a `glm` whose dispersion ",
-        "is fixed (binomial, Poisson, `MASS::glm.nb()`) and the Wald ",
-        "chi-square of a mixed-effects model."
+        "is fixed (binomial, Poisson, `MASS::glm.nb()`), of `coxph`, ",
+        "`survreg` and `polr`, and the Wald chi-square of a mixed-effects ",
+        "model or under a robust variance."
       )
     }
     if (!any(has) && any(has_other)) {
@@ -3538,6 +3552,41 @@ validate_class_appropriate_tokens <- function(
         call = call
       )
     }
+  }
+
+  # A set of models whose term-level test is the chi-square, without glm,
+  # and not all mixed (answered above): coxph, survreg, polr, alone or
+  # with each other or a mixed model. The variance-explained partials are least-squares
+  # quantities, defined for none of them, and would render an empty
+  # column; the term-level test is what to ask for.
+  bad_cols <- intersect(show_columns, .PARTIAL_VARIANCE_ES_TOKENS)
+  if (
+    length(bad_cols) > 0L &&
+      !any(glm_flags) &&
+      !all_mixed &&
+      !is.null(facts) &&
+      all(facts$carries_chi2)
+  ) {
+    spicy_abort(
+      c(
+        sprintf(
+          .token_msg(
+            "{Tokens} in `show_columns` {are} not defined for %s models.",
+            bad_cols
+          ),
+          .fit_classes_label(eff_models)
+        ),
+        "i" = paste0(
+          "Variance-explained partials (partial f\u00B2 / \u03B7\u00B2 / ",
+          "\u03C9\u00B2) apply to least-squares models only."
+        ),
+        "i" = paste0(
+          "For the chi-square test of each term, use `\"partial_chi2\"`."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
   }
 
   # AME is not defined for Cox proportional hazards models: avg_slopes() on a

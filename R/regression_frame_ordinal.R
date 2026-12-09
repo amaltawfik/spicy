@@ -61,6 +61,8 @@ as_regression_frame.polr <- function(
     "wald"
   }
   coefs <- .polr_coefs(fit, ci_level = ci_level, ci_method = eff_ci_method)
+  # The robust matrix, computed once when the term tests read it too.
+  vc <- .partial_chi2_vcov(fit, vcov, cluster, show_columns)
   # CR* -> sandwich::vcovCL cluster sandwich (Wald z); a no-op for the default.
   coefs <- .apply_robust_vcov_to_coefs(
     coefs,
@@ -68,8 +70,12 @@ as_regression_frame.polr <- function(
     vcov,
     cluster,
     ci_level,
-    test = "z"
+    test = "z",
+    vc = vc
   )
+  # The term-level chi-square (regression_partial.R).
+  pc <- .attach_partial_chi2_ml(coefs, fit, show_columns, vc, model_id)
+  coefs <- pc$coefs
   # Per-category AME on P(Y = k): avg_slopes() returns one row per
   # (predictor, category), rendered as per-category blocks.
   coefs <- .attach_ame_to_frame_coefs(
@@ -103,6 +109,7 @@ as_regression_frame.polr <- function(
       cluster
     )
   }
+  info$extras$partial_chi2_test <- pc$test
 
   new_regression_frame(coefs, info, fit)
 }
@@ -580,7 +587,8 @@ as_regression_frame.clmm <- function(
 
   supports <- list(
     ame = TRUE,
-    partial_effect_size = FALSE,
+    # The term-level chi-square (`partial_chi2`, regression_partial.R).
+    partial_effect_size = TRUE,
     classical_r2 = FALSE,
     nested_lrt = TRUE,
     exponentiate = TRUE, # OR for logit link; ratio for others

@@ -865,9 +865,17 @@
   abbrev_chi2_lrt = "partial likelihood-ratio chi-squared",
   abbrev_chi2_wald = "partial Wald chi-squared",
   abbrev_f_partial = "partial F statistic",
+  # The partial F under a robust variance: the Wald F of that variance.
+  abbrev_f_partial_wald = "partial Wald F statistic",
+  # The partial F of an lm or a glm with estimated dispersion under a
+  # clubSandwich matrix (HTZ test).
+  abbrev_f_partial_htz = "partial F statistic, approximate Hotelling's T\u00B2 test with cluster-robust df",
   # A partial statistic and the hypothesis of its test, `partial_type` of
   # table_regression(): "partial eta squared (Type II)".
   abbrev_partial_type = "%s (Type %s)",
+  # A symbol defined for some models of the table only, when the models
+  # run different tests: "F (Model 2, Model 3)".
+  abbrev_symbol_models = "%s (%s)",
   abbrev_ame_category = "average marginal effect on a response-category probability",
   abbrev_pd = "probability of direction",
   abbrev_mcse = "Monte Carlo standard error of the posterior median",

@@ -1058,13 +1058,16 @@ table_stack <- function(
     ),
     definitions = merge_kind(kind("definitions")),
     abbreviations = .note_abbreviations(unlist(
-      lapply(parts[auto], function(p) {
-        if (bounds) {
-          p$abbreviation_items_bounds %||% p$abbreviation_items
-        } else {
-          p$abbreviation_items
-        }
-      }),
+      .qualify_partial_tests(
+        lapply(parts[auto], function(p) {
+          if (bounds) {
+            p$abbreviation_items_bounds %||% p$abbreviation_items
+          } else {
+            p$abbreviation_items
+          }
+        }),
+        panel_labels[auto]
+      ),
       recursive = FALSE
     )),
     probability = probability,
@@ -1080,6 +1083,49 @@ table_stack <- function(
     note_source = note_source,
     probability = probability
   )
+}
+
+# The abbreviation items of each panel (`panels`, labelled `labels`) with
+# the term-level tests qualified by their panels when the panels define
+# one symbol by different tests: "F (A) = partial F statistic (Type II);
+# F (B) = partial Wald F statistic (Type II)", as the side-by-side table
+# names its models (build_abbreviations_footer_block_from_frames()). An
+# item that already names its models (a panel of several models) is left
+# as it is.
+.qualify_partial_tests <- function(panels, labels, ids = c("chi2", "f")) {
+  bare <- function(it, id) {
+    is.list(it) &&
+      identical(it$id, id) &&
+      !is.null(it$term) &&
+      is.null(it$symbol)
+  }
+  for (id in ids) {
+    terms <- lapply(panels, function(its) {
+      unlist(lapply(its, function(it) if (bare(it, id)) it$term))
+    })
+    u <- unique(unlist(terms))
+    if (length(u) < 2L) {
+      next
+    }
+    symbol <- .style_header(.abbrev_registry()[[id]]$symbol)
+    for (t in u) {
+      who <- labels[vapply(terms, function(x) t %in% x, logical(1))]
+      qualified <- spicy_fmt(
+        "abbrev_symbol_models",
+        symbol,
+        paste(who, collapse = spicy_str("note_list_sep_comma"))
+      )
+      panels <- lapply(panels, function(its) {
+        lapply(its, function(it) {
+          if (bare(it, id) && identical(it$term, t)) {
+            it$symbol <- qualified
+          }
+          it
+        })
+      })
+    }
+  }
+  panels
 }
 
 # A typed note of a panel without the lead-in it may open with: the note

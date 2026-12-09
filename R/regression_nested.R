@@ -840,23 +840,9 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
   t_rows <- identical(unique(stats::na.omit(b_rows$test_type)), "t")
 
   if (t_rows && inherits(V, "vcovCR") && !identical(spec, "CR1S") && q > 0L) {
-    wt <- tryCatch(
-      clubSandwich::Wald_test(
-        fit_curr,
-        constraints = clubSandwich::constrain_zero(block),
-        vcov = V,
-        test = "HTZ"
-      ),
-      error = function(e) NULL
-    )
-    if (is.data.frame(wt) && nrow(wt) >= 1L) {
-      return(list(
-        f = as.numeric(wt$Fstat[1L]),
-        chi2 = NA_real_,
-        df1 = as.numeric(wt$df_num[1L]),
-        df2 = as.numeric(wt$df_denom[1L]),
-        p = as.numeric(wt$p_val[1L])
-      ))
+    wt <- .htz_wald_test(fit_curr, clubSandwich::constrain_zero(block), V)
+    if (!is.null(wt)) {
+      return(wt)
     }
   }
 

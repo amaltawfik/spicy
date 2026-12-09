@@ -37,7 +37,8 @@
 #'     `"partial_eta2"`, `"partial_omega2"`, each with a paired
 #'     `_ci` companion (`"partial_f2_ci"`, `"partial_eta2_ci"`,
 #'     `"partial_omega2_ci"`).
-#'   \item Term-level test -- `lm`, `glm` and mixed-effects models:
+#'   \item Term-level test -- `lm`, `glm`, `coxph`, `survreg`, `polr`
+#'     and mixed-effects models:
 #'     `"partial_chi2"` and its twin `"partial_f"`, the term-level
 #'     test. By default (`partial_type = "II"`) each term is tested
 #'     under the marginality-respecting hypothesis that excludes any
@@ -67,9 +68,55 @@
 #'     the F the variance-explained partials are built on, so a gaussian `glm` and its `lm()` twin print the same
 #'     value. A token is refused when no model of the table carries it,
 #'     and when a model carries the other one while that one is not
-#'     requested (each test has its own column: ask for both). Both come
-#'     from the refits and the model's own dispersion (the residual
-#'     variance of an `lm`) whatever `vcov`.
+#'     requested (each test has its own column: ask for both). For
+#'     `coxph`, `survreg` and `polr`, `"partial_chi2"` is the
+#'     likelihood-ratio chi-square of `car::Anova(type = 2,
+#'     test.statistic = "LR")` (`drop1(test = "Chisq")` for an additive
+#'     model), from refits of the model's own call without the term, on
+#'     the rows of the model: strata, clusters, weights, ties, offset and
+#'     distribution are kept. A refit that fails or does not converge
+#'     leaves the cell empty, with a warning. Like `update()`, a refit
+#'     reads the data the model's call names: if that data has changed
+#'     since the fit, the test uses the new values.
+#'
+#'     The test each model shows, by class, `partial_type` and variance
+#'     (the note names it):
+#'     \itemize{
+#'       \item `lm`, `"partial_f"`: the classical F, from refits under
+#'         Type II, from the sum-to-zero coefficients under Type III.
+#'       \item `glm` whose dispersion is fixed, `"partial_chi2"`: the
+#'         likelihood ratio, from refits under Type II, from a refit on the
+#'         sum-to-zero design under Type III.
+#'       \item `glm` whose dispersion is estimated, `"partial_f"`: the F
+#'         of the deviance change over the dispersion, from the same
+#'         refits under both types.
+#'       \item `coxph`, `survreg`, `polr`, `"partial_chi2"`: the
+#'         likelihood ratio under Type II, the Wald chi-square with the
+#'         model's variance under Type III.
+#'       \item Mixed-effects models, `"partial_chi2"`: the Wald
+#'         chi-square under both types.
+#'       \item Every class, under a robust or cluster-robust variance (the
+#'         `vcov` argument, or a `coxph` or `survreg` fit with `cluster`
+#'         or `robust = TRUE`): the Wald test with that variance under
+#'         both types, the chi-square \eqn{W} for `"partial_chi2"` and
+#'         the F \eqn{W / q} for `"partial_f"`. The Wald F is tested on
+#'         the distribution of the coefficient tests of the same model:
+#'         on \eqn{(q, d)} when they are t tests on \eqn{d} df (the
+#'         residual df, \eqn{G - 1}, or the value of `df`), on
+#'         \eqn{(q, \infty)}{(q, Inf)} when they are z tests. The Wald
+#'         chi-square keeps its \eqn{\chi^2(q)}{chi-square(q)}
+#'         distribution, whatever `df`.
+#'       \item `lm`, and `glm` whose dispersion is estimated, under
+#'         `vcov = "CR0"` to `"CR3"` without `df`: the
+#'         coefficients are t tests on df of their own, and
+#'         `"partial_f"` is the approximate Hotelling's T-squared (HTZ)
+#'         test with cluster-robust df, equal to the t test of the
+#'         coefficient when the term has one df. With `df`, it is the
+#'         Wald F on \eqn{(q, df)}.
+#'     }
+#'     The variance-explained partials of an `lm` keep the classical F
+#'     under a robust variance: they are functions of the sums of
+#'     squares, which the variance estimator does not change.
 #'     For the mixed models, `"partial_chi2"` is the Wald chi-square
 #'     of the same hypothesis; see [table_regression_mixed]. Rendered as `value (df)` to
 #'     disambiguate factor terms (k-1 df) from numeric terms (1 df),

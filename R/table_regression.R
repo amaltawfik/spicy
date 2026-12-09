@@ -3807,7 +3807,8 @@ table_regression <- function(
             "`partial_omega2`) are defined here for the least-squares ",
             "families. The term-level tests are `partial_f` for `lm` and ",
             "for a `glm` whose dispersion is estimated, and `partial_chi2` ",
-            "for `glm` and the mixed-effects families. This class has ",
+            "for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects ",
+            "families. This class has ",
             "neither (see ?table_regression_models)."
           ),
           "i" = "Drop the `partial_*` token(s) from `show_columns`.",

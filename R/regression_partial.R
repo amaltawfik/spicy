@@ -92,10 +92,26 @@
     }
     data <- stats::model.frame(trm, d)
   } else {
-    trm <- stats::terms(fit)
+    trm <- .drop_special_terms(stats::terms(fit))
     data <- stats::model.frame(fit)
   }
   list(terms = trm, data = data)
+}
+
+# The terms of `trm` without those that hold a special of the formula
+# (`strata()` and `cluster()` of a coxph or survreg fit): they have no
+# coefficient, and the design of the coefficients is built without them.
+.drop_special_terms <- function(trm) {
+  sp <- unlist(attr(trm, "specials"), use.names = FALSE)
+  fac <- attr(trm, "factors")
+  if (!length(sp) || !length(fac)) {
+    return(trm)
+  }
+  drop <- which(colSums(fac[sp, , drop = FALSE] != 0) > 0)
+  if (!length(drop)) {
+    return(trm)
+  }
+  stats::drop.terms(trm, drop, keep.response = TRUE)
 }
 
 # The variables of the terms of `trm` (the response is in no term).
@@ -176,7 +192,199 @@
   list(
     b = drop(m %*% b),
     V = m %*% V %*% t(m),
-    assign = attr(x_sum, "assign")
+    assign = attr(x_sum, "assign"),
+    # The map itself: its rows of a term are the hypothesis of its Type
+    # III test on the fitted coefficients.
+    m = m
+  )
+}
+
+# The Wald chi-square of one term of a fit whose coefficients are
+# `stats::coef(fit)` on the columns of `stats::model.matrix(fit)`, with
+# the variance `V` (robust or model-based): Type II as
+# `car::Anova(type = 2, test.statistic = "Wald", vcov. = V)`, through the
+# hypothesis matrix of the mixed models, or Type III on the sum-to-zero
+# design. The columns are matched by name, so a design column without
+# coefficient (the intercept of a polr) is fixed at 0, and a design
+# without intercept (coxph) gets one: neither changes the test of a term.
+# NULL when the term has no estimable column or the test fails.
+.term_wald_test <- function(fit, term_label, V, type = "II") {
+  b <- stats::coef(fit)
+  V <- as.matrix(V)
+  # A sandwich of survreg or polr comes without names: its rows are the
+  # coefficients, then the scale or the cut-points.
+  if (is.null(rownames(V)) && nrow(V) >= length(b)) {
+    nm <- c(names(b), paste0(".aux", seq_len(nrow(V) - length(b))))
+    dimnames(V) <- list(nm, nm)
+  }
+  if (identical(type, "III")) {
+    x <- stats::model.matrix(fit)
+    td <- .type3_terms_data(fit)
+    k <- match(term_label, attr(td$terms, "term.labels"))
+    if (is.na(k) || anyNA(b)) {
+      return(NULL)
+    }
+    if (!"(Intercept)" %in% colnames(x)) {
+      x <- cbind(`(Intercept)` = 1, x)
+    }
+    if (!all(names(b) %in% colnames(x))) {
+      return(NULL)
+    }
+    bf <- stats::setNames(numeric(ncol(x)), colnames(x))
+    bf[names(b)] <- b
+    Vf <- matrix(0, ncol(x), ncol(x), dimnames = list(names(bf), names(bf)))
+    Vf[names(b), names(b)] <- V[names(b), names(b)]
+    s3 <- .type3_coefs(bf, Vf, x, td$terms, td$data)
+    if (is.null(s3)) {
+      return(NULL)
+    }
+    w <- .type3_wald(s3$b, s3$V, s3$assign, k)
+    return(
+      if (!is.null(w)) {
+        list(
+          chi2 = w$stat,
+          df = w$df,
+          L = s3$m[s3$assign == k, , drop = FALSE]
+        )
+      }
+    )
+  }
+  asgn <- .coef_term_assign(fit, b)
+  keep <- !is.na(b)
+  b <- b[keep]
+  asgn <- asgn[keep]
+  if (anyNA(asgn)) {
+    return(NULL)
+  }
+  trm <- stats::terms(fit)
+  k <- match(term_label, attr(trm, "term.labels"))
+  if (is.na(k) || !any(asgn == k)) {
+    return(NULL)
+  }
+  w <- .type2_wald(b, V[names(b), names(b), drop = FALSE], trm, asgn, k)
+  # A matrix singular on the hypothesis (a cluster-robust matrix of fewer
+  # clusters than the coefficients it tests) has no test.
+  if (qr(w$M)$rank < nrow(w$M)) {
+    return(NULL)
+  }
+  # The hypothesis, on the named coefficients (`.htz_wald_test()`).
+  colnames(w$L) <- names(b)
+  w[c("chi2", "df", "L")]
+}
+
+# The Type II Wald chi-square of term `k` of the terms `trm`, on the
+# coefficients `b` with variance `V`, whose term indices are `asgn`: the
+# hypothesis matrix of `car::Anova(type = 2)` (type2_wald_hypothesis_matrix())
+# and its quadratic form. Shared by the mixed models and `.term_wald_test()`.
+# list(chi2, df, L, M), M being the variance of the hypothesis.
+.type2_wald <- function(b, V, trm, asgn, k) {
+  masks <- type2_nested_column_masks(trm, asgn, attr(trm, "term.labels")[k])
+  L <- type2_wald_hypothesis_matrix(
+    length(b),
+    which(!masks$keep_with),
+    which(asgn == k),
+    V
+  )
+  Lb <- as.numeric(L %*% b)
+  M <- L %*% V %*% t(L)
+  list(
+    chi2 = as.numeric(t(Lb) %*% solve(M) %*% Lb),
+    df = nrow(L),
+    L = L,
+    M = M
+  )
+}
+
+# The term index of each coefficient `b` of `fit`, as
+# `attr(model.matrix(fit), "assign")` matched by name. A coxph carries the
+# map itself (`fit$assign`, the coefficients of each term): reading it
+# needs no data, where `model.matrix()` evaluates the data again from the
+# environment of the formula and fails when the model was fitted inside a
+# function on a local data frame.
+.coef_term_assign <- function(fit, b = stats::coef(fit)) {
+  if (inherits(fit, "coxph") && is.list(fit$assign)) {
+    labels <- attr(stats::terms(fit), "term.labels")
+    asgn <- rep(NA_integer_, length(b))
+    for (nm in names(fit$assign)) {
+      # The penalized terms of a coxph.penal (frailty(), pspline()) map
+      # to no coefficient of `coef()`.
+      idx <- fit$assign[[nm]]
+      asgn[idx[idx <= length(b)]] <- match(nm, labels)
+    }
+    return(asgn)
+  }
+  x <- stats::model.matrix(fit)
+  attr(x, "assign")[match(names(b), colnames(x))]
+}
+
+# The warning of a term-level statistic that is not computed: `stat`
+# ("partial chi-squared", "partial F") of the term `term` (in model
+# `model_id`, when given) is left empty, for the reason `reason`.
+.warn_partial_undefined <- function(stat, term, reason, model_id = NULL) {
+  spicy_warn(
+    c(
+      sprintf(
+        "The %s of `%s`%s is not computed: %s.",
+        stat,
+        term,
+        if (is.null(model_id)) "" else paste0(" in model ", model_id),
+        reason
+      ),
+      "i" = "Its cell is left empty."
+    ),
+    class = "spicy_undefined_stat"
+  )
+}
+
+# The Wald test of `term_label` under the robust variance `V`
+# (`.term_wald_test()`, of the type in force), or NULL with a warning
+# when it cannot be computed: a matrix singular on the coefficients of the
+# term (fewer clusters than coefficients) has no test, and an empty cell
+# says so where a blank or a dash would not.
+.robust_term_wald <- function(fit, term_label, V, stat, model_id = NULL) {
+  w <- tryCatch(
+    .term_wald_test(fit, term_label, V, .partial_type_in_force()),
+    error = function(e) NULL
+  )
+  if (is.null(w) || !is.finite(w$chi2) || w$df < 1L) {
+    .warn_partial_undefined(
+      stat,
+      term_label,
+      paste0(
+        "its Wald test under this variance cannot be computed (the matrix ",
+        "may be singular on its coefficients, as with few clusters)"
+      ),
+      model_id
+    )
+    return(NULL)
+  }
+  w
+}
+
+# The HTZ test of `clubSandwich::Wald_test()` (approximate Hotelling's
+# T^2, with the df of the cluster-robust matrix `V`) of the hypothesis
+# `constraints`, as the nested change test and the partial F of an lm
+# under a clubSandwich matrix compute it. list(f, chi2, df1, df2, p) in
+# the shape of nested_wald_change(), NULL when the test fails.
+.htz_wald_test <- function(fit, constraints, V) {
+  wt <- tryCatch(
+    clubSandwich::Wald_test(
+      fit,
+      constraints = constraints,
+      vcov = V,
+      test = "HTZ"
+    ),
+    error = function(e) NULL
+  )
+  if (!is.data.frame(wt) || nrow(wt) < 1L) {
+    return(NULL)
+  }
+  list(
+    f = as.numeric(wt$Fstat[1L]),
+    chi2 = NA_real_,
+    df1 = as.numeric(wt$df_num[1L]),
+    df2 = as.numeric(wt$df_denom[1L]),
+    p = as.numeric(wt$p_val[1L])
   )
 }
 
@@ -187,8 +395,15 @@ extract_partial_effect_rows <- function(
   ci_level,
   show_columns,
   model_id,
-  outcome
+  outcome,
+  vcov_matrix = NULL
 ) {
+  # `vcov_matrix`: the robust (or resampled) variance of the coefficient
+  # rows, NULL under the model's own. With it the term-level test is the
+  # Wald test of that variance (`.term_wald_test()`): a likelihood ratio
+  # or a classical F next to robust standard errors would test the term
+  # under the very assumptions the robust variance drops.
+  #
   # glm path: one term-level test per fit -- the F that
   # `anova(reduced, full, test = "F")` reports when the dispersion is
   # estimated (`partial_f`), the likelihood-ratio chi-square otherwise
@@ -207,7 +422,8 @@ extract_partial_effect_rows <- function(
       fit = fit,
       model_id = model_id,
       outcome = outcome,
-      token = token
+      token = token,
+      vcov_matrix = vcov_matrix
     ))
   }
 
@@ -250,13 +466,37 @@ extract_partial_effect_rows <- function(
     as.character(unique_term_idx)
   )
   for (k in unique_term_idx) {
-    cache[[as.character(k)]] <- compute_partial_effects_for_term(
+    eff <- compute_partial_effects_for_term(
       fit = fit,
       term_label = term_labels[k],
       ci_level = ci_level,
       with_ci = with_ci,
       type = .partial_type_in_force()
     )
+    # Under a robust variance the partial F is the Wald F of that
+    # variance, W / q, as `car::Anova(vcov. = )` reports it; its p-value
+    # follows the coefficient tests (.align_wald_f_rows()). The
+    # variance-explained partials keep the classical F they are defined
+    # from.
+    if (!is.null(eff) && !is.null(vcov_matrix)) {
+      w <- .robust_term_wald(
+        fit,
+        term_labels[k],
+        vcov_matrix,
+        "partial F",
+        model_id
+      )
+      eff$partial_f <- if (!is.null(w)) {
+        list(
+          estimate = w$chi2 / w$df,
+          ci_low = NA_real_,
+          ci_high = NA_real_,
+          statistic = w$chi2 / w$df,
+          p_value = NA_real_
+        )
+      }
+    }
+    cache[[as.character(k)]] <- eff
   }
 
   rows <- list()
@@ -278,6 +518,9 @@ extract_partial_effect_rows <- function(
     fmeta <- factor_meta[[nm]]
     for (tok in active_tokens) {
       vals <- eff[[tok]]
+      if (is.null(vals)) {
+        next
+      } # its robust Wald test failed, with a warning
       model_term <- c(model_term, term_labels[term_idx])
       rows[[length(rows) + 1L]] <- build_one_b_row(
         nm = nm,
@@ -288,9 +531,9 @@ extract_partial_effect_rows <- function(
         se = NA_real_,
         ci_low = vals$ci_low,
         ci_high = vals$ci_high,
-        statistic = eff$f_obs,
+        statistic = vals$statistic %||% eff$f_obs,
         df = as.double(eff$df1),
-        p_value = eff$p_value,
+        p_value = vals$p_value %||% eff$p_value,
         test_type = "F",
         is_singular = FALSE,
         is_intercept = FALSE,
@@ -311,6 +554,109 @@ extract_partial_effect_rows <- function(
   out <- do.call(rbind, rows)
   out$model_term <- model_term
   out
+}
+
+
+# The partial F rows of a frame whose F is the Wald F of a robust variance
+# (`info$extras$partial_f_test == "wald"`), tested on the distribution of
+# the coefficient tests of the same model: F(q, d) when they are t tests
+# on d df (the residual df, G - 1, or the `df` of the table), and
+# W / q against chi^2(q) / q, F(q, Inf), when they are z tests, as Stata's
+# `test` after the same estimation. Called by the lm / glm builder and
+# again after `df` has tested the coefficients anew (.apply_df_to_frame()).
+# The statistic stays W / q (computed by the extractor); only its
+# distribution follows the coefficients, and its p-value is computed here
+# alone (on the residual df the extractor recorded when the coefficient
+# tests share no distribution).
+#
+# The coefficients of an lm, or of a glm whose dispersion is estimated,
+# under a clubSandwich matrix (CR0 to CR3, not CR1S) are t tests on
+# Satterthwaite df of their own when `df` is not set: the F of a term is
+# then the HTZ test of `clubSandwich::Wald_test()`
+# (.htz_wald_test()), as the nested change test computes it. For one df it
+# is the t test of the coefficient (F = t^2, same df, same p), so the row
+# of the term never contradicts the row of the coefficient. A test that
+# fails leaves the cells of its term empty, with a warning.
+.align_wald_f_rows <- function(frame) {
+  if (!identical(frame$info$extras$partial_f_test, "wald")) {
+    return(frame)
+  }
+  co <- frame$coefs
+  f_rows <- which(co$estimate_type == "partial_f")
+  if (!length(f_rows)) {
+    return(frame)
+  }
+  b_rows <- co$estimate_type == "B" &
+    !(co$is_ref %in% TRUE) &
+    is.finite(co$std_error) &
+    co$test_type %in% c("t", "z")
+  V <- frame$info$vcov_matrix
+  if (
+    any(b_rows) &&
+      !.df_in_force() &&
+      all(co$test_type[b_rows] == "t") &&
+      inherits(V, "vcovCR") &&
+      !identical(frame$info$vcov_kind, "CR1S")
+  ) {
+    return(.htz_f_rows(frame, f_rows, V))
+  }
+  # Without one distribution shared by the coefficient tests, the residual
+  # df the extractor recorded.
+  d <- unique(ifelse(co$test_type[b_rows] == "z", Inf, co$df[b_rows]))
+  if (length(d) == 1L && !is.na(d) && isTRUE(d >= 1)) {
+    co$df_residual[f_rows] <- d
+  }
+  d <- co$df_residual[f_rows]
+  q <- co$df[f_rows]
+  f <- co$estimate[f_rows]
+  co$p_value[f_rows] <- ifelse(
+    is.finite(d),
+    stats::pf(f, q, d, lower.tail = FALSE),
+    stats::pchisq(f * q, q, lower.tail = FALSE)
+  )
+  frame$coefs <- co
+  frame
+}
+
+
+# The partial F rows `f_rows` of `frame` as HTZ tests of the clubSandwich
+# matrix `V`, one per term, on the hypothesis of its Wald test
+# (`.term_wald_test()`: Type II or III).
+.htz_f_rows <- function(frame, f_rows, V) {
+  fit <- attr(frame, "fit")
+  co <- frame$coefs
+  drop <- integer(0)
+  for (term in unique(co$model_term[f_rows])) {
+    rows <- f_rows[co$model_term[f_rows] %in% term]
+    w <- tryCatch(
+      .term_wald_test(fit, term, V, .partial_type_in_force()),
+      error = function(e) NULL
+    )
+    L <- w$L
+    ht <- if (!is.null(L) && ncol(L) == length(stats::coef(fit))) {
+      .htz_wald_test(fit, unname(L), V)
+    }
+    if (is.null(ht) || !all(is.finite(c(ht$f, ht$df1, ht$df2, ht$p)))) {
+      .warn_partial_undefined(
+        "partial F",
+        term,
+        "its HTZ test (approximate Hotelling's T^2 with cluster-robust df) failed"
+      )
+      drop <- c(drop, rows)
+      next
+    }
+    co$estimate[rows] <- ht$f
+    co$statistic[rows] <- ht$f
+    co$df[rows] <- ht$df1
+    co$df_residual[rows] <- ht$df2
+    co$p_value[rows] <- ht$p
+  }
+  if (length(drop)) {
+    co <- co[-drop, , drop = FALSE]
+  }
+  frame$coefs <- co
+  frame$info$extras$partial_f_test <- "htz"
+  frame
 }
 
 
@@ -411,11 +757,39 @@ extract_partial_test_rows_glm <- function(
   fit,
   model_id,
   outcome,
-  token = "partial_chi2"
+  token = "partial_chi2",
+  vcov_matrix = NULL
 ) {
   is_f <- identical(token, "partial_f")
   type <- .partial_type_in_force()
-  compute <- if (is_f) {
+  compute <- if (!is.null(vcov_matrix)) {
+    # A robust variance: the Wald test of that variance, the chi-square
+    # itself or W / q for the F, whose p-value follows the coefficient
+    # tests (.align_wald_f_rows(), on the residual df by default).
+    function(fit, term_label) {
+      w <- .robust_term_wald(
+        fit,
+        term_label,
+        vcov_matrix,
+        if (is_f) "partial F" else "partial chi-squared",
+        model_id
+      )
+      if (is.null(w)) {
+        return(NULL)
+      }
+      list(
+        chi2 = w$chi2,
+        f = w$chi2 / w$df,
+        df = as.integer(w$df),
+        df_residual = stats::df.residual(fit),
+        p_value = if (is_f) {
+          NA_real_
+        } else {
+          stats::pchisq(w$chi2, w$df, lower.tail = FALSE)
+        }
+      )
+    }
+  } else if (is_f) {
     # The dispersion of the full model, read once for every term.
     phi <- .glm_dispersion_quiet(fit)
     function(fit, term_label) {
@@ -714,25 +1088,14 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   chi2_cache <- list()
   for (k in unique_terms) {
     cols <- which(assign_idx == k)
-    # Higher-order relatives of the focal term, via the shared Type-II
-    # containment logic. `masks` is non-NULL by construction (the label
-    # comes from `trm` itself; `which(!NULL)` would still yield
-    # integer(0)); relative columns are the ones excluded from BOTH
-    # nested models of the Type-II comparison.
-    masks <- type2_nested_column_masks(trm, assign_idx, term_labels[k])
-    rel_cols <- which(!masks$keep_with)
+    # The Type II hypothesis projects out the higher-order relatives of the
+    # focal term, via the shared containment logic (.type2_wald()).
     res <- tryCatch(
       if (type3) {
         w <- .type3_wald(sum3$b, sum3$V, sum3$assign, k)
         list(chi2 = w$stat %||% NA_real_, df = w$df %||% length(cols))
       } else {
-        L <- type2_wald_hypothesis_matrix(length(bhat), rel_cols, cols, V)
-        Lb <- as.numeric(L %*% bhat)
-        M <- L %*% V %*% t(L)
-        list(
-          chi2 = as.numeric(t(Lb) %*% solve(M) %*% Lb),
-          df = nrow(L)
-        )
+        .type2_wald(bhat, V, trm, assign_idx, k)
       },
       error = function(e) list(chi2 = NA_real_, df = length(cols))
     )
@@ -751,28 +1114,30 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     )
   }
 
+  .partial_chi2_rows(bhat, assign_idx, chi2_cache, term_labels, factor_meta)
+}
+
+# The partial chi-square rows of the coefficients `b`, whose term indices
+# are `asgn`, from the tests `tests` of each term (list(chi2, df, p_value),
+# by term index): one row per coefficient of a tested term, in the frame
+# schema. NULL when no term is tested. Shared by the mixed models and
+# coxph, survreg and polr.
+.partial_chi2_rows <- function(b, asgn, tests, labels, factor_meta) {
   rows <- list()
-  for (i in seq_along(bhat)) {
-    term_idx <- assign_idx[i]
-    if (term_idx == 0L) {
+  for (i in seq_along(b)) {
+    eff <- if (!is.na(asgn[i]) && asgn[i] != 0L) {
+      tests[[as.character(asgn[i])]]
+    }
+    if (is.null(eff) || is.na(b[i])) {
       next
     }
-    eff <- chi2_cache[[as.character(term_idx)]]
-    if (is.null(eff)) {
-      next # nocov: cache entry only NULL via the unreachable chi2-fail arm
-    }
-
-    nm <- names(bhat)[i]
+    nm <- names(b)[i]
     fmeta <- factor_meta[[nm]]
-    parent_var <- fmeta$factor_term %||% nm
-    label <- fmeta$factor_level %||% nm
-    pos <- fmeta$factor_level_pos %||% NA_integer_
-
     rows[[length(rows) + 1L]] <- data.frame(
       term = nm,
-      parent_var = parent_var,
-      label = label,
-      factor_level_pos = as.integer(pos),
+      parent_var = fmeta$factor_term %||% nm,
+      label = fmeta$factor_level %||% nm,
+      factor_level_pos = as.integer(fmeta$factor_level_pos %||% NA_integer_),
       is_ref = FALSE,
       estimate_type = "partial_chi2",
       estimate = eff$chi2,
@@ -783,14 +1148,25 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       ci_lower = NA_real_,
       ci_upper = NA_real_,
       test_type = "X2",
-      model_term = term_labels[term_idx],
+      model_term = labels[asgn[i]],
       stringsAsFactors = FALSE
     )
   }
   if (length(rows) == 0L) {
-    return(NULL) # nocov
+    return(NULL)
   }
   do.call(rbind, rows)
+}
+
+# `coefs` with the term-level rows `rows` appended, the columns the rows
+# lack filled with NA, and `model_term` (the key of the p_adjust family of
+# a term-level row) NA on the coefficient rows.
+.bind_partial_rows <- function(coefs, rows) {
+  coefs$model_term <- rep(NA_character_, nrow(coefs))
+  for (col in setdiff(colnames(coefs), colnames(rows))) {
+    rows[[col]] <- coefs[[col]][NA_integer_]
+  }
+  rbind(coefs, rows[, colnames(coefs), drop = FALSE])
 }
 
 
@@ -811,10 +1187,244 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   if (is.null(rows) || nrow(rows) == 0L) {
     return(coefs)
   }
-  coefs$model_term <- rep(NA_character_, nrow(coefs))
-  for (col in setdiff(colnames(coefs), colnames(rows))) {
-    rows[[col]] <- coefs[[col]][NA_integer_]
+  .bind_partial_rows(coefs, rows)
+}
+
+
+# ---- coxph, survreg, polr: term-level chi-square ----------------------------
+#
+# The test of a term of a model fitted by maximum (partial) likelihood:
+#
+#   * under the model's own variance, the Type II likelihood-ratio test,
+#     by refitting the model without the term and its higher-order
+#     relatives, and without the relatives alone when it has some, as
+#     `car::Anova(type = 2, test.statistic = "LR")` (and `drop1(test =
+#     "Chisq")` for an additive model). The refit is the fit's own call
+#     with the reduced formula, on the rows of the full model, so strata,
+#     clusters, weights, ties, offsets, the distribution and `subset` are
+#     those of the fit;
+#   * under a robust variance (a `cluster` or `robust = TRUE` of the fit,
+#     or `vcov`), and for every Type III test, the Wald test of that
+#     variance (`.term_wald_test()`), as for the mixed models.
+#
+# A refit that fails or warns (no convergence, an infinite coefficient)
+# leaves the cell of its term empty and says so in a warning: no Wald
+# test stands in for it.
+
+# The robust matrix of `vcov` for a frame whose term tests read it, NULL
+# under the model's own variance or when `partial_chi2` is not shown (the
+# coefficient rows then compute it themselves).
+.partial_chi2_vcov <- function(fit, vcov, cluster, show_columns) {
+  if (!"partial_chi2" %in% show_columns || .is_model_vcov(vcov)) {
+    return(NULL)
   }
-  rows <- rows[, colnames(coefs), drop = FALSE]
-  rbind(coefs, rows)
+  compute_model_vcov(fit, type = vcov, cluster = cluster)
+}
+
+# Attach the rows of `partial_chi2` to the coefficient rows of a coxph,
+# survreg or polr frame. `vcov_matrix`: the robust matrix of `vcov`, NULL
+# under the fit's own variance. Returns the coefficient rows and the test
+# ("lrt" or "wald") the note names.
+.attach_partial_chi2_ml <- function(
+  coefs,
+  fit,
+  show_columns,
+  vcov_matrix = NULL,
+  model_id = "M1"
+) {
+  if (!"partial_chi2" %in% show_columns) {
+    return(list(coefs = coefs, test = NULL))
+  }
+  type <- .partial_type_in_force()
+  own_robust <- inherits(fit, c("coxph", "survreg")) &&
+    !is.null(fit$naive.var)
+  wald <- !is.null(vcov_matrix) || own_robust || identical(type, "III")
+  V <- if (wald) vcov_matrix %||% stats::vcov(fit)
+  test <- if (wald) "wald" else "lrt"
+  b <- stats::coef(fit)
+  trm <- stats::terms(fit)
+  labels <- attr(trm, "term.labels")
+  asgn <- tryCatch(.coef_term_assign(fit, b), error = function(e) NULL)
+  if (is.null(asgn)) {
+    # A survreg or polr fitted inside a function on a local data frame:
+    # its design cannot be rebuilt from where the table is made.
+    spicy_warn(
+      c(
+        sprintf(
+          "The partial chi-squared of model %s is not computed: %s.",
+          model_id,
+          .ml_data_unreachable
+        ),
+        "i" = "Its cells are left empty."
+      ),
+      class = "spicy_undefined_stat"
+    )
+    return(list(coefs = coefs, test = test))
+  }
+  terms_k <- unique(asgn[!is.na(asgn) & asgn != 0L & !is.na(b)])
+  tests <- list()
+  for (k in terms_k) {
+    res <- if (wald) {
+      w <- tryCatch(
+        .term_wald_test(fit, labels[k], V, type),
+        error = function(e) NULL
+      )
+      if (is.null(w) || !is.finite(w$chi2)) {
+        list(reason = "its Wald test could not be computed")
+      } else {
+        w
+      }
+    } else {
+      .ml_type2_lrt(fit, trm, asgn, labels[k])
+    }
+    if (!is.null(res$reason)) {
+      .warn_partial_undefined(
+        "partial chi-squared",
+        labels[k],
+        res$reason,
+        model_id
+      )
+      next
+    }
+    tests[[as.character(k)]] <- list(
+      chi2 = max(0, res$chi2),
+      df = res$df,
+      p_value = stats::pchisq(max(0, res$chi2), res$df, lower.tail = FALSE)
+    )
+  }
+  factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
+    list()
+  })
+  rows <- .partial_chi2_rows(b, asgn, tests, labels, factor_meta)
+  if (is.null(rows)) {
+    return(list(coefs = coefs, test = test))
+  }
+  list(coefs = .bind_partial_rows(coefs, rows), test = test)
+}
+
+# The reason a term-level test of a model whose data cannot be reached is
+# not computed.
+.ml_data_unreachable <- paste0(
+  "the data of the model cannot be reached from here; fit the model ",
+  "where its data is visible (not on a data frame local to a function)"
+)
+
+# The Type II likelihood-ratio test of `term_label`: the fit refitted
+# without the term and its higher-order relatives against the fit (or,
+# when relatives contain the term, against the refit without the
+# relatives alone). list(chi2, df), or list(reason) when a refit fails.
+.ml_type2_lrt <- function(fit, trm, asgn, term_label) {
+  masks <- type2_nested_column_masks(trm, asgn[!is.na(asgn)], term_label)
+  labels <- attr(trm, "term.labels")
+  k <- match(term_label, labels)
+  rel <- setdiff(unique(asgn[!is.na(asgn)][!masks$keep_with]), k)
+  base <- .ml_refit_without(fit, labels[c(k, rel)])
+  if (!is.null(base$reason)) {
+    return(base)
+  }
+  with <- if (length(rel)) {
+    .ml_refit_without(fit, labels[rel])
+  } else {
+    list(fit = fit)
+  }
+  if (!is.null(with$reason)) {
+    return(with)
+  }
+  ll_base <- stats::logLik(base$fit)
+  ll_with <- stats::logLik(with$fit)
+  df <- attr(ll_with, "df") - attr(ll_base, "df")
+  chi2 <- 2 * (as.numeric(ll_with) - as.numeric(ll_base))
+  if (!is.finite(chi2) || !isTRUE(df >= 1)) {
+    return(list(
+      reason = "the refit without it changes no estimable coefficient"
+    ))
+  }
+  list(chi2 = chi2, df = df)
+}
+
+# Refit a coxph, survreg or polr fit without the terms `drop`, through its
+# own call, on the rows the fit used: a term whose missing values excluded
+# rows must not give them back. list(fit) or list(reason).
+.ml_refit_without <- function(fit, drop) {
+  fail <- function(msg) {
+    list(reason = sprintf("the refit without it failed (%s)", msg))
+  }
+  if (inherits(fit, "coxph.penal")) {
+    return(list(
+      reason = paste0(
+        "the model has a penalized term, whose likelihood has no ",
+        "likelihood-ratio test"
+      )
+    ))
+  }
+  cl <- stats::getCall(fit)
+  env <- environment(stats::formula(fit)) %||% globalenv()
+  f_old <- stats::formula(fit)
+  if (inherits(fit, "tobit")) {
+    # The formula of the tobit() call: the fit's own wraps the response in
+    # the Surv() that tobit() builds.
+    f_old <- tryCatch(
+      stats::as.formula(eval(cl$formula, env)),
+      error = function(e) NULL
+    )
+    if (is.null(f_old)) {
+      return(list(reason = .ml_data_unreachable))
+    }
+  }
+  f_new <- stats::update.formula(
+    f_old,
+    stats::as.formula(
+      paste(". ~ . -", paste(drop, collapse = " - ")),
+      env = env
+    )
+  )
+  environment(f_new) <- env
+  rows <- tryCatch(
+    {
+      used <- rownames(stats::model.frame(fit))
+      data <- if (!is.null(cl$data)) eval(cl$data, env)
+      if (is.null(data)) as.integer(used) else match(used, rownames(data))
+    },
+    error = function(e) NULL
+  )
+  if (is.null(rows)) {
+    return(list(reason = .ml_data_unreachable))
+  }
+  if (anyNA(rows)) {
+    return(fail("the rows of the fit are no longer in its data"))
+  }
+  cl$formula <- f_new
+  cl$subset <- rows
+  cl[[1L]] <- if (inherits(fit, "coxph")) {
+    quote(survival::coxph)
+  } else if (inherits(fit, "tobit")) {
+    # Its own call: `left` and `right` are arguments of AER::tobit().
+    quote(AER::tobit)
+  } else if (inherits(fit, "survreg")) {
+    quote(survival::survreg)
+  } else {
+    cl$Hess <- FALSE
+    quote(MASS::polr)
+  }
+  warned <- NULL
+  refit <- tryCatch(
+    withCallingHandlers(
+      eval(cl, env),
+      warning = function(w) {
+        warned <<- c(warned, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) e
+  )
+  if (inherits(refit, "error")) {
+    return(fail(conditionMessage(refit)))
+  }
+  if (length(warned)) {
+    return(fail(warned[[1L]]))
+  }
+  if (inherits(fit, "polr") && isTRUE(refit$convergence > 0)) {
+    return(fail("no convergence"))
+  }
+  list(fit = refit)
 }

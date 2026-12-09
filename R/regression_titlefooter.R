@@ -1700,9 +1700,11 @@ build_abbreviations_footer_block_from_frames <- function(
     }
   )
   # The test each model ran for its partial chi-squared: a likelihood-ratio
-  # test for glm, a Wald test for the mixed models (regression_partial.R).
-  # A mixed model names its test by its class, even when its cells are
-  # empty (its data cannot be found); a glm by the rows it carries.
+  # test for glm, coxph, survreg and polr, a Wald test for the mixed models
+  # and under a robust variance (regression_partial.R), as the frame
+  # records it in `partial_chi2_test`. A mixed model names its test by its
+  # class, even when its cells are empty (its data cannot be found); the
+  # others by the rows they carry.
   chi2_kind <- vapply(
     frames,
     function(f) {
@@ -1710,7 +1712,7 @@ build_abbreviations_footer_block_from_frames <- function(
         return("wald")
       }
       if (any(f$coefs$estimate_type %in% "partial_chi2")) {
-        "lrt"
+        f$info$extras$partial_chi2_test %||% "lrt"
       } else {
         NA_character_
       }
@@ -1724,17 +1726,66 @@ build_abbreviations_footer_block_from_frames <- function(
     ptype <- f$info$extras$partial_type %||% ptype
   }
   typed <- function(key) spicy_fmt("abbrev_partial_type", spicy_str(key), ptype)
-  chi2 <- c(
-    if (any(chi2_kind %in% "lrt") || !any(chi2_kind %in% "wald")) {
-      list(.abbr("chi2", term = typed("abbrev_chi2_lrt")))
-    },
-    if (any(chi2_kind %in% "wald")) {
-      list(.abbr("chi2", term = typed("abbrev_chi2_wald")))
+  # The definitions of a symbol: one, bare, when every model that shows it
+  # runs the same test; otherwise one entry of the list per test, its
+  # symbol qualified by the models it holds for, "F (Model 2, Model 3) =
+  # partial Wald F statistic (Type II)", so that no separator sits inside
+  # an entry.
+  per_model <- function(id, kind, keys) {
+    idx <- which(!is.na(kind))
+    if (length(unique(kind[idx])) <= 1L) {
+      return(list(.abbr(
+        id,
+        term = typed(keys[[if (length(idx)) kind[idx[1L]] else 1L]])
+      )))
     }
+    refs <- vapply(idx, function(i) .model_ref(frames, i), character(1))
+    symbol <- .style_header(.abbrev_registry()[[id]]$symbol)
+    lapply(unique(kind[idx]), function(k) {
+      .abbr(
+        id,
+        term = typed(keys[[k]]),
+        symbol = spicy_fmt(
+          "abbrev_symbol_models",
+          symbol,
+          paste(
+            refs[kind[idx] == k],
+            collapse = spicy_str("note_list_sep_comma")
+          )
+        )
+      )
+    })
+  }
+  chi2 <- per_model(
+    "chi2",
+    chi2_kind,
+    c(lrt = "abbrev_chi2_lrt", wald = "abbrev_chi2_wald")
   )
   # The partial F cell carries both of its df, "3.45 (2, 28)": the note
-  # defines the statistic only.
-  partial_f <- list(.abbr("f", term = typed("abbrev_f_partial")))
+  # defines the statistic only, the Wald F of a robust variance
+  # (`partial_f_test`, regression_partial.R) by its own name.
+  # The HTZ test of an lm or a glm with estimated dispersion under a
+  # clubSandwich matrix by its own name too.
+  f_kind <- vapply(
+    frames,
+    function(f) {
+      if (!any(f$coefs$estimate_type %in% "partial_f")) {
+        return(NA_character_)
+      }
+      k <- f$info$extras$partial_f_test %||% "classical"
+      if (k %in% c("wald", "htz")) k else "classical"
+    },
+    character(1)
+  )
+  partial_f <- per_model(
+    "f",
+    f_kind,
+    c(
+      classical = "abbrev_f_partial",
+      wald = "abbrev_f_partial_wald",
+      htz = "abbrev_f_partial_htz"
+    )
+  )
   f2 <- .abbr("f2", term = typed("abbrev_f2_partial"))
   eta2 <- .abbr("eta2", term = typed("abbrev_eta2_partial"))
   omega2 <- .abbr("omega2", term = typed("abbrev_omega2_partial"))

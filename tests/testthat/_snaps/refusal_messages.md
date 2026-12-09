@@ -548,7 +548,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `Glm`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 2:
         show_columns = "partial_chi2": rms_Glm
@@ -556,7 +556,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `betareg`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": betareg
@@ -570,7 +570,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `clm`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": clm
@@ -584,29 +584,15 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `clmm`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 2:
         show_columns = "partial_chi2": clmm
         show_columns = "partial_f": clmm
       ----
       error: spicy_invalid_input, spicy_error
-        Term-level columns (`partial_*`) are not available for `coxph`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
-        i Drop the `partial_*` token(s) from `show_columns`.
-      Received by 8:
-        show_columns = "partial_chi2": coxph
-        show_columns = "partial_eta2": coxph
-        show_columns = "partial_eta2_ci": coxph
-        show_columns = "partial_f": coxph
-        show_columns = "partial_f2": coxph
-        show_columns = "partial_f2_ci": coxph
-        show_columns = "partial_omega2": coxph
-        show_columns = "partial_omega2_ci": coxph
-      ----
-      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `cph`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": cph
@@ -620,7 +606,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `fixest`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": feols
@@ -634,7 +620,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `flexsurvreg`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": flexsurvreg
@@ -648,7 +634,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `gam`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 10:
         show_columns = "partial_chi2": bam, gam, gam_betar, gam_logit, gam_nb
@@ -656,7 +642,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `gls`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": gls
@@ -670,7 +656,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `hurdle`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": hurdle
@@ -684,7 +670,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `iv_robust`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": iv_robust
@@ -698,7 +684,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `ivreg`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": ivreg
@@ -712,7 +698,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `lm_robust`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": lm_robust
@@ -726,7 +712,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `lrm`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 2:
         show_columns = "partial_chi2": lrm
@@ -734,7 +720,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `mlogit`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": mlogit
@@ -748,7 +734,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `multinom`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": multinom
@@ -762,7 +748,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `nls`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": nls
@@ -776,7 +762,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `ols`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": ols
@@ -789,22 +775,8 @@
         show_columns = "partial_omega2_ci": ols
       ----
       error: spicy_invalid_input, spicy_error
-        Term-level columns (`partial_*`) are not available for `polr`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
-        i Drop the `partial_*` token(s) from `show_columns`.
-      Received by 8:
-        show_columns = "partial_chi2": polr
-        show_columns = "partial_eta2": polr
-        show_columns = "partial_eta2_ci": polr
-        show_columns = "partial_f": polr
-        show_columns = "partial_f2": polr
-        show_columns = "partial_f2_ci": polr
-        show_columns = "partial_omega2": polr
-        show_columns = "partial_omega2_ci": polr
-      ----
-      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `rlm`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": rlm
@@ -818,7 +790,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `rq`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": rq
@@ -832,7 +804,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `selection`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": selection
@@ -845,22 +817,8 @@
         show_columns = "partial_omega2_ci": selection
       ----
       error: spicy_invalid_input, spicy_error
-        Term-level columns (`partial_*`) are not available for `survreg`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
-        i Drop the `partial_*` token(s) from `show_columns`.
-      Received by 8:
-        show_columns = "partial_chi2": survreg
-        show_columns = "partial_eta2": survreg
-        show_columns = "partial_eta2_ci": survreg
-        show_columns = "partial_f": survreg
-        show_columns = "partial_f2": survreg
-        show_columns = "partial_f2_ci": survreg
-        show_columns = "partial_omega2": survreg
-        show_columns = "partial_omega2_ci": survreg
-      ----
-      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `svycoxph`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
         i For a design-based fit, test a term with `survey::regTermTest(fit, ~term)`.
       Received by 8:
@@ -875,7 +833,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `svyglm`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
         i For a design-based fit, test a term with `survey::regTermTest(fit, ~term)`.
       Received by 2:
@@ -884,7 +842,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `svyolr`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
         i For a design-based fit, test a term with `survey::regTermTest(fit, ~term)`.
       Received by 8:
@@ -898,22 +856,8 @@
         show_columns = "partial_omega2_ci": svyolr
       ----
       error: spicy_invalid_input, spicy_error
-        Term-level columns (`partial_*`) are not available for `tobit`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
-        i Drop the `partial_*` token(s) from `show_columns`.
-      Received by 8:
-        show_columns = "partial_chi2": tobit
-        show_columns = "partial_eta2": tobit
-        show_columns = "partial_eta2_ci": tobit
-        show_columns = "partial_f": tobit
-        show_columns = "partial_f2": tobit
-        show_columns = "partial_f2_ci": tobit
-        show_columns = "partial_omega2": tobit
-        show_columns = "partial_omega2_ci": tobit
-      ----
-      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `zeroinfl`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": zeroinfl
@@ -1393,28 +1337,28 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_chi2"` in `show_columns` is not defined for `lm` models.
-        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`) and the Wald chi-square of a mixed-effects model.
+        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`), of `coxph`, `survreg` and `polr`, and the Wald chi-square of a mixed-effects model or under a robust variance.
         i Use `"partial_f"`, or `"partial_f2"`, `"partial_eta2"` or `"partial_omega2"` for the variance-explained partials of an `lm`.
       Received by 1:
         show_columns = "partial_chi2": lm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_chi2"` in `show_columns` is not defined for this model class (`glm`, Gamma).
-        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`) and the Wald chi-square of a mixed-effects model.
+        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`), of `coxph`, `survreg` and `polr`, and the Wald chi-square of a mixed-effects model or under a robust variance.
         i Use `"partial_f"`.
       Received by 1:
         show_columns = "partial_chi2": glm_gamma
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_chi2"` in `show_columns` is not defined for this model class (`glm`, gaussian).
-        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`) and the Wald chi-square of a mixed-effects model.
+        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`), of `coxph`, `survreg` and `polr`, and the Wald chi-square of a mixed-effects model or under a robust variance.
         i Use `"partial_f"`.
       Received by 1:
         show_columns = "partial_chi2": glm_gaussian
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_chi2"` in `show_columns` is not defined for this model class (`glm`, quasipoisson).
-        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`) and the Wald chi-square of a mixed-effects model.
+        i `"partial_chi2"` is the likelihood-ratio chi-square of a `glm` whose dispersion is fixed (binomial, Poisson, `MASS::glm.nb()`), of `coxph`, `survreg` and `polr`, and the Wald chi-square of a mixed-effects model or under a robust variance.
         i Use `"partial_f"`.
       Received by 1:
         show_columns = "partial_chi2": glm_quasi
@@ -1431,6 +1375,13 @@
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_eta2": rms_Glm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2"` in `show_columns` is not defined for `coxph` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `glm` models.
@@ -1467,11 +1418,32 @@
         show_columns = "partial_eta2": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2"` in `show_columns` is not defined for `polr` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2"` in `show_columns` is not defined for `survreg` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `svyglm` models.
         i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_eta2": svyglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2"` in `show_columns` is not defined for `tobit` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for mixed-effects models.
@@ -1498,6 +1470,13 @@
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": rms_Glm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2_ci"` in `show_columns` is not defined for `coxph` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2_ci": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `glm` models.
@@ -1534,11 +1513,32 @@
         show_columns = "partial_eta2_ci": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2_ci"` in `show_columns` is not defined for `polr` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2_ci": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2_ci"` in `show_columns` is not defined for `survreg` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2_ci": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `svyglm` models.
         i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": svyglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2_ci"` in `show_columns` is not defined for `tobit` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2_ci": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for mixed-effects models.
@@ -1558,6 +1558,13 @@
         i The partial likelihood-ratio chi-square, the partial F and the variance-explained partials need a true likelihood, a deviance or an OLS variance partition; GEE has none of them.
       Received by 1:
         show_columns = "partial_f": geeglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f"` in `show_columns` is not defined for this model class (`coxph`).
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i Use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`glm`, binomial).
@@ -1609,6 +1616,27 @@
         show_columns = "partial_f": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_f"` in `show_columns` is not defined for this model class (`polr`).
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i Use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f"` in `show_columns` is not defined for this model class (`survreg`).
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i Use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f"` in `show_columns` is not defined for this model class (`tobit`).
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i Use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f": tobit
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for GEE fits (`geeglm`).
         i The partial likelihood-ratio chi-square, the partial F and the variance-explained partials need a true likelihood, a deviance or an OLS variance partition; GEE has none of them.
       Received by 1:
@@ -1620,6 +1648,13 @@
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_f2": rms_Glm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2"` in `show_columns` is not defined for `coxph` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `glm` models.
@@ -1656,11 +1691,32 @@
         show_columns = "partial_f2": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_f2"` in `show_columns` is not defined for `polr` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2"` in `show_columns` is not defined for `survreg` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `svyglm` models.
         i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_f2": svyglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2"` in `show_columns` is not defined for `tobit` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for mixed-effects models.
@@ -1687,6 +1743,13 @@
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": rms_Glm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2_ci"` in `show_columns` is not defined for `coxph` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2_ci": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `glm` models.
@@ -1723,11 +1786,32 @@
         show_columns = "partial_f2_ci": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_f2_ci"` in `show_columns` is not defined for `polr` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2_ci": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2_ci"` in `show_columns` is not defined for `survreg` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2_ci": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `svyglm` models.
         i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": svyglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2_ci"` in `show_columns` is not defined for `tobit` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2_ci": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for mixed-effects models.
@@ -1754,6 +1838,13 @@
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_omega2": rms_Glm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2"` in `show_columns` is not defined for `coxph` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `glm` models.
@@ -1790,11 +1881,32 @@
         show_columns = "partial_omega2": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2"` in `show_columns` is not defined for `polr` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2"` in `show_columns` is not defined for `survreg` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `svyglm` models.
         i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_omega2": svyglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2"` in `show_columns` is not defined for `tobit` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for mixed-effects models.
@@ -1821,6 +1933,13 @@
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": rms_Glm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2_ci"` in `show_columns` is not defined for `coxph` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2_ci": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `glm` models.
@@ -1858,11 +1977,32 @@
         show_columns = "partial_omega2_ci": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2_ci"` in `show_columns` is not defined for `polr` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2_ci": polr
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2_ci"` in `show_columns` is not defined for `survreg` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2_ci": survreg
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `svyglm` models.
         i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": svyglm
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2_ci"` in `show_columns` is not defined for `tobit` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2_ci": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for mixed-effects models.
