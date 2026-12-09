@@ -76,8 +76,14 @@
 #'     the rows of the model: strata, clusters, weights, ties, offset and
 #'     distribution are kept. A refit that fails or does not converge
 #'     leaves the cell empty, with a warning. Like `update()`, a refit
-#'     reads the data the model's call names: if that data has changed
-#'     since the fit, the test uses the new values.
+#'     reads the data the model's call names. The full model is refitted
+#'     first: a warning it gives is the model's own and does not fail the
+#'     other refits, and if its log-likelihood differs from the fit's, the
+#'     data has changed since the fit and every cell of the model is left
+#'     empty, with one warning. A refit that removes no estimable
+#'     coefficient (an aliased term) or fits better than the model also
+#'     leaves its cell empty; the degrees of freedom count the estimated
+#'     coefficients.
 #'
 #'     The test each model shows, by class, `partial_type` and variance
 #'     (the note names it):

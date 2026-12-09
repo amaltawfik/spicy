@@ -414,20 +414,21 @@ test_that("a refit that cannot be made leaves the cell empty, with a warning", {
     survival::Surv(time, status) ~ age + ecog + frailty(inst),
     data = d
   )
-  # One warning a term; no Wald test stands in for the likelihood ratio.
+  # One warning for the model; no Wald test stands in for the likelihood
+  # ratio.
   res <- .with_warnings(table_regression(
     fit,
     show_columns = c("b", "partial_chi2")
   ))
   msg <- vapply(res$warnings, conditionMessage, character(1))
-  expect_length(msg, 2L)
+  expect_length(msg, 1L)
   expect_true(all(vapply(
     res$warnings,
     inherits,
     logical(1),
     "spicy_undefined_stat"
   )))
-  expect_true(any(grepl("partial chi-squared of `ecog`", msg, fixed = TRUE)))
+  expect_true(any(grepl("penalized term", msg, fixed = TRUE)))
   expect_length(.pchi_rows(res$value), 0L)
   # A refit that errors, through the refit helper itself.
   cx <- survival::coxph(survival::Surv(time, status) ~ age + ecog, data = d)
@@ -858,14 +859,14 @@ test_that("a model fitted on a data frame local to a function: no error", {
     dd <- .pchi_lung()
     survival::coxph(f, data = dd, ...)
   }
-  # The likelihood ratio needs the data again: empty cells, one warning a
-  # term, the table still made.
+  # The likelihood ratio needs the data again: empty cells, one warning
+  # for the model, the table still made.
   res <- .with_warnings(table_regression(
     fit_local(ff),
     show_columns = c("b", "p", "partial_chi2")
   ))
   expect_s3_class(res$value, "spicy_regression_table")
-  expect_length(res$warnings, 2L)
+  expect_length(res$warnings, 1L)
   expect_true(all(vapply(
     res$warnings,
     inherits,
@@ -1277,4 +1278,143 @@ test_that("an aliased coefficient is not a df of the likelihood ratio", {
     stats::pchisq(lr, 2, lower.tail = FALSE),
     tolerance = 1e-10
   )
+})
+
+test_that("the warnings of the model itself do not fail its refits", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("survival")
+  # Non-integer weights: polr's start-up glm warns, for every refit.
+  set.seed(4)
+  h <- MASS::housing
+  h$w <- h$Freq * stats::runif(nrow(h), 0.8, 1.2)
+  fit <- suppressWarnings(MASS::polr(
+    Sat ~ Infl + Type + Cont,
+    weights = w,
+    data = h,
+    Hess = TRUE
+  ))
+  res <- .with_warnings(table_regression(
+    fit,
+    show_columns = c("b", "partial_chi2")
+  ))
+  expect_length(res$warnings, 0L)
+  chi <- .pchi_rows(res$value)
+  by_hand <- function(f0) {
+    f0 <- suppressWarnings(f0)
+    2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(f0)))
+  }
+  expect_equal(
+    unname(chi["InflHigh"]),
+    by_hand(MASS::polr(Sat ~ Type + Cont, weights = w, data = h)),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    unname(chi["TypeAtrium"]),
+    by_hand(MASS::polr(Sat ~ Infl + Cont, weights = w, data = h)),
+    tolerance = 1e-6
+  )
+  expect_equal(
+    unname(chi["ContHigh"]),
+    by_hand(MASS::polr(Sat ~ Infl + Type, weights = w, data = h)),
+    tolerance = 1e-6
+  )
+  # An aliased column, which polr drops with a warning: removing lwt
+  # changes nothing.
+  b <- MASS::birthwt
+  b$y <- cut(b$bwt, c(0, 2500, 3000, 6000))
+  b$l2 <- 2 * b$lwt
+  pl <- suppressWarnings(MASS::polr(
+    y ~ age + lwt + l2 + smoke,
+    data = b,
+    Hess = TRUE
+  ))
+  res <- .with_warnings(table_regression(
+    pl,
+    show_columns = c("b", "partial_chi2")
+  ))
+  msg <- vapply(res$warnings, conditionMessage, character(1))
+  expect_true(any(grepl("`lwt` in model M1", msg, fixed = TRUE)))
+  # The model's own warning (a rank-deficient design) does not fail the
+  # refits of the other terms.
+  expect_true(all(c("age", "smoke") %in% names(.pchi_rows(res$value))))
+  # A monotone likelihood in one term: the other terms keep their ratio.
+  v <- survival::veteran
+  v$x <- as.integer(v$status == 0 & v$time > 200)
+  v$x[1:3] <- 0
+  cx <- suppressWarnings(survival::coxph(
+    survival::Surv(time, status) ~ x + karno + trt,
+    data = v
+  ))
+  res <- .with_warnings(table_regression(
+    cx,
+    show_columns = c("b", "partial_chi2")
+  ))
+  chi <- .pchi_rows(res$value)
+  f0 <- suppressWarnings(survival::coxph(
+    survival::Surv(time, status) ~ x + trt,
+    data = v
+  ))
+  expect_equal(
+    unname(chi["karno"]),
+    2 * (as.numeric(stats::logLik(cx)) - as.numeric(stats::logLik(f0))),
+    tolerance = 1e-6
+  )
+  expect_true("trt" %in% names(chi))
+})
+
+test_that("data changed after the fit: empty cells and one warning", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- stats::na.omit(survival::lung[, c(
+    "time",
+    "status",
+    "age",
+    "sex",
+    "ph.ecog"
+  )])
+  fit <- survival::coxph(
+    survival::Surv(time, status) ~ age + sex + ph.ecog,
+    data = d
+  )
+  set.seed(1)
+  d$ph.ecog <- sample(d$ph.ecog)
+  res <- .with_warnings(table_regression(
+    fit,
+    show_columns = c("b", "partial_chi2")
+  ))
+  expect_length(res$warnings, 1L)
+  expect_s3_class(res$warnings[[1L]], "spicy_undefined_stat")
+  expect_match(
+    conditionMessage(res$warnings[[1L]]),
+    "no longer those it was fitted on",
+    fixed = TRUE
+  )
+  expect_length(.pchi_rows(res$value), 0L)
+})
+
+test_that("a reduced refit that fails leaves its own cell empty", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .pchi_lung()
+  fit <- survival::coxph(survival::Surv(time, status) ~ age + ecog, data = d)
+  refit <- .ml_refit_without
+  testthat::local_mocked_bindings(
+    .ml_refit_without = function(fit, drop, ...) {
+      if ("age" %in% drop) {
+        list(reason = "the refit without it failed (mocked)")
+      } else {
+        refit(fit, drop, ...)
+      }
+    }
+  )
+  res <- .with_warnings(table_regression(
+    fit,
+    show_columns = c("b", "partial_chi2")
+  ))
+  expect_length(res$warnings, 1L)
+  expect_match(conditionMessage(res$warnings[[1L]]), "`age`", fixed = TRUE)
+  chi <- .pchi_rows(res$value)
+  expect_false("age" %in% names(chi))
+  expect_equal(unname(chi["ecog1"]), 13.7689, tolerance = 1e-5)
 })

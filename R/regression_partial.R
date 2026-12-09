@@ -1248,18 +1248,21 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   if (is.null(asgn)) {
     # A survreg or polr fitted inside a function on a local data frame:
     # its design cannot be rebuilt from where the table is made.
-    spicy_warn(
-      c(
-        sprintf(
-          "The partial chi-squared of model %s is not computed: %s.",
-          model_id,
-          .ml_data_unreachable
-        ),
-        "i" = "Its cells are left empty."
-      ),
-      class = "spicy_undefined_stat"
-    )
+    .warn_ml_model_undefined(model_id, .ml_data_unreachable)
     return(list(coefs = coefs, test = test))
+  }
+  # The likelihood ratios compare refits, made by one path: the model is
+  # refitted first, whole, by that path. Its warnings are the model's own,
+  # which every reduced refit repeats; its log-likelihood must be the
+  # fit's, or the data have changed since the fit.
+  ref <- NULL
+  if (!wald) {
+    ref <- .ml_refit_without(fit, character(0), reference = TRUE)
+    why <- ref$reason %||% .ml_reference_mismatch(fit, ref$fit)
+    if (!is.null(why)) {
+      .warn_ml_model_undefined(model_id, why, hint = attr(why, "hint"))
+      return(list(coefs = coefs, test = test))
+    }
   }
   terms_k <- unique(asgn[!is.na(asgn) & asgn != 0L & !is.na(b)])
   tests <- list()
@@ -1275,7 +1278,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
         w
       }
     } else {
-      .ml_type2_lrt(fit, trm, asgn, labels[k])
+      .ml_type2_lrt(fit, trm, asgn, labels[k], ref)
     }
     if (!is.null(res$reason)) {
       .warn_partial_undefined(
@@ -1287,9 +1290,9 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       next
     }
     tests[[as.character(k)]] <- list(
-      chi2 = max(0, res$chi2),
+      chi2 = res$chi2,
       df = res$df,
-      p_value = stats::pchisq(max(0, res$chi2), res$df, lower.tail = FALSE)
+      p_value = stats::pchisq(res$chi2, res$df, lower.tail = FALSE)
     )
   }
   factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
@@ -1309,6 +1312,62 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   "where its data is visible (not on a data frame local to a function)"
 )
 
+# The warning of a model none of whose partial chi-squares is computed,
+# for the reason `reason`.
+.warn_ml_model_undefined <- function(model_id, reason, hint = NULL) {
+  spicy_warn(
+    c(
+      sprintf(
+        "The partial chi-squared of model %s is not computed: %s.",
+        model_id,
+        reason
+      ),
+      "i" = hint,
+      "i" = "Its cells are left empty."
+    ),
+    class = "spicy_undefined_stat"
+  )
+}
+
+# The relative gap between the log-likelihood of the reference refit and
+# that of the fit beyond which the data are taken to have changed since
+# the fit. On the models of test-partial_chi2_ml.R (coxph with strata,
+# weights, Breslow ties or an infinite coefficient, survreg, tobit, polr
+# with integer and non-integer weights) the reference refit reproduces the
+# fit exactly, a relative gap of 0: it runs the same code on the same
+# rows. The tolerance leaves room for a platform's arithmetic and stays
+# far below the gap a changed column gives (1e-2 and more).
+.ML_REFERENCE_TOL <- 1e-9
+
+# NULL when the refit `ref` of the whole model reproduces the
+# log-likelihood of `fit`; otherwise the reason, with the hint of the AME
+# guard (.warn_ame_data_check()).
+.ml_reference_mismatch <- function(fit, ref) {
+  ll_fit <- as.numeric(stats::logLik(fit))
+  ll_ref <- as.numeric(stats::logLik(ref))
+  if (
+    is.finite(ll_ref) &&
+      abs(ll_ref - ll_fit) <= .ML_REFERENCE_TOL * max(1, abs(ll_fit))
+  ) {
+    return(NULL)
+  }
+  structure(
+    sprintf(
+      paste0(
+        "the data of the fit are no longer those it was fitted on (its ",
+        "refit has log-likelihood %s, the fit %s)"
+      ),
+      format(ll_ref, digits = 8L),
+      format(ll_fit, digits = 8L)
+    ),
+    hint = paste0(
+      "The data frame was probably modified after the model was ",
+      "fitted. Refit the model, or build the table before changing ",
+      "the data."
+    )
+  )
+}
+
 # The number of coefficients a fit estimates: its aliased coefficients
 # (NA) are not parameters, though the log-likelihood of a survreg counts
 # them in its "df".
@@ -1316,25 +1375,36 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   sum(!is.na(stats::coef(fit)))
 }
 
+# The normal form of a warning, for the comparison of the warnings of a
+# reduced refit with those of the reference: whitespace collapsed and
+# every number written "#", so that "Loglik converged before variable 2"
+# and "... variable 1" (the numbering moves with the terms removed) are
+# one warning.
+.ml_warning_key <- function(x) {
+  gsub("[0-9]+", "#", gsub("\\s+", " ", trimws(x)))
+}
+
 # The Type II likelihood-ratio test of `term_label`: the fit refitted
-# without the term and its higher-order relatives against the fit (or,
-# when relatives contain the term, against the refit without the
-# relatives alone). Its df is the number of coefficients the larger fit
-# estimates beyond the smaller one. list(chi2, df), or list(reason) when a
-# refit fails.
-.ml_type2_lrt <- function(fit, trm, asgn, term_label) {
+# without the term and its higher-order relatives against the reference
+# refit of the whole model `ref` (or, when relatives contain the term,
+# against the refit without the relatives alone). Its df is the number of
+# coefficients the larger refit estimates beyond the smaller one.
+# list(chi2, df), or list(reason) when a refit fails or the ratio is
+# negative beyond rounding (a refit that fits better than the larger
+# model: that model did not reach its maximum).
+.ml_type2_lrt <- function(fit, trm, asgn, term_label, ref) {
   masks <- type2_nested_column_masks(trm, asgn[!is.na(asgn)], term_label)
   labels <- attr(trm, "term.labels")
   k <- match(term_label, labels)
   rel <- setdiff(unique(asgn[!is.na(asgn)][!masks$keep_with]), k)
-  base <- .ml_refit_without(fit, labels[c(k, rel)])
+  base <- .ml_refit_without(fit, labels[c(k, rel)], ref$warnings)
   if (!is.null(base$reason)) {
     return(base)
   }
   with <- if (length(rel)) {
-    .ml_refit_without(fit, labels[rel])
+    .ml_refit_without(fit, labels[rel], ref$warnings)
   } else {
-    list(fit = fit)
+    ref
   }
   if (!is.null(with$reason)) {
     return(with)
@@ -1348,13 +1418,35 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       reason = "the refit without it changes no estimable coefficient"
     ))
   }
-  list(chi2 = chi2, df = df)
+  # Rounding of the optimizers: 1e-6 of the log-likelihood.
+  if (chi2 < -1e-6 * max(1, abs(ll_with))) {
+    return(list(
+      reason = sprintf(
+        paste0(
+          "its likelihood ratio is negative (%s): the refit without it ",
+          "fits better than the model with it, which did not reach its ",
+          "maximum"
+        ),
+        format(chi2, digits = 3L)
+      )
+    ))
+  }
+  list(chi2 = max(0, chi2), df = df)
 }
 
 # Refit a coxph, survreg or polr fit without the terms `drop`, through its
 # own call, on the rows the fit used: a term whose missing values excluded
-# rows must not give them back. list(fit) or list(reason).
-.ml_refit_without <- function(fit, drop) {
+# rows must not give them back. list(fit, warnings) or list(reason).
+# `reference = TRUE` refits the whole model (`drop` empty) and keeps its
+# warnings, the model's own. A reduced refit fails on an error, or on a
+# warning the reference does not give (`ref_warnings`, compared in their
+# normal form, .ml_warning_key()).
+.ml_refit_without <- function(
+  fit,
+  drop,
+  ref_warnings = character(0),
+  reference = FALSE
+) {
   fail <- function(msg) {
     list(reason = sprintf("the refit without it failed (%s)", msg))
   }
@@ -1380,13 +1472,17 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       return(list(reason = .ml_data_unreachable))
     }
   }
-  f_new <- stats::update.formula(
-    f_old,
-    stats::as.formula(
-      paste(". ~ . -", paste(drop, collapse = " - ")),
-      env = env
+  f_new <- if (length(drop)) {
+    stats::update.formula(
+      f_old,
+      stats::as.formula(
+        paste(". ~ . -", paste(drop, collapse = " - ")),
+        env = env
+      )
     )
-  )
+  } else {
+    f_old
+  }
   environment(f_new) <- env
   rows <- tryCatch(
     {
@@ -1400,7 +1496,16 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     return(list(reason = .ml_data_unreachable))
   }
   if (anyNA(rows)) {
-    return(fail("the rows of the fit are no longer in its data"))
+    return(list(
+      reason = structure(
+        "the rows of the fit are no longer in its data",
+        hint = paste0(
+          "The data frame was probably modified after the model was ",
+          "fitted. Refit the model, or build the table before changing ",
+          "the data."
+        )
+      )
+    ))
   }
   cl$formula <- f_new
   cl$subset <- rows
@@ -1427,13 +1532,29 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     error = function(e) e
   )
   if (inherits(refit, "error")) {
-    return(fail(conditionMessage(refit)))
-  }
-  if (length(warned)) {
-    return(fail(warned[[1L]]))
+    return(
+      if (reference) {
+        list(
+          reason = sprintf(
+            "the refit of the model failed (%s)",
+            conditionMessage(refit)
+          )
+        )
+      } else {
+        fail(conditionMessage(refit))
+      }
+    )
   }
   if (inherits(fit, "polr") && isTRUE(refit$convergence > 0)) {
-    return(fail("no convergence"))
+    warned <- c(warned, "no convergence")
   }
-  list(fit = refit)
+  if (!reference) {
+    new <- warned[
+      !.ml_warning_key(warned) %in% .ml_warning_key(ref_warnings)
+    ]
+    if (length(new)) {
+      return(fail(new[[1L]]))
+    }
+  }
+  list(fit = refit, warnings = warned)
 }
