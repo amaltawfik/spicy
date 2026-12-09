@@ -204,6 +204,42 @@ test_that(".null_reml_loglik_lm returns NA when gls fails", {
   )
 })
 
+test_that("the REML null is read off the fitted lm, as gls gives it", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("nlme")
+  set.seed(7)
+  d <- lme4::sleepstudy
+  d$w <- runif(nrow(d), 0.5, 2)
+  f <- Reaction ~ Days
+  m <- stats::lm(f, data = d)
+  gls_ll <- spicy:::.null_reml_loglik_lm(f, d)
+  expect_equal(
+    spicy:::.null_reml_loglik_lm(f, d, lm_fit = m),
+    gls_ll,
+    tolerance = 1e-10
+  )
+  mw <- stats::lm(f, data = d, weights = w)
+  expect_equal(
+    spicy:::.null_reml_loglik_lm(f, d, weights = d$w, lm_fit = mw),
+    spicy:::.null_reml_loglik_lm(f, d, weights = d$w),
+    tolerance = 1e-10
+  )
+  # Zero weights and a rank-deficient lm keep gls, which gives no value.
+  d$w[1:5] <- 0
+  mw <- stats::lm(f, data = d, weights = w)
+  expect_false(is.finite(
+    spicy:::.null_reml_loglik_lm(f, d, weights = d$w, lm_fit = mw)
+  ))
+  d$D2 <- 2 * d$Days
+  f2 <- Reaction ~ Days + D2
+  expect_false(is.finite(spicy:::.null_reml_loglik_lm(
+    f2,
+    d,
+    lm_fit = stats::lm(f2, data = d)
+  )))
+})
+
 test_that("REML fits drop the LRT line (not the table) when the gls null fails", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("nlme")

@@ -1086,7 +1086,19 @@ validate_regression_frame <- function(frame) {
 # exactly (cross-checked 2026-07-09). Returns NA_real_ when gls is
 # unavailable or fails -- callers then return NULL (no LRT line)
 # rather than printing a number under a wrong label.
-.null_reml_loglik_lm <- function(null_f, data, weights = NULL) {
+#
+# `lm_fit`: the null lm already fitted on the same data and weights. Its
+# REML log-likelihood is read off it, without refitting gls (equal to
+# gls's to 1e-15 on the test models, 2026-12-09). A rank-deficient lm
+# and zero weights keep gls, which gives no value there (no LRT line).
+.null_reml_loglik_lm <- function(null_f, data, weights = NULL, lm_fit = NULL) {
+  if (
+    !is.null(lm_fit) &&
+      lm_fit$rank == length(stats::coef(lm_fit)) &&
+      (is.null(weights) || all(weights > 0))
+  ) {
+    return(as.numeric(stats::logLik(lm_fit, REML = TRUE)))
+  }
   if (!requireNamespace("nlme", quietly = TRUE)) {
     return(NA_real_) # nocov
   }
@@ -1245,7 +1257,7 @@ validate_regression_frame <- function(frame) {
 
   # Likelihood follows the fit's estimator (ranova / Stata / RLRsim
   # convention): a REML lmer keeps its REML logLik and is compared to
-  # the REML logLik of the null lm (via gls) below; ML fits and glmer
+  # the REML logLik of the null lm below; ML fits and glmer
   # (always ML) stay on ML.
   is_reml <- inherits(fit, "lmerMod") && isTRUE(lme4::isREML(fit))
   fit_full_ml <- fit
@@ -1284,7 +1296,7 @@ validate_regression_frame <- function(frame) {
 
   ll_full <- as.numeric(stats::logLik(fit_full_ml))
   ll_null <- if (is_reml) {
-    .null_reml_loglik_lm(null_f, data, weights = w)
+    .null_reml_loglik_lm(null_f, data, weights = w, lm_fit = fit_null)
   } else {
     as.numeric(stats::logLik(fit_null))
   }
