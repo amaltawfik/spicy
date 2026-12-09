@@ -490,3 +490,43 @@ test_that("an infinite standardized distance is undefined, with a warning", {
     spicy_str("cell_undefined")
   )
 })
+
+test_that("a domain that does not vary has an exact mean and a zero SD", {
+  skip_on_cran()
+  skip_if_not_installed("survey", "4.5")
+  # survey's weighted mean of 5.3 under weights 2, 1, 2 is 5.3 plus one
+  # unit in the last place, and `svyvar()` then gives 1.2e-30, which the
+  # kernel read as a group that varies.
+  d <- data.frame(
+    g = rep(c("a", "b"), each = 3L),
+    x = rep(c(5.3, 7.25), each = 3L),
+    same = 5.3,
+    w = c(2, 1, 2, 1.65, 2.84, 4.88)
+  )
+  des <- survey::svydesign(ids = ~1, weights = ~w, data = d)
+  expect_warning(
+    con <- table_continuous_svy(
+      des,
+      select = x,
+      by = g,
+      smd = TRUE,
+      p_value = FALSE
+    ),
+    "neither group varies",
+    class = "spicy_undefined_stat"
+  )
+  df <- as.data.frame(con)
+  expect_identical(df$M, c(5.3, 7.25))
+  expect_identical(df$SD, c(0, 0))
+  expect_true(is.na(df$SMD[[1L]]))
+  expect_no_warning(
+    con0 <- table_continuous_svy(
+      des,
+      select = same,
+      by = g,
+      smd = TRUE,
+      p_value = FALSE
+    )
+  )
+  expect_identical(as.data.frame(con0)$SMD[[1L]], 0)
+})

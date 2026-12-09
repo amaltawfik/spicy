@@ -176,6 +176,13 @@ order_continuous_svy_tokens <- function(tokens) {
   }
   out$min <- min(x[keep])
   out$max <- max(x[keep])
+  # A domain whose observed values are all equal has that value for
+  # mean and 0 for standard deviation, exactly. survey's weighted mean
+  # can miss the value by one unit in the last place (5.3 under weights
+  # 2, 1, 2), and `svyvar()` then returns a rounding residue of order
+  # 1e-30 instead of 0, which the SMD kernel reads as a group that
+  # varies.
+  constant <- out$min == out$max
 
   m <- .svy_try(
     survey::svymean(
@@ -187,7 +194,8 @@ order_continuous_svy_tokens <- function(tokens) {
     "survey::svymean()"
   )
   if (!is.null(m)) {
-    out$mean <- as.numeric(stats::coef(m))[[1L]]
+    est <- as.numeric(stats::coef(m))[[1L]]
+    out$mean <- if (constant && is.finite(est)) as.numeric(out$min) else est
     out$se <- as.numeric(survey::SE(m))[[1L]]
     # ALWAYS with an explicit `df`. `confint.svystat` carries
     # `df = Inf` in its formals -- the normal approximation -- while
@@ -234,6 +242,9 @@ order_continuous_svy_tokens <- function(tokens) {
   )
   if (!is.null(v)) {
     vv <- as.numeric(stats::coef(v))[[1L]]
+    if (constant && !is.na(vv)) {
+      vv <- 0
+    }
     out$sd <- if (is.na(vv) || vv < 0) NA_real_ else sqrt(vv)
   }
 

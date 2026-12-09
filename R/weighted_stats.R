@@ -36,13 +36,22 @@
   w
 }
 
-# Mean. Assumes w already cleaned (no NA, no zero).
+# Mean. Assumes w already cleaned (no NA, no zero). A constant vector
+# has its value for mean, exactly: `sum(w * x) / sum(w)` can miss it by
+# one unit in the last place (0.1 three times under weights 1 gives
+# 0.10000000000000002), and the deviations `.wtd_sd()` squares would
+# then be a rounding residue instead of 0.
 .wtd_mean <- function(x, w) {
+  if (length(x) > 0L && isTRUE(all(x == x[[1L]]))) {
+    return(as.numeric(x[[1L]]))
+  }
   sum(w * x) / sum(w)
 }
 
 # SD, frequency denominator sum(w) - 1. NA when sum(w) <= 1 (the
-# expanded sample has fewer than two observations).
+# expanded sample has fewer than two observations). Exactly 0 for a
+# constant vector, through the exact mean above: the SMD kernels tell a
+# group that does not vary by `variance == 0`.
 .wtd_sd <- function(x, w) {
   big_w <- sum(w)
   if (big_w <= 1) {

@@ -446,6 +446,11 @@ output may still change.
   variable with missing values on a calibrated or post-stratified
   design. They were all dashes.
 
+* `table_continuous(weights = , smd = TRUE)` gives an SMD of 0 for two
+  groups constant at the same value, and a dash with a warning when the
+  two constants differ, as it does without weights. A rounding residue
+  in the weighted SD gave numbers such as 1.15 or -1.7e+16.
+
 * `table_multiresponse()` labels the respondents who left the question
   blank "(No answer to the question)", as its note says.
 

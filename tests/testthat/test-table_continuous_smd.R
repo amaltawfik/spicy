@@ -334,6 +334,49 @@ test_that("an undefined SMD is disclosed and NA, never a number", {
   expect_true(is.na(r1$smd_value[[1L]]))
 })
 
+test_that("a weighted group that does not vary has an exact mean and a zero SD", {
+  skip_on_cran()
+  # `sum(w * x) / sum(w)` misses 0.1 by one unit in the last place, and
+  # the SD built on it was a rounding residue the kernel read as a
+  # group that varies: an SMD of -1.66e16 for two constants that differ,
+  # of 1.15 for the same constant on both sides.
+  expect_identical(.wtd_mean(rep(0.1, 3), c(1, 1, 1)), 0.1)
+  expect_identical(.wtd_sd(rep(0.1, 3), c(1, 1, 1)), 0)
+  d <- data.frame(
+    g = rep(c("a", "b"), each = 3L),
+    x = rep(c(0.1, 0.3), each = 3L),
+    same = 0.1,
+    w = c(1, 1, 1, 2, 0.7, 1.3)
+  )
+  expect_warning(
+    r <- table_continuous(
+      d,
+      select = x,
+      by = g,
+      weights = w,
+      smd = TRUE,
+      p_value = FALSE
+    ),
+    "neither group varies",
+    class = "spicy_undefined_stat"
+  )
+  expect_true(is.na(as.data.frame(r)$SMD[[1L]]))
+  expect_no_warning(
+    r0 <- table_continuous(
+      d,
+      select = same,
+      by = g,
+      weights = w,
+      smd = TRUE,
+      p_value = FALSE
+    )
+  )
+  df0 <- as.data.frame(r0)
+  expect_identical(df0$M, c(0.1, 0.1))
+  expect_identical(df0$SD, c(0, 0))
+  expect_identical(df0$SMD[[1L]], 0)
+})
+
 test_that("`smd = FALSE` changes nothing, and `smd = TRUE` only appends", {
   d <- .smd_tc_data()
   off <- capture.output(print(table_continuous(d, select = x, by = g)))
