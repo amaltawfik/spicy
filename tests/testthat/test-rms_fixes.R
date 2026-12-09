@@ -295,7 +295,19 @@ test_that("log(), sqrt() and I() terms of rms fits take the name of their lm twi
   )
   expect_identical(
     tbl$variable[tbl$level %in% NA],
-    c("(Intercept)", "sqrt(w)", "a", "a'")
+    c("(Intercept)", "sqrt(w)")
+  )
+  full <- table_regression(
+    list(
+      lm = lm(y ~ sqrt(w) + sex, data = d),
+      ols = rms::ols(y ~ sqrt(w) + rms::rcs(a, 3) + sex, data = d)
+    ),
+    show_columns = "b",
+    output = "data.frame"
+  )
+  expect_identical(
+    full$level[full$variable %in% "rms::rcs(a, 3)" & full$.row_role == "level"],
+    c("a", "a'")
   )
 
   fs <- survival::Surv(time, status) ~ log(w) + sex + log(w):sex

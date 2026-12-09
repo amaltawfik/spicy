@@ -115,8 +115,8 @@ test_that("glmer (cbpp cbind binomial) table_regression output uses structured p
   expect_match(combined, "Random effects (ML)", fixed = TRUE)
   expect_match(combined, "σ herd (Intercept)", fixed = TRUE)
   expect_match(combined, "Groups (herd)", fixed = TRUE)
-  # cbind binomial -> no ICC (gated; per-trial formula not in scope).
-  expect_false(grepl("ICC", combined, fixed = TRUE))
+  # The ICC of a cbind() binomial is that of its expanded 0/1 rows.
+  expect_match(combined, "ICC", fixed = TRUE)
 })
 
 
@@ -141,10 +141,15 @@ test_that("glmer (Poisson log) ICC uses lognormal var_d (matches performance Adj
   expect_equal(icc_ours, as.numeric(oracle$ICC_adjusted), tolerance = 1e-6)
 })
 
-test_that("glmer (cbpp cbind binomial) ICC is NA (gated -- formula deferred)", {
+test_that("glmer (cbpp cbind binomial) ICC uses pi^2/3, as on its 0/1 rows", {
   fit <- .fit_glmer_cbpp()
   fr <- as_regression_frame(fit, model_id = "M1")
-  expect_true(is.na(fr$info$random_effects$icc))
+  vg <- as.numeric(lme4::VarCorr(fit)$herd)
+  expect_equal(
+    fr$info$random_effects$icc,
+    vg / (vg + pi^2 / 3),
+    tolerance = 1e-10
+  )
 })
 
 test_that("lmer (Gaussian) ICC unchanged: var_r / (var_r + sigma^2)", {
@@ -188,10 +193,12 @@ test_that(".merMod_link_distribution_variance returns pi^2/3 for binomial logit"
   expect_equal(v, pi^2 / 3, tolerance = 1e-10)
 })
 
-test_that(".merMod_link_distribution_variance returns NA for cbind binomial", {
+test_that(".merMod_link_distribution_variance is pi^2/3 for a cbind binomial", {
+  # The variance of the latent logistic, whatever the trials of a row
+  # (Nakagawa et al. 2017, Table 2 p. 6).
   fit <- .fit_glmer_cbpp()
   v <- spicy:::.merMod_link_distribution_variance(fit, var_random = 1)
-  expect_true(is.na(v))
+  expect_equal(v, pi^2 / 3)
 })
 
 test_that(".merMod_link_distribution_variance returns NA for Gaussian (handled upstream)", {

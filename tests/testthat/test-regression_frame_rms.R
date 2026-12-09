@@ -1758,7 +1758,7 @@ test_that("a weighted binary lrm has the R2 of its glm twin and of its expanded 
   expect_equal(gs$pseudo_r2_mcfadden, fs$pseudo_r2_mcfadden, tolerance = 1e-6)
 })
 
-test_that("a label given to an rms spline or polynomial reaches each of its columns", {
+test_that("a label given to an rms spline or polynomial names its block", {
   skip_on_cran()
   skip_if_not_installed("rms")
   set.seed(1)
@@ -1767,21 +1767,48 @@ test_that("a label given to an rms spline or polynomial reaches each of its colu
   rcs <- rms::rcs
   pol <- rms::pol
   fit <- rms::ols(y ~ rcs(x, 4) + pol(z, 2), data = d)
-  # The displayed label of each row (the second column).
   rows <- function(labels) {
-    out <- table_regression(fit, labels = labels, output = "data.frame")
-    out[[2L]]
+    table_regression(fit, labels = labels, show_fit_stats = FALSE)$Variable
   }
-  # The variable: every column, rms's mark kept.
-  r <- rows(c(x = "Dose", z = "Score"))
-  expect_true(all(c("Dose", "Dose'", "Dose''", "Score", "Score^2") %in% r))
-  expect_false(any(c("x'", "x''", "z^2") %in% r))
+  # The variable names the header; the rows keep rms's names.
+  expect_identical(
+    rows(c(x = "Dose", z = "Score"))[-1L],
+    c("Dose:", "  x", "  x'", "  x''", "Score:", "  z", "  z^2")
+  )
   # The term label does the same.
-  expect_true(all(
-    c("Dose", "Dose'", "Dose''") %in% rows(c("rcs(x, 4)" = "Dose"))
-  ))
-  # A label given to one row wins over the variable's.
-  r <- rows(c(x = "Dose", "x''" = "Dose, third column"))
-  expect_true(all(c("Dose", "Dose'", "Dose, third column") %in% r))
-  expect_false("Dose''" %in% r)
+  expect_identical(rows(c("rcs(x, 4)" = "Dose"))[[2L]], "Dose:")
+  # A label given to a column names its row.
+  expect_identical(
+    rows(c(x = "Dose", "x''" = "Dose, third column"))[2:5],
+    c("Dose:", "  x", "  x'", "  Dose, third column")
+  )
+})
+
+test_that("the first column of an rms spline keeps its block beside a linear term", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  skip_if_not_installed("broom")
+  rcs <- rms::rcs
+  r <- rms::ols(mpg ~ rcs(hp, 4) + wt, data = mtcars)
+  l <- lm(mpg ~ hp + wt, data = mtcars)
+  out <- table_regression(
+    list(l, r),
+    show_columns = "b",
+    show_fit_stats = FALSE
+  )
+  # rms names the first column "hp", as lm names the slope of hp: two rows.
+  expect_identical(
+    out$Variable,
+    c("(Intercept)", "hp", "wt", "rcs(hp, 4):", "  hp", "  hp'", "  hp''")
+  )
+  b1 <- trimws(out[["Model 1: B"]])
+  b2 <- trimws(out[["Model 2: B"]])
+  expect_true(nzchar(b1[[2L]]) && !nzchar(b2[[2L]]))
+  expect_true(!nzchar(b1[[5L]]) && nzchar(b2[[5L]]))
+  # The machine outputs keep the names rms gives.
+  td <- broom::tidy(out)
+  expect_identical(
+    td$term[td$factor_term %in% "rcs(hp, 4)"],
+    c("hp", "hp'", "hp''")
+  )
 })

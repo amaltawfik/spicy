@@ -505,7 +505,7 @@ inform_lmertest_hint <- function() {
   # the residual SD from lme4::sigma() (Inf for poisson glmer because
   # the dispersion is fixed at 1; in practice sigma() returns NaN).
   log_lik <- as.numeric(stats::logLik(fit))
-  r2_ns <- .nakagawa_r2(fit)
+  r2_ns <- .nakagawa_r2_shown(fit)
   fit_stats <- list(
     r_squared = NA_real_,
     adj_r_squared = NA_real_,
@@ -1552,18 +1552,10 @@ inform_lmertest_hint <- function() {
     return(NA_real_) # nocov
   }
   if (identical(fam$family, "binomial")) {
-    # cbind(succ, fail) / matrix-response binomial: the closed-form
-    # pi^2/3 only applies to single-trial Bernoulli. For trial-weighted
-    # binomial the distribution variance depends on the per-row trial
-    # counts (Nakagawa et al. 2017 sec. 3.4) -- defer rather than print
-    # a misleading value.
-    resp <- tryCatch(
-      stats::model.response(stats::model.frame(fit)),
-      error = function(e) NULL
-    )
-    if (is.matrix(resp) && ncol(resp) >= 2L) {
-      return(NA_real_)
-    }
+    # The variance of the latent distribution of the link, whatever the
+    # number of trials of a row, a cbind() response included (Nakagawa
+    # et al. 2017, Table 2 p. 6; .nakagawa_distribution_variance()): the
+    # ICC of a cbind() fit is that of its expanded 0/1 rows.
     return(switch(
       fam$link,
       logit = pi^2 / 3,

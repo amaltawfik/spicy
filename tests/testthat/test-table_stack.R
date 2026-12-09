@@ -621,9 +621,12 @@ test_that("table_stack() stacks two tables under one header", {
 
   # The two tables share their title. Their note is the note of the two
   # models side by side: one family ("Linear regression models."), one
-  # estimator, each said once.
+  # estimator, each said once. A sentence of one model names its panel.
   expect_identical(attr(st, "title"), attr(tf, "title"))
-  expect_identical(attr(st, "note"), .st_side_note(unname(fits)))
+  expect_identical(
+    attr(st, "note"),
+    .st_side_note(unname(fits), model_labels = c("Female", "Male"))
+  )
 
   # The panel oracle runs on this stack in the next block, engines
   # included, outside the CRAN tier.
@@ -1795,7 +1798,7 @@ test_that("two French panels stack in French", {
     attr(st, "note"),
     withr::with_options(
       list(spicy.language = "fr"),
-      .st_side_note(unname(fits))
+      .st_side_note(unname(fits), model_labels = c("Femmes", "Hommes"))
     )
   )
   expect_false(identical(attr(st, "note"), .st_side_note(unname(fits))))
@@ -3257,18 +3260,19 @@ test_that("beside a panel with note = FALSE, the sentences keep their label", {
   skip_on_cran()
   ta <- table_regression(.st_lm())
   tb <- table_regression(.st_glm(), note = FALSE)
-  # Panel A alone: a linear model, classical standard errors.
+  # Panel A alone: a linear model, classical standard errors, rows
+  # removed for missing values.
   expect_identical(
     attr(ta, "note"),
     nb(
-      "Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval."
+      "Note. Linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS). CI = confidence interval."
     )
   )
   # B, a logistic model, shares none of A's sentences: each names A.
   expect_identical(
     attr(table_stack(A = ta, B = tb), "note"),
     nb(
-      "Note. A: linear regression. Std. errors: A: classical (OLS). CI = confidence interval."
+      "Note. A: linear regression. A: Rows with missing values removed: 12. Std. errors: A: classical (OLS). CI = confidence interval."
     )
   )
   expect_match(

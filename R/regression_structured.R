@@ -687,6 +687,48 @@ build_structured_body <- function(
   for (i in seq_len(nrow(term_meta))) {
     rt <- term_meta[i, , drop = FALSE]
 
+    # The AME that heads the block of its term is the block's header
+    # (the console's rule, `.reg_ame_heads_block()`).
+    if (.reg_ame_heads_block(term_meta, i, aligned, group_factor_levels)) {
+      built <- .build_structured_body_row(
+        rt,
+        coefs,
+        col_spec,
+        expanded,
+        reference_label = reference_label,
+        reference_style = reference_style,
+        group_factor_levels = group_factor_levels,
+        labels = labels,
+        empty_row = empty_row,
+        stars_map = stars_map,
+        show_columns = show_columns,
+        re_columns = re_columns
+      )
+      hdr <- built$row
+      hdr$Variable <- .resolve_factor_header_label(
+        rt$term,
+        reference_style,
+        ref_level_map,
+        labels
+      )
+      display_by_row[[as.character(length(rows) + 1L)]] <- built$display
+      stars_by_row[[as.character(length(rows) + 1L)]] <- built$stars
+      status_by_row[[as.character(length(rows) + 1L)]] <- built$status
+      h <- push_row(
+        hdr,
+        variable = rt$term,
+        level = NA_character_,
+        role = "factor_header"
+      )
+      term_blocks[[length(term_blocks) + 1L]] <- list(
+        header = h,
+        rows = integer(0),
+        levels = integer(0)
+      )
+      current_factor <- rt$term
+      next
+    }
+
     if (
       isTRUE(group_factor_levels) &&
         !is.na(rt$factor_term) &&

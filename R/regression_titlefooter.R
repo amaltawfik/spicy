@@ -508,10 +508,12 @@ build_regression_footer_from_frames <- function(
         term_labels
       )
     ),
-    # (b) The missing data: the cases the univariable models are fit on.
+    # (b) The missing data: the cases the univariable models are fit on,
+    # the rows the models removed for a missing value.
     missing = .footer_paragraph(
       build_uv_disclosure_footer_block_from_frames(frames),
-      build_selection_outcome_n_footer_block_from_frames(frames, decimal_mark)
+      build_selection_outcome_n_footer_block_from_frames(frames, decimal_mark),
+      build_missing_rows_footer_block_from_frames(frames)
     ),
     # (c) The inference: the standard errors, the intervals, the tests,
     # the adjustment, the predictive accuracy.
@@ -821,6 +823,62 @@ capitalize_first <- function(s) {
     USE.NAMES = FALSE
   )
   paste(lines, collapse = "\n")
+}
+
+# "Rows with missing values removed: 5.": the rows each model left out
+# for a missing value, as its fit records them (`.n_rows_missing()`).
+# One sentence when the models agree, else one per model that removed
+# rows. Silent when no model removed any or the fit does not say.
+build_missing_rows_footer_block_from_frames <- function(frames) {
+  if (!is.list(frames) || length(frames) == 0L) {
+    return(NULL)
+  }
+  n <- vapply(
+    frames,
+    function(f) .n_rows_missing(attr(f, "fit", exact = TRUE)),
+    numeric(1)
+  )
+  idx <- which(n > 0)
+  if (length(idx) == 0L) {
+    return(NULL)
+  }
+  texts <- vapply(
+    idx,
+    function(i) spicy_fmt("note_rows_missing_removed", n[[i]]),
+    character(1)
+  )
+  .note_lines_by_model(frames, idx, texts)
+}
+
+# The rows a fit removed for a missing value, read from its own record:
+# `na.action()`, else the attribute of its model frame (betareg, pscl,
+# flexsurv, glmmTMB), rms's "delete" list read for its rows. 0 when the
+# fit records none, NA when the record mixes in other removals (the
+# observations fixest drops with a fixed effect). Never the rows of the
+# data minus nobs(): weights of zero, the events of a Cox model and the
+# weighted size of a survey fit would count as missing.
+.n_rows_missing <- function(fit) {
+  if (is.null(fit)) {
+    return(0)
+  }
+  if (inherits(fit, "fixest")) {
+    if (!is.null(fit[["fixef_removed"]])) {
+      return(NA_real_)
+    }
+    return(length(fit[["obs_selection"]][["obsRemoved"]]))
+  }
+  na <- tryCatch(stats::na.action(fit), error = function(e) NULL)
+  if (is.null(na)) {
+    mf <- tryCatch(
+      suppressWarnings(stats::model.frame(fit)),
+      error = function(e) NULL
+    )
+    na <- if (is.data.frame(mf)) attr(mf, "na.action")
+  }
+  if (inherits(na, "delete")) {
+    na <- na[["omit"]]
+  }
+  length(na)
 }
 
 

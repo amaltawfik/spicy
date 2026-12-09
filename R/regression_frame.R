@@ -401,6 +401,13 @@ as_regression_frame_validated <- function(
     .df_state$set <- TRUE
     on.exit(.df_state$set <- df_set_before, add = TRUE)
   }
+  # The fit statistics the table shows (.fit_stat_shown()).
+  shown <- list(...)[["show_fit_stats"]]
+  if (!is.null(shown)) {
+    shown_before <- .fit_stats_state$tokens
+    .fit_stats_state$tokens <- shown
+    on.exit(.fit_stats_state$tokens <- shown_before, add = TRUE)
+  }
   # A bundle of fits hands `df` to the frame of each fit, and is not
   # tested again itself.
   if (inherits(fit, "spicy_screen")) {
@@ -1708,6 +1715,11 @@ validate_regression_frame <- function(frame) {
 # Cross-validated against `performance::r2_nakagawa()` to 1e-10 for
 # every (engine x family) combination spicy supports, in
 # tests/testthat/test-nakagawa_r2.R.
+#
+# The frames of a table compute it only when the table shows it
+# (`.fit_stat_shown()`): for a Poisson fit and for every family read by
+# performance it refits the null model, a second each on sound data and
+# minutes on a glmmTMB Tweedie fit whose variance collapses.
 .nakagawa_r2 <- function(fit) {
   # No R^2 for the glmmTMB beta, ordered beta and beta-binomial
   # families. The fallback below would take insight's distribution
@@ -1743,9 +1755,9 @@ validate_regression_frame <- function(frame) {
     out <- .nakagawa_assemble(comps)
     if (is.finite(out$marginal) && is.finite(out$conditional)) return(out)
   }
-  # Fallback for cases we don't (yet) implement natively: binomial
-  # with multiple trials (cbind), negative binomial / Gamma /
-  # Tweedie families, zero-inflation, dispersion components.
+  # Fallback for cases we don't (yet) implement natively: negative
+  # binomial / Gamma / Tweedie families, zero-inflation, dispersion
+  # components.
   # These require the delta / trigamma / lognormal approximation
   # families cataloged in Nakagawa et al. 2017 sec. 3 + the
   # observation-level overdispersion handling implemented in
@@ -1782,6 +1794,27 @@ validate_regression_frame <- function(frame) {
 }
 
 .nakagawa_na <- function() list(marginal = NA_real_, conditional = NA_real_)
+
+# The tokens of `show_fit_stats` of the table whose frames are being
+# built, set by as_regression_frame_validated() with on.exit(), as
+# `.df_state` carries `df` (R/regression_df.R). NULL outside a table: a
+# frame built on its own computes every statistic.
+.fit_stats_state <- new.env(parent = emptyenv())
+
+# TRUE when the table shows one of `tokens`, or when no table asked.
+.fit_stat_shown <- function(tokens) {
+  shown <- .fit_stats_state$tokens
+  is.null(shown) || any(tokens %in% shown)
+}
+
+# The R^2 of Nakagawa of a mixed frame, NA when the table does not show it.
+.nakagawa_r2_shown <- function(fit) {
+  if (.fit_stat_shown(c("r2_marginal", "r2_conditional"))) {
+    .nakagawa_r2(fit)
+  } else {
+    .nakagawa_na()
+  }
+}
 
 # Engine dispatch. Returns NULL when no method applies, or a list
 # with the building blocks (var_f, var_g, family, link, sigma,
@@ -1831,7 +1864,13 @@ validate_regression_frame <- function(frame) {
     return(sig^2)
   }
 
-  # Binomial: distribution variance depends on link function.
+  # Binomial: the variance of the latent distribution of the link, the
+  # same whatever the number of trials of a row (Nakagawa et al. 2017,
+  # Table 2 p. 6: pi^2 / 3 for binomial(n, p) and for the Bernoulli).
+  # Only the observation-level variance of the delta method, 1 / (n p
+  # (1 - p)), depends on n. insight 1.7.0 divides pi^2 / 3 by the mean
+  # number of trials, which moved the R^2 of a cbind() fit away from that
+  # of its expanded 0/1 rows (0.438 against 0.181, measured 2026-12-09).
   if (identical(fam, "binomial")) {
     return(switch(
       link,
@@ -1870,15 +1909,17 @@ validate_regression_frame <- function(frame) {
 
 # ---- Family-coverage gate ------------------------------------------------
 
-# Return TRUE iff `fit`'s family is one our self-implementation covers
-# exactly (matches `performance::r2_nakagawa()` to 1e-10):
+# Return TRUE iff `fit`'s family is one our self-implementation covers:
 #   * gaussian   identity   (any link inverse becomes identity here)
-#   * binomial   logit / probit / cloglog   AND Bernoulli (single trial)
+#   * binomial   logit / probit / cloglog, one trial a row or several
+#     (a cbind() response, proportions with weights), the variances
+#     weighted by the trials (.nakagawa_trials())
 #   * poisson    log
-# Returns FALSE for cbind() / matrix-response binomial (the lognormal
-# distribution-variance formula is more involved -- Nakagawa et al. 2017
-# sec. 3.4), negative binomial, beta, Tweedie, dispersion models, zero-
-# inflation. The caller falls through to performance for those.
+# The Gaussian, the Bernoulli and the Poisson match
+# `performance::r2_nakagawa()` to 1e-10; a binomial with trials matches
+# it on its expanded 0/1 rows. Returns FALSE for negative binomial,
+# beta, Tweedie, dispersion models, zero-inflation: the caller falls
+# through to performance for those.
 .nakagawa_supported_family <- function(fit) {
   fam <- tryCatch(stats::family(fit), error = function(e) NULL)
   if (is.null(fam) || is.null(fam$family)) {
@@ -1888,23 +1929,51 @@ validate_regression_frame <- function(frame) {
     return(TRUE)
   }
   if (identical(fam$family, "binomial")) {
-    if (!fam$link %in% c("logit", "probit", "cloglog")) {
-      return(FALSE)
-    }
-    # Reject cbind(succ, fail) / matrix response (multi-trial binomial).
-    resp <- tryCatch(
-      stats::model.response(stats::model.frame(fit)),
-      error = function(e) NULL
-    )
-    if (is.matrix(resp) && ncol(resp) >= 2L) {
-      return(FALSE)
-    }
-    return(TRUE)
+    return(fam$link %in% c("logit", "probit", "cloglog"))
   }
   if (identical(fam$family, "poisson") && identical(fam$link, "log")) {
     return(TRUE)
   }
   FALSE
+}
+
+# The trials of each row of a binomial fit. They weight the variance of
+# the fixed part and the mean of the random part, so that a cbind()
+# response, proportions with `weights` and weighted 0/1 rows give the
+# R^2 of the expanded 0/1 rows, as the pseudo-R^2 of a glm does. NULL
+# when every row is one trial, and for any other family. glmer keeps the
+# trials as its prior weights, glmmTMB in its cbind() response or its
+# weights column. The NA of a na.exclude fit are dropped, as from its
+# linear predictor.
+.nakagawa_trials <- function(fit) {
+  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  if (!identical(fam, "binomial")) {
+    return(NULL)
+  }
+  w <- if (inherits(fit, "glmmTMB")) {
+    .glmmTMB_binomial_trials(fit) %||% stats::model.frame(fit)[["(weights)"]]
+  } else {
+    stats::weights(fit)
+  }
+  w <- as.numeric(w[!is.na(w)])
+  if (length(w) == 0L || all(w == 1)) NULL else w
+}
+
+# The variance of `x` over the expanded rows: each value counted `w`
+# times, over sum(w) - 1 as stats::var() divides by n - 1.
+.nakagawa_wvar <- function(x, w = NULL) {
+  if (is.null(w)) {
+    return(as.numeric(stats::var(x)))
+  }
+  m <- sum(w * x) / sum(w)
+  sum(w * (x - m)^2) / (sum(w) - 1)
+}
+
+# The mean of the random-effect variance of each row, z_i W z_i', over
+# the expanded rows.
+.nakagawa_wmean_quad <- function(Z, W, w = NULL) {
+  q <- rowSums((Z %*% W) * Z)
+  if (is.null(w)) mean(q) else sum(w * q) / sum(w)
 }
 
 
@@ -1915,9 +1984,9 @@ validate_regression_frame <- function(frame) {
     return(NULL)
   }
 
-  # Self-impl covers Gaussian + Bernoulli + Poisson(log). Anything else
-  # (cbind binomial, negbinom, custom families) -> NULL so the caller
-  # falls through to performance::r2_nakagawa().
+  # Self-impl covers Gaussian + binomial + Poisson(log). Anything else
+  # (negbinom, custom families) -> NULL so the caller falls through to
+  # performance::r2_nakagawa().
   if (!.nakagawa_supported_family(fit)) {
     return(NULL)
   }
@@ -1929,7 +1998,12 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
     return(NULL)
   }
-  var_f <- as.numeric(stats::var(fix_lp))
+  fix_lp <- fix_lp[!is.na(fix_lp)]
+  w <- .nakagawa_trials(fit)
+  if (!is.null(w) && length(w) != length(fix_lp)) {
+    return(NULL) # nocov -- the trials are those of the fitted rows
+  }
+  var_f <- .nakagawa_wvar(fix_lp, w)
   if (!is.finite(var_f)) {
     return(NULL) # nocov -- variance of a finite linear predictor is finite
   }
@@ -1973,7 +2047,10 @@ validate_regression_frame <- function(frame) {
       }
       W_sub <- W[cols, cols, drop = FALSE]
       Z_sub <- Z[, cols, drop = FALSE]
-      var_g <- var_g + sum((Z_sub %*% W_sub) * Z_sub) / nrow(Z_sub)
+      if (!is.null(w) && length(w) != nrow(Z_sub)) {
+        return(NULL) # nocov -- Z has a row per fitted row
+      }
+      var_g <- var_g + .nakagawa_wmean_quad(Z_sub, W_sub, w)
     }
   }
   if (!is.finite(var_g)) {
@@ -2211,7 +2288,12 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
     return(NULL) # nocov -- conditional predict is finite for a converged glmmTMB
   }
-  var_f <- as.numeric(stats::var(fix_lp))
+  fix_lp <- fix_lp[!is.na(fix_lp)]
+  w <- .nakagawa_trials(fit)
+  if (!is.null(w) && length(w) != length(fix_lp)) {
+    return(NULL) # nocov -- the trials are those of the fitted rows
+  }
+  var_f <- .nakagawa_wvar(fix_lp, w)
   if (!is.finite(var_f)) {
     return(NULL) # nocov -- variance of a finite linear predictor is finite
   }
@@ -2225,7 +2307,7 @@ validate_regression_frame <- function(frame) {
     return(NULL) # nocov -- VarCorr$cond is present for a fitted glmmTMB
   }
   var_g <- tryCatch(
-    .glmmTMB_re_variance_contribution(fit, vc$cond),
+    .glmmTMB_re_variance_contribution(fit, vc$cond, w),
     error = function(e) NA_real_
   )
   if (!is.finite(var_g)) {
@@ -2249,7 +2331,8 @@ validate_regression_frame <- function(frame) {
 # Per-grouping random-effect variance contribution for glmmTMB. Builds
 # the per-row random-effect model matrix from the random-effect formula
 # (RHS of each (...|group) term in formula(fit, component = "cond")).
-.glmmTMB_re_variance_contribution <- function(fit, vc_cond) {
+# `w`: the trials of a binomial fit (.nakagawa_trials()), or NULL.
+.glmmTMB_re_variance_contribution <- function(fit, vc_cond, w = NULL) {
   data <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (is.null(data)) {
     return(NA_real_) # nocov -- model.frame succeeds for a fitted glmmTMB
@@ -2273,10 +2356,10 @@ validate_regression_frame <- function(frame) {
       stats::model.matrix(re_form, data = data),
       error = function(e) NULL
     )
-    if (is.null(Z) || nrow(Z) != n) {
+    if (is.null(Z) || nrow(Z) != n || (!is.null(w) && length(w) != n)) {
       return(NA_real_) # nocov -- Z is built from the same n-row model data
     }
-    total <- total + sum((Z %*% W) * Z) / n
+    total <- total + .nakagawa_wmean_quad(Z, W, w)
   }
   total
 }

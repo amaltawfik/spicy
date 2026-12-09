@@ -465,15 +465,21 @@ intercept just above the fit-stats footer). Ignored when
 \item{factor_layout}{Layout of factor predictors. Applies to
 \strong{any categorical predictor} -- \code{factor}, \code{ordered},
 \code{character}, or \code{logical} (R coerces the latter two to
-factors at fit time). Two options:
+factors at fit time) -- and to a term of several columns
+(\code{poly()}, \code{splines::ns()}, \code{splines::bs()}, rms's \code{rcs()},
+\code{pol()}, \code{lsp()}). Two options:
 \itemize{
 \item \code{"grouped"} (default): the variable name on its own
 header row ending with \code{:} (e.g., \verb{education:}); each
 level follows as an indented sub-row with the bare level
-name. APA convention.
+name. APA convention. The header of a term of several
+columns carries the test of the term and the AME of its
+variable.
 \item \code{"flat"}: each non-reference dummy is one row with
 the \verb{<variable><level>} form (e.g., \code{educationUpper}); no
-header, no indent. Econometrics convention.
+header, no indent. Econometrics convention. The AME of the
+variable of a term of several columns sits on a row named
+after the term, above its columns.
 }}
 
 \item{reference_style}{Rendering of factor reference levels.
@@ -768,11 +774,12 @@ it has one row), and the coefficient names
 (\code{"(Intercept)"}, \code{"sexMale"}; those of an \code{rms} fit in the spelling
 of \code{lm()}, \code{"sexMale"} for rms's \code{"sex=Male"} and \code{"age:sexMale"}
 for \code{"age * sex=Male"}), each naming one
-row. A spline or polynomial of rms (\code{rcs()}, \code{pol()}, \code{lsp()}) has
-one row per column, named as rms names them (\code{"age"}, \code{"age'"},
-\code{"age''"}): a label given to the variable or to the term
-(\code{"rcs(age, 4)"}) reaches each of them, rms's mark kept, and a label
-given to one row wins. The reference level of a factor takes the name its coefficient
+row. A term of several columns (\code{poly(age, 2)}, \code{splines::ns()},
+\code{splines::bs()}, and rms's \code{rcs()}, \code{pol()}, \code{lsp()}) is a block, as
+a factor is: a label given to its variable (\code{"age"}) or to the term
+(\code{"poly(age, 2)"}) names the header, and each row keeps the name of
+its column (\code{1}, \code{2}; rms's \code{age}, \verb{age'}, \verb{age''}) unless a label
+names its coefficient (\code{"poly(age, 2)1"}, \code{"age'"}). The reference level of a factor takes the name its coefficient
 would have: \code{c(sexFemale = "Women")} renames the row
 \code{Female (ref.)} to \code{Women (ref.)} when \code{Female} is the reference,
 the mark of \code{reference_label} kept.

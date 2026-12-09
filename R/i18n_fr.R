@@ -68,6 +68,7 @@
   note_declared_missing_removed = "Valeurs manquantes d\u00E9clar\u00E9es retir\u00E9es\u00A0: ",
   note_missing_rows_total = "\u00A0; %d lignes au total",
   note_rows_missing_weights = "Lignes retir\u00E9es pour valeur manquante sur %s\u00A0: %d.",
+  note_rows_missing_removed = "Lignes retir\u00E9es pour valeur manquante\u00A0: %d.",
   note_weights_fallback = "les poids",
   note_weighted_by = "Statistiques pond\u00E9r\u00E9es par %s.",
   note_sample_size_groups = "N\u00A0=\u00A0%s\u00A0: %s.",

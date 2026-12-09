@@ -1098,15 +1098,14 @@ test_that("labels = TRUE - interactions and transformed terms keep their names",
   fit <- lm(bmi ~ poly(age, 2) + sex * income + log(income), data = sochealth)
   out <- table_regression(fit, labels = TRUE)$Variable
   expect_true(all(
-    c("poly(age, 2)1", "poly(age, 2)2", "sexMale:income", "log(income)") %in%
-      out
+    c("poly(age, 2):", "sexMale:income", "log(income)") %in% out
   ))
   # The main effect of income is the variable and takes its label; the
   # log(income) column, onto which the model frame copied the attribute,
   # is not.
   expect_identical(sum(out == "Monthly household income (CHF)"), 1L)
   flat <- table_regression(fit, labels = TRUE, factor_layout = "flat")
-  expect_true("sexMale" %in% flat$Variable)
+  expect_true(all(c("sexMale", "poly(age, 2)1") %in% flat$Variable))
 })
 
 test_that("labels = var_labels() - a rename over the label attributes", {
@@ -4641,5 +4640,65 @@ test_that("a name already backticked, empty or missing is not ticked again", {
   expect_identical(
     spicy:::.reg_tick_names(c(NA, "", "`a b`", "a b", "x")),
     c(NA, "", "`a b`", "`a b`", "x")
+  )
+})
+
+test_that("a term of several columns is a block, named by its variable's label", {
+  fit <- lm(mpg ~ poly(hp, 2) + wt, data = mtcars)
+  rows <- function(...) {
+    table_regression(
+      fit,
+      show_columns = "b",
+      show_fit_stats = FALSE,
+      ...
+    )$Variable
+  }
+  expect_identical(rows()[2:4], c("poly(hp, 2):", "  1", "  2"))
+  # The label of the variable, or of the term, names the header; a label
+  # given to a coefficient names its row.
+  expect_identical(rows(labels = c(hp = "Horsepower"))[2L], "Horsepower:")
+  expect_identical(
+    rows(labels = c("poly(hp, 2)" = "Power", "poly(hp, 2)2" = "Squared"))[2:4],
+    c("Power:", "  1", "  Squared")
+  )
+  expect_identical(
+    rows(factor_layout = "flat")[2:3],
+    c("poly(hp, 2)1", "poly(hp, 2)2")
+  )
+})
+
+test_that("the AME of the variable of a term of several columns heads its block", {
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  fit <- glm(am ~ poly(hp, 2) + wt, data = mtcars, family = binomial)
+  tab <- function(...) {
+    suppressWarnings(table_regression(fit, show_fit_stats = FALSE, ...))
+  }
+  out <- tab(show_columns = c("b", "ame"))
+  expect_identical(
+    out$Variable,
+    c("(Intercept)", "poly(hp, 2):", "  1", "  2", "wt")
+  )
+  expect_match(out$AME[[2L]], "[0-9]")
+  expect_false(any(nzchar(trimws(out$AME[3:4]))))
+  # The machine outputs name the AME after its variable, as before.
+  td <- broom::tidy(out)
+  expect_setequal(td$term[td$estimate_type == "ame"], c("hp", "wt"))
+  long <- tab(show_columns = c("b", "ame"), output = "long")
+  expect_setequal(long$term[long$estimate_type == "ame"], c("hp", "wt"))
+  # Flat: a row named after the term, above its columns.
+  expect_identical(
+    tab(show_columns = c("b", "ame"), factor_layout = "flat")$Variable[2:4],
+    c("poly(hp, 2)", "poly(hp, 2)1", "poly(hp, 2)2")
+  )
+  # The AME alone: the empty columns leave, the AME keeps its row.
+  expect_identical(
+    tab(show_columns = c("ame", "ame_ci"))$Variable,
+    c("poly(hp, 2)", "wt")
+  )
+  # `keep` matches the name the model gives.
+  expect_identical(
+    tab(show_columns = c("b", "ame"), keep = "^hp$")$Variable,
+    c("(Intercept)", "poly(hp, 2)")
   )
 })

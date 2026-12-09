@@ -23,6 +23,19 @@
   ))
 }
 
+# The cbpp model on its expanded 0/1 rows: one row a trial.
+.fit_glmer_ns_expanded <- function() {
+  skip_if_not_installed("lme4")
+  d <- lme4::cbpp
+  long <- d[rep(seq_len(nrow(d)), d$size), c("herd", "period")]
+  long$y <- unlist(lapply(seq_len(nrow(d)), function(i) {
+    rep(c(1, 0), c(d$incidence[i], d$size[i] - d$incidence[i]))
+  }))
+  suppressMessages(suppressWarnings(
+    lme4::glmer(y ~ period + (1 | herd), data = long, family = binomial)
+  ))
+}
+
 .fit_glmmTMB_ns <- function() {
   skip_if_not_installed("glmmTMB")
   glmmTMB::glmmTMB(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
@@ -63,14 +76,14 @@ test_that("glmer fit_stats has r2_marginal and r2_conditional fields", {
   expect_true("r2_conditional" %in% names(fs))
   expect_true(is.finite(fs$r2_marginal))
   expect_true(is.finite(fs$r2_conditional))
-  # cbind() binomial goes through the performance fallback, so the frame
-  # value must agree with the oracle exactly.
-  oracle <- performance::r2_nakagawa(fit)
-  expect_equal(fs$r2_marginal, as.numeric(oracle$R2_marginal), tolerance = 1e-8)
+  # A cbind() binomial gets the R^2 of its expanded 0/1 rows, as
+  # performance computes it on them (two fits of one model).
+  oracle <- performance::r2_nakagawa(.fit_glmer_ns_expanded(), verbose = FALSE)
+  expect_equal(fs$r2_marginal, as.numeric(oracle$R2_marginal), tolerance = 1e-5)
   expect_equal(
     fs$r2_conditional,
     as.numeric(oracle$R2_conditional),
-    tolerance = 1e-8
+    tolerance = 1e-5
   )
 })
 
@@ -294,22 +307,36 @@ test_that("self-impl handles Bernoulli glmer without falling through", {
   expect_identical(comps$link, "logit")
 })
 
-test_that("self-impl refuses cbind() binomial -> falls through to performance", {
+test_that("a cbind() binomial gets the R^2 of its expanded 0/1 rows", {
   skip_if_not_installed("lme4")
   fit <- .fit_glmer_ns() # cbpp uses cbind(succ, fail)
-  comps <- spicy:::.nakagawa_components(fit)
-  expect_null(comps) # gate rejects it
-  # But .nakagawa_r2() still returns finite values via fallback
-  skip_if_not_installed("performance")
+  expect_false(is.null(spicy:::.nakagawa_components(fit)))
   out <- spicy:::.nakagawa_r2(fit)
-  expect_true(is.finite(out$marginal))
-  expect_true(is.finite(out$conditional))
-  # The fallback IS performance::r2_nakagawa(), so equality is exact.
-  oracle <- performance::r2_nakagawa(fit)
-  expect_equal(out$marginal, as.numeric(oracle$R2_marginal), tolerance = 1e-10)
+  # The closed form on the expanded rows, from the fit's own parameters:
+  # pi^2 / 3 whatever the trials (Nakagawa et al. 2017, Table 2 p. 6),
+  # the linear predictor repeated once per trial.
+  d <- lme4::cbpp
+  lp <- rep(stats::predict(fit, re.form = NA), d$size)
+  vf <- stats::var(lp)
+  vg <- as.numeric(lme4::VarCorr(fit)$herd)
+  tot <- vf + vg + pi^2 / 3
+  expect_equal(out$marginal, vf / tot, tolerance = 1e-10)
+  expect_equal(out$conditional, (vf + vg) / tot, tolerance = 1e-10)
+  # Proportions with the trials as weights: the same model, the same R^2.
+  d$p <- d$incidence / d$size
+  pw <- suppressMessages(suppressWarnings(lme4::glmer(
+    p ~ period + (1 | herd),
+    data = d,
+    weights = size,
+    family = binomial
+  )))
+  expect_equal(spicy:::.nakagawa_r2(pw), out, tolerance = 1e-6)
+  # The ICC as well: the latent variance of the link, not divided by the
+  # trials.
+  fr <- as_regression_frame(fit, model_id = "M1")
   expect_equal(
-    out$conditional,
-    as.numeric(oracle$R2_conditional),
+    fr$info$random_effects$icc,
+    vg / (vg + pi^2 / 3),
     tolerance = 1e-10
   )
 })
@@ -345,11 +372,12 @@ test_that("a beta-binomial glmmTMB fit gets no R^2, the binomial keeps its own",
     spicy:::.nakagawa_r2(bb),
     list(marginal = NA_real_, conditional = NA_real_)
   )
-  oracle <- performance::r2_nakagawa(bi, verbose = FALSE)
+  # The binomial keeps the R^2 of its expanded 0/1 rows, as glmer gives
+  # it for the same model.
   expect_equal(
-    spicy:::.nakagawa_r2(bi)$conditional,
-    as.numeric(oracle$R2_conditional),
-    tolerance = 1e-10
+    spicy:::.nakagawa_r2(bi),
+    spicy:::.nakagawa_r2(.fit_glmer_ns()),
+    tolerance = 1e-5
   )
   fs <- as_regression_frame(bb)$info$fit_stats
   expect_true(is.na(fs$r2_marginal) && is.na(fs$r2_conditional))
@@ -517,10 +545,10 @@ test_that("self-impl matches oracle for RANDOM-SLOPE Poisson(log) glmer", {
   )
 })
 
-test_that(".nakagawa_supported_family rejects binomial cbind", {
+test_that(".nakagawa_supported_family accepts a binomial with trials", {
   skip_if_not_installed("lme4")
   fit <- .fit_glmer_ns()
-  expect_false(spicy:::.nakagawa_supported_family(fit))
+  expect_true(spicy:::.nakagawa_supported_family(fit))
 })
 
 test_that(".nakagawa_supported_family accepts Gaussian + Bernoulli + Poisson(log)", {
@@ -549,4 +577,26 @@ test_that("user-supplied show_fit_stats wins over the mixed-default", {
   expect_match(combined, "AIC", fixed = TRUE)
   expect_false(grepl("R² (marginal)", combined, fixed = TRUE))
   expect_false(grepl("R² (conditional)", combined, fixed = TRUE))
+})
+
+test_that("the R^2 of Nakagawa is computed only when the table shows it", {
+  skip_if_not_installed("lme4")
+  fit <- .fit_lmer_ns()
+  calls <- 0L
+  local_mocked_bindings(.nakagawa_r2 = function(fit) {
+    calls <<- calls + 1L
+    list(marginal = 0.5, conditional = 0.6)
+  })
+  # The R^2 of a Poisson or a glmmTMB fit refits the null model: a table
+  # without its rows does not pay for it.
+  table_regression(fit, show_fit_stats = c("nobs", "aic"))
+  table_regression(fit, show_fit_stats = FALSE)
+  expect_identical(calls, 0L)
+  table_regression(fit, show_fit_stats = c("nobs", "r2_conditional"))
+  expect_identical(calls, 1L)
+  table_regression(fit)
+  expect_identical(calls, 2L)
+  # A frame built outside a table computes it.
+  as_regression_frame(fit)
+  expect_identical(calls, 3L)
 })

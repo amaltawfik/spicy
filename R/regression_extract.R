@@ -696,22 +696,80 @@ poly_suffix_names <- function(k) {
 detect_factor_term_meta <- function(fit) {
   cf_names <- .spicy_fixed_coef_names(fit)
   xlevels <- .spicy_get_xlevels(fit)
-  if (is.null(xlevels) || length(xlevels) == 0L) {
-    return(setNames(replicate(length(cf_names), NULL), cf_names))
-  }
-
-  specs <- .spicy_contrast_specs(fit)
-  contrast_suffixes <- .spicy_contrast_suffixes(fit, xlevels, specs)
-  indicator <- .spicy_indicator_codings(xlevels, specs)
   out <- vector("list", length(cf_names))
   names(out) <- cf_names
-  for (cn in cf_names) {
-    out[[cn]] <- match_coef_to_factor(
-      cn,
-      xlevels,
-      contrast_suffixes,
-      indicator = indicator
-    )
+  if (!is.null(xlevels) && length(xlevels) > 0L) {
+    specs <- .spicy_contrast_specs(fit)
+    contrast_suffixes <- .spicy_contrast_suffixes(fit, xlevels, specs)
+    indicator <- .spicy_indicator_codings(xlevels, specs)
+    for (cn in cf_names) {
+      out[[cn]] <- match_coef_to_factor(
+        cn,
+        xlevels,
+        contrast_suffixes,
+        indicator = indicator
+      )
+    }
+  }
+  # The columns of a term that has several (poly(), ns(), bs(), a matrix)
+  # form a block as a factor's levels do: the term heads it, each column
+  # is a row named by the suffix R gives it ("1", "2"), in column order.
+  # There is no reference row.
+  mt <- .spicy_matrix_terms(fit, cf_names)
+  for (tl in names(mt)) {
+    for (j in seq_along(mt[[tl]])) {
+      cn <- paste0(tl, mt[[tl]][[j]])
+      if (cn %in% cf_names && is.null(out[[cn]])) {
+        out[[cn]] <- list(
+          factor_term = tl,
+          factor_level = mt[[tl]][[j]],
+          factor_level_pos = j
+        )
+      }
+    }
+  }
+  out
+}
+
+# The terms of `fit` whose model-frame column is a matrix of two columns
+# or more (poly(), splines::ns(), splines::bs(), a matrix predictor), and
+# whose coefficients are named term label + column name, as
+# model.matrix() names them: a named list, term label -> column names.
+# Interactions are left out (their rows stay flat). The model frame is
+# read only when some term opens two coefficient names or more.
+.spicy_matrix_terms <- function(fit, cf_names = .spicy_fixed_coef_names(fit)) {
+  # No named coefficient (a null model, a flat multinom vector): no block.
+  if (!is.character(cf_names) || length(cf_names) == 0L) {
+    return(list())
+  }
+  tl <- tryCatch(
+    attr(.spicy_get_terms(fit), "term.labels"),
+    error = function(e) NULL
+  )
+  tl <- tl[!grepl(":", tl, fixed = TRUE)]
+  opens <- vapply(
+    tl,
+    function(t) sum(startsWith(cf_names, t) & cf_names != t) >= 2L,
+    logical(1)
+  )
+  tl <- tl[opens]
+  if (length(tl) == 0L) {
+    return(list())
+  }
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (is.null(mf)) {
+    return(list())
+  }
+  out <- list()
+  for (t in tl) {
+    col <- mf[[t]]
+    if (!is.matrix(col) || ncol(col) < 2L) {
+      next
+    }
+    suffix <- colnames(col) %||% as.character(seq_len(ncol(col)))
+    if (sum(paste0(t, suffix) %in% cf_names) >= 2L) {
+      out[[t]] <- suffix
+    }
   }
   out
 }

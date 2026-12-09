@@ -435,7 +435,7 @@ as_regression_frame.glmmTMB <- function(
   r2_ns <- if (nonconverged || is_ordinal) {
     list(marginal = NA_real_, conditional = NA_real_)
   } else {
-    .nakagawa_r2(fit)
+    .nakagawa_r2_shown(fit)
   }
   fit_stats <- list(
     r_squared = NA_real_,

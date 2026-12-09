@@ -478,3 +478,27 @@ test_that("the pandoc escape takes the list marker off a cell", {
   expect_identical(.spicy_pandoc_escape("  - x"), "  \\- x")
   expect_identical(.spicy_pandoc_escape("#. x"), "\\#\\. x")
 })
+
+test_that("latex target: the flextable LaTeX keeps no character pdflatex refuses", {
+  skip_if_not_installed("flextable")
+  withr::local_options(spicy.language = "fr")
+  ft <- table_regression(
+    .fit_qw(),
+    output = "flextable",
+    style = spicy_style(punct_space = "narrow")
+  )
+  refused <- "[\u2007\u202f\u2212]"
+  # flextable's own LaTeX writes the figure space of the decimal
+  # alignment, the narrow no-break space and the minus sign as they are:
+  # pdflatex stopped on them.
+  native <- ft
+  class(native) <- setdiff(class(native), "spicy_flextable")
+  raw <- suppressWarnings(.with_pandoc_to("latex", knitr::knit_print(native)))
+  expect_true(grepl(refused, paste(raw, collapse = "")))
+  out <- suppressWarnings(.with_pandoc_to("latex", knitr::knit_print(ft)))
+  s <- paste(as.character(out), collapse = "")
+  expect_false(grepl(refused, s))
+  expect_match(s, "\\hphantom{0}", fixed = TRUE)
+  # flextable's LaTeX packages still reach the document.
+  expect_identical(attr(out, "knit_meta"), attr(raw, "knit_meta"))
+})

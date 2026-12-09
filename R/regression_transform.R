@@ -73,12 +73,14 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method) {
 # ---- keep / drop filter ---------------------------------------------------
 
 # The names `keep` and `drop` match, one per row of the aligned
-# coefficients: the term, except for the error terms of a selection
+# coefficients: the term under the name its model gives it (a row the
+# aligner keyed apart takes its coefficient's name back, `keys`,
+# `.reg_coef_terms()`), except for the error terms of a selection
 # model, which are coefficients of `coef(fit)` ("sigma", "rho",
 # "invMillsRatio") and are matched under that name, without the block key
 # their row carries ("Error terms::rho").
-.reg_filter_terms <- function(ca) {
-  terms <- ca$term
+.reg_filter_terms <- function(ca, keys = NULL) {
+  terms <- .reg_coef_terms(ca, keys)
   err <- ca$factor_term %in% .REG_BLOCK_ERROR
   terms[err] <- sub(paste0("^", .REG_BLOCK_ERROR, "::"), "", terms[err])
   terms
@@ -159,7 +161,7 @@ apply_keep_drop_filter <- function(
     return(aligned)
   }
 
-  terms <- .reg_filter_terms(aligned$coefs_aligned)
+  terms <- .reg_filter_terms(aligned$coefs_aligned, aligned$coef_terms)
   # The error terms of a selection model follow `keep` / `drop`; the
   # other blocks are exempt (below).
   err <- aligned$coefs_aligned$factor_term %in% .REG_BLOCK_ERROR

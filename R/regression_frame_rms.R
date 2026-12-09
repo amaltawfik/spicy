@@ -498,6 +498,22 @@ as_regression_frame.Glm <- function(
       factor_level_pos = as.integer(pos)
     )
   }
+  # The columns of a spline or polynomial of rms (rcs(), pol(), lsp())
+  # form a block under the term, as those of poly() and ns() do in lm.
+  # Each keeps the name rms gives it ("x", "x'", "x''", "x^2").
+  ex <- .rms_expanded_rows(fit)
+  for (tl in intersect(names(ex), names(fit$assign))) {
+    cols <- ex[[tl]]
+    for (j in seq_along(cols)) {
+      if (cols[[j]] %in% nm_raw) {
+        out[[cols[[j]]]] <- list(
+          factor_term = tl,
+          factor_level = cols[[j]],
+          factor_level_pos = j
+        )
+      }
+    }
+  }
   out
 }
 
@@ -866,9 +882,10 @@ as_regression_frame.Glm <- function(
 
 # The rows of each spline or polynomial of rms (rcs(), pol(), lsp()),
 # one per column as rms names them ("x", "x'", "x''"), keyed by the term
-# label ("rcs(x, 4)") and by its variable ("x"), so that a label given
-# to either reaches every column (.reg_variable_labels()). A list, empty
-# when the fit has no such term.
+# label ("rcs(x, 4)") and by its variable ("x"). The columns form a block
+# under the term (.rms_factor_meta()), which a label given to either
+# heads (.reg_variable_labels()). A list, empty when the fit has no such
+# term.
 .rms_expanded_rows <- function(fit) {
   D <- fit$Design
   cn <- names(stats::coef(fit))

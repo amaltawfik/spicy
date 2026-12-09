@@ -51,6 +51,8 @@
   # The rows a missing weight removed: a sentence of its own, as the
   # weights column is not a variable the table displays.
   note_rows_missing_weights = "Rows with missing %s removed: %d.",
+  # The rows a regression model left out for a missing value.
+  note_rows_missing_removed = "Rows with missing values removed: %d.",
   note_weights_fallback = "weights",
   # Decision 17: the weighted table names its weights up front.
   note_weighted_by = "Statistics weighted by %s.",
@@ -1989,6 +1991,7 @@ spicy_fmt <- function(key, ...) {
   "note_missing_item",
   "note_missing_rows_total",
   "note_rows_missing_weights",
+  "note_rows_missing_removed",
   "note_uv_common_complete_cases",
   "note_multiresponse_n_nodata",
   "note_multiresponse_n_none",

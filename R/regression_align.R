@@ -118,20 +118,6 @@
 }
 
 
-# Frame-aware sibling of compute_canonical_term_order(). Reads
-# frames[[i]]$coefs$term instead of extracts[[i]]$coefs$term. The
-# `term` column name is identical in both schemas, so the body of
-# the loop is the same; only the input type differs.
-compute_canonical_term_order_from_frames <- function(frames) {
-  base <- character(0)
-  for (f in frames) {
-    new_terms <- setdiff(unique(f$coefs$term), base)
-    base <- c(base, new_terms)
-  }
-  base
-}
-
-
 # The aligner. Takes a list of frames plus a parallel `model_ids`
 # vector (frames do not carry model_id; it lives in the orchestrator)
 # and produces the aligned object the body builder consumes.
@@ -163,8 +149,11 @@ compute_canonical_term_order_from_frames <- function(frames) {
 #        outcome          <- frames[[i]]$info$dv  (injected)
 #   2. Build the fit_stats data.frame by compacting each frame's
 #      fit_stats list via .compact_fit_stats_for_legacy().
-#   3. The remaining alignment logic (factor_ref_levels capture,
-#      compute_canonical_term_order, group_factor_terms,
+#   3. Key apart the rows that share a name without sharing a role
+#      (`.reg_key_rows()`); the order of the terms is then their order
+#      of first appearance, model after model.
+#   4. The remaining alignment logic (factor_ref_levels capture,
+#      group_factor_terms,
 #      reference-style filter, order_idx assignment, outcome_labels
 #      and exp_headers vectors) was carried over unchanged from the
 #      legacy aligner, just reading from frames for the input-time
@@ -366,6 +355,30 @@ align_frames <- function(
     })
   )
 
+  # A column that rms names as a term ("a'") is a level of its block, as
+  # the "1" of poly() is: inline() and the machine outputs reach it so.
+  # Only the blocks of terms of several columns: the equations of a
+  # selection model keep their own sub-row labels.
+  for (i in seq_along(frames)) {
+    lv <- coefs_long$model_id == model_ids[[i]] &
+      is.na(coefs_long$factor_level) &
+      !is.na(coefs_long$factor_term)
+    if (!any(lv)) {
+      next
+    }
+    mt <- unlist(tryCatch(
+      .reg_matrix_term_vars(list(attr(frames[[i]], "fit"))),
+      error = function(e) list()
+    ))
+    lv <- lv & coefs_long$factor_term %in% mt
+    coefs_long$factor_level[lv] <- coefs_long$term[lv]
+  }
+
+  keyed <- .reg_key_rows(coefs_long, frames, model_ids)
+  coefs_long <- keyed$coefs
+  # The order of first appearance, model after model.
+  term_order <- unique(coefs_long$term)
+
   coefs_long <- .reg_ame_on_coef_levels(coefs_long)
 
   # ---- Everything below carried over from the legacy aligner ------------
@@ -378,8 +391,6 @@ align_frames <- function(
     keep <- !is.na(nms) & !duplicated(nms)
     setNames(lvl_map[keep], nms[keep])
   }
-
-  term_order <- compute_canonical_term_order_from_frames(frames)
 
   if (!isTRUE(show_intercept)) {
     # Filter on is_intercept, not the literal "(Intercept)" term: the
@@ -398,6 +409,16 @@ align_frames <- function(
   }
 
   term_order <- group_factor_terms(term_order, coefs_long)
+  # The AME that heads the block of its term comes just before the
+  # block's first row: the header of the block in the grouped layout, the
+  # row above its columns in the flat one.
+  for (h in intersect(keyed$heads, term_order)) {
+    rest <- setdiff(term_order, h)
+    at <- match(TRUE, rest %in% coefs_long$term[coefs_long$factor_term %in% h])
+    if (!is.na(at)) {
+      term_order <- append(rest, h, after = at - 1L)
+    }
+  }
 
   # Subordinate blocks always sort to the very bottom, after every predictor,
   # in the fixed order of `.REG_BLOCK_TERMS` -- that constant's order IS the
@@ -556,7 +577,9 @@ align_frames <- function(
     n_groups_by_model = n_groups_by_model,
     fixef_by_model = fixef_by_model,
     estimand_horizons = estimand_horizons,
-    blank_fit_stats_models = blank_fit_stats_models
+    blank_fit_stats_models = blank_fit_stats_models,
+    coef_terms = keyed$keys,
+    ame_heads = keyed$heads
   )
 }
 
@@ -633,6 +656,93 @@ align_frames <- function(
     cl$factor_level_pos[clash] <- cl$factor_level_pos[[j]]
   }
   cl
+}
+
+# The table has one row per term, the name of a coefficient. Two rows of
+# the models that share a name without sharing a role would fall on one
+# row; the aligner keys them apart, for the display only
+# (`.reg_coef_terms()` gives the machine outputs and `keep` / `drop` the
+# names the models give):
+#   * the AME of a variable that a model enters through a term of several
+#     columns (poly(hp, 2), splines::ns(), an rms rcs()) is the effect of
+#     the variable through all of them. It is keyed as that term, and
+#     heads its block (`heads`): the bodies show it on the header. It
+#     used to fall on a row of its own below the predictors, or on the
+#     first column of an rms spline, which rms names after the variable.
+#   * a row of a block whose name a row of another role carries (the
+#     first column of rcs(hp, 4) is "hp", as is the slope of a linear fit
+#     beside it) is keyed by its block, "rcs(hp, 4)hp". Its level still
+#     reads "hp".
+# Returns the coefficients, the keys given (model_id, key, the name the
+# model gives) and the terms whose block an AME heads.
+.reg_key_rows <- function(cl, frames, model_ids) {
+  k_model <- k_key <- k_name <- heads <- character(0)
+  blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
+  lone_ame <- cl$estimate_type %in% "ame" & is.na(cl$factor_term)
+  for (i in seq_along(frames)) {
+    in_m <- cl$model_id == model_ids[[i]]
+    a <- which(in_m & lone_ame)
+    if (length(a) == 0L || !any(in_m & blk)) {
+      next
+    }
+    vars <- tryCatch(
+      .reg_matrix_term_vars(list(attr(frames[[i]], "fit"))),
+      error = function(e) list()
+    )
+    own <- unique(cl$factor_term[in_m & blk])
+    plain <- cl$term[in_m & is.na(cl$factor_term) & !lone_ame]
+    for (r in a) {
+      v <- cl$term[[r]]
+      # An AME the marginal-effects path already names after the term
+      # (the model-frame column "bs(hp)") heads it as it is.
+      if (v %in% own && v %in% unlist(vars)) {
+        heads <- union(heads, v)
+        next
+      }
+      ft <- intersect(vars[[v]], own)
+      if (length(ft) != 1L || v %in% plain) {
+        next
+      }
+      k_model <- c(k_model, model_ids[[i]])
+      k_key <- c(k_key, ft)
+      k_name <- c(k_name, v)
+      cl$term[[r]] <- ft
+      heads <- union(heads, ft)
+    }
+  }
+  blk <- !is.na(cl$factor_term) & !.reg_is_block(cl$factor_term)
+  role <- ifelse(is.na(cl$factor_term), "", cl$factor_term)
+  roles <- tapply(role, cl$term, function(x) length(unique(x)))
+  clash <- blk & cl$term %in% names(roles)[roles > 1L]
+  if (any(clash)) {
+    key <- paste0(cl$factor_term[clash], cl$term[clash])
+    k_model <- c(k_model, cl$model_id[clash])
+    k_key <- c(k_key, key)
+    k_name <- c(k_name, cl$term[clash])
+    cl$term[clash] <- key
+  }
+  keys <- unique(data.frame(
+    model_id = k_model,
+    key = k_key,
+    name = k_name,
+    stringsAsFactors = FALSE
+  ))
+  list(coefs = cl, keys = keys, heads = heads)
+}
+
+# The name each row of the aligned coefficients takes in the model:
+# the key `.reg_key_rows()` gave a row, its coefficient's own name.
+.reg_coef_terms <- function(ca, keys = NULL) {
+  out <- ca$term
+  if (is.null(keys) || nrow(keys) == 0L || length(out) == 0L) {
+    return(out)
+  }
+  i <- match(
+    paste(ca$model_id, out, sep = "\r"),
+    paste(keys$model_id, keys$key, sep = "\r")
+  )
+  out[!is.na(i)] <- keys$name[i[!is.na(i)]]
+  out
 }
 
 # The factors whose reference the models do not share: one of their

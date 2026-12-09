@@ -515,7 +515,7 @@ as_regression_frame.gls <- function(
   # the helper returns NA for both -- mirroring how lm's r_squared would
   # not be reported as "marginal" / "conditional" either.
   r2_ns <- if (inherits(fit, "lme")) {
-    .nakagawa_r2(fit)
+    .nakagawa_r2_shown(fit)
   } else {
     list(marginal = NA_real_, conditional = NA_real_)
   }

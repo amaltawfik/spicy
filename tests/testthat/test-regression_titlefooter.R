@@ -374,3 +374,64 @@ test_that("a zero-inflation block without an intercept gets no sentence", {
     fixed = TRUE
   )
 })
+
+test_that("the note gives the rows a model removed for a missing value", {
+  d <- mtcars
+  d$hp[1:3] <- NA
+  d$mpg[4:5] <- NA
+  note <- function(...) {
+    attr(table_regression(..., show_fit_stats = "nobs"), "note")
+  }
+  sentence <- "Rows with missing values removed: 5."
+  expect_match(note(lm(mpg ~ hp + wt, data = d)), sentence, fixed = TRUE)
+  # None removed, no sentence.
+  expect_no_match(
+    note(lm(mpg ~ wt, data = mtcars)),
+    "missing values removed",
+    fixed = TRUE
+  )
+  # Counts that differ: one sentence per model that removed rows.
+  two <- note(list(lm(mpg ~ wt, data = d), lm(mpg ~ hp + wt, data = d)))
+  expect_match(
+    two,
+    "Model 1: Rows with missing values removed: 2.",
+    fixed = TRUE
+  )
+  expect_match(two, paste("Model 2:", sentence), fixed = TRUE)
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      note(lm(mpg ~ hp + wt, data = d)),
+      "Lignes retir\u00e9es pour valeur manquante\u00a0: 5.",
+      fixed = TRUE
+    )
+  })
+  # The fit's own record, in the classes that keep it elsewhere.
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  expect_match(
+    note(glmmTMB::glmmTMB(mpg ~ hp + wt, data = d)),
+    sentence,
+    fixed = TRUE
+  )
+})
+
+test_that(".n_rows_missing() reads the record of rms and fixest fits", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- mtcars
+  d$hp[1:3] <- NA
+  d$mpg[4:5] <- NA
+  expect_identical(.n_rows_missing(rms::ols(mpg ~ hp + wt, data = d)), 5L)
+  expect_identical(.n_rows_missing(NULL), 0)
+  skip_if_not_installed("fixest")
+  expect_identical(
+    .n_rows_missing(fixest::feols(mpg ~ hp + wt, data = d, notes = FALSE)),
+    5L
+  )
+  # A fixed effect that removed observations too: the count is unknown.
+  d$g <- rep(1:8, 4)
+  d$g[6] <- 99L
+  expect_true(is.na(
+    .n_rows_missing(fixest::feols(mpg ~ hp | g, data = d, notes = FALSE))
+  ))
+})

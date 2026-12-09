@@ -316,15 +316,24 @@
 #'     Nakagawa, Johnson & Schielzeth 2017): \eqn{\pi^2/3}{pi^2/3} for the
 #'     logit, 1 for the probit, \eqn{\pi^2/6}{pi^2/6} for the cloglog, and
 #'     \eqn{\log(1 + 1/\lambda)}{log(1 + 1/lambda)} for a Poisson log fit.
-#'     A binomial `cbind()` response, whose rows are not single trials, has
-#'     no ICC. For `glmmTMB` the ICC is computed for the Gaussian identity
+#'     The latent variance does not depend on the trials of a row: a
+#'     binomial `cbind()` response, or proportions with the trials as
+#'     `weights`, has the ICC of the same model fitted to its expanded 0/1
+#'     rows. For `glmmTMB` the ICC is computed for the Gaussian identity
 #'     family only. A model with random slopes has no ICC: its cell is
 #'     empty. With several
 #'     grouping factors there is no single ICC, and the note says so.
 #'   \item `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
 #'     Schielzeth (2013), the variance explained by the fixed effects
 #'     alone and by the fixed and random effects together; the values
-#'     match `performance::r2_nakagawa()`. Empty for `gls`.
+#'     match `performance::r2_nakagawa()`. A binomial model is measured on
+#'     its trials, as the pseudo-\eqn{R^2}{R^2} of a `glm()`: a `cbind()`
+#'     response, proportions with the trials as `weights`, and weighted
+#'     0/1 rows give the values of the expanded 0/1 rows, with the latent
+#'     variance \eqn{\pi^2/3}{pi^2/3} of the logit whatever the number of
+#'     trials (Nakagawa, Johnson & Schielzeth 2017, Table 2), where
+#'     `performance::r2_nakagawa()` divides it by the mean number of
+#'     trials. Empty for `gls`.
 #'   \item `"theta"`, `"delta"`, `"phi"`: the dispersion of a
 #'     negative-binomial family or the precision of a beta family, a row of
 #'     the default table after the counts when the model estimates it.

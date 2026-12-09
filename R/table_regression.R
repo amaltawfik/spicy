@@ -1136,15 +1136,21 @@
 #' @param factor_layout Layout of factor predictors. Applies to
 #'   **any categorical predictor** -- `factor`, `ordered`,
 #'   `character`, or `logical` (R coerces the latter two to
-#'   factors at fit time). Two options:
+#'   factors at fit time) -- and to a term of several columns
+#'   (`poly()`, `splines::ns()`, `splines::bs()`, rms's `rcs()`,
+#'   `pol()`, `lsp()`). Two options:
 #'   \itemize{
 #'     \item `"grouped"` (default): the variable name on its own
 #'       header row ending with `:` (e.g., `education:`); each
 #'       level follows as an indented sub-row with the bare level
-#'       name. APA convention.
+#'       name. APA convention. The header of a term of several
+#'       columns carries the test of the term and the AME of its
+#'       variable.
 #'     \item `"flat"`: each non-reference dummy is one row with
 #'       the `<variable><level>` form (e.g., `educationUpper`); no
-#'       header, no indent. Econometrics convention.
+#'       header, no indent. Econometrics convention. The AME of the
+#'       variable of a term of several columns sits on a row named
+#'       after the term, above its columns.
 #'   }
 #' @param reference_style Rendering of factor reference levels.
 #'   Four modes, distinguishing WHERE the reference information is
@@ -1416,11 +1422,12 @@
 #'   (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the spelling
 #'   of `lm()`, `"sexMale"` for rms's `"sex=Male"` and `"age:sexMale"`
 #'   for `"age * sex=Male"`), each naming one
-#'   row. A spline or polynomial of rms (`rcs()`, `pol()`, `lsp()`) has
-#'   one row per column, named as rms names them (`"age"`, `"age'"`,
-#'   `"age''"`): a label given to the variable or to the term
-#'   (`"rcs(age, 4)"`) reaches each of them, rms's mark kept, and a label
-#'   given to one row wins. The reference level of a factor takes the name its coefficient
+#'   row. A term of several columns (`poly(age, 2)`, `splines::ns()`,
+#'   `splines::bs()`, and rms's `rcs()`, `pol()`, `lsp()`) is a block, as
+#'   a factor is: a label given to its variable (`"age"`) or to the term
+#'   (`"poly(age, 2)"`) names the header, and each row keeps the name of
+#'   its column (`1`, `2`; rms's `age`, `age'`, `age''`) unless a label
+#'   names its coefficient (`"poly(age, 2)1"`, `"age'"`). The reference level of a factor takes the name its coefficient
 #'   would have: `c(sexFemale = "Women")` renames the row
 #'   `Female (ref.)` to `Women (ref.)` when `Female` is the reference,
 #'   the mark of `reference_label` kept.
@@ -4070,7 +4077,9 @@ table_regression <- function(
   # stacked table matches the patterns against its own model only: it
   # leaves the terms it saw to its driver, which warns once about a
   # pattern no model matches.
-  filter_terms <- unique(.reg_filter_terms(aligned$coefs_aligned))
+  filter_terms <- unique(
+    .reg_filter_terms(aligned$coefs_aligned, aligned$coef_terms)
+  )
   if (!is.null(panel_req)) {
     .reg_panel$terms <- c(.reg_panel$terms, list(filter_terms))
   }

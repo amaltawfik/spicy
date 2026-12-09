@@ -1246,7 +1246,7 @@ test_that("the AME of an i() factor takes the reference i() gives it", {
       variables = "xr",
       df = df_t
     ))
-    orc$term <- paste0("x::", sub(" - H$", "", orc$contrast))
+    orc$term <- paste0("x", sub(" - H$", "", orc$contrast))
     tb <- table_regression(fit, show_columns = sc)
     # Each contrast sits on the row of its coefficient, in every output.
     td <- as.data.frame(broom::tidy(tb))
@@ -1266,9 +1266,9 @@ test_that("the AME of an i() factor takes the reference i() gives it", {
     )
     df <- as.data.frame(tb)
     df <- df[!is.na(df$AME), ]
-    expect_false(any(df$variable == "x"), info = nm)
+    expect_true(sum(df$variable == "x" & is.na(df$level)) <= 1L, info = nm)
     expect_equal(
-      df$AME[match(orc$term, df$variable)],
+      df$AME[match(orc$term, paste0(df$variable, df$level))],
       orc$estimate,
       tolerance = 1e-8,
       info = nm
@@ -1293,13 +1293,14 @@ test_that("the AME of an i() factor takes the reference i() gives it", {
     unname(stats::coef(feols(y ~ x2 + isB | fe, data = d))[["isBTRUE"]]),
     tolerance = 1e-8
   )
-  # A numeric variable i() enters as categories has no slope to show.
+  # A numeric variable i() enters as categories has no slope to show,
+  # and the warning says why.
   e <- new.env()
   utils::data("base_did", package = "fixest", envir = e)
   fit3 <- feols(y ~ x1 + i(period, ref = 5) | id, data = e$base_did)
   expect_warning(
     tb3 <- table_regression(fit3, show_columns = c("b", "ame")),
-    "`period`",
+    "`period`, a numeric variable",
     fixed = TRUE,
     class = "spicy_undefined_stat"
   )
@@ -1333,7 +1334,7 @@ test_that("a level i() loses to collinearity is not taken as its reference", {
   ))
   orc <- orc[orc$contrast %in% c("P - S", "Q - S"), ]
   df <- as.data.frame(table_regression(fit, show_columns = c("b", "ame")))
-  got <- df$AME[match(paste0("x::", c("P", "Q")), df$variable)]
+  got <- df$AME[match(paste0("x", c("P", "Q")), paste0(df$variable, df$level))]
   expect_equal(got, orc$estimate, tolerance = 1e-8)
   expect_equal(
     got,
@@ -1366,9 +1367,10 @@ test_that("an i() coefficient fixest removes for collinearity takes its AME with
     expect_no_warning(
       co <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
     )
-    # What is left is what the engine estimated.
-    a <- co[co$estimate_type == "ame", ]
-    expect_setequal(a$term, names(stats::coef(fit)))
+    # What is left is what the engine estimated (the reference row of
+    # an i() block carries no estimate).
+    a <- co[co$estimate_type == "ame" & !co$is_ref, ]
+    expect_setequal(a$term, .fixest_row_terms(names(stats::coef(fit)), fit))
   }
 })
 
@@ -1941,5 +1943,60 @@ test_that("fixest AIC and BIC count the parameters lm() and glm() count", {
     df[["Model 2: B"]][df$variable == "aic_change"],
     stats::AIC(twin_big) - stats::AIC(twin_small),
     tolerance = 1e-8
+  )
+})
+
+test_that("a factor entered with i() is shown as lm shows a factor", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("broom")
+  withr::local_package("fixest")
+  d <- airquality
+  f0 <- lm(Ozone ~ Wind + factor(Month), data = d)
+  f1 <- feols(Ozone ~ Wind + i(Month, ref = 5), data = d, notes = FALSE)
+  out <- table_regression(
+    list(f0, f1),
+    show_columns = "b",
+    show_fit_stats = FALSE
+  )
+  # One block for the two models, its reference row included.
+  expect_identical(
+    out$Variable,
+    c(
+      "(Intercept)",
+      "Wind",
+      "factor(Month):",
+      "  5 (ref.)",
+      "  6",
+      "  7",
+      "  8",
+      "  9"
+    )
+  )
+  expect_identical(out[["Model 1: B"]], out[["Model 2: B"]])
+  # The machine outputs name the levels as lm does.
+  td <- as.data.frame(broom::tidy(out))
+  expect_identical(
+    unique(td$term[td$factor_term %in% "factor(Month)"]),
+    paste0("factor(Month)", 6:9)
+  )
+  # The term label names the header; inline() reaches a level.
+  lab <- table_regression(
+    f1,
+    labels = c("i(Month, ref = 5)" = "Month of year"),
+    show_fit_stats = FALSE
+  )
+  expect_identical(lab$Variable[[3L]], "Month of year:")
+  expect_identical(inline(table_regression(f1), "factor(Month)", "6"), "9.17")
+  # A factor keeps its name.
+  d$m <- factor(month.abb[d$Month], levels = month.abb[5:9])
+  f3 <- feols(Ozone ~ Wind + i(m, ref = "May"), data = d, notes = FALSE)
+  t3 <- table_regression(f3, show_columns = "b", show_fit_stats = FALSE)
+  expect_identical(t3$Variable[3:5], c("m:", "  May (ref.)", "  Jun"))
+  # An interaction keeps fixest's names.
+  f4 <- feols(Ozone ~ i(Month, Wind), data = d, notes = FALSE)
+  expect_true(
+    "Month::6:Wind" %in%
+      table_regression(f4, show_columns = "b", show_fit_stats = FALSE)$Variable
   )
 })

@@ -157,7 +157,83 @@ as_regression_frame.fixest <- function(
   }
   ii <- !is.na(x) & grepl("I(I(", x, fixed = TRUE)
   x[ii] <- vapply(x[ii], .unwrap_double_I, character(1), USE.NAMES = FALSE)
+  # A level of a plain i() factor, "Month::6", is named as lm names it,
+  # "factor(Month)6" (.fixest_i_factors()).
+  fac <- .fixest_i_factors(fit)
+  for (f in names(fac)) {
+    hit <- !is.na(x) & x %in% paste0(f, "::", fac[[f]]$levels)
+    x[hit] <- paste0(fac[[f]]$key, substring(x[hit], nchar(f) + 3L))
+  }
   x
+}
+
+# The plain i() factors of a fit, which the table shows as lm shows a
+# factor: `i(x)` or `i(x, ref = <one level>)`, a term of its own. A
+# numeric x is keyed `factor(x)`, the name lm gives it, so that the two
+# fill one block; a factor, character or logical x by its name. Left
+# out, their rows kept as fixest names them ("x::a"): an interaction
+# (`i(x, z)`, `i(x, i.z)`, `i(x):z`), several references, `keep`,
+# `drop` or `bin`, `sunab()`, a variable two i() terms enter. A list by
+# variable: the key, the term label, the levels, the reference (NA
+# without one, `0 + i(x)`).
+.fixest_i_factors <- function(fit) {
+  info <- fit[["model_matrix_info"]]
+  if (length(info) == 0L || isTRUE(fit[["is_sunab"]])) {
+    return(list())
+  }
+  tl <- tryCatch(
+    attr(stats::terms(fit), "term.labels"),
+    error = function(e) NULL
+  )
+  vars <- terms <- character(0)
+  for (t in tl[startsWith(tl, "i(")]) {
+    e <- tryCatch(str2lang(t), error = function(e) NULL)
+    if (!is.call(e) || !identical(e[[1L]], as.name("i"))) {
+      next
+    }
+    a <- as.list(e)[-1L]
+    nms <- names(a) %||% rep("", length(a))
+    pos <- which(!nzchar(nms))
+    if (
+      length(pos) == 1L &&
+        all(nms[nzchar(nms)] %in% "ref") &&
+        is.name(a[[pos]])
+    ) {
+      vars <- c(vars, as.character(a[[pos]]))
+      terms <- c(terms, t)
+    }
+  }
+  once <- !vars %in% vars[duplicated(vars)]
+  vars <- vars[once]
+  terms <- terms[once]
+  out <- list()
+  for (m in info) {
+    f <- m[["f_name"]]
+    if (
+      !is.character(f) ||
+        !f %in% vars ||
+        isTRUE(m[["is_inter_num"]]) ||
+        isTRUE(m[["is_inter_fact"]]) ||
+        length(m[["ref"]]) > 1L
+    ) {
+      next
+    }
+    out[[f]] <- list(
+      key = if (isTRUE(m[["is_num"]])) {
+        paste0("factor(", f, ")")
+      } else {
+        .reg_tick_names(f)
+      },
+      term = terms[[match(f, vars)]],
+      levels = as.character(m[["items"]]),
+      ref = if (length(m[["ref"]]) == 1L) {
+        as.character(m[["ref"]])
+      } else {
+        NA_character_
+      }
+    )
+  }
+  out
 }
 
 # "I(I(x^2))" -> "I(x^2)", inside an interaction too; a name that does
@@ -278,6 +354,45 @@ as_regression_frame.fixest <- function(
   ref_rows <- .fixest_reference_rows(fit)
   if (nrow(ref_rows) > 0L) {
     coefs <- rbind(coefs, ref_rows)
+  }
+  # A plain i() factor (.fixest_i_factors()): its levels in the factor's
+  # block, its reference a row of its own, as lm shows a factor. The
+  # terms keep fixest's names here ("Month::6"), which the AME rows are
+  # matched on (.fixest_align_ame_rows()); .fixest_display_terms() gives
+  # them lm's.
+  fac <- .fixest_i_factors(fit)
+  for (f in names(fac)) {
+    lv <- fac[[f]]$levels
+    hit <- coefs$term %in% paste0(f, "::", lv)
+    if (!any(hit)) {
+      next
+    }
+    coefs$parent_var[hit] <- fac[[f]]$key
+    coefs$label[hit] <- substring(coefs$term[hit], nchar(f) + 3L)
+    coefs$factor_level_pos[hit] <- match(coefs$label[hit], lv)
+    ref <- fac[[f]]$ref
+    if (!is.na(ref)) {
+      coefs <- rbind(
+        coefs,
+        data.frame(
+          term = paste0(f, "::", ref),
+          parent_var = fac[[f]]$key,
+          label = ref,
+          factor_level_pos = match(ref, lv),
+          is_ref = TRUE,
+          estimate_type = "B",
+          estimate = NA_real_,
+          std_error = NA_real_,
+          df = NA_real_,
+          statistic = NA_real_,
+          p_value = NA_real_,
+          ci_lower = NA_real_,
+          ci_upper = NA_real_,
+          test_type = NA_character_,
+          stringsAsFactors = FALSE
+        )
+      )
+    }
   }
   coefs
 }
@@ -688,6 +803,12 @@ as_regression_frame.fixest <- function(
     # `i(f1, i.f2)`) has no row of its own, whatever its level.
     main <- i_names(b_terms[!grepl("::[^:]+:", b_terms)])
     inter <- warn & !coefs$parent_var %in% main
+    # A numeric variable i() makes categories of: marginaleffects takes it
+    # as a number, and the slope it returns has no row.
+    num <- warn & !inter & coefs$parent_var %in% names(d)
+    for (i in which(num)) {
+      num[i] <- is.numeric(d[[coefs$parent_var[i]]])
+    }
     spicy_warn(
       c(
         paste0(
@@ -703,11 +824,19 @@ as_regression_frame.fixest <- function(
             "Enter a variable as a factor outside `i()` to see its AME."
           )
         },
-        "i" = if (any(warn & !inter)) {
+        "i" = if (any(warn & !inter & !num)) {
           paste0(
             "`i()` enters it as categories: its AME is shown on the rows ",
             "of its coefficients, against their reference, and nowhere ",
             "else."
+          )
+        },
+        "i" = if (any(num)) {
+          paste0(
+            "`i()` makes categories of ",
+            paste0("`", unique(coefs$parent_var[num]), "`", collapse = ", "),
+            ", a numeric variable, which the AME takes as a number. ",
+            "Make it a factor in the data to see the AME of each category."
           )
         }
       ),

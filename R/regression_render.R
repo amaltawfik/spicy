@@ -276,7 +276,9 @@ render_regression_table <- function(
   term_meta$outcome_prefix <- .reg_term_outcome_prefix(term_meta$term, coefs)
 
   # An intercept with no value in any displayed column of any model (a
-  # table of AME columns alone) leaves the display, typed view included.
+  # table of AME columns alone) leaves the display, typed view included,
+  # as do the columns of a term whose AME heads them (`.reg_key_rows()`):
+  # the AME then stands on a row of its own, named after the term.
   # tidy() and the long output keep its row. A table it would empty keeps it.
   # One call for this pass and the loop below. It reads `coefs` when
   # called, so the loop sees the rows this pass leaves.
@@ -301,7 +303,8 @@ render_regression_table <- function(
       re_columns = re_columns
     )
   }
-  icpt <- which(term_meta$is_intercept %in% TRUE)
+  in_head <- term_meta$factor_term %in% aligned$ame_heads
+  icpt <- which(term_meta$is_intercept %in% TRUE | in_head)
   blank <- vapply(
     icpt,
     function(i) {
@@ -341,6 +344,21 @@ render_regression_table <- function(
   term_blocks <- list()
   for (i in seq_len(nrow(term_meta))) {
     rt <- term_meta[i, , drop = FALSE]
+    # The AME of a variable entered through a term of several columns is
+    # keyed as that term (`.reg_key_rows()`): its row is the header of
+    # the term's block, which follows it.
+    if (.reg_ame_heads_block(term_meta, i, aligned, group_factor_levels)) {
+      new_row <- body_row(rt)
+      new_row$Variable <- .reg_factor_header_text(rt$term, labels)
+      rows[[length(rows) + 1L]] <- new_row
+      term_blocks[[length(term_blocks) + 1L]] <- list(
+        header = length(rows),
+        rows = integer(0),
+        levels = integer(0)
+      )
+      current_factor <- rt$term
+      next
+    }
     # Insert factor header row at the start of each factor group
     if (
       isTRUE(group_factor_levels) &&
@@ -1950,16 +1968,32 @@ resolve_label <- function(term, labels) {
       terms[row] <- user[[k]]
     }
   }
-  # A spline or polynomial of rms has one row per column, named as rms
-  # names them ("x", "x'", "x''"). A label given to the variable or to
-  # the term reaches each of them, rms's mark kept ("Age", "Age'"); a
-  # label given to the row itself wins.
-  for (fit in Filter(function(m) inherits(m, "rms"), models)) {
-    ex <- .rms_expanded_rows(fit)
-    for (k in intersect(names(ex), names(user))) {
-      v <- ex[[k]][[1L]]
-      for (r in setdiff(ex[[k]], names(user))) {
-        terms[[r]] <- paste0(user[[k]], substring(r, nchar(v) + 1L))
+  # A term with several columns is a block: poly(hp, 2) and
+  # ns(hp, df = 3), and the splines and polynomials of rms (rcs(), pol(),
+  # lsp()). A label given to its variable heads the block, unless the
+  # term is labeled too. rms names the first column after the variable
+  # ("hp", "hp'", "hp''"): that row keeps its name, unless another model
+  # has a row of its own by that name. The AME of the variable is not
+  # such a row: it heads the block (`.reg_key_rows()`).
+  heads <- .reg_matrix_term_vars(models)
+  plain <- unlist(lapply(frames, function(f) {
+    cf <- f$coefs
+    cf$term[which(cf$parent_var == cf$term & !cf$estimate_type %in% "ame")]
+  }))
+  for (v in intersect(names(heads), names(user))) {
+    for (tl in setdiff(heads[[v]], names(user))) {
+      terms[[tl]] <- user[[v]]
+    }
+    if (!v %in% plain) {
+      terms <- terms[names(terms) != v]
+    }
+  }
+  # The term label of a plain i() factor of fixest ("i(Month)") names its
+  # header, which is keyed as lm keys the factor (.fixest_i_factors()).
+  for (fit in models[vapply(models, inherits, logical(1), "fixest")]) {
+    for (f in .fixest_i_factors(fit)) {
+      if (f$term %in% names(user) && !f$key %in% names(user)) {
+        terms[[f$key]] <- user[[f$term]]
       }
     }
   }
@@ -2835,6 +2869,18 @@ format_fixed <- function(x, digits, decimal_mark = ".") {
     }
   }
   body
+}
+
+# Whether row `i` of `term_meta` is the AME that heads the block below it
+# (`.reg_key_rows()`): a plain row keyed as the term of the next row's
+# block. The grouped layout only; in the flat one it is the row above the
+# term's columns.
+.reg_ame_heads_block <- function(term_meta, i, aligned, grouped) {
+  isTRUE(grouped) &&
+    is.na(term_meta$factor_term[[i]]) &&
+    term_meta$term[[i]] %in% aligned$ame_heads &&
+    i < nrow(term_meta) &&
+    identical(term_meta$factor_term[[i + 1L]], term_meta$term[[i]])
 }
 
 build_factor_header_row <- function(

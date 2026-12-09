@@ -1227,7 +1227,7 @@
           table.footer(
             repeat: false,
             // tinytable notes after
-          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] Linear regression models. Std. errors: classical (OLS). Ordered factor \`education\`: polynomial trends (.L \= linear, .Q \= quadratic). CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
+          table.cell(align: left, colspan: 9, text(size: 0.9em, [#emph[Note.] Linear regression models. Model B: Rows with missing values removed: 12. Std. errors: classical (OLS). Ordered factor \`education\`: polynomial trends (.L \= linear, .Q \= quadratic). CI \= confidence interval; LL \= lower limit; UL \= upper limit.])),
           ),
           
       

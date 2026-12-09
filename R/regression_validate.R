@@ -4689,7 +4689,32 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
   # lme returns random-effect-augmented coefficients; clm mixes
   # thresholds in). .spicy_fixed_coef_names() knows each class.
   all_coefs <- unlist(lapply(models, .reg_coef_keys_of))
-  unique(c(all_terms, all_coefs))
+  # The variable of a term with several columns labels its block.
+  unique(c(all_terms, all_coefs, names(.reg_matrix_term_vars(models))))
+}
+
+# The variable of each term with several columns, over every model: a
+# named list, variable -> the term labels it enters through. The terms
+# are those of .spicy_matrix_terms() (poly(), ns(), bs()) and the
+# splines and polynomials of rms (.rms_expanded_rows()); a term on
+# several variables is left out. A label given to the variable heads the
+# block of each (.reg_variable_labels()).
+.reg_matrix_term_vars <- function(models) {
+  out <- list()
+  for (fit in models) {
+    tls <- if (inherits(fit, "rms")) {
+      intersect(names(.rms_expanded_rows(fit)), names(fit$assign))
+    } else {
+      names(tryCatch(.spicy_matrix_terms(fit), error = function(e) list()))
+    }
+    for (tl in tls) {
+      v <- tryCatch(all.vars(str2lang(tl)), error = function(e) NULL)
+      if (length(v) == 1L) {
+        out[[v]] <- unique(c(out[[v]], tl))
+      }
+    }
+  }
+  out
 }
 
 # The coefficient names one fit's rows are keyed by.
@@ -4706,9 +4731,13 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
       .rms_transformed_terms(fit)
     )
   }
-  # A fixest fit names its rows as lm and ivreg do (.fixest_row_terms()).
+  # A fixest fit names its rows as lm and ivreg do (.fixest_row_terms()),
+  # and the header of a plain i() factor as lm names the factor.
   if (inherits(fit, "fixest")) {
-    nm <- .fixest_row_terms(nm, fit)
+    nm <- c(
+      .fixest_row_terms(nm, fit),
+      vapply(.fixest_i_factors(fit), `[[`, character(1), "key")
+    )
   }
   nm
 }

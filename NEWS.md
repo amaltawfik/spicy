@@ -87,6 +87,11 @@ coefficients.
   `cbind()` response, proportions with `weights`, and weighted 0/1 rows
   give the values of the expanded 0/1 rows.
 
+* The Nakagawa R2 and the ICC of a binomial mixed model are computed on
+  its trials in the same way. A `cbind()` model gets an ICC row, and its
+  R2 no longer depends on how the rows group the trials: 0.09 and 0.19
+  for `lme4::cbpp`, where it read 0.35 and 0.78.
+
 * For `glm.nb()`, the null model of a pseudo-R-squared estimates its own
   theta, which lowers the values. For `polr()` and `clm()`, it keeps the
   offset, and the `"equidistant"` or `"symmetric"` thresholds of a
@@ -143,9 +148,12 @@ coefficients.
   `"cyl=6"`, `"age:sexmale"`, not `"age * sex=male"`, `log(bili)`, not
   `bili`. `keep`, `drop`, `labels`, and `tidy()` take these names.
 
-* A label given to the variable of an rms spline or polynomial
-  (`rcs()`, `pol()`, `lsp()`), or to its term, names every column:
-  "Age", "Age'", "Age''", where only the first was labeled.
+* A term of several columns (`poly()`, `splines::ns()`, `splines::bs()`,
+  and the `rcs()`, `pol()`, and `lsp()` of rms) is shown as a factor is:
+  a header, then one row per column. A label given to its variable or to
+  the term names the header, which carries the test of the term and the
+  AME of the variable. `inline()` reaches a column as a level:
+  `inline(x, "poly(hp, 2)", "1")`.
 
 * An ordinal `lrm()` model is read as `polr()` is: its cut-points sit in
   the "Thresholds" block, named and signed `"3|4"`, and its AME are
@@ -153,7 +161,10 @@ coefficients.
 
 * The rows of a fixest model are named as those of `lm()` and `ivreg()`:
   `education`, not `fit_education`, for the endogenous regressor of an
-  IV model. A logical predictor gets its header and its reference row.
+  IV model. A logical predictor gets its header and its reference row,
+  as does a factor entered with `i()`, whose rows are named
+  `factor(Month)6`, not `Month::6`, and fill the block of
+  `factor(Month)` in an `lm()` beside it.
 
 * In `tidy()` and `output = "long"`, the terms of the zero-inflation,
   hurdle, dispersion, and precision blocks are keyed by their block:
@@ -375,6 +386,10 @@ output may still change.
   flextable's style sheet: its cells no longer take the font size and
   line height of the page, which ran a table off its slide.
 
+* A flextable table knitted to PDF compiles with pdflatex: the figure
+  space of the decimal alignment, the minus sign, and the narrow no-break
+  space are written as in the gt and tinytable outputs.
+
 * In Typst, a tinytable table wider than the page wraps its label column
   first and never sets a column narrower than its numbers. The note
   follows a body resized with `tinytable::style_tt(fontsize = )`.
@@ -422,8 +437,15 @@ output may still change.
 
 ### Regression tables
 
+* The note gives the rows each model removed for a missing value: "Rows
+  with missing values removed: 12."
+
 * Under `vcov = "CR0"` to `"CR3"`, a table of ten coefficients on 5,000
   rows in 500 clusters takes about 1 second, where it took 5 to 8.
+
+* The Nakagawa R2 of a mixed model is computed only when the table shows
+  it: a table without its rows no longer refits the null model, which
+  took minutes on some `glmmTMB()` fits.
 
 * Average marginal effects:
   * The AME cells stay empty, with a warning, when the data changed

@@ -118,12 +118,22 @@ dispatch_regression_output <- function(
   list(model_ids = model_ids, outcome = outcome)
 }
 
+# The aligned coefficients as the machine outputs give them: each row
+# under the name its model gives it (`.reg_coef_terms()`).
+.reg_long_coef_terms <- function(aligned) {
+  long <- aligned$coefs_aligned
+  if (!is.null(long)) {
+    long$term <- .reg_coef_terms(long, aligned$coef_terms)
+  }
+  long
+}
+
 # Carries the analytic data as attributes so broom methods (tidy,
 # glance) can read them without re-running the pipeline, and the label
 # of each term (`labels`, the renderer's map) for the `label` column of
 # `as.data.frame()`.
 output_default <- function(rendered, aligned, labels = NULL) {
-  attr(rendered, "spicy_long") <- aligned$coefs_aligned
+  attr(rendered, "spicy_long") <- .reg_long_coef_terms(aligned)
   attr(rendered, "spicy_fit_stats") <- aligned$fit_stats_data %||%
     aligned$fit_stats_aligned
   prov <- .regression_provenance(aligned)
@@ -156,7 +166,7 @@ output_default <- function(rendered, aligned, labels = NULL) {
 #   r.squared, adj.r.squared, ..., is_singular, is_intercept,
 #   is_reference, factor_term, factor_level, ..., partial_type
 output_long <- function(aligned, note = NULL) {
-  long <- aligned$coefs_aligned
+  long <- .reg_long_coef_terms(aligned)
   if (is.null(long)) {
     long <- empty_coefs_aligned()
   }
@@ -2373,7 +2383,15 @@ knit_print.spicy_flextable <- function(x, ...) {
     # on the false premise that pandoc dropped such blocks; the
     # measurement was counting the literal string "<w:tbl>" and
     # missing "<w:tbl xmlns...>". Do not mutate the fragment.)
-    return(knitr::knit_print(x, ...))
+    out <- knitr::knit_print(x, ...)
+    # LaTeX: flextable writes the characters spicy puts in a table as
+    # they are, and pdflatex stopped on the figure space of the decimal
+    # alignment. They are mapped as in the gt and tinytable outputs; the
+    # knit metadata (flextable's LaTeX packages) is kept.
+    if (isTRUE(knitr::is_latex_output())) {
+      out[] <- .spicy_latex_unicode(out)
+    }
+    return(out)
   }
   h <- flextable::htmltools_value(x = x)
   h_str <- as.character(h)
