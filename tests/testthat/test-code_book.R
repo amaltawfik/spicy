@@ -697,7 +697,7 @@ test_that("notes and title reach the header", {
   out <- capture.output(res <- withVisible(print(cb)))
   expect_false(res$visible)
   expect_identical(res$value, cb)
-  expect_match(out[[1]], "^Date: ")
+  expect_match(out[[1]], "^Generated on: [0-9]{4}-[0-9]{2}-[0-9]{2}$")
   expect_false(any(grepl("Codebook", out, fixed = TRUE)))
   expect_true("Note: Second." %in% out)
   expect_error(code_book(cb_data(), notes = 1), class = "spicy_invalid_input")
@@ -955,7 +955,7 @@ test_that("the Excel codebook reads back", {
       "Subtitle",
       "Author",
       "Author",
-      "Date",
+      "Generated on",
       "Observations",
       "Variables",
       "Declared missing value",
@@ -1031,7 +1031,9 @@ test_that("the Excel codebook reads back", {
   }
 
   props <- wb$get_properties()
-  expect_identical(unname(props[["title"]]), "Codebook")
+  # The title of the PDF: the word, the title (here the word itself) and
+  # the subtitle.
+  expect_identical(unname(props[["title"]]), "Codebook – Wave 1")
   expect_identical(unname(props[["creator"]]), "Jane Doe; Bob")
 })
 
@@ -1170,7 +1172,339 @@ test_that("the Excel codebook follows the language, with or without a title", {
   expect_identical(unname(props[c("creator", "modifier")]), c("", ""))
   info <- openxlsx2::read_xlsx(path, sheet = 1)
   expect_named(info, c("Champ", "Valeur"))
-  expect_identical(info$Champ[[1]], "Date")
+  expect_identical(info$Champ[[1]], "Généré le")
+  expect_identical(info$Valeur[[1]], format(Sys.Date()))
+  # Without a title, the workbook still has the one of the PDF.
+  expect_identical(unname(props[["title"]]), "Codebook")
   vals <- openxlsx2::read_xlsx(path, sheet = 3)
   expect_identical(nrow(vals), 0L)
+})
+
+test_that("unweighted_note shows, drops or replaces the sentence everywhere", {
+  skip_on_cran()
+  notes <- function(cb) {
+    info <- code_book_info(cb$header)
+    info$value[info$key == "note"]
+  }
+  d <- data.frame(q = 1:3)
+  default <- spicy_str("note_codebook_unweighted")
+  cb <- code_book(d, notes = "Wave 1.")
+  expect_identical(cb$header$unweighted_note, default)
+  expect_identical(notes(cb), c(default, "Wave 1."))
+
+  # FALSE: no sentence in the console, the Excel file, or the PDF.
+  off <- code_book(d, notes = "Wave 1.", unweighted_note = FALSE)
+  expect_identical(off$header$unweighted_note, NA_character_)
+  expect_identical(notes(off), "Wave 1.")
+  expect_false(any(grepl(default, capture.output(print(off)), fixed = TRUE)))
+  expect_true(is.na(code_book_typst_data(off)$strings$unweighted))
+  typ <- withr::local_tempfile(fileext = ".typ")
+  code_book(d, unweighted_note = FALSE, output = typ)
+  src <- readLines(typ, encoding = "UTF-8")
+  expect_true(any(src == "  unweighted: none,"))
+  expect_true(any(grepl("if s.unweighted != none {", src, fixed = TRUE)))
+  # Without notes either, the console has no Note line at all.
+  expect_false(any(grepl(
+    "^Note:",
+    capture.output(print(code_book(
+      d,
+      unweighted_note = FALSE
+    )))
+  )))
+
+  # A string replaces it, with the markup of the notes: kept for the PDF,
+  # dropped in the console and the Excel file.
+  own <- "Register data: **all** residents, no sampling."
+  mine <- code_book(d, unweighted_note = own)
+  expect_identical(mine$header$unweighted_note, own)
+  expect_identical(
+    notes(mine),
+    "Register data: all residents, no sampling."
+  )
+  expect_identical(code_book_typst_data(mine)$strings$unweighted, own)
+
+  # A codebook built before the argument existed keeps the sentence.
+  old <- cb
+  old$header$unweighted_note <- NULL
+  expect_identical(notes(old), c(default, "Wave 1."))
+  expect_identical(code_book_typst_data(old)$strings$unweighted, default)
+
+  for (bad in list(NA, NA_character_, "", "  ", c("a", "b"), 1, list("a"))) {
+    expect_error(
+      code_book(d, unweighted_note = bad),
+      "`unweighted_note` must be TRUE, FALSE",
+      class = "spicy_invalid_input"
+    )
+  }
+})
+
+test_that("unweighted_note reaches the Excel file", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  code_book(data.frame(q = 1:3), unweighted_note = FALSE, output = path)
+  info <- openxlsx2::read_xlsx(path, sheet = 1)
+  expect_false("Note" %in% info$Field)
+  code_book(data.frame(q = 1:3), unweighted_note = "*Own* text.", output = path)
+  info <- openxlsx2::read_xlsx(path, sheet = 1)
+  expect_identical(info$Value[info$Field == "Note"], "Own text.")
+})
+
+test_that("the codebook says the date it was generated on", {
+  skip_on_cran()
+  cb <- code_book(data.frame(q = 1:3))
+  cb$header$date <- as.Date("2026-10-01")
+  info <- code_book_info(cb$header)
+  expect_identical(info$field[info$key == "date"], "Generated on")
+  expect_identical(info$value[info$key == "date"], "2026-10-01")
+  expect_true("Generated on: 2026-10-01" %in% capture.output(print(cb)))
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book(data.frame(q = 1:3))
+  fr$header$date <- as.Date("2026-10-01")
+  expect_true(
+    "Généré le : 2026-10-01" %in% capture.output(print(fr))
+  )
+})
+
+# Three data files in a directory of the test: three bytes "abc", 1234567
+# bytes, and ten bytes of an unknown format.
+cb_files <- function(env = parent.frame()) {
+  dir <- withr::local_tempdir(.local_envir = env)
+  paths <- file.path(dir, c("abc.csv", "survey.sav", "notes.bin"))
+  writeBin(charToRaw("abc"), paths[[1]])
+  writeBin(as.raw(rep(1L, 1234567L)), paths[[2]])
+  writeBin(as.raw(1:10), paths[[3]])
+  paths
+}
+
+test_that("data_files names each file, its format and its size", {
+  skip_on_cran()
+  paths <- cb_files()
+  cb <- code_book(data.frame(q = 1:3), data_files = paths)
+  f <- cb$header$data_files
+  expect_s3_class(f, "tbl_df")
+  expect_identical(f$name, c("abc.csv", "survey.sav", "notes.bin"))
+  expect_identical(f$format, c("CSV", "SPSS", NA))
+  expect_identical(f$size, c(3, 1234567, 10))
+  expect_true(all(is.na(f$checksum)) && all(is.na(f$algorithm)))
+  # The directory never shows.
+  out <- capture.output(print(cb))
+  expect_false(any(grepl(dirname(paths[[1]]), out, fixed = TRUE)))
+  rows <- c(
+    "Data file: abc.csv (CSV, 3 B)",
+    "Data file: survey.sav (SPSS, 1.2 MB)",
+    "Data file: notes.bin (10 B)"
+  )
+  expect_identical(out[6:8], rows)
+  expect_identical(out[[5]], "Variables: 1")
+
+  # In French, the units and the decimal mark of the language.
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book(data.frame(q = 1:3), data_files = paths[[2]])
+  expect_true(
+    "Fichier de données : survey.sav (SPSS, 1,2 Mo)" %in%
+      capture.output(print(fr))
+  )
+  # Without data_files, an empty table and no row.
+  none <- code_book(data.frame(q = 1:3))$header$data_files
+  expect_identical(nrow(none), 0L)
+  expect_named(none, c("name", "format", "size", "algorithm", "checksum"))
+})
+
+test_that("a file size goes by 1000 bytes, with one decimal past the byte", {
+  skip_on_cran()
+  size <- function(x, mark = ".") code_book_file_size(x, mark)
+  expect_identical(size(0), "0 B")
+  expect_identical(size(999), "999 B")
+  expect_identical(size(1000), "1.0 kB")
+  expect_identical(size(999949), "999.9 kB")
+  # Rounded to 1000.0 kB, it is 1.0 MB.
+  expect_identical(size(999950), "1.0 MB")
+  expect_identical(size(2.5e9, ","), "2,5 GB")
+  expect_identical(size(2e15), "2000.0 TB")
+  withr::local_options(spicy.language = "fr")
+  expect_identical(size(1234567, ","), "1,2 Mo")
+  expect_identical(size(12), "12 o")
+})
+
+test_that("the format of a data file is read off its extension", {
+  skip_on_cran()
+  expect_identical(
+    code_book_file_format(c(
+      "a.RDS",
+      "b.rda",
+      "c.RData",
+      "d.csv",
+      "e.CSV.GZ",
+      "f.tsv",
+      "g.sav",
+      "h.zsav",
+      "i.por",
+      "j.dta",
+      "k.sas7bdat",
+      "l.xpt",
+      "m.xlsx",
+      "n.xls",
+      "o.ods",
+      "p.parquet",
+      "q.feather"
+    )),
+    c(
+      rep("R", 3),
+      rep("CSV", 2),
+      "TSV",
+      rep("SPSS", 3),
+      "Stata",
+      rep("SAS", 2),
+      rep("Excel", 2),
+      "ODS",
+      "Parquet",
+      "Feather"
+    )
+  )
+  # Unknown, or none: the name alone.
+  expect_identical(
+    code_book_file_format(c("a.tar.gz", "b.txt", "README")),
+    rep(NA_character_, 3)
+  )
+})
+
+test_that("data_files must name files that exist, under distinct names", {
+  skip_on_cran()
+  paths <- cb_files()
+  d <- data.frame(q = 1:3)
+  err <- expect_error(
+    code_book(
+      d,
+      data_files = c(paths[[1]], file.path(dirname(paths[[1]]), "x.csv"))
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "x.csv", fixed = TRUE)
+  expect_match(conditionMessage(err), "write them before the codebook")
+  # A directory is not a file.
+  expect_error(
+    code_book(d, data_files = dirname(paths[[1]])),
+    "No such file",
+    class = "spicy_invalid_input"
+  )
+  # Two files of one name, in two directories.
+  other <- file.path(withr::local_tempdir(), "abc.csv")
+  file.copy(paths[[1]], other)
+  expect_error(
+    code_book(d, data_files = c(paths[[1]], other)),
+    "Named twice: \"abc.csv\"",
+    class = "spicy_invalid_input"
+  )
+  for (bad in list(1, character(), NA_character_, "", c(paths[[1]], NA))) {
+    expect_error(
+      code_book(d, data_files = bad),
+      "`data_files` must be NULL or a character vector",
+      class = "spicy_invalid_input"
+    )
+  }
+})
+
+test_that("checksum gives the SHA-256 checksum of each file", {
+  skip_on_cran()
+  skip_if(getRversion() < "4.5.0", "tools::sha256sum() needs R 4.5.0")
+  paths <- cb_files()
+  cb <- code_book(data.frame(q = 1:3), data_files = paths, checksum = TRUE)
+  f <- cb$header$data_files
+  expect_identical(f$algorithm, rep("SHA-256", 3))
+  expect_identical(
+    f$checksum[[1]],
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  )
+  expect_true(all(nchar(f$checksum) == 64L))
+  # Each file, then its checksum, on a row of its own.
+  info <- code_book_info(cb$header)
+  files <- info[info$key %in% c("data_file", "checksum"), ]
+  expect_identical(nrow(files), 6L)
+  expect_identical(files$key, rep(c("data_file", "checksum"), 3))
+  expect_identical(files$field[[2]], "SHA-256 checksum")
+  expect_identical(files$value[[2]], f$checksum[[1]])
+  # The rows sit between the counts and the notes.
+  expect_identical(
+    info$key,
+    c(
+      "title",
+      "date",
+      "observations",
+      "variables",
+      rep(c("data_file", "checksum"), 3),
+      "note"
+    )
+  )
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book_info(
+    code_book(
+      data.frame(q = 1),
+      data_files = paths[[1]],
+      checksum = TRUE
+    )$header
+  )
+  expect_identical(fr$field[fr$key == "checksum"], "Empreinte SHA-256")
+})
+
+test_that("before R 4.5.0, checksum falls back on MD5 and says so", {
+  skip_on_cran()
+  local_mocked_bindings(code_book_has_sha256 = function() FALSE)
+  paths <- cb_files()
+  cb <- code_book(data.frame(q = 1:3), data_files = paths[[1]], checksum = TRUE)
+  f <- cb$header$data_files
+  expect_identical(f$algorithm, "MD5")
+  expect_identical(f$checksum, "900150983cd24fb0d6963f7d28e17f72")
+  out <- capture.output(print(cb))
+  expect_true("MD5 checksum: 900150983cd24fb0d6963f7d28e17f72" %in% out)
+})
+
+test_that("checksum is TRUE or FALSE, and TRUE needs data_files", {
+  skip_on_cran()
+  d <- data.frame(q = 1:3)
+  expect_error(
+    code_book(d, checksum = TRUE),
+    "`checksum = TRUE` needs `data_files`",
+    class = "spicy_invalid_input"
+  )
+  paths <- cb_files()
+  for (bad in list(NA, "yes", c(TRUE, FALSE), 1)) {
+    expect_error(
+      code_book(d, data_files = paths, checksum = bad),
+      "`checksum` must be TRUE or FALSE",
+      class = "spicy_invalid_input"
+    )
+  }
+})
+
+test_that("the data files and their checksums reach the Excel file", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  skip_if(getRversion() < "4.5.0", "tools::sha256sum() needs R 4.5.0")
+  paths <- cb_files()
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  code_book(
+    data.frame(q = 1:3),
+    data_files = paths[1:2],
+    checksum = TRUE,
+    output = path
+  )
+  info <- openxlsx2::read_xlsx(path, sheet = 1)
+  expect_identical(
+    info$Field[5:8],
+    c("Data file", "SHA-256 checksum", "Data file", "SHA-256 checksum")
+  )
+  expect_identical(info$Value[[5]], "abc.csv (CSV, 3 B)")
+  expect_identical(
+    info$Value[[6]],
+    "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  )
+  # The two counts stay numbers in their rows, above the files.
+  counts <- openxlsx2::read_xlsx(
+    path,
+    sheet = 1,
+    dims = "B4:B5",
+    col_names = FALSE
+  )
+  expect_identical(counts[[1]], c(3, 1))
 })

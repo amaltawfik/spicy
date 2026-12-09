@@ -11,6 +11,9 @@ code_book(
   subtitle = NULL,
   authors = NULL,
   notes = NULL,
+  unweighted_note = TRUE,
+  data_files = NULL,
+  checksum = FALSE,
   source = NULL,
   values = 100,
   range = TRUE,
@@ -57,10 +60,40 @@ paragraph:
 \code{notes = c("Wave 3 only.", "- Weight: design weight.", "- BMI: kg/m2.")}.
 A note may carry \verb{*italics*}, \verb{**bold**}, and \code{`code`} (not
 nested), and a web address or a \verb{doi:} becomes a link. The PDF
-renders these, turns straight apostrophes into typographic ones and,
-in French, the space before \code{:}, \verb{;}, \code{!}, or \verb{?} into a non-breaking
-space; the console and the Excel file show the words without the
+renders these and turns straight apostrophes into typographic ones.
+In French, it also sets the spaces of French typography: a
+non-breaking space before \verb{\%} and inside guillemets, added
+when none is typed, a non-breaking space in place of the space typed
+before \code{:}, and a narrow one in place of the space typed before \verb{;},
+\code{!}, or \verb{?}, and the narrow one everywhere under
+\code{spicy_style(punct_space = "narrow")}, set through
+\code{options(spicy.style)}; code and web addresses keep their characters. The
+console and the Excel file show the words as typed, without the
 marks.}
+
+\item{unweighted_note}{The sentence under the facts of the codebook
+saying that its counts and percentages are unweighted: \code{TRUE} (the
+default) shows it, \code{FALSE} leaves it out (a register, an
+administrative file, data without a sampling design), and a single
+character string replaces it, with the markup of \code{notes}. The
+console, the Excel file, and the PDF follow the same setting.}
+
+\item{data_files}{Character vector of the paths of the data files the
+codebook describes, which must exist. Each file has a row in the
+facts of the codebook: its name without the directory, its format
+read off the extension (R, CSV, TSV, SPSS, Stata, SAS, Excel, ODS,
+Parquet, Feather; the name alone for any other), and its size, in
+units of 1000 bytes. Two files cannot share a name. \code{NULL} (the
+default) names no file.}
+
+\item{checksum}{Logical. If \code{TRUE}, each file of \code{data_files} has a
+row with its SHA-256 checksum (MD5 before R 4.5.0, which added
+\code{\link[tools:sha256sum]{tools::sha256sum()}}; the row names the algorithm), which a reader
+checks with \code{Get-FileHash} on Windows, \verb{shasum -a 256} on macOS, or
+\code{tools::sha256sum()}. The checksum attests the file, not the data:
+a CSV file opened and saved again in a spreadsheet, or an RDS file
+written with another compression, has another checksum. Defaults to
+\code{FALSE}; \code{TRUE} needs \code{data_files}.}
 
 \item{source}{Named character vector mapping the current column names to
 the codes they had in the source file, the vector
@@ -144,8 +177,14 @@ A \code{spicy_codebook} object, returned invisibly when \code{output} is
 given: a list with
 \describe{
 \item{\code{header}}{A list: \code{title}, \code{subtitle}, \code{authors} (a tibble with
-\code{name}, \code{affiliation}, and \code{orcid}), \code{date}, \code{n_obs}, \code{n_vars},
-\code{notes} (blank notes dropped), and \code{declared_missing}, a tibble of
+\code{name}, \code{affiliation}, and \code{orcid}), \code{date} (of the call to
+\code{code_book()}), \code{n_obs}, \code{n_vars}, \code{notes} (blank notes dropped),
+\code{unweighted_note} (the sentence on the unweighted counts, \code{NA}
+under \code{unweighted_note = FALSE}), \code{data_files}, a tibble of the
+files of \code{data_files} (\code{name}, \code{format}, \code{NA} for an extension it
+does not know, \code{size} in bytes, and
+\code{algorithm} and \code{checksum}, \code{NA} under \code{checksum = FALSE}), and
+\code{declared_missing}, a tibble of
 the declared missing values found in the data and, under
 \code{factor_levels = "all"}, of the declared codes no observation
 carries, sorted by code then label (\code{code}, \code{label}, \code{variables},
@@ -186,7 +225,8 @@ prints as the list of variables, and \code{output} writes it to an Excel
 workbook or to a PDF.
 
 Counts and percentages are unweighted: they describe the data file and
-are not estimates for a population.
+are not estimates for a population. The codebook says so unless
+\code{unweighted_note = FALSE}.
 }
 \details{
 The type of a variable is read off its R class, never guessed: a factor
@@ -229,9 +269,12 @@ makes the list fit the console; the object keeps the labels whole.
 
 The workbook has three worksheets, named in the language of the
 codebook. The first, \code{codebook}, holds the header as field-value pairs:
-title, subtitle, one row per author, date, numbers of observations and
-variables, declared missing values, notes, and the versions of spicy and
-R that wrote it, with the date and time of writing. The other two,
+title, subtitle, one row per author, the date the codebook was
+generated on, numbers of observations and variables, the data files
+and their checksums, declared missing values, notes, and the versions
+of spicy and R that wrote it, with the date and time of writing. Its
+title, in the properties of the file, is the one of the PDF. The other
+two,
 \code{variables} and \code{values}, hold the two tables of the object from the
 first row, under the column headers the console and the PDF show
 (\code{code} is "Value", \code{n_valid} "Valid"), with a frozen header and
@@ -253,8 +296,12 @@ The PDF opens on a cover: the word "Codebook" above the title (unless
 the title already contains it), the subtitle, the authors with their
 affiliations and ORCID addresses, the date, and at the foot the
 versions of spicy and R that made it. A page about the data follows
-(numbers of observations and variables, then the notes and the declared
-missing values), then the list of variables with the page of each.
+(numbers of observations and variables, the data files and their
+checksums, the date the codebook was generated on, then the notes and
+the declared missing values), then the list of variables with the page
+of each. The title of the document, which a PDF reader shows in its
+tab and in the properties of the file, is "Codebook", the title, and
+the subtitle.
 
 One sheet per variable comes next, under the heading "Variable sheets":
 a dark band with the position, name, and type (a name over 45

@@ -62,6 +62,11 @@ test_that("the Typst source is the template, then the codebook as literals", {
     cat(src[-seq_along(tpl)], sep = "\n"),
     transform = function(x) {
       x <- sub("date: \"[^\"]+\"", "date: \"<date>\"", x)
+      x <- sub(
+        "(key: \"generated_on\", field: \"[^\"]+\", value: )\"[^\"]+\"",
+        "\\1\"<date>\"",
+        x
+      )
       sub("\"spicy [^\"]+\"", "\"spicy <version>, R <version>\"", x)
     }
   )
@@ -84,6 +89,256 @@ test_that("the running header and the cover say Codebook once", {
   expect_identical(none$header, "Codebook")
   expect_identical(none$genre, "Codebook")
   expect_true(is.na(none$title))
+})
+
+test_that("the title of the document adds the subtitle", {
+  skip_on_cran()
+  title <- function(...) {
+    code_book_typst_data(code_book(data.frame(x = 1:2), ...))$data$doc_title
+  }
+  expect_identical(
+    title(title = "Social health survey", subtitle = "Wave 1"),
+    "Codebook – Social health survey – Wave 1"
+  )
+  expect_identical(
+    title(title = "Social health survey"),
+    "Codebook – Social health survey"
+  )
+  expect_identical(
+    title(title = "The CODEBOOK of 2026", subtitle = "Wave 2"),
+    "The CODEBOOK of 2026 – Wave 2"
+  )
+  expect_identical(
+    title(title = NULL, subtitle = "Wave 3"),
+    "Codebook – Wave 3"
+  )
+  expect_identical(title(), "Codebook")
+  tpl <- readLines(system.file("typst", "codebook.typ", package = "spicy"))
+  expect_true(any(grepl(
+    "set document(title: data.doc_title,",
+    tpl,
+    fixed = TRUE
+  )))
+})
+
+test_that("the facts end on the date in words, and the colophon is found by key", {
+  skip_on_cran()
+  cb <- code_book(data.frame(x = 1:2))
+  cb$header$date <- as.Date("2026-10-01")
+  meta <- code_book_typst_data(cb)$data$meta
+  expect_identical(
+    meta$key,
+    c("observations", "variables", "generated_on", "generated_with")
+  )
+  expect_identical(meta$field[[3]], "Generated on")
+  expect_identical(meta$value[[3]], "1 October 2026")
+  expect_identical(meta$code, rep(FALSE, 4))
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book(data.frame(x = 1:2))
+  fr$header$date <- as.Date("2026-10-01")
+  meta <- code_book_typst_data(fr)$data$meta
+  expect_identical(meta$field[[3]], "Généré le")
+  expect_identical(meta$value[[3]], "1er octobre 2026")
+  # Rows added to the facts must not move the colophon of the cover.
+  tpl <- readLines(system.file("typst", "codebook.typ", package = "spicy"))
+  expect_false(any(grepl("data.meta.last()", tpl, fixed = TRUE)))
+  expect_true(any(grepl(
+    "data.meta.find(m => m.key == \"generated_with\")",
+    tpl,
+    fixed = TRUE
+  )))
+})
+
+test_that("the data files and their checksums reach the facts of the PDF", {
+  skip_on_cran()
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "abc.csv")
+  writeBin(charToRaw("abc"), path)
+  meta <- code_book_typst_data(code_book(
+    data.frame(x = 1:2),
+    data_files = path,
+    checksum = TRUE
+  ))$data$meta
+  expect_identical(
+    meta$key,
+    c(
+      "observations",
+      "variables",
+      "data_file",
+      "checksum",
+      "generated_on",
+      "generated_with"
+    )
+  )
+  expect_identical(meta$value[[3]], "abc.csv (CSV, 3 B)")
+  # Only the checksum is set in the code font.
+  expect_identical(meta$code, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE))
+})
+
+test_that("French typography spaces the notes of the PDF, not code or addresses", {
+  skip_on_cran()
+  nb <- "\u00a0"
+  thin <- "\u202f"
+  fr <- code_book_typo_fr
+  # Before %, and inside guillemets: added when not typed.
+  expect_identical(fr("50% et 12 %"), paste0("50", nb, "% et 12", nb, "%"))
+  expect_identical(
+    fr("«mot» et « mot »"),
+    paste0("«", nb, "mot", nb, "» et «", nb, "mot", nb, "»")
+  )
+  # Before : a no-break space, before ; ! ? a narrow one, in place of the
+  # typed space only.
+  expect_identical(
+    fr("Note : a ; b ! c ? d: e;"),
+    paste0(
+      "Note",
+      nb,
+      ": a",
+      thin,
+      "; b",
+      thin,
+      "! c",
+      thin,
+      "? d: e",
+      thin,
+      ";"
+    )
+  )
+  # Already spaced: unchanged, but a no-break space typed before ; ! ?
+  # becomes the narrow one.
+  done <- paste0("a", nb, ": 5", nb, "% b", thin, "? «", thin, "c", thin, "»")
+  expect_identical(fr(done), done)
+  expect_identical(fr(paste0("a", nb, "; b")), paste0("a", thin, "; b"))
+  # Under the narrow lever of spicy_style(), every space is the narrow one.
+  withr::with_options(
+    list(spicy.style = spicy_style(punct_space = "narrow")),
+    expect_identical(
+      fr("50% : «mot» ; `a :b`"),
+      paste0(
+        "50",
+        thin,
+        "%",
+        thin,
+        ": «",
+        thin,
+        "mot",
+        thin,
+        "»",
+        thin,
+        "; `a :b`"
+      )
+    )
+  )
+  # Before ; ! ? the narrow space is added when none is typed, before a
+  # space, the end of the text or a closing mark.
+  expect_identical(
+    fr("Oui; non! Pourquoi? (vraiment?) «ah!»"),
+    paste0(
+      "Oui",
+      thin,
+      "; non",
+      thin,
+      "! Pourquoi",
+      thin,
+      "? (vraiment",
+      thin,
+      "?) «",
+      nb,
+      "ah",
+      thin,
+      "!",
+      nb,
+      "»"
+    )
+  )
+  # A word or "=" after the mark, or no word before it: not punctuation.
+  expect_identical(fr("see ?sochealth, x != y"), "see ?sochealth, x != y")
+  expect_identical(fr("a;b"), "a;b")
+  # A run of marks takes one space, before its first mark.
+  expect_identical(
+    fr("Quoi !? Non?!"),
+    paste0("Quoi", thin, "!? Non", thin, "?!")
+  )
+  # A mark right after a code span is spaced as after a word.
+  expect_identical(
+    fr("Poids : `w`; suite"),
+    paste0("Poids", nb, ": `w`", thin, "; suite")
+  )
+  # Code, web addresses and DOIs keep their characters.
+  expect_identical(fr("`50% ; x`"), "`50% ; x`")
+  expect_identical(
+    fr("https://a.org/b%20c?d=1 : ici"),
+    paste0("https://a.org/b%20c?d=1", nb, ": ici")
+  )
+  expect_identical(fr("doi:10.1000/x%y ok"), "doi:10.1000/x%y ok")
+  expect_identical(fr(c(NA, "")), c(NA, ""))
+  expect_identical(fr(character()), character())
+
+  # The notes and the sentence on unweighted counts, in French only.
+  note <- "Taux de 50% ; voir `a %`."
+  en <- code_book_typst_data(code_book(
+    data.frame(x = 1),
+    notes = note,
+    unweighted_note = "Register: 100%."
+  ))
+  expect_identical(en$data$notes$text, note)
+  expect_identical(en$strings$unweighted, "Register: 100%.")
+  withr::local_options(spicy.language = "fr")
+  cb <- code_book(data.frame(x = 1), notes = paste("-", note))
+  d <- code_book_typst_data(cb)
+  expect_identical(
+    d$data$notes$text,
+    paste0("Taux de 50", nb, "%", thin, "; voir `a %`.")
+  )
+  expect_true(d$data$notes$bullet)
+  # The object and the console keep the note as typed.
+  expect_identical(cb$header$notes, paste("-", note))
+  # The French sentence carries its space already.
+  expect_identical(d$strings$unweighted, spicy_str("note_codebook_unweighted"))
+  mine <- code_book(data.frame(x = 1), unweighted_note = "Registre : 100%.")
+  expect_identical(
+    code_book_typst_data(mine)$strings$unweighted,
+    paste0("Registre", nb, ": 100", nb, "%.")
+  )
+})
+
+test_that("the new facts, the title and the French notes compile", {
+  skip_without_quarto()
+  skip_if_not_installed("pdftools")
+  skip_if(getRversion() < "4.5.0", "tools::sha256sum() needs R 4.5.0")
+  dir <- withr::local_tempdir()
+  data <- file.path(dir, "abc.csv")
+  writeBin(charToRaw("abc"), data)
+  pdf <- file.path(dir, "cb.pdf")
+  withr::with_options(
+    list(spicy.language = "fr"),
+    code_book(
+      data.frame(x = 1:2),
+      title = "Survey",
+      subtitle = "Wave 2",
+      notes = c("Taux de 50% ; «mot» !", "- `a %` : https://a.org/b%20c"),
+      unweighted_note = "Registre : **tous** les résidents.",
+      data_files = data,
+      checksum = TRUE,
+      font_size = 24,
+      output = pdf
+    )
+  )
+  expect_identical(
+    pdftools::pdf_info(pdf)$keys$Title,
+    "Codebook – Survey – Wave 2"
+  )
+  text <- pdftools::pdf_text(pdf)
+  # The colophon of the cover, though rows follow the counts.
+  expect_match(text[[1]], "Généré avec spicy")
+  expect_match(text[[2]], "abc.csv")
+  # The checksum stays within the page at the largest text size.
+  sha <- "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+  words <- pdftools::pdf_data(pdf)[[2]]
+  hit <- words[words$text == sha, ]
+  expect_identical(nrow(hit), 1L)
+  width <- pdftools::pdf_pagesize(pdf)$width[[2]]
+  expect_lte(hit$x + hit$width, width - 0.98 * 72)
 })
 
 test_that("a note typed with a dash or an asterisk is a list item", {

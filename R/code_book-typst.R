@@ -138,13 +138,32 @@ code_book_typst_data <- function(cb) {
   # it on the cover, unless the title already says it.
   word <- spicy_str("title_codebook")
   says <- grepl(tolower(word), tolower(h$title), fixed = TRUE)
-  header <- if (is.na(h$title)) {
-    word
-  } else if (says) {
-    h$title
-  } else {
-    paste(word, "\u2013", h$title)
-  }
+  header <- code_book_doc_title(h, subtitle = FALSE)
+  lang <- attr(cb, "language", exact = TRUE)
+  # French typography in the text the user types, the notes and the
+  # sentence that replaces the one on unweighted counts.
+  typo <- if (identical(lang, "fr")) code_book_typo_fr else identity
+  unweighted <- h$unweighted_note %||% spicy_str("note_codebook_unweighted")
+  meta <- rbind(
+    data.frame(
+      key = c("observations", "variables"),
+      field = c(spicy_str("row_observations"), spicy_str("row_variables")),
+      value = as.character(c(h$n_obs, h$n_vars))
+    ),
+    code_book_file_rows(h$data_files, mark),
+    # The cover takes its colophon from the row keyed "generated_with".
+    data.frame(
+      key = c("generated_on", "generated_with"),
+      field = c(spicy_str("row_generated_on"), spicy_str("row_generated_with")),
+      value = c(
+        code_book_cover_date(h$date),
+        sprintf("spicy %s, R %s", getNamespaceVersion("spicy"), getRversion())
+      )
+    )
+  )
+  # A checksum is set in the code font, at a size that keeps its 64
+  # characters on one line.
+  meta$code <- meta$key == "checksum"
   stat_cols <- intersect(
     c("min", "max", "mean", "sd", "median", "earliest", "latest"),
     names(v)
@@ -261,7 +280,7 @@ code_book_typst_data <- function(cb) {
   })
   dm <- h$declared_missing
   data <- list(
-    lang = attr(cb, "language", exact = TRUE),
+    lang = lang,
     paper = if (look$paper == "letter") "us-letter" else "a4",
     index_columns = look$index_columns,
     font = look$font,
@@ -272,23 +291,14 @@ code_book_typst_data <- function(cb) {
     title = h$title,
     subtitle = h$subtitle,
     header = header,
+    # The title of the document, in the properties of the PDF.
+    doc_title = code_book_doc_title(h),
     authors = h$authors,
     date = code_book_cover_date(h$date),
-    meta = data.frame(
-      field = vapply(
-        c("row_observations", "row_variables", "row_generated_with"),
-        spicy_str,
-        ""
-      ),
-      value = c(
-        h$n_obs,
-        h$n_vars,
-        sprintf("spicy %s, R %s", getNamespaceVersion("spicy"), getRversion())
-      )
-    ),
+    meta = meta,
     # A note typed "- " or "* " is a list item, any other a paragraph.
     notes = data.frame(
-      text = sub("^[-*] +", "", h$notes),
+      text = typo(sub("^[-*] +", "", h$notes)),
       bullet = grepl("^[-*] ", h$notes)
     ),
     # One dictionary per declared code; its variables as an array, so that
@@ -316,7 +326,8 @@ code_book_typst_data <- function(cb) {
       marker = spicy_str("marker_declared_missing"),
       missing = spicy_str("header_marker_missing"),
       notes = spicy_str("row_notes"),
-      unweighted = spicy_str("note_codebook_unweighted"),
+      # NA, `none` in Typst, under `unweighted_note = FALSE`.
+      unweighted = typo(unweighted),
       continued = spicy_str("note_codebook_continued"),
       about = spicy_str("title_codebook_about"),
       list = spicy_str("title_codebook_list"),
@@ -379,5 +390,83 @@ code_book_cover_date <- function(date) {
     if (day == 1L) first else as.character(day),
     months[[as.integer(format(date, "%m"))]],
     format(date, "%Y")
+  )
+}
+
+
+# The title of the document, in the properties of the PDF and of the Excel
+# file: "Codebook - <title> - <subtitle>", with en dashes. "Codebook" once:
+# not before a title that says it, alone without a title. Without the
+# subtitle, the running header of the PDF.
+code_book_doc_title <- function(h, subtitle = TRUE) {
+  word <- spicy_str("title_codebook")
+  out <- if (is.na(h$title)) {
+    word
+  } else if (grepl(tolower(word), tolower(h$title), fixed = TRUE)) {
+    h$title
+  } else {
+    paste(word, "\u2013", h$title)
+  }
+  if (subtitle && !is.na(h$subtitle)) {
+    out <- paste(out, "\u2013", h$subtitle)
+  }
+  out
+}
+
+
+# French typography of a text typed by the user, for the PDF (Lexique des
+# regles typographiques de l'Imprimerie nationale): a no-break space before
+# "%" and inside guillemets, added when none is typed; a no-break space in
+# place of the space typed before ":"; a narrow no-break space before ";",
+# "!" and "?", in place of a space or a no-break space, or added when none
+# is typed, when the mark ends a word and comes before a space, the end of
+# the text or a closing mark. "see ?sochealth", "x != y" and "a;b" are left
+# alone, and so is a no-break space the user typed elsewhere. Under
+# `spicy_style(punct_space = "narrow")`, every space set here is the narrow
+# one, as in the strings of spicy (`.punct_space()`). Code spans, web
+# addresses and DOIs, as the template reads them, keep their characters.
+code_book_typo_fr <- function(x) {
+  keep <- paste0(
+    "`[^`]+`",
+    "|https?://\\S*[^\\s.,;:)]",
+    "|doi:\\s*10\\.[0-9]{4,9}/\\S*[^\\s.,;:)]"
+  )
+  fix <- function(s) {
+    s <- gsub("([^\\s\u00a0\u202f]) ?%", "\\1\u00a0%", s, perl = TRUE)
+    s <- gsub("\u00ab *(?![\u00a0\u202f])", "\u00ab\u00a0", s, perl = TRUE)
+    s <- gsub("(?<![\u00a0\u202f ]) *\u00bb", "\u00a0\u00bb", s, perl = TRUE)
+    s <- gsub(" +:(?![[:alnum:]_])", "\u00a0:", s, perl = TRUE)
+    s <- gsub(
+      "([^\\s\u00a0\u202f])[ \u00a0]*([;!?]+)(?=\\s|$|[\u00a0\u202f)\u00bb\"\u201d])",
+      "\\1\u202f\\2",
+      s,
+      perl = TRUE
+    )
+    # A mark right after a code span or an address is spaced as after a
+    # word: the pieces after the first follow one.
+    after <- seq_along(s) > 1L
+    s[after] <- sub(
+      "^[ \u00a0]*([;!?]+)(?=\\s|$|[\u00a0\u202f)\u00bb\"\u201d])",
+      "\u202f\\1",
+      s[after],
+      perl = TRUE
+    )
+    vapply(s, .punct_space, character(1), USE.NAMES = FALSE)
+  }
+  vapply(
+    enc2utf8(x),
+    function(s) {
+      if (is.na(s)) {
+        return(s)
+      }
+      m <- gregexpr(keep, s, perl = TRUE)
+      regmatches(s, m, invert = TRUE) <- lapply(
+        regmatches(s, m, invert = TRUE),
+        fix
+      )
+      s
+    },
+    character(1),
+    USE.NAMES = FALSE
   )
 }

@@ -100,8 +100,22 @@
   let wide(word, body) = (table.cell(colspan: 3, align: left, context grid(
     columns: (calc.max(..keys.map(k => measure(hdr(k)).width)), 1fr), column-gutter: 10pt,
     align: left + top, hdr(word), body)),)
+  // The markup of the text the user types, the notes and the sentence on
+  // unweighted counts: a typographic apostrophe, `code`, *italic*,
+  // **bold** (a later rule applies first, so the bold pair is read before
+  // a single asterisk; emphasis does not nest), and a link on a web
+  // address or a DOI. R has already set the spaces of French typography.
+  let marked(body) = {
+    show "'": "\u{2019}"
+    show regex("`[^`]+`"): it => mono(it.text.slice(1, -1))
+    show regex("\\*[^*\\s][^*]*\\*"): it => emph(it.text.slice(1, -1))
+    show regex("\\*\\*[^*]+\\*\\*"): it => strong(it.text.slice(2, -2))
+    show regex("https?://[^\\s]*[^\\s.,;:)]"): it => link(it.text, text(fill: c.accent, it.text))
+    show regex("doi:\\s*10\\.[0-9]{4,9}/[^\\s]*[^\\s.,;:)]"): it => link("https://doi.org/" + it.text.slice(4).trim(), text(fill: c.accent, it.text))
+    body
+  }
 
-  set document(title: data.header, author: data.authors.map(a => a.name))
+  set document(title: data.doc_title, author: data.authors.map(a => a.name))
   // No ligatures: New Computer Modern would turn a "--" or "''" into a dash or a quote.
   set text(font: data.font, size: base, fill: c.text, lang: data.lang,
            ligatures: false, top-edge: "ascender", bottom-edge: "descender")
@@ -186,7 +200,7 @@
     v(size.cover-block + 6pt)
     text(base, fill: c.muted, data.date)
     // The cover carries identity only; the colophon names what produced it.
-    let made = data.meta.last()
+    let made = data.meta.find(m => m.key == "generated_with")
     place(bottom + center, text(base - 2pt, fill: c.muted, made.field + " " + made.value))
   }
   pagebreak()
@@ -196,27 +210,22 @@
   table(
     columns: (size.about-field, 1fr), stroke: (x, y) => (bottom: rule),
     inset: (x, y) => (left: if x == 0 { 0pt } else { 5pt }, right: 5pt, y: 4pt), align: left + top,
-    ..data.meta.map(m => (hdr(m.field), m.value)).flatten(),
+    // A checksum in the code font, at most 8pt: its 64 characters stay on
+    // one line of the value column, whatever the size of the text.
+    ..data.meta.map(m => (hdr(m.field), if m.code { mono(size: calc.min(0.8 * base, 8pt), m.value) } else { m.value })).flatten(),
   )
-  v(size.gap)
-  text(base - 1pt, style: "italic", fill: c.muted, s.unweighted)
+  // The sentence on unweighted counts, unless `unweighted_note = FALSE`.
+  if s.unweighted != none {
+    v(size.gap)
+    text(base - 1pt, style: "italic", fill: c.muted, marked(s.unweighted))
+  }
   if data.notes.len() > 0 {
     heading(level: 2, s.notes)
     // A note is a paragraph; consecutive list items make one list. The
     // notes take the width of the text, as in the codebooks of the data
-    // archives, with a typographic apostrophe and, in French, a
-    // non-breaking space before : ; ! ?
+    // archives.
     set list(indent: 0pt, body-indent: 6pt, spacing: 5pt)
-    show regex(" [:;!?]"): it => if data.lang == "fr" { "\u{a0}" + it.text.slice(1) } else { it }
-    show "'": "\u{2019}"
-    // The markup of a note: `code`, *italic*, **bold** (a later rule
-    // applies first, so the bold pair is read before a single asterisk;
-    // emphasis does not nest), and a link on a web address or a DOI.
-    show regex("`[^`]+`"): it => mono(it.text.slice(1, -1))
-    show regex("\\*[^*\\s][^*]*\\*"): it => emph(it.text.slice(1, -1))
-    show regex("\\*\\*[^*]+\\*\\*"): it => strong(it.text.slice(2, -2))
-    show regex("https?://[^\\s]*[^\\s.,;:)]"): it => link(it.text, text(fill: c.accent, it.text))
-    show regex("doi:\\s*10\\.[0-9]{4,9}/[^\\s]*[^\\s.,;:)]"): it => link("https://doi.org/" + it.text.slice(4).trim(), text(fill: c.accent, it.text))
+    show: marked
     for n in data.notes { if n.bullet { list.item(n.text) } else { par(n.text) } }
   }
   if data.declared.len() > 0 {

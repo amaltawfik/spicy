@@ -8,7 +8,7 @@
       Jane Doe – HESAV
       Bob
       
-      Date: 2026-10-07
+      Generated on: 2026-10-07
       Observations: 6
       Variables: 6
       Declared missing value: 8 = DK (2 variables)
@@ -35,7 +35,7 @@
       Codebook
       Jane Doe – HESAV
       
-      Date : 2026-10-07
+      Généré le : 2026-10-07
       Observations : 6
       Variables : 2
       Valeur manquante déclarée : 8 = DK (1 variable)

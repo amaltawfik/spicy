@@ -189,6 +189,163 @@ validate_code_book_notes <- function(notes, call = rlang::caller_env()) {
 }
 
 
+# The sentence on the unweighted counts, in the language of the codebook:
+# the default under TRUE, NA under FALSE, or the text given in its place.
+code_book_unweighted_note <- function(x, call = rlang::caller_env()) {
+  if (isTRUE(x)) {
+    return(spicy_str("note_codebook_unweighted"))
+  }
+  if (isFALSE(x)) {
+    return(NA_character_)
+  }
+  if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(trimws(x))) {
+    spicy_abort(
+      "`unweighted_note` must be TRUE, FALSE, or a single non-empty character string.",
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  x
+}
+
+
+# The data files the codebook describes, written before it: one row each,
+# with the name without its directory, which would show the user's tree,
+# the format read off the extension, the size in bytes and, under
+# `checksum`, the checksum of the file and its algorithm.
+code_book_data_files <- function(
+  data_files,
+  checksum,
+  call = rlang::caller_env()
+) {
+  validate_varlist_logical(checksum, "checksum", call = call)
+  if (is.null(data_files)) {
+    if (checksum) {
+      spicy_abort(
+        c(
+          "`checksum = TRUE` needs `data_files`.",
+          "i" = "The checksum is the one of each file of `data_files`."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+    return(tibble::tibble(
+      name = character(),
+      format = character(),
+      size = numeric(),
+      algorithm = character(),
+      checksum = character()
+    ))
+  }
+  if (
+    !is.character(data_files) ||
+      !length(data_files) ||
+      anyNA(data_files) ||
+      !all(nzchar(trimws(data_files)))
+  ) {
+    spicy_abort(
+      "`data_files` must be NULL or a character vector of file paths.",
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  absent <- data_files[!file.exists(data_files) | dir.exists(data_files)]
+  if (length(absent) > 0L) {
+    spicy_abort(
+      c(
+        "`data_files` must name files that exist: write them before the codebook.",
+        "x" = paste0(
+          "No such file: ",
+          paste(.quote_val(absent), collapse = ", "),
+          "."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  name <- basename(data_files)
+  twice <- unique(name[duplicated(name)])
+  if (length(twice) > 0L) {
+    spicy_abort(
+      c(
+        "`data_files` must not hold two files of the same name: the codebook shows names without their directory.",
+        "x" = paste0(
+          "Named twice: ",
+          paste(.quote_val(twice), collapse = ", "),
+          "."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  hash <- if (checksum) code_book_checksum(data_files)
+  tibble::tibble(
+    name = name,
+    format = code_book_file_format(name),
+    size = as.numeric(file.size(data_files)),
+    algorithm = hash$algorithm %||% NA_character_,
+    checksum = hash$checksum %||% NA_character_
+  )
+}
+
+
+# The format of a data file, read off its extension; NA for an extension
+# the table does not hold. Names of formats, not translated.
+code_book_file_format <- function(name) {
+  formats <- c(
+    rds = "R",
+    rda = "R",
+    rdata = "R",
+    csv = "CSV",
+    csv.gz = "CSV",
+    tsv = "TSV",
+    sav = "SPSS",
+    zsav = "SPSS",
+    por = "SPSS",
+    dta = "Stata",
+    sas7bdat = "SAS",
+    xpt = "SAS",
+    xlsx = "Excel",
+    xls = "Excel",
+    ods = "ODS",
+    parquet = "Parquet",
+    feather = "Feather"
+  )
+  name <- tolower(name)
+  ext <- ifelse(
+    grepl("[.]csv[.]gz$", name),
+    "csv.gz",
+    tools::file_ext(name)
+  )
+  unname(formats[ext])
+}
+
+
+# Whether this R has tools::sha256sum(), which R 4.5.0 added. Apart so that
+# a test can stand in for an older R.
+code_book_has_sha256 <- function() {
+  exists("sha256sum", envir = asNamespace("tools"), inherits = FALSE)
+}
+
+
+# The checksums of the files: SHA-256, or MD5 before R 4.5.0, by name.
+code_book_checksum <- function(paths) {
+  if (code_book_has_sha256()) {
+    # Fetched by name: R CMD check on an R before 4.5.0 would report
+    # `tools::sha256sum` as missing.
+    hash <- getExportedValue("tools", "sha256sum")
+    algorithm <- "SHA-256"
+  } else {
+    hash <- tools::md5sum
+    algorithm <- "MD5"
+  }
+  list(algorithm = algorithm, checksum = unname(hash(paths)))
+}
+
+
 validate_code_book_values <- function(values, call = rlang::caller_env()) {
   # The released `values = TRUE / FALSE` switched the list of values on
   # and off; a logical would otherwise read as the count 1 or 0.

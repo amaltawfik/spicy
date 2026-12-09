@@ -353,6 +353,15 @@ output may still change.
 * French titles cover every model that `table_regression()` accepts, and
   the `jama` and `lancet` themes spell out "Moyenne" and "Médiane".
 
+### Codebook
+
+* `code_book()` gains `data_files`, the data files the codebook
+  describes: the header lists each with its format and its size.
+  `checksum = TRUE` adds the SHA-256 checksum of each file.
+
+* `code_book()` gains `unweighted_note`: `FALSE` drops the sentence on
+  unweighted counts, a string replaces it.
+
 ## Minor improvements and bug fixes
 
 ### All tables
@@ -434,6 +443,16 @@ output may still change.
 
 * `table_multiresponse()` labels the respondents who left the question
   blank "(No answer to the question)", as its note says.
+
+### Codebook
+
+* `code_book()` names its date row "Generated on", where it said "Date".
+  The PDF and the Excel file carry "Codebook – title – subtitle" as the
+  title in their properties.
+
+* In French, the notes of the PDF take a no-break space before "%" and
+  inside guillemets, and a narrow one before ";", "!", and "?", typed or
+  not.
 
 ### Regression tables
 

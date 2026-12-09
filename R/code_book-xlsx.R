@@ -6,7 +6,11 @@
 # colors of the PDF; the font is set only when `font` is given.
 code_book_write_xlsx <- function(cb, path, font = NULL) {
   h <- cb$header
-  info <- code_book_info(h, orcid = TRUE)
+  info <- code_book_info(
+    h,
+    orcid = TRUE,
+    mark = attr(cb, "decimal_mark", exact = TRUE) %||% "."
+  )
   info <- rbind(
     info,
     data.frame(
@@ -190,10 +194,11 @@ code_book_write_xlsx <- function(cb, path, font = NULL) {
     }
   }
   # Without authors the creator is "", not NULL: openxlsx2 would write the
-  # login of the session as creator and last modifier.
+  # login of the session as creator and last modifier. The title is the
+  # one of the PDF.
   wb <- openxlsx2::wb_set_properties(
     wb,
-    title = if (!is.na(h$title)) h$title,
+    title = code_book_doc_title(h),
     creator = paste(h$authors$name, collapse = "; ")
   )
   openxlsx2::wb_save(wb, file = path, overwrite = TRUE)

@@ -16,14 +16,16 @@
         title: "Survey \"2026\"",
         subtitle: "Wave 1",
         header: "Codebook – Survey \"2026\"",
+        doc_title: "Codebook – Survey \"2026\" – Wave 1",
         authors: (
           (name: "Jane Doe", affiliation: "HESAV", orcid: "0000-0002-1825-0097"),
         ),
         date: "<date>",
         meta: (
-          (field: "Observations", value: "5"),
-          (field: "Variables", value: "3"),
-          (field: "Generated with", value: "spicy <version>, R <version>"),
+          (key: "observations", field: "Observations", value: "5", code: false),
+          (key: "variables", field: "Variables", value: "3", code: false),
+          (key: "generated_on", field: "Generated on", value: "<date>", code: false),
+          (key: "generated_with", field: "Generated with", value: "spicy <version>, R <version>", code: false),
         ),
         notes: (
           (text: "Coded with # and \\.", bullet: false),

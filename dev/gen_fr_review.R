@@ -587,7 +587,7 @@ if (!setequal(REG$key, names(EN)) || anyDuplicated(REG$key)) {
     "header_position",
     "header_type",
     "header_source",
-    "row_date",
+    "cell_data_file",
     "row_observations",
     "row_variables",
     "row_note",

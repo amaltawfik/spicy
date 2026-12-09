@@ -1813,13 +1813,23 @@
   row_title = "Title",
   row_subtitle = "Subtitle",
   row_author = "Author",
-  row_date = "Date",
+  # The date of the call to code_book(): ISO 8601 in the console and the
+  # Excel file, in words in the PDF.
+  row_generated_on = "Generated on",
   # The cover dates the document in words, in its own language, whatever
   # the locale of the machine: the month names, and the first of the month.
   cover_months = "January|February|March|April|May|June|July|August|September|October|November|December",
   cover_day_first = "1",
   row_observations = "Observations",
   row_variables = "Variables",
+  # A file of `data_files`: its name, then its format and its size,
+  # "survey.sav (SPSS, 1.2 MB)". The units of the size go by 1000 bytes,
+  # from the byte up. The checksum row names its algorithm: "SHA-256
+  # checksum".
+  row_data_file = "Data file",
+  cell_data_file = "%s (%s)",
+  cell_file_units = "B|kB|MB|GB|TB",
+  row_checksum = "%s checksum",
   row_declared_missing = "Declared missing value",
   row_note = "Note",
   row_generated_with = "Generated with",
