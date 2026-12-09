@@ -3148,6 +3148,7 @@ table_regression <- function(
         use_ame_satterthwaite = use_ame_satt,
         cluster_name = cluster_name_list[i],
         re_ci = re_ci_val,
+        show_re = isTRUE(show_re),
         tau = tau,
         at_time = at_time,
         df = df_list[[i]]

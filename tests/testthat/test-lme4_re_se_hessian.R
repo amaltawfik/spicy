@@ -712,6 +712,34 @@ test_that("a structured lme4 covariance: its own note", {
   )
 })
 
+test_that("show_re = FALSE does not compute the Hessian, unless `df` reads it", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("numDeriv")
+  fit <- lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy)
+  flat <- function(...) .flat_out(table_regression(fit, ...))
+  out_re <- flat(show_re = FALSE)
+  out_df <- flat(show_re = FALSE, df = Inf)
+  calls <- 0L
+  local_mocked_bindings(.merMod_re_sdcor_vcov = function(fit) {
+    calls <<- calls + 1L
+    "hessian"
+  })
+  # Nothing reads the SE and CI of rows the table does not draw.
+  expect_identical(flat(show_re = FALSE), out_re)
+  expect_identical(calls, 0L)
+  # `df` keeps them: its note reads whether the table has other tests.
+  invisible(flat(show_re = FALSE, df = Inf))
+  expect_identical(calls, 1L)
+  invisible(flat())
+  expect_identical(calls, 2L)
+  # A frame built outside a table keeps every cell.
+  invisible(as_regression_frame(fit))
+  expect_identical(calls, 3L)
+  expect_false(spicy:::.re_se_skipped())
+  expect_true(nzchar(out_df))
+})
+
 test_that("the note names only the affected model, and not under profile", {
   ok <- list(info = list(extras = list()))
   nb <- list(info = list(extras = list(re_se_unavailable = "dispersion")))
