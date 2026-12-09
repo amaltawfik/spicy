@@ -1382,11 +1382,11 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 
 # The normal form of a warning, for the comparison of the warnings of a
 # reduced refit with those of the reference: whitespace collapsed and
-# every number written "#", so that "Loglik converged before variable 2"
-# and "... variable 1" (the numbering moves with the terms removed) are
-# one warning.
+# every number, or list of numbers, written "#", so that "Loglik
+# converged before variable 1,2" and "... variable 2" (the numbering moves
+# with the terms removed) are one warning.
 .ml_warning_key <- function(x) {
-  gsub("[0-9]+", "#", gsub("\\s+", " ", trimws(x)))
+  gsub("[0-9]+([ ,]+[0-9]+)*", "#", gsub("\\s+", " ", trimws(x)))
 }
 
 # The Type II likelihood-ratio test of `term_label`: the fit refitted

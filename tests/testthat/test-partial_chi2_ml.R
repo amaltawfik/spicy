@@ -1466,3 +1466,62 @@ test_that("a singular matrix says so under any variance; the note names the test
     fixed = TRUE
   )
 })
+
+test_that("a list of numbers in a warning is one number in its key", {
+  skip_on_cran()
+  # Two coefficients diverge in the model, one in a refit that keeps it.
+  expect_identical(
+    .ml_warning_key(
+      "Loglik converged before variable  1,2 ; coefficient may be infinite. "
+    ),
+    .ml_warning_key(
+      "Loglik converged before variable  2 ; coefficient may be infinite. "
+    )
+  )
+  expect_identical(
+    .ml_warning_key("variable 1, 2 and 10"),
+    "variable # and #"
+  )
+})
+
+test_that("a negative likelihood ratio leaves its cell empty, with a warning", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .pchi_lung()
+  fit <- survival::coxph(survival::Surv(time, status) ~ age + ecog, data = d)
+  # A one-covariate fit on 30 rows: a log-likelihood far above the
+  # model's, with fewer coefficients.
+  better <- survival::coxph(
+    survival::Surv(time, status) ~ age,
+    data = d[seq_len(30L), ]
+  )
+  refit <- .ml_refit_without
+  testthat::local_mocked_bindings(
+    .ml_refit_without = function(fit, drop, ...) {
+      if (identical(drop, "ecog")) {
+        list(fit = better, warnings = character(0))
+      } else {
+        refit(fit, drop, ...)
+      }
+    }
+  )
+  res <- .with_warnings(table_regression(
+    fit,
+    show_columns = c("b", "partial_chi2")
+  ))
+  expect_length(res$warnings, 1L)
+  expect_s3_class(res$warnings[[1L]], "spicy_undefined_stat")
+  expect_match(
+    conditionMessage(res$warnings[[1L]]),
+    "`ecog` in model M1 is not computed: its likelihood ratio is negative",
+    fixed = TRUE
+  )
+  chi <- .pchi_rows(res$value)
+  expect_false(any(c("ecog1", "ecog2") %in% names(chi)))
+  f0 <- survival::coxph(survival::Surv(time, status) ~ ecog, data = d)
+  expect_equal(
+    unname(chi["age"]),
+    2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(f0))),
+    tolerance = 1e-8
+  )
+})
