@@ -1336,13 +1336,20 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 
 # The relative gap between the log-likelihood of the reference refit and
 # that of the fit beyond which the data are taken to have changed since
-# the fit. On the models of test-partial_chi2_ml.R (coxph with strata,
-# weights, Breslow ties or an infinite coefficient, survreg, tobit, polr
-# with integer and non-integer weights) the reference refit reproduces the
-# fit exactly, a relative gap of 0: it runs the same code on the same
-# rows. The tolerance leaves room for a platform's arithmetic and stays
-# far below the gap a changed column gives (1e-2 and more).
-.ML_REFERENCE_TOL <- 1e-9
+# the fit. It is set by the stopping rule of the optimizer, measured as
+# the gap between two paths to the maximum: each model refitted from its
+# default start and from five starts perturbed by 1e-3 (2026-12-09).
+# The Newton-Raphson of coxph and survreg (tobit included) gave at most
+# 2e-15 on four models: 1e-9. The BFGS of polr stops short of the
+# maximum, at most 2.3e-7 on three models (integer weights, non-integer
+# weights, an interaction), so a polr fitted on another machine or under
+# another MASS can differ by that much: 1e-5, a factor 40. For a polr the
+# guard therefore sees a change of the data only when it moves the
+# log-likelihood by more than 1e-5 of its value. A changed column gives
+# 1e-2 and more.
+.ml_reference_tol <- function(fit) {
+  if (inherits(fit, "polr")) 1e-5 else 1e-9
+}
 
 # NULL when the refit `ref` of the whole model reproduces the
 # log-likelihood of `fit`; otherwise the reason, with the hint of the AME
@@ -1352,7 +1359,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   ll_ref <- as.numeric(stats::logLik(ref))
   if (
     is.finite(ll_ref) &&
-      abs(ll_ref - ll_fit) <= .ML_REFERENCE_TOL * max(1, abs(ll_fit))
+      abs(ll_ref - ll_fit) <= .ml_reference_tol(fit) * max(1, abs(ll_fit))
   ) {
     return(NULL)
   }

@@ -1525,3 +1525,34 @@ test_that("a negative likelihood ratio leaves its cell empty, with a warning", {
     tolerance = 1e-8
   )
 })
+
+test_that("polr has its own tolerance for the reference refit", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  h <- MASS::housing
+  a <- MASS::polr(Sat ~ Infl * Type + Cont, weights = Freq, data = h)
+  s <- c(stats::coef(a), a$zeta)
+  set.seed(1)
+  b <- MASS::polr(
+    Sat ~ Infl * Type + Cont,
+    weights = Freq,
+    data = h,
+    start = s * (1 + 1e-3 * stats::rnorm(length(s)))
+  )
+  # Two paths to the maximum of the same data: the same model.
+  expect_null(.ml_reference_mismatch(a, b))
+  expect_null(.ml_reference_mismatch(b, a))
+  # BFGS stops short of the maximum: the gap (3.4e-8 here) is above the
+  # 1e-9 of coxph and survreg.
+  la <- as.numeric(stats::logLik(a))
+  lb <- as.numeric(stats::logLik(b))
+  expect_gt(abs(la - lb) / abs(la), 1e-9)
+  # The same call on changed data is another model.
+  h$Cont <- h$Cont[c(2:nrow(h), 1L)]
+  c2 <- MASS::polr(Sat ~ Infl * Type + Cont, weights = Freq, data = h)
+  expect_match(
+    .ml_reference_mismatch(a, c2),
+    "no longer those it was fitted on",
+    fixed = TRUE
+  )
+})
