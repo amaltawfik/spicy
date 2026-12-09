@@ -408,12 +408,11 @@ as_regression_frame_validated <- function(
     .fit_stats_state$tokens <- shown
     on.exit(.fit_stats_state$tokens <- shown_before, add = TRUE)
   }
-  # A table without random-effect rows skips their Wald SE and CI
-  # (.re_se_skipped()). Under `df` they stay: .df_kept_tests() reads them.
-  if (isFALSE(list(...)[["show_re"]]) && is.null(df)) {
-    re_se_before <- .re_se_state$skip
-    .re_se_state$skip <- TRUE
-    on.exit(.re_se_state$skip <- re_se_before, add = TRUE)
+  # A table without random-effect rows (.re_rows_hidden()).
+  if (isFALSE(list(...)[["show_re"]])) {
+    re_hidden_before <- .re_rows_state$hidden
+    .re_rows_state$hidden <- TRUE
+    on.exit(.re_rows_state$hidden <- re_hidden_before, add = TRUE)
   }
   # A bundle of fits hands `df` to the frame of each fit, and is not
   # tested again itself.
@@ -1827,11 +1826,12 @@ validate_regression_frame <- function(frame) {
 }
 
 # Set by as_regression_frame_validated() for a table built with
-# `show_re = FALSE`: no reader of the frame sees the Wald SE and CI of
-# the random-effect rows, and the numerical Hessian of an lme4 fit
-# (.merMod_re_sdcor_vcov()) is not computed. NULL outside a table.
-.re_se_state <- new.env(parent = emptyenv())
-.re_se_skipped <- function() isTRUE(.re_se_state$skip)
+# `show_re = FALSE`, whose random-effect rows are not drawn: the numerical
+# Hessian behind their SE and CI (.merMod_re_sdcor_vcov()) is not
+# computed, and the note of `df` does not count their tests
+# (.df_kept_tests()). NULL outside a table.
+.re_rows_state <- new.env(parent = emptyenv())
+.re_rows_hidden <- function() isTRUE(.re_rows_state$hidden)
 
 # The R^2 of Nakagawa of a mixed frame, NA when the table does not show it.
 .nakagawa_r2_shown <- function(fit) {

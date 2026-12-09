@@ -483,7 +483,8 @@ validate_df_arg <- function(
 # own test: a coefficient row of another estimate type (partial
 # chi-squared, a partial F but the Wald F of a robust variance, survival
 # estimand), a smooth term, a term of the error model of a
-# selection fit, a variance component. The change tests of `nested = TRUE`
+# selection fit, a variance component the table draws (not under
+# `show_re = FALSE`, .re_rows_hidden()). The change tests of `nested = TRUE`
 # are computed after the frames and keep their own sentence.
 .df_kept_tests <- function(frame) {
   tested <- function(x) {
@@ -507,7 +508,8 @@ validate_df_arg <- function(
   tested(own) ||
     tested(frame$info$extras$smooth_terms) ||
     tested(frame$info$extras$error_terms) ||
-    tested(frame$info$random_effects$variance_components)
+    (!.re_rows_hidden() &&
+      tested(frame$info$random_effects$variance_components))
 }
 
 # The distribution and the scope of the inference sentence for a frame

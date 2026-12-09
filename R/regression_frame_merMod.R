@@ -1072,7 +1072,7 @@ inform_lmertest_hint <- function() {
   if (nrow(vc_df) == 0L) {
     return(na_block(vc_df)) # nocov
   }
-  if (.re_se_skipped() || isTRUE(lme4::isSingular(fit))) {
+  if (.re_rows_hidden() || isTRUE(lme4::isSingular(fit))) {
     return(na_block(vc_df))
   }
   if (!spicy_pkg_available("numDeriv")) {
