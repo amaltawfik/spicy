@@ -122,7 +122,7 @@ test_that("validator rejects a classed frame that is not a named list", {
 
 # ---- .null_lrt_glmmTMB(): null-model refit failure (line 833) --------------
 
-test_that(".null_lrt_glmmTMB returns NULL when the glm null refit fails", {
+test_that(".null_lrt_glmmTMB returns NULL when the null refit fails", {
   skip_if_not_installed("glmmTMB")
   set.seed(7)
   n <- 120
@@ -131,21 +131,23 @@ test_that(".null_lrt_glmmTMB returns NULL when the glm null refit fails", {
     covlx = runif(n, 1, 2),
     g = factor(rep(1:12, each = 10))
   )
-  # A transformed predictor breaks the null refit: model.frame(fit) stores
-  # the combined column "log(covlx)", so re-evaluating the term log(covlx)
-  # against it fails ('covlx' is not in scope), tryCatch yields fit_null =
-  # NULL, and the helper bails (line 833).
-  fit_log <- glmmTMB::glmmTMB(
-    covy ~ log(covlx) + (1 | g),
-    family = poisson,
-    data = d
-  )
-  expect_null(spicy:::.null_lrt_glmmTMB(fit_log))
-
-  # Positive control on the same data: with an untransformed predictor the
-  # refit succeeds and a well-formed LRT comes back -- proving the NULL
-  # above is the refit-failure arm, not a degraded always-NULL helper.
   fit_ok <- glmmTMB::glmmTMB(covy ~ covlx + (1 | g), family = poisson, data = d)
+  # The refit is made to fail. A transformed predictor used to do it, until
+  # the null formula was written on the columns of the model frame. `tried`
+  # shows that the NULL comes from the refit and not from an earlier return.
+  tried <- FALSE
+  testthat::with_mocked_bindings(
+    expect_null(spicy:::.null_lrt_glmmTMB(fit_ok)),
+    glmmTMB = function(...) {
+      tried <<- TRUE
+      stop("refit")
+    },
+    .package = "glmmTMB"
+  )
+  expect_true(tried)
+
+  # Positive control on the same fit: unmocked, the refit succeeds and a
+  # well-formed LRT comes back.
   res <- spicy:::.null_lrt_glmmTMB(fit_ok)
   expect_type(res, "list")
   expect_identical(res$df, 1L)
