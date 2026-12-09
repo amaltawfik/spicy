@@ -50,6 +50,10 @@ coefficients.
   (`f_change`), and `lrt_change` is refused outside the gaussian family.
   Their terms take the new `partial_f`, and `partial_chi2` is refused.
 
+* Under a robust `vcov`, the `partial_chi2` of a `glm()` is the Wald
+  chi-square of that variance, where it stayed the likelihood-ratio
+  test of the model-based fit. The note names the test of each model.
+
 * The p-value and interval of an AME use the reference distribution of
   its coefficients: t for `ols()`, `gls()`, `ivreg()`, estimatr, `rq()`,
   and Gaussian `gam()` models, not z, and the smallest degrees of
@@ -282,6 +286,15 @@ output may still change.
 * `show_columns` gains `"partial_f"`, the partial F test of each term,
   `"df"` and `"ame_df"`, the degrees of freedom of each t test, and
   `"none"`, the fit statistics of the models alone.
+
+* `"partial_chi2"` covers `coxph()`, `survreg()`, `tobit()`, and `polr()`
+  models: the likelihood-ratio test of each term, or its Wald test under
+  a robust variance or `partial_type = "III"`.
+
+* Under a robust `vcov`, `"partial_f"` is the Wald F of that variance,
+  on the degrees of freedom of the coefficient tests. Under `"CR0"` to
+  `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
+  with cluster-robust degrees of freedom.
 
 * `show_fit_stats` gains `"log_lik"`, `"r2_deviance"`, `"concordance"`
   (Cox), `"pseudo_r2_ferrari"` (`betareg()`), and `"delta"` (glmmTMB
