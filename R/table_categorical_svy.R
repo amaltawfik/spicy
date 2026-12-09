@@ -463,6 +463,29 @@
 #' one row when it declares none) with the dash, and the note says "No
 #' data for X."
 #'
+#' # Standardized mean difference
+#'
+#' `smd = TRUE` adds the `SMD` column of [table_categorical()], on the
+#' variable row beside `p`: the Bernoulli form for two categories, signed
+#' group 1 minus group 2 on the second category, and the multivariate
+#' form of Yang and Dalton (2012) for three or more, an unsigned distance.
+#' The proportions are the design's, \eqn{\sum w 1[x = l] / \sum w} in
+#' each domain, the point estimate of `survey::svymean()`. A profile of
+#' proportions does not depend on the scale of the weights, so the value
+#' is the one `table_categorical(weights = )` gives with the same
+#' weights, and the one of `tableone::svyCreateTableOne(smd = TRUE)`.
+#' The strata and the clusters of the design do not change it.
+#'
+#' The rules are those of [table_categorical()]: exactly two groups in
+#' `by`, the observed levels the table displays (three or more are
+#' refused); complete cases, so a `(Missing)` row or column is displayed
+#' and never enters the diagnostic; the kernel chosen by the number of
+#' declared categories; a group with no data for the variable leaves the
+#' cell undefined; two groups with no category in common, or each
+#' constant on a different one, have an infinite standardized distance,
+#' an undefined cell and a warning. No interval and no p-value. The value
+#' is rounded with `effect_size_digits` and keeps its leading zero.
+#'
 #' # Stability
 #'
 #' This function is **stabilizing** in the sense `?spicy` defines: the
@@ -604,6 +627,17 @@
 #'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`, as in
 #'   [table_regression()]; delegated to [stats::p.adjust()]. Needs `by`
 #'   and the p-value column. See *Multiple-comparison adjustment*.
+#' @param smd Logical. If `TRUE`, adds an `SMD` column holding the
+#'   standardized mean difference between the two groups of `by`, from
+#'   the design's proportions, on the variable row beside `p`. Requires
+#'   exactly two groups. Signed for a two-category variable (group 1
+#'   minus group 2 on the second category), unsigned for three or more;
+#'   the table note states the direction. No confidence interval and no
+#'   p-value. See "Standardized mean difference" below. Defaults to
+#'   `FALSE`.
+#' @param effect_size_digits Number of digits for the SMD, as for the
+#'   effect sizes of the other table functions (this table has no
+#'   association measure). Defaults to `2`.
 #' @param percent_base The base of the percentages of a variable whose
 #'   missing values the `(Missing)` row shows (`drop_na = FALSE`), as in
 #'   [table_categorical()]. `"valid"` (the default) estimates them on the
@@ -651,8 +685,8 @@
 #'     printed under it: per block of `by` (and the
 #'     `Total` margin) `<group> n`, `<group> %`, with `proportion_ci` the
 #'     interval bounds `<group> 95% CI LL` and `<group> 95% CI UL` (the
-#'     level of `ci_level`, as printed), with `deff` `<group> DEff`, and
-#'     last `p`. Without `by`, the columns of the one block are `n`, `%`,
+#'     level of `ci_level`, as printed), with `deff` `<group> DEff`, then
+#'     `p`, and last `SMD` with `smd = TRUE`. Without `by`, the columns of the one block are `n`, `%`,
 #'     ...
 #'   \item `"long"`: one row per variable, level and group, in the order
 #'     of the table, with `variable`, `label`, `level`, `.row_role` (the
@@ -665,7 +699,9 @@
 #'     (`NA` without `deff`), and, with `by` and the *p*-value,
 #'     `test_type` (the statistic of `survey::svychisq()`,
 #'     `chisq_statistic`), `p.value` and, under `p_adjust`,
-#'     `p_unadjusted`.
+#'     `p_unadjusted`; with `by`, `smd_type` (`"binary"` or
+#'     `"multinomial"`, the kernel the value came from) and `smd_value`,
+#'     `NA` unless `smd = TRUE`, as in [table_categorical()].
 #'   \item `"tinytable"`, `"gt"`, `"flextable"`: the rendered table.
 #'   \item `"excel"` / `"word"`: writes the file and returns its path
 #'     invisibly.
@@ -744,9 +780,11 @@ table_categorical_svy <- function(
   df = NULL,
   p_value = NULL,
   p_adjust = "none",
+  smd = FALSE,
   percent_base = c("valid", "total"),
   percent_digits = 1,
   p_digits = 3,
+  effect_size_digits = 2,
   decimal_mark = ".",
   align = c("decimal", "center", "right"),
   note = NULL,
@@ -824,10 +862,15 @@ table_categorical_svy <- function(
   note_source <- .note_raw_arg(note_source)
 
   percent_digits <- validate_digit_arg(percent_digits, "percent_digits")
+  effect_size_digits <- validate_digit_arg(
+    effect_size_digits,
+    "effect_size_digits"
+  )
   for (.lname in c(
     "include_total",
     "drop_na",
     "proportion_ci",
+    "smd",
     "user_na"
   )) {
     validate_logical_scalar(get(.lname), .lname)
@@ -876,6 +919,15 @@ table_categorical_svy <- function(
     p_value <- FALSE
     include_total <- FALSE
   }
+  # The SMD compares two groups, as in the sibling: without `by` it is
+  # ignored with the sibling's warning.
+  if (smd && !has_group) {
+    .warn_ignored(
+      "smd",
+      "when `by` is not used: a standardized mean difference compares two groups"
+    )
+  }
+  do_smd <- smd && has_group
 
   # --- column selection ----------------------------------------------------
   # The `by` column is outside the selection, as in the sibling, and so
@@ -1068,6 +1120,15 @@ table_categorical_svy <- function(
   # Read on the rows the design weighs. Without `by`, `no_data_vars`
   # lists the variables with no observed value at all.
   real_groups <- setdiff(group_keys, missing_group_label)
+  # The SMD compares the groups the table displays, the `(Missing)`
+  # column left out, as the sibling does.
+  if (do_smd && length(real_groups) != 2L) {
+    .abort_smd_two_groups(length(real_groups))
+  }
+  # The kernel each variable's SMD took, by name, and whether one has
+  # more than two categories (the note then says the column is unsigned).
+  smd_types <- character(0)
+  smd_multinomial <- FALSE
   w_design <- .design_weights(design)
   in_sample <- !is.na(w_design) & w_design != 0
   # Under `spicy_style(sample_size = "header")`, each domain heads its
@@ -1254,6 +1315,32 @@ table_categorical_svy <- function(
     }
     header <- .cat_svy_row(nm, var_labels[[i]], NA_character_, "factor_header")
     header[[.CAT_KEY_P]] <- p_i
+    # --- standardized mean difference ---
+    # The rule of `table_categorical()`: complete cases on the observed
+    # groups (`x_f` is NA on a missing value, which the `(Missing)` row
+    # shows and the SMD never reads), the kernel chosen by the DECLARED
+    # level count, and a group with no data leaving the value NA in
+    # silence. The proportions are the design's (`.smd_props_svy()`).
+    if (do_smd) {
+      smd_levels <- levels(x_f)
+      smd_types[[nm]] <- .smd_categorical_type(length(smd_levels))
+      smd_multinomial <- smd_multinomial || length(smd_levels) > 2L
+      smd_i <- NA_real_
+      if (!any(real_groups %in% nd_i)) {
+        profiles <- lapply(real_groups, function(g) {
+          idx <- !is.na(g_chr) & g_chr == g
+          .smd_props_svy(x_f[idx], smd_levels, w_design[idx])
+        })
+        est <- if (identical(smd_types[[nm]], "binary")) {
+          # P(second level), as in the sibling.
+          lapply(profiles, function(p) p[[2L]])
+        } else {
+          profiles
+        }
+        smd_i <- .smd_two_groups(est[[1L]], est[[2L]], smd_types[[nm]], nm)
+      }
+      header[[.CAT_KEY_SMD]] <- smd_i
+    }
     body <- lapply(seq_along(levels_i), function(j) {
       .cat_svy_row(
         nm,
@@ -1404,7 +1491,9 @@ table_categorical_svy <- function(
       p_adjust_info = p_adjust_info,
       add = note_add,
       source = note_source,
-      percent_column = has_group
+      percent_column = has_group,
+      smd_groups = if (do_smd) real_groups,
+      smd_multinomial = smd_multinomial
     ),
     note,
     note_add,
@@ -1419,6 +1508,7 @@ table_categorical_svy <- function(
 
   attr(result, "ci_level") <- ci_level
   attr(result, "percent_digits") <- percent_digits
+  attr(result, "effect_size_digits") <- effect_size_digits
   attr(result, "percent_base") <- percent_base
   attr(result, "p_digits") <- p_digits
   attr(result, "decimal_mark") <- decimal_mark
@@ -1433,6 +1523,8 @@ table_categorical_svy <- function(
   attr(result, "header_n") <- header_n
   attr(result, "missing_group_label") <- missing_group_label
   attr(result, "show_p") <- p_value
+  attr(result, "show_smd") <- do_smd
+  attr(result, "smd_types") <- if (do_smd) smd_types
   attr(result, "proportion_ci") <- proportion_ci
   attr(result, "deff") <- deff
   attr(result, "indent_text") <- indent_text
@@ -1477,7 +1569,9 @@ table_categorical_svy <- function(
       } else {
         integer(0)
       },
-      span_cols = ncol(display_df) - as.integer(isTRUE(p_value)),
+      span_cols = ncol(display_df) -
+        as.integer(isTRUE(p_value)) -
+        as.integer(do_smd),
       indent_text = indent_text,
       indent_text_excel_clipboard = indent_text_excel_clipboard,
       title = .categorical_svy_title(attr(result, "group_label", exact = TRUE)),

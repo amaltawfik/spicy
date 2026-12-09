@@ -232,6 +232,19 @@ unclass_spicy_categorical_svy_table <- function(x) {
       long$p_unadjusted <- heads[["p_unadjusted"]][head_row][long$.i]
     }
   }
+  # The SMD of a variable, kept on its header row like the p-value, sits on
+  # every row of its block too, with the kernel it took. With `by`, the two
+  # columns are there whether or not `smd = TRUE`, NA when it is off: the
+  # stable schema of `table_categorical()`.
+  if (!all(is.na(blocks))) {
+    long$smd_type <- rep(NA_character_, nrow(long))
+    long$smd_value <- rep(NA_real_, nrow(long))
+    if (!is.null(wide[[.CAT_KEY_SMD]])) {
+      types <- attr(x, "smd_types", exact = TRUE)
+      long$smd_type <- unname(types[long$variable])
+      long$smd_value <- heads[[.CAT_KEY_SMD]][head_row][long$.i]
+    }
+  }
   long$.i <- NULL
   long$.j <- NULL
   rownames(long) <- NULL

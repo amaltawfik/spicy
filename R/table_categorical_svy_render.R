@@ -48,6 +48,16 @@
       block = NA_character_
     )
   }
+  # Last, as in the sibling: a statistic of the variable, on its header
+  # row beside the p.
+  if (isTRUE(attr(x, "show_smd", exact = TRUE))) {
+    out[[length(out) + 1L]] <- list(
+      key = .CAT_KEY_SMD,
+      token = "smd",
+      base = "smd",
+      block = NA_character_
+    )
+  }
   out
 }
 
@@ -77,7 +87,8 @@
     ll = bound("header_ci_ll"),
     ul = bound("header_ci_ul"),
     deff = spicy_str("header_deff"),
-    p = spicy_str("header_p")
+    p = spicy_str("header_p"),
+    smd = spicy_str("header_smd")
   )
 }
 
@@ -99,6 +110,7 @@
 .cat_svy_display_df <- function(x) {
   percent_digits <- attr(x, "percent_digits") %||% 1L
   p_digits <- attr(x, "p_digits") %||% 3L
+  effect_size_digits <- attr(x, "effect_size_digits") %||% 2L
   decimal_mark <- attr(x, "decimal_mark") %||% "."
   indent_text <- attr(x, "indent_text") %||% "  "
   is_header <- x$.row_role == "factor_header"
@@ -135,15 +147,20 @@
         character(1)
       ),
       deff = fmt(v, 2L),
+      # `effect_size_digits`, as in the sibling, and the leading zero
+      # kept: the SMD is not bounded by 1.
+      smd = .unsign_zero(fmt(v, effect_size_digits)),
       fmt(v, percent_digits)
     )
     # A p with no value -- a comparison that cannot run (a domain with no
     # data, a constant variable) or a test refused -- is undefined on the
-    # header row that carries it, as every statistic of the table is.
+    # header row that carries it, as every statistic of the table is. So
+    # is an SMD that cannot be estimated.
     cell[is.na(v)] <- spicy_str("cell_undefined")
     # Blank the rows the statistic does not belong to.
-    cell[if (identical(e$base, "p")) !is_header else is_header & !lone] <- ""
-    if (!e$base %in% c("n", "p")) {
+    on_header <- e$base %in% c("p", "smd")
+    cell[if (on_header) !is_header else is_header & !lone] <- ""
+    if (!e$base %in% c("n", "p", "smd")) {
       cell[out_of_base & !is.na(x[[.cat_svy_key_n(e$block)]])] <- ""
     }
     df[[e$key]] <- cell
@@ -319,6 +336,7 @@
 .build_categorical_svy_structured <- function(x, display_df) {
   percent_digits <- as.integer(attr(x, "percent_digits") %||% 1L)
   p_digits <- as.integer(attr(x, "p_digits") %||% 3L)
+  effect_size_digits <- as.integer(attr(x, "effect_size_digits") %||% 2L)
   decimal_mark <- attr(x, "decimal_mark") %||% "."
   ci_level <- attr(x, "ci_level") %||% 0.95
   margin_key <- attr(x, "margin_key", exact = TRUE)
@@ -355,6 +373,7 @@
         n = 0L,
         p = p_digits,
         deff = 2L,
+        smd = effect_size_digits,
         percent_digits
       )
     )
@@ -419,7 +438,8 @@
     display <- character(0)
     status <- character(0)
     for (nm in col_names) {
-      is_p <- identical(base_of[[nm]], "p")
+      # The p and the SMD are statistics of the variable.
+      is_p <- base_of[[nm]] %in% c("p", "smd")
       # The block statistic belongs to the header row, the level
       # statistics to the level rows. The other place is an ABSENCE --
       # except on the one row of a variable with no level to show, which
@@ -525,7 +545,9 @@
   p_adjust_info = NULL,
   add = NULL,
   source = NULL,
-  percent_column = FALSE
+  percent_column = FALSE,
+  smd_groups = NULL,
+  smd_multinomial = FALSE
 ) {
   # The df span the DOMAINS carry, never the caller's `df`: the design
   # line states a fact about the design, and the caller cannot change
@@ -608,13 +630,21 @@
   # define; the sentences say what the numbers are, under every rule.
   definitions <- c(
     spicy_fmt("note_gloss_pct_svy", spicy_str("header_percent_symbol")),
-    spicy_fmt("note_gloss_n_svy", spicy_str("header_n_lower"))
+    spicy_fmt("note_gloss_n_svy", spicy_str("header_n_lower")),
+    # The SMD sentences of the sibling: the direction and threshold, then,
+    # when a variable has more than two categories, why its value is
+    # unsigned.
+    build_smd_note(!is.null(smd_groups), smd_groups, decimal_mark),
+    if (!is.null(smd_groups) && isTRUE(smd_multinomial)) {
+      spicy_fmt("note_gloss_smd_multinomial", spicy_str("header_smd"))
+    }
   )
   # The headers of a group, left to right: n, %, the interval of the
-  # percentage, the design effect.
+  # percentage, the design effect; then the SMD column.
   abbreviations <- .note_abbreviations(c(
     if (isTRUE(proportion_ci)) as.list(.abbrev_ci_bounds()),
-    if (!isFALSE(deff)) list("deff")
+    if (!isFALSE(deff)) list("deff"),
+    if (!is.null(smd_groups)) list("smd")
   ))
   .compose_note(
     what = what,

@@ -682,7 +682,8 @@
 #' (multiplying every weight by ten moves it, as it moves the `SD`
 #' column). `rescale = TRUE` normalizes the weights to sum to *n*,
 #' restores scale invariance, and is the form to use for sampling
-#' weights: [table_continuous_svy()] has no `smd`.
+#' weights in a data frame. On a survey design, [table_continuous_svy()]
+#' gives the same column from the design's means and variances.
 #'
 #' A cell is an en-dash when the diagnostic applies but cannot be
 #' estimated: both groups constant at different values (an infinite

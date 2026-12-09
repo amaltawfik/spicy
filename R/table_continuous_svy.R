@@ -670,6 +670,32 @@ order_continuous_svy_tokens <- function(tokens) {
 #' in the missing values of the note, the comparison uses the domains
 #' with data, and the note says so ("No data for X in G.").
 #'
+#' # Standardized mean difference
+#'
+#' `smd = TRUE` adds the `SMD` column of [table_continuous()]: the same
+#' formula, signed group 1 minus group 2 in the order the table displays
+#' them, the same note, and no interval or p-value. The means and
+#' variances are the design's, those of `survey::svymean()` and
+#' `survey::svyvar()` on each domain, that is the `M` and the squared
+#' `SD` the table displays. This is the convention of
+#' `tableone::svyCreateTableOne(smd = TRUE)`, which gives the same
+#' value, unsigned. Austin and Stuart (2015, p. 3666) weight the
+#' variance with another small-sample factor,
+#' \eqn{\sum w / ((\sum w)^2 - \sum w^2)}, as
+#' `cobalt::col_w_smd(s.weights = )` does; the two differ from the fifth
+#' significant digit on. The SMD is a point estimate: the strata and the
+#' clusters of the design do not change it, the weights do.
+#'
+#' The rules are those of [table_continuous()]. `by` must have exactly two
+#' groups, the observed levels the table displays; three or more are
+#' refused, not averaged over pairs. A `(Missing)` group
+#' (`drop_na = FALSE`) is displayed and never enters the diagnostic. A
+#' group with no data for a variable, or whose variance survey cannot
+#' estimate, leaves the cell undefined. Two groups constant at different
+#' values have an infinite standardized distance: the cell is undefined
+#' and a warning says why. The value is rounded with
+#' `effect_size_digits`.
+#'
 #' # Stability
 #'
 #' This function is **stabilizing** in the sense `?spicy` defines: the
@@ -683,7 +709,7 @@ order_continuous_svy_tokens <- function(tokens) {
 #' # What is absent, and why
 #'
 #' `weights` and `rescale` (the weighting *is* the design), `effect_size`
-#' and `smd` (no established design-based variance), and `data`.
+#' (no established design-based variance), and `data`.
 #'
 #' @param design A survey design: `survey::svydesign()` or
 #'   `survey::as.svrepdesign()`. Two-phase, pps, database-backed and
@@ -746,6 +772,14 @@ order_continuous_svy_tokens <- function(tokens) {
 #'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`, as in
 #'   [table_regression()]; delegated to [stats::p.adjust()]. Needs `by`
 #'   and the p-value column. See *Multiple-comparison adjustment*.
+#' @param smd Logical. If `TRUE`, adds an `SMD` column holding the
+#'   standardized mean difference between the two groups of `by`, from
+#'   the design's means and variances. Requires exactly two groups;
+#'   signed, group 1 minus group 2, as the table note states. No
+#'   confidence interval and no p-value. Independent of `p_value`.
+#'   Rounded with `effect_size_digits`. See "Standardized mean
+#'   difference" below.
+#'   Defaults to `FALSE`.
 #' @param show_columns Character vector of statistic tokens; `NULL`
 #'   keeps the default display.
 #' @param digits Number of decimal places of the statistics on each
@@ -813,7 +847,9 @@ order_continuous_svy_tokens <- function(tokens) {
 #'     degrees of freedom of the domain), and, with `by`, the test on the
 #'     first row of each variable: `test_type` (`"design_t"` or
 #'     `"design_f"`), `statistic`, `df`, `df.residual`, `p.value` (with
-#'     the *p*-value) and, under `p_adjust`, `p_unadjusted`.
+#'     the *p*-value) and, under `p_adjust`, `p_unadjusted`; with `by`,
+#'     `smd_type` (`"continuous"`) and `smd_value` on the same row, `NA`
+#'     unless `smd = TRUE`, as in [table_continuous()].
 #'   \item `"tinytable"`, `"gt"`, `"flextable"`: the rendered table.
 #'   \item `"excel"` / `"word"`: writes the file and returns its path
 #'     invisibly.
@@ -829,6 +865,12 @@ order_continuous_svy_tokens <- function(tokens) {
 #' American Psychological Association. (2020). *Publication manual of the
 #' American Psychological Association* (7th ed.).
 #' \doi{10.1037/0000165-000}
+#'
+#' Austin, P. C., & Stuart, E. A. (2015). Moving towards best practice
+#' when using inverse probability of treatment weighting (IPTW) using the
+#' propensity score to estimate causal treatment effects in observational
+#' studies. *Statistics in Medicine*, 34(28), 3661-3679.
+#' \doi{10.1002/sim.6607}
 #'
 #' Vandenbroucke, J. P., von Elm, E., Altman, D. G., Gøtzsche, P. C.,
 #' Mulrow, C. D., Pocock, S. J., Poole, C., Schlesselman, J. J., &
@@ -869,6 +911,7 @@ table_continuous_svy <- function(
   p_value = NULL,
   p_adjust = "none",
   statistic = FALSE,
+  smd = FALSE,
   show_n = TRUE,
   show_columns = NULL,
   ci = TRUE,
@@ -876,6 +919,7 @@ table_continuous_svy <- function(
   note_labels = NULL,
   ci_level = 0.95,
   digits = 2,
+  effect_size_digits = 2,
   p_digits = 3,
   decimal_mark = ".",
   align = c("decimal", "center", "right"),
@@ -939,8 +983,13 @@ table_continuous_svy <- function(
     formals(table_continuous_svy)$digits
   )
   digits <- digits_arg$table
+  effect_size_digits <- validate_digit_arg(
+    effect_size_digits,
+    "effect_size_digits"
+  )
   for (.lname in c(
     "statistic",
+    "smd",
     "show_n",
     "ci",
     "regex",
@@ -1018,6 +1067,15 @@ table_continuous_svy <- function(
     )
   }
   do_test <- (p_value || statistic) && has_group
+  # The SMD compares two groups, as in the sibling: without `by` it is
+  # ignored with the sibling's warning.
+  if (smd && !has_group) {
+    .warn_ignored(
+      "smd",
+      "when `by` is not used: a standardized mean difference compares two groups"
+    )
+  }
+  do_smd <- smd && has_group
 
   # --- column selection ----------------------------------------------------
   # The `by` column is outside the selection, as in the sibling, and so
@@ -1208,6 +1266,12 @@ table_continuous_svy <- function(
       domains[[lv]] <- .design_subset(design, geom$values == lv)
     }
   }
+  # The groups the SMD compares: the domains the table displays, without
+  # the `(Missing)` one, which never enters a balance diagnostic.
+  real_group_levels <- setdiff(group_levels, missing_group_label)
+  if (do_smd && length(real_group_levels) != 2L) {
+    .abort_smd_two_groups(length(real_group_levels))
+  }
   # AFTER the missing-`by` rows have gone: the "N = ..." sentence must
   # count the analytic sample the table describes, not the one the
   # design was built on.
@@ -1311,6 +1375,7 @@ table_continuous_svy <- function(
       }
     }
     if (has_group) {
+      first_row <- length(rows) + 1L
       for (j in seq_along(group_levels)) {
         lv <- group_levels[[j]]
         dom <- domains[[lv]]
@@ -1363,6 +1428,35 @@ table_continuous_svy <- function(
           )
         }
         rows[[length(rows) + 1L]] <- desc
+      }
+      # The SMD of the two groups, from the M and the SD their rows
+      # display (the survey-design adapters of R/smd.R say why), on the first
+      # row of the variable, NA on the others. A group with no data, or
+      # whose variance survey could not estimate, has an NA moment and
+      # leaves the SMD NA in silence: its cells already show the dash.
+      # The two columns are there whether or not `smd = TRUE`, NA when it
+      # is off: the stable schema of the sibling's grouped frame.
+      var_rows <- seq.int(first_row, length(rows))
+      smd_val <- NA_real_
+      if (do_smd) {
+        moments <- lapply(real_group_levels, function(g) {
+          r <- rows[[var_rows[[match(g, group_levels)]]]]
+          c(r$mean, r$sd^2)
+        })
+        smd_val <- .smd_two_groups(
+          moments[[1L]],
+          moments[[2L]],
+          "continuous",
+          nm
+        )
+      }
+      for (k in seq_along(var_rows)) {
+        rows[[var_rows[[k]]]]$smd_type <- if (do_smd && k == 1L) {
+          "continuous"
+        } else {
+          NA_character_
+        }
+        rows[[var_rows[[k]]]]$smd_value <- if (k == 1L) smd_val else NA_real_
       }
     } else {
       dfj <- df_user %||% meta$degf
@@ -1440,6 +1534,7 @@ table_continuous_svy <- function(
       .no_data_sentences(note_labs[match(nodata_vars, numeric_cols)])
     },
     p_adjust_info = p_adjust_info,
+    smd_groups = if (do_smd) real_group_levels,
     add = note_add,
     source = note_source
   )
@@ -1471,7 +1566,7 @@ table_continuous_svy <- function(
   attr(result, "ci_level") <- ci_level
   attr(result, "digits") <- digits
   attr(result, "digits_by_var") <- digits_by_var
-  attr(result, "effect_size_digits") <- digits
+  attr(result, "effect_size_digits") <- effect_size_digits
   attr(result, "p_digits") <- p_digits
   attr(result, "decimal_mark") <- decimal_mark
   result <- .style_stamp(result)
@@ -1484,6 +1579,7 @@ table_continuous_svy <- function(
   attr(result, "show_statistic") <- statistic && has_group
   attr(result, "show_n") <- show_n
   attr(result, "show_ci") <- ci
+  attr(result, "show_smd") <- do_smd
   attr(result, "show_columns") <- tokens
   attr(result, "show_columns_by_var") <- stats::setNames(
     rep(list(tokens), length(numeric_cols)),
@@ -1504,6 +1600,8 @@ table_continuous_svy <- function(
     show_statistic = statistic && has_group,
     show_n = show_n,
     show_ci = ci,
+    show_smd = do_smd,
+    effect_size_digits = effect_size_digits,
     p_digits = p_digits,
     tokens_union = tokens,
     tokens_by_var = attr(result, "show_columns_by_var"),
@@ -1516,7 +1614,7 @@ table_continuous_svy <- function(
     tokens_union = tokens,
     tokens_by_var = attr(result, "show_columns_by_var"),
     digits = digits,
-    effect_size_digits = digits,
+    effect_size_digits = effect_size_digits,
     p_digits = p_digits,
     decimal_mark = decimal_mark,
     ci_level = ci_level,
@@ -1851,9 +1949,13 @@ table_continuous_svy <- function(
   not_estimated = NULL,
   no_data = NULL,
   p_adjust_info = NULL,
+  smd_groups = NULL,
   add = NULL,
   source = NULL
 ) {
+  # `smd_groups`: the two groups of the SMD column, in the order of the
+  # subtraction, NULL when the table has none.
+  show_smd <- !is.null(smd_groups)
   # The df span the ROWS actually carry, not the design's own: a
   # grouped table refers each interval to its domain's degrees of
   # freedom, and a footer quoting the full design's would describe a
@@ -1921,18 +2023,23 @@ table_continuous_svy <- function(
         .svy_test_df_note(test_ddf, degf_used, var_labels)
       }
     ),
-    definitions = build_column_glosses(tokens, result, ci_level, decimal_mark),
+    # The SMD sentence of the sibling: its direction and threshold.
+    definitions = c(
+      build_column_glosses(tokens, result, ci_level, decimal_mark),
+      build_smd_note(show_smd, smd_groups, decimal_mark)
+    ),
     # The design-based standard error and the design effect say how they
     # were computed, so their definitions stay under every rule.
-    abbreviations = .note_abbreviations(
+    abbreviations = .note_abbreviations(c(
       .continuous_abbrev_items(
         tokens,
         ci_level,
         decimal_mark,
         svy = TRUE,
         ci_of_mean = TRUE
-      )
-    ),
+      ),
+      .continuous_abbrev_compare(smd = show_smd)
+    )),
     add = add,
     source = source
   )

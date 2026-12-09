@@ -18,6 +18,7 @@ table_continuous_svy(
   p_value = NULL,
   p_adjust = "none",
   statistic = FALSE,
+  smd = FALSE,
   show_n = TRUE,
   show_columns = NULL,
   ci = TRUE,
@@ -25,6 +26,7 @@ table_continuous_svy(
   note_labels = NULL,
   ci_level = 0.95,
   digits = 2,
+  effect_size_digits = 2,
   p_digits = 3,
   decimal_mark = ".",
   align = c("decimal", "center", "right"),
@@ -135,6 +137,15 @@ Both \code{p_value} and \code{statistic} are independent; either or both
 can be enabled. Defaults to \code{FALSE}. Ignored when \code{by} is not
 used.}
 
+\item{smd}{Logical. If \code{TRUE}, adds an \code{SMD} column holding the
+standardized mean difference between the two groups of \code{by}, from
+the design's means and variances. Requires exactly two groups;
+signed, group 1 minus group 2, as the table note states. No
+confidence interval and no p-value. Independent of \code{p_value}.
+Rounded with \code{effect_size_digits}. See "Standardized mean
+difference" below.
+Defaults to \code{FALSE}.}
+
 \item{show_n}{Logical. If \code{TRUE}, includes an unweighted \code{n}
 column in the printed ASCII table and in every rendered output
 (\code{tinytable}, \code{gt}, \code{flextable}, \code{word}, \code{excel}, \code{clipboard}).
@@ -215,6 +226,9 @@ warns and is left out, as in \code{labels}. A fraction is an error, as for
 every
 \verb{*_digits} argument. The \emph{p}-values (\code{p_digits}), the test statistics
 (two decimals) and the counts keep their own decimals.}
+
+\item{effect_size_digits}{Number of decimal places for effect-size values
+in formatted displays (default: \code{2}).}
 
 \item{p_digits}{Integer >= 1. Number of decimal places used to
 render \emph{p}-values in the \code{p} column (default: \code{3}, the APA
@@ -406,7 +420,9 @@ displays: \code{variable}, \code{label}, \code{group} and \code{.group_role} (wi
 degrees of freedom of the domain), and, with \code{by}, the test on the
 first row of each variable: \code{test_type} (\code{"design_t"} or
 \code{"design_f"}), \code{statistic}, \code{df}, \code{df.residual}, \code{p.value} (with
-the \emph{p}-value) and, under \code{p_adjust}, \code{p_unadjusted}.
+the \emph{p}-value) and, under \code{p_adjust}, \code{p_unadjusted}; with \code{by},
+\code{smd_type} (\code{"continuous"}) and \code{smd_value} on the same row, \code{NA}
+unless \code{smd = TRUE}, as in \code{\link[=table_continuous]{table_continuous()}}.
 \item \code{"tinytable"}, \code{"gt"}, \code{"flextable"}: the rendered table.
 \item \code{"excel"} / \code{"word"}: writes the file and returns its path
 invisibly.
@@ -535,6 +551,32 @@ in the missing values of the note, the comparison uses the domains
 with data, and the note says so ("No data for X in G.").
 }
 
+\section{Standardized mean difference}{
+\code{smd = TRUE} adds the \code{SMD} column of \code{\link[=table_continuous]{table_continuous()}}: the same
+formula, signed group 1 minus group 2 in the order the table displays
+them, the same note, and no interval or p-value. The means and
+variances are the design's, those of \code{survey::svymean()} and
+\code{survey::svyvar()} on each domain, that is the \code{M} and the squared
+\code{SD} the table displays. This is the convention of
+\code{tableone::svyCreateTableOne(smd = TRUE)}, which gives the same
+value, unsigned. Austin and Stuart (2015, p. 3666) weight the
+variance with another small-sample factor,
+\eqn{\sum w / ((\sum w)^2 - \sum w^2)}, as
+\code{cobalt::col_w_smd(s.weights = )} does; the two differ from the fifth
+significant digit on. The SMD is a point estimate: the strata and the
+clusters of the design do not change it, the weights do.
+
+The rules are those of \code{\link[=table_continuous]{table_continuous()}}. \code{by} must have exactly two
+groups, the observed levels the table displays; three or more are
+refused, not averaged over pairs. A \code{(Missing)} group
+(\code{drop_na = FALSE}) is displayed and never enters the diagnostic. A
+group with no data for a variable, or whose variance survey cannot
+estimate, leaves the cell undefined. Two groups constant at different
+values have an infinite standardized distance: the cell is undefined
+and a warning says why. The value is rounded with
+\code{effect_size_digits}.
+}
+
 \section{Stability}{
 This function is \strong{stabilizing} in the sense \code{?spicy} defines: the
 names of its design-specific arguments may still be tightened
@@ -547,7 +589,7 @@ survey's and do not move with it.
 
 \section{What is absent, and why}{
 \code{weights} and \code{rescale} (the weighting \emph{is} the design), \code{effect_size}
-and \code{smd} (no established design-based variance), and \code{data}.
+(no established design-based variance), and \code{data}.
 }
 
 \section{Multiple-comparison adjustment}{
@@ -607,6 +649,12 @@ table_continuous_svy(
 American Psychological Association. (2020). \emph{Publication manual of the
 American Psychological Association} (7th ed.).
 \doi{10.1037/0000165-000}
+
+Austin, P. C., & Stuart, E. A. (2015). Moving towards best practice
+when using inverse probability of treatment weighting (IPTW) using the
+propensity score to estimate causal treatment effects in observational
+studies. \emph{Statistics in Medicine}, 34(28), 3661-3679.
+\doi{10.1002/sim.6607}
 
 Vandenbroucke, J. P., von Elm, E., Altman, D. G., Gøtzsche, P. C.,
 Mulrow, C. D., Pocock, S. J., Poole, C., Schlesselman, J. J., &

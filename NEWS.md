@@ -346,6 +346,11 @@ output may still change.
   `factor_levels`: `"all"` shows the declared levels without
   observation, at 0, as `levels_keep` does for one it names (#12).
 
+* `table_continuous_svy()` and `table_categorical_svy()` gain `smd`, the
+  standardized mean difference between the two groups of `by`, from the
+  means, variances, and proportions of the design, and
+  `effect_size_digits` for its decimals.
+
 * The console prints the label of each `by` group over its columns in
   `table_categorical()`, its survey twin, and `table_multiresponse()`,
   and "95% CI" over "LL" and "UL" in the descriptive tables.

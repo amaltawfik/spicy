@@ -22,9 +22,11 @@ table_categorical_svy(
   df = NULL,
   p_value = NULL,
   p_adjust = "none",
+  smd = FALSE,
   percent_base = c("valid", "total"),
   percent_digits = 1,
   p_digits = 3,
+  effect_size_digits = 2,
   decimal_mark = ".",
   align = c("decimal", "center", "right"),
   note = NULL,
@@ -194,6 +196,15 @@ of \code{"none"} (default), \code{"holm"}, \code{"hochberg"}, \code{"hommel"},
 \code{\link[=table_regression]{table_regression()}}; delegated to \code{\link[stats:p.adjust]{stats::p.adjust()}}. Needs \code{by}
 and the p-value column. See \emph{Multiple-comparison adjustment}.}
 
+\item{smd}{Logical. If \code{TRUE}, adds an \code{SMD} column holding the
+standardized mean difference between the two groups of \code{by}, from
+the design's proportions, on the variable row beside \code{p}. Requires
+exactly two groups. Signed for a two-category variable (group 1
+minus group 2 on the second category), unsigned for three or more;
+the table note states the direction. No confidence interval and no
+p-value. See "Standardized mean difference" below. Defaults to
+\code{FALSE}.}
+
 \item{percent_base}{The base of the percentages of a variable whose
 missing values the \code{(Missing)} row shows (\code{drop_na = FALSE}), as in
 \code{\link[=table_categorical]{table_categorical()}}. \code{"valid"} (the default) estimates them on the
@@ -222,6 +233,10 @@ the small-\emph{p} threshold derive from this argument: \code{p_digits = 3}
 prints \code{.045} and \verb{<.001}; \code{p_digits = 4} prints \code{.0451} and
 \verb{<.0001}. Leading zeros are always stripped, following APA
 convention.}
+
+\item{effect_size_digits}{Number of digits for the SMD, as for the
+effect sizes of the other table functions (this table has no
+association measure). Defaults to \code{2}.}
 
 \item{decimal_mark}{The decimal mark, a single character: \code{"."} (the
 default) or \code{","} in most styles; the Lancet style of
@@ -377,8 +392,8 @@ column of a block joining the block printed above it to the header
 printed under it: per block of \code{by} (and the
 \code{Total} margin) \verb{<group> n}, \verb{<group> \%}, with \code{proportion_ci} the
 interval bounds \verb{<group> 95\% CI LL} and \verb{<group> 95\% CI UL} (the
-level of \code{ci_level}, as printed), with \code{deff} \verb{<group> DEff}, and
-last \code{p}. Without \code{by}, the columns of the one block are \code{n}, \verb{\%},
+level of \code{ci_level}, as printed), with \code{deff} \verb{<group> DEff}, then
+\code{p}, and last \code{SMD} with \code{smd = TRUE}. Without \code{by}, the columns of the one block are \code{n}, \verb{\%},
 ...
 \item \code{"long"}: one row per variable, level and group, in the order
 of the table, with \code{variable}, \code{label}, \code{level}, \code{.row_role} (the
@@ -391,7 +406,9 @@ percentage), \code{ci_lower},
 (\code{NA} without \code{deff}), and, with \code{by} and the \emph{p}-value,
 \code{test_type} (the statistic of \code{survey::svychisq()},
 \code{chisq_statistic}), \code{p.value} and, under \code{p_adjust},
-\code{p_unadjusted}.
+\code{p_unadjusted}; with \code{by}, \code{smd_type} (\code{"binary"} or
+\code{"multinomial"}, the kernel the value came from) and \code{smd_value},
+\code{NA} unless \code{smd = TRUE}, as in \code{\link[=table_categorical]{table_categorical()}}.
 \item \code{"tinytable"}, \code{"gt"}, \code{"flextable"}: the rendered table.
 \item \code{"excel"} / \code{"word"}: writes the file and returns its path
 invisibly.
@@ -501,6 +518,29 @@ data in the same groups ("No data for X and Y in G."). Without \code{by}, a
 variable with no observed value at all keeps its declared levels (its
 one row when it declares none) with the dash, and the note says "No
 data for X."
+}
+
+\section{Standardized mean difference}{
+\code{smd = TRUE} adds the \code{SMD} column of \code{\link[=table_categorical]{table_categorical()}}, on the
+variable row beside \code{p}: the Bernoulli form for two categories, signed
+group 1 minus group 2 on the second category, and the multivariate
+form of Yang and Dalton (2012) for three or more, an unsigned distance.
+The proportions are the design's, \eqn{\sum w 1[x = l] / \sum w} in
+each domain, the point estimate of \code{survey::svymean()}. A profile of
+proportions does not depend on the scale of the weights, so the value
+is the one \code{table_categorical(weights = )} gives with the same
+weights, and the one of \code{tableone::svyCreateTableOne(smd = TRUE)}.
+The strata and the clusters of the design do not change it.
+
+The rules are those of \code{\link[=table_categorical]{table_categorical()}}: exactly two groups in
+\code{by}, the observed levels the table displays (three or more are
+refused); complete cases, so a \code{(Missing)} row or column is displayed
+and never enters the diagnostic; the kernel chosen by the number of
+declared categories; a group with no data for the variable leaves the
+cell undefined; two groups with no category in common, or each
+constant on a different one, have an infinite standardized distance,
+an undefined cell and a warning. No interval and no p-value. The value
+is rounded with \code{effect_size_digits} and keeps its leading zero.
 }
 
 \section{Stability}{

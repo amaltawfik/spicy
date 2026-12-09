@@ -1632,7 +1632,10 @@ test_that("`output = \"data.frame\"` is the displayed table, `\"long\"` one row 
       "ci_upper",
       "deff",
       "test_type",
-      "p.value"
+      "p.value",
+      # The SMD columns of a grouped table, NA without `smd = TRUE`.
+      "smd_type",
+      "smd_value"
     )
   )
   expect_identical(b$level, rep(c("E", "H", "M"), each = 3L))

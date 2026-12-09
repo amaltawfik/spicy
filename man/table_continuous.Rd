@@ -856,7 +856,8 @@ weighted SMD is \strong{not invariant to the scale of the weights}
 (multiplying every weight by ten moves it, as it moves the \code{SD}
 column). \code{rescale = TRUE} normalizes the weights to sum to \emph{n},
 restores scale invariance, and is the form to use for sampling
-weights: \code{\link[=table_continuous_svy]{table_continuous_svy()}} has no \code{smd}.
+weights in a data frame. On a survey design, \code{\link[=table_continuous_svy]{table_continuous_svy()}}
+gives the same column from the design's means and variances.
 
 A cell is an en-dash when the diagnostic applies but cannot be
 estimated: both groups constant at different values (an infinite
