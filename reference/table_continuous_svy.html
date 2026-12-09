@@ -123,6 +123,7 @@ every test is referred to <code>survey::degf(design)</code>.</p>
 <span>  p_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  p_adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  statistic <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  smd <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  show_n <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -130,6 +131,7 @@ every test is referred to <code>survey::degf(design)</code>.</p>
 <span>  note_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ci_level <span class="op">=</span> <span class="fl">0.95</span>,</span>
 <span>  digits <span class="op">=</span> <span class="fl">2</span>,</span>
+<span>  effect_size_digits <span class="op">=</span> <span class="fl">2</span>,</span>
 <span>  p_digits <span class="op">=</span> <span class="fl">3</span>,</span>
 <span>  decimal_mark <span class="op">=</span> <span class="st">"."</span>,</span>
 <span>  align <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"decimal"</span>, <span class="st">"center"</span>, <span class="st">"right"</span><span class="op">)</span>,</span>
@@ -270,6 +272,17 @@ can be enabled. Defaults to <code>FALSE</code>. Ignored when <code>by</code> is 
 used.</p></dd>
 
 
+<dt id="arg-smd">smd<a class="anchor" aria-label="anchor" href="#arg-smd"></a></dt>
+<dd><p>Logical. If <code>TRUE</code>, adds an <code>SMD</code> column holding the
+standardized mean difference between the two groups of <code>by</code>, from
+the design's means and variances. Requires exactly two groups;
+signed, group 1 minus group 2, as the table note states. No
+confidence interval and no p-value. Independent of <code>p_value</code>.
+Rounded with <code>effect_size_digits</code>. See "Standardized mean
+difference" below.
+Defaults to <code>FALSE</code>.</p></dd>
+
+
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, includes an unweighted <code>n</code>
 column in the printed ASCII table and in every rendered output
@@ -359,6 +372,11 @@ warns and is left out, as in <code>labels</code>. A fraction is an error, as for
 every
 <code>*_digits</code> argument. The <em>p</em>-values (<code>p_digits</code>), the test statistics
 (two decimals) and the counts keep their own decimals.</p></dd>
+
+
+<dt id="arg-effect-size-digits">effect_size_digits<a class="anchor" aria-label="anchor" href="#arg-effect-size-digits"></a></dt>
+<dd><p>Number of decimal places for effect-size values
+in formatted displays (default: <code>2</code>).</p></dd>
 
 
 <dt id="arg-p-digits">p_digits<a class="anchor" aria-label="anchor" href="#arg-p-digits"></a></dt>
@@ -576,7 +594,9 @@ displays: <code>variable</code>, <code>label</code>, <code>group</code> and <cod
 degrees of freedom of the domain), and, with <code>by</code>, the test on the
 first row of each variable: <code>test_type</code> (<code>"design_t"</code> or
 <code>"design_f"</code>), <code>statistic</code>, <code>df</code>, <code>df.residual</code>, <code>p.value</code> (with
-the <em>p</em>-value) and, under <code>p_adjust</code>, <code>p_unadjusted</code>.</p></li>
+the <em>p</em>-value) and, under <code>p_adjust</code>, <code>p_unadjusted</code>; with <code>by</code>,
+<code>smd_type</code> (<code>"continuous"</code>) and <code>smd_value</code> on the same row, <code>NA</code>
+unless <code>smd = TRUE</code>, as in <code><a href="table_continuous.html">table_continuous()</a></code>.</p></li>
 <li><p><code>"tinytable"</code>, <code>"gt"</code>, <code>"flextable"</code>: the rendered table.</p></li>
 <li><p><code>"excel"</code> / <code>"word"</code>: writes the file and returns its path
 invisibly.</p></li>
@@ -681,6 +701,31 @@ in the missing values of the note, the comparison uses the domains
 with data, and the note says so ("No data for X in G.").</p>
     </div>
     <div class="section level2">
+    <h2 id="standardized-mean-difference">Standardized mean difference<a class="anchor" aria-label="anchor" href="#standardized-mean-difference"></a></h2>
+    <p><code>smd = TRUE</code> adds the <code>SMD</code> column of <code><a href="table_continuous.html">table_continuous()</a></code>: the same
+formula, signed group 1 minus group 2 in the order the table displays
+them, the same note, and no interval or p-value. The means and
+variances are the design's, those of <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svymean()</a></code> and
+<code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svyvar()</a></code> on each domain, that is the <code>M</code> and the squared
+<code>SD</code> the table displays. This is the convention of
+<code>tableone::svyCreateTableOne(smd = TRUE)</code>, which gives the same
+value, unsigned. Austin and Stuart (2015, p. 3666) weight the
+variance with another small-sample factor,
+\(\sum w / ((\sum w)^2 - \sum w^2)\), as
+<code>cobalt::col_w_smd(s.weights = )</code> does; the two differ from the fifth
+significant digit on. The SMD is a point estimate: the strata and the
+clusters of the design do not change it, the weights do.</p>
+<p>The rules are those of <code><a href="table_continuous.html">table_continuous()</a></code>. <code>by</code> must have exactly two
+groups, the observed levels the table displays; three or more are
+refused, not averaged over pairs. A <code>(Missing)</code> group
+(<code>drop_na = FALSE</code>) is displayed and never enters the diagnostic. A
+group with no data for a variable, or whose variance survey cannot
+estimate, leaves the cell undefined. Two groups constant at different
+values have an infinite standardized distance: the cell is undefined
+and a warning says why. The value is rounded with
+<code>effect_size_digits</code>.</p>
+    </div>
+    <div class="section level2">
     <h2 id="stability">Stability<a class="anchor" aria-label="anchor" href="#stability"></a></h2>
     <p>This function is <strong>stabilizing</strong> in the sense <code><a href="spicy-package.html">?spicy</a></code> defines: the
 names of its design-specific arguments may still be tightened
@@ -693,7 +738,7 @@ survey's and do not move with it.</p>
     <div class="section level2">
     <h2 id="what-is-absent-and-why">What is absent, and why<a class="anchor" aria-label="anchor" href="#what-is-absent-and-why"></a></h2>
     <p><code>weights</code> and <code>rescale</code> (the weighting <em>is</em> the design), <code>effect_size</code>
-and <code>smd</code> (no established design-based variance), and <code>data</code>.</p>
+(no established design-based variance), and <code>data</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
@@ -736,6 +781,11 @@ rule.</p>
     <p>American Psychological Association. (2020). <em>Publication manual of the
 American Psychological Association</em> (7th ed.).
 <a href="https://doi.org/10.1037/0000165-000" class="external-link">doi:10.1037/0000165-000</a></p>
+<p>Austin, P. C., &amp; Stuart, E. A. (2015). Moving towards best practice
+when using inverse probability of treatment weighting (IPTW) using the
+propensity score to estimate causal treatment effects in observational
+studies. <em>Statistics in Medicine</em>, 34(28), 3661-3679.
+<a href="https://doi.org/10.1002/sim.6607" class="external-link">doi:10.1002/sim.6607</a></p>
 <p>Vandenbroucke, J. P., von Elm, E., Altman, D. G., Gøtzsche, P. C.,
 Mulrow, C. D., Pocock, S. J., Poole, C., Schlesselman, J. J., &amp;
 Egger, M. (2007). Strengthening the reporting of observational studies

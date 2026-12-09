@@ -136,6 +136,13 @@ their coefficients.
   with `weights`, and weighted 0/1 rows give the values of the expanded
   0/1 rows.
 
+- The Nakagawa R2 and the ICC of a binomial mixed model are computed on
+  its trials in the same way. A
+  [`cbind()`](https://rdrr.io/r/base/cbind.html) model gets an ICC row,
+  and its R2 no longer depends on how the rows group the trials: 0.09
+  and 0.19 for [`lme4::cbpp`](https://rdrr.io/pkg/lme4/man/cbpp.html),
+  where it read 0.35 and 0.78.
+
 - For [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), the null
   model of a pseudo-R-squared estimates its own theta, which lowers the
   values. For [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and
@@ -228,12 +235,18 @@ their coefficients.
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) take these
   names.
 
-- A label given to the variable of an rms spline or polynomial
-  ([`rcs()`](https://rdrr.io/pkg/rms/man/rms.trans.html),
-  [`pol()`](https://rdrr.io/pkg/rms/man/rms.trans.html),
-  [`lsp()`](https://rdrr.io/pkg/rms/man/rms.trans.html)), or to its
-  term, names every column: “Age”, “Age’”, “Age’’”, where only the first
-  was labeled.
+- A term of several columns
+  ([`poly()`](https://rdrr.io/r/stats/poly.html),
+  [`splines::ns()`](https://rdrr.io/r/splines/ns.html),
+  [`splines::bs()`](https://rdrr.io/r/splines/bs.html), and the
+  [`rcs()`](https://rdrr.io/pkg/rms/man/rms.trans.html),
+  [`pol()`](https://rdrr.io/pkg/rms/man/rms.trans.html), and
+  [`lsp()`](https://rdrr.io/pkg/rms/man/rms.trans.html) of rms) is shown
+  as a factor is: a header, then one row per column. A label given to
+  its variable or to the term names the header, which carries the test
+  of the term and the AME of the variable.
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
+  reaches a column as a level: `inline(x, "poly(hp, 2)", "1")`.
 
 - An ordinal [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) model is
   read as [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) is: its
@@ -244,7 +257,12 @@ their coefficients.
   [`lm()`](https://rdrr.io/r/stats/lm.html) and
   [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html): `education`, not
   `fit_education`, for the endogenous regressor of an IV model. A
-  logical predictor gets its header and its reference row.
+  logical predictor gets its header and its reference row, as does a
+  factor entered with
+  [`i()`](https://lrberge.github.io/fixest/reference/i.html), whose rows
+  are named `factor(Month)6`, not `Month::6`, and fill the block of
+  `factor(Month)` in an [`lm()`](https://rdrr.io/r/stats/lm.html) beside
+  it.
 
 - In [`tidy()`](https://generics.r-lib.org/reference/tidy.html) and
   `output = "long"`, the terms of the zero-inflation, hurdle,
@@ -478,6 +496,13 @@ output may still change.
   observation, at 0, as `levels_keep` does for one it names
   ([\#12](https://github.com/amaltawfik/spicy/issues/12)).
 
+- [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
+  and
+  [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
+  gain `smd`, the standardized mean difference between the two groups of
+  `by`, from the means, variances, and proportions of the design, and
+  `effect_size_digits` for its decimals.
+
 - The console prints the label of each `by` group over its columns in
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
   its survey twin, and
@@ -488,6 +513,17 @@ output may still change.
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   accepts, and the `jama` and `lancet` themes spell out “Moyenne” and
   “Médiane”.
+
+#### Codebook
+
+- [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
+  gains `data_files`, the data files the codebook describes: the header
+  lists each with its format and its size. `checksum = TRUE` adds the
+  SHA-256 checksum of each file.
+
+- [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
+  gains `unweighted_note`: `FALSE` drops the sentence on unweighted
+  counts, a string replaces it.
 
 ### Minor improvements and bug fixes
 
@@ -521,6 +557,10 @@ output may still change.
 - A flextable table in an HTML page or a revealjs slide keeps
   flextable’s style sheet: its cells no longer take the font size and
   line height of the page, which ran a table off its slide.
+
+- A flextable table knitted to PDF compiles with pdflatex: the figure
+  space of the decimal alignment, the minus sign, and the narrow
+  no-break space are written as in the gt and tinytable outputs.
 
 - In Typst, a tinytable table wider than the page wraps its label column
   first and never sets a column narrower than its numbers. The note
@@ -586,10 +626,28 @@ output may still change.
   labels the respondents who left the question blank “(No answer to the
   question)”, as its note says.
 
+#### Codebook
+
+- [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
+  names its date row “Generated on”, where it said “Date”. The PDF and
+  the Excel file carry “Codebook – title – subtitle” as the title in
+  their properties.
+
+- In French, the notes of the PDF take a no-break space before “%” and
+  inside guillemets, and a narrow one before “;”, “!”, and “?”, typed or
+  not.
+
 #### Regression tables
+
+- The note gives the rows each model removed for a missing value: “Rows
+  with missing values removed: 12.”
 
 - Under `vcov = "CR0"` to `"CR3"`, a table of ten coefficients on 5,000
   rows in 500 clusters takes about 1 second, where it took 5 to 8.
+
+- The Nakagawa R2 of a mixed model is computed only when the table shows
+  it: a table without its rows no longer refits the null model, which
+  took minutes on some `glmmTMB()` fits.
 
 - Average marginal effects:
 

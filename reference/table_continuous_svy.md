@@ -40,6 +40,7 @@ table_continuous_svy(
   p_value = NULL,
   p_adjust = "none",
   statistic = FALSE,
+  smd = FALSE,
   show_n = TRUE,
   show_columns = NULL,
   ci = TRUE,
@@ -47,6 +48,7 @@ table_continuous_svy(
   note_labels = NULL,
   ci_level = 0.95,
   digits = 2,
+  effect_size_digits = 2,
   p_digits = 3,
   decimal_mark = ".",
   align = c("decimal", "center", "right"),
@@ -198,6 +200,15 @@ table_continuous_svy(
   independent; either or both can be enabled. Defaults to `FALSE`.
   Ignored when `by` is not used.
 
+- smd:
+
+  Logical. If `TRUE`, adds an `SMD` column holding the standardized mean
+  difference between the two groups of `by`, from the design's means and
+  variances. Requires exactly two groups; signed, group 1 minus group 2,
+  as the table note states. No confidence interval and no p-value.
+  Independent of `p_value`. Rounded with `effect_size_digits`. See
+  "Standardized mean difference" below. Defaults to `FALSE`.
+
 - show_n:
 
   Logical. If `TRUE`, includes an unweighted `n` column in the printed
@@ -295,6 +306,11 @@ table_continuous_svy(
   out, as in `labels`. A fraction is an error, as for every `*_digits`
   argument. The *p*-values (`p_digits`), the test statistics (two
   decimals) and the counts keep their own decimals.
+
+- effect_size_digits:
+
+  Number of decimal places for effect-size values in formatted displays
+  (default: `2`).
 
 - p_digits:
 
@@ -530,7 +546,10 @@ Depends on `output`:
   of freedom of the domain), and, with `by`, the test on the first row
   of each variable: `test_type` (`"design_t"` or `"design_f"`),
   `statistic`, `df`, `df.residual`, `p.value` (with the *p*-value) and,
-  under `p_adjust`, `p_unadjusted`.
+  under `p_adjust`, `p_unadjusted`; with `by`, `smd_type`
+  (`"continuous"`) and `smd_value` on the same row, `NA` unless
+  `smd = TRUE`, as in
+  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md).
 
 - `"tinytable"`, `"gt"`, `"flextable"`: the rendered table.
 
@@ -660,6 +679,36 @@ its cells there show an en dash, *n* included, those rows are not
 counted in the missing values of the note, the comparison uses the
 domains with data, and the note says so ("No data for X in G.").
 
+## Standardized mean difference
+
+`smd = TRUE` adds the `SMD` column of
+[`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md):
+the same formula, signed group 1 minus group 2 in the order the table
+displays them, the same note, and no interval or p-value. The means and
+variances are the design's, those of
+[`survey::svymean()`](https://rdrr.io/pkg/survey/man/surveysummary.html)
+and
+[`survey::svyvar()`](https://rdrr.io/pkg/survey/man/surveysummary.html)
+on each domain, that is the `M` and the squared `SD` the table displays.
+This is the convention of `tableone::svyCreateTableOne(smd = TRUE)`,
+which gives the same value, unsigned. Austin and Stuart (2015, p. 3666)
+weight the variance with another small-sample factor, \\\sum w / ((\sum
+w)^2 - \sum w^2)\\, as `cobalt::col_w_smd(s.weights = )` does; the two
+differ from the fifth significant digit on. The SMD is a point estimate:
+the strata and the clusters of the design do not change it, the weights
+do.
+
+The rules are those of
+[`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md).
+`by` must have exactly two groups, the observed levels the table
+displays; three or more are refused, not averaged over pairs. A
+`(Missing)` group (`drop_na = FALSE`) is displayed and never enters the
+diagnostic. A group with no data for a variable, or whose variance
+survey cannot estimate, leaves the cell undefined. Two groups constant
+at different values have an infinite standardized distance: the cell is
+undefined and a warning says why. The value is rounded with
+`effect_size_digits`.
+
 ## Stability
 
 This function is **stabilizing** in the sense
@@ -674,7 +723,7 @@ not move with it.
 ## What is absent, and why
 
 `weights` and `rescale` (the weighting *is* the design), `effect_size`
-and `smd` (no established design-based variance), and `data`.
+(no established design-based variance), and `data`.
 
 ## Multiple-comparison adjustment
 
@@ -719,6 +768,12 @@ as 2.67499999999999982 and prints as `2.67` under either rule.
 American Psychological Association. (2020). *Publication manual of the
 American Psychological Association* (7th ed.).
 [doi:10.1037/0000165-000](https://doi.org/10.1037/0000165-000)
+
+Austin, P. C., & Stuart, E. A. (2015). Moving towards best practice when
+using inverse probability of treatment weighting (IPTW) using the
+propensity score to estimate causal treatment effects in observational
+studies. *Statistics in Medicine*, 34(28), 3661-3679.
+[doi:10.1002/sim.6607](https://doi.org/10.1002/sim.6607)
 
 Vandenbroucke, J. P., von Elm, E., Altman, D. G., Gøtzsche, P. C.,
 Mulrow, C. D., Pocock, S. J., Poole, C., Schlesselman, J. J., & Egger,

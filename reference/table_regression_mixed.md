@@ -372,18 +372,28 @@ the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
   the distribution variance of the link scale (the adjusted ICC of
   Nakagawa, Johnson & Schielzeth 2017): \\\pi^2/3\\ for the logit, 1 for
   the probit, \\\pi^2/6\\ for the cloglog, and \\\log(1 + 1/\lambda)\\
-  for a Poisson log fit. A binomial
-  [`cbind()`](https://rdrr.io/r/base/cbind.html) response, whose rows
-  are not single trials, has no ICC. For `glmmTMB` the ICC is computed
-  for the Gaussian identity family only. A model with random slopes has
-  no ICC: its cell is empty. With several grouping factors there is no
-  single ICC, and the note says so.
+  for a Poisson log fit. The latent variance does not depend on the
+  trials of a row: a binomial
+  [`cbind()`](https://rdrr.io/r/base/cbind.html) response, or
+  proportions with the trials as `weights`, has the ICC of the same
+  model fitted to its expanded 0/1 rows. For `glmmTMB` the ICC is
+  computed for the Gaussian identity family only. A model with random
+  slopes has no ICC: its cell is empty. With several grouping factors
+  there is no single ICC, and the note says so.
 
 - `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
   Schielzeth (2013), the variance explained by the fixed effects alone
   and by the fixed and random effects together; the values match
   [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html).
-  Empty for `gls`.
+  A binomial model is measured on its trials, as the pseudo-\\R^2\\ of a
+  [`glm()`](https://rdrr.io/r/stats/glm.html): a
+  [`cbind()`](https://rdrr.io/r/base/cbind.html) response, proportions
+  with the trials as `weights`, and weighted 0/1 rows give the values of
+  the expanded 0/1 rows, with the latent variance \\\pi^2/3\\ of the
+  logit whatever the number of trials (Nakagawa, Johnson & Schielzeth
+  2017, Table 2), where
+  [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html)
+  divides it by the mean number of trials. Empty for `gls`.
 
 - `"theta"`, `"delta"`, `"phi"`: the dispersion of a negative-binomial
   family or the precision of a beta family, a row of the default table

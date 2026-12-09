@@ -370,7 +370,7 @@ table_regression_uv(
 #>  R² (McFadden)   │    0.02                      
 #>  AIC             │ 1200.9                       
 #> 
-#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: Rows with missing values removed: 25. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
 
 # Linear screen with the share of variance each predictor
 # explains on its own (the multivariable model reports its own
@@ -411,6 +411,6 @@ table_regression_uv(
 #>  R²              │    0.04                        
 #>  Adj. R²         │    0.04                        
 #> 
-#> Note. Linear regression models. Each univariable model is fit on its own complete cases; n varies by predictor (1188–1200). Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Each univariable model is fit on its own complete cases; n varies by predictor (1188–1200). Multivariable: Rows with missing values removed: 12. Std. errors: classical (OLS). CI = confidence interval.
 # }
 ```

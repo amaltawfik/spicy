@@ -293,7 +293,7 @@ table_regression(
 #>  R²                         │    0.03                              
 #>  Adj. R²                    │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 This split is intentional. The descriptive functions report the *data* —
@@ -578,7 +578,7 @@ table_regression(
 #>  R²                 │    0.03                               
 #>  Adj. R²            │    0.02                               
 #> 
-#> Note. Linear regression. Std. errors: heteroskedasticity-robust (HC3). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: heteroskedasticity-robust (HC3). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
 ```
 
 The default footer documents the variance estimator, defines the
@@ -644,7 +644,7 @@ table_regression(
 #>  R²                 │    0.03                        
 #>  Adj. R²            │    0.02                        
 #> 
-#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 For binary or count outcomes, swap
@@ -682,7 +682,7 @@ table_regression(
 #>  R² (McFadden)      │    0.00                                                   
 #>  AIC                │ 1220.5                                                    
 #> 
-#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.
 ```
 
 Average marginal effects (`ame`) are useful next to the odds ratio
@@ -1044,7 +1044,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_ezfl6i6xn2askda3yc1s .table
+Categorical table by education {#tinytable_esjpia9ah5ukd1h1p892 .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

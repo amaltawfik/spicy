@@ -255,9 +255,10 @@ knots (p. 24).</p>
 <span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>   B      SE       95% CI         p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼──────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)   <span style="color: #9E9E9E;">│</span> -13.76  2.80  [-19.24, -8.27]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span>   0.21  0.11  [ -0.01,  0.43]   .059 </span></span>
-<span><span class="co">#&gt;  age'          <span style="color: #9E9E9E;">│</span>  -0.85  1.19  [ -3.18,  1.49]   .476 </span></span>
-<span><span class="co">#&gt;  age''         <span style="color: #9E9E9E;">│</span>   1.05  1.89  [ -2.64,  4.75]   .576 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):  <span style="color: #9E9E9E;">│</span>                                      </span></span>
+<span><span class="co">#&gt;    age         <span style="color: #9E9E9E;">│</span>   0.21  0.11  [ -0.01,  0.43]   .059 </span></span>
+<span><span class="co">#&gt;    age'        <span style="color: #9E9E9E;">│</span>  -0.85  1.19  [ -3.18,  1.49]   .476 </span></span>
+<span><span class="co">#&gt;    age''       <span style="color: #9E9E9E;">│</span>   1.05  1.89  [ -2.64,  4.75]   .576 </span></span>
 <span><span class="co">#&gt;  bmi           <span style="color: #9E9E9E;">│</span>   0.08  0.02  [  0.04,  0.11]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu           <span style="color: #9E9E9E;">│</span>   0.04  0.00  [  0.03,  0.04]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg         <span style="color: #9E9E9E;">│</span>   0.06  0.04  [ -0.03,  0.15]   .170 </span></span>
@@ -300,22 +301,23 @@ outcome. This test should precede the test for linearity” (p. 32).</p>
 <span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Hierarchical logistic regression: type</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                 Without age        Spline       </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">               ─────────────  ───────────────── </span></span></span>
-<span><span class="co">#&gt;  Variable    <span style="color: #9E9E9E;">│</span>   B       p        B         p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  (Intercept) <span style="color: #9E9E9E;">│</span>  -8.83  &lt;.001  -13.76      &lt;.001 </span></span>
-<span><span class="co">#&gt;  bmi         <span style="color: #9E9E9E;">│</span>   0.09  &lt;.001    0.08      &lt;.001 </span></span>
-<span><span class="co">#&gt;  glu         <span style="color: #9E9E9E;">│</span>   0.04  &lt;.001    0.04      &lt;.001 </span></span>
-<span><span class="co">#&gt;  npreg       <span style="color: #9E9E9E;">│</span>   0.17  &lt;.001    0.06       .170 </span></span>
-<span><span class="co">#&gt;  age         <span style="color: #9E9E9E;">│</span>                  0.21       .059 </span></span>
-<span><span class="co">#&gt;  age'        <span style="color: #9E9E9E;">│</span>                 -0.85       .476 </span></span>
-<span><span class="co">#&gt;  age''       <span style="color: #9E9E9E;">│</span>                  1.05       .576 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span> 532            532               </span></span>
-<span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> 493.2          480.7             </span></span>
-<span><span class="co">#&gt;  Δχ²         <span style="color: #9E9E9E;">│</span>    –            18.57 (3)        </span></span>
-<span><span class="co">#&gt;  p (change)  <span style="color: #9E9E9E;">│</span>    –             &lt;.001           </span></span>
+<span><span class="co">#&gt;                  Without age        Spline       </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                ─────────────  ───────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable     <span style="color: #9E9E9E;">│</span>   B       p        B         p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────┼──────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)  <span style="color: #9E9E9E;">│</span>  -8.83  &lt;.001  -13.76      &lt;.001 </span></span>
+<span><span class="co">#&gt;  bmi          <span style="color: #9E9E9E;">│</span>   0.09  &lt;.001    0.08      &lt;.001 </span></span>
+<span><span class="co">#&gt;  glu          <span style="color: #9E9E9E;">│</span>   0.04  &lt;.001    0.04      &lt;.001 </span></span>
+<span><span class="co">#&gt;  npreg        <span style="color: #9E9E9E;">│</span>   0.17  &lt;.001    0.06       .170 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4): <span style="color: #9E9E9E;">│</span>                                  </span></span>
+<span><span class="co">#&gt;    age        <span style="color: #9E9E9E;">│</span>                  0.21       .059 </span></span>
+<span><span class="co">#&gt;    age'       <span style="color: #9E9E9E;">│</span>                 -0.85       .476 </span></span>
+<span><span class="co">#&gt;    age''      <span style="color: #9E9E9E;">│</span>                  1.05       .576 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n            <span style="color: #9E9E9E;">│</span> 532            532               </span></span>
+<span><span class="co">#&gt;  AIC          <span style="color: #9E9E9E;">│</span> 493.2          480.7             </span></span>
+<span><span class="co">#&gt;  Δχ²          <span style="color: #9E9E9E;">│</span>    –            18.57 (3)        </span></span>
+<span><span class="co">#&gt;  p (change)   <span style="color: #9E9E9E;">│</span>    –             &lt;.001           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span>
 <span></span>
@@ -329,22 +331,24 @@ outcome. This test should precede the test for linearity” (p. 32).</p>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> The change test assumes that each model holds the previous one. Check that the models are nested under another writing, or use `nested = FALSE`.</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Hierarchical logistic regression: type</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                   Linear           Spline       </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">               ─────────────  ───────────────── </span></span></span>
-<span><span class="co">#&gt;  Variable    <span style="color: #9E9E9E;">│</span>   B       p        B         p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼──────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  (Intercept) <span style="color: #9E9E9E;">│</span>  -9.34  &lt;.001  -13.76      &lt;.001 </span></span>
-<span><span class="co">#&gt;  age         <span style="color: #9E9E9E;">│</span>   0.03   .044    0.21       .059 </span></span>
-<span><span class="co">#&gt;  bmi         <span style="color: #9E9E9E;">│</span>   0.09  &lt;.001    0.08      &lt;.001 </span></span>
-<span><span class="co">#&gt;  glu         <span style="color: #9E9E9E;">│</span>   0.04  &lt;.001    0.04      &lt;.001 </span></span>
-<span><span class="co">#&gt;  npreg       <span style="color: #9E9E9E;">│</span>   0.11   .008    0.06       .170 </span></span>
-<span><span class="co">#&gt;  age'        <span style="color: #9E9E9E;">│</span>                 -0.85       .476 </span></span>
-<span><span class="co">#&gt;  age''       <span style="color: #9E9E9E;">│</span>                  1.05       .576 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span> 532            532               </span></span>
-<span><span class="co">#&gt;  AIC         <span style="color: #9E9E9E;">│</span> 491.1          480.7             </span></span>
-<span><span class="co">#&gt;  Δχ²         <span style="color: #9E9E9E;">│</span>    –            14.46 (2)        </span></span>
-<span><span class="co">#&gt;  p (change)  <span style="color: #9E9E9E;">│</span>    –             &lt;.001           </span></span>
+<span><span class="co">#&gt;                    Linear           Spline       </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                ─────────────  ───────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable     <span style="color: #9E9E9E;">│</span>   B       p        B         p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────┼──────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)  <span style="color: #9E9E9E;">│</span>  -9.34  &lt;.001  -13.76      &lt;.001 </span></span>
+<span><span class="co">#&gt;  age          <span style="color: #9E9E9E;">│</span>   0.03   .044                    </span></span>
+<span><span class="co">#&gt;  bmi          <span style="color: #9E9E9E;">│</span>   0.09  &lt;.001    0.08      &lt;.001 </span></span>
+<span><span class="co">#&gt;  glu          <span style="color: #9E9E9E;">│</span>   0.04  &lt;.001    0.04      &lt;.001 </span></span>
+<span><span class="co">#&gt;  npreg        <span style="color: #9E9E9E;">│</span>   0.11   .008    0.06       .170 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4): <span style="color: #9E9E9E;">│</span>                                  </span></span>
+<span><span class="co">#&gt;    age        <span style="color: #9E9E9E;">│</span>                  0.21       .059 </span></span>
+<span><span class="co">#&gt;    age'       <span style="color: #9E9E9E;">│</span>                 -0.85       .476 </span></span>
+<span><span class="co">#&gt;    age''      <span style="color: #9E9E9E;">│</span>                  1.05       .576 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n            <span style="color: #9E9E9E;">│</span> 532            532               </span></span>
+<span><span class="co">#&gt;  AIC          <span style="color: #9E9E9E;">│</span> 491.1          480.7             </span></span>
+<span><span class="co">#&gt;  Δχ²          <span style="color: #9E9E9E;">│</span>    –            14.46 (2)        </span></span>
+<span><span class="co">#&gt;  p (change)   <span style="color: #9E9E9E;">│</span>    –             &lt;.001           </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The first table tests the three age coefficients together: Δχ² =
@@ -390,9 +394,10 @@ probability with respect to age.</p>
 <span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>    B      AME       95% CI         p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)   <span style="color: #9E9E9E;">│</span> -13.758                                </span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span>   0.213  0.012  [ 0.006, 0.018]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age'          <span style="color: #9E9E9E;">│</span>  -0.848                                </span></span>
-<span><span class="co">#&gt;  age''         <span style="color: #9E9E9E;">│</span>   1.054                                </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):  <span style="color: #9E9E9E;">│</span>          0.012  [ 0.006, 0.018]  &lt;.001 </span></span>
+<span><span class="co">#&gt;    age         <span style="color: #9E9E9E;">│</span>   0.213                                </span></span>
+<span><span class="co">#&gt;    age'        <span style="color: #9E9E9E;">│</span>  -0.848                                </span></span>
+<span><span class="co">#&gt;    age''       <span style="color: #9E9E9E;">│</span>   1.054                                </span></span>
 <span><span class="co">#&gt;  bmi           <span style="color: #9E9E9E;">│</span>   0.080  0.012  [ 0.007, 0.017]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu           <span style="color: #9E9E9E;">│</span>   0.036  0.005  [ 0.005, 0.006]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg         <span style="color: #9E9E9E;">│</span>   0.062  0.009  [-0.004, 0.022]   .167 </span></span>
@@ -454,7 +459,7 @@ each interval and jumps at its limits.</p>
 <span><span class="co">#&gt;  Variable         <span style="color: #9E9E9E;">│</span>   B       p      B       p      B       p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────────┼─────────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)      <span style="color: #9E9E9E;">│</span>  -9.34  &lt;.001   -8.79  &lt;.001  -13.76  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age              <span style="color: #9E9E9E;">│</span>   0.03   .044                   0.21   .059 </span></span>
+<span><span class="co">#&gt;  age              <span style="color: #9E9E9E;">│</span>   0.03   .044                               </span></span>
 <span><span class="co">#&gt;  bmi              <span style="color: #9E9E9E;">│</span>   0.09  &lt;.001    0.09  &lt;.001    0.08  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu              <span style="color: #9E9E9E;">│</span>   0.04  &lt;.001    0.04  &lt;.001    0.04  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg            <span style="color: #9E9E9E;">│</span>   0.11   .008    0.07   .089    0.06   .170 </span></span>
@@ -463,8 +468,10 @@ each interval and jumps at its limits.</p>
 <span><span class="co">#&gt;    [30,40)        <span style="color: #9E9E9E;">│</span>                  0.78   .011                </span></span>
 <span><span class="co">#&gt;    [40,50)        <span style="color: #9E9E9E;">│</span>                  1.22   .002                </span></span>
 <span><span class="co">#&gt;    [50,90)        <span style="color: #9E9E9E;">│</span>                  0.95   .034                </span></span>
-<span><span class="co">#&gt;  age'             <span style="color: #9E9E9E;">│</span>                                -0.85   .476 </span></span>
-<span><span class="co">#&gt;  age''            <span style="color: #9E9E9E;">│</span>                                 1.05   .576 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):     <span style="color: #9E9E9E;">│</span>                                             </span></span>
+<span><span class="co">#&gt;    age            <span style="color: #9E9E9E;">│</span>                                 0.21   .059 </span></span>
+<span><span class="co">#&gt;    age'           <span style="color: #9E9E9E;">│</span>                                -0.85   .476 </span></span>
+<span><span class="co">#&gt;    age''          <span style="color: #9E9E9E;">│</span>                                 1.05   .576 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n                <span style="color: #9E9E9E;">│</span> 532            532            532           </span></span>
 <span><span class="co">#&gt;  R² (Nagelkerke)  <span style="color: #9E9E9E;">│</span>   0.43           0.44           0.45        </span></span>
@@ -496,9 +503,10 @@ The R² that rms prints is Nagelkerke’s (1991), available as
 <span><span class="co">#&gt;  Variable        <span style="color: #9E9E9E;">│</span>    B         95% CI         p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼─────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span>  -13.76  [-19.24, -8.27]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>    0.21  [ -0.01,  0.43]   .059 </span></span>
-<span><span class="co">#&gt;  age'            <span style="color: #9E9E9E;">│</span>   -0.85  [ -3.18,  1.49]   .476 </span></span>
-<span><span class="co">#&gt;  age''           <span style="color: #9E9E9E;">│</span>    1.05  [ -2.64,  4.75]   .576 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):    <span style="color: #9E9E9E;">│</span>                                 </span></span>
+<span><span class="co">#&gt;    age           <span style="color: #9E9E9E;">│</span>    0.21  [ -0.01,  0.43]   .059 </span></span>
+<span><span class="co">#&gt;    age'          <span style="color: #9E9E9E;">│</span>   -0.85  [ -3.18,  1.49]   .476 </span></span>
+<span><span class="co">#&gt;    age''         <span style="color: #9E9E9E;">│</span>    1.05  [ -2.64,  4.75]   .576 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span>    0.08  [  0.04,  0.11]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu             <span style="color: #9E9E9E;">│</span>    0.04  [  0.03,  0.04]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg           <span style="color: #9E9E9E;">│</span>    0.06  [ -0.03,  0.15]   .170 </span></span>
@@ -530,9 +538,10 @@ score. They have no token in <code>show_fit_stats</code>, and
 <span><span class="co">#&gt;  Variable        <span style="color: #9E9E9E;">│</span>   B      SE       95% CI         p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span> -13.76  2.80  [-19.24, -8.27]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>   0.21  0.11  [ -0.01,  0.43]   .059 </span></span>
-<span><span class="co">#&gt;  age'            <span style="color: #9E9E9E;">│</span>  -0.85  1.19  [ -3.18,  1.49]   .476 </span></span>
-<span><span class="co">#&gt;  age''           <span style="color: #9E9E9E;">│</span>   1.05  1.89  [ -2.64,  4.75]   .576 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):    <span style="color: #9E9E9E;">│</span>                                      </span></span>
+<span><span class="co">#&gt;    age           <span style="color: #9E9E9E;">│</span>   0.21  0.11  [ -0.01,  0.43]   .059 </span></span>
+<span><span class="co">#&gt;    age'          <span style="color: #9E9E9E;">│</span>  -0.85  1.19  [ -3.18,  1.49]   .476 </span></span>
+<span><span class="co">#&gt;    age''         <span style="color: #9E9E9E;">│</span>   1.05  1.89  [ -2.64,  4.75]   .576 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span>   0.08  0.02  [  0.04,  0.11]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu             <span style="color: #9E9E9E;">│</span>   0.04  0.00  [  0.03,  0.04]  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg           <span style="color: #9E9E9E;">│</span>   0.06  0.04  [ -0.03,  0.15]   .170 </span></span>
@@ -620,9 +629,10 @@ is the heteroskedasticity-robust sandwich.</p>
 <span><span class="co">#&gt;  Variable      <span style="color: #9E9E9E;">│</span>   B      SE     p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────┼─────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)   <span style="color: #9E9E9E;">│</span> -13.76  2.64  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age           <span style="color: #9E9E9E;">│</span>   0.21  0.11   .051 </span></span>
-<span><span class="co">#&gt;  age'          <span style="color: #9E9E9E;">│</span>  -0.85  1.18   .471 </span></span>
-<span><span class="co">#&gt;  age''         <span style="color: #9E9E9E;">│</span>   1.05  1.86   .572 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):  <span style="color: #9E9E9E;">│</span>                     </span></span>
+<span><span class="co">#&gt;    age         <span style="color: #9E9E9E;">│</span>   0.21  0.11   .051 </span></span>
+<span><span class="co">#&gt;    age'        <span style="color: #9E9E9E;">│</span>  -0.85  1.18   .471 </span></span>
+<span><span class="co">#&gt;    age''       <span style="color: #9E9E9E;">│</span>   1.05  1.86   .572 </span></span>
 <span><span class="co">#&gt;  bmi           <span style="color: #9E9E9E;">│</span>   0.08  0.02  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu           <span style="color: #9E9E9E;">│</span>   0.04  0.00  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg         <span style="color: #9E9E9E;">│</span>   0.06  0.05   .194 </span></span>
@@ -698,9 +708,10 @@ the penalty that optimizes an information criterion, and
 <span><span class="co">#&gt;  Variable        <span style="color: #9E9E9E;">│</span>   B      SE     p      B      SE     p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)     <span style="color: #9E9E9E;">│</span> -13.76  2.80  &lt;.001  -10.99  1.08  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age             <span style="color: #9E9E9E;">│</span>   0.21  0.11   .059    0.11  0.03  &lt;.001 </span></span>
-<span><span class="co">#&gt;  age'            <span style="color: #9E9E9E;">│</span>  -0.85  1.19   .476   -0.05  0.08   .551 </span></span>
-<span><span class="co">#&gt;  age''           <span style="color: #9E9E9E;">│</span>   1.05  1.89   .576   -0.13  0.13   .299 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4):    <span style="color: #9E9E9E;">│</span>                                          </span></span>
+<span><span class="co">#&gt;    age           <span style="color: #9E9E9E;">│</span>   0.21  0.11   .059    0.11  0.03  &lt;.001 </span></span>
+<span><span class="co">#&gt;    age'          <span style="color: #9E9E9E;">│</span>  -0.85  1.19   .476   -0.05  0.08   .551 </span></span>
+<span><span class="co">#&gt;    age''         <span style="color: #9E9E9E;">│</span>   1.05  1.89   .576   -0.13  0.13   .299 </span></span>
 <span><span class="co">#&gt;  bmi             <span style="color: #9E9E9E;">│</span>   0.08  0.02  &lt;.001    0.08  0.02  &lt;.001 </span></span>
 <span><span class="co">#&gt;  glu             <span style="color: #9E9E9E;">│</span>   0.04  0.00  &lt;.001    0.03  0.00  &lt;.001 </span></span>
 <span><span class="co">#&gt;  npreg           <span style="color: #9E9E9E;">│</span>   0.06  0.04   .170    0.08  0.04   .073 </span></span>
@@ -747,21 +758,23 @@ test of the change, as for <code><a href="https://rdrr.io/r/stats/lm.html" class
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> The change test assumes that each model holds the previous one. Check that the models are nested under another writing, or use `nested = FALSE`.</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Hierarchical linear regression: bmi</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;                   Linear              Spline         </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">               ─────────────  ────────────────────── </span></span></span>
-<span><span class="co">#&gt;  Variable    <span style="color: #9E9E9E;">│</span>   B       p           B           p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">─────────────┼───────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  (Intercept) <span style="color: #9E9E9E;">│</span>  31.04  &lt;.001   10.29            .071 </span></span>
-<span><span class="co">#&gt;  age         <span style="color: #9E9E9E;">│</span>   0.07   .041    0.95           &lt;.001 </span></span>
-<span><span class="co">#&gt;  npreg       <span style="color: #9E9E9E;">│</span>  -0.14   .248   -0.23            .058 </span></span>
-<span><span class="co">#&gt;  age'        <span style="color: #9E9E9E;">│</span>                 -7.07            .011 </span></span>
-<span><span class="co">#&gt;  age''       <span style="color: #9E9E9E;">│</span>                 10.49            .019 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n           <span style="color: #9E9E9E;">│</span> 532            532                    </span></span>
-<span><span class="co">#&gt;  R²          <span style="color: #9E9E9E;">│</span>   0.01           0.05                 </span></span>
-<span><span class="co">#&gt;  ΔR²         <span style="color: #9E9E9E;">│</span>    –            +0.04                 </span></span>
-<span><span class="co">#&gt;  F-change    <span style="color: #9E9E9E;">│</span>    –            11.28 (2, 527)        </span></span>
-<span><span class="co">#&gt;  p (change)  <span style="color: #9E9E9E;">│</span>    –             &lt;.001                </span></span>
+<span><span class="co">#&gt;                    Linear              Spline         </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">                ─────────────  ────────────────────── </span></span></span>
+<span><span class="co">#&gt;  Variable     <span style="color: #9E9E9E;">│</span>   B       p           B           p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────┼───────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)  <span style="color: #9E9E9E;">│</span>  31.04  &lt;.001   10.29            .071 </span></span>
+<span><span class="co">#&gt;  age          <span style="color: #9E9E9E;">│</span>   0.07   .041                         </span></span>
+<span><span class="co">#&gt;  npreg        <span style="color: #9E9E9E;">│</span>  -0.14   .248   -0.23            .058 </span></span>
+<span><span class="co">#&gt;  rcs(age, 4): <span style="color: #9E9E9E;">│</span>                                       </span></span>
+<span><span class="co">#&gt;    age        <span style="color: #9E9E9E;">│</span>                  0.95           &lt;.001 </span></span>
+<span><span class="co">#&gt;    age'       <span style="color: #9E9E9E;">│</span>                 -7.07            .011 </span></span>
+<span><span class="co">#&gt;    age''      <span style="color: #9E9E9E;">│</span>                 10.49            .019 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n            <span style="color: #9E9E9E;">│</span> 532            532                    </span></span>
+<span><span class="co">#&gt;  R²           <span style="color: #9E9E9E;">│</span>   0.01           0.05                 </span></span>
+<span><span class="co">#&gt;  ΔR²          <span style="color: #9E9E9E;">│</span>    –            +0.04                 </span></span>
+<span><span class="co">#&gt;  F-change     <span style="color: #9E9E9E;">│</span>    –            11.28 (2, 527)        </span></span>
+<span><span class="co">#&gt;  p (change)   <span style="color: #9E9E9E;">│</span>    –             &lt;.001                </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS).</span></span></span></code></pre></div>
 <p>The body mass index is not linear in age either: F = 11.28 on 2 and
@@ -808,21 +821,22 @@ cholangitis (<code><a href="https://rdrr.io/pkg/survival/man/pbc.html" class="ex
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_cph</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Cox proportional hazards regression: Surv(time, death)</span></span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt;  Variable   <span style="color: #9E9E9E;">│</span>   HR      SE      95% CI       p   </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">────────────┼────────────────────────────────────</span></span></span>
-<span><span class="co">#&gt;  age        <span style="color: #9E9E9E;">│</span>    1.03  0.05  [0.94, 1.13]   .535 </span></span>
-<span><span class="co">#&gt;  age'       <span style="color: #9E9E9E;">│</span>    1.06  0.14  [0.83, 1.36]   .638 </span></span>
-<span><span class="co">#&gt;  age''      <span style="color: #9E9E9E;">│</span>    0.78  0.32  [0.35, 1.74]   .542 </span></span>
-<span><span class="co">#&gt;  log(bili)  <span style="color: #9E9E9E;">│</span>    2.56  0.26  [2.11, 3.12]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  albumin    <span style="color: #9E9E9E;">│</span>    0.39  0.09  [0.24, 0.62]  &lt;.001 </span></span>
-<span><span class="co">#&gt;  edema:     <span style="color: #9E9E9E;">│</span>                                    </span></span>
-<span><span class="co">#&gt;    0 (ref.) <span style="color: #9E9E9E;">│</span>     –     –         –         –    </span></span>
-<span><span class="co">#&gt;    0.5      <span style="color: #9E9E9E;">│</span>    1.20  0.33  [0.70, 2.07]   .504 </span></span>
-<span><span class="co">#&gt;    1        <span style="color: #9E9E9E;">│</span>    3.05  0.93  [1.67, 5.56]  &lt;.001 </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
-<span><span class="co">#&gt;  n          <span style="color: #9E9E9E;">│</span>  312                               </span></span>
-<span><span class="co">#&gt;  Events     <span style="color: #9E9E9E;">│</span>  125                               </span></span>
-<span><span class="co">#&gt;  AIC        <span style="color: #9E9E9E;">│</span> 1100.4                             </span></span>
+<span><span class="co">#&gt;  Variable     <span style="color: #9E9E9E;">│</span>   HR      SE      95% CI       p   </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">──────────────┼────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  rcs(age, 4): <span style="color: #9E9E9E;">│</span>                                    </span></span>
+<span><span class="co">#&gt;    age        <span style="color: #9E9E9E;">│</span>    1.03  0.05  [0.94, 1.13]   .535 </span></span>
+<span><span class="co">#&gt;    age'       <span style="color: #9E9E9E;">│</span>    1.06  0.14  [0.83, 1.36]   .638 </span></span>
+<span><span class="co">#&gt;    age''      <span style="color: #9E9E9E;">│</span>    0.78  0.32  [0.35, 1.74]   .542 </span></span>
+<span><span class="co">#&gt;  log(bili)    <span style="color: #9E9E9E;">│</span>    2.56  0.26  [2.11, 3.12]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  albumin      <span style="color: #9E9E9E;">│</span>    0.39  0.09  [0.24, 0.62]  &lt;.001 </span></span>
+<span><span class="co">#&gt;  edema:       <span style="color: #9E9E9E;">│</span>                                    </span></span>
+<span><span class="co">#&gt;    0 (ref.)   <span style="color: #9E9E9E;">│</span>     –     –         –         –    </span></span>
+<span><span class="co">#&gt;    0.5        <span style="color: #9E9E9E;">│</span>    1.20  0.33  [0.70, 2.07]   .504 </span></span>
+<span><span class="co">#&gt;    1          <span style="color: #9E9E9E;">│</span>    3.05  0.93  [1.67, 5.56]  &lt;.001 </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n            <span style="color: #9E9E9E;">│</span>  312                               </span></span>
+<span><span class="co">#&gt;  Events       <span style="color: #9E9E9E;">│</span>  125                               </span></span>
+<span><span class="co">#&gt;  AIC          <span style="color: #9E9E9E;">│</span> 1100.4                             </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The row of bilirubin is labelled <code>log(bili)</code>, the term of
@@ -886,23 +900,23 @@ models of age as a <code>gt</code> table:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpZeRJDL-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpZeRJDL-1 table {
+<div id="spicy-gt-RtmpCD3bZ7-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpCD3bZ7-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpZeRJDL-1 thead, #spicy-gt-RtmpZeRJDL-1 tbody, #spicy-gt-RtmpZeRJDL-1 tfoot, #spicy-gt-RtmpZeRJDL-1 tr, #spicy-gt-RtmpZeRJDL-1 td, #spicy-gt-RtmpZeRJDL-1 th {
+#spicy-gt-RtmpCD3bZ7-1 thead, #spicy-gt-RtmpCD3bZ7-1 tbody, #spicy-gt-RtmpCD3bZ7-1 tfoot, #spicy-gt-RtmpCD3bZ7-1 tr, #spicy-gt-RtmpCD3bZ7-1 td, #spicy-gt-RtmpCD3bZ7-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpZeRJDL-1 p {
+#spicy-gt-RtmpCD3bZ7-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_table {
+#spicy-gt-RtmpCD3bZ7-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -928,12 +942,12 @@ models of age as a <code>gt</code> table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_caption {
+#spicy-gt-RtmpCD3bZ7-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_title {
+#spicy-gt-RtmpCD3bZ7-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -945,7 +959,7 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_subtitle {
+#spicy-gt-RtmpCD3bZ7-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -957,7 +971,7 @@ models of age as a <code>gt</code> table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_heading {
+#spicy-gt-RtmpCD3bZ7-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -969,13 +983,13 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_bottom_border {
+#spicy-gt-RtmpCD3bZ7-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_col_headings {
+#spicy-gt-RtmpCD3bZ7-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -990,7 +1004,7 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_col_heading {
+#spicy-gt-RtmpCD3bZ7-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1010,7 +1024,7 @@ models of age as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpCD3bZ7-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1022,15 +1036,15 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpCD3bZ7-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpCD3bZ7-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_column_spanner {
+#spicy-gt-RtmpCD3bZ7-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1042,11 +1056,11 @@ models of age as a <code>gt</code> table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_spanner_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_group_heading {
+#spicy-gt-RtmpCD3bZ7-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1072,7 +1086,7 @@ models of age as a <code>gt</code> table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_empty_group_heading {
+#spicy-gt-RtmpCD3bZ7-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1087,15 +1101,15 @@ models of age as a <code>gt</code> table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpCD3bZ7-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpCD3bZ7-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1114,7 +1128,7 @@ models of age as a <code>gt</code> table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_stub {
+#spicy-gt-RtmpCD3bZ7-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1127,7 +1141,7 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_stub_row_group {
+#spicy-gt-RtmpCD3bZ7-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1141,15 +1155,15 @@ models of age as a <code>gt</code> table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_row_group_first td {
+#spicy-gt-RtmpCD3bZ7-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_row_group_first th {
+#spicy-gt-RtmpCD3bZ7-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_summary_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1159,16 +1173,16 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_first_summary_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpCD3bZ7-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_last_summary_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1178,7 +1192,7 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_grand_summary_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1188,7 +1202,7 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1198,7 +1212,7 @@ models of age as a <code>gt</code> table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpCD3bZ7-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1208,11 +1222,11 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_striped {
+#spicy-gt-RtmpCD3bZ7-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_table_body {
+#spicy-gt-RtmpCD3bZ7-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1221,7 +1235,7 @@ models of age as a <code>gt</code> table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_footnotes {
+#spicy-gt-RtmpCD3bZ7-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1235,7 +1249,7 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_footnote {
+#spicy-gt-RtmpCD3bZ7-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1244,7 +1258,7 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_sourcenotes {
+#spicy-gt-RtmpCD3bZ7-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1258,7 +1272,7 @@ models of age as a <code>gt</code> table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_sourcenote {
+#spicy-gt-RtmpCD3bZ7-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1266,112 +1280,112 @@ models of age as a <code>gt</code> table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_left {
+#spicy-gt-RtmpCD3bZ7-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_center {
+#spicy-gt-RtmpCD3bZ7-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_right {
+#spicy-gt-RtmpCD3bZ7-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_font_normal {
+#spicy-gt-RtmpCD3bZ7-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_font_bold {
+#spicy-gt-RtmpCD3bZ7-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_font_italic {
+#spicy-gt-RtmpCD3bZ7-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_super {
+#spicy-gt-RtmpCD3bZ7-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_footnote_marks {
+#spicy-gt-RtmpCD3bZ7-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_asterisk {
+#spicy-gt-RtmpCD3bZ7-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_indent_1 {
+#spicy-gt-RtmpCD3bZ7-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_indent_2 {
+#spicy-gt-RtmpCD3bZ7-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_indent_3 {
+#spicy-gt-RtmpCD3bZ7-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_indent_4 {
+#spicy-gt-RtmpCD3bZ7-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_indent_5 {
+#spicy-gt-RtmpCD3bZ7-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .katex-display {
+#spicy-gt-RtmpCD3bZ7-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpCD3bZ7-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_sourcenote {
+#spicy-gt-RtmpCD3bZ7-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_sourcenote {
+#spicy-gt-RtmpCD3bZ7-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpCD3bZ7-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpCD3bZ7-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpZeRJDL-1 .gt_spanner_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpCD3bZ7-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_col_heading {
+#spicy-gt-RtmpCD3bZ7-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpCD3bZ7-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_column_spanner {
+#spicy-gt-RtmpCD3bZ7-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpCD3bZ7-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1380,12 +1394,12 @@ models of age as a <code>gt</code> table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpZeRJDL-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpCD3bZ7-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpZeRJDL-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpCD3bZ7-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1487,10 +1501,10 @@ models of age as a <code>gt</code> table:</p>
 <td headers="Categories:-95%-CI:-LL" class="gt_row gt_center"></td>
 <td headers="Categories:-95%-CI:-UL" class="gt_row gt_center"></td>
 <td headers="Categories:-p" class="gt_row gt_center"></td>
-<td headers="Spline:-B" class="gt_row gt_center">  0.21</td>
-<td headers="Spline:-95%-CI:-LL" class="gt_row gt_center"> −0.01</td>
-<td headers="Spline:-95%-CI:-UL" class="gt_row gt_center"> 0.43</td>
-<td headers="Spline:-p" class="gt_row gt_center"> .059</td>
+<td headers="Spline:-B" class="gt_row gt_center"></td>
+<td headers="Spline:-95%-CI:-LL" class="gt_row gt_center"></td>
+<td headers="Spline:-95%-CI:-UL" class="gt_row gt_center"></td>
+<td headers="Spline:-p" class="gt_row gt_center"></td>
 </tr>
 <tr>
 <td headers="Variable" class="gt_row gt_left">bmi</td>
@@ -1613,7 +1627,37 @@ models of age as a <code>gt</code> table:</p>
 <td headers="Spline:-p" class="gt_row gt_center"></td>
 </tr>
 <tr>
-<td headers="Variable" class="gt_row gt_left">age'</td>
+<td headers="Variable" class="gt_row gt_left">rcs(age, 4):</td>
+<td headers="Linear:-B" class="gt_row gt_center"></td>
+<td headers="Linear:-95%-CI:-LL" class="gt_row gt_center"></td>
+<td headers="Linear:-95%-CI:-UL" class="gt_row gt_center"></td>
+<td headers="Linear:-p" class="gt_row gt_center"></td>
+<td headers="Categories:-B" class="gt_row gt_center"></td>
+<td headers="Categories:-95%-CI:-LL" class="gt_row gt_center"></td>
+<td headers="Categories:-95%-CI:-UL" class="gt_row gt_center"></td>
+<td headers="Categories:-p" class="gt_row gt_center"></td>
+<td headers="Spline:-B" class="gt_row gt_center"></td>
+<td headers="Spline:-95%-CI:-LL" class="gt_row gt_center"></td>
+<td headers="Spline:-95%-CI:-UL" class="gt_row gt_center"></td>
+<td headers="Spline:-p" class="gt_row gt_center"></td>
+</tr>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="text-indent: 20px;">  age</td>
+<td headers="Linear:-B" class="gt_row gt_center"></td>
+<td headers="Linear:-95%-CI:-LL" class="gt_row gt_center"></td>
+<td headers="Linear:-95%-CI:-UL" class="gt_row gt_center"></td>
+<td headers="Linear:-p" class="gt_row gt_center"></td>
+<td headers="Categories:-B" class="gt_row gt_center"></td>
+<td headers="Categories:-95%-CI:-LL" class="gt_row gt_center"></td>
+<td headers="Categories:-95%-CI:-UL" class="gt_row gt_center"></td>
+<td headers="Categories:-p" class="gt_row gt_center"></td>
+<td headers="Spline:-B" class="gt_row gt_center">  0.21</td>
+<td headers="Spline:-95%-CI:-LL" class="gt_row gt_center"> −0.01</td>
+<td headers="Spline:-95%-CI:-UL" class="gt_row gt_center"> 0.43</td>
+<td headers="Spline:-p" class="gt_row gt_center"> .059</td>
+</tr>
+<tr>
+<td headers="Variable" class="gt_row gt_left" style="text-indent: 20px;">  age'</td>
 <td headers="Linear:-B" class="gt_row gt_center"></td>
 <td headers="Linear:-95%-CI:-LL" class="gt_row gt_center"></td>
 <td headers="Linear:-95%-CI:-UL" class="gt_row gt_center"></td>
@@ -1628,7 +1672,7 @@ models of age as a <code>gt</code> table:</p>
 <td headers="Spline:-p" class="gt_row gt_center"> .476</td>
 </tr>
 <tr>
-<td headers="Variable" class="gt_row gt_left" style="border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #cccccc;">age''</td>
+<td headers="Variable" class="gt_row gt_left" style="border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #cccccc; text-indent: 20px;">  age''</td>
 <td headers="Linear:-B" class="gt_row gt_center" style="border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #cccccc;"></td>
 <td headers="Linear:-95%-CI:-LL" class="gt_row gt_center" style="border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #cccccc;"></td>
 <td headers="Linear:-95%-CI:-UL" class="gt_row gt_center" style="border-bottom-width: 1px; border-bottom-style: solid; border-bottom-color: #cccccc;"></td>

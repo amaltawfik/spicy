@@ -280,7 +280,7 @@ table_regression(
 #>  Weighted n        │ 7846                  255345910                 
 #>  AIC               │     –                      5166.0               
 #> 
-#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. glm(weights = ): Weights: w. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. glm(weights = ): Weights: w. AIC of a design-based fit: design-based AIC (dAIC). svyglm(design): Rows with missing values removed: 745. Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 ``` r
@@ -335,7 +335,7 @@ table_regression(fit, exponentiate = TRUE)
 #>  Weighted n        │ 255345910                                 
 #>  AIC               │      5166.0                               
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 745. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 With `exponentiate = TRUE` the coefficients are odds ratios, the
@@ -382,7 +382,7 @@ table_regression(fit, show_columns = c("b", "ame", "ame_ci", "ame_p"))
 #>  Weighted n        │ 255345910                                  
 #>  AIC               │      5166.0                                
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: design-based (Taylor linearization). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Rows with missing values removed: 745. Std. errors: design-based (Taylor linearization). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 At the same age group and race, the probability of high cholesterol is
@@ -468,7 +468,7 @@ table_regression(
 #>  Weighted n        │ 255345910                           
 #>  AIC               │      5166.0                         
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). Race: Wald F(3, 9) = 3.11, p = .082. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Rows with missing values removed: 745. Std. errors: design-based (Taylor linearization). Race: Wald F(3, 9) = 3.11, p = .082. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 ## Comparing models without a likelihood
@@ -533,7 +533,7 @@ table_regression(
 #>  AIC                  │ 5166.0                         
 #>  Effective parameters │   12.90                        
 #> 
-#> Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression models. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; residual degrees of freedom: 12 (Age, sex), 9 (+ race). AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Rows with missing values removed: 745. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The `AIC` row of a
@@ -614,7 +614,7 @@ table_regression(fit_old, exponentiate = TRUE)
 #>  Weighted n        │ 51225892                               
 #>  AIC               │     1609.5                             
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 12 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 12 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 125. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Among respondents of 60 and over, the odds ratio of women is 2.31, with
@@ -663,7 +663,7 @@ table_regression(fit_other, exponentiate = TRUE, show_columns = c("b", "ci", "p"
 #>  Weighted n    │ 18199566                         
 #>  AIC           │      301.2                       
 #> 
-#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 29 PSUs; 13 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted logistic regression. Design: stratified (SDMVSTRA), cluster (SDMVPSU), 29 PSUs; 13 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Rows with missing values removed: 50. Std. errors: design-based (Taylor linearization). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The note counts 29 PSUs, those that hold a respondent of this group with

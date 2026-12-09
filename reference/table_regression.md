@@ -545,15 +545,23 @@ table_regression(
 
   Layout of factor predictors. Applies to **any categorical predictor**
   – `factor`, `ordered`, `character`, or `logical` (R coerces the latter
-  two to factors at fit time). Two options:
+  two to factors at fit time) – and to a term of several columns
+  ([`poly()`](https://rdrr.io/r/stats/poly.html),
+  [`splines::ns()`](https://rdrr.io/r/splines/ns.html),
+  [`splines::bs()`](https://rdrr.io/r/splines/bs.html), rms's `rcs()`,
+  `pol()`, `lsp()`). Two options:
 
   - `"grouped"` (default): the variable name on its own header row
     ending with `:` (e.g., `education:`); each level follows as an
-    indented sub-row with the bare level name. APA convention.
+    indented sub-row with the bare level name. APA convention. The
+    header of a term of several columns carries the test of the term and
+    the AME of its variable.
 
   - `"flat"`: each non-reference dummy is one row with the
     `<variable><level>` form (e.g., `educationUpper`); no header, no
-    indent. Econometrics convention.
+    indent. Econometrics convention. The AME of the variable of a term
+    of several columns sits on a row named after the term, above its
+    columns.
 
 - reference_style:
 
@@ -899,15 +907,18 @@ table_regression(
   names (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the
   spelling of [`lm()`](https://rdrr.io/r/stats/lm.html), `"sexMale"` for
   rms's `"sex=Male"` and `"age:sexMale"` for `"age * sex=Male"`), each
-  naming one row. A spline or polynomial of rms (`rcs()`, `pol()`,
-  `lsp()`) has one row per column, named as rms names them (`"age"`,
-  `"age'"`, `"age''"`): a label given to the variable or to the term
-  (`"rcs(age, 4)"`) reaches each of them, rms's mark kept, and a label
-  given to one row wins. The reference level of a factor takes the name
-  its coefficient would have: `c(sexFemale = "Women")` renames the row
-  `Female (ref.)` to `Women (ref.)` when `Female` is the reference, the
-  mark of `reference_label` kept. They keep that form whatever the
-  language of the table. A class with no `terms` component
+  naming one row. A term of several columns (`poly(age, 2)`,
+  [`splines::ns()`](https://rdrr.io/r/splines/ns.html),
+  [`splines::bs()`](https://rdrr.io/r/splines/bs.html), and rms's
+  `rcs()`, `pol()`, `lsp()`) is a block, as a factor is: a label given
+  to its variable (`"age"`) or to the term (`"poly(age, 2)"`) names the
+  header, and each row keeps the name of its column (`1`, `2`; rms's
+  `age`, `age'`, `age''`) unless a label names its coefficient
+  (`"poly(age, 2)1"`, `"age'"`). The reference level of a factor takes
+  the name its coefficient would have: `c(sexFemale = "Women")` renames
+  the row `Female (ref.)` to `Women (ref.)` when `Female` is the
+  reference, the mark of `reference_label` kept. They keep that form
+  whatever the language of the table. A class with no `terms` component
   ([`nls()`](https://rdrr.io/r/stats/nls.html)) is keyed on its
   parameter names alone. A sample-selection model is keyed on the term
   labels of its two equations (`"city"` for the header of a factor) and
@@ -2224,7 +2235,7 @@ table_regression(fit)
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 
 # \donttest{
 # Standardized coefficients (beta) injected next to B. "refit"
@@ -2248,7 +2259,7 @@ table_regression(fit, standardized = "refit")
 #>  R²              │    0.02                                     
 #>  Adj. R²         │    0.02                                     
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). β = standardized coefficient ("refit": outcome and numeric predictors z-scored, factor dummies on 0/1); CI = confidence interval.
 # }
 
 # \donttest{
@@ -2278,7 +2289,7 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
 #>  R²              │    0.02                                     
 #>  Adj. R²         │    0.02                                     
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval.
 # }
 
 # \donttest{
@@ -2315,7 +2326,7 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
 #>    No (ref.)     │       –           –    
 #>    Yes           │ [-3.89, 0.45]     .121 
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect.
 # }
 
 # ---- Cluster-robust variance -------------------------------------
@@ -2344,7 +2355,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = "region")
 }
@@ -2365,7 +2376,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: cluster-robust (CR2), clusters by region. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = ~region:age_group)
 }
@@ -2386,7 +2397,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: cluster-robust (CR2), clusters by region:age_group. P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 # }
 
 # ---- The distribution of other software --------------------------
@@ -2421,7 +2432,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R² (McFadden)   │    0.00                            
 #>  AIC             │ 1218.5                             
 #> 
-#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set in `df`). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set in `df`). CI = confidence interval; AIC = Akaike information criterion.
 # }
 
 # \donttest{
@@ -2553,7 +2564,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02              
 #>  Adj. R²         │    0.02              
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: t distribution with cluster-robust Satterthwaite df.
+#> Note. Linear regression models. Rows with missing values removed: 25. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: t distribution with cluster-robust Satterthwaite df.
 # }
 
 # ---- Tidy long format for downstream pipelines -------------------

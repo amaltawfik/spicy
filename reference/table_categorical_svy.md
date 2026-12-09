@@ -38,9 +38,11 @@ table_categorical_svy(
   df = NULL,
   p_value = NULL,
   p_adjust = "none",
+  smd = FALSE,
   percent_base = c("valid", "total"),
   percent_digits = 1,
   p_digits = 3,
+  effect_size_digits = 2,
   decimal_mark = ".",
   align = c("decimal", "center", "right"),
   note = NULL,
@@ -265,6 +267,16 @@ table_categorical_svy(
   [`stats::p.adjust()`](https://rdrr.io/r/stats/p.adjust.html). Needs
   `by` and the p-value column. See *Multiple-comparison adjustment*.
 
+- smd:
+
+  Logical. If `TRUE`, adds an `SMD` column holding the standardized mean
+  difference between the two groups of `by`, from the design's
+  proportions, on the variable row beside `p`. Requires exactly two
+  groups. Signed for a two-category variable (group 1 minus group 2 on
+  the second category), unsigned for three or more; the table note
+  states the direction. No confidence interval and no p-value. See
+  "Standardized mean difference" below. Defaults to `FALSE`.
+
 - percent_base:
 
   The base of the percentages of a variable whose missing values the
@@ -299,6 +311,12 @@ table_categorical_svy(
   this argument: `p_digits = 3` prints `.045` and `<.001`;
   `p_digits = 4` prints `.0451` and `<.0001`. Leading zeros are always
   stripped, following APA convention.
+
+- effect_size_digits:
+
+  Number of digits for the SMD, as for the effect sizes of the other
+  table functions (this table has no association measure). Defaults to
+  `2`.
 
 - decimal_mark:
 
@@ -493,8 +511,9 @@ Depends on `output`:
   it: per block of `by` (and the `Total` margin) `<group> n`,
   `<group> %`, with `proportion_ci` the interval bounds
   `<group> 95% CI LL` and `<group> 95% CI UL` (the level of `ci_level`,
-  as printed), with `deff` `<group> DEff`, and last `p`. Without `by`,
-  the columns of the one block are `n`, `%`, ...
+  as printed), with `deff` `<group> DEff`, then `p`, and last `SMD` with
+  `smd = TRUE`. Without `by`, the columns of the one block are `n`, `%`,
+  ...
 
 - `"long"`: one row per variable, level and group, in the order of the
   table, with `variable`, `label`, `level`, `.row_role` (the role of
@@ -506,7 +525,10 @@ Depends on `output`:
   `deff` (`NA` without `deff`), and, with `by` and the *p*-value,
   `test_type` (the statistic of
   [`survey::svychisq()`](https://rdrr.io/pkg/survey/man/svychisq.html),
-  `chisq_statistic`), `p.value` and, under `p_adjust`, `p_unadjusted`.
+  `chisq_statistic`), `p.value` and, under `p_adjust`, `p_unadjusted`;
+  with `by`, `smd_type` (`"binary"` or `"multinomial"`, the kernel the
+  value came from) and `smd_value`, `NA` unless `smd = TRUE`, as in
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
 
 - `"tinytable"`, `"gt"`, `"flextable"`: the rendered table.
 
@@ -611,6 +633,33 @@ one sentence for the variables with no data in the same groups ("No data
 for X and Y in G."). Without `by`, a variable with no observed value at
 all keeps its declared levels (its one row when it declares none) with
 the dash, and the note says "No data for X."
+
+## Standardized mean difference
+
+`smd = TRUE` adds the `SMD` column of
+[`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
+on the variable row beside `p`: the Bernoulli form for two categories,
+signed group 1 minus group 2 on the second category, and the
+multivariate form of Yang and Dalton (2012) for three or more, an
+unsigned distance. The proportions are the design's, \\\sum w 1\[x = l\]
+/ \sum w\\ in each domain, the point estimate of
+[`survey::svymean()`](https://rdrr.io/pkg/survey/man/surveysummary.html).
+A profile of proportions does not depend on the scale of the weights, so
+the value is the one `table_categorical(weights = )` gives with the same
+weights, and the one of `tableone::svyCreateTableOne(smd = TRUE)`. The
+strata and the clusters of the design do not change it.
+
+The rules are those of
+[`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md):
+exactly two groups in `by`, the observed levels the table displays
+(three or more are refused); complete cases, so a `(Missing)` row or
+column is displayed and never enters the diagnostic; the kernel chosen
+by the number of declared categories; a group with no data for the
+variable leaves the cell undefined; two groups with no category in
+common, or each constant on a different one, have an infinite
+standardized distance, an undefined cell and a warning. No interval and
+no p-value. The value is rounded with `effect_size_digits` and keeps its
+leading zero.
 
 ## Stability
 

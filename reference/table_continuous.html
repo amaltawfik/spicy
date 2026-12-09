@@ -985,7 +985,8 @@ weighted SMD is <strong>not invariant to the scale of the weights</strong>
 (multiplying every weight by ten moves it, as it moves the <code>SD</code>
 column). <code>rescale = TRUE</code> normalizes the weights to sum to <em>n</em>,
 restores scale invariance, and is the form to use for sampling
-weights: <code><a href="table_continuous_svy.html">table_continuous_svy()</a></code> has no <code>smd</code>.</p>
+weights in a data frame. On a survey design, <code><a href="table_continuous_svy.html">table_continuous_svy()</a></code>
+gives the same column from the design's means and variances.</p>
 <p>A cell is an en-dash when the diagnostic applies but cannot be
 estimated: both groups constant at different values (an infinite
 standardized distance, disclosed by a warning), or a group with

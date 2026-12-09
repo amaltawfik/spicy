@@ -919,7 +919,7 @@ table_regression(
 #>  AIC                    │ 9890.8                9884.6                
 #>  BIC                    │ 9916.2                9915.1                
 #> 
-#> Note. Linear mixed-effects regression models. Within-between: Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Within-between: Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the table:
@@ -1019,12 +1019,13 @@ table_regression(gfit, exponentiate = TRUE)
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                    │  56                               
 #>  Groups (herd)        │  15                               
-#>  R² (marginal)        │   0.35                            
-#>  R² (conditional)     │   0.78                            
+#>  ICC                  │   0.11                            
+#>  R² (marginal)        │   0.09                            
+#>  R² (conditional)     │   0.19                            
 #>  AIC                  │ 194.1                             
 #>  BIC                  │ 204.2                             
 #> 
-#> Note. Logistic mixed-effects regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). P-values and CIs: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 14.01, p < .001. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Logistic mixed-effects regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information). P-values and CIs: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 14.01, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The random-effect row is now on the **log-odds scale** (the linear
@@ -1040,20 +1041,19 @@ herds. The footer’s chi-bar-squared test (14.01 on 1 df, p \< .001)
 confirms the herd effect, and the Nakagawa R² pair carries over
 unchanged.
 
-No ICC row appears. The latent-scale formula σ² / (σ² + π²/3) describes
-a *single* Bernoulli trial, and it would still return a number here
-(0.11). But an aggregated [`cbind()`](https://rdrr.io/r/base/cbind.html)
-count is not a single trial: with denominators of varying size, the
-correlation between two rows no longer matches that single-trial
-quantity, so one printed ICC would be ambiguous and none is shown. A
-Bernoulli 0/1 `glmer`, where every observation *is* one trial, shows it
-— computed on the latent logit scale, whose residual variance is fixed
-at π²/3. The same adjusted-ICC rule covers the other single-trial links
-— σ²_d = 1 under probit, π²/6 under cloglog — and Poisson log fits,
-where σ²_d = log(1 + 1/λ) with λ taken from the null model (Nakagawa,
-Johnson & Schielzeth 2017); the printed value matches
-[`performance::icc()`](https://easystats.github.io/performance/reference/icc.html)’s
-adjusted ICC to 10⁻⁶.
+The ICC row, 0.11, is the latent-scale ICC σ² / (σ² + π²/3). The formula
+describes one Bernoulli trial, and a
+[`cbind()`](https://rdrr.io/r/base/cbind.html) row holds several. The
+variance of the latent logistic, π²/3, does not depend on the number of
+trials (Nakagawa, Johnson & Schielzeth 2017, Table 2), so the ICC and
+the two R² are computed on the trials: the table gives the values of the
+same model fitted to the 842 expanded 0/1 rows of `cbpp`. The same
+adjusted-ICC rule covers the other links (σ²_d = 1 under probit, π²/6
+under cloglog) and Poisson log fits, where σ²_d = log(1 + 1/λ) with λ
+taken from the null model. For a Bernoulli or a Poisson fit the printed
+value matches the adjusted ICC of
+[`performance::icc()`](https://easystats.github.io/performance/reference/icc.html)
+to 10⁻⁶.
 
 ## Average marginal effects
 

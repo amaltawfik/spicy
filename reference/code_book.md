@@ -8,7 +8,8 @@ list of variables, and `output` writes it to an Excel workbook or to a
 PDF.
 
 Counts and percentages are unweighted: they describe the data file and
-are not estimates for a population.
+are not estimates for a population. The codebook says so unless
+`unweighted_note = FALSE`.
 
 ## Usage
 
@@ -20,6 +21,9 @@ code_book(
   subtitle = NULL,
   authors = NULL,
   notes = NULL,
+  unweighted_note = TRUE,
+  data_files = NULL,
+  checksum = FALSE,
   source = NULL,
   values = 100,
   range = TRUE,
@@ -80,10 +84,47 @@ code_book(
   `notes = c("Wave 3 only.", "- Weight: design weight.", "- BMI: kg/m2.")`.
   A note may carry `*italics*`, `**bold**`, and `` `code` `` (not
   nested), and a web address or a `doi:` becomes a link. The PDF renders
-  these, turns straight apostrophes into typographic ones and, in
-  French, the space before `:`, `;`, `!`, or `?` into a non-breaking
-  space; the console and the Excel file show the words without the
-  marks.
+  these and turns straight apostrophes into typographic ones. In French,
+  it also sets the spaces of French typography: a non-breaking space
+  before `%` and inside guillemets, added when none is typed, a
+  non-breaking space in place of the space typed before `:`, and a
+  narrow one in place of the space typed before `;`, `!`, or `?`, and
+  the narrow one everywhere under `spicy_style(punct_space = "narrow")`,
+  set through `options(spicy.style)`; code and web addresses keep their
+  characters. The console and the Excel file show the words as typed,
+  without the marks.
+
+- unweighted_note:
+
+  The sentence under the facts of the codebook saying that its counts
+  and percentages are unweighted: `TRUE` (the default) shows it, `FALSE`
+  leaves it out (a register, an administrative file, data without a
+  sampling design), and a single character string replaces it, with the
+  markup of `notes`. The console, the Excel file, and the PDF follow the
+  same setting.
+
+- data_files:
+
+  Character vector of the paths of the data files the codebook
+  describes, which must exist. Each file has a row in the facts of the
+  codebook: its name without the directory, its format read off the
+  extension (R, CSV, TSV, SPSS, Stata, SAS, Excel, ODS, Parquet,
+  Feather; the name alone for any other), and its size, in units of 1000
+  bytes. Two files cannot share a name. `NULL` (the default) names no
+  file.
+
+- checksum:
+
+  Logical. If `TRUE`, each file of `data_files` has a row with its
+  SHA-256 checksum (MD5 before R 4.5.0, which added
+  [`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html); the
+  row names the algorithm), which a reader checks with `Get-FileHash` on
+  Windows, `shasum -a 256` on macOS, or
+  [`tools::sha256sum()`](https://rdrr.io/r/tools/sha256sum.html). The
+  checksum attests the file, not the data: a CSV file opened and saved
+  again in a spreadsheet, or an RDS file written with another
+  compression, has another checksum. Defaults to `FALSE`; `TRUE` needs
+  `data_files`.
 
 - source:
 
@@ -193,8 +234,13 @@ list with
 - `header`:
 
   A list: `title`, `subtitle`, `authors` (a tibble with `name`,
-  `affiliation`, and `orcid`), `date`, `n_obs`, `n_vars`, `notes` (blank
-  notes dropped), and `declared_missing`, a tibble of the declared
+  `affiliation`, and `orcid`), `date` (of the call to `code_book()`),
+  `n_obs`, `n_vars`, `notes` (blank notes dropped), `unweighted_note`
+  (the sentence on the unweighted counts, `NA` under
+  `unweighted_note = FALSE`), `data_files`, a tibble of the files of
+  `data_files` (`name`, `format`, `NA` for an extension it does not
+  know, `size` in bytes, and `algorithm` and `checksum`, `NA` under
+  `checksum = FALSE`), and `declared_missing`, a tibble of the declared
   missing values found in the data and, under `factor_levels = "all"`,
   of the declared codes no observation carries, sorted by code then
   label (`code`, `label`, `variables`, `n_variables`).
@@ -272,9 +318,11 @@ keeps the labels whole.
 
 The workbook has three worksheets, named in the language of the
 codebook. The first, `codebook`, holds the header as field-value pairs:
-title, subtitle, one row per author, date, numbers of observations and
-variables, declared missing values, notes, and the versions of spicy and
-R that wrote it, with the date and time of writing. The other two,
+title, subtitle, one row per author, the date the codebook was generated
+on, numbers of observations and variables, the data files and their
+checksums, declared missing values, notes, and the versions of spicy and
+R that wrote it, with the date and time of writing. Its title, in the
+properties of the file, is the one of the PDF. The other two,
 `variables` and `values`, hold the two tables of the object from the
 first row, under the column headers the console and the PDF show (`code`
 is "Value", `n_valid` "Valid"), with a frozen header and filters; in
@@ -295,8 +343,11 @@ The PDF opens on a cover: the word "Codebook" above the title (unless
 the title already contains it), the subtitle, the authors with their
 affiliations and ORCID addresses, the date, and at the foot the versions
 of spicy and R that made it. A page about the data follows (numbers of
-observations and variables, then the notes and the declared missing
-values), then the list of variables with the page of each.
+observations and variables, the data files and their checksums, the date
+the codebook was generated on, then the notes and the declared missing
+values), then the list of variables with the page of each. The title of
+the document, which a PDF reader shows in its tab and in the properties
+of the file, is "Codebook", the title, and the subtitle.
 
 One sheet per variable comes next, under the heading "Variable sheets":
 a dark band with the position, name, and type (a name over 45 characters
@@ -385,7 +436,7 @@ Other variable inspection:
 code_book(sochealth)
 #> Codebook
 #> 
-#> Date: 2026-12-08
+#> Generated on: 2026-12-09
 #> Observations: 1200
 #> Variables: 29
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -435,7 +486,7 @@ cb
 #> Body mass index
 #> Jane Doe – University of Somewhere
 #> 
-#> Date: 2026-12-08
+#> Generated on: 2026-12-09
 #> Observations: 1200
 #> Variables: 2
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.

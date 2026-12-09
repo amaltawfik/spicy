@@ -71,7 +71,7 @@ table_regression(fit)
 #>  n                        │ 1175                          
 #>  R² (Bayes)               │    0.02                       
 #> 
-#> Note. Bayesian logistic regression. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval.
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval.
 ```
 
 Reading the columns against their frequentist counterparts:
@@ -136,7 +136,7 @@ table_regression(fit, show_columns = c("b", "ci", "pd"))
 #>  n                        │ 1175                           
 #>  R² (Bayes)               │    0.02                        
 #> 
-#> Note. Bayesian logistic regression. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval; pd = probability of direction.
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval; pd = probability of direction.
 ```
 
 Read against the table: `Male`, at .617, is barely better than a coin
@@ -210,7 +210,7 @@ table_regression(fit, show_columns = c("b", "ci", "rhat", "mcse"))
 #>  n                        │ 1175                                    
 #>  R² (Bayes)               │    0.02                                 
 #> 
-#> Note. Bayesian logistic regression. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval; R-hat = potential scale reduction factor; MCSE = Monte Carlo standard error of the posterior median.
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval; R-hat = potential scale reduction factor; MCSE = Monte Carlo standard error of the posterior median.
 ```
 
 The `mcse` column answers a question the other diagnostics do not: *how
@@ -342,7 +342,7 @@ table_regression(fit, exponentiate = TRUE)
 #>  n                        │ 1175                        
 #>  R² (Bayes)               │    0.02                     
 #> 
-#> Note. Bayesian logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (posterior MAD SD of the exponentiated draws); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval.
+#> Note. Bayesian logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (posterior MAD SD of the exponentiated draws); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval.
 ```
 
 Reading the `Tertiary` row with the factor-change template: holding sex
@@ -382,7 +382,7 @@ table_regression(fit, show_columns = c("b", "ame", "ame_ci"))
 #>  n                        │ 1175                           
 #>  R² (Bayes)               │    0.02                        
 #> 
-#> Note. Bayesian logistic regression. Std. errors: posterior MAD SD (scaled median absolute deviation). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CrI = credible interval.
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CrI = credible interval.
 ```
 
 Reading the `Tertiary` row: averaged over the sample, tertiary education
@@ -429,7 +429,7 @@ table_regression(list("ML (glm)" = gf, "Bayes (stan_glm)" = fit),
 #>  AIC                      │ 1200.9                       –                   
 #>  R² (Bayes)               │     –                       0.02                 
 #> 
-#> Note. ML (glm): logistic regression; Bayes (stan_glm): Bayesian logistic regression. Std. errors: ML (glm): classical (Fisher information), Bayes (stan_glm): posterior MAD SD (scaled median absolute deviation). Bayes (stan_glm): 95% CI is an equal-tailed posterior credible interval. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. ML (glm): logistic regression; Bayes (stan_glm): Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: ML (glm): classical (Fisher information), Bayes (stan_glm): posterior MAD SD (scaled median absolute deviation). Bayes (stan_glm): 95% CI is an equal-tailed posterior credible interval. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The intervals differ in *reading*, not much in width: the frequentist
@@ -474,7 +474,7 @@ table_regression(fit, show_fit_stats = c("nobs", "r2_bayes",
 #>  R² (Bayes)               │    0.02                       
 #>  ELPD (LOO)               │ -600.6                        
 #> 
-#> Note. Bayesian logistic regression. Std. errors: posterior MAD SD (scaled median absolute deviation). Predictive accuracy by PSIS-LOO; SE(ELPD) = 18.7. CrI = credible interval; ELPD = expected log pointwise predictive density; LOO = leave-one-out cross-validation.
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). Predictive accuracy by PSIS-LOO; SE(ELPD) = 18.7. CrI = credible interval; ELPD = expected log pointwise predictive density; LOO = leave-one-out cross-validation.
 ```
 
 The `ELPD (LOO)` row is the expected log predictive density (Vehtari,
@@ -536,7 +536,7 @@ table_regression(fit, standardized = "posthoc",
 #>  n                        │ 1175           
 #>  R² (Bayes)               │    0.02        
 #> 
-#> Note. Bayesian logistic regression. Std. errors: posterior MAD SD (scaled median absolute deviation). β = standardized coefficient ("posthoc": B × SD(X)/SD(Y) for numeric predictors, B/SD(Y) for factor dummies).
+#> Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). β = standardized coefficient ("posthoc": B × SD(X)/SD(Y) for numeric predictors, B/SD(Y) for factor dummies).
 ```
 
 On this logistic model the betas are x-standardized on the link scale

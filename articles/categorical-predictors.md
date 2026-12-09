@@ -278,7 +278,7 @@ table_regression(fit_srh, show_columns = c("b", "se", "p"))
 #>  R²                 │    0.35              
 #>  Adj. R²            │    0.34              
 #> 
-#> Note. Linear regression. Std. errors: classical (OLS). Ordered factor `self_rated_health`: polynomial trends (.L = linear, .Q = quadratic, .C = cubic).
+#> Note. Linear regression. Rows with missing values removed: 20. Std. errors: classical (OLS). Ordered factor `self_rated_health`: polynomial trends (.L = linear, .Q = quadratic, .C = cubic).
 ```
 
 These rows answer trend questions across the ordered levels: `.L`
