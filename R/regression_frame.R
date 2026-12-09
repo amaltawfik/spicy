@@ -1105,6 +1105,10 @@ validate_regression_frame <- function(frame) {
   ) {
     return(as.numeric(stats::logLik(lm_fit, REML = TRUE)))
   }
+  # gls has no offset: it would fit another model.
+  if (!is.null(attr(stats::terms(null_f), "offset"))) {
+    return(NA_real_)
+  }
   if (!requireNamespace("nlme", quietly = TRUE)) {
     return(NA_real_) # nocov
   }
@@ -1240,6 +1244,41 @@ validate_regression_frame <- function(frame) {
 }
 
 
+# The right-hand side `rhs` of a formula, rewritten to evaluate on the
+# model frame `frame` of the fit: a call whose text names a column of the
+# frame (`log(Days + 1)`, `factor(Days)`, `poly(Days, 2)`) becomes that
+# column, as the frame holds it and not its variables. An offset column
+# keeps its wrapper, so it stays an offset. Random-effect bars are kept
+# as they are. With `offset = TRUE`, the `(offset)` column of an
+# `offset =` argument is added as an offset term.
+.rhs_on_frame <- function(rhs, frame, offset = FALSE) {
+  cols <- names(frame)
+  walk <- function(e) {
+    if (!is.call(e)) {
+      return(e)
+    }
+    if (deparse1(e) %in% cols) {
+      col <- as.name(deparse1(e))
+      return(
+        if (identical(e[[1L]], as.name("offset"))) call("offset", col) else col
+      )
+    }
+    if (as.character(e[[1L]])[1L] %in% c("|", "||")) {
+      return(e)
+    }
+    for (i in seq_along(e)[-1L]) {
+      e[[i]] <- walk(e[[i]])
+    }
+    e
+  }
+  out <- walk(rhs)
+  if (offset && "(offset)" %in% cols) {
+    out <- call("+", out, call("offset", as.name("(offset)")))
+  }
+  out
+}
+
+
 .null_lrt_merMod <- function(fit) {
   if (!requireNamespace("lme4", quietly = TRUE)) {
     return(NULL)
@@ -1276,7 +1315,13 @@ validate_regression_frame <- function(frame) {
   data[[".spicy_response."]] <- stats::model.response(data)
   null_f <- tryCatch(
     stats::as.formula(
-      paste(".spicy_response. ~", deparse1(no_re_formula[[3L]]))
+      paste(
+        ".spicy_response. ~",
+        deparse1(
+          .rhs_on_frame(no_re_formula[[3L]], data, offset = TRUE),
+          backtick = TRUE
+        )
+      )
     ),
     error = function(e) NULL
   )
@@ -1422,10 +1467,18 @@ validate_regression_frame <- function(frame) {
 
   # Safe response name: see the .null_lrt_merMod comment (a transformed or
   # matrix response only exists in the model frame as its combined column).
+  # The formula glmmTMB keeps already holds an `offset =` argument as an
+  # offset() term: its `(offset)` column is not added again.
   data[[".spicy_response."]] <- stats::model.response(data)
   null_f <- tryCatch(
     stats::as.formula(
-      paste(".spicy_response. ~", deparse1(no_re_formula[[3L]]))
+      paste(
+        ".spicy_response. ~",
+        deparse1(
+          .rhs_on_frame(no_re_formula[[3L]], data),
+          backtick = TRUE
+        )
+      )
     ),
     error = function(e) NULL
   )
@@ -1455,11 +1508,16 @@ validate_regression_frame <- function(frame) {
   if (!is.null(w)) {
     args$weights <- w
   }
+  # The zi and dispersion formulas evaluate on the frame too.
+  on_frame <- function(f) {
+    f[[length(f)]] <- .rhs_on_frame(f[[length(f)]], data)
+    f
+  }
   if (!is.null(zif)) {
-    args$ziformula <- zif
+    args$ziformula <- on_frame(zif)
   }
   if (!is.null(dif)) {
-    args$dispformula <- dif
+    args$dispformula <- on_frame(dif)
   }
   fit_null <- tryCatch(
     suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
@@ -1589,7 +1647,13 @@ validate_regression_frame <- function(frame) {
   fixed <- suppressWarnings(.re_nobars(stats::formula(fit)))
   data[[".spicy_response."]] <- stats::model.response(data)
   null_f <- stats::as.formula(
-    paste(".spicy_response. ~", deparse1(fixed[[3L]]))
+    paste(
+      ".spicy_response. ~",
+      deparse1(
+        .rhs_on_frame(fixed[[3L]], data, offset = TRUE),
+        backtick = TRUE
+      )
+    )
   )
   args <- list(
     null_f,

@@ -655,3 +655,199 @@ test_that("the cumulative null model spells cloglog and loglog out, in each lang
   )
   expect_identical(fr("loglog"), "régression à log-log cumulatif")
 })
+
+
+# ---- Transformed terms and offsets: the null evaluates on the model frame ---
+# The model frame holds `log(x)`, `factor(z)` or `offset(o)` as columns, not
+# their variables. Refitted on it, a null that named the variables failed and
+# the LR line vanished; an `offset =` argument was left out of the null. The
+# oracle is the null fitted by hand on the original data.
+
+.null_terms_data <- function() {
+  d <- lme4::sleepstudy
+  set.seed(1)
+  d$x <- d$Days + 1
+  d$z <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  d$o <- stats::rnorm(nrow(d), 0, 20)
+  d$w <- stats::runif(nrow(d), 0.5, 2)
+  d$pop <- round(stats::runif(nrow(d), 50, 500))
+  d$cnt <- stats::rpois(
+    nrow(d),
+    d$pop * exp(-3 + 0.05 * d$Days + rep(stats::rnorm(18, 0, 0.3), each = 10))
+  )
+  d$k <- stats::rpois(nrow(d), exp(0.2 + 0.1 * d$Days))
+  d$k[seq(1, nrow(d), by = 3)] <- 0L
+  d$ord <- factor(
+    cut(
+      d$Reaction + rep(stats::rnorm(18, 0, 30), each = 10),
+      4,
+      labels = FALSE
+    ),
+    ordered = TRUE
+  )
+  d
+}
+
+.chi2_by_hand <- function(fit, null, reml = FALSE) {
+  ll0 <- if (reml) stats::logLik(null, REML = TRUE) else stats::logLik(null)
+  2 * (as.numeric(stats::logLik(fit)) - as.numeric(ll0))
+}
+
+test_that("lmer: transformed terms and offsets reach the null", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .null_terms_data()
+  fit <- lme4::lmer(Reaction ~ log(x) + factor(z) + (1 | Subject), d)
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(fit, stats::lm(Reaction ~ log(x) + factor(z), d), TRUE),
+    tolerance = 1e-6
+  )
+  fit <- lme4::lmer(
+    Reaction ~ Days + offset(o) + (1 | Subject),
+    d,
+    REML = FALSE
+  )
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(fit, stats::lm(Reaction ~ Days + offset(o), d)),
+    tolerance = 1e-6
+  )
+  fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), d, offset = o, weights = w)
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(
+      fit,
+      stats::lm(Reaction ~ Days, d, offset = o, weights = w),
+      TRUE
+    ),
+    tolerance = 1e-6
+  )
+  expect_match(
+    attr(table_regression(fit), "note"),
+    "LR test vs linear regression",
+    fixed = TRUE
+  )
+})
+
+test_that("glmer: offset() and `offset =` reach the null", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .null_terms_data()
+  oracle <- .chi2_by_hand(
+    lme4::glmer(
+      cnt ~ Days + (1 | Subject),
+      d,
+      family = poisson,
+      offset = log(pop)
+    ),
+    stats::glm(cnt ~ Days, poisson, d, offset = log(pop))
+  )
+  fit <- lme4::glmer(
+    cnt ~ Days + offset(log(pop)) + (1 | Subject),
+    d,
+    family = poisson
+  )
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    oracle,
+    tolerance = 1e-6
+  )
+  fit <- lme4::glmer(
+    cnt ~ Days + (1 | Subject),
+    d,
+    family = poisson,
+    offset = log(pop)
+  )
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    oracle,
+    tolerance = 1e-6
+  )
+})
+
+test_that("glmmTMB: transformed terms in every formula, and `offset =`", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .null_terms_data()
+  tmb <- function(...) suppressWarnings(glmmTMB::glmmTMB(...))
+  fit <- tmb(
+    k ~ log(x) + (1 | Subject),
+    d,
+    family = poisson,
+    ziformula = ~ log(x)
+  )
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(
+      fit,
+      tmb(k ~ log(x), d, family = poisson, ziformula = ~ log(x))
+    ),
+    tolerance = 1e-6
+  )
+  fit <- tmb(
+    cnt ~ Days + (1 | Subject),
+    d,
+    family = glmmTMB::nbinom2,
+    dispformula = ~ factor(z)
+  )
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(
+      fit,
+      tmb(cnt ~ Days, d, family = glmmTMB::nbinom2, dispformula = ~ factor(z))
+    ),
+    tolerance = 1e-6
+  )
+  fit <- glmmTMB::glmmTMB(
+    cnt ~ Days + (1 | Subject),
+    d,
+    family = poisson,
+    offset = log(pop)
+  )
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(fit, stats::glm(cnt ~ Days, poisson, d, offset = log(pop))),
+    tolerance = 1e-6
+  )
+})
+
+test_that("clmm: a transformed term reaches the null", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  d <- .null_terms_data()
+  fit <- ordinal::clmm(ord ~ log(x) + factor(z) + (1 | Subject), data = d)
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(fit, ordinal::clm(ord ~ log(x) + factor(z), data = d)),
+    tolerance = 1e-6
+  )
+})
+
+test_that("the gls fallback gives no value with an offset", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .null_terms_data()
+  d$w[1:5] <- 0
+  f <- Reaction ~ Days + offset(o)
+  m <- stats::lm(f, d, weights = w)
+  expect_identical(
+    spicy:::.null_reml_loglik_lm(f, d, weights = d$w, lm_fit = m),
+    NA_real_
+  )
+})
+
+test_that(".rhs_on_frame() names frame columns and keeps bars and offsets", {
+  skip_on_cran()
+  fr <- data.frame(1, 2, 3, 4, check.names = FALSE)
+  names(fr) <- c("log(x)", "z", "offset(log(p))", "(offset)")
+  out <- spicy:::.rhs_on_frame(
+    quote(log(x):z + offset(log(p)) + (log(x) | g)),
+    fr,
+    offset = TRUE
+  )
+  expect_identical(
+    deparse1(out, backtick = TRUE),
+    "`log(x)`:z + offset(`offset(log(p))`) + (log(x) | g) + offset(`(offset)`)"
+  )
+})
