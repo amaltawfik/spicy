@@ -1711,10 +1711,12 @@ build_abbreviations_footer_block_from_frames <- function(
       if (.is_mixed_frame(f)) {
         return("wald")
       }
+      # A model whose cells are all empty names the test it would have
+      # run, as its frame records it.
       if (any(f$coefs$estimate_type %in% "partial_chi2")) {
         f$info$extras$partial_chi2_test %||% "lrt"
       } else {
-        NA_character_
+        f$info$extras$partial_chi2_test %||% NA_character_
       }
     },
     character(1)
@@ -1769,10 +1771,12 @@ build_abbreviations_footer_block_from_frames <- function(
   f_kind <- vapply(
     frames,
     function(f) {
+      k <- f$info$extras$partial_f_test
       if (!any(f$coefs$estimate_type %in% "partial_f")) {
-        return(NA_character_)
+        # All its cells empty: the test the frame records, if any.
+        return(k %||% NA_character_)
       }
-      k <- f$info$extras$partial_f_test %||% "classical"
+      k <- k %||% "classical"
       if (k %in% c("wald", "htz")) k else "classical"
     },
     character(1)

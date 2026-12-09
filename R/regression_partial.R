@@ -350,16 +350,21 @@
     .warn_partial_undefined(
       stat,
       term_label,
-      paste0(
-        "its Wald test under this variance cannot be computed (the matrix ",
-        "may be singular on its coefficients, as with few clusters)"
-      ),
+      .wald_singular_reason,
       model_id
     )
     return(NULL)
   }
   w
 }
+
+# The reason a Wald test is not computed, under any variance: the
+# variance matrix is singular on the coefficients of the term (few
+# clusters, a leverage of 1 under HC3, an aliased coefficient).
+.wald_singular_reason <- paste0(
+  "the variance matrix is singular on the coefficients of the term, ",
+  "so its Wald test cannot be computed"
+)
 
 # The HTZ test of `clubSandwich::Wald_test()` (approximate Hotelling's
 # T^2, with the df of the cluster-robust matrix `V`) of the hypothesis
@@ -1273,7 +1278,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
         error = function(e) NULL
       )
       if (is.null(w) || !is.finite(w$chi2)) {
-        list(reason = "its Wald test could not be computed")
+        list(reason = .wald_singular_reason)
       } else {
         w
       }

@@ -1418,3 +1418,51 @@ test_that("a reduced refit that fails leaves its own cell empty", {
   expect_false("age" %in% names(chi))
   expect_equal(unname(chi["ecog1"]), 13.7689, tolerance = 1e-5)
 })
+
+test_that("a singular matrix says so under any variance; the note names the test", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  # HC3 with a level of one observation: a leverage of 1.
+  d <- mtcars
+  d$g <- factor(c("a", rep(c("b", "c"), length.out = 31)))
+  l <- stats::lm(mpg ~ g + wt, data = d)
+  res <- .with_warnings(table_regression(
+    l,
+    vcov = "HC3",
+    show_columns = c("b", "partial_f")
+  ))
+  msg <- vapply(res$warnings, conditionMessage, character(1))
+  expect_true(any(grepl(
+    "the variance matrix is singular on the coefficients of the term",
+    msg,
+    fixed = TRUE
+  )))
+  expect_false(any(grepl("clusters", msg, fixed = TRUE)))
+  # Every cell empty: the note still names the Wald test.
+  g <- stats::glm(am ~ factor(cyl), data = mtcars, family = binomial)
+  res <- .with_warnings(table_regression(
+    g,
+    vcov = "CR1",
+    cluster = rep(1:2, 16),
+    show_columns = c("b", "partial_chi2")
+  ))
+  expect_length(.pchi_rows(res$value), 0L)
+  expect_match(
+    .plain_note(res$value),
+    "partial Wald chi-squared (Type II)",
+    fixed = TRUE
+  )
+  l2 <- stats::lm(mpg ~ factor(cyl), data = mtcars)
+  res <- .with_warnings(table_regression(
+    l2,
+    vcov = "CR1S",
+    cluster = rep(1:2, 16),
+    show_columns = c("b", "partial_f")
+  ))
+  expect_equal(nrow(.wald_f_rows(res$value)), 0L)
+  expect_match(
+    .plain_note(res$value),
+    "F = partial Wald F statistic (Type II)",
+    fixed = TRUE
+  )
+})

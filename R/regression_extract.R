@@ -200,6 +200,14 @@ extract_lm_phase1 <- function(
   # ---- Partial effect-size rows (Step 6 + Phase 3 Step 3) ----------------
   # Under a robust variance the term-level tests are its Wald tests.
   partial_wald <- !.is_model_vcov(vcov_type)
+  # The term-level test the fit carries.
+  partial_test <- if (!inherits(fit, "glm")) {
+    "partial_f"
+  } else if (suppressWarnings(has_estimated_dispersion(fit))) {
+    "partial_f"
+  } else {
+    "partial_chi2"
+  }
   if (any(.PARTIAL_ES_TOKENS %in% show_columns)) {
     partial_rows <- extract_partial_effect_rows(
       fit = fit,
@@ -270,11 +278,18 @@ extract_lm_phase1 <- function(
     # Wald change test reads it back, so a bootstrap is drawn once and
     # the block test and the coefficients agree to the last digit.
     vcov_matrix = vc,
-    # The test of the partial chi-square rows, which the note names.
-    partial_chi2_test = if (partial_wald) "wald" else "lrt",
-    # And of the partial F rows: the Wald F of the robust variance, whose
-    # denominator df follow the coefficient tests (.align_wald_f_rows()).
-    partial_f_test = if (partial_wald) "wald" else "classical",
+    # The test of the partial chi-square rows, which the note names, for
+    # a fit that carries them (a glm whose dispersion is fixed), even
+    # when every cell is empty.
+    partial_chi2_test = if (partial_test == "partial_chi2") {
+      if (partial_wald) "wald" else "lrt"
+    },
+    # And of the partial F rows (an lm, a glm whose dispersion is
+    # estimated): the Wald F of the robust variance, whose denominator df
+    # follow the coefficient tests (.align_wald_f_rows()).
+    partial_f_test = if (partial_test == "partial_f") {
+      if (partial_wald) "wald" else "classical"
+    },
     # Standardization method ACTUALLY applied ("posthoc" after a refit
     # fallback); the footer discloses the difference.
     standardized_used = standardized_used
