@@ -4950,42 +4950,42 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_eta2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_f2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_omega2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial likelihood-ratio chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
         i Replace with `"partial_chi2"` or drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": stanreg
