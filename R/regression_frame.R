@@ -2291,7 +2291,12 @@ validate_regression_frame <- function(frame) {
       collapse = " + "
     )
   )
-  # The response as written, a call included (`I(y + 1)`), which
+  on_frame <- .nakagawa_null_on_frame(fit, null_rhs)
+  if (!is.null(on_frame)) {
+    return(on_frame)
+  }
+  # Fallback, where the frame is not enough: the call refitted on its own
+  # data. The response as written, a call included (`I(y + 1)`), which
   # reformulate() refuses as a character vector of length > 1.
   null_formula <- tryCatch(
     stats::as.formula(
@@ -2315,6 +2320,50 @@ validate_regression_frame <- function(frame) {
   tryCatch(
     suppressWarnings(suppressMessages({
       cl <- stats::update(fit, null_formula, offset = NULL, evaluate = FALSE)
+      eval(cl, environment(stats::formula(fit)) %||% parent.frame())
+    })),
+    error = function(e) NULL
+  )
+}
+
+# The null model fitted on the model frame of `fit`, so on the rows the
+# model was estimated on: lambda comes from the estimation sample, as in
+# performance, and the data of the call, which may be out of reach, is
+# not evaluated again. The response and the terms are read off the frame
+# as for the null of the LR test (.rhs_on_frame()), the weights come from
+# the frame, and there is no offset (see above) and no subset; the rest
+# of the call (family, nAGQ, control, the zi and dispersion parts of
+# glmmTMB) is kept. NULL when this fit fails.
+.nakagawa_null_on_frame <- function(fit, null_rhs) {
+  tryCatch(
+    suppressWarnings(suppressMessages({
+      data <- stats::model.frame(fit)
+      data[[".spicy_response."]] <- stats::model.response(data)
+      null_formula <- stats::as.formula(paste(
+        ".spicy_response. ~",
+        deparse1(.rhs_on_frame(str2lang(null_rhs), data), backtick = TRUE)
+      ))
+      cl <- stats::update(fit, null_formula, evaluate = FALSE)
+      cl$data <- data
+      cl$weights <- stats::model.weights(data)
+      cl$offset <- NULL
+      cl$subset <- NULL
+      if (inherits(fit, "glmmTMB")) {
+        on_frame <- function(f) {
+          f[[length(f)]] <- .rhs_on_frame(f[[length(f)]], data)
+          f
+        }
+        # A zi or dispersion formula given with `.` is left as written: the
+        # `.` stands for the conditional formula of the null, as in the
+        # fallback below.
+        forms <- fit$modelInfo$allForm
+        for (part in c("ziformula", "dispformula")) {
+          given <- cl[[part]]
+          if (!is.null(given) && !"." %in% all.vars(given)) {
+            cl[[part]] <- on_frame(forms[[part]])
+          }
+        }
+      }
       eval(cl, environment(stats::formula(fit)) %||% parent.frame())
     })),
     error = function(e) NULL

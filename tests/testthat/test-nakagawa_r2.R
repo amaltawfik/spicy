@@ -814,6 +814,73 @@ test_that("the offset is read off glmer and glmmTMB fits, however written", {
   ))
 })
 
+test_that("the null model of Nakagawa is fitted on the rows of the model", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("performance")
+  # lambda comes from the estimation sample: with missing values in a
+  # predictor, the rows the model leaves out stay out of the null too, as
+  # in performance.
+  d <- glmmTMB::Owls
+  set.seed(20261210)
+  d$ArrivalTime[sample(nrow(d), 60)] <- NA
+  f <- SiblingNegotiation ~ FoodTreatment + ArrivalTime + (1 | Nest)
+  fits <- list(
+    glmer = lme4::glmer(f, family = poisson, data = d),
+    glmmTMB = glmmTMB::glmmTMB(f, family = poisson, data = d)
+  )
+  for (nm in names(fits)) {
+    fit <- fits[[nm]]
+    p <- performance::r2_nakagawa(fit, verbose = FALSE)
+    expect_equal(
+      unlist(spicy:::.nakagawa_r2(fit), use.names = FALSE),
+      c(p$R2_marginal, p$R2_conditional),
+      tolerance = 1e-8,
+      ignore_attr = TRUE,
+      info = nm
+    )
+  }
+  fr <- as_regression_frame(fits$glmer, model_id = "M1")
+  expect_equal(
+    fr$info$random_effects$icc,
+    performance::icc(fits$glmer, verbose = FALSE)$ICC_adjusted,
+    tolerance = 1e-8
+  )
+})
+
+test_that("the null model needs no data out of the reach of the call", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  # The formula is made in one function, the data is local to another:
+  # refitting the call on its data would fail, the model frame does not.
+  rhs <- "FoodTreatment + ArrivalTime + offset(log(BroodSize)) + (1 | Nest)"
+  make_formula <- function() {
+    stats::as.formula(paste("SiblingNegotiation ~", rhs))
+  }
+  fit_locally <- function() {
+    owls <- glmmTMB::Owls
+    lme4::glmer(make_formula(), family = poisson, data = owls)
+  }
+  fit <- fit_locally()
+  expect_no_warning(
+    fr <- as_regression_frame(fit, model_id = "M1")
+  )
+  ref <- lme4::glmer(
+    stats::as.formula(paste("SiblingNegotiation ~", rhs)),
+    family = poisson,
+    data = glmmTMB::Owls
+  )
+  fr_ref <- as_regression_frame(ref, model_id = "M1")
+  expect_false(is.na(fr$info$random_effects$icc))
+  expect_equal(fr$info$random_effects$icc, fr_ref$info$random_effects$icc)
+  expect_equal(
+    c(fr$info$fit_stats$r2_marginal, fr$info$fit_stats$r2_conditional),
+    c(fr_ref$info$fit_stats$r2_marginal, fr_ref$info$fit_stats$r2_conditional)
+  )
+})
+
 test_that("an R^2 left empty for want of a null is said once per table", {
   skip_on_cran()
   skip_if_not_installed("lme4")
@@ -845,4 +912,24 @@ test_that("an R^2 left empty for want of a null is said once per table", {
     )
     expect_identical(n, 1L, info = layout)
   }
+})
+
+test_that("the null model falls back to the call when the frame fails", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  fit <- lme4::glmer(
+    SiblingNegotiation ~ FoodTreatment + (1 | Nest),
+    family = poisson,
+    data = glmmTMB::Owls
+  )
+  on_frame <- spicy:::.nakagawa_null_params_of(spicy:::.nakagawa_null_fit(fit))
+  local_mocked_bindings(.nakagawa_null_on_frame = function(...) NULL)
+  by_call <- spicy:::.nakagawa_null_fit(fit)
+  expect_s4_class(by_call, "glmerMod")
+  expect_equal(
+    spicy:::.nakagawa_null_params_of(by_call),
+    on_frame,
+    tolerance = 1e-8
+  )
 })
