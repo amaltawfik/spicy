@@ -1263,6 +1263,21 @@
   # sentence names the models that carry the family: the numbers of the
   # models in order, then the models, then the method.
   note_p_adjusted_ame_per_named_model = "AME p-values adjusted within each model for %s tests (%s, %s method).",
+  # The p-values of the survival estimands, each a family of its own, as
+  # the AME's: same holes, same variants, each sentence named by the
+  # abbreviation of its column, which the note defines.
+  note_p_adjusted_rmst = "dRMST p-values adjusted for %s tests (%s method).",
+  note_p_adjusted_rmst_one = "dRMST p-values adjusted for 1 test (%s method).",
+  note_p_adjusted_rmst_per_model = "dRMST p-values adjusted within each model for %s tests (%s method).",
+  note_p_adjusted_rmst_per_model_one = "dRMST p-values adjusted within each model for 1 test (%s method).",
+  note_p_adjusted_rmst_per_model_unequal = "dRMST p-values adjusted within each model (%s method), for %s tests respectively.",
+  note_p_adjusted_rmst_per_named_model = "dRMST p-values adjusted within each model for %s tests (%s, %s method).",
+  note_p_adjusted_risk_diff = "dRisk p-values adjusted for %s tests (%s method).",
+  note_p_adjusted_risk_diff_one = "dRisk p-values adjusted for 1 test (%s method).",
+  note_p_adjusted_risk_diff_per_model = "dRisk p-values adjusted within each model for %s tests (%s method).",
+  note_p_adjusted_risk_diff_per_model_one = "dRisk p-values adjusted within each model for 1 test (%s method).",
+  note_p_adjusted_risk_diff_per_model_unequal = "dRisk p-values adjusted within each model (%s method), for %s tests respectively.",
+  note_p_adjusted_risk_diff_per_named_model = "dRisk p-values adjusted within each model for %s tests (%s, %s method).",
   # The descriptive tables (`.desc_p_adjust_note()`) put the sentence
   # right after the one that names the test, whose lead ("P-values:",
   # "Item p-values:") is its subject: the participle agrees with the
@@ -1270,6 +1285,23 @@
   # Same two holes.
   note_p_adjusted_desc = "Adjusted for %s tests (%s method).",
   note_p_adjusted_desc_one = "Adjusted for 1 test (%s method).",
+  # `p_adjust_tables()`: one family over several tables. Holes: the
+  # number of tests (`note_p_family_tests`), the number of tables
+  # (`note_p_family_tables`), then the method; a family over two tables
+  # or more holds two tests or more, so neither count needs a singular. A
+  # family of one table takes the sentences above. One sentence per
+  # family a table shows, as above: the coefficients' and the tests of
+  # the descriptive tables, then the AME's and each estimand's.
+  note_p_family_tests = "%s tests",
+  note_p_family_tables = "%s tables",
+  note_p_adjusted_family = "P-values adjusted for %s across %s (%s method).",
+  note_p_adjusted_ame_family = "AME p-values adjusted for %s across %s (%s method).",
+  note_p_adjusted_rmst_family = "dRMST p-values adjusted for %s across %s (%s method).",
+  note_p_adjusted_risk_diff_family = "dRisk p-values adjusted for %s across %s (%s method).",
+  # The descriptive tables, after the sentence that names the test: the
+  # participle agrees with the p-values the table shows (`_one`, one).
+  note_p_adjusted_desc_family = "Adjusted for %s across %s (%s method).",
+  note_p_adjusted_desc_family_one = "Adjusted for %s across %s (%s method).",
   # Beside the raw p column (`show_columns = "p_adj"`), the sentence of
   # the adjustment opens on the header of the adjusted column ("p adj.:
   # p-values adjusted for 3 tests (Holm method).") and the raw column is

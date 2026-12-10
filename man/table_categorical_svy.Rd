@@ -630,7 +630,8 @@ returned data frames, and \code{col_meta$p$p_unadjusted} (with the method
 in \code{p_adjust} and the family size in \code{p_adjust_m}) in
 \code{\link[=as_structured]{as_structured()}}. Without \code{by}, or with \code{p_value = FALSE}, the table
 shows no p-value to adjust, and a \code{p_adjust} other than \code{"none"} is an
-error.
+error. A family that spans several tables is adjusted by
+\code{\link[=p_adjust_tables]{p_adjust_tables()}}.
 }
 
 \section{Rounding}{

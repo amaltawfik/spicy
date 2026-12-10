@@ -1136,9 +1136,9 @@
 #'   `"none"` (default), `"holm"`, `"hochberg"`, `"hommel"`,
 #'   `"bonferroni"`, `"BH"` / `"fdr"`, or `"BY"`. Delegated to
 #'   [stats::p.adjust()]; applied per-model and per `estimate_type`
-#'   (B and AME p-values are adjusted independently within their
-#'   own families). The tests of the smooth terms of a GAM join the
-#'   B family. A term-level test (`"partial_f"`, `"partial_chi2"`)
+#'   (B, AME, dRMST and dRisk p-values are adjusted independently
+#'   within their own families). The tests of the smooth terms of a
+#'   GAM join the B family. A term-level test (`"partial_f"`, `"partial_chi2"`)
 #'   counts once per term in its own family, a factor's included. Active adjustments are documented in the
 #'   footer (method + family size). See the *Multiple-comparison
 #'   adjustment* section for when this is and is not appropriate.
@@ -1149,7 +1149,8 @@
 #'   adjusted value. `output = "long"` and `tidy()` keep the unadjusted
 #'   value in `p_unadjusted`, after `p.value`, and the typed view of
 #'   [as_structured()] in the `col_meta` of the adjusted p column, whether
-#'   `p_adj` is shown or not.
+#'   `p_adj` is shown or not. A family that spans several tables is
+#'   adjusted by [p_adjust_tables()].
 #' @param tau Survival models only: the RMST horizon of the `"rmst"`
 #'   columns, a positive time or `"minmax"`, with no default. See
 #'   [table_regression_survival].
@@ -3706,7 +3707,8 @@ table_regression <- function(
     if (!identical(p_adjust, "none")) {
       frames[[i]]$coefs <- apply_p_adjust_to_frame_coefs(
         frames[[i]]$coefs,
-        p_adjust
+        p_adjust,
+        families = .reg_p_families_shown(show_columns)
       )
     }
 
@@ -4978,13 +4980,20 @@ table_regression <- function(
     )
   )
   # The adjustment in the typed view, as the descriptive tables record it.
+  # Inside `p_adjust_tables()`, the size of the family is that of the
+  # coefficients' family over the tables.
   if (!identical(p_adjust, "none") && !fit_only) {
+    fam_b <- .p_family_current()$families[["B"]]$m
     attr(rendered, "structured") <- .reg_struct_attach_p_adjust(
       attr(rendered, "structured"),
       aligned$coefs_aligned,
       p_adjust,
       stats::setNames(
-        .p_adjust_families(frames, show_columns)$b_raw,
+        if (is.null(fam_b)) {
+          .p_adjust_families(frames, show_columns)$b_raw
+        } else {
+          rep(fam_b, length(model_ids))
+        },
         model_ids
       ),
       show_columns

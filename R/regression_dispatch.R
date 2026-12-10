@@ -3099,7 +3099,9 @@ output_excel <- function(
     spans = label_spans
   )
 
-  openxlsx2::wb_save(wb, file = excel_path, overwrite = TRUE)
+  if (.spicy_writes()) {
+    openxlsx2::wb_save(wb, file = excel_path, overwrite = TRUE)
+  }
   # The path of the file, invisibly: the contract of every file output of
   # the family (decision 8 of the ADR of 2026-10-20).
   invisible(excel_path)
@@ -3129,7 +3131,9 @@ output_clipboard <- function(rendered, clipboard_delim) {
   }
   # nocov start -- write_clip side effect cannot run on headless CI.
   txt <- clipboard_payload(rendered, clipboard_delim)
-  clipr::write_clip(txt)
+  if (.spicy_writes()) {
+    clipr::write_clip(txt)
+  }
   invisible(rendered)
   # nocov end
 }
@@ -3286,7 +3290,9 @@ output_word <- function(
     align = "center",
     split = FALSE
   )
-  print(doc, target = word_path)
+  if (.spicy_writes()) {
+    print(doc, target = word_path)
+  }
   invisible(word_path)
 }
 

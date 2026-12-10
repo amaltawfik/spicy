@@ -1536,7 +1536,9 @@ export_continuous_lm_table <- function(
         headers = list(hdrs$top, hdrs$bottom)
       )
     )
-    openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+    if (.spicy_writes()) {
+      openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+    }
     return(invisible(excel_path))
   }
 
@@ -1559,12 +1561,14 @@ export_continuous_lm_table <- function(
     }
     # Same title (it names the predictor) and same note the console
     # prints, from the same helpers.
-    clipr::write_clip(.clipboard_payload_desc(
-      clip_mat,
-      clipboard_delim,
-      title = title,
-      note = note
-    ))
+    if (.spicy_writes()) {
+      clipr::write_clip(.clipboard_payload_desc(
+        clip_mat,
+        clipboard_delim,
+        title = title,
+        note = note
+      ))
+    }
     spicy_inform("Linear-model table copied to clipboard.")
     return(invisible(display_df))
   }

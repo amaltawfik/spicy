@@ -1319,3 +1319,144 @@ test_that("a `subset` whose variable is out of reach is refused with what to do"
     expect_match(conditionMessage(err), "without `subset =`", fixed = TRUE)
   }
 })
+
+# ---- the adjusted p-values of the estimands, in the note -------------------
+
+test_that("each estimand's adjusted p-values have their sentence", {
+  skip_on_cran()
+  note <- function(m, est, show_columns, ...) {
+    spicy:::.p_adjust_note_text(
+      "holm",
+      m,
+      show_columns = show_columns,
+      estimands = est,
+      ...
+    )
+  }
+  rmst <- list(rmst = list(m = 2L, ref = NULL))
+  # Beside the coefficients' p-values of the same size, one sentence
+  # covers both, as for the AME.
+  expect_identical(
+    note(2L, rmst, c("b", "p", "rmst", "rmst_p")),
+    "P-values adjusted for 2 tests (Holm method)."
+  )
+  # Alone, the estimand's sentence replaces the coefficients'.
+  expect_identical(
+    note(2L, rmst, c("b", "rmst", "rmst_p")),
+    "dRMST p-values adjusted for 2 tests (Holm method)."
+  )
+  # Beside `p_adj`, whose sentence names the coefficients' column, and
+  # when the sizes differ.
+  expect_match(
+    note(2L, rmst, c("b", "p", "p_adj", "rmst", "rmst_p")),
+    "p: unadjusted p-values of the coefficients. dRMST p-values adjusted for 2 tests (Holm method).",
+    fixed = TRUE
+  )
+  both <- list(
+    rmst = list(m = c(2L, 1L), ref = NULL),
+    risk_diff = list(m = 1L, ref = NULL)
+  )
+  expect_identical(
+    note(c(2L, 2L), both, c("b", "p", "rmst", "rmst_p", "risk_diff_p")),
+    paste(
+      "P-values adjusted within each model for 2 tests (Holm method).",
+      "dRMST p-values adjusted within each model (Holm method), for 2 and 1",
+      "tests respectively.",
+      "dRisk p-values adjusted for 1 test (Holm method)."
+    )
+  )
+  named <- list(rmst = list(m = c(2L, 3L), ref = c("A", "C")))
+  expect_identical(
+    note(c(2L, 1L, 3L), named, c("b", "rmst", "rmst_p")),
+    "dRMST p-values adjusted within each model for 2 and 3 tests (A and C, Holm method)."
+  )
+  # A renamed p column opens its sentence.
+  expect_identical(
+    note(2L, rmst, c("b", "rmst", "rmst_p"), labels = c(rmst_p = "p (RMST)")),
+    "p (RMST): dRMST p-values adjusted for 2 tests (Holm method)."
+  )
+  # A renamed estimand column is named by its label, which the note
+  # defines in place of "dRMST".
+  expect_identical(
+    note(
+      2L,
+      rmst,
+      c("b", "rmst", "rmst_p"),
+      labels = c(rmst = "Diff. RMST", rmst_p = "p (RMST)")
+    ),
+    "p (RMST): Diff. RMST p-values adjusted for 2 tests (Holm method)."
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_identical(
+    note(2L, rmst, c("b", "rmst", "rmst_p")),
+    nb("Valeurs p des dRMST ajustées pour 2 tests (méthode de Holm).")
+  )
+})
+
+test_that("the note of a Cox table says the estimands' adjustment", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_lung()
+  fit <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = d)
+  fit_sex <- survival::coxph(survival::Surv(time, status) ~ sex, data = d)
+  set.seed(11)
+  tr <- table_regression(
+    fit,
+    show_columns = c("b", "rmst", "rmst_p", "risk_diff", "risk_diff_p"),
+    tau = 365,
+    at_time = 365,
+    boot_n = 40,
+    p_adjust = "holm"
+  )
+  txt <- attr(tr, "note")
+  expect_match(
+    txt,
+    "dRMST p-values adjusted for 2 tests (Holm method). dRisk p-values adjusted for 2 tests (Holm method).",
+    fixed = TRUE
+  )
+  expect_false(grepl("P-values adjusted", txt, fixed = TRUE))
+  # Under `column_labels`, each sentence names the estimand by the label
+  # the note defines.
+  set.seed(11)
+  lab <- attr(
+    table_regression(
+      fit,
+      show_columns = c("b", "rmst", "rmst_p", "risk_diff", "risk_diff_p"),
+      tau = 365,
+      at_time = 365,
+      boot_n = 40,
+      p_adjust = "holm",
+      column_labels = c(rmst = "Diff RMST", risk_diff = "Diff risk")
+    ),
+    "note"
+  )
+  expect_match(
+    lab,
+    "Diff RMST p-values adjusted for 2 tests (Holm method). Diff risk p-values adjusted for 2 tests (Holm method).",
+    fixed = TRUE
+  )
+  expect_match(lab, "Diff RMST = difference", fixed = TRUE)
+  expect_no_match(lab, "dRMST", fixed = TRUE)
+  # The sentence counts the family that was adjusted.
+  td <- broom::tidy(tr)
+  r <- td[td$estimate_type == "rmst" & !is.na(td$p.value), ]
+  expect_identical(nrow(r), 2L)
+  expect_equal(r$p.value, stats::p.adjust(r$p_unadjusted, method = "holm"))
+
+  # A stack of the two models words the family per model, once.
+  panel <- function(f) {
+    table_regression(
+      f,
+      show_columns = c("b", "rmst", "rmst_p"),
+      tau = 365,
+      boot_n = 40,
+      p_adjust = "holm"
+    )
+  }
+  s <- table_stack(A = panel(fit), B = panel(fit_sex))
+  expect_match(
+    attr(s, "note"),
+    "dRMST p-values adjusted within each model (Holm method), for 2 and 1 tests respectively.",
+    fixed = TRUE
+  )
+})

@@ -201,6 +201,7 @@ reference:
       - table_regression_uv
       - table_regression_outcomes
       - table_stack
+      - p_adjust_tables
       - table_regression_models
       - table_regression_tokens
   - subtitle: Model families

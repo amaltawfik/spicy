@@ -1161,13 +1161,19 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   if (identical(p_adjust, "none")) {
     return(invisible(NULL))
   }
+  # Inside `p_adjust_tables()`, which wrote `p_adjust`, the refusal says
+  # that the table shows no p-value (`.p_family_eval()`).
+  class <- c(
+    if (!is.null(.p_family$state)) "spicy_p_adjust_tables_no_p",
+    "spicy_invalid_input"
+  )
   if (!has_group) {
     spicy_abort(
       c(
         "`p_adjust` needs `by`: without a grouping variable the table runs no test.",
         "i" = "Add `by`, or drop `p_adjust`."
       ),
-      class = "spicy_invalid_input",
+      class = class,
       call = call
     )
   }
@@ -1177,7 +1183,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
         "`p_adjust` adjusts the p-value column, which `p_value = FALSE` removes.",
         "i" = "Set `p_value = TRUE`, or drop `p_adjust`."
       ),
-      class = "spicy_invalid_input",
+      class = class,
       call = call
     )
   }
@@ -1441,7 +1447,9 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     # images, which these tables do not hold).
     tt <- tinytable::theme_html(tt, portable = TRUE)
   }
-  tinytable::save_tt(tt, output = file, overwrite = TRUE)
+  if (.spicy_writes()) {
+    tinytable::save_tt(tt, output = file, overwrite = TRUE)
+  }
   invisible(file)
 }
 
@@ -1756,9 +1764,11 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   p <- df[[col]]
   first <- !is.na(key) & !is.na(p) & !duplicated(key)
   raw <- stats::setNames(p[first], key[first])
-  adjusted <- stats::p.adjust(raw, method = method)
+  # Within the table, or over the tables of `p_adjust_tables()`, whose
+  # main family the tests of a descriptive table join.
+  adjusted <- .p_family_adjust(raw, "B", method)
   hit <- !is.na(key) & !is.na(p)
-  df[[col]][hit] <- unname(adjusted[match(key[hit], names(raw))])
+  df[[col]][hit] <- unname(adjusted)[match(key[hit], names(raw))]
 
   kept <- attributes(df)
   df[["p_unadjusted"]] <- p
@@ -1772,7 +1782,12 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   for (a in setdiff(names(kept), c("names", "row.names"))) {
     attr(df, a) <- kept[[a]]
   }
-  list(df = df, info = list(method = method, m = length(raw), raw = raw))
+  info <- list(method = method, m = length(raw), raw = raw)
+  # The family of `p_adjust_tables()`, which the note gives instead.
+  if (length(raw) > 0L) {
+    info$family <- .p_family_current()$families[["B"]]
+  }
+  list(df = df, info = info)
 }
 
 # The sentence that names the test behind the p column of a table
@@ -1814,6 +1829,20 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   if (is.null(info) || info$m == 0L) {
     return(NULL)
   }
+  # The family of `p_adjust_tables()`: its size and the tables it spans.
+  # The participle agrees with the p-values the table shows, as below. A
+  # family that no other table enters reads as the table's own.
+  if (!is.null(info$family) && info$family$tables > 1L) {
+    return(.p_family_sentence(
+      if (info$m == 1L) {
+        "note_p_adjusted_desc_family_one"
+      } else {
+        "note_p_adjusted_desc_family"
+      },
+      info$family,
+      info$method
+    ))
+  }
   method_name <- .p_adjust_method_name(info$method)
   if (info$m == 1L) {
     return(spicy_fmt("note_p_adjusted_desc_one", method_name))
@@ -1842,28 +1871,13 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # several models are adjusted within each model, and when their counts
 # differ the sentence gives them in the order of the models, "2 and 1
 # tests respectively". A family of one test has its own keys, so no
-# language needs a plural rule. `ame = TRUE` words the sentence of the
-# AME p-values, for a table that shows them beside the coefficients'
-# when the two families differ in size.
-.p_adjust_sentence <- function(method, m, ame = FALSE) {
+# language needs a plural rule. `kind` words the sentence of another
+# family than the coefficients' (`"ame"`, `"rmst"`, `"risk_diff"`), for a
+# table that shows its p-values beside the coefficients' when the two
+# families differ in size.
+.p_adjust_sentence <- function(method, m, kind = NULL) {
   method_name <- .p_adjust_method_name(method)
-  key <- if (ame) {
-    c(
-      one = "note_p_adjusted_ame_one",
-      many = "note_p_adjusted_ame",
-      per_model_one = "note_p_adjusted_ame_per_model_one",
-      per_model = "note_p_adjusted_ame_per_model",
-      unequal = "note_p_adjusted_ame_per_model_unequal"
-    )
-  } else {
-    c(
-      one = "note_p_adjusted_one",
-      many = "note_p_adjusted",
-      per_model_one = "note_p_adjusted_per_model_one",
-      per_model = "note_p_adjusted_per_model",
-      unequal = "note_p_adjusted_per_model_unequal"
-    )
-  }
+  key <- .P_ADJUST_SENTENCE_KEYS[[kind %||% "coef"]]
   one <- all(m == 1L)
   if (length(m) == 1L) {
     if (one) {
@@ -1879,6 +1893,50 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   }
   spicy_fmt(key[["unequal"]], method_name, .join_and(as.character(m)))
 }
+
+# The keys of `.p_adjust_sentence()` by family, spelled out: the sentence
+# of one model's family (`many`, `one`), of each model's (`per_model`,
+# `per_model_one`, `unequal`), of the models that have one (`named`, used
+# by `.p_adjust_note_text()`), and of a family over the tables of
+# `p_adjust_tables()` (`family`, `.p_family_sentence()`).
+.P_ADJUST_SENTENCE_KEYS <- list(
+  coef = c(
+    one = "note_p_adjusted_one",
+    many = "note_p_adjusted",
+    per_model_one = "note_p_adjusted_per_model_one",
+    per_model = "note_p_adjusted_per_model",
+    unequal = "note_p_adjusted_per_model_unequal",
+    named = "note_p_adjusted_per_named_model",
+    family = "note_p_adjusted_family"
+  ),
+  ame = c(
+    one = "note_p_adjusted_ame_one",
+    many = "note_p_adjusted_ame",
+    per_model_one = "note_p_adjusted_ame_per_model_one",
+    per_model = "note_p_adjusted_ame_per_model",
+    unequal = "note_p_adjusted_ame_per_model_unequal",
+    named = "note_p_adjusted_ame_per_named_model",
+    family = "note_p_adjusted_ame_family"
+  ),
+  rmst = c(
+    one = "note_p_adjusted_rmst_one",
+    many = "note_p_adjusted_rmst",
+    per_model_one = "note_p_adjusted_rmst_per_model_one",
+    per_model = "note_p_adjusted_rmst_per_model",
+    unequal = "note_p_adjusted_rmst_per_model_unequal",
+    named = "note_p_adjusted_rmst_per_named_model",
+    family = "note_p_adjusted_rmst_family"
+  ),
+  risk_diff = c(
+    one = "note_p_adjusted_risk_diff_one",
+    many = "note_p_adjusted_risk_diff",
+    per_model_one = "note_p_adjusted_risk_diff_per_model_one",
+    per_model = "note_p_adjusted_risk_diff_per_model",
+    unequal = "note_p_adjusted_risk_diff_per_model_unequal",
+    named = "note_p_adjusted_risk_diff_per_named_model",
+    family = "note_p_adjusted_risk_diff_family"
+  )
+)
 
 # A list of items joined with the conjunction of the language: "2 and 1",
 # "2, 1, and 3" in English, "2 et 1", "2, 1 et 3" in French. A single
@@ -2606,7 +2664,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     hit <- !is.na(body[[nm]])
     raw[hit] <- unname(info$raw[body[[".variable"]][hit]])
     structured$col_meta[[nm]]$p_adjust <- info$method
-    structured$col_meta[[nm]]$p_adjust_m <- info$m
+    structured$col_meta[[nm]]$p_adjust_m <- info$family$m %||% info$m
     structured$col_meta[[nm]]$p_unadjusted <- raw
   }
   structured

@@ -1852,7 +1852,8 @@
 #' in `p_adjust` and the family size in `p_adjust_m`) in
 #' [as_structured()]. Without `by`, or with `p_value = FALSE`, the table
 #' shows no p-value to adjust, and a `p_adjust` other than `"none"` is an
-#' error.
+#' error. A family that spans several tables is adjusted by
+#' [p_adjust_tables()].
 #'
 #' # Standardized mean difference
 #'
@@ -3971,7 +3972,9 @@ table_categorical <- function(
         cells = .spicy_xl_cells(width_df, headers = list(xl_header))
       )
 
-      openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+      if (.spicy_writes()) {
+        openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+      }
       return(invisible(excel_path))
     }
 
@@ -3986,7 +3989,9 @@ table_categorical <- function(
         title = .categorical_title(NULL),
         note = oneway_note
       )
-      clipr::write_clip(txt)
+      if (.spicy_writes()) {
+        clipr::write_clip(txt)
+      }
       spicy_inform("Categorical table copied to clipboard.")
       return(invisible(txt))
     }
@@ -6406,7 +6411,9 @@ table_categorical <- function(
       )
     )
 
-    openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+    if (.spicy_writes()) {
+      openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+    }
     return(invisible(excel_path))
   }
 
@@ -6424,7 +6431,9 @@ table_categorical <- function(
       title = .categorical_title(by_note),
       note = table_note_bounds
     )
-    clipr::write_clip(txt)
+    if (.spicy_writes()) {
+      clipr::write_clip(txt)
+    }
     spicy_inform("Categorical table copied to clipboard.")
     return(invisible(txt))
   }

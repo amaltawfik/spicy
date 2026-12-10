@@ -37,6 +37,12 @@ spicy_abort <- function(
   spicy_wrong_regime = "spicy_invalid_data",
   spicy_not_implemented = "spicy_unsupported",
   spicy_stack_mismatch = "spicy_invalid_input",
+  spicy_p_adjust_tables_method = "spicy_invalid_input",
+  spicy_p_adjust_tables_names = "spicy_invalid_input",
+  spicy_p_adjust_tables_too_few = "spicy_invalid_input",
+  spicy_p_adjust_tables_not_table = "spicy_invalid_input",
+  spicy_p_adjust_tables_has_p_adjust = "spicy_invalid_input",
+  spicy_p_adjust_tables_no_p = "spicy_invalid_input",
   spicy_outdated_pkg = "spicy_missing_pkg"
 )
 

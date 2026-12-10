@@ -622,14 +622,18 @@
       !.spicy_word_appends(word_path, word_append)
   ) {
     .check_file_writable(word_path, call = call)
-    flextable::save_as_docx(ft, path = word_path)
+    if (.spicy_writes()) {
+      flextable::save_as_docx(ft, path = word_path)
+    }
   } else {
     doc <- flextable::body_add_flextable(
       .spicy_word_doc(word_template, word_path, word_append, call = call),
       value = ft,
       align = "center"
     )
-    print(doc, target = word_path)
+    if (.spicy_writes()) {
+      print(doc, target = word_path)
+    }
   }
   invisible(word_path)
 }

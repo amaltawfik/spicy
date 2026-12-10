@@ -425,9 +425,9 @@ model (intercept and reference rows excluded). One of
 \code{"none"} (default), \code{"holm"}, \code{"hochberg"}, \code{"hommel"},
 \code{"bonferroni"}, \code{"BH"} / \code{"fdr"}, or \code{"BY"}. Delegated to
 \code{\link[stats:p.adjust]{stats::p.adjust()}}; applied per-model and per \code{estimate_type}
-(B and AME p-values are adjusted independently within their
-own families). The tests of the smooth terms of a GAM join the
-B family. A term-level test (\code{"partial_f"}, \code{"partial_chi2"})
+(B, AME, dRMST and dRisk p-values are adjusted independently
+within their own families). The tests of the smooth terms of a
+GAM join the B family. A term-level test (\code{"partial_f"}, \code{"partial_chi2"})
 counts once per term in its own family, a factor's included. Active adjustments are documented in the
 footer (method + family size). See the \emph{Multiple-comparison
 adjustment} section for when this is and is not appropriate.
@@ -438,7 +438,8 @@ is then unadjusted, \verb{p adj.} adjusted, and the stars follow the
 adjusted value. \code{output = "long"} and \code{tidy()} keep the unadjusted
 value in \code{p_unadjusted}, after \code{p.value}, and the typed view of
 \code{\link[=as_structured]{as_structured()}} in the \code{col_meta} of the adjusted p column, whether
-\code{p_adj} is shown or not.}
+\code{p_adj} is shown or not. A family that spans several tables is
+adjusted by \code{\link[=p_adjust_tables]{p_adjust_tables()}}.}
 
 \item{show_columns}{Character vector of tokens selecting the
 per-coefficient columns and their display order. Accepts

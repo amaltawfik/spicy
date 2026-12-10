@@ -80,6 +80,8 @@ Excel workbook, and its PDF), since 0.14.0
 \code{table_regression(layout = "stacked")}, since 0.15.0
 \item One exposure across several outcomes:
 \code{\link[=table_regression_outcomes]{table_regression_outcomes()}}, since 0.15.0
+\item One family of p-values over several tables:
+\code{\link[=p_adjust_tables]{p_adjust_tables()}}, since 0.15.0
 }
 
 \strong{Internal API} (not part of the public surface; can change
@@ -281,6 +283,24 @@ tables built in different languages, with different decimal
 marks or alignments, or under styles that format a cell
 differently. Signaled together with
 \code{spicy_invalid_input}.
+\item \code{spicy_p_adjust_tables_method},
+\code{spicy_p_adjust_tables_names},
+\code{spicy_p_adjust_tables_too_few},
+\code{spicy_p_adjust_tables_not_table},
+\code{spicy_p_adjust_tables_has_p_adjust},
+\code{spicy_p_adjust_tables_no_p} -- \code{\link[=p_adjust_tables]{p_adjust_tables()}}
+received a \code{method} that adjusts nothing, an unnamed or
+twice-named table, a single table, an argument that is no call
+to a table function of spicy, a call that sets \code{p_adjust}, or
+a table that shows no p-value. Signaled together with
+\code{spicy_invalid_input}.
+\item \code{spicy_p_adjust_tables_failed} -- a call of
+\code{\link[=p_adjust_tables]{p_adjust_tables()}} failed; its error is the parent.
+\item \code{spicy_p_adjust_tables_mismatch} -- the raw p-values
+of a table of \code{\link[=p_adjust_tables]{p_adjust_tables()}} differ between the two
+evaluations of its call.
+\item \code{spicy_p_adjust_tables_nested} -- \code{\link[=p_adjust_tables]{p_adjust_tables()}}
+was called while another call of it was building its tables.
 \item \code{spicy_unsupported_class} -- the model class has
 no regression-frame method, so \code{\link[=table_regression]{table_regression()}}
 cannot render it.

@@ -1119,8 +1119,15 @@ table_stack <- function(
   }
   # The adjustment of the p-values, its family each model: worded as side
   # by side ("within each model"), each panel's own sentence, that of a
-  # table of one model, replaced.
-  if (per_model) {
+  # table of one model, replaced. Panels from `p_adjust_tables()` keep
+  # their sentences, which say the family over the tables: the same in
+  # every panel, printed once.
+  over <- any(vapply(
+    parts[auto],
+    function(p) !is.null(p$models$p_adjust$family),
+    logical(1)
+  ))
+  if (per_model && !over) {
     adj <- lapply(parts[auto], function(p) p$models$p_adjust)
     method <- unique(unlist(lapply(adj, `[[`, "method")))
     m <- unlist(lapply(adj, `[[`, "m"))
@@ -1132,6 +1139,12 @@ table_stack <- function(
       isTRUE(adj[[1L]]$show_p),
       refs
     )
+    est_raw <- lapply(
+      c(rmst = "rmst", risk_diff = "risk_diff"),
+      function(k) {
+        unlist(lapply(adj, function(a) a$estimands_raw[[k]] %||% 0L))
+      }
+    )
     whole <- if (length(method) == 1L && length(m) == sum(auto)) {
       .p_adjust_note_text(
         method,
@@ -1140,7 +1153,8 @@ table_stack <- function(
         fam$ame_ref,
         fam$m_ref,
         show_columns = adj[[1L]]$show_columns,
-        labels = adj[[1L]]$labels
+        labels = adj[[1L]]$labels,
+        estimands = .p_adjust_estimands(est_raw, refs)
       )
     }
     if (!is.null(whole)) {
@@ -1150,7 +1164,8 @@ table_stack <- function(
           parts[[j]]$models$p_adjust$m,
           parts[[j]]$models$p_adjust$ame,
           show_columns = parts[[j]]$models$p_adjust$show_columns,
-          labels = parts[[j]]$models$p_adjust$labels
+          labels = parts[[j]]$models$p_adjust$labels,
+          estimands = parts[[j]]$models$p_adjust$estimands %||% list()
         )
         inf <- parts[[j]]$inference
         # A panel with nothing adjusted (an intercept-only model) has no

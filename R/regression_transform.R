@@ -9,7 +9,11 @@
 # frame side, so the orchestrator must adjust the frame coefs (not
 # just the legacy extract coefs) for the displayed values to reflect
 # the chosen p_adjust method.
-apply_p_adjust_to_frame_coefs <- function(coefs, method) {
+#
+# `families` names the families the table shows (`.reg_p_families_shown()`):
+# inside `p_adjust_tables()` they join the families of the other tables
+# (`.p_family_adjust()`), the others stay adjusted within the model.
+apply_p_adjust_to_frame_coefs <- function(coefs, method, families = NULL) {
   if (identical(method, "none") || is.null(method)) {
     return(coefs)
   }
@@ -57,10 +61,12 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method) {
     } else {
       seq_along(rows)
     }
-    adj <- stats::p.adjust(
-      coefs$p_value[rows][!duplicated(grp)],
-      method = method
-    )
+    p <- coefs$p_value[rows][!duplicated(grp)]
+    adj <- if (et %in% families) {
+      .p_family_adjust(p, et, method)
+    } else {
+      stats::p.adjust(p, method = method)
+    }
     coefs$p_value[rows] <- adj[grp]
   }
   coefs

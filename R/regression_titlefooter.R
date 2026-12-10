@@ -699,8 +699,12 @@ build_regression_footer_from_frames <- function(
           # sentence names.
           list(
             labels = column_labels[
-              names(column_labels) %in% c("p", "p_adj", "ame_p")
-            ]
+              names(column_labels) %in%
+                c("p", "p_adj", "ame_p", "rmst_p", "risk_diff_p")
+            ],
+            # The families of `p_adjust_tables()`, which span the tables:
+            # a stack of them says them once (`.stack_note()`).
+            family = .p_family_current()
           )
         )
       }
@@ -5042,6 +5046,11 @@ build_p_adjust_footer_block_from_frames <- function(
   ) {
     return(NULL)
   }
+  # Inside `p_adjust_tables()`, the families span the tables.
+  over <- .p_family_current()
+  if (!is.null(over)) {
+    return(.p_family_reg_note(over, show_columns, column_labels))
+  }
   fam <- .p_adjust_families(frames, show_columns)
   # A table of outcomes is one family: the exposure rows of every model.
   blocks <- frames[[1L]]$info$extras$outcome_blocks
@@ -5064,7 +5073,8 @@ build_p_adjust_footer_block_from_frames <- function(
     fam$ame_ref,
     fam$m_ref,
     show_columns = show_columns,
-    labels = column_labels
+    labels = column_labels,
+    estimands = fam$estimands
   )
 }
 
@@ -5090,6 +5100,30 @@ build_p_adjust_footer_block_from_frames <- function(
     out <- paste(out, spicy_fmt("note_p_raw_column", header("p", "header_p")))
   }
   out
+}
+
+# The sentence of an estimand's p-values (`kind`, "rmst" or "risk_diff")
+# names the estimand by the header of its column: under a `column_labels`
+# entry, the label, which the note defines in place of "dRMST" or
+# "dRisk" (`build_survival_estimand_footer_block_from_frames()`).
+.p_adjust_estimand_label <- function(txt, kind, labels = NULL) {
+  key <- c(
+    rmst = "header_rmst_no_horizon",
+    risk_diff = "header_risk_diff_no_horizon"
+  )
+  if (!kind %in% names(key) || !kind %in% names(labels)) {
+    return(txt)
+  }
+  abbr <- spicy_str(key[[kind]])
+  at <- regexpr(abbr, txt, fixed = TRUE)
+  if (at < 0L) {
+    return(txt)
+  }
+  paste0(
+    substr(txt, 1L, at - 1L),
+    labels[[kind]],
+    substring(txt, at + nchar(abbr))
+  )
 }
 
 # The families of tests the p-value note counts, one size per model:
@@ -5127,20 +5161,11 @@ build_p_adjust_footer_block_from_frames <- function(
     )
   }
   sizes <- vapply(frames, family_size, integer(1), type = "B")
-  # A table of term-level columns alone adjusts only its term tests (a
-  # partial F or chi-square), a family of one test per term.
-  test <- intersect(show_columns, c("partial_f", "partial_chi2"))
-  if (length(test) > 0L && all(show_columns %in% .PARTIAL_ES_TOKENS)) {
-    sizes <- vapply(
-      frames,
-      function(f) {
-        cf <- f$coefs
-        rows <- which(cf$estimate_type %in% test & !is.na(cf$p_value))
-        rows <- rows[!(cf$is_ref[rows] %in% TRUE)]
-        length(unique(.reg_term_test_groups(cf, rows)))
-      },
-      integer(1)
-    )
+  # A table of term-level columns alone (a partial F or chi-square, an
+  # effect size) shows no p-value, and no star: whatever it adjusts, the
+  # note has nothing to say of it.
+  if (length(show_columns) > 0L && all(show_columns %in% .PARTIAL_ES_TOKENS)) {
+    sizes <- integer(length(frames))
   }
   # The AME p-values are a family of their own, which the note counts when
   # the table shows them: as large as the coefficients' for a single
@@ -5150,6 +5175,19 @@ build_p_adjust_footer_block_from_frames <- function(
   } else {
     integer(length(frames))
   }
+  # The p-values of the survival estimands (dRMST, dRisk) are adjusted in
+  # families of their own too, one per estimand, counted when the table
+  # shows them.
+  est <- lapply(
+    c(rmst = "rmst", risk_diff = "risk_diff"),
+    function(type) {
+      if (paste0(type, "_p") %in% show_columns) {
+        vapply(frames, family_size, integer(1), type = type)
+      } else {
+        integer(length(frames))
+      }
+    }
+  )
   refs <- vapply(
     seq_along(frames),
     function(i) .model_ref(frames, i),
@@ -5157,15 +5195,33 @@ build_p_adjust_footer_block_from_frames <- function(
   )
   c(
     .p_adjust_combine(sizes, ame, any(c("p", "p_adj") %in% show_columns), refs),
+    list(estimands = .p_adjust_estimands(est, refs)),
     # Each model's own counts, which a stacked table combines over its
     # panels as this function combines them over the models.
     list(
       b_raw = sizes,
       ame_raw = ame,
+      estimands_raw = est,
       show_p = any(c("p", "p_adj") %in% show_columns),
       show_columns = intersect(c("p", "p_adj"), show_columns)
     )
   )
+}
+
+# The families of the survival estimands' p-values from each model's
+# counts (`raw`, a list named by estimand): the counts of the models that
+# have one, named by their models (`ref`) when another model of the table
+# has none, as `.p_adjust_combine()` names the AME family. An estimand no
+# model tests is left out.
+.p_adjust_estimands <- function(raw, refs) {
+  out <- lapply(raw, function(x) {
+    has <- x > 0L
+    if (!any(has)) {
+      return(NULL)
+    }
+    list(m = x[has], ref = if (any(!has) && sum(has) >= 2L) refs[has])
+  })
+  out[!vapply(out, is.null, logical(1))]
 }
 
 # The families the note counts from each model's own counts: `b`, the
@@ -5203,11 +5259,12 @@ build_p_adjust_footer_block_from_frames <- function(
   ame_ref = NULL,
   m_ref = NULL,
   show_columns = NULL,
-  labels = NULL
+  labels = NULL,
+  estimands = list()
 ) {
   # No coefficient tested, nothing adjusted: no sentence, as in the
   # descriptive tables.
-  if (all(m == 0L)) {
+  if (all(m == 0L) && !length(estimands)) {
     return(NULL)
   }
   named <- function(key, sizes, ref) {
@@ -5218,34 +5275,57 @@ build_p_adjust_footer_block_from_frames <- function(
       .p_adjust_method_name(p_adjust)
     )
   }
+  # The sentence of one family other than the coefficients' (`kind`: the
+  # AME, an estimand), opened by the header `column_labels` gives its p
+  # column, as `p_adj` opens its own.
+  own_family <- function(kind, sizes, ref) {
+    txt <- if (length(ref) == length(sizes)) {
+      named(.P_ADJUST_SENTENCE_KEYS[[kind]][["named"]], sizes, ref)
+    } else {
+      .p_adjust_sentence(p_adjust, sizes, kind = kind)
+    }
+    txt <- .p_adjust_estimand_label(txt, kind, labels)
+    col <- paste0(kind, "_p")
+    if (col %in% names(labels)) {
+      txt <- spicy_fmt("note_p_adj_column", labels[[col]], txt)
+    }
+    txt
+  }
+  # A table that shows the p-values of the estimands alone, neither the
+  # coefficients' nor the AME's, words only their sentences.
+  main <- !all(m == 0L) &&
+    (!length(estimands) ||
+      length(ame) > 0L ||
+      any(c("p", "p_adj") %in% show_columns))
   # Each coefficient is a test, and the family is one model. The sentence
   # keeps its subject, "P-values adjusted ...": no "P-values:" lead comes
   # before it here, unlike in the descriptive tables
   # (`.desc_p_adjust_note()`).
-  out <- if (length(m_ref) == length(m)) {
+  out <- if (!main) {
+    NULL
+  } else if (length(m_ref) == length(m)) {
     named("note_p_adjusted_per_named_model", m, m_ref)
   } else {
     .p_adjust_sentence(p_adjust, m)
   }
   # When only the AME p-values are shown, the sentence is theirs (`m` is
   # the AME family): it names no p column.
-  if (any(c("p", "p_adj") %in% show_columns)) {
+  if (main && any(c("p", "p_adj") %in% show_columns)) {
     out <- .p_adjust_name_columns(out, show_columns, labels)
   }
-  # The AME family gets its own sentence when its size differs, and
-  # beside `p_adj`, whose sentence names the coefficients' column only.
+  # The AME family, and the family of each estimand, get their own
+  # sentence when its size differs, and beside `p_adj`, whose sentence
+  # names the coefficients' column only.
   same <- identical(ame, m) && identical(ame_ref, m_ref)
   if (length(ame) > 0L && (!same || "p_adj" %in% show_columns)) {
-    ame_txt <- if (length(ame_ref) == length(ame)) {
-      named("note_p_adjusted_ame_per_named_model", ame, ame_ref)
-    } else {
-      .p_adjust_sentence(p_adjust, ame, ame = TRUE)
+    out <- paste(c(out, own_family("ame", ame, ame_ref)), collapse = " ")
+  }
+  for (kind in names(estimands)) {
+    e <- estimands[[kind]]
+    same <- main && identical(e$m, m) && identical(e$ref, m_ref)
+    if (!same || "p_adj" %in% show_columns) {
+      out <- paste(c(out, own_family(kind, e$m, e$ref)), collapse = " ")
     }
-    # A renamed AME p column opens its sentence, as `p_adj` does.
-    if ("ame_p" %in% names(labels)) {
-      ame_txt <- spicy_fmt("note_p_adj_column", labels[["ame_p"]], ame_txt)
-    }
-    out <- paste(out, ame_txt)
   }
   out
 }

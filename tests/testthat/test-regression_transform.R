@@ -488,11 +488,25 @@ test_that("two terms with the same F stay two tests", {
     2 * raw,
     tolerance = 1e-12
   )
+  # The terms' own table shows no p-value: its note says no adjustment.
   note <- attr(
     table_regression(fit, show_columns = "partial_f", p_adjust = "bonferroni"),
     "note"
   )
-  expect_match(note, "adjusted for 2 tests", fixed = TRUE)
+  expect_true(nzchar(note))
+  expect_no_match(note, "adjusted", fixed = TRUE)
+  # Nor does a table of effect sizes alone, which no star marks.
+  note <- attr(
+    table_regression(
+      fit,
+      show_columns = "partial_eta2",
+      p_adjust = "holm",
+      stars = TRUE
+    ),
+    "note"
+  )
+  expect_true(nzchar(note))
+  expect_no_match(note, "adjusted", fixed = TRUE)
 })
 
 test_that("an ns() term beside a factor counts once each", {
@@ -530,13 +544,14 @@ test_that("the partial chi-square of a mixed model counts once per term", {
   )
 })
 
-test_that("the note counts the terms when it reports the term tests", {
+test_that("the note counts the family of the p-values the table shows", {
   fit <- lm(mpg ~ factor(cyl) + wt + hp, data = mtcars)
   note <- function(sc) {
     attr(table_regression(fit, show_columns = sc, p_adjust = "holm"), "note")
   }
-  # The term tests alone: three terms.
-  expect_match(note("partial_f"), "adjusted for 3 tests", fixed = TRUE)
+  # The term tests alone show no p-value and no star: no sentence.
+  expect_true(nzchar(note("partial_f")))
+  expect_no_match(note("partial_f"), "adjusted", fixed = TRUE)
   # Beside the coefficients, the note counts the coefficients' family.
   expect_match(
     note(c("b", "p", "partial_f")),

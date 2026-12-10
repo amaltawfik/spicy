@@ -5067,7 +5067,9 @@ export_desc_table <- function(
       )
     )
 
-    openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+    if (.spicy_writes()) {
+      openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
+    }
     return(invisible(excel_path))
   }
 
@@ -5107,7 +5109,9 @@ export_desc_table <- function(
       title = title,
       note = note
     )
-    clipr::write_clip(txt)
+    if (.spicy_writes()) {
+      clipr::write_clip(txt)
+    }
     # The families that go through this exporter are no longer only the
     # continuous ones: a categorical design table announcing itself as
     # "Descriptive statistics" names the wrong table.
