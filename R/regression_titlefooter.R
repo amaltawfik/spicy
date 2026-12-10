@@ -478,7 +478,7 @@ build_regression_footer_from_frames <- function(
         build_exponentiate_footer_block_from_frames(
           model_frames,
           show_columns,
-          relabeled = names(column_labels)
+          column_labels = column_labels
         )
       },
       build_exp_intercept_footer_block_from_frames(
@@ -671,7 +671,9 @@ build_regression_footer_from_frames <- function(
           # The headers `column_labels` gives the p columns, which the
           # sentence names.
           list(
-            labels = column_labels[names(column_labels) %in% c("p", "p_adj")]
+            labels = column_labels[
+              names(column_labels) %in% c("p", "p_adj", "ame_p")
+            ]
           )
         )
       }
@@ -4569,8 +4571,9 @@ build_reference_outcome_footer_block_from_frames <- function(frames) {
 build_exponentiate_footer_block_from_frames <- function(
   frames,
   show_columns = character(0),
-  relabeled = character(0)
+  column_labels = NULL
 ) {
+  relabeled <- names(column_labels)
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
   }
@@ -4645,17 +4648,29 @@ build_exponentiate_footer_block_from_frames <- function(
   # says nothing of an interval (the `_no_ci` keys).
   se_shown <- "se" %in% show_columns
   ci_shown <- "ci" %in% show_columns
+  # The SE and CI columns are named by their headers: the default terms,
+  # or the labels `column_labels` gives them (`note_column_ref`), passed as
+  # arguments.
+  ref <- function(tk, default, ref_key = "note_column_ref") {
+    if (tk %in% relabeled) {
+      spicy_fmt(ref_key, column_labels[[tk]])
+    } else {
+      spicy_str(default)
+    }
+  }
   ci_gloss <- if (any_hdi) {
-    spicy_str(
-      if (se_shown) "note_exp_ci_gloss_hdi_asym" else "note_exp_ci_gloss_hdi"
+    spicy_fmt(
+      if (se_shown) "note_exp_ci_gloss_hdi_asym" else "note_exp_ci_gloss_hdi",
+      ref("ci", "note_exp_ci_term")
     )
   } else {
-    spicy_str(
+    spicy_fmt(
       if (se_shown) {
         "note_exp_ci_gloss_standard_asym"
       } else {
         "note_exp_ci_gloss_standard"
-      }
+      },
+      ref("ci", "note_exp_ci_term_of")
     )
   }
 
@@ -4689,6 +4704,7 @@ build_exponentiate_footer_block_from_frames <- function(
   # the CI gloss when a CI column is, the cloglog sentence.
   args <- c(
     list(scope, shown),
+    if (se_shown) list(ref("se", "note_exp_se_term", "note_exp_se_ref")),
     if (se_shown && single) list(scale_hdr),
     if (se_shown) list(se_gloss),
     if (ci_shown) list(ci_gloss),
@@ -5096,6 +5112,10 @@ build_p_adjust_footer_block_from_frames <- function(
       named("note_p_adjusted_ame_per_named_model", ame, ame_ref)
     } else {
       .p_adjust_sentence(p_adjust, ame, ame = TRUE)
+    }
+    # A renamed AME p column opens its sentence, as `p_adj` does.
+    if ("ame_p" %in% names(labels)) {
+      ame_txt <- spicy_fmt("note_p_adj_column", labels[["ame_p"]], ame_txt)
     }
     out <- paste(out, ame_txt)
   }

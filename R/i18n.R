@@ -955,25 +955,38 @@
   note_exp_se_gloss_delta = "delta method",
   note_exp_se_gloss_bayes = "posterior MAD SD of the exponentiated draws",
   note_exp_se_gloss_mixed = "delta method; posterior MAD SD of the exponentiated draws for the Bayesian model(s)",
-  note_exp_ci_gloss_standard = "CI bounds exponentiated",
-  note_exp_ci_gloss_standard_asym = "CI bounds exponentiated (asymmetric)",
-  note_exp_ci_gloss_hdi = "CI: highest-density interval of the exponentiated draws",
-  note_exp_ci_gloss_hdi_asym = "CI: highest-density interval of the exponentiated draws (asymmetric)",
+  # The hole is the interval column: `note_exp_ci_term_of` (standard) or
+  # `note_exp_ci_term` (hdi), or its `column_labels` header through
+  # `note_column_ref`.
+  note_exp_ci_gloss_standard = "%s bounds exponentiated",
+  note_exp_ci_gloss_standard_asym = "%s bounds exponentiated (asymmetric)",
+  note_exp_ci_gloss_hdi = "%s: highest-density interval of the exponentiated draws",
+  note_exp_ci_gloss_hdi_asym = "%s: highest-density interval of the exponentiated draws (asymmetric)",
+  note_exp_ci_term = "CI",
+  note_exp_ci_term_of = "CI",
+  # The SE column: `note_exp_se_term`, or its `column_labels` header
+  # through `note_exp_se_ref` (a language that writes the term in full
+  # keeps it and drops the header).
+  note_exp_se_term = "SE",
+  note_exp_se_ref = "%s",
+  # A header `column_labels` gives, cited inside a sentence of the note.
+  note_column_ref = "%s",
   # Appended to the sentence for a cumulative-cloglog fit, hence the
   # leading space.
   note_exp_hr_negated = " HR is the grouped-time hazard ratio exp(\u2212B): the cumulative parametrization cloglog P(Y\u00A0\u2264\u00A0j)\u00A0=\u00A0\u03B6_j \u2212 x\u03B2 places the hazard on \u2212B (Prentice & Gloeckler 1978; McCullagh 1980).",
-  # The sentence itself. Holes, in order: the scope, the header (twice
-  # in `_with_se_single`; the headers joined in the `_multi` forms), the
-  # SE gloss (`_with_se_*` only), the CI gloss, the cloglog sentence
-  # (empty when absent).
-  note_exp_with_se_single = "%s exponentiated and displayed as %s; SE on the %s scale (%s); %s.%s",
-  note_exp_with_se_multi = "%s exponentiated and displayed as %s (per family); SE on the displayed ratio scale (%s); %s.%s",
+  # The sentence itself. Holes, in order: the scope, the header (the
+  # headers joined in the `_multi` forms), then in `_with_se_*` only the
+  # SE column and, in `_with_se_single`, the header again; the SE gloss
+  # (`_with_se_*` only), the CI gloss, the cloglog sentence (empty when
+  # absent).
+  note_exp_with_se_single = "%s exponentiated and displayed as %s; %s on the %s scale (%s); %s.%s",
+  note_exp_with_se_multi = "%s exponentiated and displayed as %s (per family); %s on the displayed ratio scale (%s); %s.%s",
   note_exp_no_se_single = "%s exponentiated and displayed as %s; %s.%s",
   note_exp_no_se_multi = "%s exponentiated and displayed as %s (per family); %s.%s",
   # The same four sentences when the table shows no CI column: no CI
   # gloss, one hole fewer.
-  note_exp_with_se_single_no_ci = "%s exponentiated and displayed as %s; SE on the %s scale (%s).%s",
-  note_exp_with_se_multi_no_ci = "%s exponentiated and displayed as %s (per family); SE on the displayed ratio scale (%s).%s",
+  note_exp_with_se_single_no_ci = "%s exponentiated and displayed as %s; %s on the %s scale (%s).%s",
+  note_exp_with_se_multi_no_ci = "%s exponentiated and displayed as %s (per family); %s on the displayed ratio scale (%s).%s",
   note_exp_no_se_single_no_ci = "%s exponentiated and displayed as %s.%s",
   note_exp_no_se_multi_no_ci = "%s exponentiated and displayed as %s (per family).%s",
   # The quantity in full, when `column_labels` renames the column the

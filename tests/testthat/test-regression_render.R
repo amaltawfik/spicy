@@ -445,6 +445,90 @@ test_that("column_labels: the note names a renamed quantity in full", {
   )
 })
 
+test_that("column_labels: the note cites a renamed SE, CI or AME p column by its label", {
+  skip_on_cran()
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  note_of <- function(x) gsub("\u00A0", " ", attr(x, "note"))
+  tr <- function(...) table_regression(fit, exponentiate = TRUE, ...)
+  # Without a label, the text is unchanged.
+  expect_match(
+    note_of(tr()),
+    "SE on the OR scale (delta method); CI bounds exponentiated (asymmetric).",
+    fixed = TRUE
+  )
+  # A label is an argument, never a format: its "%" prints as typed.
+  pct <- note_of(tr(column_labels = c(ci = "95% interval", se = "Std. err.")))
+  expect_match(
+    pct,
+    "Std. err. on the OR scale (delta method); 95% interval bounds exponentiated",
+    fixed = TRUE
+  )
+  md <- note_of(tr(column_labels = c(ci = "*CI* [_95_]")))
+  expect_match(md, "*CI* [_95_] bounds exponentiated", fixed = TRUE)
+  # A renamed AME p column opens its sentence, side by side and stacked.
+  cols <- c("b", "p", "p_adj", "ame", "ame_p")
+  lab <- c(ame_p = "AME p (Holm)")
+  for (layout in c("columns", "stacked")) {
+    x <- table_regression(
+      list(fit, fit),
+      layout = layout,
+      p_adjust = "holm",
+      show_columns = cols,
+      column_labels = lab
+    )
+    expect_match(
+      note_of(x),
+      "AME p (Holm): AME p-values adjusted",
+      fixed = TRUE
+    )
+  }
+  # French writes the standard error in full, citing no header.
+  withr::local_options(spicy.language = "fr")
+  fr <- note_of(tr(column_labels = c(ci = "Intervalle", se = "ET")))
+  expect_match(
+    fr,
+    "erreur standard sur l'\u00E9chelle des OR (m\u00E9thode delta) ; bornes de \u00AB Intervalle \u00BB exponenti\u00E9es",
+    fixed = TRUE
+  )
+  expect_no_match(fr, "ET", fixed = TRUE)
+})
+
+test_that("every abbreviation of the note heads a column or is defined", {
+  skip_on_cran()
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  abbr <- c("CI", "SE", "OR", "AME", "AIC")
+  check <- function(...) {
+    x <- table_regression(fit, exponentiate = TRUE, ...)
+    out <- capture.output(print(x))
+    header <- paste(
+      out[seq_len(grep("\u253c", out)[[1L]] - 1L)],
+      collapse = " "
+    )
+    note <- gsub("\u00A0", " ", attr(x, "note"))
+    word <- function(a) paste0("(^|[^A-Za-z])", a, "([^A-Za-z]|$)")
+    for (a in abbr[vapply(abbr, function(a) grepl(word(a), note), NA)]) {
+      expect_true(
+        grepl(word(a), header) || grepl(paste0(a, " = "), note, fixed = TRUE),
+        info = paste(a, "in:", note)
+      )
+    }
+  }
+  check()
+  check(column_labels = c(ci = "Interval"))
+  check(column_labels = c(se = "Std. err.", ci = "95% interval"))
+  check(column_labels = c(b = "Estimate", se = "Std. err."))
+  # CI renamed for B stays defined for the AME interval the table shows.
+  check(
+    show_columns = c("b", "ci", "ame", "ame_ci"),
+    column_labels = c(ci = "Interval")
+  )
+  check(
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj", "ame", "ame_p"),
+    column_labels = c(ame_p = "AME p (Holm)")
+  )
+})
+
 test_that("column_labels applies to every model of a table", {
   skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
