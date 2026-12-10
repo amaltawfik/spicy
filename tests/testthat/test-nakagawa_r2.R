@@ -934,3 +934,31 @@ test_that("the null model falls back to the call when the frame fails", {
     tolerance = 1e-8
   )
 })
+
+test_that("a nested grouping of numeric columns gives the table of factors", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # lme4's mmList evaluates `cl:sc` with `:` on the numbers and warns; the
+  # matrices do not depend on it. The table says nothing and equals the
+  # one fitted on factors.
+  set.seed(16)
+  d <- expand.grid(i = 1:10, cl = 1:6, sc = 1:12)
+  d$x <- stats::rnorm(nrow(d))
+  u_sc <- stats::rnorm(12, 0, 0.8)
+  u_cl <- stats::rnorm(72, 0, 0.5)
+  d$y <- 1 +
+    0.4 * d$x +
+    u_sc[d$sc] +
+    u_cl[(d$sc - 1) * 6 + d$cl] +
+    stats::rnorm(nrow(d))
+  fit <- lme4::lmer(y ~ x + (1 | sc / cl), data = d)
+  expect_no_warning(tab <- table_regression(fit))
+  df <- d
+  df$sc <- factor(df$sc)
+  df$cl <- factor(df$cl)
+  tab_fac <- table_regression(lme4::lmer(y ~ x + (1 | sc / cl), data = df))
+  expect_identical(
+    utils::capture.output(print(tab)),
+    utils::capture.output(print(tab_fac))
+  )
+})

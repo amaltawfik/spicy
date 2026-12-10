@@ -2215,7 +2215,23 @@ validate_regression_frame <- function(frame) {
   # by the full term "<RHS> | <group>". Match them via the trailing
   # "| group" segment so (1 | g) and (x | g) both map to grouping g.
   vc <- tryCatch(lme4::VarCorr(fit), error = function(e) NULL)
-  mm_list <- tryCatch(lme4::getME(fit, "mmList"), error = function(e) NULL)
+  # lme4 evaluates the term `a:b` of a nested grouping `(1 | a/b)` on the
+  # data while building mmList: with numeric `a` and `b`, `:` warns
+  # ("numerical expression has n elements"). The matrices it returns do
+  # not depend on that value (the table equals that of the factors), so
+  # that one warning, raised by `:`, is muffled; any other passes.
+  mm_list <- tryCatch(
+    withCallingHandlers(
+      lme4::getME(fit, "mmList"),
+      warning = function(w) {
+        cl <- conditionCall(w)
+        if (is.call(cl) && identical(cl[[1L]], as.name(":"))) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    ),
+    error = function(e) NULL
+  )
   if (is.null(vc) || is.null(mm_list)) {
     return(NULL) # nocov -- VarCorr / mmList present for a fitted merMod
   }
