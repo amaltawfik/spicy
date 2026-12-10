@@ -837,6 +837,11 @@ group_factor_terms <- function(term_order, coefs_long) {
   )])
   meta <- meta[!duplicated(meta$term), , drop = FALSE]
   rownames(meta) <- meta$term
+  top_pos <- vapply(
+    split(as.integer(coefs_long$factor_level_pos), coefs_long$term),
+    function(p) if (all(is.na(p))) NA_integer_ else max(p, na.rm = TRUE),
+    integer(1)
+  )
 
   out <- character(0)
   visited <- setNames(logical(length(term_order)), term_order)
@@ -871,8 +876,10 @@ group_factor_terms <- function(term_order, coefs_long) {
       # coding and after relevel(), second under
       # `contr.treatment(3, base = 2)`. A reference row breaks a tie (the
       # AME baseline of a polynomial factor shares position 1 with `.L`),
-      # and one without a position counts as first.
-      pos <- group_meta$factor_level_pos
+      # and one without a position counts as first. A level's position is
+      # its highest over the models: a model that lost a level (droplevels())
+      # ranks the levels after it one place too early.
+      pos <- top_pos[group_meta$term]
       pos[is.na(pos) & group_meta$is_reference %in% TRUE] <- 0L
       group_meta[
         order(

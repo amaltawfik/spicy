@@ -142,8 +142,10 @@
     })
     made <- c(made, nm)
     # The rank of a column by the levels it crosses, the first variable
-    # varying fastest: the same in every model that has the levels,
-    # whether or not its other columns are there.
+    # varying fastest, read off this model's levels. A model that lost a
+    # level (droplevels()) ranks the columns after it lower than a model
+    # that has it; the table orders each row by its highest rank over the
+    # models (group_factor_terms()).
     n <- vapply(cols, function(c) c$n, numeric(1))
     stride <- cumprod(c(1, n[-length(n)]))
     for (j in which(nm %in% cf)) {
