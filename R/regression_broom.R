@@ -52,11 +52,13 @@
 #' `estimate`, `std.error` and interval are exponentiated (`exponentiate =
 #' TRUE` on a model with a log or logit link: odds, rate, hazard ratios),
 #' `FALSE` on every other row, so that a table mixing scales says which is
-#' which. Reference-row placeholders (factor reference
+#' which. Under `p_adjust`, `p.value` is adjusted and `p_unadjusted`,
+#' after it, holds the p-value before the adjustment; without
+#' `p_adjust` the column is absent. Reference-row placeholders (factor reference
 #' levels) and singular coefficients (NA estimates) are dropped. Columns:
 #' `model_id, outcome, outcome_level, term, estimate_type, estimate,
 #' std.error, conf.low, conf.high, statistic, df, df.residual, p.value,
-#' test_type, is_intercept, factor_term, factor_level, partial_type,
+#' p_unadjusted (under `p_adjust`), test_type, is_intercept, factor_term, factor_level, partial_type,
 #' exponentiated`.
 #'
 #' `glance()` returns one row per `(model_id, outcome)` with
@@ -134,6 +136,7 @@ tidy.spicy_regression_table <- function(x, ...) {
     df = long$df,
     df.residual = df_residual,
     p.value = long$p_value,
+    p_unadjusted = .reg_p_unadjusted(long),
     test_type = long$test_type,
     is_intercept = long$is_intercept,
     factor_term = long$factor_term,
@@ -142,6 +145,10 @@ tidy.spicy_regression_table <- function(x, ...) {
     exponentiated = .reg_long_exponentiated(long),
     stringsAsFactors = FALSE
   )
+  # Under `p_adjust` only, as in the descriptive tables.
+  if (is.null(long$p_unadjusted)) {
+    out$p_unadjusted <- NULL
+  }
   rownames(out) <- NULL
   maybe_as_tibble(out)
 }

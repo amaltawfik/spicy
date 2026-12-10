@@ -16,6 +16,9 @@
 #' \itemize{
 #'   \item Coefficient family: `"b"`, `"beta"` (standardized),
 #'     `"se"`, `"ci"`, `"t"`, `"p"`.
+#'   \item Adjusted p-value: `"p_adj"`, the p-value adjusted by
+#'     `p_adjust`, beside the unadjusted one in `"p"`. It needs a
+#'     `p_adjust` method.
 #'   \item Degrees of freedom: `"df"`, those of each coefficient's t
 #'     test, the `df` of `tidy()`. They can differ from row to row: the
 #'     Satterthwaite df of a cluster-robust `vcov = "CR2"` or of an

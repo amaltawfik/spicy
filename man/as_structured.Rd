@@ -200,7 +200,10 @@ descriptive tables carry no significance markers.
 Under \code{p_adjust}, the p-value column holds the adjusted values and its
 \code{col_meta} adds \code{p_adjust} (the method), \code{p_adjust_m} (the number of
 tests adjusted together) and \code{p_unadjusted} (the raw p-value of each
-cell, as long as \code{body}). In \code{\link[=table_categorical]{table_categorical()}},
+cell, as long as \code{body}). In \code{\link[=table_regression]{table_regression()}} that column is the
+\code{"p"} of each model, or its \code{"p_adj"} when the table shows it beside
+the raw \code{"p"}, and \code{p_adjust_m} counts the tests of that model. In
+\code{\link[=table_categorical]{table_categorical()}},
 \code{\link[=table_multiresponse]{table_multiresponse()}} and \code{\link[=table_battery]{table_battery()}}, the p-value column's
 \code{col_meta} also carries
 \code{test_type}, the test of each cell, as long as \code{body}

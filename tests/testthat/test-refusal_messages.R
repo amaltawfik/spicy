@@ -63,6 +63,10 @@ rm_cases <- function() {
     cs[[paste0("ci_method = \"", m, "\"")]] <- list(ci_method = m)
   }
   cs[["p_adjust = \"holm\""]] <- list(p_adjust = "holm")
+  cs[["show_columns = \"p_adj\" (p_adjust = \"holm\")"]] <- list(
+    show_columns = c("b", "p", "p_adj"),
+    p_adjust = "holm"
+  )
   cs[["re_test = \"lrt\""]] <- list(re_test = "lrt")
   cs[["re_test = \"rlrt\""]] <- list(re_test = "rlrt")
   cs[["re_ci = \"profile\""]] <- list(re_ci = "profile")

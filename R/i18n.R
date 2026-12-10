@@ -268,6 +268,8 @@
   header_estimate = "Estimate",
   label_outcome_measure = "%s (%s)",
   header_p = "p",
+  # The adjusted p-value beside the raw one (`show_columns = "p_adj"`).
+  header_p_adj = "p adj.",
   header_df = "df",
   header_pd = "pd",
   header_rhat = "R-hat",
@@ -1222,6 +1224,12 @@
   # Same two holes.
   note_p_adjusted_desc = "Adjusted for %s tests (%s method).",
   note_p_adjusted_desc_one = "Adjusted for 1 test (%s method).",
+  # Beside the raw p column (`show_columns = "p_adj"`), the sentence of
+  # the adjustment opens on the header of the adjusted column ("p adj.:
+  # p-values adjusted for 3 tests (Holm method).") and the raw column is
+  # named next.
+  note_p_adj_column = "%s: %s",
+  note_p_raw_column = "%s: unadjusted p-values of the coefficients.",
   # The conjunction of a list (`.join_and()`), "2 and 1", "2, 1, and 3":
   # the joiner of two items, then the one before the last of three or more
   # (the others take `note_list_sep_comma`). US English writes the serial

@@ -46,9 +46,11 @@ hypothesis of the partial rows' test, \code{"II"} or \code{"III"} (the
 single-outcome models. \code{exponentiated} is \code{TRUE} on the rows whose
 \code{estimate}, \code{std.error} and interval are exponentiated (\code{exponentiate = TRUE} on a model with a log or logit link: odds, rate, hazard ratios),
 \code{FALSE} on every other row, so that a table mixing scales says which is
-which. Reference-row placeholders (factor reference
+which. Under \code{p_adjust}, \code{p.value} is adjusted and \code{p_unadjusted},
+after it, holds the p-value before the adjustment; without
+\code{p_adjust} the column is absent. Reference-row placeholders (factor reference
 levels) and singular coefficients (NA estimates) are dropped. Columns:
-\verb{model_id, outcome, outcome_level, term, estimate_type, estimate, std.error, conf.low, conf.high, statistic, df, df.residual, p.value, test_type, is_intercept, factor_term, factor_level, partial_type, exponentiated}.
+\verb{model_id, outcome, outcome_level, term, estimate_type, estimate, std.error, conf.low, conf.high, statistic, df, df.residual, p.value, p_unadjusted (under }p_adjust\verb{), test_type, is_intercept, factor_term, factor_level, partial_type, exponentiated}.
 
 \code{glance()} returns one row per \verb{(model_id, outcome)} with
 model-level statistics. Columns: \verb{model_id, outcome, nobs, weighted_nobs, r.squared, adj.r.squared, omega2, sigma, rmse, f2, AIC, AICc, BIC, deviance, df.residual} (numeric --

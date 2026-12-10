@@ -3354,7 +3354,8 @@ build_nested_gam_footer_block_from_frames <- function(
     cols <- c(cols, unname(twin[intersect(names(twin), show_columns)]))
   }
   list(
-    p = "p" %in% cols || (isTRUE(stars) && any(c("b", "beta") %in% cols)),
+    p = any(c("p", "p_adj") %in% cols) ||
+      (isTRUE(stars) && any(c("b", "beta") %in% cols)),
     tests = any(c("t", "df") %in% cols),
     ci = "ci" %in%
       cols &&
@@ -4727,14 +4728,44 @@ build_p_adjust_footer_block_from_frames <- function(
   # A table of outcomes is one family: the exposure rows of every model.
   blocks <- frames[[1L]]$info$extras$outcome_blocks
   if (length(frames) == 1L && is.data.frame(blocks) && fam$m[[1L]] >= 2L) {
-    return(spicy_fmt(
-      "note_p_adjusted_outcomes",
-      nrow(blocks),
-      fam$m[[1L]],
-      .p_adjust_method_name(p_adjust)
+    return(.p_adjust_name_columns(
+      spicy_fmt(
+        "note_p_adjusted_outcomes",
+        nrow(blocks),
+        fam$m[[1L]],
+        .p_adjust_method_name(p_adjust)
+      ),
+      show_columns
     ))
   }
-  .p_adjust_note_text(p_adjust, fam$m, fam$ame, fam$ame_ref, fam$m_ref)
+  .p_adjust_note_text(
+    p_adjust,
+    fam$m,
+    fam$ame,
+    fam$ame_ref,
+    fam$m_ref,
+    show_columns = show_columns
+  )
+}
+
+# Beside the raw p column (`show_columns = "p_adj"`), the sentence of the
+# adjustment of the coefficients opens on the header of the adjusted
+# column ("p adj.: p-values adjusted for 3 tests (Holm method)."), and the
+# raw column, when shown, is named next ("p: unadjusted p-values."): the
+# reader knows which of the two columns is adjusted, and how.
+.p_adjust_name_columns <- function(sentence, show_columns) {
+  if (is.null(sentence) || !"p_adj" %in% show_columns) {
+    return(sentence)
+  }
+  out <- spicy_fmt(
+    "note_p_adj_column",
+    spicy_str("header_p_adj"),
+    paste0(tolower(substr(sentence, 1L, 1L)), substring(sentence, 2L))
+  )
+  if ("p" %in% show_columns) {
+    out <- paste(out, spicy_fmt("note_p_raw_column", spicy_str("header_p")))
+  }
+  out
 }
 
 # The families of tests the p-value note counts, one size per model:
@@ -4801,10 +4832,15 @@ build_p_adjust_footer_block_from_frames <- function(
     character(1)
   )
   c(
-    .p_adjust_combine(sizes, ame, "p" %in% show_columns, refs),
+    .p_adjust_combine(sizes, ame, any(c("p", "p_adj") %in% show_columns), refs),
     # Each model's own counts, which a stacked table combines over its
     # panels as this function combines them over the models.
-    list(b_raw = sizes, ame_raw = ame, show_p = "p" %in% show_columns)
+    list(
+      b_raw = sizes,
+      ame_raw = ame,
+      show_p = any(c("p", "p_adj") %in% show_columns),
+      show_columns = intersect(c("p", "p_adj"), show_columns)
+    )
   )
 }
 
@@ -4841,7 +4877,8 @@ build_p_adjust_footer_block_from_frames <- function(
   m,
   ame = integer(0),
   ame_ref = NULL,
-  m_ref = NULL
+  m_ref = NULL,
+  show_columns = NULL
 ) {
   # No coefficient tested, nothing adjusted: no sentence, as in the
   # descriptive tables.
@@ -4865,7 +4902,15 @@ build_p_adjust_footer_block_from_frames <- function(
   } else {
     .p_adjust_sentence(p_adjust, m)
   }
-  if (length(ame) > 0L && !(identical(ame, m) && identical(ame_ref, m_ref))) {
+  # When only the AME p-values are shown, the sentence is theirs (`m` is
+  # the AME family): it names no p column.
+  if (any(c("p", "p_adj") %in% show_columns)) {
+    out <- .p_adjust_name_columns(out, show_columns)
+  }
+  # The AME family gets its own sentence when its size differs, and
+  # beside `p_adj`, whose sentence names the coefficients' column only.
+  same <- identical(ame, m) && identical(ame_ref, m_ref)
+  if (length(ame) > 0L && (!same || "p_adj" %in% show_columns)) {
     ame_txt <- if (length(ame_ref) == length(ame)) {
       named("note_p_adjusted_ame_per_named_model", ame, ame_ref)
     } else {

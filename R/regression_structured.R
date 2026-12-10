@@ -125,8 +125,9 @@
 #                                   # decimals other than `precision`.
 #                                   # Any engine that renders strings
 #                                   # MUST prefer it.
-#         p_adjust = NULL | chr,    # descriptive, token "p" under
-#         p_adjust_m = NULL | int,  # `p_adjust`: the method, the number
+#         p_adjust = NULL | chr,    # token "p" under `p_adjust` (in a
+#         p_adjust_m = NULL | int,  # regression, "p_adj" when shown;
+#                                   # m per model): the method, the number
 #         p_unadjusted = NULL | num # of tests adjusted together, and
 #                                   # the raw p of each cell (len
 #                                   # nrow(body)); the cells hold the
@@ -406,6 +407,71 @@
   out
 }
 
+# Record `p_adjust` in the typed view as the descriptive tables do
+# (`.struct_attach_p_adjust()`): on the `col_meta` of each column that
+# holds the adjusted p-values -- `p`, or `p_adj` when the table shows it
+# beside the raw `p` -- the method (`p_adjust`), the number of tests its
+# model adjusted together (`p_adjust_m`, from `m_by_model`, named by
+# model id) and the raw p-value of each body row (`p_unadjusted`, NA
+# where the cell holds none). The raw values are read from `coefs`, the
+# aligned coefficients the body was built from, by model and term.
+.reg_struct_attach_p_adjust <- function(
+  structured,
+  coefs,
+  method,
+  m_by_model,
+  show_columns
+) {
+  if (identical(method, "none") || is.null(structured)) {
+    return(structured)
+  }
+  target <- if ("p_adj" %in% show_columns) "p_adj" else "p"
+  body <- structured$body
+  for (nm in names(structured$col_meta)) {
+    meta <- structured$col_meta[[nm]]
+    if (!identical(meta$token, target)) {
+      next
+    }
+    rows <- coefs[
+      coefs$model_id %in%
+        meta$model_id &
+        coefs$estimate_type %in% c("B", "edf"),
+      ,
+      drop = FALSE
+    ]
+    # A body row is keyed by its variable, and a factor level by its
+    # factor and level, as the body names them.
+    lvl <- rows$factor_level %||% rep(NA_character_, nrow(rows))
+    ft <- rows$factor_term %||% rep(NA_character_, nrow(rows))
+    key <- ifelse(
+      is.na(lvl) | is.na(ft),
+      rows$term,
+      paste(ft, lvl, sep = "\r")
+    )
+    raw_of <- stats::setNames(
+      if (is.null(rows$p_unadjusted)) rows$p_value else rows$p_unadjusted,
+      key
+    )
+    body_key <- ifelse(
+      is.na(body[[".level"]]),
+      body[[".variable"]],
+      paste(body[[".variable"]], body[[".level"]], sep = "\r")
+    )
+    raw <- rep(NA_real_, nrow(body))
+    hit <- !is.na(body[[nm]]) & body_key %in% names(raw_of)
+    raw[hit] <- unname(raw_of[body_key[hit]])
+    m <- unname(m_by_model[meta$model_id])
+    structured$col_meta[[nm]]$p_adjust <- method
+    structured$col_meta[[nm]]$p_adjust_m <- if (length(m) == 1L) {
+      as.integer(m)
+    } else {
+      NA_integer_
+    }
+    structured$col_meta[[nm]]$p_unadjusted <- raw
+  }
+  structured
+}
+
 build_structured_body <- function(
   aligned,
   show_columns,
@@ -537,7 +603,7 @@ build_structured_body <- function(
     # keying on the field rather than on a list of token names keeps a
     # newly added p column from silently rendering as a generic
     # 2-decimal number -- which turned a p of .00098 into "0.00".
-    is_p_col <- identical(e$source, "p_value")
+    is_p_col <- e$source %in% c("p_value", "p_unadjusted")
     # Precision selection mirrors format_cell_value() / format_fit_stat_value()
     prec <- if (token %in% .PARTIAL_VARIANCE_ES_TOKENS) {
       effect_size_digits
@@ -1485,6 +1551,10 @@ build_structured_body <- function(
       next
     }
     val <- long_row[[e$source]][1L]
+    # A long frame built without the raw p-value reads the p-value itself.
+    if (identical(e$source, "p_unadjusted") && is.null(val)) {
+      val <- long_row$p_value[1L]
+    }
     if (!is.null(val) && length(val) == 1L) {
       row[[e$name]] <- as.numeric(val)
     }
@@ -2049,7 +2119,7 @@ build_structured_body <- function(
 .excel_regression_group <- function(token, fit_stat = NULL) {
   .excel_count_group(
     if (is.null(fit_stat)) {
-      !isTRUE(token %in% c("df", "ame_df", "p", "ame_p"))
+      !isTRUE(token %in% c("df", "ame_df", "p", "p_adj", "ame_p"))
     } else {
       !isTRUE(fit_stat %in% "p_change")
     }

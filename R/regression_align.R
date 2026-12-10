@@ -181,6 +181,13 @@ align_frames <- function(
   }
 
   # ---- Build legacy-shape long coefs from frames ------------------------
+  # `p_adjust` applies to every model of the table: one adjusted frame
+  # says the table is adjusted, and every frame then carries the column.
+  adjusted <- any(vapply(
+    frames,
+    function(f) "p_unadjusted" %in% names(f$coefs),
+    logical(1)
+  ))
   coefs_long <- do.call(
     rbind,
     lapply(seq_along(frames), function(i) {
@@ -254,6 +261,9 @@ align_frames <- function(
         df = cf$df,
         df_residual = df_residual_col,
         p_value = cf$p_value,
+        # The p-value before `p_adjust` (the p-value itself on the rows
+        # outside the family), dropped below without an adjustment.
+        p_unadjusted = .reg_p_unadjusted(cf),
         test_type = test_type_col,
         # The hypothesis of a partial row's test (`partial_type`), "II" or
         # "III"; NA on every other row.
@@ -337,6 +347,11 @@ align_frames <- function(
       )
     })
   )
+  # The raw p-value exists under an adjustment only, as in the descriptive
+  # tables.
+  if (!adjusted) {
+    coefs_long$p_unadjusted <- NULL
+  }
 
   # ---- Build legacy-shape fit_stats from frames -------------------------
   fit_stats <- do.call(

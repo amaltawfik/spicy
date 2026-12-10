@@ -906,10 +906,16 @@ build_column_spec <- function(
       fields = "statistic",
       header_short = lab("symbol_t")
     ),
+    # Beside `p_adj`, `p` shows the p-value before `p_adjust`.
     p = list(
       estimate_type = "B",
-      fields = "p_value",
+      fields = if ("p_adj" %in% show_columns) "p_unadjusted" else "p_value",
       header_short = lab("header_p")
+    ),
+    p_adj = list(
+      estimate_type = "B",
+      fields = "p_value",
+      header_short = lab("header_p_adj")
     ),
     # The df of each coefficient's test, the `df` of tidy(): blank under
     # a z test (`format_cell_value()`).
@@ -1617,6 +1623,10 @@ format_cell_value <- function(
   # Single-field cells
   field <- cs$fields
   val <- long_row[[field]][1]
+  # A long frame built without the raw p-value reads the p-value itself.
+  if (identical(field, "p_unadjusted") && is.null(val)) {
+    val <- long_row$p_value[1]
+  }
   # Per-row N: integer, and BLANK (not en-dash) when absent -- an NA
   # here means "same fit as the block first row", not "no value
   # exists for this cell".
@@ -1702,7 +1712,7 @@ format_cell_value <- function(
     return(spicy_str("cell_undefined"))
   }
 
-  if (field == "p_value") {
+  if (field %in% c("p_value", "p_unadjusted")) {
     out <- format_p_value(val, decimal_mark = decimal_mark, digits = p_digits)
     # Stars belong on the estimate, never on the p column itself.
     return(out)

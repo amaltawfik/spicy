@@ -1139,6 +1139,14 @@
 #'   counts once per term in its own family, a factor's included. Active adjustments are documented in the
 #'   footer (method + family size). See the *Multiple-comparison
 #'   adjustment* section for when this is and is not appropriate.
+#'   The adjusted value replaces the p-value of each column; the
+#'   `"p_adj"` column of `show_columns` shows it beside the unadjusted
+#'   one instead (`show_columns = c("b", "ci", "p", "p_adj")`): `p`
+#'   is then unadjusted, `p adj.` adjusted, and the stars follow the
+#'   adjusted value. `output = "long"` and `tidy()` keep the unadjusted
+#'   value in `p_unadjusted`, after `p.value`, and the typed view of
+#'   [as_structured()] in the `col_meta` of the adjusted p column, whether
+#'   `p_adj` is shown or not.
 #' @param tau Survival models only: the RMST horizon of the `"rmst"`
 #'   columns, a positive time or `"minmax"`, with no default. See
 #'   [table_regression_survival].
@@ -1147,7 +1155,9 @@
 #'   [table_regression_survival].
 #' @param show_columns Character vector of tokens selecting the
 #'   per-coefficient columns and their display order. Accepts
-#'   **atomic tokens** (`"b"`, `"se"`, `"ci"`, `"t"`, `"p"`, `"df"`
+#'   **atomic tokens** (`"b"`, `"se"`, `"ci"`, `"t"`, `"p"`, `"p_adj"`
+#'   (the p-value adjusted by `p_adjust`, beside the unadjusted `"p"`),
+#'   `"df"`
 #'   (the degrees of freedom of each coefficient's t test, blank under
 #'   a z test; refused when every test of the table is z),
 #'   `"beta"`,`"n"`, `"n_events"`, `"pd"` (probability of
@@ -3052,6 +3062,19 @@ table_regression <- function(
       class = "spicy_invalid_input"
     )
   }
+  # The adjusted p-value column needs an adjustment to show.
+  if ("p_adj" %in% show_columns && identical(p_adjust, "none")) {
+    spicy_abort(
+      c(
+        "`show_columns = \"p_adj\"` needs a `p_adjust` method.",
+        "i" = paste0(
+          "E.g. `p_adjust = \"holm\"`: `p_adj` then shows the adjusted ",
+          "p-values and `p` the unadjusted ones."
+        )
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
   validate_keep_drop(keep, drop)
   validate_order_arg(order)
   # The value of `exponentiate` for each model.
@@ -4734,6 +4757,19 @@ table_regression <- function(
     fit_only = fit_only,
     column_labels = column_labels
   )
+  # The adjustment in the typed view, as the descriptive tables record it.
+  if (!identical(p_adjust, "none") && !fit_only) {
+    attr(rendered, "structured") <- .reg_struct_attach_p_adjust(
+      attr(rendered, "structured"),
+      aligned$coefs_aligned,
+      p_adjust,
+      stats::setNames(
+        .p_adjust_families(frames, show_columns)$b_raw,
+        model_ids
+      ),
+      show_columns
+    )
+  }
   # A table of outcomes heads its label column "Outcome": its rows are
   # its outcomes (.reg_stub_header(), read by every engine).
   if (

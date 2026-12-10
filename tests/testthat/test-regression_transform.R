@@ -799,3 +799,256 @@ test_that("order is refused by table_regression_outcomes()", {
     class = "spicy_invalid_input"
   )
 })
+
+
+# ---- p_adj: the adjusted p-value beside the raw one ----------------------
+
+test_that("p_adj shows the adjusted p beside the raw one in every engine", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  raw <- summary(fit)$coefficients[-1L, 4L]
+  adj <- stats::p.adjust(raw, "holm")
+  cols <- c("b", "p", "p_adj")
+  # The cells pad with a figure space; the digits are compared.
+  digits_of <- function(x) gsub("[^0-9.<]", "", x)
+  df <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = cols,
+    output = "data.frame"
+  )
+  expect_identical(names(df)[5:7], c("B", "p", "p adj."))
+  rows <- match(names(raw), df$variable)
+  expect_false(anyNA(rows))
+  expect_equal(unname(df$p[rows]), unname(raw), tolerance = 1e-10)
+  expect_equal(unname(df[["p adj."]][rows]), unname(adj), tolerance = 1e-10)
+  tb <- table_regression(fit, p_adjust = "holm", show_columns = cols)
+  out <- capture.output(print(tb))
+  hp <- out[grepl("^ hp ", out)]
+  expect_length(hp, 1L)
+  expect_match(hp, ".244", fixed = TRUE)
+  expect_match(hp, ".488", fixed = TRUE)
+  skip_if_not_installed("tinytable")
+  tt <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = cols,
+    output = "tinytable"
+  )
+  expect_identical(tt@names, c("Variable", "B", "p", "p adj."))
+  expect_identical(digits_of(tt@data[[3]][3:4]), c(".244", ".255"))
+  expect_identical(digits_of(tt@data[[4]][3:4]), c(".488", ".488"))
+  skip_if_not_installed("flextable")
+  ft <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = cols,
+    output = "flextable"
+  )
+  expect_identical(
+    digits_of(ft$body$dataset[["p adj."]][3:4]),
+    c(".488", ".488")
+  )
+  expect_identical(digits_of(ft$body$dataset[["p"]][3:4]), c(".244", ".255"))
+  skip_if_not_installed("gt")
+  g <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = cols,
+    output = "gt"
+  )
+  expect_true(all(c("p", "p adj.") %in% names(g[["_data"]])))
+})
+
+test_that("p_adj: the note says which column is adjusted, and how", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  note <- attr(
+    table_regression(
+      fit,
+      p_adjust = "holm",
+      show_columns = c("b", "p", "p_adj")
+    ),
+    "note"
+  )
+  expect_match(
+    note,
+    "p adj.: p-values adjusted for 3 tests (Holm method). p: unadjusted p-values of the coefficients.",
+    fixed = TRUE
+  )
+  alone <- attr(
+    table_regression(fit, p_adjust = "holm", show_columns = c("b", "p_adj")),
+    "note"
+  )
+  expect_match(alone, "p adj.: p-values adjusted", fixed = TRUE)
+  expect_no_match(alone, "unadjusted", fixed = TRUE)
+  # Without the token the note is unchanged.
+  plain <- attr(table_regression(fit, p_adjust = "holm"), "note")
+  expect_match(
+    plain,
+    "P-values adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+  # The AME family keeps a sentence of its own beside p_adj.
+  ame <- attr(
+    table_regression(
+      fit,
+      p_adjust = "holm",
+      show_columns = c("b", "p", "p_adj", "ame", "ame_p")
+    ),
+    "note"
+  )
+  expect_match(ame, "AME p-values adjusted for 3 tests", fixed = TRUE)
+  # French: the header and the non-breaking spaces of the colons.
+  withr::local_options(spicy.language = "fr")
+  fr <- attr(
+    table_regression(
+      fit,
+      p_adjust = "holm",
+      show_columns = c("b", "p", "p_adj")
+    ),
+    "note"
+  )
+  expect_match(fr, "p aj.\u00A0: valeurs\u00A0p ajust", fixed = TRUE)
+  expect_match(fr, "p\u00A0: valeurs\u00A0p des coefficients", fixed = TRUE)
+})
+
+test_that("p_unadjusted: long and tidy keep the raw p-value under p_adjust only", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  raw <- summary(fit)$coefficients[, 4L]
+  adj <- raw
+  adj[-1L] <- stats::p.adjust(raw[-1L], "holm")
+  # The machine outputs do not depend on the display: p.value is the
+  # adjusted value and p_unadjusted the raw one, p_adj shown or not.
+  for (cols in list(c("b", "p"), c("b", "p", "p_adj"), c("b", "p_adj"))) {
+    tb <- table_regression(fit, p_adjust = "holm", show_columns = cols)
+    lg <- table_regression(
+      fit,
+      p_adjust = "holm",
+      show_columns = cols,
+      output = "long"
+    )
+    expect_identical(
+      match("p_unadjusted", names(lg)),
+      match("p.value", names(lg)) + 1L
+    )
+    b <- lg[lg$estimate_type == "B", ]
+    expect_gt(nrow(b), 0L)
+    expect_equal(b$p_unadjusted, unname(raw[b$term]), tolerance = 1e-10)
+    expect_equal(b$p.value, unname(adj[b$term]), tolerance = 1e-10)
+    td <- broom::tidy(tb)
+    expect_identical(
+      match("p_unadjusted", names(td)),
+      match("p.value", names(td)) + 1L
+    )
+    expect_equal(td$p_unadjusted, unname(raw[td$term]), tolerance = 1e-10)
+    expect_equal(td$p.value, unname(adj[td$term]), tolerance = 1e-10)
+  }
+  # Without an adjustment the column is absent, as in the descriptive tables.
+  expect_false(
+    "p_unadjusted" %in% names(table_regression(fit, output = "long"))
+  )
+  expect_false("p_unadjusted" %in% names(broom::tidy(table_regression(fit))))
+})
+
+test_that("p_adjust: the typed view records the adjustment on the adjusted column", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  m2 <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  raw1 <- summary(m1)$coefficients[, 4L]
+  for (cols in list(c("b", "p"), c("b", "p", "p_adj"))) {
+    st <- as_structured(table_regression(
+      list(m1, m2),
+      p_adjust = "holm",
+      show_columns = cols
+    ))
+    target <- if ("p_adj" %in% cols) "p_adj" else "p"
+    metas <- Filter(function(m) identical(m$token, target), st$col_meta)
+    expect_length(metas, 2L)
+    expect_identical(
+      vapply(metas, `[[`, "", "p_adjust"),
+      c("holm", "holm"),
+      ignore_attr = TRUE
+    )
+    expect_identical(
+      vapply(metas, `[[`, 1L, "p_adjust_m"),
+      c(3L, 2L),
+      ignore_attr = TRUE
+    )
+    m1_meta <- metas[[1L]]
+    expect_length(m1_meta$p_unadjusted, nrow(st$body))
+    rows <- match(names(raw1), st$body$.variable)
+    expect_false(anyNA(rows))
+    expect_equal(m1_meta$p_unadjusted[rows], unname(raw1), tolerance = 1e-10)
+    # The raw p column beside p_adj carries no adjustment.
+    if (identical(target, "p_adj")) {
+      raw_meta <- Filter(function(m) identical(m$token, "p"), st$col_meta)
+      expect_null(raw_meta[[1L]]$p_adjust)
+    }
+  }
+  plain <- as_structured(table_regression(m1))
+  p_meta <- Filter(function(m) identical(m$token, "p"), plain$col_meta)
+  expect_null(p_meta[[1L]]$p_adjust)
+})
+
+test_that("p_adj: stars follow the adjusted p-value", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  df <- table_regression(
+    fit,
+    p_adjust = "bonferroni",
+    show_columns = c("b", "p", "p_adj"),
+    stars = c("*" = 0.3),
+    output = "data.frame"
+  )
+  out <- capture.output(print(table_regression(
+    fit,
+    p_adjust = "bonferroni",
+    show_columns = c("b", "p", "p_adj"),
+    stars = c("*" = 0.3)
+  )))
+  # hp: raw .244 < .3, adjusted .73 > .3: no star.
+  hp <- out[grepl("^ hp ", out)]
+  expect_length(hp, 1L)
+  expect_no_match(hp, "*", fixed = TRUE)
+})
+
+test_that("p_adj is refused without p_adjust", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt, data = mtcars)
+  expect_error(
+    table_regression(fit, show_columns = c("b", "p_adj")),
+    "needs a `p_adjust` method",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("p_adj reaches the panels of a stack and the univariable screen", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + hp, data = mtcars)
+  m2 <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  st <- table_regression(
+    list(m1, m2),
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj"),
+    layout = "stacked"
+  )
+  note <- attr(st, "note")
+  expect_match(
+    note,
+    "p adj.: p-values adjusted within each model",
+    fixed = TRUE
+  )
+  expect_match(note, "p: unadjusted p-values", fixed = TRUE)
+  uv <- table_regression_uv(
+    mtcars,
+    mpg,
+    c(wt, hp),
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj"),
+    output = "data.frame"
+  )
+  expect_true(any(grepl("p adj.", names(uv), fixed = TRUE)))
+})

@@ -425,11 +425,21 @@ own families). The tests of the smooth terms of a GAM join the
 B family. A term-level test (\code{"partial_f"}, \code{"partial_chi2"})
 counts once per term in its own family, a factor's included. Active adjustments are documented in the
 footer (method + family size). See the \emph{Multiple-comparison
-adjustment} section for when this is and is not appropriate.}
+adjustment} section for when this is and is not appropriate.
+The adjusted value replaces the p-value of each column; the
+\code{"p_adj"} column of \code{show_columns} shows it beside the unadjusted
+one instead (\code{show_columns = c("b", "ci", "p", "p_adj")}): \code{p}
+is then unadjusted, \verb{p adj.} adjusted, and the stars follow the
+adjusted value. \code{output = "long"} and \code{tidy()} keep the unadjusted
+value in \code{p_unadjusted}, after \code{p.value}, and the typed view of
+\code{\link[=as_structured]{as_structured()}} in the \code{col_meta} of the adjusted p column, whether
+\code{p_adj} is shown or not.}
 
 \item{show_columns}{Character vector of tokens selecting the
 per-coefficient columns and their display order. Accepts
-\strong{atomic tokens} (\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"}, \code{"df"}
+\strong{atomic tokens} (\code{"b"}, \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"}, \code{"p_adj"}
+(the p-value adjusted by \code{p_adjust}, beside the unadjusted \code{"p"}),
+\code{"df"}
 (the degrees of freedom of each coefficient's t test, blank under
 a z test; refused when every test of the table is z),
 \code{"beta"},\code{"n"}, \code{"n_events"}, \code{"pd"} (probability of

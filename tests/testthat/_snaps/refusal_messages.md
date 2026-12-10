@@ -5005,6 +5005,12 @@
         show_columns = "r2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
+        Tokens `"p"` and `"p_adj"` in `show_columns` are not defined for Bayesian fits.
+        i A posterior has no p-value or t-statistic (for coefficients or AMEs). The probability of direction (`"pd"`) is the closest posterior summary.
+      Received by 2:
+        show_columns = "p_adj" (p_adjust = "holm"): brmsfit, stanreg
+      ----
+      error: spicy_invalid_input, spicy_error
         `"beta"` is in `show_columns` but `standardized = "none"`.
         i Set `standardized` to one of: "refit", "posthoc", "basic", "smart", "pseudo" ("pseudo" is `glm` only).
         i Or remove `"beta"` from `show_columns`.

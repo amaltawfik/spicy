@@ -1004,14 +1004,22 @@ table_stack <- function(
       refs
     )
     whole <- if (length(method) == 1L && length(m) == sum(auto)) {
-      .p_adjust_note_text(method, fam$m, fam$ame, fam$ame_ref, fam$m_ref)
+      .p_adjust_note_text(
+        method,
+        fam$m,
+        fam$ame,
+        fam$ame_ref,
+        fam$m_ref,
+        show_columns = adj[[1L]]$show_columns
+      )
     }
     if (!is.null(whole)) {
       for (j in which(auto)) {
         own <- .p_adjust_note_text(
           method,
           parts[[j]]$models$p_adjust$m,
-          parts[[j]]$models$p_adjust$ame
+          parts[[j]]$models$p_adjust$ame,
+          show_columns = parts[[j]]$models$p_adjust$show_columns
         )
         inf <- parts[[j]]$inference
         # A panel with nothing adjusted (an intercept-only model) has no

@@ -16,6 +16,12 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method) {
   if (is.null(coefs) || nrow(coefs) == 0L) {
     return(coefs)
   }
+  # The unadjusted p-value of every row, kept for the `p` column beside
+  # `p_adj`, the typed view and the machine outputs (`p_unadjusted`, the
+  # name of the descriptive tables). The rows bound in after the
+  # adjustment (cut-points, random effects) leave it NA: their p-value is
+  # unadjusted, and the aligner reads it there.
+  coefs$p_unadjusted <- coefs$p_value
 
   # Intercepts are excluded from the family: the main one by term, the
   # component-block ones (zero-inflation / dispersion, terms
@@ -55,6 +61,16 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method) {
     coefs$p_value[rows] <- adj[grp]
   }
   coefs
+}
+
+# The unadjusted p-value of each row of a frame's coefficients under
+# `p_adjust`: the one apply_p_adjust_to_frame_coefs() kept, else the
+# row's own (a row bound in after the adjustment).
+.reg_p_unadjusted <- function(cf) {
+  raw <- cf$p_unadjusted %||% cf$p_value
+  miss <- is.na(raw)
+  raw[miss] <- cf$p_value[miss]
+  as.numeric(raw)
 }
 
 # The test of each row `rows` of a term-level test, as group numbers: its

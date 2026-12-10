@@ -102,6 +102,7 @@
 
   # -- freq() and cross_tab(): headers, margin and block labels -------------
   header_category = "Cat\u00E9gorie",
+  header_p_adj = "p aj.",
   label_values = "Valeurs",
   header_freq = "Eff.",
   header_percent = "Pourcentage",
@@ -534,6 +535,8 @@
   note_p_adjusted_ame_per_named_model = "Valeurs\u00A0p des AME ajust\u00E9es dans chaque mod\u00E8le pour %s tests (%s, m\u00E9thode de %s).",
   note_p_adjusted_desc = "Ajust\u00E9es pour %s tests (m\u00E9thode de %s).",
   note_p_adjusted_desc_one = "Ajust\u00E9e pour 1 test (m\u00E9thode de %s).",
+  note_p_adj_column = "%s\u00A0: %s",
+  note_p_raw_column = "%s\u00A0: valeurs\u00A0p des coefficients, non ajust\u00E9es.",
   note_list_and_pair = " et ",
   note_list_and_last = " et ",
   note_list_and_last_semicolon = " et ",

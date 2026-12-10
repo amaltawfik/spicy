@@ -45,6 +45,9 @@
     "ci",
     "t",
     "p",
+    # The adjusted p-value beside the raw one (`p_adjust`); `p` then
+    # shows the raw value
+    "p_adj",
     # The df of each coefficient's test (t tests; blank under z)
     "df",
     # Per-row N (populated by univariable-screening frames, where each
@@ -3174,12 +3177,12 @@ validate_class_appropriate_tokens <- function(
   # here means the user typed the atomic token.
   all_bayes_cols <- length(models) > 0L &&
     all(vapply(models, inherits, logical(1), c("stanreg", "brmsfit")))
-  if (all_bayes_cols && any(c("p", "t", "ame_p") %in% show_columns)) {
+  if (all_bayes_cols && any(c("p", "p_adj", "t", "ame_p") %in% show_columns)) {
     spicy_abort(
       c(
         .token_msg(
           "{Tokens} in `show_columns` {are} not defined for Bayesian fits.",
-          intersect(c("p", "t", "ame_p"), show_columns)
+          intersect(c("p", "p_adj", "t", "ame_p"), show_columns)
         ),
         "i" = paste0(
           "A posterior has no p-value or t-statistic (for ",

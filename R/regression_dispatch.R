@@ -157,7 +157,8 @@ output_default <- function(rendered, aligned, labels = NULL) {
 # section, with the note as printed (the attribute every data frame of
 # the family carries). Columns:
 #   model_id, term, estimate_type, estimate, std.error, conf.low,
-#   conf.high, statistic, df, df.residual, p.value, test_type, nobs,
+#   conf.high, statistic, df, df.residual, p.value, p_unadjusted (under
+#   `p_adjust`), test_type, nobs,
 #   r.squared, adj.r.squared, ..., is_singular, is_intercept,
 #   is_reference, factor_term, factor_level, ..., partial_type
 output_long <- function(aligned, note = NULL) {
@@ -3478,7 +3479,10 @@ output_word <- function(
 #' Under `p_adjust`, the p-value column holds the adjusted values and its
 #' `col_meta` adds `p_adjust` (the method), `p_adjust_m` (the number of
 #' tests adjusted together) and `p_unadjusted` (the raw p-value of each
-#' cell, as long as `body`). In [table_categorical()],
+#' cell, as long as `body`). In [table_regression()] that column is the
+#' `"p"` of each model, or its `"p_adj"` when the table shows it beside
+#' the raw `"p"`, and `p_adjust_m` counts the tests of that model. In
+#' [table_categorical()],
 #' [table_multiresponse()] and [table_battery()], the p-value column's
 #' `col_meta` also carries
 #' `test_type`, the test of each cell, as long as `body`

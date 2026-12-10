@@ -17,6 +17,9 @@ atomic tokens; see \code{show_columns} below.
 \itemize{
 \item Coefficient family: \code{"b"}, \code{"beta"} (standardized),
 \code{"se"}, \code{"ci"}, \code{"t"}, \code{"p"}.
+\item Adjusted p-value: \code{"p_adj"}, the p-value adjusted by
+\code{p_adjust}, beside the unadjusted one in \code{"p"}. It needs a
+\code{p_adjust} method.
 \item Degrees of freedom: \code{"df"}, those of each coefficient's t
 test, the \code{df} of \code{tidy()}. They can differ from row to row: the
 Satterthwaite df of a cluster-robust \code{vcov = "CR2"} or of an
