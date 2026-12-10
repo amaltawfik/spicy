@@ -4447,6 +4447,64 @@ validate_exponentiate_arg <- function(
   rep_len(exponentiate, n_models)
 }
 
+# A named `exponentiate` goes to the models by name: the names are those
+# of the models of the list, each once. An unnamed vector goes by
+# position. Returns the values in the order of the models.
+.reg_exponentiate_by_name <- function(
+  exponentiate,
+  model_names,
+  call = rlang::caller_env()
+) {
+  nm <- names(exponentiate)
+  if (is.null(nm)) {
+    return(exponentiate)
+  }
+  hint <- "Name each value after its model, or give the values unnamed, in the order of the models."
+  if (anyNA(nm) || !all(nzchar(nm))) {
+    spicy_abort(
+      c("Every value of a named `exponentiate` needs a name.", "i" = hint),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  if (
+    is.null(model_names) ||
+      anyNA(model_names) ||
+      !all(nzchar(model_names))
+  ) {
+    spicy_abort(
+      c(
+        "`exponentiate` is named, but the models are not.",
+        "i" = "Name the models (`list(a = m1, b = m2)`), or give the values unnamed, in the order of the models."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  extra <- unique(c(setdiff(nm, model_names), nm[duplicated(nm)]))
+  missing <- setdiff(model_names, nm)
+  if (length(extra) || length(missing)) {
+    spicy_abort(
+      c(
+        "The names of `exponentiate` must be those of the models, each once.",
+        "x" = if (length(extra)) {
+          sprintf(
+            "Not a model, or given twice: %s.",
+            paste(.quote_val(extra), collapse = ", ")
+          )
+        },
+        "x" = if (length(missing)) {
+          sprintf("Missing: %s.", paste(.quote_val(missing), collapse = ", "))
+        },
+        "i" = hint
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  unname(exponentiate[model_names])
+}
+
 # `add_rows`: a data frame of at least one row, its first column the
 # labels (text, no NA), then one column per model, in the order of the
 # models. A cell is text or a number; NA is an empty cell.

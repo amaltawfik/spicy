@@ -1010,7 +1010,10 @@
 #'   (other log-link families) at the reference profile. Default `FALSE`.
 #'   One value per model, in the order of the models, sets it model by
 #'   model: `exponentiate = c(FALSE, TRUE)` shows the coefficients of the
-#'   first model and the odds ratios of the second. A model given `TRUE`
+#'   first model and the odds ratios of the second. Named, the values go
+#'   to the models by name: `list(a = m1, b = m2)` with `exponentiate =
+#'   c(b = TRUE, a = FALSE)`; the names must be those of the models, each
+#'   once. A model given `TRUE`
 #'   that has no ratio scale is then named in a `spicy_ignored_arg`
 #'   warning. [table_regression_uv()] and [table_regression_outcomes()]
 #'   take a single value.
@@ -2228,6 +2231,8 @@ table_regression <- function(
   # One value for the table or one per model, checked before a stack
   # gives each panel its own.
   validate_exponentiate_arg(exponentiate, n_models)
+  # A named vector goes to the models by name (`list(a = m1, b = m2)`).
+  exponentiate <- .reg_exponentiate_by_name(exponentiate, names(models))
   validate_add_rows(add_rows, n_models)
   # A model outside the scope of its frame (an ordinal or categorical
   # Bayesian fit, a GAM with several linear predictors) is refused before

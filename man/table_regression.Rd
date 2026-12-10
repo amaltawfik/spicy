@@ -294,7 +294,9 @@ estimates once exponentiated, which is no ratio: the baseline odds
 (other log-link families) at the reference profile. Default \code{FALSE}.
 One value per model, in the order of the models, sets it model by
 model: \code{exponentiate = c(FALSE, TRUE)} shows the coefficients of the
-first model and the odds ratios of the second. A model given \code{TRUE}
+first model and the odds ratios of the second. Named, the values go
+to the models by name: \code{list(a = m1, b = m2)} with \code{exponentiate = c(b = TRUE, a = FALSE)}; the names must be those of the models, each
+once. A model given \code{TRUE}
 that has no ratio scale is then named in a \code{spicy_ignored_arg}
 warning. \code{\link[=table_regression_uv]{table_regression_uv()}} and \code{\link[=table_regression_outcomes]{table_regression_outcomes()}}
 take a single value.}

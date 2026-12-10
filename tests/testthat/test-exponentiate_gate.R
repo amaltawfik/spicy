@@ -575,6 +575,60 @@ test_that("exponentiate per model reaches the panels of a stack", {
   )
 })
 
+test_that("a named exponentiate goes to the models by name", {
+  skip_on_cran()
+  m1 <- glm(vs ~ wt, data = mtcars, family = binomial)
+  m2 <- glm(am ~ wt, data = mtcars, family = binomial)
+  for (layout in c("columns", "stacked")) {
+    long <- table_regression(
+      list(a = m1, b = m2),
+      exponentiate = c(b = TRUE, a = FALSE),
+      layout = layout,
+      output = "long"
+    )
+    wt <- long[long$term == "wt", ]
+    expect_identical(wt$exponentiated[wt$model_id == "a"], FALSE)
+    expect_identical(wt$exponentiated[wt$model_id == "b"], TRUE)
+    expect_equal(
+      wt$estimate[wt$model_id == "b"],
+      exp(unname(stats::coef(m2)[["wt"]])),
+      tolerance = 1e-8
+    )
+  }
+  # Names that are not those of the models, each once.
+  err <- expect_error(
+    table_regression(
+      list(a = m1, b = m2),
+      exponentiate = c(b = TRUE, c = FALSE)
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "\"c\"", fixed = TRUE)
+  expect_match(conditionMessage(err), "Missing: \"a\"", fixed = TRUE)
+  expect_error(
+    table_regression(
+      list(a = m1, b = m2),
+      exponentiate = c(b = TRUE, b = FALSE)
+    ),
+    "given twice",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression(
+      list(a = m1, b = m2),
+      exponentiate = c(b = TRUE, FALSE)
+    ),
+    "needs a name",
+    class = "spicy_invalid_input"
+  )
+  # Names for models that have none.
+  expect_error(
+    table_regression(list(m1, m2), exponentiate = c(b = TRUE, a = FALSE)),
+    "the models are not",
+    class = "spicy_invalid_input"
+  )
+})
+
 test_that("the screens take a single exponentiate", {
   skip_on_cran()
   expect_error(
