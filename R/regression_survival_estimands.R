@@ -59,11 +59,7 @@
       class = "spicy_invalid_input"
     )
   }
-  data <- data[
-    stats::complete.cases(data[, fvars, drop = FALSE]),
-    ,
-    drop = FALSE
-  ]
+  data <- .estimand_keep_fitted_rows(fit, data, fvars)
   # Guard against a silent mismatch between the recovered rows and the
   # fit (e.g. the data frame changed since fitting).
   if (nrow(data) != as.integer(fit$n[length(fit$n)])) {
@@ -79,6 +75,51 @@
       class = "spicy_invalid_input"
     )
   }
+  data
+}
+
+# The column of the recovered data that holds the weights of the fit.
+.ESTIMAND_W <- ".spicy_estimand_w."
+
+# The rows of `data` the fit used: complete on the variables of its
+# formula and, for a weighted fit, on its weights, which model.frame()
+# drops when missing. The weights are kept as a column (.ESTIMAND_W), so
+# a bootstrap resample carries each row's weight with it: they weight the
+# standardization (the average of the per-subject curves) and every
+# refit, as the AME of a weighted model averages with its weights
+# (.spicy_ame_fit_wts()). The bootstrap holds them fixed. An unweighted
+# fit gets no column and takes the unweighted path unchanged.
+.estimand_keep_fitted_rows <- function(fit, data, fvars) {
+  keep <- stats::complete.cases(data[,
+    intersect(fvars, names(data)),
+    drop = FALSE
+  ])
+  we <- fit$call$weights
+  if (is.null(we)) {
+    return(data[keep, , drop = FALSE])
+  }
+  w <- tryCatch(
+    eval(we, data, environment(stats::formula(fit))),
+    error = function(e) NULL
+  )
+  if (!is.numeric(w) || length(w) != nrow(data)) {
+    spicy_abort(
+      c(
+        paste0(
+          "RMST / risk-difference columns need the fit's weights, and they ",
+          "could not be recovered from the model call."
+        ),
+        "i" = sprintf(
+          "Give `weights` as a column of the data the model is fitted on (got `%s`).",
+          deparse1(we)
+        )
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  keep <- keep & !is.na(w)
+  data <- data[keep, , drop = FALSE]
+  data[[.ESTIMAND_W]] <- as.numeric(w[keep])
   data
 }
 
@@ -210,11 +251,10 @@
 # stratum column (NULL = unstratified). Returns a vector S(times).
 #
 # `w` are the weights of the standardization POPULATION -- the mix the
-# per-subject curves are averaged over, not the weights of the fit.
+# per-subject curves are averaged over: the weights of a weighted fit,
+# whose rows stand for `w` subjects each (.estimand_keep_fitted_rows()).
 # NULL is the unweighted average, and takes the same two expressions it
-# always did: a sampling design changes which population the estimand
-# is standardized to, and that is a separate argument from the one the
-# fit already carries.
+# always did.
 .coxph_standardized_survival <- function(
   fit,
   newdata,
@@ -306,9 +346,12 @@
   keep <- bl$times <= horizon
   times <- bl$times[keep]
   H0 <- bl$H0[keep, , drop = FALSE]
+  # The weights of the fit, NULL for an unweighted one: the counterfactual
+  # copies of `data` keep the column, so one vector serves every curve.
+  w <- data[[.ESTIMAND_W]]
 
   curve_stats <- function(newdata) {
-    s <- .coxph_standardized_survival(fit, newdata, H0, bl$s_idx)
+    s <- .coxph_standardized_survival(fit, newdata, H0, bl$s_idx, w = w)
     c(
       rmst = if (want_rmst) .step_rmst(times, s, tau) else NA_real_,
       risk = if (want_risk) {
@@ -485,12 +528,7 @@
       class = "spicy_invalid_input"
     )
   }
-  fvars <- all.vars(stats::formula(fit))
-  data <- data[
-    stats::complete.cases(data[, intersect(fvars, names(data)), drop = FALSE]),
-    ,
-    drop = FALSE
-  ]
+  data <- .estimand_keep_fitted_rows(fit, data, all.vars(stats::formula(fit)))
   if (nrow(data) != length(fit$linear.predictors)) {
     spicy_abort(
       c(
@@ -516,13 +554,17 @@
   tau,
   at_time
 ) {
+  # The weights of the fit (NULL unweighted) weight the average of the
+  # per-subject curves, as in the Cox engine.
+  w <- data[[.ESTIMAND_W]]
+  avg <- if (is.null(w)) mean else function(s) sum(w * s) / sum(w)
   std_surv <- function(newdata) {
     lp <- stats::predict(fit, newdata = newdata, type = "lp")
     function(tt) {
       vapply(
         tt,
         function(t1) {
-          mean(
+          avg(
             1 -
               survival::psurvreg(
                 t1,
@@ -562,8 +604,23 @@
 }
 
 
+# A weighted fit is refitted with the weight each resampled row carries
+# (the .ESTIMAND_W column, read by model.frame() in `dboot`).
 .survreg_refit_on <- function(fit, dboot) {
-  survival::survreg(stats::formula(fit), data = dboot, dist = fit$dist)
+  if (is.null(dboot[[.ESTIMAND_W]])) {
+    return(survival::survreg(
+      stats::formula(fit),
+      data = dboot,
+      dist = fit$dist
+    ))
+  }
+  f <- stats::formula(fit)
+  eval(bquote(survival::survreg(
+    f,
+    data = dboot,
+    dist = .(fit$dist),
+    weights = .(as.name(.ESTIMAND_W))
+  )))
 }
 
 
@@ -604,25 +661,20 @@
 # computed. Two slots in the one environment, or neither: passing NULL
 # reproduces the unweighted call exactly, down to the call object the
 # fit records.
-.coxph_refit_on <- function(f, dboot, wboot = NULL) {
+.coxph_refit_on <- function(f, dboot, wboot = NULL, ties = NULL) {
   env <- new.env(parent = environment(f) %||% baseenv())
   env$.spicy_boot_data. <- dboot
   f2 <- f
   environment(f2) <- env
-  if (is.null(wboot)) {
-    return(eval(
-      substitute(survival::coxph(FF, data = .spicy_boot_data.), list(FF = f2)),
-      env
-    ))
+  cl <- substitute(survival::coxph(FF, data = .spicy_boot_data.), list(FF = f2))
+  if (!is.null(wboot)) {
+    env$.spicy_boot_w. <- wboot
+    cl$weights <- quote(.spicy_boot_w.)
   }
-  env$.spicy_boot_w. <- wboot
-  eval(
-    substitute(
-      survival::coxph(FF, data = .spicy_boot_data., weights = .spicy_boot_w.),
-      list(FF = f2)
-    ),
-    env
-  )
+  if (!is.null(ties)) {
+    cl$ties <- ties
+  }
+  eval(cl, env)
 }
 
 
@@ -649,7 +701,16 @@
     gates_fn = .coxph_estimand_gates,
     data_fn = .coxph_estimand_data,
     points_fn = .coxph_estimand_points,
-    refit_fn = function(fit, dboot) .coxph_refit_on(stats::formula(fit), dboot)
+    # Each resampled row keeps its weight, and the refit keeps the ties
+    # method of the fit (a Breslow fit is not bootstrapped under Efron).
+    refit_fn = function(fit, dboot) {
+      .coxph_refit_on(
+        stats::formula(fit),
+        dboot,
+        dboot[[.ESTIMAND_W]],
+        ties = fit$method
+      )
+    }
   )
 }
 

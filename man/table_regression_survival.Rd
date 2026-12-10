@@ -72,7 +72,12 @@ curve of every subject is predicted under each level of the predictor,
 the other covariates kept as observed, the curves are averaged, and the
 two standardized curves are integrated up to \code{tau} (RMST) or read at
 \code{at_time} and complemented (risk). Their standard errors and intervals
-come from a nonparametric bootstrap of \code{boot_n} replicates. For
+come from a nonparametric bootstrap of \code{boot_n} replicates. A weighted
+fit averages the curves with its weights, and each replicate refits
+the model on the rows it draws, each with its own weight. A row is
+drawn as one unit, also when an integer weight counts it as several
+subjects, and the weights are held fixed: the uncertainty of weights
+estimated beforehand (propensity scores) is not counted. For
 \code{coxph}, the columns are defined for right-censored single-record fits.
 \code{strata()} is supported: standardization keeps each subject's own
 stratum baseline, and the note says so. For \code{survreg}, the closed-form

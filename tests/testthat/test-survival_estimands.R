@@ -778,3 +778,176 @@ test_that("a frame carrying estimand rows passes the schema validator", {
   expect_true(all(c("rmst", "risk_diff") %in% fr$coefs$estimate_type))
   expect_true(spicy:::validate_regression_frame(fr))
 })
+
+
+# ---- Weighted fits ---------------------------------------------------------
+# A weighted fit standardizes with its weights and refits each bootstrap
+# replicate with them. Oracles: the same rows replicated `fw` times give
+# the same point estimates under Breslow ties (Efron ties spread the
+# replicated tied events differently), and a weighted mean of the
+# per-subject curves by hand on the weighted fit.
+
+.est_mgus <- function() {
+  d <- survival::mgus2
+  d <- d[stats::complete.cases(d[, c("futime", "death", "sex", "age")]), ]
+  d$fw <- ifelse(d$sex == "F" & d$age > 70, 5L, 1L)
+  d
+}
+
+.est_points <- function(fit) {
+  out <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "rmst", "risk_diff"),
+    tau = 120,
+    at_time = 60,
+    boot_n = 4L,
+    output = "long"
+  ))
+  out <- out[out$term == "sexM" & out$estimate_type != "B", ]
+  stats::setNames(out$estimate, out$estimate_type)
+}
+
+test_that("a weighted coxph fit standardizes and refits with its weights", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_mgus()
+  fit <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + age,
+    data = d,
+    weights = fw
+  )
+  # By hand: the weighted mean of the per-subject curves.
+  bh <- survival::basehaz(fit, centered = FALSE)
+  curve <- function(lv) {
+    nd <- d
+    nd$sex <- factor(lv, levels = levels(d$sex))
+    elp <- exp(stats::predict(
+      fit,
+      newdata = nd,
+      type = "lp",
+      reference = "zero"
+    ))
+    vapply(bh$hazard, function(h) sum(d$fw * exp(-h * elp)) / sum(d$fw), 1)
+  }
+  rmst <- function(s) {
+    k <- bh$time <= 120
+    sum(diff(c(0, bh$time[k], 120)) * c(1, s[k]))
+  }
+  risk <- function(s) 1 - s[findInterval(60, bh$time)]
+  sm <- curve("M")
+  sf <- curve("F")
+  got <- .est_points(fit)
+  expect_equal(got[["rmst"]], rmst(sm) - rmst(sf), tolerance = 1e-10)
+  expect_equal(got[["risk_diff"]], risk(sm) - risk(sf), tolerance = 1e-10)
+
+  # Replicated rows under Breslow ties: the same points.
+  rep_rows <- d[rep(seq_len(nrow(d)), d$fw), ]
+  wb <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + age,
+    data = d,
+    weights = fw,
+    ties = "breslow"
+  )
+  rb <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + age,
+    data = rep_rows,
+    ties = "breslow"
+  )
+  expect_equal(.est_points(wb), .est_points(rb), tolerance = 1e-10)
+
+  # Stratified: the same equality.
+  d$old <- factor(d$age > 65)
+  rep_rows <- d[rep(seq_len(nrow(d)), d$fw), ]
+  ws <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + strata(old),
+    data = d,
+    weights = fw,
+    ties = "breslow"
+  )
+  rs <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + strata(old),
+    data = rep_rows,
+    ties = "breslow"
+  )
+  expect_equal(.est_points(ws), .est_points(rs), tolerance = 1e-10)
+})
+
+test_that("a missing weight takes its row out of the estimand data", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_mgus()
+  d$wna <- d$fw
+  d$wna[1:5] <- NA
+  fit <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + age,
+    data = d,
+    weights = wna
+  )
+  dd <- d[-(1:5), ]
+  ref <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + age,
+    data = dd,
+    weights = fw
+  )
+  expect_equal(.est_points(fit), .est_points(ref), tolerance = 1e-10)
+  rec <- spicy:::.coxph_estimand_data(fit)
+  expect_identical(nrow(rec), nrow(dd))
+  expect_identical(rec[[".spicy_estimand_w."]], as.numeric(dd$fw))
+  # An unweighted fit gets no weights column.
+  plain <- survival::coxph(survival::Surv(futime, death) ~ sex, data = d)
+  expect_false(
+    ".spicy_estimand_w." %in% names(spicy:::.coxph_estimand_data(plain))
+  )
+})
+
+test_that("weights that cannot be recovered are refused", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_mgus()
+  wv <- d$fw
+  fit <- survival::coxph(
+    survival::Surv(futime, death) ~ sex,
+    data = d,
+    weights = wv
+  )
+  rm(wv)
+  expect_error(
+    spicy:::.coxph_estimand_data(fit),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("the bootstrap refit keeps the ties method of the fit", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_lung()
+  f <- survival::Surv(time, status) ~ age + sex
+  br <- spicy:::.coxph_refit_on(f, d, ties = "breslow")
+  expect_identical(br$method, "breslow")
+  expect_equal(
+    unname(stats::coef(br)),
+    unname(stats::coef(survival::coxph(f, data = d, ties = "breslow"))),
+    tolerance = 1e-12
+  )
+})
+
+test_that("a weighted survreg fit standardizes with its weights", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_mgus()
+  d <- d[d$futime > 0, ]
+  wf <- survival::survreg(
+    survival::Surv(futime, death) ~ sex + age,
+    data = d,
+    weights = fw
+  )
+  rf <- survival::survreg(
+    survival::Surv(futime, death) ~ sex + age,
+    data = d[rep(seq_len(nrow(d)), d$fw), ]
+  )
+  expect_equal(.est_points(wf), .est_points(rf), tolerance = 1e-6)
+  # The refit carries the weight of each resampled row.
+  rec <- spicy:::.survreg_estimand_data(wf)
+  re <- spicy:::.survreg_refit_on(wf, rec)
+  expect_equal(stats::coef(re), stats::coef(wf), tolerance = 1e-10)
+})
