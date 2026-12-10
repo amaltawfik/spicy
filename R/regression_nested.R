@@ -1883,11 +1883,14 @@ abort_nested_anova_refused <- function(fit_prev, fit_curr, cnd) {
   # formula.tools, which logistf imports, registers an as.character()
   # method for formulas that returns one string where survival's
   # anova.survreglist() indexes the three parts: the comparison of two
-  # survreg (or tobit) fits then fails, whatever the fits.
+  # survreg (or tobit) fits then fails, whatever the fits. Named as the
+  # cause only where that method is the one in force: a formula gives one
+  # string, not three.
   cause <- if (
     inherits(fit_prev, "survreg") &&
       inherits(fit_curr, "survreg") &&
-      isNamespaceLoaded("formula.tools")
+      isNamespaceLoaded("formula.tools") &&
+      length(as.character(stats::formula(fit_curr))) != 3L
   ) {
     c(
       "i" = paste0(
