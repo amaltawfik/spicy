@@ -980,7 +980,12 @@ test_that("p_adjust: the typed view records the adjustment on the adjusted colum
     expect_length(m1_meta$p_unadjusted, nrow(st$body))
     rows <- match(names(raw1), st$body$.variable)
     expect_false(anyNA(rows))
-    expect_equal(m1_meta$p_unadjusted[rows], unname(raw1), tolerance = 1e-10)
+    # The intercept, outside the family, has no adjusted cell beside p.
+    expected <- unname(raw1)
+    if (identical(target, "p_adj")) {
+      expected[[1L]] <- NA_real_
+    }
+    expect_equal(m1_meta$p_unadjusted[rows], expected, tolerance = 1e-10)
     # The raw p column beside p_adj carries no adjustment.
     if (identical(target, "p_adj")) {
       raw_meta <- Filter(function(m) identical(m$token, "p"), st$col_meta)
@@ -1051,4 +1056,131 @@ test_that("p_adj reaches the panels of a stack and the univariable screen", {
     output = "data.frame"
   )
   expect_true(any(grepl("p adj.", names(uv), fixed = TRUE)))
+})
+
+test_that("p_adj: a row outside the adjusted family has no adjusted cell", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  raw <- summary(fit)$coefficients[, 4L]
+  df <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj"),
+    output = "data.frame"
+  )
+  icpt <- df$variable == "(Intercept)"
+  expect_true(is.na(df[["p adj."]][icpt]))
+  expect_equal(df$p[icpt], unname(raw[["(Intercept)"]]), tolerance = 1e-10)
+  out <- capture.output(print(table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj"),
+    stars = c("*" = raw[["(Intercept)"]] + 0.001)
+  )))
+  row <- out[grepl("^ \\(Intercept\\)", out)]
+  expect_length(row, 1L)
+  # The blank cell, after the raw p-value, and the star of that p-value.
+  p_txt <- sub(
+    "^0",
+    "",
+    formatC(raw[["(Intercept)"]], format = "f", digits = 3)
+  )
+  expect_match(row, paste0(p_txt, " *$"))
+  expect_match(row, "*", fixed = TRUE)
+  # The cut-points of an ordinal model, outside the family too.
+  pol <- suppressMessages(MASS::polr(
+    Sat ~ Infl + Type,
+    weights = Freq,
+    data = MASS::housing,
+    Hess = TRUE
+  ))
+  d2 <- table_regression(
+    pol,
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj"),
+    output = "data.frame"
+  )
+  thr <- d2$variable %in% "Thresholds" & grepl("|", d2$level, fixed = TRUE)
+  expect_identical(sum(thr), 2L)
+  expect_true(all(is.na(d2[["p adj."]][thr])))
+  expect_false(anyNA(d2$p[thr]))
+  # The machine outputs keep no trace of the flag.
+  lg <- table_regression(fit, p_adjust = "holm", output = "long")
+  expect_false("p_in_family" %in% names(lg))
+})
+
+test_that("p_adj: every column of adjusted p-values says so", {
+  skip_on_cran()
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  cols <- c("b", "p", "p_adj", "ame", "ame_p")
+  df <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = cols,
+    output = "data.frame"
+  )
+  expect_identical(names(df)[5:9], c("B", "p", "p adj.", "AME", "p adj..2"))
+  tb <- table_regression(fit, p_adjust = "holm", show_columns = cols)
+  head <- capture.output(print(tb))[[3L]]
+  expect_identical(
+    lengths(regmatches(head, gregexpr("p adj.", head, fixed = TRUE))),
+    2L
+  )
+  # column_labels renames them, and the note names each as it is headed.
+  cl <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = cols,
+    column_labels = c(p = "p (raw)", p_adj = "p (Holm)", ame_p = "AME p (Holm)")
+  )
+  note <- attr(cl, "note")
+  expect_match(
+    note,
+    "p (Holm): p-values adjusted for 2 tests (Holm method). p (raw): unadjusted",
+    fixed = TRUE
+  )
+  expect_match(note, "AME p-values adjusted for 2 tests", fixed = TRUE)
+  expect_no_match(note, "p adj.", fixed = TRUE)
+  expect_true(
+    "AME p (Holm)" %in% names(as.data.frame(cl))
+  )
+  # Without p_adj, the AME column keeps its "p".
+  plain <- table_regression(
+    fit,
+    p_adjust = "holm",
+    show_columns = c("b", "p", "ame", "ame_p"),
+    output = "data.frame"
+  )
+  expect_identical(names(plain)[5:8], c("B", "p", "AME", "p.2"))
+})
+
+test_that("p_adj: column_labels reach the note in French and in a stack", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + hp, data = mtcars)
+  m2 <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  st <- table_regression(
+    list(m1, m2),
+    p_adjust = "holm",
+    show_columns = c("b", "p", "p_adj"),
+    column_labels = c(p_adj = "p (Holm)"),
+    layout = "stacked"
+  )
+  expect_match(
+    attr(st, "note"),
+    "p (Holm): p-values adjusted within each model",
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  fr <- attr(
+    table_regression(
+      m1,
+      p_adjust = "holm",
+      show_columns = c("b", "p", "p_adj"),
+      column_labels = c(p_adj = "p (Holm)")
+    ),
+    "note"
+  )
+  expect_match(fr, "p (Holm)\u00A0: valeurs\u00A0p ajust", fixed = TRUE)
+  expect_no_match(fr, "p aj.", fixed = TRUE)
 })

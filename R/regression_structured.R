@@ -1600,6 +1600,11 @@ build_structured_body <- function(
     if (!is.null(val) && length(val) == 1L) {
       row[[e$name]] <- as.numeric(val)
     }
+    # Outside the adjusted family, the `p_adj` cell is blank (build_body_row()).
+    if (isTRUE(cs$token == "p_adj") && isFALSE(long_row$p_in_family[1L])) {
+      row[[e$name]] <- NA_real_
+      next
+    }
     # Variance-component cells the console en-dashes: the statistic
     # applies to the row but no number expresses it -- either because it
     # is not computable for that component, or because `re_columns`

@@ -185,6 +185,7 @@ output_long <- function(aligned, note = NULL) {
     )
   )
   long$order_idx <- NULL
+  long$p_in_family <- NULL
   # The hypothesis of the partial rows' test, then whether the estimate is
   # exponentiated, last, as in tidy().
   long$exponentiated <- .reg_long_exponentiated(long)

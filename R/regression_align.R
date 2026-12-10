@@ -264,6 +264,9 @@ align_frames <- function(
         # The p-value before `p_adjust` (the p-value itself on the rows
         # outside the family), dropped below without an adjustment.
         p_unadjusted = .reg_p_unadjusted(cf),
+        # Whether `p_adjust` reached the row (apply_p_adjust_to_frame_coefs());
+        # dropped below without an adjustment, and from the long output.
+        p_in_family = (cf$p_in_family %||% logical(nrow(cf))) %in% TRUE,
         test_type = test_type_col,
         # The hypothesis of a partial row's test (`partial_type`), "II" or
         # "III"; NA on every other row.
@@ -351,6 +354,7 @@ align_frames <- function(
   # tables.
   if (!adjusted) {
     coefs_long$p_unadjusted <- NULL
+    coefs_long$p_in_family <- NULL
   }
 
   # ---- Build legacy-shape fit_stats from frames -------------------------

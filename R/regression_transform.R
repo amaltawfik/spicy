@@ -33,6 +33,9 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method) {
     !((coefs$is_intercept %||% FALSE) %in% TRUE) &
     !coefs$is_ref &
     !is.na(coefs$p_value)
+  # Whether the row is in a family the adjustment reaches: the `p_adj`
+  # column leaves the other rows blank (their p-value is unadjusted).
+  coefs$p_in_family <- family_mask
 
   if (!any(family_mask)) {
     return(coefs)

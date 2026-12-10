@@ -1258,6 +1258,11 @@ build_column_spec <- function(
           nzchar(stat_hdr)
       ) {
         stat_hdr
+      } else if (
+        tk %in% c("ame_p", "rmst_p", "risk_diff_p") && "p_adj" %in% show_columns
+      ) {
+        # Beside `p_adj`, every column of adjusted p-values says so.
+        lab("header_p_adj")
       } else {
         desc$header_short
       }
@@ -1716,6 +1721,11 @@ format_cell_value <- function(
   # A long frame built without the raw p-value reads the p-value itself.
   if (identical(field, "p_unadjusted") && is.null(val)) {
     val <- long_row$p_value[1]
+  }
+  # A row outside the adjusted family (an intercept, a cut-point) has no
+  # adjusted p-value: its `p_adj` cell is blank.
+  if (identical(tk, "p_adj") && isFALSE(long_row$p_in_family[1])) {
+    return("")
   }
   # Per-row N: integer, and BLANK (not en-dash) when absent -- an NA
   # here means "same fit as the block first row", not "no value
