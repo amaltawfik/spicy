@@ -40,6 +40,7 @@ as_regression_frame.lm <- function(
   ...
 ) {
   .refuse_inherited_subclass(fit)
+  .require_lm_model_frame(fit)
   # Profile CIs are model-based likelihood quantities (MASS::confint.glm);
   # a robust / resampling vcov takes precedence -- its Wald CIs are used --
   # so only profile under a model-based vcov. Mirrors the polr / clm
@@ -102,6 +103,42 @@ as_regression_frame.lm <- function(
 #' @export
 as_regression_frame.glm <- function(fit, ...) {
   as_regression_frame.lm(fit, ...)
+}
+
+# A fit without its model frame (`lm(..., model = FALSE)`) rebuilds it
+# from the data its call names: data that no longer exists is refused
+# here, with what to do, instead of the base error of model.frame().
+.require_lm_model_frame <- function(fit, call = rlang::caller_env()) {
+  if (!is.null(fit$model)) {
+    return(invisible(NULL))
+  }
+  ok <- tryCatch(
+    {
+      stats::model.frame(fit)
+      TRUE
+    },
+    error = function(e) conditionMessage(e)
+  )
+  if (isTRUE(ok)) {
+    return(invisible(NULL))
+  }
+  data_name <- deparse1(stats::getCall(fit)$data %||% quote(data))
+  spicy_abort(
+    c(
+      sprintf(
+        "The `%s` model has no model frame, and its data `%s` cannot be read.",
+        class(fit)[1L],
+        data_name
+      ),
+      "x" = ok,
+      "i" = paste0(
+        "Refit it with its model frame (`model = TRUE`, the default), or ",
+        "keep its data where the model was fitted."
+      )
+    ),
+    class = "spicy_invalid_data",
+    call = call
+  )
 }
 
 

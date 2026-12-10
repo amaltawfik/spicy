@@ -587,3 +587,21 @@ test_that("lm bootstrap runs and reports finite resampled SEs", {
   expect_true(all(is.finite(s$body$SE[rows])))
   expect_match(attr(out, "note"), "bootstrap", ignore.case = TRUE)
 })
+
+test_that("a model without its model frame or its data is refused", {
+  skip_on_cran()
+  e <- new.env()
+  local(
+    {
+      gone <- data.frame(y = stats::rnorm(20), x = stats::rnorm(20))
+      m <- stats::lm(y ~ x, gone, model = FALSE)
+    },
+    envir = e
+  )
+  rm(list = "gone", envir = e)
+  expect_error(
+    table_regression(e$m),
+    "has no model frame, and its data `gone` cannot be read",
+    class = "spicy_invalid_data"
+  )
+})
