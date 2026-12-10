@@ -732,6 +732,7 @@ export_continuous_lm_table <- function(
   decimal_mark = ".",
   excel_path,
   excel_sheet,
+  excel_append = FALSE,
   clipboard_delim,
   word_path,
   word_template = NULL,
@@ -749,6 +750,7 @@ export_continuous_lm_table <- function(
   # table function the user called.
   if (identical(output, "excel")) {
     .check_output_path(excel_path, output, call = call)
+    validate_logical_scalar(excel_append, "excel_append", call = call)
   }
   if (identical(output, "word")) {
     .check_output_path(word_path, output, call = call)
@@ -1354,7 +1356,13 @@ export_continuous_lm_table <- function(
       # names the grouping variable, which nothing else in the
       # document states.
       ft <- .spicy_ft_word_caption(ft, title)
-      return(.spicy_save_docx(ft, word_path, word_template, word_append))
+      return(.spicy_save_docx(
+        ft,
+        word_path,
+        word_template,
+        word_append,
+        call = call
+      ))
     }
 
     # Tag with the shared `spicy_flextable` sub-class + stash the raw
@@ -1394,8 +1402,14 @@ export_continuous_lm_table <- function(
       list(which(col_keys %in% mean_keys), if (has_ci) ci_j)
     )
 
-    wb <- openxlsx2::wb_workbook()
-    wb <- openxlsx2::wb_add_worksheet(wb, excel_sheet)
+    xl <- .spicy_excel_workbook(
+      excel_path,
+      excel_sheet,
+      excel_append,
+      call = call
+    )
+    wb <- xl$wb
+    excel_sheet <- xl$sheet
     # Same title the console prints -- for a by-table it names the
     # grouping variable, which nothing else in the sheet states.
     if (!is.null(title) && nzchar(title)) {

@@ -60,6 +60,7 @@ table_regression(
     "clipboard", "word"),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\\t",
   word_path = NULL,
   word_template = NULL,
@@ -926,13 +927,34 @@ tables); \code{"excel"} (writes to \code{excel_path}); \code{"clipboard"}
 
 \item{excel_path}{File path for \code{output = "excel"}, ending in
 \code{".xlsx"}, in a directory that exists. Default \code{NULL} (required when
-\code{output = "excel"}). A file already at that path is replaced: each
-call writes a new workbook.}
+\code{output = "excel"}). A file already at that path is replaced, unless
+\code{excel_append = TRUE}.}
 
 \item{excel_sheet}{Sheet name when writing to Excel. \code{NULL} (the
-default) uses \code{"Regression"}. The workbook holds this one sheet: a
-second call with the same \code{excel_path} replaces the file and does
-not add a sheet.}
+default) uses \code{"Regression"}. A name Excel does not accept is an
+error, and \code{excel_append = TRUE} adds the sheet to an existing
+workbook (see \code{\link[=table_categorical]{table_categorical()}}).}
+
+\item{excel_append}{Logical. \code{FALSE} (the default) writes a new
+workbook, replacing any file at \code{excel_path}. \code{TRUE} adds the table
+to the workbook at \code{excel_path}, on a new sheet after the others.
+Tables of different functions can share one workbook this way. If no
+file exists yet, it is created.
+
+The workbook is read and written back by openxlsx2. The sheets
+already there keep their cells, formulas, cell styles and column
+widths, and a pivot table keeps its definition: checked on such a
+workbook, the XML of each sheet already there comes back unchanged.
+A feature openxlsx2 does not read is not guaranteed to survive.
+
+When the workbook already has a sheet of that name (compared without
+regard to case, as Excel does), the new sheet takes the suffix
+\code{" (2)"}, \code{" (3)"}, and so on, as Excel names a copied sheet; the
+name is shortened first so that it stays within 31 characters. For
+the default name this is silent; a name given in \code{excel_sheet} is
+renamed with a warning (class \code{spicy_renamed_sheet}) that names the
+sheet written. A file open in Excel cannot be written: close it
+first.}
 
 \item{clipboard_delim}{Field delimiter for
 \code{output = "clipboard"}. Default \code{"\\t"} (tab-separated, pastes

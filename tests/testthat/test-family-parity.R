@@ -2857,6 +2857,19 @@ test_that("every file output of the family returns its path, invisibly", {
     expect_false(res$visible, info = paste(fn, "excel"))
     expect_identical(res$value, xl, info = paste(fn, "excel"))
     expect_true(file.exists(xl), info = paste(fn, "excel"))
+    # `excel_append = TRUE` adds a second sheet to the same workbook.
+    res <- withVisible(
+      builders[[fn]]("excel", excel_path = xl, excel_append = TRUE)
+    )
+    expect_false(res$visible, info = paste(fn, "excel_append"))
+    expect_identical(res$value, xl, info = paste(fn, "excel_append"))
+    sheets <- openxlsx2::wb_get_sheet_names(openxlsx2::wb_load(xl))
+    expect_length(sheets, 2L)
+    expect_identical(
+      unname(sheets[[2L]]),
+      paste(sheets[[1L]], "(2)"),
+      info = paste(fn, "excel_append")
+    )
     wd <- file.path(dir, paste0(fn, ".docx"))
     res <- withVisible(builders[[fn]]("word", word_path = wd))
     expect_false(res$visible, info = paste(fn, "word"))
@@ -2904,6 +2917,22 @@ test_that("every file output of the family returns its path, invisibly", {
   )
   for (fn in writers) {
     expect_identical(formals(get(fn, envir = ns))$word_append, FALSE, info = fn)
+  }
+  # The same for Excel and `excel_append`.
+  xl_writers <- Filter(
+    function(fn) {
+      f <- get(fn, envir = ns)
+      is.function(f) && "excel_path" %in% names(formals(f))
+    },
+    getNamespaceExports("spicy")
+  )
+  expect_setequal(xl_writers, writers)
+  for (fn in xl_writers) {
+    expect_identical(
+      formals(get(fn, envir = ns))$excel_append,
+      FALSE,
+      info = fn
+    )
   }
 })
 
@@ -3333,6 +3362,9 @@ test_that("an argument typed with no effect warns, naming only itself", {
     w <- ignored(calls[[fn]](excel_path = path_xlsx))
     expect_length(w, 1L)
     expect_match(w, "`excel_path` is ignored", fixed = TRUE, info = fn)
+    w <- ignored(calls[[fn]](excel_append = TRUE))
+    expect_length(w, 1L)
+    expect_match(w, "`excel_append` is ignored", fixed = TRUE, info = fn)
   }
   expect_false(file.exists(path_docx))
   expect_false(file.exists(path_xlsx))

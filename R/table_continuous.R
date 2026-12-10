@@ -310,11 +310,11 @@
 #'   - `"word"` (requires `flextable` and `officer`)
 #' @param excel_path File path for `output = "excel"`, ending in
 #'   `".xlsx"`, in a directory that exists. A file already at that path
-#'   is replaced: each call writes a new workbook.
+#'   is replaced, unless `excel_append = TRUE`.
 #' @param excel_sheet Sheet name for `output = "excel"`. `NULL` (the
-#'   default) uses `"Descriptives"`. The workbook holds this one sheet: a
-#'   second call with the same `excel_path` replaces the file and does
-#'   not add a sheet.
+#'   default) uses `"Descriptives"`. A name Excel does not accept is an
+#'   error, and `excel_append = TRUE` adds the sheet to an existing
+#'   workbook (see [table_categorical()]).
 #' @param clipboard_delim Delimiter for `output = "clipboard"`
 #'   (default: `"\t"`). A cell holding the delimiter itself, a double
 #'   quote or a line break is quoted RFC 4180-style, so the grid
@@ -963,6 +963,7 @@ table_continuous <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -1033,7 +1034,7 @@ table_continuous <- function(
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.
   if (is.null(excel_sheet)) {
-    excel_sheet <- spicy_str("excel_sheet_continuous")
+    excel_sheet <- .excel_default_sheet("excel_sheet_continuous")
   }
   # `missing()` must be read BEFORE the enum is resolved: an explicit
   # `test` is sovereign (no automatic switch to the rank family), and
@@ -2121,6 +2122,7 @@ table_continuous <- function(
         title = .continuous_title(by_note),
         excel_path = excel_path,
         excel_sheet = excel_sheet,
+        excel_append = excel_append,
         clipboard_delim = clipboard_delim,
         word_path = word_path,
         word_template = word_template,
@@ -4196,6 +4198,7 @@ export_desc_table <- function(
   untitled = FALSE,
   excel_path,
   excel_sheet,
+  excel_append = FALSE,
   clipboard_delim,
   word_path,
   word_template = NULL,
@@ -4230,6 +4233,7 @@ export_desc_table <- function(
   # table function the user called.
   if (output == "excel") {
     .check_output_path(excel_path, output, call = call)
+    validate_logical_scalar(excel_append, "excel_append", call = call)
   }
   if (output == "word") {
     .check_output_path(word_path, output, call = call)
@@ -4841,7 +4845,13 @@ export_desc_table <- function(
     if (output == "word") {
       # Same title the console prints, from the same helper.
       ft <- .spicy_ft_word_caption(ft, title)
-      return(.spicy_save_docx(ft, word_path, word_template, word_append))
+      return(.spicy_save_docx(
+        ft,
+        word_path,
+        word_template,
+        word_append,
+        call = call
+      ))
     }
 
     # Same title the console prints, from the same helper.
@@ -4883,8 +4893,14 @@ export_desc_table <- function(
       )
     }
 
-    wb <- openxlsx2::wb_workbook()
-    wb <- openxlsx2::wb_add_worksheet(wb, excel_sheet)
+    xl <- .spicy_excel_workbook(
+      excel_path,
+      excel_sheet,
+      excel_append,
+      call = call
+    )
+    wb <- xl$wb
+    excel_sheet <- xl$sheet
 
     # Same title the console prints, from the same helper, then the
     # two header rows two lines below; an untitled table starts on the

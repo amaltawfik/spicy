@@ -290,6 +290,14 @@
 #'       \item \code{spicy_bad_authors} -- the `authors` argument of
 #'         [code_book()] has none of its accepted shapes. Signaled
 #'         together with \code{spicy_invalid_input}.
+#'       \item \code{spicy_invalid_sheet_name} -- `excel_sheet` is not a
+#'         sheet name Excel accepts (empty, longer than 31 characters,
+#'         holding one of `[ ] : * ? /` or a backslash, starting or
+#'         ending with an apostrophe, or `"History"`). Signaled together
+#'         with \code{spicy_invalid_input}.
+#'       \item \code{spicy_file_locked} -- the file at `excel_path` cannot
+#'         be written: it is open in Excel or another program, or
+#'         read-only.
 #'       \item \code{spicy_label_collision} -- a label a summary table
 #'         adds (the row or column of missing values, the margin, a base
 #'         row, the `Overall` row) would be displayed beside a level, a
@@ -388,6 +396,11 @@
 #'         together with \code{spicy_passthrough}.
 #'       \item \code{spicy_summary_failed} -- [varlist()] could not
 #'         summarize one column; the rest of the table is fine.
+#'       \item \code{spicy_renamed_sheet} -- `excel_append = TRUE` added
+#'         the table to a workbook that already has a sheet of the
+#'         `excel_sheet` typed, and wrote it on a sheet of that name
+#'         followed by `" (2)"`, `" (3)"`, ...; the condition carries the
+#'         name written in `sheet`.
 #'       \item \code{spicy_renamed_column} -- a user data column or
 #'         factor level collided with a spicy-internal name and was
 #'         auto-renamed to preserve the data (emitted by

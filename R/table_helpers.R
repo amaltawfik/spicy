@@ -1368,6 +1368,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 .OUTPUT_SCOPED_ARGS <- list(
   excel_path = "excel",
   excel_sheet = "excel",
+  excel_append = "excel",
   add_multilevel_header = "excel",
   indent_text_excel_clipboard = c("excel", "clipboard"),
   clipboard_delim = "clipboard",

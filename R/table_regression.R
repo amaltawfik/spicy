@@ -1533,12 +1533,12 @@
 #'   `word_path`).
 #' @param excel_path File path for `output = "excel"`, ending in
 #'   `".xlsx"`, in a directory that exists. Default `NULL` (required when
-#'   `output = "excel"`). A file already at that path is replaced: each
-#'   call writes a new workbook.
+#'   `output = "excel"`). A file already at that path is replaced, unless
+#'   `excel_append = TRUE`.
 #' @param excel_sheet Sheet name when writing to Excel. `NULL` (the
-#'   default) uses `"Regression"`. The workbook holds this one sheet: a
-#'   second call with the same `excel_path` replaces the file and does
-#'   not add a sheet.
+#'   default) uses `"Regression"`. A name Excel does not accept is an
+#'   error, and `excel_append = TRUE` adds the sheet to an existing
+#'   workbook (see [table_categorical()]).
 #' @param clipboard_delim Field delimiter for
 #'   `output = "clipboard"`. Default `"\t"` (tab-separated, pastes
 #'   cleanly into Excel / Google Sheets / Word). The clipboard
@@ -1995,6 +1995,7 @@ table_regression <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -3100,7 +3101,14 @@ table_regression <- function(
 
   # Phase F -- output-dependent resource validation (file paths,
   # optional packages). Fires only for the selected output.
-  validate_output_resources(output, excel_path, word_path, word_append)
+  validate_output_resources(
+    output,
+    excel_path,
+    word_path,
+    word_append,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append
+  )
 
   # ====================================================================
   # End of validation cascade. Recycle vcov / cluster across models.
@@ -4615,17 +4623,23 @@ table_regression <- function(
   # layout the display alignment is the exploded pseudo-model one,
   # while tidy() / output = "long" read the original long frame
   # (as_structured() mirrors the display, via the rendered table).
-  dispatch_regression_output(
-    rendered = rendered,
-    aligned = aligned_data,
-    output = output,
-    excel_path = excel_path,
-    excel_sheet = excel_sheet,
-    clipboard_delim = clipboard_delim,
-    word_path = word_path,
-    word_template = word_template,
-    word_append = word_append,
-    labels = var_labs$terms
+  # The errors of the writers (a locked file, a template that is not
+  # there) name this function, not the engine that raised them.
+  .with_public_call(
+    dispatch_regression_output(
+      rendered = rendered,
+      aligned = aligned_data,
+      output = output,
+      excel_path = excel_path,
+      excel_sheet = excel_sheet,
+      excel_append = excel_append,
+      clipboard_delim = clipboard_delim,
+      word_path = word_path,
+      word_template = word_template,
+      word_append = word_append,
+      labels = var_labs$terms
+    ),
+    public_call
   )
 }
 

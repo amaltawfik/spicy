@@ -220,9 +220,9 @@
 #'   function. A string in `I()` is markup of the output, passed to it
 #'   unescaped, as in [table_categorical()].
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the default)
-#'   uses `"Multiple responses"`. The workbook holds this one sheet: a
-#'   second call with the same `excel_path` replaces the file and does
-#'   not add a sheet.
+#'   uses `"Multiple responses"`. A name Excel does not accept is an
+#'   error, and `excel_append = TRUE` adds the sheet to an existing
+#'   workbook (see [table_categorical()]).
 #' @param word_path File path for `output = "word"`. Defaults to `NULL`.
 #'
 #' @return Depends on `output`:
@@ -582,6 +582,7 @@ table_multiresponse <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -620,7 +621,7 @@ table_multiresponse <- function(
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
   if (is.null(excel_sheet)) {
-    excel_sheet <- spicy_str("excel_sheet_multiresponse")
+    excel_sheet <- .excel_default_sheet("excel_sheet_multiresponse")
   }
   boot_n_explicit <- !missing(boot_n)
   statistic_explicit <- !missing(statistic)
@@ -1128,6 +1129,7 @@ table_multiresponse <- function(
       untitled = is.null(title_txt) || !nzchar(title_txt),
       excel_path = excel_path,
       excel_sheet = excel_sheet,
+      excel_append = excel_append,
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,

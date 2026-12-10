@@ -39,6 +39,7 @@ dispatch_regression_output <- function(
   output = "default",
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -68,7 +69,7 @@ dispatch_regression_output <- function(
     tinytable = output_tinytable(rendered),
     gt = output_gt(rendered),
     flextable = output_flextable(rendered),
-    excel = output_excel(rendered, excel_path, excel_sheet),
+    excel = output_excel(rendered, excel_path, excel_sheet, excel_append),
     clipboard = output_clipboard(rendered, clipboard_delim),
     word = output_word(rendered, word_path, word_template, word_append),
     # nocov start -- defensive: match.arg() above forbids any other
@@ -2404,10 +2405,15 @@ knit_print.spicy_flextable <- function(x, ...) {
 
 # ---- excel ---------------------------------------------------------------
 
-output_excel <- function(rendered, excel_path, excel_sheet) {
+output_excel <- function(
+  rendered,
+  excel_path,
+  excel_sheet,
+  excel_append = FALSE
+) {
   # Decision 16: NULL resolves to the registry sheet name.
   if (is.null(excel_sheet)) {
-    excel_sheet <- spicy_str("excel_sheet_regression")
+    excel_sheet <- .excel_default_sheet("excel_sheet_regression")
   }
   if (!spicy_pkg_available("openxlsx2")) {
     # nocov start
@@ -2466,8 +2472,9 @@ output_excel <- function(rendered, excel_path, excel_sheet) {
   has_model_spanner <- !is.null(spanners) && length(spanners) > 0L
   has_ci_spanner <- length(ci_spanners) > 0L
 
-  wb <- openxlsx2::wb_workbook()
-  wb <- openxlsx2::wb_add_worksheet(wb, sheet = excel_sheet)
+  xl <- .spicy_excel_workbook(excel_path, excel_sheet, excel_append)
+  wb <- xl$wb
+  excel_sheet <- xl$sheet
 
   start_row <- 1L
   if (!is.null(title) && nzchar(title)) {

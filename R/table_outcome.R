@@ -48,7 +48,11 @@
 # NULL` in the signature, resolved from the registry here, so the
 # \usage line stays clean and the name can follow the table language).
 .outcome_excel_sheet <- function(excel_sheet) {
-  if (is.null(excel_sheet)) spicy_str("excel_sheet_outcome") else excel_sheet
+  if (is.null(excel_sheet)) {
+    .excel_default_sheet("excel_sheet_outcome")
+  } else {
+    excel_sheet
+  }
 }
 
 # Internal: the two sentences an outcome table owes its reader.
@@ -753,9 +757,9 @@ abort_outcome_by_renamed <- function() {
 #'   table with its numbers, `"long"` the compute frame with every
 #'   statistic, as in [table_continuous()]; see *Value*.
 #' @param excel_sheet Sheet name for `output = "excel"`. `NULL` (the
-#'   default) uses `"Outcome"`. The workbook holds this one sheet: a
-#'   second call with the same `excel_path` replaces the file and does
-#'   not add a sheet.
+#'   default) uses `"Outcome"`. A name Excel does not accept is an error,
+#'   and `excel_append = TRUE` adds the sheet to an existing workbook (see
+#'   [table_categorical()]).
 #' @param user_na Logical. If `TRUE` (the default), declared missing
 #'   values are treated as missing: those of the outcome leave its
 #'   statistics and are disclosed in the table note (`Declared missing
@@ -874,6 +878,7 @@ table_outcome <- function(
   indent_text_excel_clipboard = strrep("\u00A0", 6),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -1484,6 +1489,7 @@ table_outcome <- function(
       title = .outcome_title(outcome_note),
       excel_path = excel_path,
       excel_sheet = excel_sheet,
+      excel_append = excel_append,
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,

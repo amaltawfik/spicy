@@ -18,7 +18,10 @@ test_that("the title names the outcome and nothing else", {
 
 test_that("the Excel sheet name is resolved from the registry", {
   # Decision 16: `excel_sheet = NULL` keeps the \usage line clean.
-  expect_identical(spicy:::.outcome_excel_sheet(NULL), "Outcome")
+  # The default carries its mark: appended twice, it is renamed silently.
+  default <- spicy:::.outcome_excel_sheet(NULL)
+  expect_identical(as.vector(default), "Outcome")
+  expect_true(attr(default, "spicy_default_sheet"))
   expect_identical(spicy:::.outcome_excel_sheet("Mine"), "Mine")
 })
 

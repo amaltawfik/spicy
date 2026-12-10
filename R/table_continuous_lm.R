@@ -455,11 +455,11 @@
 #'   - `"word"` (requires `flextable` and `officer`)
 #' @param excel_path File path for `output = "excel"`, ending in
 #'   `".xlsx"`, in a directory that exists. A file already at that path
-#'   is replaced: each call writes a new workbook.
+#'   is replaced, unless `excel_append = TRUE`.
 #' @param excel_sheet Sheet name for `output = "excel"`. `NULL` (the
-#'   default) uses `"Linear models"`. The workbook holds this one sheet: a
-#'   second call with the same `excel_path` replaces the file and does
-#'   not add a sheet.
+#'   default) uses `"Linear models"`. A name Excel does not accept is an
+#'   error, and `excel_append = TRUE` adds the sheet to an existing
+#'   workbook (see [table_categorical()]).
 #' @param clipboard_delim Delimiter for `output = "clipboard"` (default:
 #'   `"\t"`). A cell holding the delimiter itself, a double quote or a
 #'   line break is quoted RFC 4180-style, so the grid survives whatever
@@ -1241,6 +1241,7 @@ table_continuous_lm <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -1312,7 +1313,7 @@ table_continuous_lm <- function(
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.
   if (is.null(excel_sheet)) {
-    excel_sheet <- spicy_str("excel_sheet_continuous_lm")
+    excel_sheet <- .excel_default_sheet("excel_sheet_continuous_lm")
   }
   vcov <- spicy_match_arg(vcov)
   if (boot_n_explicit && !identical(vcov, "bootstrap")) {
@@ -2014,6 +2015,7 @@ table_continuous_lm <- function(
     decimal_mark = decimal_mark,
     excel_path = excel_path,
     excel_sheet = excel_sheet,
+    excel_append = excel_append,
     clipboard_delim = clipboard_delim,
     word_path = word_path,
     word_template = word_template,

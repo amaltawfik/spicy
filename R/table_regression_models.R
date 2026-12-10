@@ -1034,6 +1034,7 @@
   "output",
   "excel_path",
   "excel_sheet",
+  "excel_append",
   "clipboard_delim",
   "word_path",
   "word_template",

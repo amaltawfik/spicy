@@ -950,6 +950,7 @@ table_continuous_svy <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -1658,6 +1659,7 @@ table_continuous_svy <- function(
       title = .continuous_title(by_note),
       excel_path = excel_path,
       excel_sheet = excel_sheet,
+      excel_append = excel_append,
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
@@ -1739,7 +1741,7 @@ table_continuous_svy <- function(
   }
   list(
     excel_sheet = if (is.null(excel_sheet)) {
-      spicy_str(excel_key)
+      .excel_default_sheet(excel_key)
     } else {
       excel_sheet
     },

@@ -210,11 +210,13 @@ table_stack <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE
 ) {
+  public_call <- sys.call()
   output <- spicy_match_arg(output)
   validate_caption_arg(title, "title")
   .check_note_args(note, note_add, note_source)
@@ -222,25 +224,38 @@ table_stack <- function(
   note_add <- .note_raw_arg(note_add)
   note_source <- .note_raw_arg(note_source)
   .warn_ignored_output_args(output, names(match.call()))
-  validate_output_resources(output, excel_path, word_path, word_append)
+  validate_output_resources(
+    output,
+    excel_path,
+    word_path,
+    word_append,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append
+  )
   tables <- rlang::list2(...)
   .stack_check_tables(tables)
   .stack_check_compatible(tables)
-  .table_stack_impl(
-    unname(tables),
-    .stack_panel_labels(tables, names(tables), panel_labels),
-    title = .stack_title(tables, title),
-    note = note,
-    note_add = note_add,
-    note_source = note_source,
-    note_extra = NULL,
-    output = output,
-    excel_path = excel_path,
-    excel_sheet = excel_sheet,
-    clipboard_delim = clipboard_delim,
-    word_path = word_path,
-    word_template = word_template,
-    word_append = word_append
+  # The errors of the writers (a locked file, a template that is not
+  # there) name this function, not the engine that raised them.
+  .with_public_call(
+    .table_stack_impl(
+      unname(tables),
+      .stack_panel_labels(tables, names(tables), panel_labels),
+      title = .stack_title(tables, title),
+      note = note,
+      note_add = note_add,
+      note_source = note_source,
+      note_extra = NULL,
+      output = output,
+      excel_path = excel_path,
+      excel_sheet = excel_sheet,
+      excel_append = excel_append,
+      clipboard_delim = clipboard_delim,
+      word_path = word_path,
+      word_template = word_template,
+      word_append = word_append
+    ),
+    public_call
   )
 }
 
@@ -721,6 +736,7 @@ table_stack <- function(
   output,
   excel_path,
   excel_sheet,
+  excel_append = FALSE,
   clipboard_delim,
   word_path,
   word_template,
@@ -766,6 +782,7 @@ table_stack <- function(
     output,
     excel_path = excel_path,
     excel_sheet = excel_sheet,
+    excel_append = excel_append,
     clipboard_delim = clipboard_delim,
     word_path = word_path,
     word_template = word_template,
@@ -778,6 +795,7 @@ table_stack <- function(
   output,
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -794,7 +812,7 @@ table_stack <- function(
     tinytable = output_tinytable(st),
     gt = output_gt(st),
     flextable = output_flextable(st),
-    excel = output_excel(st, excel_path, excel_sheet),
+    excel = output_excel(st, excel_path, excel_sheet, excel_append),
     clipboard = output_clipboard(st, clipboard_delim),
     word = output_word(st, word_path, word_template, word_append)
   )

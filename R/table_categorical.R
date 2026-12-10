@@ -1498,11 +1498,32 @@
 #'   statistic columns become empty strings (the columns become text).
 #' @param excel_path Path for `output = "excel"`, ending in `".xlsx"`, in
 #'   a directory that exists. Defaults to `NULL`. A file already at that
-#'   path is replaced: each call writes a new workbook.
+#'   path is replaced, unless `excel_append = TRUE`.
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the
-#'   default) uses `"Categorical"`. The workbook holds this one sheet: a
-#'   second call with the same `excel_path` replaces the file and does
-#'   not add a sheet.
+#'   default) uses `"Categorical"`. A name Excel does not accept (empty,
+#'   longer than 31 characters, holding one of `[ ] : * ? /` or a
+#'   backslash, starting or ending with an apostrophe, or `"History"`) is
+#'   an error.
+#' @param excel_append Logical. `FALSE` (the default) writes a new
+#'   workbook, replacing any file at `excel_path`. `TRUE` adds the table
+#'   to the workbook at `excel_path`, on a new sheet after the others.
+#'   Tables of different functions can share one workbook this way. If no
+#'   file exists yet, it is created.
+#'
+#'   The workbook is read and written back by openxlsx2. The sheets
+#'   already there keep their cells, formulas, cell styles and column
+#'   widths, and a pivot table keeps its definition: checked on such a
+#'   workbook, the XML of each sheet already there comes back unchanged.
+#'   A feature openxlsx2 does not read is not guaranteed to survive.
+#'
+#'   When the workbook already has a sheet of that name (compared without
+#'   regard to case, as Excel does), the new sheet takes the suffix
+#'   `" (2)"`, `" (3)"`, and so on, as Excel names a copied sheet; the
+#'   name is shortened first so that it stays within 31 characters. For
+#'   the default name this is silent; a name given in `excel_sheet` is
+#'   renamed with a warning (class `spicy_renamed_sheet`) that names the
+#'   sheet written. A file open in Excel cannot be written: close it
+#'   first.
 #' @param clipboard_delim Delimiter for clipboard text export. Defaults
 #'   to `"\t"`. A cell holding the delimiter itself, a double quote or
 #'   a line break is quoted RFC 4180-style, so the grid survives
@@ -2151,6 +2172,7 @@ table_categorical <- function(
   blank_na_wide = FALSE,
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -2177,7 +2199,7 @@ table_categorical <- function(
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.
   if (is.null(excel_sheet)) {
-    excel_sheet <- spicy_str("excel_sheet_categorical")
+    excel_sheet <- .excel_default_sheet("excel_sheet_categorical")
   }
   align <- spicy_match_arg(align)
   test <- spicy_match_arg(test)
@@ -3770,6 +3792,7 @@ table_categorical <- function(
 
     if (output == "excel") {
       .check_output_path(excel_path, output)
+      validate_logical_scalar(excel_append, "excel_append")
       if (!requireNamespace("openxlsx2", quietly = TRUE)) {
         spicy_abort("Install package 'openxlsx2'.", class = "spicy_missing_pkg")
       }
@@ -3782,8 +3805,9 @@ table_categorical <- function(
         .categorical_level_rows_typed(structured)
       )
 
-      wb <- openxlsx2::wb_workbook()
-      wb <- openxlsx2::wb_add_worksheet(wb, excel_sheet)
+      xl <- .spicy_excel_workbook(excel_path, excel_sheet, excel_append)
+      wb <- xl$wb
+      excel_sheet <- xl$sheet
       # Same title the console prints, from the same helper, on the
       # first row; the table starts two rows below (the layout
       # `table_regression()`'s Excel export already uses).
@@ -6120,12 +6144,14 @@ table_categorical <- function(
   # ---------------- excel ----------------
   if (output == "excel") {
     .check_output_path(excel_path, output)
+    validate_logical_scalar(excel_append, "excel_append")
     if (!requireNamespace("openxlsx2", quietly = TRUE)) {
       spicy_abort("Install package 'openxlsx2'.", class = "spicy_missing_pkg")
     }
 
-    wb <- openxlsx2::wb_workbook()
-    wb <- openxlsx2::wb_add_worksheet(wb, excel_sheet)
+    xl <- .spicy_excel_workbook(excel_path, excel_sheet, excel_append)
+    wb <- xl$wb
+    excel_sheet <- xl$sheet
 
     # Same title the console prints (it names the grouping variable,
     # which nothing else in the sheet states), then the two header

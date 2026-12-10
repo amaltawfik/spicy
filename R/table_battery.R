@@ -181,9 +181,9 @@
 #'   as in every table function. A string in `I()` is markup of the
 #'   output, passed to it unescaped, as in [table_categorical()].
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the default)
-#'   uses `"Item battery"`. The workbook holds this one sheet: a second
-#'   call with the same `excel_path` replaces the file and does not add a
-#'   sheet.
+#'   uses `"Item battery"`. A name Excel does not accept is an error, and
+#'   `excel_append = TRUE` adds the sheet to an existing workbook (see
+#'   [table_categorical()]).
 #' @param word_path File path for `output = "word"`. Defaults to `NULL`.
 #'
 #' @return Depends on `output`:
@@ -421,6 +421,7 @@ table_battery <- function(
   ),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
@@ -450,7 +451,7 @@ table_battery <- function(
   output <- spicy_match_arg(output)
   percent_base <- spicy_match_arg(percent_base)
   if (is.null(excel_sheet)) {
-    excel_sheet <- spicy_str("excel_sheet_battery")
+    excel_sheet <- .excel_default_sheet("excel_sheet_battery")
   }
   p_adjust_explicit <- !missing(p_adjust)
   .bat_check_scalars(
@@ -779,6 +780,7 @@ table_battery <- function(
     decimal_mark = decimal_mark,
     excel_path = excel_path,
     excel_sheet = excel_sheet,
+    excel_append = excel_append,
     clipboard_delim = clipboard_delim,
     word_path = word_path,
     word_template = word_template,
@@ -844,6 +846,7 @@ table_battery <- function(
   decimal_mark,
   excel_path,
   excel_sheet,
+  excel_append = FALSE,
   clipboard_delim,
   word_path,
   word_template,
@@ -853,7 +856,8 @@ table_battery <- function(
   class,
   nobs = NULL,
   percent_base = "total",
-  level_headers = NULL
+  level_headers = NULL,
+  call = rlang::caller_env()
 ) {
   cols <- .bat_columns(
     blocks,
@@ -948,6 +952,7 @@ table_battery <- function(
       untitled = is.null(title_txt) || !nzchar(title_txt),
       excel_path = excel_path,
       excel_sheet = excel_sheet,
+      excel_append = excel_append,
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
@@ -955,7 +960,8 @@ table_battery <- function(
       note = note_txt,
       header_layout = .mr_header_layout(cols),
       clipboard_label = "Battery table copied to clipboard.",
-      structured = structured
+      structured = structured,
+      call = call
     ))
   }
 

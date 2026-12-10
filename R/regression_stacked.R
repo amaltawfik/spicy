@@ -83,6 +83,7 @@
   "output",
   "excel_path",
   "excel_sheet",
+  "excel_append",
   "clipboard_delim",
   "word_path",
   "word_template",
@@ -142,6 +143,8 @@
     arg("excel_path"),
     arg("word_path"),
     arg("word_append"),
+    excel_sheet = arg("excel_sheet"),
+    excel_append = arg("excel_append"),
     call = env
   )
 
@@ -376,22 +379,27 @@
     }
   )
 
-  .table_stack_impl(
-    panels,
-    panel_labels,
-    title = title_txt,
-    note = stack_note,
-    note_add = note_add,
-    note_source = note_source,
-    note_extra = extra,
-    output = output,
-    excel_path = arg("excel_path"),
-    excel_sheet = arg("excel_sheet"),
-    clipboard_delim = arg("clipboard_delim"),
-    word_path = arg("word_path"),
-    word_template = arg("word_template"),
-    word_append = arg("word_append"),
-    machine = list(ids = ids, term_order = term_order)
+  # The errors of the writers name table_regression().
+  .with_public_call(
+    .table_stack_impl(
+      panels,
+      panel_labels,
+      title = title_txt,
+      note = stack_note,
+      note_add = note_add,
+      note_source = note_source,
+      note_extra = extra,
+      output = output,
+      excel_path = arg("excel_path"),
+      excel_sheet = arg("excel_sheet"),
+      excel_append = arg("excel_append"),
+      clipboard_delim = arg("clipboard_delim"),
+      word_path = arg("word_path"),
+      word_template = arg("word_template"),
+      word_append = arg("word_append"),
+      machine = list(ids = ids, term_order = term_order)
+    ),
+    public_call
   )
 }
 

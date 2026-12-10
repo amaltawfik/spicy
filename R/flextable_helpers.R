@@ -568,7 +568,8 @@
 .spicy_word_doc <- function(
   word_template = NULL,
   word_path = NULL,
-  word_append = FALSE
+  word_append = FALSE,
+  call = rlang::caller_env()
 ) {
   if (.spicy_word_appends(word_path, word_append)) {
     if (!is.null(word_template) && nzchar(word_template)) {
@@ -588,7 +589,8 @@
   if (!file.exists(word_template)) {
     spicy_abort(
       sprintf("`word_template` file does not exist: %s", word_template),
-      class = "spicy_invalid_input"
+      class = "spicy_invalid_input",
+      call = call
     )
   }
   officer::read_docx(path = word_template)
@@ -601,7 +603,8 @@
   ft,
   word_path,
   word_template = NULL,
-  word_append = FALSE
+  word_append = FALSE,
+  call = rlang::caller_env()
 ) {
   if (
     (is.null(word_template) || !nzchar(word_template)) &&
@@ -610,7 +613,7 @@
     flextable::save_as_docx(ft, path = word_path)
   } else {
     doc <- flextable::body_add_flextable(
-      .spicy_word_doc(word_template, word_path, word_append),
+      .spicy_word_doc(word_template, word_path, word_append, call = call),
       value = ft,
       align = "center"
     )

@@ -503,3 +503,458 @@ test_that(".xl_cell() writes a number Excel shows as the console does, or text",
   expect_null(cell("", 1, spec2))
   expect_null(cell(NA_character_, 1, spec2))
 })
+
+# ---- excel_append: several tables in one workbook ---------------------------
+
+.xa_sheets <- function(path) {
+  unname(openxlsx2::wb_get_sheet_names(openxlsx2::wb_load(path)))
+}
+.xa_read <- function(path, sheet) {
+  openxlsx2::read_xlsx(path, sheet = sheet, col_names = FALSE)
+}
+.xa_cat <- function(...) {
+  suppressMessages(table_categorical(
+    sochealth,
+    select = smoking,
+    by = sex,
+    output = "excel",
+    ...
+  ))
+}
+.xa_cont <- function(...) {
+  suppressMessages(table_continuous(
+    sochealth,
+    select = c(bmi, age),
+    by = sex,
+    output = "excel",
+    ...
+  ))
+}
+.xa_reg <- function(...) {
+  table_regression(
+    lm(bmi ~ age + sex, data = sochealth),
+    output = "excel",
+    ...
+  )
+}
+
+test_that("excel_append adds tables of three families to one workbook", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "tables.xlsx")
+  solo_cat <- file.path(dir, "cat.xlsx")
+  solo_reg <- file.path(dir, "reg.xlsx")
+  .xa_cat(excel_path = solo_cat)
+  .xa_reg(excel_path = solo_reg)
+  .xa_cat(excel_path = p)
+  res <- withVisible(.xa_reg(excel_path = p, excel_append = TRUE))
+  expect_false(res$visible)
+  expect_identical(res$value, p)
+  expect_identical(.xa_cont(excel_path = p, excel_append = TRUE), p)
+  expect_identical(
+    .xa_sheets(p),
+    c("Categorical", "Regression", "Descriptives")
+  )
+  # The sheet already there is read back as it was written, and the sheet
+  # added holds what a file of its own holds.
+  expect_identical(.xa_read(p, 1L), .xa_read(solo_cat, 1L))
+  expect_identical(.xa_read(p, 2L), .xa_read(solo_reg, 1L))
+})
+
+test_that("excel_append = FALSE replaces the file, TRUE creates a missing one", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  .xa_cont(excel_path = p)
+  .xa_cat(excel_path = p, excel_append = TRUE)
+  .xa_cat(excel_path = p)
+  expect_identical(.xa_sheets(p), "Categorical")
+
+  q <- file.path(dir, "new.xlsx")
+  r <- file.path(dir, "ref.xlsx")
+  expect_no_condition(.xa_cat(excel_path = q, excel_append = TRUE))
+  .xa_cat(excel_path = r)
+  expect_identical(.xa_sheets(q), "Categorical")
+  expect_identical(.xa_read(q, 1L), .xa_read(r, 1L))
+})
+
+test_that("a sheet name already in the workbook takes a suffix", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  .xa_reg(excel_path = p)
+  # The default name is renamed silently: appending the same table twice.
+  expect_no_warning(.xa_reg(excel_path = p, excel_append = TRUE))
+  # A name typed is renamed under a warning that names the sheet written.
+  # Case is ignored, as Excel compares names: "REGRESSION" is taken.
+  w <- expect_warning(
+    .xa_reg(excel_path = p, excel_sheet = "REGRESSION", excel_append = TRUE),
+    class = "spicy_renamed_sheet"
+  )
+  expect_identical(w$sheet, "REGRESSION (3)")
+  expect_match(conditionMessage(w), "REGRESSION (3)", fixed = TRUE)
+  expect_no_warning(
+    .xa_cat(excel_path = p, excel_sheet = "Models", excel_append = TRUE)
+  )
+  # The default name of each family carries the same silence.
+  expect_no_warning(.xa_cat(excel_path = p, excel_append = TRUE))
+  expect_no_warning(.xa_cat(excel_path = p, excel_append = TRUE))
+  expect_identical(
+    .xa_sheets(p),
+    c(
+      "Regression",
+      "Regression (2)",
+      "REGRESSION (3)",
+      "Models",
+      "Categorical",
+      "Categorical (2)"
+    )
+  )
+  # The name is cut so that the whole stays within 31 characters, and a
+  # space left at the cut is dropped.
+  free <- spicy:::.excel_free_sheet
+  long <- strrep("y", 31)
+  expect_identical(free(long, toupper(long)), paste0(strrep("y", 27), " (2)"))
+  taken <- c(long, paste0(strrep("y", 27), " (", 2:9, ")"))
+  expect_identical(free(long, taken), paste0(strrep("y", 26), " (10)"))
+  spaced <- paste0(strrep("y", 26), " zzzz")
+  expect_identical(free(spaced, spaced), paste0(strrep("y", 26), " (2)"))
+  expect_identical(free("Models", "Regression"), "Models")
+})
+
+test_that("excel_append reaches the stacked and side-by-side regression routes", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  m1 <- lm(bmi ~ age, data = sochealth)
+  m2 <- lm(bmi ~ age + sex, data = sochealth)
+  .xa_cat(excel_path = p)
+  table_regression(
+    list(m1, m2),
+    layout = "stacked",
+    output = "excel",
+    excel_path = p,
+    excel_append = TRUE
+  )
+  table_stack(
+    table_regression(m1),
+    table_regression(m2),
+    output = "excel",
+    excel_path = p,
+    excel_append = TRUE
+  )
+  table_regression_outcomes(
+    sochealth,
+    outcomes = c(wellbeing_score, bmi),
+    exposure = age,
+    covariates = sex,
+    output = "excel",
+    excel_path = p,
+    excel_append = TRUE
+  )
+  expect_length(.xa_sheets(p), 4L)
+  expect_identical(.xa_sheets(p)[[1L]], "Categorical")
+})
+
+test_that("a sheet name Excel does not accept is an error, appended or not", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  bad <- c(
+    "",
+    strrep("a", 32),
+    "a/b",
+    "a\\b",
+    "[a]",
+    "a:b",
+    "a*",
+    "a?",
+    "'a",
+    "a'",
+    "History",
+    "HISTORY"
+  )
+  for (s in bad) {
+    for (append in c(FALSE, TRUE)) {
+      expect_error(
+        .xa_reg(excel_path = p, excel_sheet = s, excel_append = append),
+        class = "spicy_invalid_sheet_name",
+        label = s
+      )
+      expect_error(
+        .xa_cat(excel_path = p, excel_sheet = s, excel_append = append),
+        class = "spicy_invalid_sheet_name",
+        label = s
+      )
+    }
+  }
+  expect_error(
+    .xa_cont(excel_path = p, excel_sheet = NA_character_),
+    class = "spicy_invalid_input"
+  )
+  expect_false(file.exists(p))
+  # 31 characters and a name with spaces and punctuation Excel accepts.
+  .xa_cont(excel_path = p, excel_sheet = strrep("a", 31))
+  .xa_cont(
+    excel_path = p,
+    excel_sheet = "Table 2 (n = 1,200)",
+    excel_append = TRUE
+  )
+  expect_identical(.xa_sheets(p), c(strrep("a", 31), "Table 2 (n = 1,200)"))
+})
+
+test_that("excel_append must be TRUE or FALSE", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  for (bad in list("yes", NA, c(TRUE, TRUE), 1)) {
+    expect_error(
+      .xa_cont(excel_path = p, excel_append = bad),
+      class = "spicy_invalid_input"
+    )
+    expect_error(
+      .xa_cat(excel_path = p, excel_append = bad),
+      class = "spicy_invalid_input"
+    )
+    expect_error(
+      suppressMessages(table_categorical(
+        sochealth,
+        select = smoking,
+        output = "excel",
+        excel_path = p,
+        excel_append = bad
+      )),
+      class = "spicy_invalid_input"
+    )
+    expect_error(
+      suppressMessages(table_continuous_lm(
+        sochealth,
+        select = bmi,
+        by = sex,
+        output = "excel",
+        excel_path = p,
+        excel_append = bad
+      )),
+      class = "spicy_invalid_input"
+    )
+    expect_error(
+      .xa_reg(excel_path = p, excel_append = bad),
+      class = "spicy_invalid_input"
+    )
+  }
+  expect_false(file.exists(p))
+})
+
+test_that("excel_append refuses a file that is not a workbook", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  writeLines("not a workbook", p)
+  expect_error(
+    .xa_reg(excel_path = p, excel_append = TRUE),
+    class = "spicy_invalid_input"
+  )
+  expect_identical(readLines(p), "not a workbook")
+  # Without excel_append the file is replaced, as before.
+  .xa_reg(excel_path = p)
+  expect_identical(.xa_sheets(p), "Regression")
+})
+
+test_that("a file that cannot be written is refused with an actionable error", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  .xa_reg(excel_path = p)
+  Sys.chmod(p, "0444")
+  withr::defer(Sys.chmod(p, "0666"))
+  # A superuser writes a read-only file: nothing to refuse there.
+  skip_if(file.access(p, 2L) == 0L, "the read-only file is writable")
+  for (append in c(FALSE, TRUE)) {
+    expect_error(
+      .xa_reg(excel_path = p, excel_append = append),
+      class = "spicy_file_locked"
+    )
+    expect_error(
+      .xa_cont(excel_path = p, excel_append = append),
+      class = "spicy_file_locked"
+    )
+  }
+  expect_identical(.xa_sheets(p), "Regression")
+  # The error names the function called, not the engine that raised it.
+  m <- lm(bmi ~ age, data = sochealth)
+  called <- function(expr) {
+    as.character(tryCatch(expr, error = function(e) e$call)[[1L]])
+  }
+  expect_identical(.xa_reg(excel_path = p) |> called(), "table_regression")
+  expect_identical(
+    table_stack(
+      table_regression(m),
+      table_regression(m),
+      output = "excel",
+      excel_path = p
+    ) |>
+      called(),
+    "table_stack"
+  )
+  expect_identical(
+    table_regression(
+      list(m, m),
+      layout = "stacked",
+      output = "excel",
+      excel_path = p
+    ) |>
+      called(),
+    "table_regression"
+  )
+  expect_identical(.xa_cont(excel_path = p) |> called(), "table_continuous")
+  expect_identical(.xa_cat(excel_path = p) |> called(), "table_categorical")
+  expect_identical(
+    suppressMessages(table_battery(
+      sochealth,
+      select = tidyselect::starts_with("info_"),
+      output = "excel",
+      excel_path = p
+    )) |>
+      called(),
+    "table_battery"
+  )
+})
+
+test_that("a Word template that is not there is refused in the name of the call", {
+  skip_on_cran()
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("officer")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.docx")
+  tpl <- file.path(dir, "none.docx")
+  called <- function(expr) {
+    as.character(tryCatch(expr, error = function(e) e$call)[[1L]])
+  }
+  m <- lm(bmi ~ age, data = sochealth)
+  expect_identical(
+    table_regression(m, output = "word", word_path = p, word_template = tpl) |>
+      called(),
+    "table_regression"
+  )
+  expect_identical(
+    suppressMessages(table_continuous(
+      sochealth,
+      select = bmi,
+      output = "word",
+      word_path = p,
+      word_template = tpl
+    )) |>
+      called(),
+    "table_continuous"
+  )
+  expect_identical(
+    suppressMessages(table_continuous_lm(
+      sochealth,
+      select = bmi,
+      by = sex,
+      output = "word",
+      word_path = p,
+      word_template = tpl
+    )) |>
+      called(),
+    "table_continuous_lm"
+  )
+})
+
+test_that("excel_append keeps the sheets already in the workbook", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "own.xlsx")
+  # A workbook of the user's: a pivot table on its source data, a formula,
+  # a styled cell, set column widths.
+  wb <- openxlsx2::wb_workbook()
+  wb <- openxlsx2::wb_add_worksheet(wb, "Src")
+  wb <- openxlsx2::wb_add_data(
+    wb,
+    x = data.frame(g = c("a", "b", "a", "b"), x = 1:4)
+  )
+  wb <- openxlsx2::wb_add_worksheet(wb, "Pivot")
+  wb <- openxlsx2::wb_add_pivot_table(
+    wb,
+    x = openxlsx2::wb_data(wb, sheet = "Src"),
+    sheet = "Pivot",
+    dims = "A3",
+    rows = "g",
+    data = "x"
+  )
+  wb <- openxlsx2::wb_add_worksheet(wb, "Calc")
+  wb <- openxlsx2::wb_add_data(wb, x = 1:3, dims = "A1")
+  wb <- openxlsx2::wb_add_formula(wb, x = "SUM(A1:A3)", dims = "B1")
+  wb <- openxlsx2::wb_add_fill(
+    wb,
+    dims = "A1",
+    color = openxlsx2::wb_color("FFFFFF00")
+  )
+  wb <- openxlsx2::wb_add_font(wb, dims = "A1", bold = TRUE)
+  wb <- openxlsx2::wb_set_col_widths(wb, cols = 1:2, widths = c(20, 7))
+  openxlsx2::wb_save(wb, p)
+  parts <- function(path) {
+    out <- tempfile("xlsx")
+    on.exit(unlink(out, recursive = TRUE), add = TRUE)
+    utils::unzip(path, exdir = out)
+    files <- list.files(out, recursive = TRUE)
+    stats::setNames(
+      lapply(file.path(out, files), function(f) {
+        paste(readLines(f, warn = FALSE, encoding = "UTF-8"), collapse = "\n")
+      }),
+      files
+    )
+  }
+  before <- parts(p)
+  style_before <- openxlsx2::wb_load(p)$get_cell_style(
+    sheet = "Calc",
+    dims = "A1"
+  )
+  .xa_reg(excel_path = p, excel_append = TRUE)
+  after <- parts(p)
+  expect_identical(.xa_sheets(p), c("Src", "Pivot", "Calc", "Regression"))
+  # The XML of each sheet already there comes back byte for byte: cells,
+  # formula, style ids, column widths.
+  sheets <- grep(
+    "^xl/worksheets/sheet[0-9]+\\.xml$",
+    names(before),
+    value = TRUE
+  )
+  expect_length(sheets, 3L)
+  for (s in sheets) {
+    expect_identical(after[[s]], before[[s]], label = s)
+  }
+  # The pivot table keeps its definition (openxlsx2 rewrites only the
+  # whitespace between its tags).
+  pv <- grep("^xl/pivotTables/", names(before), value = TRUE)
+  expect_gt(length(pv), 0L)
+  for (s in pv) {
+    expect_identical(
+      gsub(">\\s+<", "><", after[[s]]),
+      gsub(">\\s+<", "><", before[[s]]),
+      label = s
+    )
+  }
+  # The style a cell points to is the same style.
+  w <- openxlsx2::wb_load(p)
+  expect_identical(w$get_cell_style(sheet = "Calc", dims = "A1"), style_before)
+  expect_identical(
+    as.character(openxlsx2::read_xlsx(
+      p,
+      sheet = "Calc",
+      dims = "B1",
+      col_names = FALSE,
+      show_formula = TRUE
+    )[[1L]]),
+    "SUM(A1:A3)"
+  )
+})

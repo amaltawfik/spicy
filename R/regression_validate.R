@@ -5001,10 +5001,18 @@ validate_output_resources <- function(
   excel_path,
   word_path,
   word_append = FALSE,
+  excel_sheet = NULL,
+  excel_append = FALSE,
   call = rlang::caller_env()
 ) {
   if (identical(output, "excel")) {
     .check_output_path(excel_path, output, call = call)
+    validate_logical_scalar(excel_append, "excel_append", call = call)
+    # A sheet name typed is checked before any model is read; `NULL`
+    # resolves later to the registry name, which is valid.
+    if (!is.null(excel_sheet)) {
+      .check_excel_sheet(excel_sheet, call = call)
+    }
     if (!spicy_pkg_available("openxlsx2")) {
       # nocov start
       spicy_abort(

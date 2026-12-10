@@ -124,6 +124,199 @@
   })
 }
 
+# ---- The workbook a table is written into ----------------------------------
+
+# The workbook an Excel route writes into, and the name of the sheet its
+# table goes on, as `list(wb, sheet)`. One helper for every table function
+# that writes Excel, as `.spicy_word_doc()` is for Word.
+#
+# Without `excel_append`, or with it and no file at `excel_path` yet: a
+# new workbook holding one sheet, as before the argument existed (a file
+# that is not there is created, silently, as `word_append` does). With
+# `excel_append = TRUE` and a file there: that workbook, read back, with
+# one sheet added after the others; the sheets already there are written
+# back as openxlsx2 reads them. A name already taken gets " (2)",
+# " (3)", ... (`.excel_free_sheet()`): silently for the default name of
+# the table (`.excel_default_sheet()`), which is what appending the same
+# table twice gives, and under a `spicy_renamed_sheet` warning that names
+# the sheet written for a name the user typed.
+#
+# Two checks come first, whether the table is appended or not: the sheet
+# name (`.check_excel_sheet()`) and a file that cannot be written
+# (`.check_file_writable()`), so that neither reaches openxlsx2, which
+# rewrites a sheet name under a warning and fails a locked file with
+# "Failed to save workbook".
+.spicy_excel_workbook <- function(
+  excel_path,
+  excel_sheet,
+  excel_append = FALSE,
+  call = rlang::caller_env()
+) {
+  default <- isTRUE(attr(excel_sheet, "spicy_default_sheet", exact = TRUE))
+  excel_sheet <- as.vector(excel_sheet)
+  .check_excel_sheet(excel_sheet, call = call)
+  .check_file_writable(excel_path, call = call)
+  if (isTRUE(excel_append) && file.exists(excel_path)) {
+    wb <- tryCatch(
+      openxlsx2::wb_load(excel_path),
+      error = function(e) {
+        spicy_abort(
+          c(
+            paste0(
+              "`excel_append = TRUE` cannot add a sheet to ",
+              .quote_val(excel_path),
+              ": the file could not be read as an Excel workbook."
+            ),
+            "x" = conditionMessage(e),
+            "i" = "Name another file, or use `excel_append = FALSE` to replace it."
+          ),
+          class = "spicy_invalid_input",
+          call = call
+        )
+      }
+    )
+    free <- .excel_free_sheet(excel_sheet, openxlsx2::wb_get_sheet_names(wb))
+    if (!default && !identical(free, excel_sheet)) {
+      spicy_warn(
+        c(
+          paste0(
+            "The workbook already has a sheet named ",
+            .quote_val(excel_sheet),
+            " (Excel compares names without case): the table is written on ",
+            "sheet ",
+            .quote_val(free),
+            "."
+          ),
+          "i" = "Pass another `excel_sheet` to choose the name."
+        ),
+        class = "spicy_renamed_sheet",
+        sheet = free
+      )
+    }
+    excel_sheet <- free
+  } else {
+    wb <- openxlsx2::wb_workbook()
+  }
+  wb <- openxlsx2::wb_add_worksheet(wb, sheet = excel_sheet)
+  list(wb = wb, sheet = excel_sheet)
+}
+
+# The default sheet name of a table, from the registry key `key`, marked
+# as such so that `.spicy_excel_workbook()` renames it silently when the
+# workbook already has it: a name the user typed is renamed under a
+# warning.
+.excel_default_sheet <- function(key) {
+  structure(spicy_str(key), spicy_default_sheet = TRUE)
+}
+
+# A sheet name Excel accepts: 1 to 31 characters, none of `[ ] : * ? / \`,
+# no apostrophe at either end, not "History" (Excel keeps that name for
+# the change history of a shared workbook). openxlsx2 1.31 writes any
+# other name after changing it, under a warning that names neither the
+# argument nor the name ("Fixing: shortening sheet name to 31
+# characters.", "Fixing: removing illegal characters found in sheet
+# name."); the sheet would not carry the name typed, so it is refused
+# here, before anything is written.
+.check_excel_sheet <- function(excel_sheet, call = rlang::caller_env()) {
+  if (
+    !is.character(excel_sheet) ||
+      length(excel_sheet) != 1L ||
+      is.na(excel_sheet)
+  ) {
+    spicy_abort(
+      "`excel_sheet` must be a single string.",
+      class = c("spicy_invalid_sheet_name", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  n <- nchar(excel_sheet)
+  problem <- if (n == 0L) {
+    "it is empty"
+  } else if (n > 31L) {
+    sprintf("it has %d characters", n)
+  } else if (grepl("[\\[\\]:*?/\\\\]", excel_sheet, perl = TRUE)) {
+    "it holds one of the characters `[ ] : * ? / \\`"
+  } else if (grepl("^'|'$", excel_sheet)) {
+    "it starts or ends with an apostrophe"
+  } else if (identical(tolower(excel_sheet), "history")) {
+    "Excel keeps the name \"History\""
+  }
+  if (!is.null(problem)) {
+    spicy_abort(
+      c(
+        paste0(
+          "`excel_sheet` is not a sheet name Excel accepts: ",
+          problem,
+          "."
+        ),
+        "x" = paste0("Got ", .quote_val(excel_sheet), "."),
+        "i" = paste(
+          "A sheet name has 1 to 31 characters, none of `[ ] : * ? / \\`,",
+          "does not start or end with an apostrophe and is not \"History\"."
+        )
+      ),
+      class = c("spicy_invalid_sheet_name", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  invisible(excel_sheet)
+}
+
+# A file already at `path` that cannot be opened for writing: open in
+# Excel, which locks it on Windows, or read-only. Opening it with "r+b"
+# writes nothing and fails in both cases; `file.access(path, 2)` reports a
+# file Excel holds as writable.
+.check_file_writable <- function(path, call = rlang::caller_env()) {
+  if (!file.exists(path)) {
+    return(invisible(path))
+  }
+  con <- tryCatch(
+    suppressWarnings(file(path, open = "r+b")),
+    error = function(e) NULL
+  )
+  if (is.null(con)) {
+    spicy_abort(
+      c(
+        paste0(
+          "Cannot write to ",
+          .quote_val(path),
+          ": the file is open in another program, or read-only."
+        ),
+        "i" = paste(
+          "Close it in Excel or the program that holds it, or make it",
+          "writable, and run the call again."
+        )
+      ),
+      class = "spicy_file_locked",
+      call = call
+    )
+  }
+  close(con)
+  invisible(path)
+}
+
+# The name a sheet appended to a workbook takes: `name` itself when no
+# sheet of `taken` has it, Excel compares names without case; otherwise
+# `name` followed by " (2)", " (3)", ..., the first one free, as Excel
+# names a copied sheet. The name is cut first, by its last characters,
+# so that the whole stays within 31.
+.excel_free_sheet <- function(name, taken) {
+  taken <- tolower(taken)
+  if (!tolower(name) %in% taken) {
+    return(name)
+  }
+  k <- 2L
+  repeat {
+    suffix <- sprintf(" (%d)", k)
+    base <- trimws(substr(name, 1L, 31L - nchar(suffix)), which = "right")
+    candidate <- paste0(base, suffix)
+    if (!tolower(candidate) %in% taken) {
+      return(candidate)
+    }
+    k <- k + 1L
+  }
+}
+
 # ---- Number cells ----------------------------------------------------------
 # One rule for every Excel export. A body cell that shows one number is a
 # number, under a format that shows exactly the console's text; any other
