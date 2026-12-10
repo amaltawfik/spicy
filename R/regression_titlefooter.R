@@ -475,7 +475,11 @@ build_regression_footer_from_frames <- function(
       if (coef_note && !thresholds_as_rows) thresholds,
       # Said only when a column shows an exponentiated value.
       if (coef_note && any(c("b", "se", "ci") %in% show_columns)) {
-        build_exponentiate_footer_block_from_frames(model_frames, show_columns)
+        build_exponentiate_footer_block_from_frames(
+          model_frames,
+          show_columns,
+          relabeled = names(column_labels)
+        )
       },
       build_exp_intercept_footer_block_from_frames(
         model_frames,
@@ -569,7 +573,12 @@ build_regression_footer_from_frames <- function(
         stars_on
       ),
       build_ame_min_df_footer_block_from_frames(frames, show_columns, stars_on),
-      build_p_adjust_footer_block_from_frames(frames, p_adjust, show_columns),
+      build_p_adjust_footer_block_from_frames(
+        frames,
+        p_adjust,
+        show_columns,
+        column_labels
+      ),
       if (re_se_ci_shown) build_re_apvar_footer_block_from_frames(frames),
       if (re_se_ci_shown) {
         build_re_se_unavailable_footer_block_from_frames(frames)
@@ -584,7 +593,7 @@ build_regression_footer_from_frames <- function(
     definitions = if (coef_note) {
       .footer_paragraph(
         build_ame_quantity_footer_block_from_frames(frames, show_columns),
-        build_survival_estimand_footer_block_from_frames(frames),
+        build_survival_estimand_footer_block_from_frames(frames, column_labels),
         if (thresholds_as_rows) thresholds,
         build_scale_effects_footer_block_from_frames(frames),
         build_selection_error_terms_footer_block_from_frames(frames),
@@ -658,7 +667,12 @@ build_regression_footer_from_frames <- function(
       p_adjust = if (!is.null(p_adjust) && !identical(p_adjust, "none")) {
         c(
           list(method = p_adjust),
-          .p_adjust_families(frames, show_columns)
+          .p_adjust_families(frames, show_columns),
+          # The headers `column_labels` gives the p columns, which the
+          # sentence names.
+          list(
+            labels = column_labels[names(column_labels) %in% c("p", "p_adj")]
+          )
         )
       }
     )
@@ -2282,6 +2296,40 @@ build_abbreviations_footer_block_from_frames <- function(
 # that header as text, resolved from the registry when the frame was
 # built, so it is matched against the same registry entries; a header no
 # entry gives is not defined.
+# The full name of an exponentiated header ("OR" -> "odds ratios"), from
+# the abbreviation it is (`.reg_abbrev_b()`); the header itself when it is
+# none. `prefix` picks the form: what the coefficients are displayed as,
+# or the noun of the scale of the SE.
+.reg_exp_header_term <- function(hdr, prefix = "note_exp_as_") {
+  f <- list(info = list(extras = list(exp_applied = TRUE, exp_header = hdr)))
+  key <- .reg_abbrev_b(f)
+  if (is.null(key)) {
+    return(hdr)
+  }
+  keys <- if (identical(prefix, "note_exp_scale_")) {
+    c(
+      or = "note_exp_scale_or",
+      irr = "note_exp_scale_irr",
+      hr = "note_exp_scale_hr",
+      rr = "note_exp_scale_rr",
+      mr = "note_exp_scale_mr",
+      tr = "note_exp_scale_tr",
+      exp_b = "note_exp_scale_exp_b"
+    )
+  } else {
+    c(
+      or = "note_exp_as_or",
+      irr = "note_exp_as_irr",
+      hr = "note_exp_as_hr",
+      rr = "note_exp_as_rr",
+      mr = "note_exp_as_mr",
+      tr = "note_exp_as_tr",
+      exp_b = "note_exp_as_exp_b"
+    )
+  }
+  spicy_str(keys[[key]])
+}
+
 .reg_abbrev_b <- function(f) {
   if (is.null(f) || !isTRUE(f$info$extras$exp_applied)) {
     return("b")
@@ -4507,7 +4555,8 @@ build_reference_outcome_footer_block_from_frames <- function(frames) {
 # OLS-scale).
 build_exponentiate_footer_block_from_frames <- function(
   frames,
-  show_columns = character(0)
+  show_columns = character(0),
+  relabeled = character(0)
 ) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
@@ -4525,6 +4574,14 @@ build_exponentiate_footer_block_from_frames <- function(
     function(f) f$info$extras$exp_header,
     character(1)
   ))
+  # A `b` column the user relabeled does not show the abbreviation: the
+  # quantity is named in full ("odds ratios" for "OR"), and so is the
+  # scale of the SE ("on the odds ratio scale").
+  scale_hdr <- hdrs[1L]
+  if ("b" %in% relabeled) {
+    scale_hdr <- .reg_exp_header_term(hdrs[1L], "note_exp_scale_")
+    hdrs <- unique(vapply(hdrs, .reg_exp_header_term, character(1)))
+  }
 
   scope <- if (all(applied)) {
     spicy_str("note_exp_scope_all")
@@ -4619,7 +4676,7 @@ build_exponentiate_footer_block_from_frames <- function(
   # the CI gloss when a CI column is, the cloglog sentence.
   args <- c(
     list(scope, shown),
-    if (se_shown && single) list(hdrs[1L]),
+    if (se_shown && single) list(scale_hdr),
     if (se_shown) list(se_gloss),
     if (ci_shown) list(ci_gloss),
     list(negation_note)
@@ -4817,7 +4874,8 @@ build_exp_intercept_footer_block_from_frames <- function(
 build_p_adjust_footer_block_from_frames <- function(
   frames,
   p_adjust,
-  show_columns = NULL
+  show_columns = NULL,
+  column_labels = NULL
 ) {
   if (
     identical(p_adjust, "none") ||
@@ -4838,7 +4896,8 @@ build_p_adjust_footer_block_from_frames <- function(
         fam$m[[1L]],
         .p_adjust_method_name(p_adjust)
       ),
-      show_columns
+      show_columns,
+      column_labels
     ))
   }
   .p_adjust_note_text(
@@ -4847,7 +4906,8 @@ build_p_adjust_footer_block_from_frames <- function(
     fam$ame,
     fam$ame_ref,
     fam$m_ref,
-    show_columns = show_columns
+    show_columns = show_columns,
+    labels = column_labels
   )
 }
 
@@ -4855,18 +4915,22 @@ build_p_adjust_footer_block_from_frames <- function(
 # adjustment of the coefficients opens on the header of the adjusted
 # column ("p adj.: p-values adjusted for 3 tests (Holm method)."), and the
 # raw column, when shown, is named next ("p: unadjusted p-values."): the
-# reader knows which of the two columns is adjusted, and how.
-.p_adjust_name_columns <- function(sentence, show_columns) {
+# reader knows which of the two columns is adjusted, and how. Each column
+# is named by the header it shows: its `column_labels` entry, if any.
+.p_adjust_name_columns <- function(sentence, show_columns, labels = NULL) {
   if (is.null(sentence) || !"p_adj" %in% show_columns) {
     return(sentence)
   }
+  header <- function(tk, key) {
+    if (tk %in% names(labels)) labels[[tk]] else spicy_str(key)
+  }
   out <- spicy_fmt(
     "note_p_adj_column",
-    spicy_str("header_p_adj"),
+    header("p_adj", "header_p_adj"),
     paste0(tolower(substr(sentence, 1L, 1L)), substring(sentence, 2L))
   )
   if ("p" %in% show_columns) {
-    out <- paste(out, spicy_fmt("note_p_raw_column", spicy_str("header_p")))
+    out <- paste(out, spicy_fmt("note_p_raw_column", header("p", "header_p")))
   }
   out
 }
@@ -4981,7 +5045,8 @@ build_p_adjust_footer_block_from_frames <- function(
   ame = integer(0),
   ame_ref = NULL,
   m_ref = NULL,
-  show_columns = NULL
+  show_columns = NULL,
+  labels = NULL
 ) {
   # No coefficient tested, nothing adjusted: no sentence, as in the
   # descriptive tables.
@@ -5008,7 +5073,7 @@ build_p_adjust_footer_block_from_frames <- function(
   # When only the AME p-values are shown, the sentence is theirs (`m` is
   # the AME family): it names no p column.
   if (any(c("p", "p_adj") %in% show_columns)) {
-    out <- .p_adjust_name_columns(out, show_columns)
+    out <- .p_adjust_name_columns(out, show_columns, labels)
   }
   # The AME family gets its own sentence when its size differs, and
   # beside `p_adj`, whose sentence names the coefficients' column only.

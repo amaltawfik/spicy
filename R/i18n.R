@@ -976,6 +976,23 @@
   note_exp_with_se_multi_no_ci = "%s exponentiated and displayed as %s (per family); SE on the displayed ratio scale (%s).%s",
   note_exp_no_se_single_no_ci = "%s exponentiated and displayed as %s.%s",
   note_exp_no_se_multi_no_ci = "%s exponentiated and displayed as %s (per family).%s",
+  # The quantity in full, when `column_labels` renames the column the
+  # abbreviation would head: what the coefficients are displayed as (the
+  # header hole), then the noun of the scale of the SE.
+  note_exp_as_or = "odds ratios",
+  note_exp_as_irr = "incidence rate ratios",
+  note_exp_as_hr = "hazard ratios",
+  note_exp_as_rr = "risk ratios",
+  note_exp_as_mr = "mean ratios",
+  note_exp_as_tr = "time ratios",
+  note_exp_as_exp_b = "exponentiated coefficients",
+  note_exp_scale_or = "odds ratio",
+  note_exp_scale_irr = "incidence rate ratio",
+  note_exp_scale_hr = "hazard ratio",
+  note_exp_scale_rr = "risk ratio",
+  note_exp_scale_mr = "mean ratio",
+  note_exp_scale_tr = "time ratio",
+  note_exp_scale_exp_b = "exponentiated coefficient",
   # What an exponentiated intercept is, under a ratio header without
   # being a ratio: the baseline value of what the link models. Two holes
   # in `note_exp_intercept`: the label the row shows ("(Intercept)" in

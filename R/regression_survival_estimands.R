@@ -1185,9 +1185,22 @@
 # already. The method clause is two whole templates rather than one
 # template with a "(within-stratum baselines)" hole, because a hole is
 # for data and that parenthesis is words.
-build_survival_estimand_footer_block_from_frames <- function(frames) {
+build_survival_estimand_footer_block_from_frames <- function(
+  frames,
+  column_labels = NULL
+) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
+  }
+  # A column `column_labels` renamed is defined under the header it shows:
+  # the sentence opens on the user's label instead of "dRMST" or "dRisk".
+  lead <- function(txt, tk, key) {
+    abbr <- spicy_str(key)
+    if (tk %in% names(column_labels) && startsWith(txt, abbr)) {
+      paste0(column_labels[[tk]], substring(txt, nchar(abbr) + 1L))
+    } else {
+      txt
+    }
   }
   notes <- vapply(
     frames,
@@ -1200,15 +1213,23 @@ build_survival_estimand_footer_block_from_frames <- function(frames) {
       if (!is.null(es$tau)) {
         parts <- c(
           parts,
-          spicy_fmt("note_estimand_rmst", .estimand_horizon_str(es$tau))
+          lead(
+            spicy_fmt("note_estimand_rmst", .estimand_horizon_str(es$tau)),
+            "rmst",
+            "header_rmst_no_horizon"
+          )
         )
       }
       if (!is.null(es$at_time)) {
         parts <- c(
           parts,
-          spicy_fmt(
-            "note_estimand_risk_diff",
-            .estimand_horizon_str(es$at_time)
+          lead(
+            spicy_fmt(
+              "note_estimand_risk_diff",
+              .estimand_horizon_str(es$at_time)
+            ),
+            "risk_diff",
+            "header_risk_diff_no_horizon"
           )
         )
       }

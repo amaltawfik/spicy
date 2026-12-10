@@ -417,6 +417,34 @@ test_that("column_labels drops the abbreviations its headers replace", {
   expect_match(bounds, "LL\u00A0=\u00A0lower limit")
 })
 
+test_that("column_labels: the note names a renamed quantity in full", {
+  skip_on_cran()
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  note_of <- function(...) {
+    gsub(
+      "\u00A0",
+      " ",
+      attr(table_regression(fit, exponentiate = TRUE, ...), "note")
+    )
+  }
+  plain <- note_of()
+  expect_match(plain, "displayed as OR; SE on the OR scale", fixed = TRUE)
+  nt <- note_of(column_labels = c(b = "Estimate"))
+  expect_match(
+    nt,
+    "displayed as odds ratios; SE on the odds ratio scale",
+    fixed = TRUE
+  )
+  expect_no_match(nt, "OR", fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  fr <- note_of(column_labels = c(b = "Estimation"))
+  expect_match(
+    fr,
+    "affich\u00E9s en rapports de cotes ; erreur standard sur l'\u00E9chelle des rapports de cotes",
+    fixed = TRUE
+  )
+})
+
 test_that("column_labels applies to every model of a table", {
   skip_on_cran()
   m1 <- lm(mpg ~ wt, data = mtcars)
