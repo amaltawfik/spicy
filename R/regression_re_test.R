@@ -68,8 +68,9 @@
       # Dropping the model's ONLY bar leaves no random part -- lmer / glmer /
       # glmmTMB cannot fit that reduced model. The test is then exactly the
       # whole-block LR vs the fixed-effects-only model, already computed (on
-      # the ML scale) by the null-LRT machinery: reuse it.
-      if (identical(s, "(Intercept)") && length(bars) == 1L) {
+      # the ML scale) by the null-LRT machinery: reuse it. The same holds
+      # for the only term of a bar without intercept, `(0 + x | g)`.
+      if (n_terms_bar == 1L && length(bars) == 1L) {
         nl <- .compute_null_model_lrt(fit)
         if (!is.null(nl)) {
           out[[length(out) + 1L]] <- data.frame(
@@ -138,8 +139,10 @@
   other_bars <- vapply(bars, bar_str, character(1))
   other_bars <- other_bars[other_bars != this_bar]
 
-  new_bar <- if (identical(s, "(Intercept)")) {
-    character(0) # drop the whole intercept-only bar
+  new_bar <- if (
+    identical(s, "(Intercept)") || (!has_int && length(slopes) == 1L)
+  ) {
+    character(0) # drop the whole bar when `s` is its only term
   } else {
     keep <- setdiff(slopes, s)
     lhs <- paste(c(if (has_int) "1" else "0", keep), collapse = " + ")

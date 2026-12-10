@@ -47,6 +47,53 @@ test_that("lrt: intercept-only model reuses the whole-block null LRT", {
   expect_equal(tested$p.value, nl$p_chibar2, tolerance = 1e-12)
 })
 
+test_that("lrt: the only term of a bar without intercept drops the bar", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  ss <- lme4::sleepstudy
+  # The bar alone: the test is the whole-block LR, as for (1 | g). By hand,
+  # REML against the REML log-likelihood of the linear model, and the p of
+  # the boundary, 0.5 * chi2_1.
+  skip_if_not_installed("nlme")
+  fit <- lme4::lmer(Reaction ~ Days + (0 + Days | Subject), ss)
+  expect_no_warning(res <- spicy:::.compute_re_term_tests(fit, "lrt"))
+  chi2 <- 2 *
+    (as.numeric(stats::logLik(fit)) -
+      as.numeric(stats::logLik(
+        nlme::gls(Reaction ~ Days, data = ss, method = "REML")
+      )))
+  expect_equal(res$term, "Days")
+  expect_equal(res$statistic, chi2, tolerance = 1e-6)
+  expect_equal(
+    res$p_value,
+    0.5 * stats::pchisq(chi2, 1, lower.tail = FALSE),
+    tolerance = 1e-6
+  )
+  # Beside another bar: the bar is dropped, as by hand.
+  fit2 <- lme4::lmer(Reaction ~ Days + (1 | Subject) + (0 + Days | Subject), ss)
+  red <- lme4::lmer(Reaction ~ Days + (1 | Subject), ss)
+  res2 <- spicy:::.compute_re_term_tests(fit2, "lrt")
+  chi2 <- 2 * (as.numeric(stats::logLik(fit2)) - as.numeric(stats::logLik(red)))
+  expect_equal(res2$statistic[res2$term == "Days"], chi2, tolerance = 1e-6)
+  # A glmer, ML against the glm.
+  cb <- lme4::cbpp
+  cb$x <- as.numeric(cb$period)
+  fit3 <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ x + (0 + x | herd),
+    family = binomial,
+    data = cb
+  )
+  expect_no_warning(res3 <- spicy:::.compute_re_term_tests(fit3, "lrt"))
+  g <- stats::glm(cbind(incidence, size - incidence) ~ x, binomial, cb)
+  chi2 <- 2 * (as.numeric(stats::logLik(fit3)) - as.numeric(stats::logLik(g)))
+  expect_equal(res3$statistic, chi2, tolerance = 1e-6)
+  expect_equal(
+    res3$p_value,
+    0.5 * stats::pchisq(chi2, 1, lower.tail = FALSE),
+    tolerance = 1e-6
+  )
+})
+
 test_that("rlrt matches RLRsim::exactRLRT on a single-component fit", {
   skip_if_not_installed("RLRsim")
   fit <- .rt_lmer_int()

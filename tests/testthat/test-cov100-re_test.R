@@ -7,13 +7,13 @@
 
 test_that("lrt: a failing reduced refit warns spicy_fallback and leaves the term untested", {
   skip_if_not_installed("lme4")
-  # (0 + Days | Subject): dropping the bar's only slope leaves
-  # `(0 | Subject)`, which lme4 cannot fit (no random-effect
-  # parameters left) -> the reduced refit fails.
+  # The reduced refit of the slope fails (forced): the slope is the
+  # model's only testable term.
   fit <- lme4::lmer(
-    Reaction ~ Days + (0 + Days | Subject),
+    Reaction ~ Days + (Days | Subject),
     data = lme4::sleepstudy
   )
+  testthat::local_mocked_bindings(.refit_without_re_term = function(...) NULL)
   expect_warning(
     res <- spicy:::.re_term_tests_lrt(fit),
     regexp = "reduced refit for random term `Days` (Subject) failed",
