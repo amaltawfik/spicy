@@ -914,15 +914,8 @@ code_book_output_format <- function(output, call = rlang::caller_env()) {
       call = call
     )
   }
-  if (ext == "xlsx" && !spicy_pkg_available("openxlsx2")) {
-    spicy_abort(
-      c(
-        "Writing a codebook to \".xlsx\" requires the 'openxlsx2' package.",
-        "i" = "Install it with `install.packages(\"openxlsx2\")`."
-      ),
-      class = "spicy_missing_pkg",
-      call = call
-    )
+  if (ext == "xlsx") {
+    .spicy_require("openxlsx2", "Writing a codebook to \".xlsx\"", call = call)
   }
   ext
 }
@@ -938,17 +931,12 @@ code_book_quarto <- function(fonts, call = rlang::caller_env()) {
     "Or write the Typst source with `output = \"<path>.typ\"`",
     "and compile it with `typst compile`."
   )
-  if (!spicy_pkg_available("quarto")) {
-    spicy_abort(
-      c(
-        "Writing a codebook to \".pdf\" requires the 'quarto' package.",
-        "i" = "Install it with `install.packages(\"quarto\")`.",
-        "i" = alt
-      ),
-      class = "spicy_missing_pkg",
-      call = call
-    )
-  }
+  .spicy_require(
+    "quarto",
+    "Writing a codebook to \".pdf\"",
+    info = alt,
+    call = call
+  )
   quarto <- quarto::quarto_path()
   # A stale QUARTO_PATH names a file that is gone.
   found <- !is.null(quarto) && nzchar(quarto) && file.exists(quarto)

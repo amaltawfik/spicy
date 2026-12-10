@@ -3159,16 +3159,10 @@ validate_class_appropriate_tokens <- function(
     # (Suggests). Refuse upfront rather than letting the frame's
     # tryCatch degrade the request to a silently absent row.
     loo_req <- intersect(bayes_fit_req, c("elpd_loo", "looic", "waic"))
-    if (length(loo_req) > 0L && !spicy_pkg_available("loo")) {
-      spicy_abort(
-        c(
-          .token_msg(
-            "{Tokens} in `show_fit_stats` {need} the loo package.",
-            loo_req
-          ),
-          "i" = "Install loo: `install.packages(\"loo\")`."
-        ),
-        class = "spicy_missing_pkg",
+    if (length(loo_req) > 0L) {
+      .spicy_require(
+        "loo",
+        .token_msg("`show_fit_stats` with {tokens}", loo_req),
         call = call
       )
     }
@@ -5113,111 +5107,25 @@ validate_output_resources <- function(
     word_append = word_append,
     call = call
   )
-  if (identical(output, "excel")) {
-    if (!spicy_pkg_available("openxlsx2")) {
-      # nocov start
-      spicy_abort(
-        c(
-          "`output = \"excel\"` requires the 'openxlsx2' package.",
-          "i" = "Install it with `install.packages(\"openxlsx2\")`."
-        ),
-        class = "spicy_missing_pkg",
-        call = call
-      )
-      # nocov end
+  needs <- list(
+    excel = "openxlsx2",
+    word = c("flextable", "officer"),
+    clipboard = "clipr",
+    gt = "gt",
+    flextable = "flextable",
+    tinytable = "tinytable"
+  )
+  if (is.character(output) && length(output) == 1L) {
+    for (pkg in needs[[output]]) {
+      .spicy_require(pkg, sprintf("`output = \"%s\"`", output), call = call)
     }
   }
-
-  if (identical(output, "word")) {
-    if (!spicy_pkg_available("flextable")) {
-      # nocov start
-      spicy_abort(
-        c(
-          "`output = \"word\"` requires the 'flextable' package.",
-          "i" = "Install it with `install.packages(\"flextable\")`."
-        ),
-        class = "spicy_missing_pkg",
-        call = call
-      )
-      # nocov end
-    }
-    if (!spicy_pkg_available("officer")) {
-      # nocov start
-      spicy_abort(
-        c(
-          "`output = \"word\"` requires the 'officer' package.",
-          "i" = "Install it with `install.packages(\"officer\")`."
-        ),
-        class = "spicy_missing_pkg",
-        call = call
-      )
-      # nocov end
-    }
-  }
-
-  if (identical(output, "clipboard")) {
-    if (!spicy_pkg_available("clipr")) {
-      # nocov start
-      spicy_abort(
-        c(
-          "`output = \"clipboard\"` requires the 'clipr' package.",
-          "i" = "Install it with `install.packages(\"clipr\")`."
-        ),
-        class = "spicy_missing_pkg",
-        call = call
-      )
-      # nocov end
-    }
-    if (!clipr::clipr_available()) {
-      spicy_abort(
-        "Clipboard is not available on this system.",
-        class = "spicy_unsupported",
-        call = call
-      )
-    }
-  }
-
-  if (identical(output, "gt") && !spicy_pkg_available("gt")) {
-    # nocov start
+  if (identical(output, "clipboard") && !clipr::clipr_available()) {
     spicy_abort(
-      c(
-        "`output = \"gt\"` requires the 'gt' package.",
-        "i" = "Install it with `install.packages(\"gt\")`."
-      ),
-      class = "spicy_missing_pkg",
+      "Clipboard is not available on this system.",
+      class = "spicy_unsupported",
       call = call
     )
-    # nocov end
-  }
-  if (
-    identical(output, "flextable") &&
-      !spicy_pkg_available("flextable")
-  ) {
-    # nocov start
-    spicy_abort(
-      c(
-        "`output = \"flextable\"` requires the 'flextable' package.",
-        "i" = "Install it with `install.packages(\"flextable\")`."
-      ),
-      class = "spicy_missing_pkg",
-      call = call
-    )
-    # nocov end
-  }
-  if (
-    identical(output, "tinytable") &&
-      !spicy_pkg_available("tinytable")
-  ) {
-    # nocov start
-    spicy_abort(
-      c(
-        "`output = \"tinytable\"` requires the 'tinytable' package.",
-        "i" = "Install it with `install.packages(\"tinytable\")`."
-      ),
-      class = "spicy_missing_pkg",
-      call = call
-    )
-    # nocov end
   }
 
   invisible(NULL)

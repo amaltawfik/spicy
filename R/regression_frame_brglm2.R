@@ -69,15 +69,7 @@ as_regression_frame.brglmFit <- function(fit, ...) {
 
 
 .check_brglm2_available <- function() {
-  if (!spicy_pkg_available("brglm2")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a brglmFit fit without `brglm2`.",
-        "i" = "Install brglm2: `install.packages(\"brglm2\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("brglm2", "A brglmFit fit")
 }
 
 

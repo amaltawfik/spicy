@@ -3448,9 +3448,7 @@ table_categorical <- function(
     }
 
     if (output == "tinytable") {
-      if (!requireNamespace("tinytable", quietly = TRUE)) {
-        spicy_abort("Install package 'tinytable'.", class = "spicy_missing_pkg")
-      }
+      .spicy_require("tinytable", "`output = \"tinytable\"`")
       old_tt_opt <- getOption("tinytable_print_output")
       options(tinytable_print_output = "html")
       on.exit(options(tinytable_print_output = old_tt_opt), add = TRUE)
@@ -3557,9 +3555,7 @@ table_categorical <- function(
     }
 
     if (output == "gt") {
-      if (!requireNamespace("gt", quietly = TRUE)) {
-        spicy_abort("Install package 'gt'.", class = "spicy_missing_pkg")
-      }
+      .spicy_require("gt", "`output = \"gt\"`")
       dat_gt <- report_wide_char
       # Pre-pad numeric cells so centering stacks the decimal points
       # vertically (same strategy as table_regression() /
@@ -3672,13 +3668,11 @@ table_categorical <- function(
     }
 
     build_flextable_oneway <- function(df) {
-      if (!requireNamespace("flextable", quietly = TRUE)) {
-        spicy_abort(
-          "Install package 'flextable'.",
-          class = "spicy_missing_pkg",
-          call = rlang::caller_env()
-        )
-      }
+      .spicy_require(
+        "flextable",
+        sprintf("`output = \"%s\"`", output),
+        call = rlang::caller_env()
+      )
       df <- pad_decimal_cols(df)
       # Level rows carry the console's indent inside the label cell
       # and the engine indents them again below (`padding.left`). One
@@ -3817,9 +3811,7 @@ table_categorical <- function(
     if (output == "excel") {
       .check_output_path(excel_path, output)
       validate_logical_scalar(excel_append, "excel_append")
-      if (!requireNamespace("openxlsx2", quietly = TRUE)) {
-        spicy_abort("Install package 'openxlsx2'.", class = "spicy_missing_pkg")
-      }
+      .spicy_require("openxlsx2", "`output = \"excel\"`")
 
       body_xl <- report_wide_excel
       body_xl$Variable <- make_stronger_indent(
@@ -5515,9 +5507,7 @@ table_categorical <- function(
 
   # ---------------- tinytable ----------------
   if (output == "tinytable") {
-    if (!requireNamespace("tinytable", quietly = TRUE)) {
-      spicy_abort("Install package 'tinytable'.", class = "spicy_missing_pkg")
-    }
+    .spicy_require("tinytable", "`output = \"tinytable\"`")
 
     old_tt_opt <- getOption("tinytable_print_output")
     options(tinytable_print_output = "html") # RStudio Viewer
@@ -5699,9 +5689,7 @@ table_categorical <- function(
 
   # ---------------- gt ----------------
   if (output == "gt") {
-    if (!requireNamespace("gt", quietly = TRUE)) {
-      spicy_abort("Install package 'gt'.", class = "spicy_missing_pkg")
-    }
+    .spicy_require("gt", "`output = \"gt\"`")
 
     dat_gt <- merge_ci_inline(report_wide_char)
     # Pre-pad numeric cells so centering stacks the decimal points
@@ -5989,13 +5977,11 @@ table_categorical <- function(
 
   # ---------------- flextable / word ----------------
   build_flextable <- function(df) {
-    if (!requireNamespace("flextable", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'flextable'.",
-        class = "spicy_missing_pkg",
-        call = rlang::caller_env()
-      )
-    }
+    .spicy_require(
+      "flextable",
+      sprintf("`output = \"%s\"`", output),
+      call = rlang::caller_env()
+    )
     df <- pad_decimal_cols(df)
     # Level rows carry the console's indent inside the label cell and
     # the engine indents them again below (`padding.left`). One
@@ -6169,9 +6155,7 @@ table_categorical <- function(
   if (output == "excel") {
     .check_output_path(excel_path, output)
     validate_logical_scalar(excel_append, "excel_append")
-    if (!requireNamespace("openxlsx2", quietly = TRUE)) {
-      spicy_abort("Install package 'openxlsx2'.", class = "spicy_missing_pkg")
-    }
+    .spicy_require("openxlsx2", "`output = \"excel\"`")
 
     xl <- .spicy_excel_workbook(excel_path, excel_sheet, excel_append)
     wb <- xl$wb

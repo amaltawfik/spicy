@@ -1,0 +1,176 @@
+# ---- .spicy_require(): the guard of a suggested package -----------------
+
+test_that("the floors of .SPICY_MIN_VERSIONS are those of DESCRIPTION", {
+  skip_on_cran()
+  # R checks no floor of Suggests at install time: the table is what
+  # enforces them. Changing one side without the other fails here.
+  path <- system.file("DESCRIPTION", package = "spicy")
+  expect_true(nzchar(path))
+  dcf <- read.dcf(path, fields = c("Imports", "Suggests"))
+  deps <- trimws(unlist(strsplit(dcf[!is.na(dcf)], ",")))
+  pattern <- "^([A-Za-z0-9.]+)\\s*\\(>=\\s*([^)]+)\\)$"
+  floored <- grep(pattern, deps, value = TRUE)
+  expect_gt(length(floored), 0L)
+  declared <- stats::setNames(
+    sub(pattern, "\\2", floored),
+    sub(pattern, "\\1", floored)
+  )
+  norm <- function(v) {
+    v <- vapply(v, function(x) format(package_version(trimws(x))), "")
+    v[order(names(v))]
+  }
+  expect_identical(norm(.SPICY_MIN_VERSIONS), norm(declared))
+})
+
+test_that("an absent package names what needs it and how to install it", {
+  skip_on_cran()
+  err <- with_mocked_bindings(
+    expect_error(
+      .spicy_require("lme4", "A mixed-effects fit"),
+      class = "spicy_missing_pkg"
+    ),
+    spicy_pkg_available = function(pkg) FALSE,
+    .package = "spicy"
+  )
+  expect_false(inherits(err, "spicy_outdated_pkg"))
+  msg <- conditionMessage(err)
+  expect_match(
+    msg,
+    "A mixed-effects fit requires the 'lme4' package.",
+    fixed = TRUE
+  )
+  expect_match(
+    msg,
+    "Install it with `install.packages(\"lme4\")` (>= 1.1-35).",
+    fixed = TRUE
+  )
+  # Without a floor, the install line carries no version.
+  err2 <- with_mocked_bindings(
+    expect_error(
+      .spicy_require("gt", "`output = \"gt\"`"),
+      class = "spicy_missing_pkg"
+    ),
+    spicy_pkg_available = function(pkg) FALSE,
+    .package = "spicy"
+  )
+  expect_match(
+    conditionMessage(err2),
+    "Install it with `install.packages(\"gt\")`.",
+    fixed = TRUE
+  )
+})
+
+test_that("a package older than its floor names both versions", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  err <- with_mocked_bindings(
+    expect_error(
+      .spicy_require("lme4", "A mixed-effects fit"),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = function(pkg) package_version("1.0"),
+    .package = "spicy"
+  )
+  expect_s3_class(err, "spicy_missing_pkg")
+  msg <- conditionMessage(err)
+  expect_match(
+    msg,
+    "A mixed-effects fit requires lme4 >= 1.1-35; 1.0 is installed.",
+    fixed = TRUE
+  )
+  expect_match(msg, "Update with `install.packages(\"lme4\")`.", fixed = TRUE)
+  # A package without a floor is not version-checked.
+  expect_null(
+    with_mocked_bindings(
+      .spicy_require("stats", "Anything"),
+      spicy_pkg_version = function(pkg) package_version("0.0.1"),
+      .package = "spicy"
+    )
+  )
+})
+
+test_that("a floor given at the call overrides the table", {
+  skip_on_cran()
+  err <- expect_error(
+    .spicy_require(
+      "stats",
+      "A feature",
+      min = "999.0",
+      info = "Why it needs that version.",
+      class = "spicy_unsupported_vcov"
+    ),
+    class = "spicy_outdated_pkg"
+  )
+  expect_s3_class(err, "spicy_unsupported_vcov")
+  msg <- conditionMessage(err)
+  expect_match(msg, "A feature requires stats >= 999.0;", fixed = TRUE)
+  expect_match(msg, "Why it needs that version.", fixed = TRUE)
+  expect_null(.spicy_require("stats", "A feature", min = "1.0"))
+})
+
+test_that("the version read is that of the loaded namespace", {
+  skip_on_cran()
+  expect_identical(
+    spicy_pkg_version("rlang"),
+    package_version(getNamespaceVersion("rlang"))
+  )
+})
+
+test_that("table_regression() refuses an AME under a too-old marginaleffects", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  fit <- glm(am ~ wt, data = mtcars, family = binomial)
+  old <- function(pkg) {
+    if (identical(pkg, "marginaleffects")) {
+      package_version("0.20.0")
+    } else {
+      package_version(getNamespaceVersion(pkg))
+    }
+  }
+  err <- with_mocked_bindings(
+    expect_error(
+      table_regression(fit, show_columns = c("b", "ame")),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = old,
+    .package = "spicy"
+  )
+  expect_match(conditionMessage(err), "marginaleffects >= 0.29.0", fixed = TRUE)
+})
+
+test_that("a mixed-model frame checks lme4, and lmerTest for its fits", {
+  skip_on_cran()
+  skip_if_not_installed("lmerTest")
+  fit <- suppressMessages(
+    lmerTest::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  )
+  for (pkg in c("lme4", "lmerTest")) {
+    old <- function(p) {
+      if (identical(p, pkg)) {
+        package_version("1.0")
+      } else {
+        package_version(getNamespaceVersion(p))
+      }
+    }
+    err <- with_mocked_bindings(
+      expect_error(as_regression_frame(fit), class = "spicy_outdated_pkg"),
+      spicy_pkg_version = old,
+      .package = "spicy"
+    )
+    expect_match(conditionMessage(err), paste0(pkg, " >= "), fixed = TRUE)
+  }
+})
+
+test_that("the Nakagawa R2 via performance checks its floor", {
+  skip_on_cran()
+  skip_if_not_installed("performance")
+  err <- with_mocked_bindings(
+    expect_error(
+      .nakagawa_r2_via_performance(stats::lm(mpg ~ wt, data = mtcars)),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = function(pkg) package_version("0.1"),
+    .package = "spicy"
+  )
+  expect_match(conditionMessage(err), "performance >= 0.12.1", fixed = TRUE)
+})

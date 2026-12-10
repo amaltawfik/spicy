@@ -150,18 +150,11 @@
 # standard R installation). Only the k >= 3 arm reaches it: continuous
 # and binary variables never do.
 .check_MASS_for_smd <- function() {
-  if (!spicy_pkg_available("MASS")) {
-    # nocov start: MASS ships with R; unreachable in a check environment.
-    spicy_abort(
-      c(
-        "The standardized mean difference of a categorical variable with three or more levels needs `MASS`.",
-        "i" = "Install MASS: `install.packages(\"MASS\")`.",
-        "i" = "Variables with two levels and continuous variables do not need it."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require(
+    "MASS",
+    "The standardized mean difference of a categorical variable with three or more levels",
+    info = "Variables with two levels and continuous variables do not need it."
+  )
 }
 
 

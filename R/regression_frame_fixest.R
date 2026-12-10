@@ -256,18 +256,7 @@ as_regression_frame.fixest <- function(
 }
 
 .check_fixest_available <- function() {
-  if (!spicy_pkg_available("fixest")) {
-    # nocov start: defensive Suggests guard; fixest is installed in the
-    # test/CI environment, so the abort branch is never taken.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a fixest fit without `fixest`.",
-        "i" = "Install fixest: `install.packages(\"fixest\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("fixest", "A fixest fit")
 }
 
 

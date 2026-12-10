@@ -73,15 +73,7 @@ as_regression_frame.flexsurvreg <- function(
 
 
 .check_flexsurv_available <- function() {
-  if (!spicy_pkg_available("flexsurv")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a flexsurvreg fit without `flexsurv`.",
-        "i" = "Install flexsurv: `install.packages(\"flexsurv\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("flexsurv", "A flexsurvreg fit")
 }
 
 
@@ -400,15 +392,7 @@ as_regression_frame.selection <- function(
 
 
 .check_sampleSelection_available <- function() {
-  if (!spicy_pkg_available("sampleSelection")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a selection fit without `sampleSelection`.",
-        "i" = "Install sampleSelection: `install.packages(\"sampleSelection\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("sampleSelection", "A selection fit")
 }
 
 

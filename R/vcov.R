@@ -436,18 +436,11 @@ compute_model_vcov <- function(
     # branch: the survey-design guard at the top of compute_model_vcov()
     # refuses CR* along with every other model-derived estimator, and
     # names the design as the authority.)
-    if (!requireNamespace("clubSandwich", quietly = TRUE)) {
-      spicy_abort(
-        sprintf(
-          paste0(
-            "`vcov = \"%s\"` requires the 'clubSandwich' package. ",
-            "Install it with install.packages(\"clubSandwich\")."
-          ),
-          type
-        ),
-        class = "spicy_invalid_input"
-      )
-    }
+    .spicy_require(
+      "clubSandwich",
+      sprintf("`vcov = \"%s\"`", type),
+      class = "spicy_invalid_input"
+    )
     .refuse_cr_nlme_contrasts(fit, type)
     return(tryCatch(
       clubSandwich::vcovCR(fit, type = type, cluster = cluster),

@@ -81,15 +81,7 @@ as_regression_frame.iv_robust <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_estimatr_available <- function() {
-  if (!spicy_pkg_available("estimatr")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from an estimatr fit without `estimatr`.",
-        "i" = "Install estimatr: `install.packages(\"estimatr\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("estimatr", "An estimatr fit")
 }
 
 

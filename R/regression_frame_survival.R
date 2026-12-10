@@ -280,15 +280,7 @@ as_regression_frame.survreg <- function(
 }
 
 .check_survival_available <- function() {
-  if (!spicy_pkg_available("survival")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a survival fit without `survival`.",
-        "i" = "Install survival: `install.packages(\"survival\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("survival", "A survival fit")
 }
 
 

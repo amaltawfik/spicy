@@ -518,15 +518,7 @@
   if (is.null(title) || !nzchar(title)) {
     return(ft)
   }
-  if (!spicy_pkg_available("officer")) {
-    spicy_abort(
-      c(
-        "Output `\"word\"` requires the 'officer' package.",
-        "i" = "Install it with `install.packages(\"officer\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("officer", "Output `\"word\"`")
   chunk <- if (is.null(props)) {
     flextable::as_chunk(title)
   } else {

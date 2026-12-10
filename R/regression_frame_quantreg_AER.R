@@ -134,18 +134,7 @@ as_regression_frame.rq <- function(
 
 
 .check_quantreg_available <- function() {
-  if (!spicy_pkg_available("quantreg")) {
-    # nocov start: defensive missing-Suggests guard; an rq fit cannot
-    # exist (let alone reach this method) unless quantreg is installed.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from an rq fit without `quantreg`.",
-        "i" = "Install quantreg: `install.packages(\"quantreg\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("quantreg", "An rq fit")
 }
 
 
@@ -458,18 +447,7 @@ as_regression_frame.ivreg <- function(
 
 
 .check_AER_available <- function() {
-  if (!spicy_pkg_available("AER")) {
-    # nocov start: defensive missing-Suggests guard; an ivreg/tobit fit
-    # cannot exist (let alone reach these methods) unless AER is installed.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from an AER fit without `AER`.",
-        "i" = "Install AER: `install.packages(\"AER\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("AER", "An AER fit")
 }
 
 

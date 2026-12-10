@@ -153,17 +153,7 @@ as_regression_frame.gls <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_nlme_available <- function() {
-  if (!spicy_pkg_available("nlme")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from an nlme fit without `nlme`.",
-        "i" = "Install nlme: `install.packages(\"nlme\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("nlme", "An nlme fit")
 }
 
 

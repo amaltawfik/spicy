@@ -367,33 +367,11 @@ as_regression_frame.clmm <- function(
 # ---- Availability guards --------------------------------------------------
 
 .check_MASS_available <- function() {
-  if (!spicy_pkg_available("MASS")) {
-    # nocov start: fires only when MASS is absent; MASS is required to
-    # produce a polr fit in the first place, so unreachable in tests.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a polr fit without `MASS`.",
-        "i" = "Install MASS: `install.packages(\"MASS\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("MASS", "A polr fit")
 }
 
 .check_ordinal_available <- function() {
-  if (!spicy_pkg_available("ordinal")) {
-    # nocov start: fires only when ordinal is absent; ordinal is required
-    # to produce a clm fit in the first place, so unreachable in tests.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a clm fit without `ordinal`.",
-        "i" = "Install ordinal: `install.packages(\"ordinal\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("ordinal", "A clm fit")
 }
 
 

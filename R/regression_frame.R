@@ -1911,6 +1911,8 @@ validate_regression_frame <- function(frame) {
   if (!requireNamespace("performance", quietly = TRUE)) {
     return(.nakagawa_na())
   }
+  # Installed but older than the floor: `null_model` below may not exist.
+  .spicy_require("performance", "The Nakagawa R\u00B2 of this mixed model")
   # With an offset, performance's own null model keeps it, and the mean of
   # the distribution variance becomes the rate at an exposure of 1: the R^2
   # would change with the unit of the exposure. It gets the null model of

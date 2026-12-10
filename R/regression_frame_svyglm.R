@@ -88,15 +88,7 @@ as_regression_frame.svyglm <- function(
 
 # Guard: survey must be available to extract from an svyglm object.
 .check_survey_available <- function() {
-  if (!spicy_pkg_available("survey")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a survey::svyglm() fit without `survey`.",
-        "i" = "Install survey: `install.packages(\"survey\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("survey", "A survey-weighted fit")
 }
 
 

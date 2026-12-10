@@ -1496,15 +1496,10 @@ table_continuous_lm <- function(
       class = "spicy_invalid_input"
     )
   }
-  if (is_cr_vcov && !requireNamespace("clubSandwich", quietly = TRUE)) {
-    spicy_abort(
-      sprintf(
-        paste0(
-          "`vcov = \"%s\"` requires the 'clubSandwich' package. ",
-          "Install it with install.packages(\"clubSandwich\")."
-        ),
-        vcov
-      ),
+  if (is_cr_vcov) {
+    .spicy_require(
+      "clubSandwich",
+      sprintf("`vcov = \"%s\"`", vcov),
       class = "spicy_invalid_input"
     )
   }

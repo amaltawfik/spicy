@@ -211,7 +211,8 @@ test_that("copy_clipboard errors when clipr is unavailable", {
 
   expect_error(
     copy_clipboard(data.frame(x = 1)),
-    "Package 'clipr' is required"
+    "requires the 'clipr' package",
+    class = "spicy_missing_pkg"
   )
 })
 

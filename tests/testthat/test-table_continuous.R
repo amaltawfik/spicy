@@ -4603,7 +4603,7 @@ test_that("each rendered output errors with an actionable 'Install package' mess
   # environment. Mocking `base::requireNamespace` to return FALSE
   # for the targeted package surfaces the guard and verifies that
   # the user receives the canonical actionable message
-  # (`"Install package 'X'."`). Using `local_mocked_bindings` keeps
+  # (`"... requires the 'X' package."`). Using `local_mocked_bindings` keeps
   # the mock scoped to this `test_that` block and never leaks.
   cases <- list(
     list(output = "tinytable", pkg = "tinytable"),
@@ -4631,7 +4631,8 @@ test_that("each rendered output errors with an actionable 'Install package' mess
     }
     expect_error(
       do.call(table_continuous, args),
-      sprintf("Install package '%s'", c$pkg)
+      sprintf("requires the '%s' package", c$pkg),
+      class = "spicy_missing_pkg"
     )
   }
 })
@@ -4747,7 +4748,8 @@ test_that("output = 'word' errors when officer is not installed even if flextabl
       output = "word",
       word_path = tmp
     ),
-    "Install package 'officer'"
+    "requires the 'officer' package",
+    class = "spicy_missing_pkg"
   )
 })
 

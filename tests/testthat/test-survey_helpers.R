@@ -135,15 +135,14 @@ test_that("the survey version floor is checked, not merely declared", {
   err <- with_mocked_bindings(
     expect_error(
       .require_survey("table_continuous_svy"),
-      class = "spicy_unsupported"
+      class = "spicy_outdated_pkg"
     ),
-    .SURVEY_MIN_VERSION = "99.0",
+    spicy_pkg_version = function(pkg) package_version("4.4"),
     .package = "spicy"
   )
-  expect_match(conditionMessage(err), "requires survey >= 99.0", fixed = TRUE)
   expect_match(
     conditionMessage(err),
-    format(utils::packageVersion("survey")),
+    "`table_continuous_svy()` requires survey >= 4.5; 4.4 is installed.",
     fixed = TRUE
   )
   expect_match(conditionMessage(err), "wilson", fixed = TRUE)
@@ -174,7 +173,7 @@ test_that("the missing-Suggests guard fires for survey", {
     .package = "spicy"
   )
   expect_match(conditionMessage(err), "survey", fixed = TRUE)
-  expect_match(conditionMessage(err), .SURVEY_MIN_VERSION, fixed = TRUE)
+  expect_match(conditionMessage(err), "(>= 4.5)", fixed = TRUE)
 })
 
 # ---- degrees of freedom ---------------------------------------------------

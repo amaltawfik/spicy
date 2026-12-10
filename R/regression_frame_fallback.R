@@ -129,18 +129,7 @@
       class = "spicy_unsupported"
     )
   }
-  if (!requireNamespace(fallback, quietly = TRUE)) {
-    # nocov start -- both tidiers are installed wherever the tests run.
-    spicy_abort(
-      sprintf(
-        "`fallback = \"%s\"` requires the package %s.",
-        fallback,
-        fallback
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require(fallback, sprintf("`fallback = \"%s\"`", fallback))
   td <- tryCatch(
     as.data.frame(
       if (identical(fallback, "broom")) {

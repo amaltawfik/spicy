@@ -239,6 +239,9 @@
 #'         to use instead, or says how to work on the data of the design.
 #'       \item \code{spicy_missing_pkg} -- a Suggests dependency
 #'         is required by the requested operation but not installed.
+#'       \item \code{spicy_outdated_pkg} -- that dependency is installed
+#'         in a version older than the one spicy requires; the message
+#'         names both. Signaled together with \code{spicy_missing_pkg}.
 #'       \item \code{spicy_missing_quarto} -- [code_book()] was asked
 #'         for a PDF, and Quarto 1.7 or later, which compiles it, was
 #'         not found.

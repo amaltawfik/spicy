@@ -36,7 +36,8 @@ spicy_abort <- function(
   spicy_missing_column = "spicy_invalid_input",
   spicy_wrong_regime = "spicy_invalid_data",
   spicy_not_implemented = "spicy_unsupported",
-  spicy_stack_mismatch = "spicy_invalid_input"
+  spicy_stack_mismatch = "spicy_invalid_input",
+  spicy_outdated_pkg = "spicy_missing_pkg"
 )
 
 .spicy_error_classes <- function(class) {
@@ -601,6 +602,70 @@ spicy_match_arg <- function(arg, choices = NULL, arg_name = NULL) {
 # guards both more readable and properly testable.
 spicy_pkg_available <- function(pkg) {
   requireNamespace(pkg, quietly = TRUE)
+}
+
+# The version of a loaded namespace, the code that runs (a library updated
+# during the session can hold another one on disk). Same indirection as
+# above, so the tests can simulate an old version.
+spicy_pkg_version <- function(pkg) {
+  as.package_version(getNamespaceVersion(pkg))
+}
+
+# The door to a suggested package: installed, then recent enough. `what`
+# is the subject of the sentence, what needs the package ("A glmmTMB fit",
+# "`output = \"excel\"`"). `min` defaults to the floor DESCRIPTION declares
+# (.SPICY_MIN_VERSIONS, R/globals.R); a feature that needs more passes its
+# own. Without this check a too-old package would fail later, inside its
+# own code, with an error that names neither the version nor the fix.
+# `info` adds "i" lines to either message, `class` leaf classes to either
+# condition.
+.spicy_require <- function(
+  pkg,
+  what,
+  min = NULL,
+  info = NULL,
+  class = NULL,
+  call = rlang::caller_env()
+) {
+  min <- min %||% unname(.SPICY_MIN_VERSIONS[pkg])
+  has_min <- !is.na(min)
+  info <- if (length(info)) stats::setNames(info, rep("i", length(info)))
+  if (!spicy_pkg_available(pkg)) {
+    spicy_abort(
+      c(
+        sprintf("%s requires the '%s' package.", what, pkg),
+        "i" = sprintf(
+          "Install it with `install.packages(\"%s\")`%s.",
+          pkg,
+          if (has_min) sprintf(" (>= %s)", min) else ""
+        ),
+        info
+      ),
+      class = c(class, "spicy_missing_pkg"),
+      call = call
+    )
+  }
+  if (has_min) {
+    found <- spicy_pkg_version(pkg)
+    if (found < min) {
+      spicy_abort(
+        c(
+          sprintf(
+            "%s requires %s >= %s; %s is installed.",
+            what,
+            pkg,
+            min,
+            format(found)
+          ),
+          "i" = sprintf("Update with `install.packages(\"%s\")`.", pkg),
+          info
+        ),
+        class = c(class, "spicy_outdated_pkg"),
+        call = call
+      )
+    }
+  }
+  invisible(NULL)
 }
 
 

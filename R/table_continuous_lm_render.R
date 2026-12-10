@@ -826,13 +826,7 @@ export_continuous_lm_table <- function(
   }
 
   if (identical(output, "tinytable")) {
-    if (!requireNamespace("tinytable", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'tinytable'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
+    .spicy_require("tinytable", "`output = \"tinytable\"`", call = call)
     old_tt_opt <- getOption("tinytable_print_output")
     options(tinytable_print_output = "html")
     on.exit(options(tinytable_print_output = old_tt_opt), add = TRUE)
@@ -977,13 +971,7 @@ export_continuous_lm_table <- function(
   }
 
   if (identical(output, "gt")) {
-    if (!requireNamespace("gt", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'gt'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
+    .spicy_require("gt", "`output = \"gt\"`", call = call)
 
     display_df <- rename_ci_cols_lm(display_df, ci_ll, ci_ul)
     col_keys <- names(display_df)
@@ -1205,22 +1193,10 @@ export_continuous_lm_table <- function(
   }
 
   if (output %in% c("flextable", "word")) {
-    if (!requireNamespace("flextable", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'flextable'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
-    if (
-      identical(output, "word") &&
-        !requireNamespace("officer", quietly = TRUE)
-    ) {
-      spicy_abort(
-        "Install package 'officer'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
+    what <- sprintf("`output = \"%s\"`", output)
+    .spicy_require("flextable", what, call = call)
+    if (identical(output, "word")) {
+      .spicy_require("officer", what, call = call)
     }
 
     display_df <- rename_ci_cols_lm(display_df, ci_ll, ci_ul)
@@ -1383,13 +1359,7 @@ export_continuous_lm_table <- function(
   }
 
   if (identical(output, "excel")) {
-    if (!requireNamespace("openxlsx2", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'openxlsx2'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
+    .spicy_require("openxlsx2", "`output = \"excel\"`", call = call)
 
     keys <- names(display_df)
     display_df <- rename_ci_cols_lm(display_df, ci_ll, ci_ul)

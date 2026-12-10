@@ -211,25 +211,18 @@
   ) {
     .glmmTMB_refuse_vcov(fit, type)
   }
-  found <- utils::packageVersion("glmmTMB")
-  if (found < .GLMMTMB_SANDWICH_MIN_VERSION) {
-    spicy_abort(
-      c(
-        sprintf(
-          "`vcov = \"%s\"` for a `glmmTMB` fit requires glmmTMB >= %s; %s is installed.",
-          type,
-          .GLMMTMB_SANDWICH_MIN_VERSION,
-          format(found)
-        ),
-        "i" = paste0(
-          "Earlier versions leave the fitted model altered by the ",
-          "sandwich computation: its later predictions shift."
-        ),
-        "i" = "Update with `install.packages(\"glmmTMB\")`."
-      ),
-      class = "spicy_unsupported_vcov"
-    )
-  }
+  .spicy_require(
+    "glmmTMB",
+    sprintf("`vcov = \"%s\"` for a `glmmTMB` fit", type),
+    min = .GLMMTMB_SANDWICH_MIN_VERSION,
+    info = paste0(
+      "Earlier versions leave the fitted model altered by the ",
+      "sandwich computation: its later predictions shift."
+    ),
+    # The class the AME path re-raises (.attach_ame_to_frame_coefs()):
+    # a refusal, not a computation to degrade.
+    class = "spicy_unsupported_vcov"
+  )
   cl <- .glmmTMB_cluster(fit, cluster, type)$cluster
   # The clusters used (factor() has dropped the unused levels); at least
   # two (see the header).

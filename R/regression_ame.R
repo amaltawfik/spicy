@@ -249,17 +249,7 @@ extract_ame_satterthwaite <- function(
   ame_type = "slope",
   test = "Satterthwaite"
 ) {
-  if (!spicy_pkg_available("clubSandwich")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "AME-Satterthwaite under CR* requires the 'clubSandwich' package.",
-        "i" = "Install it with `install.packages(\"clubSandwich\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("clubSandwich", "AME-Satterthwaite under CR*")
 
   # The predictors: the variables of the terms that are not pure
   # interactions, a transform included (`I(x^2)`, `log(x)`, `poly(x, 2)`,
@@ -720,17 +710,7 @@ extract_ame_marginaleffects <- function(
   ame_type = "slope",
   newdata = NULL
 ) {
-  if (!spicy_pkg_available("marginaleffects")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "AME extraction requires the 'marginaleffects' package.",
-        "i" = "Install it with `install.packages(\"marginaleffects\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("marginaleffects", "AME extraction")
 
   # df argument -- keeps B/AME inference regimes coherent (Q14b)
   df_arg <- if (vcov_type %in% c("bootstrap", "jackknife")) {
@@ -931,17 +911,7 @@ extract_ame_glm <- function(
   ame_type = "slope",
   newdata = NULL
 ) {
-  if (!spicy_pkg_available("marginaleffects")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "AME extraction requires the 'marginaleffects' package.",
-        "i" = "Install it with `install.packages(\"marginaleffects\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("marginaleffects", "AME extraction")
 
   # Compute AME on the response scale with our vcov, on the reference
   # distribution of the coefficient rows: t on df.residual when summary()
@@ -1950,6 +1920,10 @@ extract_ame_glm <- function(
   if (!spicy_pkg_available("marginaleffects")) {
     return(NULL)
   }
+  # Installed but older than the floor: refused here, before avg_slopes()
+  # fails on an argument it does not know and the AME column is dropped
+  # under a warning that does not name the version.
+  .spicy_require("marginaleffects", "The AME column")
   # The quantity of a mixed model (`ame_re`, R/regression_ame_marginal.R),
   # resolved before the computation so that a refusal is an error.
   ame_re <- .ame_re_effective(fit, .ame_re_resolve(fit))

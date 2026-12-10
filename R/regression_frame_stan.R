@@ -214,39 +214,15 @@ as_regression_frame.brmsfit <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_posterior_available <- function() {
-  if (!spicy_pkg_available("posterior")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a Bayesian fit without `posterior`.",
-        "i" = "Install posterior: `install.packages(\"posterior\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("posterior", "A Bayesian fit")
 }
 
 .check_rstanarm_available <- function() {
-  if (!spicy_pkg_available("rstanarm")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a stanreg fit without `rstanarm`.",
-        "i" = "Install rstanarm: `install.packages(\"rstanarm\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("rstanarm", "A stanreg fit")
 }
 
 .check_brms_available <- function() {
-  if (!spicy_pkg_available("brms")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a brmsfit without `brms`.",
-        "i" = "Install brms: `install.packages(\"brms\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("brms", "A brmsfit")
 }
 
 # Standardized-coefficient gate for Bayesian fits. The algebraic
@@ -489,19 +465,11 @@ as_regression_frame.brmsfit <- function(
     # rebuilds the fixed-effects design WITH the "assign" attribute
     # (probed 2026-07-21, dev/brmsfit_beta_spec.md). Factor metadata
     # comes from the formula / data pair.
-    if (!spicy_pkg_available("insight")) {
-      # nocov start
-      spicy_abort(
-        c(
-          paste0(
-            "Standardized coefficients for brmsfit need ",
-            "`insight` to recover the design matrix."
-          ),
-          "i" = "Install insight: `install.packages(\"insight\")`."
-        ),
-        class = "spicy_missing_pkg"
-      ) # nocov end
-    }
+    .spicy_require(
+      "insight",
+      "Standardized coefficients for a brmsfit",
+      info = "insight recovers the design matrix of the fit."
+    )
     mm <- tryCatch(insight::get_modelmatrix(fit), error = function(e) NULL)
     factor_cols <- tryCatch(
       .brms_factor_design_cols(fit, mm),

@@ -23,14 +23,13 @@
 # not, because `svydesign()` recomputes `fpc$sampsize` from the rows it
 # was handed (10 instead of the original 15).
 
-# The version of survey the delegation map was measured against, and
-# the floor `DESCRIPTION` declares. Two independent reasons, both from
-# survey's own NEWS for 4.5: `svyciprop(method = "wilson")` is an
-# addition of that release, and `svyby(covmat = TRUE)` "now works for
-# estimators where subset() doesn't actually drop rows" -- which is
-# every ordinary (non-calibrated, non-pps) design, i.e. exactly the
-# route `by =` takes.
-.SURVEY_MIN_VERSION <- "4.5"
+# The floor of survey, 4.5 (.SPICY_MIN_VERSIONS, R/globals.R), is the
+# version the delegation map was measured against. Two independent
+# reasons, both from survey's own NEWS for 4.5: `svyciprop(method =
+# "wilson")` is an addition of that release, and `svyby(covmat = TRUE)`
+# "now works for estimators where subset() doesn't actually drop rows" --
+# which is every ordinary (non-calibrated, non-pps) design, i.e. exactly
+# the route `by =` takes.
 
 # Every design class survey publishes. Deliberately wider than what the
 # twins support: a `twophase` design must be RECOGNIZED as a design so
@@ -99,35 +98,11 @@
 # `subset()` drops rows. A refusal naming the version found is the only
 # thing that turns those into something a caller can act on.
 .require_survey <- function(fn) {
-  if (!spicy_pkg_available("survey")) {
-    spicy_abort(
-      c(
-        sprintf("`%s()` requires the 'survey' package.", fn),
-        "i" = sprintf(
-          "Install it with `install.packages(\"survey\")` (>= %s).",
-          .SURVEY_MIN_VERSION
-        )
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
-  found <- utils::packageVersion("survey")
-  if (found < .SURVEY_MIN_VERSION) {
-    spicy_abort(
-      c(
-        sprintf(
-          "`%s()` requires survey >= %s; %s is installed.",
-          fn,
-          .SURVEY_MIN_VERSION,
-          format(found)
-        ),
-        "i" = "Below that version `ci_method = \"wilson\"` does not exist and domain estimates are not reliable, so the table would be silently wrong rather than absent.",
-        "i" = "Update with `install.packages(\"survey\")`."
-      ),
-      class = "spicy_unsupported"
-    )
-  }
-  invisible(NULL)
+  .spicy_require(
+    "survey",
+    sprintf("`%s()`", fn),
+    info = "Below that version `ci_method = \"wilson\"` does not exist and domain estimates are not reliable, so the table would be silently wrong rather than absent."
+  )
 }
 
 # The classed refusal a design outside P1 gets.

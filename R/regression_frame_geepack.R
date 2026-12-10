@@ -134,18 +134,7 @@ as_regression_frame.gee <- function(fit, ...) {
 
 # Guard: geepack must be available to extract from a geeglm object.
 .check_geepack_available <- function() {
-  if (!spicy_pkg_available("geepack")) {
-    # nocov start: defensive Suggests guard; geepack is installed in
-    # the test/CI environment, so the abort branch is never taken.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a geepack::geeglm() fit without `geepack`.",
-        "i" = "Install geepack: `install.packages(\"geepack\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("geepack", "A geeglm fit")
 }
 
 

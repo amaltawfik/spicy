@@ -1,14 +1,8 @@
 # Output dispatch for table_regression() -- Step 11.
 #
-# Coverage convention:
-#   The `# nocov start` / `# nocov end` pragmas in this file mark
-#   missing-Suggests guards (the `spicy_abort()` body inside each
-#   `if (!spicy_pkg_available(...))` block). On a CI / dev machine
-#   with all Suggests installed, those branches are intentionally
-#   unreachable; covr correctly excludes them from the denominator.
-#   When adding a new optional output engine, wrap its
-#   missing-package guard body the same way to keep the convention
-#   consistent.
+# Each output engine opens with `.spicy_require()` (R/abort.R), the
+# package's one guard for a suggested package and its version, whose
+# messages its own tests cover.
 #
 # Per dev/table_regression_design.md `output` arg: routes the rendered
 # character data.frame to one of nine destinations:
@@ -29,9 +23,8 @@
 #   word        -- flextable + officer save_as_docx; returns
 #                 invisible(word_path)
 #
-# All optional-engine outputs guard with requireNamespace() and
-# spicy_missing_pkg if absent. File-path outputs validate the path
-# upstream (regression_validate.R Phase F).
+# File-path outputs validate the path upstream (regression_validate.R
+# Phase F).
 
 dispatch_regression_output <- function(
   rendered,
@@ -420,18 +413,7 @@ output_long <- function(aligned, note = NULL) {
 # ---- tinytable -----------------------------------------------------------
 
 output_tinytable <- function(rendered) {
-  if (!spicy_pkg_available("tinytable")) {
-    # nocov start -- only reachable when 'tinytable' is not installed;
-    # CI / dev runs always have it via Suggests.
-    spicy_abort(
-      c(
-        "Output `\"tinytable\"` requires the 'tinytable' package.",
-        "i" = "Install it with `install.packages(\"tinytable\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("tinytable", "Output `\"tinytable\"`")
   title <- attr(rendered, "title")
   note <- .reg_bounds_note(rendered)
   # Every rule the console draws between blocks: the coefficients /
@@ -798,17 +780,7 @@ output_tinytable <- function(rendered) {
 # ---- gt ------------------------------------------------------------------
 
 output_gt <- function(rendered) {
-  if (!spicy_pkg_available("gt")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "Output `\"gt\"` requires the 'gt' package.",
-        "i" = "Install it with `install.packages(\"gt\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("gt", "Output `\"gt\"`")
   # `fit_stats_layout = "merged"` is NOT honored for gt
   # (`tab_spanner()` covers columns, not body rows; see
   # .warn_merged_layout_ignored).
@@ -1706,17 +1678,7 @@ knit_print.spicy_gt <- function(x, ...) {
 # ---- flextable -----------------------------------------------------------
 
 output_flextable <- function(rendered) {
-  if (!spicy_pkg_available("flextable")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "Output `\"flextable\"` requires the 'flextable' package.",
-        "i" = "Install it with `install.packages(\"flextable\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("flextable", "Output `\"flextable\"`")
   # ---- Read structured (typed) body, derive display strings ------------
   # Flextable's native formatters (colformat_double, set_formatter)
   # don't compose cleanly with per-cell precision + APA p-style +
@@ -2416,17 +2378,7 @@ output_excel <- function(
   if (is.null(excel_sheet)) {
     excel_sheet <- .excel_default_sheet("excel_sheet_regression")
   }
-  if (!spicy_pkg_available("openxlsx2")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "Output `\"excel\"` requires the 'openxlsx2' package.",
-        "i" = "Install it with `install.packages(\"openxlsx2\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("openxlsx2", "Output `\"excel\"`")
   if (is.null(excel_path) || !nzchar(excel_path)) {
     # Reachable guard. validate_output_resources() refuses a NULL or
     # empty path, a wrong extension and a missing directory before any
@@ -3144,17 +3096,7 @@ output_excel <- function(
 # the orchestrator's clipr / clipr_available checks short-circuit
 # before reaching this function in test environments.
 output_clipboard <- function(rendered, clipboard_delim) {
-  if (!spicy_pkg_available("clipr")) {
-    # nocov start
-    spicy_abort(
-      c(
-        "Output `\"clipboard\"` requires the 'clipr' package.",
-        "i" = "Install it with `install.packages(\"clipr\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("clipr", "Output `\"clipboard\"`")
   if (!clipr::clipr_available()) {
     # nocov start -- system clipboard is environment-dependent and
     # typically unavailable on headless CI runners; we test the
@@ -3276,20 +3218,8 @@ output_word <- function(
   word_template = NULL,
   word_append = FALSE
 ) {
-  if (
-    !spicy_pkg_available("flextable") ||
-      !spicy_pkg_available("officer")
-  ) {
-    # nocov start
-    spicy_abort(
-      c(
-        "Output `\"word\"` requires the 'flextable' and 'officer' packages.",
-        "i" = "Install with `install.packages(c(\"flextable\", \"officer\"))`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("flextable", "Output `\"word\"`")
+  .spicy_require("officer", "Output `\"word\"`")
   if (is.null(word_path) || !nzchar(word_path)) {
     # Reachable guard (see the output_excel() excel_path comment).
     # validate_output_resources() refuses a NULL or empty path before any

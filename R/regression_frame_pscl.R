@@ -164,19 +164,7 @@ as_regression_frame.zeroinfl <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_pscl_available <- function() {
-  if (!spicy_pkg_available("pscl")) {
-    # nocov start: .check_<pkg>_available() abort -- only fires when pscl
-    # is NOT installed, but the pscl methods (and their tests) require pscl
-    # to be loaded, so this branch is unreachable under test.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a pscl fit without `pscl`.",
-        "i" = "Install pscl: `install.packages(\"pscl\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("pscl", "A pscl fit")
 }
 
 

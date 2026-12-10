@@ -323,15 +323,7 @@ as_regression_frame.Glm <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_rms_available <- function() {
-  if (!spicy_pkg_available("rms")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from an rms fit without `rms`.",
-        "i" = "Install rms: `install.packages(\"rms\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("rms", "An rms fit")
 }
 
 

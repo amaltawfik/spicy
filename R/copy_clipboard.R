@@ -127,12 +127,7 @@ copy_clipboard <- function(
     )
   }
 
-  if (!requireNamespace("clipr", quietly = TRUE)) {
-    spicy_abort(
-      "Package 'clipr' is required for copy_clipboard(). Please install it.",
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("clipr", "`copy_clipboard()`")
 
   if (!clipr::clipr_available()) {
     spicy_abort(

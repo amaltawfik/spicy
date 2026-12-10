@@ -102,15 +102,7 @@ as_regression_frame.mlogit <- function(
 
 
 .check_mlogit_available <- function() {
-  if (!spicy_pkg_available("mlogit")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a mlogit fit without `mlogit`.",
-        "i" = "Install mlogit: `install.packages(\"mlogit\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("mlogit", "An mlogit fit")
 }
 
 
@@ -498,15 +490,7 @@ as_regression_frame.betareg <- function(
 
 
 .check_betareg_available <- function() {
-  if (!spicy_pkg_available("betareg")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a betareg fit without `betareg`.",
-        "i" = "Install betareg: `install.packages(\"betareg\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("betareg", "A betareg fit")
 }
 
 

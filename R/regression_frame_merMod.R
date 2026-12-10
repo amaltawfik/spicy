@@ -48,6 +48,9 @@ as_regression_frame.lmerMod <- function(
   ...
 ) {
   .check_lme4_available()
+  if (inherits(fit, "lmerModLmerTest")) {
+    .spicy_require("lmerTest", "An lmerTest fit")
+  }
 
   coefs <- .merMod_coefs(fit, ci_level = ci_level, family_z = FALSE)
   # Cluster-robust SEs (CR*) recompute the B-row inference from
@@ -243,17 +246,7 @@ as_regression_frame.glmerMod <- function(
 
 # Guard: lme4 must be available to extract from a merMod object.
 .check_lme4_available <- function() {
-  if (!spicy_pkg_available("lme4")) {
-    # nocov start -- requires lme4 to be uninstalled
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a mixed-effects fit without `lme4`.",
-        "i" = "Install lme4: `install.packages(\"lme4\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("lme4", "A mixed-effects fit")
 }
 
 

@@ -124,7 +124,7 @@ test_that("rlrt aborts with spicy_missing_pkg when RLRsim is not installed", {
   testthat::local_mocked_bindings(spicy_pkg_available = function(pkg) FALSE)
   expect_error(
     spicy:::.re_term_tests_rlrt(fit),
-    regexp = "requires the RLRsim package",
+    regexp = "requires the 'RLRsim' package",
     fixed = TRUE,
     class = "spicy_missing_pkg"
   )

@@ -4972,7 +4972,8 @@ test_that("export_continuous_lm_table errors when required Suggests packages are
     )
     expect_error(
       do.call(spicy:::export_continuous_lm_table, args),
-      "Install package"
+      "requires the '",
+      class = "spicy_missing_pkg"
     )
   }
 })

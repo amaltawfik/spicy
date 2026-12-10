@@ -4309,13 +4309,7 @@ export_desc_table <- function(
 
   # ---- tinytable ----
   if (output == "tinytable") {
-    if (!requireNamespace("tinytable", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'tinytable'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
+    .spicy_require("tinytable", "`output = \"tinytable\"`", call = call)
 
     old_tt_opt <- getOption("tinytable_print_output")
     options(tinytable_print_output = "html")
@@ -4478,13 +4472,7 @@ export_desc_table <- function(
 
   # ---- gt ----
   if (output == "gt") {
-    if (!requireNamespace("gt", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'gt'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
+    .spicy_require("gt", "`output = \"gt\"`", call = call)
 
     display_df <- hl_rename(display_df)
     gt_col_keys <- names(display_df)
@@ -4704,19 +4692,10 @@ export_desc_table <- function(
 
   # ---- flextable / word ----
   if (output %in% c("flextable", "word")) {
-    if (!requireNamespace("flextable", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'flextable'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
-    if (output == "word" && !requireNamespace("officer", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'officer'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
+    what <- sprintf("`output = \"%s\"`", output)
+    .spicy_require("flextable", what, call = call)
+    if (output == "word") {
+      .spicy_require("officer", what, call = call)
     }
     display_df <- hl_rename(display_df)
     col_keys <- names(display_df)
@@ -4874,13 +4853,7 @@ export_desc_table <- function(
 
   # ---- excel ----
   if (output == "excel") {
-    if (!requireNamespace("openxlsx2", quietly = TRUE)) {
-      spicy_abort(
-        "Install package 'openxlsx2'.",
-        class = "spicy_missing_pkg",
-        call = call
-      )
-    }
+    .spicy_require("openxlsx2", "`output = \"excel\"`", call = call)
 
     keys <- names(display_df)
     display_df <- hl_rename(display_df)

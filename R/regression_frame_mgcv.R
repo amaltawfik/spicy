@@ -101,19 +101,7 @@ as_regression_frame.gam <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_mgcv_available <- function() {
-  if (!spicy_pkg_available("mgcv")) {
-    # nocov start
-    # Unreachable in tests: dispatching as_regression_frame.gam requires an
-    # existing mgcv gam/bam fit, which itself requires mgcv to be installed.
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a mgcv fit without `mgcv`.",
-        "i" = "Install mgcv: `install.packages(\"mgcv\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-    # nocov end
-  }
+  .spicy_require("mgcv", "An mgcv fit")
 }
 
 

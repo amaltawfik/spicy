@@ -52,7 +52,7 @@ test_that("a Bayesian frame without `posterior` names the package to install", {
   msg <- conditionMessage(err)
   expect_match(
     msg,
-    "Cannot extract a regression frame from a Bayesian fit without `posterior`.",
+    "A Bayesian fit requires the 'posterior' package.",
     fixed = TRUE
   )
   expect_match(msg, "install.packages(\"posterior\")", fixed = TRUE)
@@ -65,7 +65,7 @@ test_that("a Bayesian frame without `posterior` names the package to install", {
   )
   expect_match(
     conditionMessage(err2),
-    "without `posterior`",
+    "requires the 'posterior' package",
     fixed = TRUE
   )
 })
@@ -82,7 +82,7 @@ test_that("each engine's own package is named when it is the missing one", {
   )
   expect_match(
     conditionMessage(err_brms),
-    "Cannot extract a regression frame from a brmsfit without `brms`.",
+    "A brmsfit requires the 'brms' package.",
     fixed = TRUE
   )
   expect_match(
@@ -98,7 +98,7 @@ test_that("each engine's own package is named when it is the missing one", {
   )
   expect_match(
     conditionMessage(err_arm),
-    "Cannot extract a regression frame from a stanreg fit without `rstanarm`.",
+    "A stanreg fit requires the 'rstanarm' package.",
     fixed = TRUE
   )
   expect_match(

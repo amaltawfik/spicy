@@ -320,15 +320,11 @@
 
 
 .re_term_tests_rlrt <- function(fit) {
-  if (!spicy_pkg_available("RLRsim")) {
-    spicy_abort(
-      c(
-        "`re_test = \"rlrt\"` requires the RLRsim package.",
-        "i" = "Install it with `install.packages(\"RLRsim\")`, or use `re_test = \"lrt\"`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require(
+    "RLRsim",
+    "`re_test = \"rlrt\"`",
+    info = "Or use `re_test = \"lrt\"`."
+  )
   # exactRLRT() is exact for ONE variance component in a Gaussian LMM
   # (lmer or lme fits are both accepted by RLRsim).
   is_lmer <- inherits(fit, "lmerMod") && !inherits(fit, "glmerMod")

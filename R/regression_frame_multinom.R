@@ -146,15 +146,7 @@ as_regression_frame.multinom <- function(
 # ---- Internal helpers -----------------------------------------------------
 
 .check_nnet_available <- function() {
-  if (!spicy_pkg_available("nnet")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a multinom fit without `nnet`.",
-        "i" = "Install nnet: `install.packages(\"nnet\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("nnet", "A multinom fit")
 }
 
 

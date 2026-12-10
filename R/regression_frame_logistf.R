@@ -72,15 +72,7 @@ as_regression_frame.flac <- function(
 
 
 .check_logistf_available <- function() {
-  if (!spicy_pkg_available("logistf")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a logistf fit without `logistf`.",
-        "i" = "Install logistf: `install.packages(\"logistf\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
+  .spicy_require("logistf", "A logistf fit")
 }
 
 

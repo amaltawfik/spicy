@@ -230,17 +230,7 @@ as_regression_frame.glmmTMB <- function(
 
 
 .check_glmmTMB_available <- function() {
-  # nocov start
-  if (!spicy_pkg_available("glmmTMB")) {
-    spicy_abort(
-      c(
-        "Cannot extract a regression frame from a glmmTMB fit without `glmmTMB`.",
-        "i" = "Install glmmTMB: `install.packages(\"glmmTMB\")`."
-      ),
-      class = "spicy_missing_pkg"
-    )
-  }
-  # nocov end
+  .spicy_require("glmmTMB", "A glmmTMB fit")
 }
 
 

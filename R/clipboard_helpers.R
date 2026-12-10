@@ -37,9 +37,7 @@
 # instead of spicy's actionable one. Message and class match the
 # table_regression() validator, so every family fails the same way.
 .spicy_clip_preflight <- function() {
-  if (!requireNamespace("clipr", quietly = TRUE)) {
-    spicy_abort("Install package 'clipr'.", class = "spicy_missing_pkg")
-  }
+  .spicy_require("clipr", "`output = \"clipboard\"`")
   if (!clipr::clipr_available()) {
     spicy_abort(
       "Clipboard is not available on this system.",
