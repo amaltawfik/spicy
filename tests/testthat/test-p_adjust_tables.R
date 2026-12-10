@@ -287,6 +287,43 @@ test_that("a stack of the tables says the family once", {
   expect_false(grepl("within each model", note, fixed = TRUE))
 })
 
+test_that("a stack of descriptive tables says their family, not one per panel", {
+  skip_on_cran()
+  d <- .pat_data()
+  res <- p_adjust_tables(
+    A = table_continuous(d, c(mpg, hp), by = am),
+    B = table_continuous(d, qsec, by = am),
+    C = table_regression(lm(mpg ~ wt, data = d))
+  )
+  note <- attr(table_stack(A = res$A, B = res$B), "note")
+  expect_match(
+    note,
+    "P-values adjusted for 4 tests across 3 tables (Holm method).",
+    fixed = TRUE
+  )
+  expect_identical(
+    lengths(regmatches(note, gregexpr("adjusted", note, fixed = TRUE))),
+    1L
+  )
+  expect_no_match(note, "within each panel", fixed = TRUE)
+  # Beside a panel adjusted on its own, each panel says its family.
+  mixed <- attr(
+    table_stack(
+      A = res$A,
+      B = table_continuous(d, qsec, by = am, p_adjust = "holm")
+    ),
+    "note"
+  )
+  expect_match(
+    mixed,
+    paste(
+      "A: P-values adjusted for 4 tests across 3 tables (Holm method).",
+      "B: P-values adjusted for 1 test (Holm method)."
+    ),
+    fixed = TRUE
+  )
+})
+
 test_that("calls written in every way are accepted", {
   skip_on_cran()
   d <- .pat_data()

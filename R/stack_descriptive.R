@@ -64,7 +64,9 @@
       list(
         method = p_adjust$method,
         m = as.integer(p_adjust$m),
-        text = .desc_p_adjust_note(p_adjust)
+        text = .desc_p_adjust_note(p_adjust),
+        # The family of `p_adjust_tables()` when it spans several tables.
+        family = if (isTRUE(p_adjust$family$tables > 1L)) p_adjust$family
       )
     }
   )
@@ -620,8 +622,22 @@
 .stack_desc_p_adjust <- function(parts, auto) {
   adj <- lapply(parts, function(p) p$p_adjust)
   has <- auto & !vapply(adj, is.null, logical(1))
+  # A panel adjusted with other tables by `p_adjust_tables()` is no family
+  # of its own: its sentence says the family that spans the tables,
+  # "P-values adjusted for 5 tests across 2 tables (Holm method).", once
+  # for the panels of the same family.
+  fam <- has & !vapply(adj, function(a) is.null(a$family), logical(1))
+  for (j in which(fam)) {
+    inf <- parts[[j]]$inference
+    parts[[j]]$inference[inf %in% adj[[j]]$text] <- .p_family_sentence(
+      "note_p_adjusted_family",
+      adj[[j]]$family,
+      adj[[j]]$method
+    )
+  }
+  has <- has & !fam
   method <- unique(vapply(adj[has], function(a) a$method, character(1)))
-  if (sum(has) < 2L || !all(has[auto]) || length(method) != 1L) {
+  if (any(fam) || sum(has) < 2L || !all(has[auto]) || length(method) != 1L) {
     # Each panel keeps its sentence, behind its label. Alone, the table
     # opens it after the sentence of its test ("Adjusted for 2 tests"),
     # which the label now separates from it: it takes its subject, in the
