@@ -1773,7 +1773,9 @@ validate_cluster_lists <- function(
     # Delegated to the shared .check_cluster_length() (the same guard the compute
     # path uses) so the required-length logic and the class-aware message live in
     # ONE place. The label carries the per-model `[[i]]` index for multi-model.
-    if (!is.null(c_i) && is.atomic(c_i)) {
+    # A design-based fit ignores `cluster` (warned below): its length is
+    # not checked, the less so as a svyolr counts the sum of its weights.
+    if (!is.null(c_i) && is.atomic(c_i) && !.is_design_fit(models[[i]])) {
       .check_cluster_length(
         models[[i]],
         c_i,

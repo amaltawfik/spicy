@@ -5852,12 +5852,6 @@
       Received by 1:
         vcov = "HC9": zeroinfl_negbin
       ----
-      error: spicy_invalid_input, spicy_error
-        `cluster` has length 240 but the model requires length 292.
-        i Supply one `cluster` value per observation.
-      Received by 1:
-        cluster with vcov = "classical": svyolr
-      ----
       error: spicy_unsupported_vcov, spicy_error
         Model 1: `cluster` with `vcov = "classical"` is not available for quantile regression.
         i rq has no analytic cluster-robust estimator; use `vcov = "bootstrap"` with `cluster =` (wild gradient cluster bootstrap).
@@ -5897,9 +5891,9 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i The survey design carries the clustering: declare it with survey::svydesign(ids = ~cluster_var, ...) and refit. The fit's own design-based variance is already cluster-robust for the declared design.
-      Received by 4:
+      Received by 5:
         cluster with vcov = "classical": svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial
+            svyglm_quasibinomial, svyolr
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

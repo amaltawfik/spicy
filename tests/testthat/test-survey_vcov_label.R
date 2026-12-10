@@ -183,3 +183,30 @@ test_that("an explicit vcov_label still wins over the design", {
   fr <- as_regression_frame(fit, vcov_label = "Handed in by the caller")
   expect_identical(fr$info$vcov_label, "Handed in by the caller")
 })
+
+test_that("a cluster vector given to a design-based fit is ignored, whatever its length", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  data(api, package = "survey", envir = environment())
+  d <- apiclus1
+  d$ord <- cut(d$api00, 3)
+  set.seed(4)
+  d$time <- stats::rexp(nrow(d))
+  d$st <- stats::rbinom(nrow(d), 1L, 0.7)
+  des <- survey::svydesign(id = ~dnum, weights = ~pw, data = d, fpc = ~fpc)
+  fits <- list(
+    survey::svyolr(ord ~ ell, design = des),
+    survey::svyglm(api00 ~ ell, design = des),
+    survey::svycoxph(survival::Surv(time, st) ~ ell, design = des)
+  )
+  # A svyolr counts the sum of its weights: one value per row was refused.
+  for (fit in fits) {
+    for (cl in list(d$dnum, d$dnum[-1L])) {
+      expect_warning(
+        table_regression(fit, vcov = "classical", cluster = cl),
+        class = "spicy_ignored_arg"
+      )
+    }
+  }
+})
