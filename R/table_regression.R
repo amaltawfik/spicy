@@ -482,8 +482,11 @@
 #'   \item **String** -- `cluster = "region"`. A single column
 #'     name resolved the same way as the formula. Convenient but
 #'     cannot express interactions.
-#'   \item **Vector** -- `cluster = df$region`. An atomic vector of
-#'     length `nobs(fit)`. Use this when the cluster key is
+#'   \item **Vector** -- `cluster = df$region`. An atomic vector with
+#'     one value per row the model used. When the model dropped rows
+#'     with missing values, a vector with one value per row of its data
+#'     is matched to the rows it kept. A model fitted with `subset`
+#'     needs the formula or the string. Use this when the cluster key is
 #'     **derived on the fly** (`cluster = interaction(df$region, df$year)`,
 #'     `cluster = as.integer(format(df$date, "%Y"))`), comes from
 #'     a **different dataset** with matching row order, or is
@@ -837,9 +840,11 @@
 #'   \itemize{
 #'     \item Formula: `~region`, `~region:year` (recommended).
 #'     \item String column name: `"region"`.
-#'     \item Atomic vector of length `nobs(fit)`: `df$region`,
-#'       `interaction(df$region, df$year)`, ... (for keys derived
-#'       on the fly).
+#'     \item Atomic vector with one value per row the model used:
+#'       `df$region`, `interaction(df$region, df$year)`, ... (for keys
+#'       derived on the fly). When the model dropped rows with missing
+#'       values, a vector with one value per row of its data is matched
+#'       to the rows it kept.
 #'   }
 #'   For multi-model use, pass a list of one form per model
 #'   (mix-and-match allowed). A bare unquoted name

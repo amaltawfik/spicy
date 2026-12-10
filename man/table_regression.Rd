@@ -115,9 +115,11 @@ cluster-jackknife). Three accepted forms (see \emph{How to specify
 \itemize{
 \item Formula: \code{~region}, \code{~region:year} (recommended).
 \item String column name: \code{"region"}.
-\item Atomic vector of length \code{nobs(fit)}: \code{df$region},
-\code{interaction(df$region, df$year)}, ... (for keys derived
-on the fly).
+\item Atomic vector with one value per row the model used:
+\code{df$region}, \code{interaction(df$region, df$year)}, ... (for keys
+derived on the fly). When the model dropped rows with missing
+values, a vector with one value per row of its data is matched
+to the rows it kept.
 }
 For multi-model use, pass a list of one form per model
 (mix-and-match allowed). A bare unquoted name
@@ -1610,8 +1612,11 @@ consistent with \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} /
 \item \strong{String} -- \code{cluster = "region"}. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.
-\item \strong{Vector} -- \code{cluster = df$region}. An atomic vector of
-length \code{nobs(fit)}. Use this when the cluster key is
+\item \strong{Vector} -- \code{cluster = df$region}. An atomic vector with
+one value per row the model used. When the model dropped rows
+with missing values, a vector with one value per row of its data
+is matched to the rows it kept. A model fitted with \code{subset}
+needs the formula or the string. Use this when the cluster key is
 \strong{derived on the fly} (\code{cluster = interaction(df$region, df$year)},
 \code{cluster = as.integer(format(df$date, "\%Y"))}), comes from
 a \strong{different dataset} with matching row order, or is
