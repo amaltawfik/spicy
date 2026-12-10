@@ -8,6 +8,7 @@ code_book(
   x,
   ...,
   id = NULL,
+  groups = NULL,
   title = "Codebook",
   subtitle = NULL,
   authors = NULL,
@@ -48,6 +49,20 @@ of each of its columns with a row "Identifier", and the console and
 the Excel file set their names in bold in the list of variables. Its
 columns need not be among the ones the codebook describes. \code{NULL}
 (the default) declares no identifier.}
+
+\item{groups}{A named list of tidyselect selections, one per group of
+variables, read on the variables the codebook describes:
+\code{groups = list("Health" = c(bmi, starts_with("h_")), "Work" = job:income)}.
+The codebook lists each group in turn, its variables in the order the
+selection gives, then the variables in no group, in their order,
+under "Other variables", a name no group may take. The list of
+variables of the console and of the PDF heads each group with its
+name, a heading the PDF adds to its bookmarks, where the sheets of the
+variables come under their group too; its index gives the
+group of each variable, and the Excel file has a "Group" column. A
+group needs a name of its own and at least one variable, and a
+variable belongs to one group at most. \code{NULL} (the default) keeps the
+order of the selection, without groups.}
 
 \item{title}{Title of the codebook, such as the name of the study. The
 PDF adds the word "Codebook" above it on the cover and before it in
@@ -210,7 +225,8 @@ the declared missing values found in the data and, under
 carries, sorted by code then label (\code{code}, \code{label}, \code{variables},
 \code{n_variables}).}
 \item{\code{variables}}{A tibble, one row per variable: \code{position} (the
-column's position in \code{x}), \code{name}, \code{label}, \code{type}, \code{class},
+column's position in \code{x}), \code{name}, \code{label}, \code{group} (of \code{groups},
+\code{NA} for a variable in no group), \code{type}, \code{class},
 \code{source}, \code{n_valid}, \code{n_missing}, \code{n_declared_missing},
 \code{declared_codes} (the \code{na_values} and \code{na_range} of a
 \code{haven_labelled_spss} vector, as text, the two parts separated by a
@@ -319,7 +335,8 @@ versions of spicy and R that made it. A page about the data follows
 (numbers of observations and variables, the identifier, the data files
 and their checksums, the date the codebook was generated on, then the notes and
 the declared missing values), then the list of variables with the page
-of each. The title of the document, which a PDF reader shows in its
+of each, under the heading of its group when \code{groups} sets groups. The
+title of the document, which a PDF reader shows in its
 tab and in the properties of the file, is "Codebook", the title, and
 the subtitle.
 
@@ -343,7 +360,8 @@ back into a filter; \code{spicy_style(minus_sign = "ascii")}, set through
 breaks across pages only when it does not fit on one; its table of
 values then repeats its header under "name (continued)". An index of
 the variables closes the document, sorted by name in byte order, where
-uppercase letters come before lowercase ones.
+uppercase letters come before lowercase ones, with the group of each
+variable when \code{groups} sets groups.
 
 \code{code_book()} writes the Typst source and compiles it with the Typst
 that Quarto bundles; Typst warnings, such as a character missing from

@@ -845,6 +845,7 @@
   cell_type_time = "heure",
   title_codebook_about = "\u00C0 propos des donn\u00E9es",
   title_codebook_list = "Liste des variables",
+  title_codebook_other_variables = "Autres variables",
   title_codebook_declared = "Valeurs manquantes d\u00E9clar\u00E9es",
   title_codebook_sheets = "Fiches des variables",
   title_codebook_index = "Index des variables",

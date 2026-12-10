@@ -27,6 +27,19 @@
 #'   the Excel file set their names in bold in the list of variables. Its
 #'   columns need not be among the ones the codebook describes. `NULL`
 #'   (the default) declares no identifier.
+#' @param groups A named list of tidyselect selections, one per group of
+#'   variables, read on the variables the codebook describes:
+#'   `groups = list("Health" = c(bmi, starts_with("h_")), "Work" = job:income)`.
+#'   The codebook lists each group in turn, its variables in the order the
+#'   selection gives, then the variables in no group, in their order,
+#'   under "Other variables", a name no group may take. The list of
+#'   variables of the console and of the PDF heads each group with its
+#'   name, a heading the PDF adds to its bookmarks, where the sheets of the
+#'   variables come under their group too; its index gives the
+#'   group of each variable, and the Excel file has a "Group" column. A
+#'   group needs a name of its own and at least one variable, and a
+#'   variable belongs to one group at most. `NULL` (the default) keeps the
+#'   order of the selection, without groups.
 #' @param title Title of the codebook, such as the name of the study. The
 #'   PDF adds the word "Codebook" above it on the cover and before it in
 #'   the page header, unless the title already contains the word.
@@ -221,7 +234,8 @@
 #' (numbers of observations and variables, the identifier, the data files
 #' and their checksums, the date the codebook was generated on, then the notes and
 #' the declared missing values), then the list of variables with the page
-#' of each. The title of the document, which a PDF reader shows in its
+#' of each, under the heading of its group when `groups` sets groups. The
+#' title of the document, which a PDF reader shows in its
 #' tab and in the properties of the file, is "Codebook", the title, and
 #' the subtitle.
 #'
@@ -245,7 +259,8 @@
 #' breaks across pages only when it does not fit on one; its table of
 #' values then repeats its header under "name (continued)". An index of
 #' the variables closes the document, sorted by name in byte order, where
-#' uppercase letters come before lowercase ones.
+#' uppercase letters come before lowercase ones, with the group of each
+#' variable when `groups` sets groups.
 #'
 #' `code_book()` writes the Typst source and compiles it with the Typst
 #' that Quarto bundles; Typst warnings, such as a character missing from
@@ -272,7 +287,8 @@
 #'     carries, sorted by code then label (`code`, `label`, `variables`,
 #'     `n_variables`).}
 #'   \item{`variables`}{A tibble, one row per variable: `position` (the
-#'     column's position in `x`), `name`, `label`, `type`, `class`,
+#'     column's position in `x`), `name`, `label`, `group` (of `groups`,
+#'     `NA` for a variable in no group), `type`, `class`,
 #'     `source`, `n_valid`, `n_missing`, `n_declared_missing`,
 #'     `declared_codes` (the `na_values` and `na_range` of a
 #'     `haven_labelled_spss` vector, as text, the two parts separated by a
@@ -350,6 +366,7 @@ code_book <- function(
   x,
   ...,
   id = NULL,
+  groups = NULL,
   title = "Codebook",
   subtitle = NULL,
   authors = NULL,
@@ -420,6 +437,12 @@ code_book <- function(
   validate_code_book_source(source, vl$Variable)
   # As a data frame: the `[` of an sf object keeps its geometry column.
   cols <- as.data.frame(x)[vl$Variable]
+  # The groups, read on the variables the codebook describes, set their
+  # order: each group in turn, then the variables in no group.
+  grouping <- code_book_groups(rlang::enquo(groups), cols)
+  vl <- vl[grouping$order, , drop = FALSE]
+  cols <- cols[grouping$order]
+  group <- grouping$group[grouping$order]
   # An NA level (`addNA()`) is system missing, as in freq(): factor()
   # drops it and keeps the other levels and the ordering.
   na_level <- vapply(
@@ -461,6 +484,7 @@ code_book <- function(
     position = match(vl$Variable, names(x)),
     name = vl$Variable,
     label = vl$Label,
+    group = group,
     type = vapply(
       seq_along(cols),
       function(i) code_book_type(kinds[[i]], cols[[i]]),
@@ -645,6 +669,20 @@ print.spicy_codebook <- function(x, ...) {
       spicy_str("marker_truncation_ellipsis")
     )
     tbl <- render(disp)
+  }
+  # Under `groups`, a heading line opens each group, in bold where the
+  # console shows it, and the variables in no group come last under one
+  # of their own: without it they would seem to belong to the last group.
+  grp <- v$group %||% rep(NA_character_, nrow(v))
+  if (any(!is.na(grp))) {
+    grp[is.na(grp)] <- spicy_str("title_codebook_other_variables")
+    tl <- strsplit(tbl, "\n", fixed = TRUE)[[1L]]
+    n_head <- length(tl) - nrow(v)
+    opens <- c(TRUE, grp[-1L] != grp[-length(grp)])
+    body <- unlist(lapply(seq_along(grp), function(i) {
+      c(if (opens[[i]]) crayon::bold(grp[[i]]), tl[[n_head + i]])
+    }))
+    tbl <- paste(c(tl[seq_len(n_head)], body), collapse = "\n")
   }
   lines <- c(
     top,
@@ -1067,6 +1105,7 @@ code_book_headers <- function(cols) {
     position = "header_position",
     name = "header_variable",
     label = "header_label",
+    group = "header_group",
     type = "header_type",
     class = "header_r_class",
     source = "header_source",

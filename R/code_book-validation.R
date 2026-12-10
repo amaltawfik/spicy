@@ -347,6 +347,137 @@ code_book_id <- function(quo, x, call = rlang::caller_env()) {
 }
 
 
+# The groups of variables: a named list of tidyselect selections, read on
+# the columns the codebook describes (`data`). Returns `group`, the group
+# of each column of `data` (NA for a column in no group), and `order`, the
+# columns of `data` in the order of the codebook: the groups in their
+# order, each in the order its selection gives, then the columns in no
+# group, in their order.
+code_book_groups <- function(quo, data, call = rlang::caller_env()) {
+  if (rlang::quo_is_null(quo)) {
+    return(list(
+      group = rep(NA_character_, ncol(data)),
+      order = seq_along(data)
+    ))
+  }
+  fail <- function(...) {
+    spicy_abort(
+      c(...),
+      class = c("spicy_bad_groups", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  usage <- c(
+    "i" = "Use `groups = list(\"Health\" = c(bmi, starts_with(\"h_\")), \"Work\" = job:income)`."
+  )
+  # Captured unevaluated: `list(Health = c(bmi, starts_with("h_")))` holds
+  # selections of columns, which only tidyselect reads. A list built
+  # beforehand holds what tidyselect takes as values: names or positions.
+  expr <- rlang::quo_get_expr(quo)
+  env <- rlang::quo_get_env(quo)
+  if (rlang::is_call(expr, "list", ns = c("", "base"))) {
+    items <- lapply(rlang::call_args(expr), rlang::new_quosure, env = env)
+  } else {
+    value <- tryCatch(rlang::eval_tidy(quo), error = function(e) NULL)
+    if (!is.list(value) || is.data.frame(value)) {
+      fail("`groups` must be a named list of column selections.", usage)
+    }
+    items <- lapply(value, rlang::new_quosure, env = env)
+  }
+  if (!length(items)) {
+    fail("`groups` must hold at least one group: use `NULL` for none.")
+  }
+  nms <- names(items) %||% rep("", length(items))
+  nms[is.na(nms)] <- ""
+  unnamed <- which(!nzchar(trimws(nms)))
+  if (length(unnamed)) {
+    fail(
+      "`groups` must be a named list: every group needs a name.",
+      "x" = paste0(
+        "No name for group ",
+        paste(unnamed, collapse = ", "),
+        "."
+      ),
+      usage
+    )
+  }
+  twice <- unique(nms[duplicated(nms)])
+  if (length(twice)) {
+    fail(
+      "`groups` must name each group once.",
+      "x" = paste0(
+        "Named twice: ",
+        paste(.quote_val(twice), collapse = ", "),
+        "."
+      )
+    )
+  }
+  # The heading of the variables in no group cannot also be a group.
+  other <- spicy_str("title_codebook_other_variables")
+  clash <- nms[tolower(trimws(nms)) == tolower(other)]
+  if (length(clash)) {
+    fail(
+      paste0(
+        "`groups` cannot name a group ",
+        .quote_val(clash[[1L]]),
+        ": the codebook lists the variables in no group under that heading."
+      )
+    )
+  }
+  sel <- lapply(seq_along(items), function(i) {
+    nm <- nms[[i]]
+    arg <- paste0(
+      "groups$",
+      if (identical(make.names(nm), nm)) nm else paste0("`", nm, "`")
+    )
+    s <- resolve_multi_column_selection(
+      items[[i]],
+      data,
+      arg,
+      "the codebook",
+      call
+    )
+    if (!length(s)) {
+      fail(paste0(
+        "Group ",
+        .quote_val(nm),
+        " of `groups` selects no variable of the codebook."
+      ))
+    }
+    s
+  })
+  picked <- unlist(sel)
+  owner <- rep(nms, lengths(sel))
+  twice <- unique(picked[duplicated(picked)])
+  if (length(twice)) {
+    fail(
+      "`groups` must place each variable in one group at most.",
+      stats::setNames(
+        vapply(
+          utils::head(twice, 5L),
+          function(v) {
+            paste0(
+              "`",
+              v,
+              "` is in ",
+              .fmt_and(.quote_val(unique(owner[picked == v]))),
+              "."
+            )
+          },
+          character(1)
+        ),
+        rep("x", min(5L, length(twice)))
+      )
+    )
+  }
+  group <- owner[match(names(data), picked)]
+  list(
+    group = group,
+    order = c(match(picked, names(data)), which(is.na(group)))
+  )
+}
+
+
 # The sentence on the unweighted counts, in the language of the codebook:
 # the default under TRUE, NA under FALSE, or the text given in its place.
 code_book_unweighted_note <- function(x, call = rlang::caller_env()) {

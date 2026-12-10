@@ -1874,6 +1874,9 @@
   title_codebook = "Codebook",
   title_codebook_about = "About the data",
   title_codebook_list = "List of variables",
+  # Under `groups`, heads the variables in no group, after the groups, in
+  # the list of the PDF and of the console. No group may take this name.
+  title_codebook_other_variables = "Other variables",
   title_codebook_declared = "Declared missing values",
   title_codebook_sheets = "Variable sheets",
   title_codebook_index = "Index of variables",

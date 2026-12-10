@@ -247,21 +247,37 @@
 
   // ---- List of variables ----------------------------------------------------
   heading(level: 1, s.list)
+  // A name past the band's limit takes a line of its own across the
+  // Variable and Label columns, its label beneath: one entry on two
+  // lines, no rule between them, and the other rows keep their columns.
+  let entry(i, x) = if x.name.clusters().len() > 45 {
+    let open = table.cell.with(stroke: (bottom: none))
+    (
+      (open([#x.pos]), open(colspan: 2, link(anchor(i), name(x.name))), open(page-of(i))),
+      ([], table.cell(colspan: 2, x.label), []),
+    )
+  } else {
+    ((x.pos, link(anchor(i), name(x.name)), x.label, page-of(i)),)
+  }
+  // Under `groups`, a row across the four columns opens each group with a
+  // heading of level 2, in the outline and the bookmarks, under the list;
+  // the variables in no group come last, under a heading of their own.
+  let list-rows = ()
+  let prev = none
+  for (i, x) in data.vars.enumerate() {
+    if data.grouped {
+      let g = if x.group == none { s.other_variables } else { x.group }
+      if g != prev {
+        list-rows.push((table.cell(colspan: 4, align: left, inset: (x: 0pt, top: 4pt, bottom: 2pt), heading(level: 2, g)),))
+      }
+      prev = g
+    }
+    list-rows += entry(i, x)
+  }
   listing(
     (s.position, s.name, s.label, s.page), (auto, auto, 1fr, auto),
     (right, left, left, right),
-    // A name past the band's limit takes a line of its own across the
-    // Variable and Label columns, its label beneath: one entry on two
-    // lines, no rule between them, and the other rows keep their columns.
-    data.vars.enumerate().map(((i, x)) => if x.name.clusters().len() > 45 {
-      let open = table.cell.with(stroke: (bottom: none))
-      (
-        (open([#x.pos]), open(colspan: 2, link(anchor(i), name(x.name))), open(page-of(i))),
-        ([], table.cell(colspan: 2, x.label), []),
-      )
-    } else {
-      ((x.pos, link(anchor(i), name(x.name)), x.label, page-of(i)),)
-    }).fold((), (acc, rs) => acc + rs),
+    list-rows,
     keep: short,
   )
   pagebreak()
@@ -291,7 +307,14 @@
     let flagged = x.values.any(r => r.m)
     // An invisible heading: a PDF bookmark per variable, nothing on the page.
     let title = if x.label == "" { x.name } else { x.name + " \u{2013} " + x.label }
-    let mark = place(hide(heading(level: 2, outlined: false, bookmarked: true, title)))
+    // Under `groups`, the bookmarks of the sheets go group, then its
+    // variables: an invisible heading of level 2 opens each group, and the
+    // heading of each sheet drops to level 3. Nothing on the page changes.
+    let gname(v) = if v.group == none { s.other_variables } else { v.group }
+    let group-mark = if data.grouped and (i == 0 or gname(x) != gname(data.vars.at(i - 1))) {
+      place(hide(heading(level: 2, outlined: false, bookmarked: true, gname(x))))
+    }
+    let mark = place(hide(heading(level: if data.grouped { 3 } else { 2 }, outlined: false, bookmarked: true, title)))
     let lab = if x.label == "" { () } else { wide(s.label, x.label) }
     let ident-row = if x.id == none { () } else { wide(s.identifier, mono(x.id)) }
     let declared = if x.declared_codes == none { () } else { wide(s.declared_codes, x.declared_codes) }
@@ -348,7 +371,7 @@
           (text(fill: f, r.n), text(fill: f, r.pct), text(fill: f, r.valid)))
       })),
     )
-    let head = [#if i == 0 { heading(level: 1, s.sheets) }#metadata(i)#anchor(i)#mark]
+    let head = [#if i == 0 { heading(level: 1, s.sheets) }#metadata(i)#anchor(i)#group-mark#mark]
     let sheet = {
       head
       parts.join(v(size.gap))
@@ -378,11 +401,17 @@
   } else {
     data.vars.len() > 40 and data.vars.all(x => x.name.clusters().len() <= 40)
   }
+  // Under `groups`, the group of each variable beside its name, empty for
+  // a variable in no group. The name keeps its width and the group wraps:
+  // readers copy names from the PDF.
+  let opt-group(x) = if data.grouped { (if x.group == none { [] } else { x.group },) } else { () }
   let index = listing(
-    (s.name, s.position, s.page), (1fr, auto, auto), (left, right, right),
+    (s.name,) + (if data.grouped { (s.group,) } else { () }) + (s.position, s.page),
+    (if data.grouped { (auto, 1fr) } else { (1fr,) }) + (auto, auto),
+    (left,) + (if data.grouped { (left,) } else { () }) + (right, right),
     data.index.map(i => {
       let x = data.vars.at(i)
-      (link(anchor(i), name(x.name)), x.pos, page-of(i))
+      (link(anchor(i), name(x.name)),) + opt-group(x) + (x.pos, page-of(i))
     }),
     keep: short,
   )

@@ -274,6 +274,8 @@ code_book_typst_data <- function(cb) {
       label = if (is.na(v$label[[i]])) "" else v$label[[i]],
       type = v$type[[i]],
       source = v$source[[i]],
+      # The group of the variable, `none` outside any.
+      group = if ("group" %in% names(v)) v$group[[i]],
       # The identifier on the sheet of each of its columns.
       id = if (v$name[[i]] %in% id) id_key,
       declared_codes = v$declared_codes[[i]],
@@ -331,6 +333,9 @@ code_book_typst_data <- function(cb) {
       )
     }),
     vars = vars,
+    # Whether `groups` gave groups: the list of variables then has a
+    # heading per group, and the index a column of groups.
+    grouped = "group" %in% names(v) && any(!is.na(v$group)),
     index = as.list(order(v$name, method = "radix") - 1L)
   )
   cols <- union(names(v), names(cb$values))
@@ -350,6 +355,7 @@ code_book_typst_data <- function(cb) {
       continued = spicy_str("note_codebook_continued"),
       about = spicy_str("title_codebook_about"),
       list = spicy_str("title_codebook_list"),
+      other_variables = spicy_str("title_codebook_other_variables"),
       declared = spicy_str("title_codebook_declared"),
       sheets = spicy_str("title_codebook_sheets"),
       index = spicy_str("title_codebook_index")

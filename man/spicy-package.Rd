@@ -302,6 +302,12 @@ so generic input handlers still catch it.
 \item \code{spicy_bad_authors} -- the \code{authors} argument of
 \code{\link[=code_book]{code_book()}} has none of its accepted shapes. Signaled
 together with \code{spicy_invalid_input}.
+\item \code{spicy_bad_groups} -- the \code{groups} argument of
+\code{\link[=code_book]{code_book()}} is not a named list, names a group twice, with an
+empty name or with the name of the heading of the variables in no
+group, holds a group that selects no variable, or places a
+variable in two groups. Signaled together with
+\code{spicy_invalid_input}.
 \item \code{spicy_id_missing} -- a column of the \code{id} of
 \code{\link[=code_book]{code_book()}} is missing, or declared missing, on some rows; the
 message names them. Signaled together with

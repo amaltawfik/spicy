@@ -427,6 +427,71 @@ test_that("the identifier reaches the facts and the sheets of the PDF", {
   expect_identical(fr$data$meta$field[[3]], "Identifiant")
 })
 
+test_that("groups reach the list and the index of the PDF", {
+  skip_on_cran()
+  d <- data.frame(a = 1:2, b = 3:4, c = 5:6)
+  x <- code_book_typst_data(code_book(d, groups = list(G = c(c, a))))
+  expect_true(x$data$grouped)
+  expect_identical(
+    vapply(x$data$vars, `[[`, "", "name"),
+    c("c", "a", "b")
+  )
+  expect_identical(
+    lapply(x$data$vars, `[[`, "group"),
+    list("G", "G", NA_character_)
+  )
+  expect_identical(x$strings$group, "Group")
+  expect_identical(x$strings$other_variables, "Other variables")
+  # The index points at the sheets in their new order.
+  expect_identical(unlist(x$data$index), c(1L, 2L, 0L))
+  # Without groups, nothing changes in the list or the index.
+  expect_false(code_book_typst_data(code_book(d))$data$grouped)
+  tpl <- readLines(system.file("typst", "codebook.typ", package = "spicy"))
+  has <- function(s) any(grepl(s, tpl, fixed = TRUE))
+  expect_true(has("heading(level: 2, g)"))
+  expect_true(has("if x.group == none { s.other_variables } else { x.group }"))
+  expect_true(has("(if data.grouped { (s.group,) } else { () })"))
+  # Without groups, the bookmark of a sheet stays at level 2.
+  expect_true(has("heading(level: if data.grouped { 3 } else { 2 },"))
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book_typst_data(code_book(d, groups = list(G = a)))
+  expect_identical(fr$strings$other_variables, "Autres variables")
+  expect_identical(fr$strings$group, "Groupe")
+})
+
+test_that("groups compile, their headings in the bookmarks", {
+  skip_without_quarto()
+  skip_if_not_installed("pdftools")
+  pdf <- withr::local_tempfile(fileext = ".pdf")
+  d <- data.frame(bmi = 1:3, job = 4:6, age = 7:9)
+  code_book(
+    d,
+    groups = list("Health block" = bmi, "Work block" = job),
+    output = pdf
+  )
+  toc <- pdftools::pdf_toc(pdf)
+  titles <- function(n) vapply(n$children, `[[`, "", "title")
+  top <- toc$children
+  # The list names the groups; the sheets go group, then its variables.
+  list_ <- top[[which(titles(toc) == "List of variables")]]
+  expect_identical(
+    titles(list_),
+    c("Health block", "Work block", "Other variables")
+  )
+  sheets <- top[[which(titles(toc) == "Variable sheets")]]
+  expect_identical(
+    titles(sheets),
+    c("Health block", "Work block", "Other variables")
+  )
+  expect_identical(titles(sheets$children[[1]]), "bmi")
+  expect_identical(titles(sheets$children[[3]]), "age")
+  text <- pdftools::pdf_text(pdf)
+  # The index, last, gives the group beside each name.
+  index <- text[[length(text)]]
+  expect_match(index, "bmi\\s+Health block")
+  expect_match(index, "job\\s+Work block")
+})
+
 test_that("an identifier and headings in the notes compile", {
   skip_without_quarto()
   skip_if_not_installed("pdftools")

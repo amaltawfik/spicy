@@ -68,6 +68,7 @@ test_that("code_book() returns the codebook, which prints as the list of variabl
       "position",
       "name",
       "label",
+      "group",
       "type",
       "class",
       "source",
@@ -992,7 +993,10 @@ test_that("the Excel codebook reads back", {
   expect_identical(counts[[1]], c(6, 8))
 
   vars <- openxlsx2::read_xlsx(path, sheet = 2)
-  expect_identical(names(vars)[1:4], c("Pos.", "Variable", "Label", "Type"))
+  expect_identical(
+    names(vars)[1:5],
+    c("Pos.", "Variable", "Label", "Group", "Type")
+  )
   expect_identical(vars[["Declared missing codes"]], c(rep(NA, 7), "8"))
   expect_equal(vars$Valid, cb$variables$n_valid)
   expect_equal(vars$Mean, cb$variables$mean)
@@ -1815,4 +1819,175 @@ test_that("a heading of the notes is bold in the Excel file", {
   # Data row `at` of the sheet is row at + 1, under the header.
   expect_true(cb_xl_bold(wb, 1, paste0("B", at + 1L)))
   expect_false(cb_xl_bold(wb, 1, paste0("B", at + 2L)))
+})
+
+# Seven columns: an identifier, a health block, a work block, and age.
+cb_blocks <- function() {
+  data.frame(
+    id = 1:4,
+    bmi = c(20, 22, 25, 30),
+    h_a = 1:4,
+    h_b = 4:1,
+    job = c(1, 2, 1, 2),
+    income = c(10, 20, 30, 40),
+    age = c(30, 40, 50, 60)
+  )
+}
+
+test_that("groups order the variables and give each its group", {
+  skip_on_cran()
+  cb <- code_book(
+    cb_blocks(),
+    groups = list("Health" = c(h_b, bmi, starts_with("h_")), Work = job:income)
+  )
+  # The groups in turn, each in the order of its selection, then the
+  # variables in no group, in their order; positions stay those of x.
+  expect_identical(
+    cb$variables$name,
+    c("h_b", "bmi", "h_a", "job", "income", "id", "age")
+  )
+  expect_identical(cb$variables$position, c(4L, 2L, 3L, 5L, 6L, 1L, 7L))
+  expect_identical(
+    cb$variables$group,
+    c(rep("Health", 3), "Work", "Work", NA, NA)
+  )
+  # The values follow the same order.
+  f <- data.frame(a = factor("x"), b = factor("y"))
+  fv <- code_book(f, groups = list(G = b))$values
+  expect_identical(unique(fv$variable), c("b", "a"))
+  # Without groups: the order of the selection, and a column of NA.
+  none <- code_book(cb_blocks(), age, bmi)
+  expect_identical(none$variables$name, c("age", "bmi"))
+  expect_identical(none$variables$group, c(NA_character_, NA_character_))
+  # A list built beforehand holds names of columns; the identifier may
+  # belong to a group.
+  g <- list(Keys = c("id", "age"))
+  by_name <- code_book(cb_blocks(), id = id, groups = g)
+  expect_identical(by_name$variables$name[1:2], c("id", "age"))
+  expect_identical(by_name$variables$group[1:2], c("Keys", "Keys"))
+})
+
+test_that("the console heads each group, and the variables in no group", {
+  skip_on_cran()
+  out <- capture.output(print(
+    code_book(
+      cb_blocks(),
+      bmi,
+      job,
+      age,
+      groups = list(Health = bmi, Work = job)
+    )
+  ))
+  at <- match(c("Health", "Work", "Other variables"), out)
+  expect_false(anyNA(at))
+  expect_true(all(diff(at) == 2L))
+  expect_match(out[[at[[1]] + 1L]], "bmi", fixed = TRUE)
+  expect_match(out[[at[[3]] + 1L]], "age", fixed = TRUE)
+  # Every variable in a group: no heading for the others.
+  all_in <- capture.output(print(
+    code_book(cb_blocks(), bmi, groups = list(Health = bmi))
+  ))
+  expect_false("Other variables" %in% all_in)
+  # Without groups, no heading at all.
+  plain <- capture.output(print(code_book(cb_blocks(), bmi, age)))
+  expect_false("Other variables" %in% plain)
+  withr::local_options(spicy.language = "fr")
+  fr <- capture.output(print(
+    code_book(cb_blocks(), bmi, age, groups = list("Santé" = bmi))
+  ))
+  expect_true(all(c("Santé", "Autres variables") %in% fr))
+})
+
+test_that("the console sets the headings of the groups in bold", {
+  skip_on_cran()
+  withr::local_options(crayon.enabled = TRUE, cli.num_colors = 8)
+  skip_if_not(crayon::has_color(), "crayon cannot be forced to color")
+  out <- capture.output(print(
+    code_book(cb_blocks(), bmi, age, groups = list(Health = bmi))
+  ))
+  expect_true(crayon::bold("Health") %in% out)
+  expect_true(crayon::bold("Other variables") %in% out)
+})
+
+test_that("groups refuses what is not a named list of groups", {
+  skip_on_cran()
+  d <- cb_blocks()
+  bad <- function(..., pattern) {
+    err <- expect_error(code_book(d, ...), class = "spicy_bad_groups")
+    expect_s3_class(err, "spicy_invalid_input")
+    expect_match(conditionMessage(err), pattern, fixed = TRUE)
+  }
+  bad(groups = c(a = "bmi"), pattern = "must be a named list")
+  bad(groups = "bmi", pattern = "must be a named list")
+  bad(groups = data.frame(a = 1), pattern = "must be a named list")
+  bad(groups = list(), pattern = "at least one group")
+  bad(groups = list(bmi), pattern = "No name for group 1")
+  bad(groups = list(A = bmi, age), pattern = "No name for group 2")
+  bad(groups = list(A = bmi, " " = age), pattern = "No name for group 2")
+  bad(groups = list(A = bmi, A = age), pattern = "Named twice: \"A\"")
+  bad(
+    groups = list(A = starts_with("zz")),
+    pattern = "Group \"A\" of `groups` selects no variable"
+  )
+  bad(
+    groups = list(A = c(bmi, age), B = c(age, job)),
+    pattern = "`age` is in \"A\" and \"B\""
+  )
+  bad(
+    groups = list("other Variables" = bmi),
+    pattern = "cannot name a group \"other Variables\""
+  )
+  withr::with_options(
+    list(spicy.language = "fr"),
+    bad(
+      groups = list("Autres variables" = bmi),
+      pattern = "cannot name a group \"Autres variables\""
+    )
+  )
+})
+
+test_that("groups select among the variables the codebook describes", {
+  skip_on_cran()
+  d <- cb_blocks()
+  expect_error(
+    code_book(d, groups = list(A = zz)),
+    "`groups$A` names \"zz\", which is not a column of the codebook",
+    fixed = TRUE,
+    class = "spicy_missing_column"
+  )
+  # A column of x left out of the codebook cannot be grouped.
+  expect_error(
+    code_book(d, age, groups = list(A = bmi)),
+    "`groups$A` names \"bmi\"",
+    fixed = TRUE,
+    class = "spicy_missing_column"
+  )
+  expect_error(
+    code_book(d, groups = list("Santé publique" = zz)),
+    "`groups$`Santé publique`` names \"zz\"",
+    fixed = TRUE,
+    class = "spicy_missing_column"
+  )
+})
+
+test_that("the group of each variable reaches the Excel file", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  code_book(
+    cb_blocks(),
+    bmi,
+    age,
+    job,
+    groups = list(Health = bmi, Work = job),
+    output = path
+  )
+  vars <- openxlsx2::read_xlsx(path, sheet = 2)
+  expect_identical(vars$Variable, c("bmi", "job", "age"))
+  # No heading row, which would break the filter: an empty cell for a
+  # variable in no group.
+  expect_identical(vars$Group, c("Health", "Work", NA))
+  withr::local_options(spicy.language = "fr")
+  code_book(cb_blocks(), bmi, groups = list(G = bmi), output = path)
+  expect_true("Groupe" %in% names(openxlsx2::read_xlsx(path, sheet = 2)))
 })
