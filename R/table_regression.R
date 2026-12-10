@@ -5314,7 +5314,12 @@ table_regression <- function(
     c(
       sprintf(
         "RMST / risk-difference columns are not available for %s.",
-        .reg_model_tag(models, i, panel)
+        # A bundle of fits is named by its models, never by its class.
+        if (inherits(models[[i]], "spicy_screen")) {
+          .screen_models_label(models[[i]])
+        } else {
+          .reg_model_tag(models, i, panel)
+        }
       ),
       "i" = .ESTIMAND_ENGINES_HINT
     ),

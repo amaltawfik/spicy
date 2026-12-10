@@ -1955,3 +1955,24 @@ test_that("survival outcomes: an outcome without an event is refused by name", {
     fixed = TRUE
   )
 })
+
+test_that("the RMST refusal names the models of a table of outcomes", {
+  skip_on_cran()
+  err <- tryCatch(
+    table_regression_outcomes(
+      mtcars,
+      outcomes = c(mpg, qsec),
+      exposure = wt,
+      show_columns = c("b", "rmst"),
+      tau = 5
+    ),
+    error = function(e) e
+  )
+  expect_s3_class(err, "spicy_error")
+  expect_match(
+    conditionMessage(err),
+    "RMST / risk-difference columns are not available for",
+    fixed = TRUE
+  )
+  expect_no_match(conditionMessage(err), "spicy_", fixed = TRUE)
+})
