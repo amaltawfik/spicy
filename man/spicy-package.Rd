@@ -317,11 +317,12 @@ the \code{id} of \code{\link[=code_book]{code_book()}}; the message gives the fi
 repeated. Signaled together with \code{spicy_invalid_data}.
 \item \code{spicy_invalid_sheet_name} -- \code{excel_sheet} is not a
 sheet name Excel accepts (empty, longer than 31 characters,
-holding one of \verb{[ ] : * ? /} or a backslash, starting or
-ending with an apostrophe, or \code{"History"}). Signaled together
-with \code{spicy_invalid_input}.
-\item \code{spicy_file_locked} -- the file at \code{excel_path} or
-\code{file} cannot be written: it is open in Excel or another
+holding one of \code{[ ] : * ? /}, a backslash or a control
+character such as a tab, starting or ending with an
+apostrophe, or \code{"History"}). Signaled together with
+\code{spicy_invalid_input}.
+\item \code{spicy_file_locked} -- the file at \code{excel_path},
+\code{word_path} or \code{file} cannot be written: it is open in another
 program, or read-only.
 \item \code{spicy_invalid_file} -- \code{file} is not a path the table
 functions write (its extension is not \code{.html}, \code{.tex}, \code{.typ} or
@@ -350,12 +351,12 @@ statistic is undefined for this input; result is \code{NA}
 (e.g., Tau-b on a table with all-zero marginals).
 \item \code{spicy_negative_weights_no_test} -- signaled
 together with \code{spicy_undefined_stat} when
-[table_continuous_svy()], [table_categorical_svy()] or
-[table_battery_svy()] withholds a group comparison because the analytic sample
+\code{\link[=table_continuous_svy]{table_continuous_svy()}}, \code{\link[=table_categorical_svy]{table_categorical_svy()}} or
+\code{\link[=table_battery_svy]{table_battery_svy()}} withholds a group comparison because the analytic sample
 carries negatively weighted rows; the estimates are still
 reported and the table note says so.
 \item \code{spicy_negative_weights_no_ci} -- signaled together
-with \code{spicy_undefined_stat} when [table_categorical_svy()]
+with \code{spicy_undefined_stat} when \code{\link[=table_categorical_svy]{table_categorical_svy()}}
 withholds the percentage intervals of a domain whose weights
 change sign, because its \code{ci_method} (\code{"logit"} or
 \code{"likelihood"}) fits a logistic regression, which does not
@@ -364,8 +365,8 @@ table note says so, and the warning names the methods that
 accept negative weights.
 \item \code{spicy_svy_estimation_failed} -- signaled together
 with \code{spicy_undefined_stat} when survey stops on
-estimates of [table_continuous_svy()],
-[table_categorical_svy()] or [table_battery_svy()], most often
+estimates of \code{\link[=table_continuous_svy]{table_continuous_svy()}},
+\code{\link[=table_categorical_svy]{table_categorical_svy()}} or \code{\link[=table_battery_svy]{table_battery_svy()}}, most often
 on a stratum with a single primary sampling unit under
 \code{options(survey.lonely.psu = "fail")}. The cells that could not
 be estimated show a dash and the table note says what the dash
@@ -387,8 +388,8 @@ table; the warning names the argument and the name, and the
 table is built without it.
 \item \code{spicy_no_selection} -- a selection or a filter
 matched nothing, and an empty result is returned rather than
-an error (the row-wise summaries, [varlist()], a \code{levels_keep}
-of [table_categorical()] that matches no level of a variable,
+an error (the row-wise summaries, \code{\link[=varlist]{varlist()}}, a \code{levels_keep}
+of \code{\link[=table_categorical]{table_categorical()}} that matches no level of a variable,
 which is left out). In the table functions an empty column
 selection is an error (\code{spicy_invalid_input}).
 \item \code{spicy_no_match} -- a \code{keep} or \code{drop} pattern of
@@ -415,7 +416,7 @@ sought: random effects too dispersed on the link scale.
 \item \code{spicy_model_choice} -- a defaulted modeling
 choice was made on the user's behalf and is disclosed
 (e.g., the linear probability model
-[table_regression_uv()] fits to a binary outcome under
+\code{\link[=table_regression_uv]{table_regression_uv()}} fits to a binary outcome under
 the default \code{method}).
 \item \code{spicy_passthrough} -- a third-party warning
 captured during an operation (e.g., the clipboard copy)
@@ -440,7 +441,7 @@ name written in \code{sheet}.
 \item \code{spicy_renamed_column} -- a user data column or
 factor level collided with a spicy-internal name and was
 auto-renamed to preserve the data (emitted by
-[cross_tab()]).
+\code{\link[=cross_tab]{cross_tab()}}).
 \item \code{spicy_internal_invariant} -- an internal
 consistency check on a spicy-built object failed but the
 output still renders, so the user sees both the table and
@@ -459,22 +460,6 @@ suggests \pkg{lmerTest} for a plain \code{lme4::lmer()} fit,
 \code{spicy_lmertest_info}.
 }
 }
-
-[ ]: R:\%20
-[table_continuous_svy()]: R:table_continuous_svy()
-[table_categorical_svy()]: R:table_categorical_svy()
-[table_battery_svy()]: R:table_battery_svy()
-[table_categorical_svy()]: R:table_categorical_svy()
-[table_continuous_svy()]: R:table_continuous_svy()
-[table_categorical_svy()]: R:table_categorical_svy()
-[table_battery_svy()]: R:table_battery_svy()
-[varlist()]: R:varlist()
-[table_categorical()]: R:table_categorical()
-\code{\link[=table_regression]{table_regression()}}: R:table_regression()
-[table_regression_uv()]: R:table_regression_uv()
-\code{\link[=code_book]{code_book()}}: R:code_book()
-[varlist()]: R:varlist()
-[cross_tab()]: R:cross_tab()
 }
 
 \seealso{
