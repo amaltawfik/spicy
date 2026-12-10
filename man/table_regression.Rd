@@ -290,7 +290,13 @@ The footer states the SE scale and the CI asymmetry whenever an
 SE column is displayed. It also names what a displayed intercept
 estimates once exponentiated, which is no ratio: the baseline odds
 (logit), risk (binomial log), rate (count families, log) or mean
-(other log-link families) at the reference profile. Default \code{FALSE}.}
+(other log-link families) at the reference profile. Default \code{FALSE}.
+One value per model, in the order of the models, sets it model by
+model: \code{exponentiate = c(FALSE, TRUE)} shows the coefficients of the
+first model and the odds ratios of the second. A model given \code{TRUE}
+that has no ratio scale is then named in a \code{spicy_ignored_arg}
+warning. \code{\link[=table_regression_uv]{table_regression_uv()}} and \code{\link[=table_regression_outcomes]{table_regression_outcomes()}}
+take a single value.}
 
 \item{ame_type}{The quantity the AME columns report for a continuous
 predictor. \code{"slope"} (default): the average slope dY/dX, the

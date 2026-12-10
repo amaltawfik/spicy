@@ -1008,6 +1008,12 @@
 #'   estimates once exponentiated, which is no ratio: the baseline odds
 #'   (logit), risk (binomial log), rate (count families, log) or mean
 #'   (other log-link families) at the reference profile. Default `FALSE`.
+#'   One value per model, in the order of the models, sets it model by
+#'   model: `exponentiate = c(FALSE, TRUE)` shows the coefficients of the
+#'   first model and the odds ratios of the second. A model given `TRUE`
+#'   that has no ratio scale is then named in a `spicy_ignored_arg`
+#'   warning. [table_regression_uv()] and [table_regression_outcomes()]
+#'   take a single value.
 #' @param ame_type The quantity the AME columns report for a continuous
 #'   predictor. `"slope"` (default): the average slope dY/dX, the
 #'   derivative of the prediction averaged over the observations (Stata's
@@ -2184,6 +2190,9 @@ table_regression <- function(
   .check_fallback_arg(fallback)
   models <- validate_models_input(models, fallback)
   n_models <- length(models)
+  # One value for the table or one per model, checked before a stack
+  # gives each panel its own.
+  validate_exponentiate_arg(exponentiate, n_models)
   # A model outside the scope of its frame (an ordinal or categorical
   # Bayesian fit, a GAM with several linear predictors) is refused before
   # any argument is resolved against it.
@@ -3045,7 +3054,8 @@ table_regression <- function(
   }
   validate_keep_drop(keep, drop)
   validate_order_arg(order)
-  validate_logical_scalar(exponentiate, "exponentiate")
+  # The value of `exponentiate` for each model.
+  exp_by_model <- rep_len(exponentiate, n_models)
   validate_model_labels(model_labels, models)
   # Step 22b: the labels the columns will actually carry, resolved and
   # checked here so a collision fails before the extraction loop rather
@@ -3342,7 +3352,7 @@ table_regression <- function(
           ci_level = ci_level,
           ci_method = ci_method,
           standardized = standardized,
-          exponentiate = exponentiate,
+          exponentiate = exp_by_model[[i]],
           show_columns = show_columns,
           show_fit_stats = show_fit_stats,
           use_ame_satterthwaite = use_ame_satt,
@@ -3473,7 +3483,7 @@ table_regression <- function(
     exp_out <- .apply_exp_to_frame(
       frames[[i]]$coefs,
       frames[[i]]$info,
-      exponentiate
+      exp_by_model[[i]]
     )
     frames[[i]]$coefs <- exp_out$coefs
     frames[[i]]$info <- exp_out$info
@@ -3511,11 +3521,11 @@ table_regression <- function(
       frames[[i]]$coefs <- .append_component_rows(
         frames[[i]]$coefs,
         cb_i,
-        exponentiate
+        exp_by_model[[i]]
       )
       # Record whether each block's exp actually applied (footer gloss).
       frames[[i]]$info$extras$component_blocks <- lapply(cb_i, function(b) {
-        b$exp_applied <- isTRUE(exponentiate) && isTRUE(b$exp_ok)
+        b$exp_applied <- isTRUE(exp_by_model[[i]]) && isTRUE(b$exp_ok)
         b
       })
     }
@@ -4143,7 +4153,11 @@ table_regression <- function(
   # built. The panel of a stack leaves it to the driver, which asks every
   # model.
   if (is.null(panel_req)) {
-    .reg_warn_exponentiate_noop(frames, exponentiate)
+    .reg_warn_exponentiate_noop(
+      frames,
+      exponentiate,
+      .model_display_names(models)
+    )
     .reg_warn_re_args_noop(frames, re_scale, re_columns, re_test, re_ci)
   }
   # A default column that no row of any model fills (no p-value for an
@@ -5124,15 +5138,29 @@ table_regression <- function(
     !is.na(coefs$estimate)
 }
 
-.reg_warn_exponentiate_noop <- function(frames, exponentiate) {
-  if (
-    isTRUE(exponentiate) &&
-      !any(vapply(
-        frames,
-        function(fr) isTRUE(fr$info$extras$exp_applied),
-        logical(1)
-      ))
-  ) {
+# One value for the table warns when no model applied it (a TRUE meant for
+# the logit of a table that also holds an lm is no mistake); one value per
+# model warns for each model given TRUE that did not apply it, named by
+# `model_names`.
+.reg_warn_exponentiate_noop <- function(
+  frames,
+  exponentiate,
+  model_names = NULL
+) {
+  applied <- vapply(
+    frames,
+    function(fr) isTRUE(fr$info$extras$exp_applied),
+    logical(1)
+  )
+  per_model <- length(exponentiate) > 1L
+  if (per_model) {
+    hit <- exponentiate %in% TRUE & !applied
+    if (!any(hit)) {
+      return(invisible(NULL))
+    }
+    frames <- frames[hit]
+  }
+  if (per_model || (isTRUE(exponentiate) && !any(applied))) {
     # A survreg distribution that models the time itself (extreme,
     # gaussian, logistic, t) is named, with why exp(B) is no time ratio.
     raw_time <- vapply(
@@ -5159,7 +5187,12 @@ table_regression <- function(
     )
     spicy_warn(
       c(
-        if (all(raw_time)) {
+        if (per_model) {
+          sprintf(
+            "`exponentiate = TRUE` has no effect on %s.",
+            .fmt_and(model_names[hit] %||% paste("Model", which(hit)))
+          )
+        } else if (all(raw_time)) {
           paste0(
             "`exponentiate = TRUE` has no effect on a `survreg()` model ",
             "with ",

@@ -823,6 +823,17 @@ table_regression_outcomes <- function(
       )
     )
   }
+  # The table is one model to table_regression(): each outcome takes the
+  # one value, and exp() reaches only the fits whose link makes a ratio.
+  if ("exponentiate" %in% names(dots) && length(dots[["exponentiate"]]) != 1L) {
+    refuse(
+      "`exponentiate` must be a single `TRUE` or `FALSE` in `table_regression_outcomes()`.",
+      paste0(
+        "`exponentiate = TRUE` exponentiates the glm with a log or logit ",
+        "link and leaves the linear models on their scale."
+      )
+    )
+  }
   if (is.character(show_columns) && any(.AME_COLUMN_TOKENS %in% show_columns)) {
     refuse(
       "Average marginal effects are not available in `table_regression_outcomes()`.",

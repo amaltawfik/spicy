@@ -279,9 +279,9 @@ spicy_glm_exp_header <- function(family_name, link_name) {
         "ratio) links."
       ),
       "i" = paste0(
-        "Drop `exponentiate = TRUE` (it applies to every model in the ",
-        "table) or report response-scale effects via the AME column ",
-        "(`show_columns = c(\"b\", \"ame\")`)."
+        "Drop `exponentiate = TRUE` for this model (one value per model: ",
+        "`exponentiate = c(TRUE, FALSE)`) or report response-scale effects ",
+        "via the AME column (`show_columns = c(\"b\", \"ame\")`)."
       )
     ),
     class = "spicy_invalid_input",

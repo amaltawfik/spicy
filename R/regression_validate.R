@@ -4409,6 +4409,41 @@ validate_logical_scalar <- function(x, name, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
+# `exponentiate`: one TRUE or FALSE for the table, or one per model, in
+# the order of the models. Returns the value for each model.
+validate_exponentiate_arg <- function(
+  exponentiate,
+  n_models,
+  call = rlang::caller_env()
+) {
+  ok <- is.logical(exponentiate) &&
+    !anyNA(exponentiate) &&
+    length(exponentiate) %in% c(1L, n_models)
+  if (!ok) {
+    spicy_abort(
+      c(
+        if (n_models > 1L) {
+          sprintf(
+            "`exponentiate` must be TRUE or FALSE, or one TRUE or FALSE per model (%d values).",
+            n_models
+          )
+        } else {
+          "`exponentiate` must be TRUE or FALSE."
+        },
+        "i" = if (n_models > 1L) {
+          sprintf(
+            "E.g. `exponentiate = c(%s)`.",
+            paste(rep_len(c("FALSE", "TRUE"), n_models), collapse = ", ")
+          )
+        }
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  rep_len(exponentiate, n_models)
+}
+
 # Caption-style args (`title`, `note`). Three accepted forms:
 #   NULL              -> auto-build (default)
 #   FALSE             -> suppress

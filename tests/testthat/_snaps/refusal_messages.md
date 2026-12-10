@@ -3171,7 +3171,7 @@
         `exponentiate = TRUE` is not meaningful for a model with link "probit" (Model 1).
         i Probit coefficients are shifts on a latent standard-normal scale; their exponential has no interpretation.
         i exp(B) is a ratio only for logit (odds ratio), log (rate / risk / mean ratio), and binomial or ordinal cloglog (hazard ratio) links.
-        i Drop `exponentiate = TRUE` (it applies to every model in the table) or report response-scale effects via the AME column (`show_columns = c("b", "ame")`).
+        i Drop `exponentiate = TRUE` for this model (one value per model: `exponentiate = c(TRUE, FALSE)`) or report response-scale effects via the AME column (`show_columns = c("b", "ame")`).
       Received by 1:
         exponentiate = TRUE: glm_probit
       ----

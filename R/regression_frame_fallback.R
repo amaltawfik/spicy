@@ -108,7 +108,9 @@
   if (!all(vapply(cl, is.null, logical(1)))) {
     refuse("`cluster`")
   }
-  if (isTRUE(exponentiate)) {
+  # One value, or one per model (`exponentiate[fb]`, the models read by
+  # their tidier).
+  if (any(rep_len(exponentiate, length(models))[fb] %in% TRUE)) {
     refuse("`exponentiate = TRUE`")
   }
   other <- setdiff(fit_stats, .FALLBACK_FIT_STATS)

@@ -109,7 +109,7 @@ test_that("multi-model gate names the offending model", {
   )
   expect_s3_class(err, "spicy_invalid_input")
   expect_match(conditionMessage(err), "Probit", fixed = TRUE)
-  expect_match(conditionMessage(err), "every model", fixed = TRUE)
+  expect_match(conditionMessage(err), "one value per model", fixed = TRUE)
 })
 
 test_that("the gate refusal names table_regression(), not a helper", {
@@ -433,4 +433,172 @@ test_that("cloglog clm with nominal terms refuses exponentiate", {
   err <- .gate_err(table_regression(fit, exponentiate = TRUE))
   expect_s3_class(err, "spicy_invalid_input")
   expect_match(conditionMessage(err), "nominal", fixed = TRUE)
+})
+
+# ---- exponentiate, one value per model ----------------------------------
+
+test_that("exponentiate takes one value per model: scale, note and tidy follow", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + hp, data = mtcars)
+  m2 <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  m3 <- glm(carb ~ wt, data = mtcars, family = poisson)
+  tab <- table_regression(
+    list(m1, m2, m3),
+    exponentiate = c(FALSE, TRUE, FALSE)
+  )
+  td <- broom::tidy(tab)
+  expect_gt(nrow(td), 0L)
+  expect_identical(
+    unique(td$exponentiated[td$model_id == "M2"]),
+    TRUE
+  )
+  expect_false(any(td$exponentiated[td$model_id %in% c("M1", "M3")]))
+  wt <- td[td$term == "wt", ]
+  expect_equal(
+    wt$estimate[wt$model_id == "M2"],
+    unname(exp(stats::coef(m2)[["wt"]])),
+    tolerance = 1e-8
+  )
+  expect_equal(
+    wt$estimate[wt$model_id == "M3"],
+    unname(stats::coef(m3)[["wt"]]),
+    tolerance = 1e-8
+  )
+  df <- table_regression(
+    list(m1, m2, m3),
+    exponentiate = c(FALSE, TRUE, FALSE),
+    output = "data.frame"
+  )
+  expect_true(all(c("mpg: B", "am: OR", "carb: B") %in% names(df)))
+  out <- paste(capture.output(print(tab)), collapse = "\n")
+  expect_match(out, "Model 2: coefficients exponentiated and displayed as OR")
+  expect_no_match(out, "IRR")
+  # The engines carry the per-model headers.
+  tt <- table_regression(
+    list(m1, m2),
+    exponentiate = c(FALSE, TRUE),
+    output = "tinytable"
+  )
+  expect_identical(tt@names, c("Variable", "B", "SE", "p", "OR", "SE", "p"))
+  ft <- table_regression(
+    list(m1, m2),
+    exponentiate = c(FALSE, TRUE),
+    output = "flextable"
+  )
+  expect_true("am: OR" %in% unlist(ft$header$dataset))
+  skip_if_not_installed("gt")
+  g <- table_regression(
+    list(m1, m2),
+    exponentiate = c(FALSE, TRUE),
+    output = "gt"
+  )
+  expect_true(
+    any(grepl("OR", unlist(g[["_data"]][0, ]), fixed = TRUE)) ||
+      any(grepl("OR", names(g[["_data"]]), fixed = TRUE))
+  )
+})
+
+test_that("exponentiate per model: a TRUE without effect is named, a scalar keeps its rule", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- glm(am ~ wt, data = mtcars, family = binomial)
+  expect_warning(
+    table_regression(list(m1, m2), exponentiate = c(TRUE, TRUE)),
+    "no effect on Model 1",
+    class = "spicy_ignored_arg"
+  )
+  expect_no_warning(table_regression(list(m1, m2), exponentiate = TRUE))
+  expect_no_warning(table_regression(
+    list(m1, m2),
+    exponentiate = c(FALSE, TRUE)
+  ))
+  # A probit given FALSE is no longer refused.
+  mp <- glm(am ~ wt, data = mtcars, family = binomial("probit"))
+  expect_error(
+    table_regression(list(m2, mp), exponentiate = TRUE),
+    "one value per model",
+    class = "spicy_invalid_input"
+  )
+  df <- table_regression(
+    list(m2, mp),
+    exponentiate = c(TRUE, FALSE),
+    output = "data.frame"
+  )
+  expect_true(all(c("Model 1: OR", "Model 2: B") %in% names(df)))
+})
+
+test_that("exponentiate: a vector of the wrong length or with NA is an error", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- glm(am ~ wt, data = mtcars, family = binomial)
+  for (bad in list(c(TRUE, FALSE, TRUE), NA, c(TRUE, NA), "yes", logical(0))) {
+    expect_error(
+      table_regression(list(m1, m2), exponentiate = bad),
+      "one TRUE or FALSE per model (2 values)",
+      fixed = TRUE,
+      class = "spicy_invalid_input"
+    )
+  }
+  expect_error(
+    table_regression(m2, exponentiate = c(TRUE, FALSE)),
+    "`exponentiate` must be TRUE or FALSE.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("exponentiate per model reaches the panels of a stack", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- glm(am ~ wt, data = mtcars, family = binomial)
+  long <- table_regression(
+    list(m1, m2),
+    exponentiate = c(FALSE, TRUE),
+    layout = "stacked",
+    output = "long"
+  )
+  b <- long[long$estimate_type == "B" & long$term == "wt", ]
+  expect_identical(nrow(b), 2L)
+  expect_equal(
+    b$estimate,
+    unname(c(stats::coef(m1)[["wt"]], exp(stats::coef(m2)[["wt"]]))),
+    tolerance = 1e-8
+  )
+  expect_warning(
+    table_regression(
+      list(m1, m2),
+      exponentiate = c(TRUE, TRUE),
+      layout = "stacked"
+    ),
+    "no effect on Model 1",
+    class = "spicy_ignored_arg"
+  )
+})
+
+test_that("the screens take a single exponentiate", {
+  skip_on_cran()
+  expect_error(
+    table_regression_uv(
+      mtcars,
+      am,
+      c(wt, hp),
+      method = "glm",
+      family = binomial,
+      exponentiate = c(TRUE, FALSE)
+    ),
+    "single `TRUE` or `FALSE` in a univariable screen",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      mtcars,
+      exposure = wt,
+      outcomes = c(mpg, am),
+      exponentiate = c(TRUE, FALSE)
+    ),
+    "single `TRUE` or `FALSE` in `table_regression_outcomes()`",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
 })

@@ -499,6 +499,17 @@ table_regression_uv <- function(
       class = "spicy_invalid_input"
     )
   }
+  # The univariable and multivariable columns of a screen are read on one
+  # scale: one value of `exponentiate` for both.
+  if ("exponentiate" %in% names(dots) && length(dots$exponentiate) != 1L) {
+    spicy_abort(
+      c(
+        "`exponentiate` must be a single `TRUE` or `FALSE` in a univariable screen.",
+        "i" = "Its univariable and multivariable columns are read on one scale."
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
   validate_logical_scalar(show_intercept, "show_intercept")
   # Explicit formal (default FALSE, the gtsummary tbl_regression
   # convention) rather than inherited through `...`: the flipped

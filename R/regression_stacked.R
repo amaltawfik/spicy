@@ -190,6 +190,9 @@
     if (is.list(df_arg)) {
       a["df"] <- list(df_arg[[k]])
     }
+    if (length(a[["exponentiate"]]) > 1L) {
+      a["exponentiate"] <- list(a[["exponentiate"]][[k]])
+    }
     cl <- if (per_model_cluster) cluster[[k]] else cluster
     if (is.atomic(cl) && !is.character(cl) && !is.na(cluster_names[k])) {
       attr(cl, "spicy_cluster_name") <- cluster_names[k]
@@ -335,7 +338,7 @@
     arg("note_labels"),
     seen
   )
-  .reg_warn_exponentiate_noop(frames, arg("exponentiate"))
+  .reg_warn_exponentiate_noop(frames, arg("exponentiate"), msg_names)
   .reg_warn_re_args_noop(
     frames,
     arg("re_scale"),
