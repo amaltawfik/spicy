@@ -714,14 +714,16 @@ build_ame_quantity_footer_block_from_frames <- function(
   }
   # The quantity the AME of a mixed model is (`ame_re`, .ame_mixed_kind()):
   # said once for the table when its mixed models agree, by model
-  # otherwise.
+  # otherwise, and by model as well when a mixed model of the table has
+  # no sentence ("": its AME does not depend on the random effects).
   mixed <- vapply(frames, .ame_mixed_kind, character(1))
-  idx <- which(!is.na(mixed))
+  idx <- which(!is.na(mixed) & nzchar(mixed))
   if (length(idx) > 0L) {
     texts <- vapply(mixed[idx], spicy_str, character(1), USE.NAMES = FALSE)
+    silent <- any(!is.na(mixed) & !nzchar(mixed))
     out <- c(
       out,
-      if (length(unique(texts)) == 1L) {
+      if (length(unique(texts)) == 1L && !silent) {
         texts[[1L]]
       } else {
         .note_lines_by_model(frames, idx, texts)
@@ -741,8 +743,9 @@ build_ame_quantity_footer_block_from_frames <- function(
 # effects for a multilevel stanreg or brmsfit. NA otherwise. Under an
 # identity link the marginal AME is the AME at zero and says nothing, and
 # the conditional one says nothing with random intercepts only: neither
-# depends on the random effects. A link that cannot be read keeps the
-# sentence, but for an lme, linear by class.
+# depends on the random effects ("", a mixed model without a sentence).
+# A link that cannot be read keeps the sentence, but for an lme, linear
+# by class.
 .ame_mixed_kind <- function(frame) {
   fit <- attr(frame, "fit")
   has_ame <- any(
@@ -778,7 +781,7 @@ build_ame_quantity_footer_block_from_frames <- function(
           error = function(e) NULL
         )))
   ) {
-    return(NA_character_)
+    return("")
   }
   if (bayes) {
     return("note_ame_mixed_bayes")

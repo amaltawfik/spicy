@@ -96,6 +96,29 @@ test_that("a glm beside a glmer: the sentence once", {
   )
 })
 
+test_that("a random-slope lmer beside a glmer: the sentence names its model", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  out <- am_note(
+    list(
+      lme4::lmer(y ~ x + (x | g), d),
+      lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
+    ),
+    ame_re = NULL
+  )
+  expect_match(out, paste0("Model 2: ", am_marginal), fixed = TRUE)
+  expect_no_match(out, "Model 1: AME of a mixed model", fixed = TRUE)
+  expect_equal(
+    lengths(regmatches(
+      out,
+      gregexpr("AME of a mixed model", out, fixed = TRUE)
+    )),
+    1
+  )
+})
+
 test_that("the sentence in French", {
   skip_if_not_installed("lme4")
   skip_if_not_installed("marginaleffects")
