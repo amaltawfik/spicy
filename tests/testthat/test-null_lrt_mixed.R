@@ -852,6 +852,38 @@ test_that(".rhs_on_frame() names frame columns and keeps bars and offsets", {
   )
 })
 
+test_that("the null keeps an offset() of glmmTMB and of glmer.nb", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  d <- glmmTMB::Owls
+  f <- SiblingNegotiation ~
+    FoodTreatment + ArrivalTime + offset(log(BroodSize)) + (1 | Nest)
+  g0 <- function(family) {
+    stats::glm(
+      SiblingNegotiation ~ FoodTreatment + ArrivalTime,
+      offset = log(BroodSize),
+      family = family,
+      data = d
+    )
+  }
+  # 332.4426 on Owls, as the glmer of the same model.
+  fit <- glmmTMB::glmmTMB(f, family = poisson, data = d)
+  expect_equal(
+    spicy:::.compute_null_model_lrt(fit)$chi2,
+    .chi2_by_hand(fit, g0(poisson)),
+    tolerance = 1e-4
+  )
+  # glmer.nb: the glm at the fitted theta (13.50796).
+  nb <- suppressWarnings(lme4::glmer.nb(f, data = d))
+  theta <- lme4::getME(nb, "glmer.nb.theta")
+  expect_equal(
+    spicy:::.compute_null_model_lrt(nb)$chi2,
+    .chi2_by_hand(nb, g0(MASS::negative.binomial(theta))),
+    tolerance = 1e-6
+  )
+})
+
 test_that("a null of the LR test whose fit fails is said", {
   skip_on_cran()
   skip_if_not_installed("lme4")
