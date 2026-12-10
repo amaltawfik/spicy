@@ -651,6 +651,15 @@ as_regression_frame.glm <- function(fit, ...) {
   if (is.null(ev) || length(ev) != nrow(mf)) {
     return(frame)
   }
+  # A row of prior weight 0 is no part of a glm's estimation sample
+  # (nobs() leaves it out): it leaves the counts too.
+  if (inherits(fit, "glm")) {
+    pw <- stats::model.weights(mf)
+    if (!is.null(pw) && length(pw) == length(ev)) {
+      ev <- ev[pw > 0]
+      mf <- mf[pw > 0, , drop = FALSE]
+    }
+  }
   cf <- frame$coefs
   events <- rep(sum(ev), nrow(cf))
   n_vec <- rep(length(ev), nrow(cf))

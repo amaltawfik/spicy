@@ -255,3 +255,33 @@ test_that("binomial mixed fits count events; gaussian mixed fits refuse", {
   sel_hi <- db$f == "Hi"
   expect_match(out2, paste0(sum(db$y[sel_hi]), "/", sum(sel_hi)), fixed = TRUE)
 })
+
+test_that("rows of weight 0 leave the counts of a glm, as they leave nobs()", {
+  skip_on_cran()
+  d <- .nev_soc()
+  d$w <- 1
+  d$w[which(d$sex == "Male")[1:30]] <- 0
+  fit <- stats::glm(
+    smoking ~ sex,
+    family = stats::binomial(),
+    data = d,
+    weights = w
+  )
+  out <- paste(
+    utils::capture.output(print(table_regression(
+      fit,
+      show_columns = c("n_events", "b", "p")
+    ))),
+    collapse = "\n"
+  )
+  used <- d[stats::complete.cases(d[, c("smoking", "sex")]) & d$w > 0, ]
+  for (lv in levels(d$sex)) {
+    sel <- used$sex == lv
+    expect_match(
+      out,
+      paste0(sum(used$smoking[sel] == "Yes"), "/", sum(sel)),
+      fixed = TRUE
+    )
+  }
+  expect_identical(nrow(used), as.integer(stats::nobs(fit)))
+})
