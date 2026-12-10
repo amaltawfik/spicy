@@ -1230,6 +1230,12 @@
   # named next.
   note_p_adj_column = "%s: %s",
   note_p_raw_column = "%s: unadjusted p-values of the coefficients.",
+  # `fit_stats_layout = "note"`: each fit statistic as "label = value"
+  # in a sentence of the note, "N = 200, R\u00B2 = 0.42, AIC = 512.3.";
+  # the sample size reads "N", the fixed effects of a model are listed.
+  note_fit_stat_item = "%s\u00A0=\u00A0%s",
+  note_fit_nobs = "N",
+  note_fit_fixed_effects = "fixed effects: %s",
   # The conjunction of a list (`.join_and()`), "2 and 1", "2, 1, and 3":
   # the joiner of two items, then the one before the last of three or more
   # (the others take `note_list_sep_comma`). US English writes the serial

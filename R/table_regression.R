@@ -1355,7 +1355,7 @@
 #'   change token also needs `nested = TRUE`). A token of the default
 #'   that no model has is left out.
 #' @param fit_stats_layout Layout of the fit-stat values (`n`, `R^2`,
-#'   `AIC`, ...) within each model's column group. Two options:
+#'   `AIC`, ...) within each model's column group. Three options:
 #'   \itemize{
 #'     \item `"first_col"` (default): the value is placed in the
 #'       FIRST numeric sub-column of each model (typically `B`);
@@ -1369,6 +1369,12 @@
 #'       Resolves the mixed-precision look of `"first_col"` (an
 #'       integer `n` row sharing the B column with two-decimal
 #'       coefficients).
+#'     \item `"note"`: no fit-statistic row in the body; the values of
+#'       each model open the second paragraph of the note as one
+#'       sentence, "N = 32, R^2 = 0.83, AIC = 156.7.", named by its model
+#'       when the table has several. The items take a semicolon under
+#'       `decimal_mark = ","`. Refused under `show_columns = "none"`,
+#'       whose body is the fit statistics. `glance()` keeps them.
 #'   }
 #'   `excel`, `flextable`, `word` and `tinytable` (in HTML, LaTeX
 #'   and Typst) merge the cells. The markdown output of `tinytable`,
@@ -2061,7 +2067,7 @@ table_regression <- function(
   reference_style = c("row", "annotation", "footer", "none"),
   reference_label = NULL,
   show_fit_stats = NULL,
-  fit_stats_layout = c("first_col", "merged"),
+  fit_stats_layout = c("first_col", "merged", "note"),
   layout = c("columns", "stacked"),
   show_re = TRUE,
   re_scale = c("sd", "variance"),
@@ -2231,6 +2237,17 @@ table_regression <- function(
   fit_only <- .reg_show_columns_none(show_columns)
   if (fit_only) {
     .reg_fit_only_check(layout, show_fit_stats)
+    # The fit statistics are the whole body of such a table: moved to the
+    # note, they would leave it empty.
+    if (identical(fit_stats_layout, "note")) {
+      spicy_abort(
+        c(
+          "`fit_stats_layout = \"note\"` leaves no row in a table of fit statistics alone (`show_columns = \"none\"`).",
+          "i" = "Keep the default layout, or show coefficient columns."
+        ),
+        class = "spicy_invalid_input"
+      )
+    }
     for (a in .reg_fit_only_ignored(environment(), names(match.call()))) {
       assign(a, .reg_formal_default(a), envir = environment())
     }
@@ -4601,6 +4618,39 @@ table_regression <- function(
     fit_only = fit_only,
     column_labels = column_labels
   )
+  # `fit_stats_layout = "note"`: the fit statistics leave the body for the
+  # head of the paragraph of the sample.
+  if (identical(fit_stats_layout, "note")) {
+    footer_parts$missing <- c(
+      .reg_fit_stats_note(
+        aligned,
+        show_fit_stats,
+        model_ids = model_ids_render,
+        # The name the model's columns carry when the call names it (the
+        # "Multivariable" model of a univariable screen), else the note's.
+        refs = vapply(
+          seq_along(frames_render),
+          function(i) {
+            nm <- if (length(models) == length(frames_render)) {
+              names(models)[i]
+            }
+            if (length(nm) && !is.na(nm) && nzchar(nm)) {
+              nm
+            } else {
+              .model_ref(frames_render, i)
+            }
+          },
+          character(1)
+        ),
+        digits = digits,
+        fit_digits = fit_digits,
+        ic_digits = ic_digits,
+        p_digits = p_digits,
+        decimal_mark = decimal_mark
+      ),
+      footer_parts$missing
+    )
+  }
   footer_main <- .compose_note_parts(footer_parts)
 
   # "none" + flat: silent information loss flag. Inform-level
@@ -4733,7 +4783,12 @@ table_regression <- function(
   rendered <- render_regression_table(
     aligned,
     show_columns = show_columns,
-    show_fit_stats = show_fit_stats,
+    # Under `fit_stats_layout = "note"` the body has no row of them.
+    show_fit_stats = if (identical(fit_stats_layout, "note")) {
+      character(0)
+    } else {
+      show_fit_stats
+    },
     model_labels = effective_model_labels,
     model_keys = if (sel_mixed) sel_keys else named_model_keys,
     reference_label = reference_label,

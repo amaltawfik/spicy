@@ -879,6 +879,109 @@ capitalize_first <- function(s) {
   paste(lines, collapse = "\n")
 }
 
+# `fit_stats_layout = "note"`: the fit statistics of each model as one
+# sentence at the head of the paragraph of the sample, "N = 200, R^2 =
+# 0.42, AIC = 512.3.", opened by the name of the model when the table has
+# several (`refs`). Read from the aligned fit statistics as the rows of
+# the body would be (`build_fit_stats_rows()`): a statistic a model does
+# not have is left out of its sentence, and a model with none has no
+# sentence. The items take a comma, and a semicolon under a decimal
+# comma or when an item holds a comma (`.join_note_vars()`).
+.reg_fit_stats_note <- function(
+  aligned,
+  show_fit_stats,
+  model_ids,
+  refs,
+  digits,
+  fit_digits,
+  ic_digits,
+  p_digits,
+  decimal_mark
+) {
+  fs <- aligned$fit_stats_aligned
+  if (!length(show_fit_stats)) {
+    return(NULL)
+  }
+  item <- function(label, value) spicy_fmt("note_fit_stat_item", label, value)
+  blank <- aligned$blank_fit_stats_models %||% character(0)
+  out <- character(0)
+  for (k in seq_along(model_ids)) {
+    m_id <- model_ids[[k]]
+    if (m_id %in% blank) {
+      next
+    }
+    sub <- if (is.data.frame(fs)) {
+      fs[fs$model_id == m_id, , drop = FALSE]
+    } else {
+      data.frame()
+    }
+    items <- character(0)
+    for (tk in show_fit_stats) {
+      if (identical(tk, "fixed_effects")) {
+        fv <- (aligned$fixef_by_model %||% list())[[m_id]]
+        if (length(fv)) {
+          items <- c(
+            items,
+            spicy_fmt("note_fit_fixed_effects", paste(fv, collapse = ", "))
+          )
+        }
+        next
+      }
+      if (identical(tk, "n_groups")) {
+        ng <- (aligned$n_groups_by_model %||% list())[[m_id]]
+        for (fct in names(ng)) {
+          items <- c(
+            items,
+            item(spicy_fmt("fitstat_n_groups", fct), .fmt_count(ng[[fct]]))
+          )
+        }
+        next
+      }
+      if (!nrow(sub) || !tk %in% names(sub) || is.na(sub[[tk]][1L])) {
+        next
+      }
+      txt <- paste0(
+        format_fit_stat_value(
+          tk,
+          sub[[tk]][1L],
+          digits = digits,
+          fit_digits = fit_digits,
+          ic_digits = ic_digits,
+          p_digits = p_digits,
+          decimal_mark = decimal_mark
+        ),
+        .format_df_suffix(.nested_test_df(tk, sub), decimal_mark)
+      )
+      lab <- if (identical(tk, "nobs")) {
+        spicy_str("note_fit_nobs")
+      } else {
+        fit_stat_label(tk)
+      }
+      items <- c(items, item(lab, trimws(txt)))
+    }
+    if (!length(items)) {
+      next
+    }
+    body <- if (identical(decimal_mark, ",")) {
+      paste(items, collapse = spicy_str("note_list_sep_semicolon"))
+    } else {
+      .join_note_vars(items)
+    }
+    out <- c(
+      out,
+      paste0(
+        if (length(model_ids) > 1L) {
+          spicy_fmt("note_model_line", refs[[k]], body)
+        } else {
+          body
+        },
+        "."
+      )
+    )
+  }
+  if (length(out)) paste(out, collapse = " ")
+}
+
 # "Rows with missing values removed: 5.": the rows each model left out
 # for a missing value, as its fit records them (`.n_rows_missing()`).
 # One sentence when the models agree, else one per model that removed

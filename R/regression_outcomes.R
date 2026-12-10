@@ -128,7 +128,7 @@
 #'
 #' # Refused
 #' `nested`, `layout`, `keep`, `drop`, `order`, `factor_layout = "flat"`,
-#' `outcome_labels`, `standardized`, the AME columns,
+#' `fit_stats_layout = "note"`, `outcome_labels`, `standardized`, the AME columns,
 #' `show_columns = "none"` and a survey design are refused, each with
 #' what to do instead; so are an exposure that is also an outcome or a
 #' covariate, and a single outcome (use [table_regression()]).
@@ -191,7 +191,8 @@
 #' @param ... Passed to [table_regression()] (`exponentiate`, `vcov`,
 #'   `cluster`, `ci_level`, `digits`, `output`, ...), each by its full
 #'   name: an unknown or abbreviated name is an error. `nested`, `layout`,
-#'   `keep`, `drop`, `order`, `factor_layout = "flat"`, `outcome_labels` and
+#'   `keep`, `drop`, `order`, `factor_layout = "flat"`,
+#'   `fit_stats_layout = "note"`, `outcome_labels` and
 #'   `standardized` do not apply to a table of outcomes and are refused.
 #'   `df` sets the distribution of the tests of every model;
 #'   `df = "residual"` takes the residual df of each fit.
@@ -831,6 +832,15 @@ table_regression_outcomes <- function(
       paste0(
         "`exponentiate = TRUE` exponentiates the glm with a log or logit ",
         "link and leaves the linear models on their scale."
+      )
+    )
+  }
+  if (identical(dots[["fit_stats_layout"]], "note")) {
+    refuse(
+      "`fit_stats_layout = \"note\"` is not available for `table_regression_outcomes()`.",
+      paste0(
+        "The table has no fit-statistic rows to move to the note: each ",
+        "model reports its sample size on the rows of its outcome (`\"n\"`)."
       )
     )
   }

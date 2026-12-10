@@ -33,7 +33,7 @@ table_regression(
   reference_style = c("row", "annotation", "footer", "none"),
   reference_label = NULL,
   show_fit_stats = NULL,
-  fit_stats_layout = c("first_col", "merged"),
+  fit_stats_layout = c("first_col", "merged", "note"),
   layout = c("columns", "stacked"),
   show_re = TRUE,
   re_scale = c("sd", "variance"),
@@ -648,7 +648,7 @@ change token also needs \code{nested = TRUE}). A token of the default
 that no model has is left out.}
 
 \item{fit_stats_layout}{Layout of the fit-stat values (\code{n}, \code{R^2},
-\code{AIC}, ...) within each model's column group. Two options:
+\code{AIC}, ...) within each model's column group. Three options:
 \itemize{
 \item \code{"first_col"} (default): the value is placed in the
 FIRST numeric sub-column of each model (typically \code{B});
@@ -662,6 +662,12 @@ layout / \emph{Econometrica} and \emph{AER} journal convention.
 Resolves the mixed-precision look of \code{"first_col"} (an
 integer \code{n} row sharing the B column with two-decimal
 coefficients).
+\item \code{"note"}: no fit-statistic row in the body; the values of
+each model open the second paragraph of the note as one
+sentence, "N = 32, R^2 = 0.83, AIC = 156.7.", named by its model
+when the table has several. The items take a semicolon under
+\code{decimal_mark = ","}. Refused under \code{show_columns = "none"},
+whose body is the fit statistics. \code{glance()} keeps them.
 }
 \code{excel}, \code{flextable}, \code{word} and \code{tinytable} (in HTML, LaTeX
 and Typst) merge the cells. The markdown output of \code{tinytable},

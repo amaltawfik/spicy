@@ -537,6 +537,7 @@
   note_p_adjusted_desc_one = "Ajust\u00E9e pour 1 test (m\u00E9thode de %s).",
   note_p_adj_column = "%s\u00A0: %s",
   note_p_raw_column = "%s\u00A0: valeurs\u00A0p des coefficients, non ajust\u00E9es.",
+  note_fit_fixed_effects = "effets fixes\u00A0: %s",
   note_list_and_pair = " et ",
   note_list_and_last = " et ",
   note_list_and_last_semicolon = " et ",
