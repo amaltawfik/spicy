@@ -3212,13 +3212,22 @@ clipboard_payload <- function(rendered, clipboard_delim) {
 
 # ---- word ----------------------------------------------------------------
 
+.FLEXTABLE_PAGINATE_MIN_VERSION <- "0.9.1"
+
 output_word <- function(
   rendered,
   word_path,
   word_template = NULL,
   word_append = FALSE
 ) {
-  .spicy_require("flextable", "Output `\"word\"`")
+  # paginate() below came with flextable 0.9.1; this is the only route of
+  # the package that calls it, so the floor is set here and not in
+  # DESCRIPTION.
+  .spicy_require(
+    "flextable",
+    "Output `\"word\"`",
+    min = .FLEXTABLE_PAGINATE_MIN_VERSION
+  )
   .spicy_require("officer", "Output `\"word\"`")
   if (is.null(word_path) || !nzchar(word_path)) {
     # Reachable guard (see the output_excel() excel_path comment).

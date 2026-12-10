@@ -97,7 +97,7 @@ Suggests:
     rmarkdown,
     spelling,
     testthat (>= 3.0.0),
-    tinytable,
+    tinytable (>= 0.17.0),
     withr
 VignetteBuilder: knitr
 Depends: R (>= 4.1.0)

@@ -168,7 +168,8 @@ functions can share one file this way. If no file exists yet, it
 is created. \code{word_template} is read only when the file is created:
 given with \code{word_append = TRUE} for an existing file, it is ignored
 with a warning. A file open in Word cannot be written: close it
-first.}
+first. Adding to an existing file needs officer 0.7.7 or later:
+earlier versions drop headers and footers of a document they reopen.}
 
 \item{file}{Optional path of a file to write the table to, rendered by
 tinytable, as \code{output = "tinytable"} builds it. The extension, in any

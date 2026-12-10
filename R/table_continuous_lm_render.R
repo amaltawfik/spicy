@@ -1195,9 +1195,10 @@ export_continuous_lm_table <- function(
   if (output %in% c("flextable", "word")) {
     what <- sprintf("`output = \"%s\"`", output)
     .spicy_require("flextable", what, call = call)
-    if (identical(output, "word")) {
-      .spicy_require("officer", what, call = call)
-    }
+    # Both outputs set the note with officer::fp_text_lite(), which came
+    # with officer 0.4.0: the only call of the package that needs it, so
+    # the floor is set here and not in DESCRIPTION.
+    .spicy_require("officer", what, min = "0.4.0", call = call)
 
     display_df <- rename_ci_cols_lm(display_df, ci_ll, ci_ul)
     col_keys <- names(display_df)

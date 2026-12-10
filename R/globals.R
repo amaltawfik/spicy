@@ -39,5 +39,9 @@ NULL
   sampleSelection = "1.2",
   survey = "4.5",
   survival = "3.5",
-  testthat = "3.0.0"
+  testthat = "3.0.0",
+  # Every spicy tinytable goes through .spicy_tt_bare() (R/tt_theme.R),
+  # whose preparation and finalizing steps are tagged by output format,
+  # the mechanism of style_tt(output = ) in 0.17.0.
+  tinytable = "0.17.0"
 )

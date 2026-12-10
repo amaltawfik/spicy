@@ -174,3 +174,66 @@ test_that("the Nakagawa R2 via performance checks its floor", {
   )
   expect_match(conditionMessage(err), "performance >= 0.12.1", fixed = TRUE)
 })
+
+test_that("floors set at their call: word_append, paginate(), fp_text_lite()", {
+  skip_on_cran()
+  skip_if_not_installed("officer")
+  skip_if_not_installed("flextable")
+  at <- function(target, v) {
+    function(pkg) {
+      if (identical(pkg, target)) {
+        package_version(v)
+      } else {
+        package_version(getNamespaceVersion(pkg))
+      }
+    }
+  }
+  docx <- withr::local_tempfile(fileext = ".docx")
+  writeLines("x", docx)
+  err <- with_mocked_bindings(
+    expect_error(
+      .spicy_word_doc(word_path = docx, word_append = TRUE),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = at("officer", "0.7.6"),
+    .package = "spicy"
+  )
+  expect_match(conditionMessage(err), "officer >= 0.7.7", fixed = TRUE)
+  expect_match(conditionMessage(err), "headers and footers", fixed = TRUE)
+  # A new file is not reopened: no floor.
+  expect_s3_class(
+    with_mocked_bindings(
+      .spicy_word_doc(word_path = tempfile(fileext = ".docx")),
+      spicy_pkg_version = at("officer", "0.7.6"),
+      .package = "spicy"
+    ),
+    "rdocx"
+  )
+  err <- with_mocked_bindings(
+    expect_error(
+      output_word(NULL, word_path = docx),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = at("flextable", "0.9.0"),
+    .package = "spicy"
+  )
+  expect_match(conditionMessage(err), "flextable >= 0.9.1", fixed = TRUE)
+  args <- list(
+    display_df = data.frame(Variable = "x", M = "1"),
+    output = "flextable",
+    ci_level = 0.95,
+    excel_path = NULL,
+    excel_sheet = "Sheet1",
+    clipboard_delim = "\t",
+    word_path = NULL
+  )
+  err <- with_mocked_bindings(
+    expect_error(
+      do.call(export_continuous_lm_table, args),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = at("officer", "0.3.0"),
+    .package = "spicy"
+  )
+  expect_match(conditionMessage(err), "officer >= 0.4.0", fixed = TRUE)
+})

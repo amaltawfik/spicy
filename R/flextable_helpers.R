@@ -537,6 +537,12 @@
   )
 }
 
+# The officer that reopens a document without damage: up to 0.7.6, a
+# document read by read_docx() and saved again lost the headers and
+# footers of its even pages, or failed to save when officer had written
+# them (officer NEWS 0.7.7). `word_append` does exactly that.
+.OFFICER_APPEND_MIN_VERSION <- "0.7.7"
+
 # Whether a Word route adds its table to the file at `word_path` rather
 # than writing a new one: `word_append = TRUE` and a file already there.
 # Absent, the file is created as without `word_append`, silently, as
@@ -576,6 +582,16 @@
         )
       )
     }
+    .spicy_require(
+      "officer",
+      "`word_append = TRUE`",
+      min = .OFFICER_APPEND_MIN_VERSION,
+      info = paste(
+        "Before that version, a document opened again and saved loses",
+        "headers and footers."
+      ),
+      call = call
+    )
     return(officer::body_add_break(officer::read_docx(path = word_path)))
   }
   if (is.null(word_template) || !nzchar(word_template)) {

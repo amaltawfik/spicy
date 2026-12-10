@@ -1568,7 +1568,8 @@
 #'   is created. `word_template` is read only when the file is created:
 #'   given with `word_append = TRUE` for an existing file, it is ignored
 #'   with a warning. A file open in Word cannot be written: close it
-#'   first.
+#'   first. Adding to an existing file needs officer 0.7.7 or later:
+#'   earlier versions drop headers and footers of a document they reopen.
 #' @param file Optional path of a file to write the table to, rendered by
 #'   tinytable, as `output = "tinytable"` builds it. The extension, in any
 #'   case, sets the format: `".html"` (a web page that holds the style
