@@ -677,7 +677,10 @@ test_that("a sheet name Excel does not accept is an error, appended or not", {
     "'a",
     "a'",
     "History",
-    "HISTORY"
+    "HISTORY",
+    "tab\there",
+    "line\nbreak",
+    "a\rb"
   )
   for (s in bad) {
     for (append in c(FALSE, TRUE)) {
@@ -706,6 +709,30 @@ test_that("a sheet name Excel does not accept is an error, appended or not", {
     excel_append = TRUE
   )
   expect_identical(.xa_sheets(p), c(strrep("a", 31), "Table 2 (n = 1,200)"))
+})
+
+test_that("a tab in a sheet name never gives two sheets of one name", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  # openxlsx2 writes a tab or a line break as a space: "tab\there" twice,
+  # or "tab\nhere" next to "tab here", would give two sheets "tab here".
+  expect_error(
+    .xa_reg(excel_path = p, excel_sheet = "tab\there", excel_append = TRUE),
+    class = "spicy_invalid_sheet_name"
+  )
+  expect_false(file.exists(p))
+  .xa_reg(excel_path = p, excel_sheet = "tab here")
+  expect_error(
+    .xa_reg(excel_path = p, excel_sheet = "tab\nhere", excel_append = TRUE),
+    class = "spicy_invalid_sheet_name"
+  )
+  expect_error(
+    .xa_cont(excel_path = p, excel_sheet = "tab\there", excel_append = TRUE),
+    class = "spicy_invalid_sheet_name"
+  )
+  expect_identical(.xa_sheets(p), "tab here")
 })
 
 test_that("excel_append must be TRUE or FALSE", {

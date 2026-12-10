@@ -210,8 +210,12 @@
 }
 
 # A sheet name Excel accepts: 1 to 31 characters, none of `[ ] : * ? / \`,
-# no apostrophe at either end, not "History" (Excel keeps that name for
-# the change history of a shared workbook). openxlsx2 1.31 writes any
+# no control character, no apostrophe at either end, not "History" (Excel
+# keeps that name for the change history of a shared workbook). A tab or
+# a line break is written by openxlsx2 as a space, so "tab\there" would
+# land on a sheet "tab here" that `.excel_free_sheet()` does not see as
+# taken: two sheets of one name, a workbook Excel repairs. openxlsx2 1.31
+# writes any
 # other name after changing it, under a warning that names neither the
 # argument nor the name ("Fixing: shortening sheet name to 31
 # characters.", "Fixing: removing illegal characters found in sheet
@@ -236,6 +240,8 @@
     sprintf("it has %d characters", n)
   } else if (grepl("[\\[\\]:*?/\\\\]", excel_sheet, perl = TRUE)) {
     "it holds one of the characters `[ ] : * ? / \\`"
+  } else if (grepl("[[:cntrl:]]", excel_sheet)) {
+    "it holds a control character, such as a tab or a line break"
   } else if (grepl("^'|'$", excel_sheet)) {
     "it starts or ends with an apostrophe"
   } else if (identical(tolower(excel_sheet), "history")) {
@@ -251,8 +257,9 @@
         ),
         "x" = paste0("Got ", .quote_val(excel_sheet), "."),
         "i" = paste(
-          "A sheet name has 1 to 31 characters, none of `[ ] : * ? / \\`,",
-          "does not start or end with an apostrophe and is not \"History\"."
+          "A sheet name has 1 to 31 characters, none of `[ ] : * ? / \\`",
+          "and no control character, does not start or end with an",
+          "apostrophe and is not \"History\"."
         )
       ),
       class = c("spicy_invalid_sheet_name", "spicy_invalid_input"),

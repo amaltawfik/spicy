@@ -1501,9 +1501,9 @@
 #'   path is replaced, unless `excel_append = TRUE`.
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the
 #'   default) uses `"Categorical"`. A name Excel does not accept (empty,
-#'   longer than 31 characters, holding one of `[ ] : * ? /` or a
-#'   backslash, starting or ending with an apostrophe, or `"History"`) is
-#'   an error.
+#'   longer than 31 characters, holding one of \code{[ ] : * ? /}, a
+#'   backslash or a control character such as a tab, starting or ending
+#'   with an apostrophe, or `"History"`) is an error.
 #' @param excel_append Logical. `FALSE` (the default) writes a new
 #'   workbook, replacing any file at `excel_path`. `TRUE` adds the table
 #'   to the workbook at `excel_path`, on a new sheet after the others.

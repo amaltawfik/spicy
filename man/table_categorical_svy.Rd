@@ -311,11 +311,9 @@ path is replaced, unless \code{excel_append = TRUE}.}
 
 \item{excel_sheet}{Sheet name for Excel export. \code{NULL} (the
 default) uses \code{"Categorical"}. A name Excel does not accept (empty,
-longer than 31 characters, holding one of \verb{[ ] : * ? /} or a
-backslash, starting or ending with an apostrophe, or \code{"History"}) is
-an error.
-
-[ ]: R:\%20}
+longer than 31 characters, holding one of \code{[ ] : * ? /}, a
+backslash or a control character such as a tab, starting or ending
+with an apostrophe, or \code{"History"}) is an error.}
 
 \item{excel_append}{Logical. \code{FALSE} (the default) writes a new
 workbook, replacing any file at \code{excel_path}. \code{TRUE} adds the table

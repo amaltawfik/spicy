@@ -305,9 +305,10 @@
 #'         repeated. Signaled together with \code{spicy_invalid_data}.
 #'       \item \code{spicy_invalid_sheet_name} -- `excel_sheet` is not a
 #'         sheet name Excel accepts (empty, longer than 31 characters,
-#'         holding one of `[ ] : * ? /` or a backslash, starting or
-#'         ending with an apostrophe, or `"History"`). Signaled together
-#'         with \code{spicy_invalid_input}.
+#'         holding one of \code{[ ] : * ? /}, a backslash or a control
+#'         character such as a tab, starting or ending with an
+#'         apostrophe, or `"History"`). Signaled together with
+#'         \code{spicy_invalid_input}.
 #'       \item \code{spicy_file_locked} -- the file at `excel_path` or
 #'         `file` cannot be written: it is open in Excel or another
 #'         program, or read-only.
