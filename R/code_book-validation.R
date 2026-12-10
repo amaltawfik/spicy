@@ -915,7 +915,12 @@ code_book_output_format <- function(output, call = rlang::caller_env()) {
     )
   }
   if (ext == "xlsx") {
-    .spicy_require("openxlsx2", "Writing a codebook to \".xlsx\"", call = call)
+    .spicy_require(
+      "openxlsx2",
+      "Writing a codebook to \".xlsx\"",
+      min = .OPENXLSX2_PROPERTIES_MIN_VERSION,
+      call = call
+    )
   }
   ext
 }

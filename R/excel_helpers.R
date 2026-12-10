@@ -90,7 +90,7 @@
 }
 
 # Write `x` with an empty cell for every NA and every empty string. An NA
-# is left unwritten (`na.strings = NULL`); an "" (the blank of a display
+# is left unwritten (`na = NULL`, `.xl_na_null()`); an "" (the blank of a display
 # grid: the gap of a spanner, a variable name on a continuation row, a
 # p-value shown once per block) is turned into NA first. The default of
 # openxlsx2 writes "#N/A" for an NA, and `na.strings = ""` an empty text
@@ -109,7 +109,23 @@
     x <- blank_to_na(x)
   }
   # In place: `wb_add_data()` copies the whole workbook at every call.
-  wb$add_data(x = x, na = NULL, ...)
+  do.call(wb$add_data, c(list(x = x), .xl_na_null(), list(...)))
+}
+
+# openxlsx2 1.23 renamed `na.strings` to `na`; the old name now holds only
+# by a compatibility line of openxlsx2, and were it dropped, an NA would be
+# written as "#N/A" without any error. `.xl_na_null()` gives the argument
+# that leaves an NA unwritten, under the name the installed version knows,
+# as a list for `do.call()`.
+.OPENXLSX2_NA_ARG_VERSION <- "1.23"
+
+.xl_na_null <- function() {
+  arg <- if (spicy_pkg_version("openxlsx2") >= .OPENXLSX2_NA_ARG_VERSION) {
+    "na"
+  } else {
+    "na.strings"
+  }
+  stats::setNames(list(NULL), arg)
 }
 
 # Column-wise text of a data.frame plus its header row(s), in the

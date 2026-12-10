@@ -4,6 +4,12 @@
 # without skipping rows. openxlsx2 is checked by code_book_output_format()
 # before the codebook is built. The header takes the band and primary
 # colors of the PDF; the font is set only when `font` is given.
+#
+# `wb_set_properties()`, which sets the title and creator below, came with
+# openxlsx2 1.1; it is used on this route only, so the floor is checked by
+# code_book_output_format() rather than declared in DESCRIPTION.
+.OPENXLSX2_PROPERTIES_MIN_VERSION <- "1.1"
+
 code_book_write_xlsx <- function(cb, path, font = NULL) {
   h <- cb$header
   info <- code_book_info(
@@ -82,7 +88,10 @@ code_book_write_xlsx <- function(cb, path, font = NULL) {
     wb <- openxlsx2::wb_add_worksheet(wb, sheet = s)
     # NULL leaves a missing value's cell out; "" would write empty text
     # into numeric columns.
-    wb <- openxlsx2::wb_add_data(wb, sheet = s, x = df, na.strings = NULL)
+    wb <- do.call(
+      openxlsx2::wb_add_data,
+      c(list(wb, sheet = s, x = df), .xl_na_null())
+    )
     # A value half way between two displays (6.25 at one decimal) holds the
     # value the PDF shows, which Excel then shows too (`.xl_col()`), in the
     # cells the formats below reach.

@@ -1058,7 +1058,10 @@ test_that("the Excel file leaves non-finite statistics empty, and means as they 
   expect_type(vars$Mean, "double")
   expect_equal(vars$Median[[1]], 1.5)
   wb <- openxlsx2::wb_load(path)
-  expect_false(any(wb$worksheets[[2]]$sheet_data$cc$c_t == "e"))
+  # No error cell ("#N/A") on any sheet.
+  for (i in 1:3) {
+    expect_false(any(wb$worksheets[[i]]$sheet_data$cc$c_t == "e"))
+  }
   # Only the percentages carry a number format: one of "0.00" would show
   # the mean of `small`, 0.0021, as 0.00.
   fmts <- wb$styles_mgr$styles$numFmts

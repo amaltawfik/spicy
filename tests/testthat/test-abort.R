@@ -237,3 +237,30 @@ test_that("floors set at their call: word_append, paginate(), fp_text_lite()", {
   )
   expect_match(conditionMessage(err), "officer >= 0.4.0", fixed = TRUE)
 })
+
+test_that("openxlsx2: the NA argument follows the version, the codebook its floor", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  under <- function(v, expr) {
+    with_mocked_bindings(
+      expr,
+      spicy_pkg_version = function(pkg) package_version(v),
+      .package = "spicy"
+    )
+  }
+  expect_identical(under("1.22", .xl_na_null()), list(na.strings = NULL))
+  expect_identical(under("1.23", .xl_na_null()), list(na = NULL))
+  expect_identical(under("1.31", .xl_na_null()), list(na = NULL))
+  err <- under(
+    "1.0",
+    expect_error(
+      code_book_output_format(tempfile(fileext = ".xlsx")),
+      class = "spicy_outdated_pkg"
+    )
+  )
+  expect_match(conditionMessage(err), "openxlsx2 >= 1.1", fixed = TRUE)
+  expect_identical(
+    under("1.1", code_book_output_format(tempfile(fileext = ".xlsx"))),
+    "xlsx"
+  )
+})
