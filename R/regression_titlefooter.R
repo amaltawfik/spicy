@@ -1395,6 +1395,11 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
 # and gls() is a variance function, not prior weights: no sentence. A brms
 # fit writes its weights in the formula, `y | weights(w) ~ x`.
 .reg_weights_text <- function(fit) {
+  # A bundle of fits (table_regression_uv(), table_regression_outcomes())
+  # fits every model with the same weights: those of its first fit.
+  if (inherits(fit, "spicy_screen")) {
+    return(.reg_weights_text(fit$fits[[1L]]))
+  }
   if (is.null(fit) || .is_design_fit(fit) || inherits(fit, c("lme", "gls"))) {
     return(NA_character_)
   }

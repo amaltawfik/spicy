@@ -18,6 +18,7 @@ table_regression_outcomes(
   labels = getOption("spicy.var_labels", FALSE),
   title = NULL,
   ...,
+  weights = NULL,
   note_labels = NULL,
   note = NULL,
   note_add = NULL,
@@ -89,6 +90,13 @@ name: an unknown or abbreviated name is an error. \code{nested}, \code{layout},
 \code{df = "residual"} takes the residual df of each fit.
 \code{cluster} must be a single vector with one value per row of \code{data};
 it is aligned to each model's own estimation sample.}
+
+\item{weights}{Optional weights: a numeric column of \code{data}, unquoted
+or as a string (\code{weights = w}, \code{weights = "w"}), given to every
+model. The column is not part of the \code{outcomes}, \code{exposure} or
+\code{covariates}. A vector that is no column of \code{data} is an error: add
+it to \code{data} first, since each model's call names the column. See
+\emph{Weights}.}
 
 \item{note_labels}{A named character vector giving the exposure (in
 the title) and the covariates (in the note) a label of their own. The
@@ -196,6 +204,29 @@ range whenever the sample sizes differ. The R-squared columns are placed the sam
 way. Pass \code{complete_cases = TRUE} to fit every model on the rows
 complete on all the outcomes, the exposure and the covariates; the
 note then gives that common N.
+}
+
+\section{Weights}{
+\code{weights} names a numeric column of \code{data}, given to every model as
+its \code{weights} argument, and the note names it ("Weights: w."). Each
+fitting function reads the weights its own way:
+\itemize{
+\item \code{lm()} fits weighted least squares and reads them as precision
+weights: a row of weight 2 has half the residual variance.
+\item \code{glm()} reads them as prior weights: the number of trials of a
+binomial outcome given as a proportion, otherwise frequency weights
+in the likelihood.
+}
+
+None of these standard errors accounts for a sampling design. For
+survey data, fit each model on the design with \code{survey::svyglm()} and
+pass the models to \code{\link[=table_regression]{table_regression()}}; the \verb{_svy} tables, such as
+\code{\link[=table_continuous_svy]{table_continuous_svy()}}, describe a design.
+
+A missing weight takes its row out of the models, and out of the
+common sample under \code{complete_cases = TRUE}. A row of zero weight stays
+in the fit but is not counted in \code{n}, as \code{\link[stats:nobs]{stats::nobs()}} does. A
+negative or infinite weight is an error.
 }
 
 \section{Multiplicity}{

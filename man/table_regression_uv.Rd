@@ -17,6 +17,7 @@ table_regression_uv(
   labels = getOption("spicy.var_labels", FALSE),
   title = NULL,
   ...,
+  weights = NULL,
   note_labels = NULL,
   note = NULL,
   note_add = NULL,
@@ -131,6 +132,12 @@ meaningful for a screen and are refused. \code{cluster} must be a
 single vector with one value per row of \code{data}; it is aligned to
 each fit's own estimation sample automatically.}
 
+\item{weights}{Optional weights: a numeric column of \code{data}, unquoted
+or as a string (\code{weights = w}, \code{weights = "w"}), given to every
+model. The column is not part of the \code{predictors} selection. A
+vector that is no column of \code{data} is an error: add it to \code{data}
+first, since each model's call names the column. See \emph{Weights}.}
+
 \item{note_labels}{The label a variable takes where the table names it
 in a sentence, in the title and in the notes, in place of the one
 \code{labels} gives it: a named character vector,
@@ -211,6 +218,32 @@ model is fit on the complete cases of \strong{all} its variables (its
 \code{n} appears in the fit-statistics rows). Pass
 \code{complete_cases = TRUE} to restrict every model -- univariable and
 multivariable -- to the common complete-case sample.
+}
+
+\section{Weights}{
+\code{weights} names a numeric column of \code{data}, given to every model as
+its \code{weights} argument, and the note names it ("Weights: w."). Each
+fitting function reads the weights its own way:
+\itemize{
+\item \code{lm()} fits weighted least squares and reads them as precision
+weights: a row of weight 2 has half the residual variance.
+\item \code{glm()} reads them as prior weights: the number of trials of a
+binomial outcome given as a proportion, otherwise frequency weights
+in the likelihood.
+\item \code{coxph()} reads integer weights as frequencies, and gives a robust
+(sandwich) variance as soon as one weight is not an integer.
+}
+
+None of these standard errors accounts for a sampling design. For
+survey data, fit each model on the design (\code{survey::svyglm()},
+\code{survey::svycoxph()}) and pass the models to \code{\link[=table_regression]{table_regression()}}; the
+\verb{_svy} tables, such as \code{\link[=table_continuous_svy]{table_continuous_svy()}}, describe a design.
+
+A missing weight takes its row out of the models, and out of the
+common sample under \code{complete_cases = TRUE}. A row of zero weight stays
+in the fit of \code{lm()} and \code{glm()} but is not counted in \code{n}, as
+\code{\link[stats:nobs]{stats::nobs()}} does; \code{coxph()} refuses it. A negative or infinite
+weight is an error.
 }
 
 \section{Variance explained}{

@@ -1376,3 +1376,102 @@ test_that("console snapshot: scales mixed under exponentiate = TRUE", {
     exponentiate = TRUE
   )))
 })
+
+
+# ---- Weights ---------------------------------------------------------------
+
+test_that("weighted rows equal lm() and glm() fitted with the same weights", {
+  skip_on_cran()
+  d <- .oc_soc()
+  d$w <- rep(c(1, 2, 3), length.out = nrow(d))
+  d$w[1:4] <- NA
+  tbl <- table_regression_outcomes(
+    d,
+    outcomes = c(wellbeing_score, bmi, smoking),
+    exposure = income_k,
+    covariates = c(age, sex),
+    family = list(smoking = stats::binomial()),
+    weights = w,
+    p_adjust = "none"
+  )
+  td <- broom::tidy(tbl)
+  expect_identical(td$outcome, c("wellbeing_score", "bmi", "smoking"))
+  ca <- attr(tbl, "spicy_long")
+  for (y in td$outcome) {
+    f <- if (y == "smoking") {
+      stats::glm(
+        smoking ~ income_k + age + sex,
+        family = stats::binomial(),
+        data = d,
+        weights = w
+      )
+    } else {
+      stats::lm(
+        stats::reformulate(c("income_k", "age", "sex"), y),
+        data = d,
+        weights = w
+      )
+    }
+    sm <- summary(f)$coefficients
+    row <- td$outcome == y
+    expect_equal(td$estimate[row], unname(sm["income_k", 1]), tolerance = 1e-10)
+    expect_equal(td$std.error[row], unname(sm["income_k", 2]), tolerance = 1e-9)
+    expect_equal(td$p.value[row], unname(sm["income_k", 4]), tolerance = 1e-12)
+    expect_identical(
+      ca$n_obs[ca$outcome == y & !is.na(ca$n_obs)],
+      as.numeric(stats::nobs(f))
+    )
+  }
+  expect_match(.oc_note(tbl), "Weights: w.", fixed = TRUE)
+})
+
+test_that("the weights column is no outcome, exposure or covariate", {
+  skip_on_cran()
+  d <- .oc_soc()
+  d$w <- rep(c(1, 2), length.out = nrow(d))
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = c(bmi, w),
+      exposure = age,
+      weights = w
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = c(bmi, wellbeing_score),
+      exposure = w,
+      weights = w
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = c(bmi, wellbeing_score),
+      exposure = age,
+      covariates = c(sex, w),
+      weights = w
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = c(bmi, wellbeing_score),
+      exposure = age,
+      weights = sex
+    ),
+    class = "spicy_invalid_input"
+  )
+  cc <- table_regression_outcomes(
+    d[, c("bmi", "wellbeing_score", "age", "w")],
+    outcomes = everything(),
+    exposure = age,
+    weights = w,
+    complete_cases = TRUE
+  )
+  expect_identical(broom::tidy(cc)$outcome, c("bmi", "wellbeing_score"))
+})

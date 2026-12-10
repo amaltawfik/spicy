@@ -38,6 +38,29 @@
 #' `complete_cases = TRUE` to restrict every model -- univariable and
 #' multivariable -- to the common complete-case sample.
 #'
+#' # Weights
+#' `weights` names a numeric column of `data`, given to every model as
+#' its `weights` argument, and the note names it ("Weights: w."). Each
+#' fitting function reads the weights its own way:
+#' * `lm()` fits weighted least squares and reads them as precision
+#'   weights: a row of weight 2 has half the residual variance.
+#' * `glm()` reads them as prior weights: the number of trials of a
+#'   binomial outcome given as a proportion, otherwise frequency weights
+#'   in the likelihood.
+#' * `coxph()` reads integer weights as frequencies, and gives a robust
+#'   (sandwich) variance as soon as one weight is not an integer.
+#'
+#' None of these standard errors accounts for a sampling design. For
+#' survey data, fit each model on the design (`survey::svyglm()`,
+#' `survey::svycoxph()`) and pass the models to [table_regression()]; the
+#' `_svy` tables, such as [table_continuous_svy()], describe a design.
+#'
+#' A missing weight takes its row out of the models, and out of the
+#' common sample under `complete_cases = TRUE`. A row of zero weight stays
+#' in the fit of `lm()` and `glm()` but is not counted in `n`, as
+#' [stats::nobs()] does; `coxph()` refuses it. A negative or infinite
+#' weight is an error.
+#'
 #' # Variance explained
 #' `show_columns = c("n", "b", "ci", "p", "r2")` adds an
 #' \eqn{R^2}{R^2} column to the screen (`method = "lm"`): each
@@ -120,6 +143,11 @@
 #'   ALL models to the rows complete on outcome + every predictor
 #'   (common-sample comparison); the reduction is disclosed in the
 #'   table note.
+#' @param weights Optional weights: a numeric column of `data`, unquoted
+#'   or as a string (`weights = w`, `weights = "w"`), given to every
+#'   model. The column is not part of the `predictors` selection. A
+#'   vector that is no column of `data` is an error: add it to `data`
+#'   first, since each model's call names the column. See *Weights*.
 #' @param show_columns Passed to [table_regression()]. Default
 #'   `c("n", "b", "ci", "p")` -- the `tbl_uvregression` column set;
 #'   `"n"` is the per-predictor sample size. The multivariable group
@@ -233,6 +261,7 @@ table_regression_uv <- function(
   # After `...`, so a value typed by position still lands there, and a
   # name must be typed in full: `note =` would otherwise partially match
   # `note_labels`.
+  weights = NULL,
   note_labels = NULL,
   note = NULL,
   note_add = NULL,
@@ -366,12 +395,18 @@ table_regression_uv <- function(
     )
     outcome_vars <- outcome_name
   }
-  # The outcome is outside the selection: `everything()` and the other
-  # helpers skip it, and naming it in `predictors` is an error.
+  weights_name <- .screen_weights_column(rlang::enquo(weights), data)
+  .screen_refuse_weights_role(weights_name, outcome_vars, "outcome")
+  # The outcome and the weights are outside the selection: `everything()`
+  # and the other helpers skip them, and naming one in `predictors` is an
+  # error.
   pred_names <- .resolve_selection_without(
     rlang::enquo(predictors),
     data,
-    roles = stats::setNames(outcome_vars, rep("outcome", length(outcome_vars))),
+    roles = c(
+      stats::setNames(outcome_vars, rep("outcome", length(outcome_vars))),
+      weights = weights_name
+    ),
     arg = "predictors"
   )
   if (length(pred_names) == 0L) {
@@ -485,7 +520,7 @@ table_regression_uv <- function(
   if (isTRUE(complete_cases)) {
     cc <- .screen_complete_cases(
       data,
-      c(outcome_vars, pred_names),
+      c(outcome_vars, pred_names, weights_name),
       dots$cluster
     )
     data <- cc$data
@@ -518,6 +553,7 @@ table_regression_uv <- function(
         "The univariable model for `%s` failed to fit.",
         pred_names[k]
       ),
+      weights = weights_name,
       call = uv_env
     )
   }
@@ -545,6 +581,7 @@ table_regression_uv <- function(
       data,
       family,
       failed = "The multivariable model failed to fit.",
+      weights = weights_name,
       call = uv_env
     )
     models$Multivariable <- fit_multi

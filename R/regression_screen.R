@@ -284,20 +284,82 @@
 )
 
 
+# The `weights` of a bundle: the name of a numeric column of `data`, NULL
+# without weights. The column is given as in the descriptive tables (its
+# name, unquoted or as a string); its values are checked as they check
+# them. A missing weight takes its row out of the models, as `lm()`,
+# `glm()` and `coxph()` do. A vector that is no column is refused: the
+# call of each model names the column, and the note reads it there.
+.screen_weights_column <- function(quo, data, call = rlang::caller_env()) {
+  w <- resolve_weights_argument(quo, data, "weights", call = call)
+  if (is.null(w)) {
+    return(NULL)
+  }
+  # The name, data first, without tidyselect: an external numeric vector
+  # would be read there as positions.
+  expr <- rlang::quo_get_expr(quo)
+  name <- if (
+    rlang::is_symbol(expr) && rlang::as_string(expr) %in% names(data)
+  ) {
+    rlang::as_string(expr)
+  } else {
+    val <- .selection_probe(quo, data)$value
+    if (is.character(val) && length(val) == 1L) val
+  }
+  if (is.null(name)) {
+    spicy_abort(
+      c(
+        "`weights` must name a column of `data`.",
+        "i" = "Add the weights to `data` and name the column: `weights = w`."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  .check_weights_values(w, call = call)
+  name
+}
+
+# A column with a role of its own given as the weights too.
+.screen_refuse_weights_role <- function(
+  weights_name,
+  cols,
+  arg,
+  call = rlang::caller_env()
+) {
+  if (!is.null(weights_name) && weights_name %in% cols) {
+    .abort_role_in_selection(weights_name, arg, "`weights`", call)
+  }
+  invisible(NULL)
+}
+
+
 # One model of a bundle: `response ~ rhs_names`, the right-hand side
 # backticked, the response as given (a backticked column name, or the
 # verbatim `Surv()` expression of a Cox model). The formula's
 # environment is this frame, which holds the `data` and `family` the
-# call of the fit names.
-.screen_fit <- function(rhs_names, response, method, data, family) {
+# call of the fit names. `weights`, a column name, enters the call as
+# that name, so the fit's call reads `weights = w` as a typed one would.
+.screen_fit <- function(
+  rhs_names,
+  response,
+  method,
+  data,
+  family,
+  weights = NULL
+) {
   f <- stats::reformulate(paste0("`", rhs_names, "`"), response = response)
   environment(f) <- environment()
-  switch(
+  cl <- switch(
     method,
-    lm = stats::lm(f, data = data),
-    coxph = survival::coxph(f, data = data),
-    stats::glm(f, data = data, family = family)
+    lm = quote(stats::lm(f, data = data)),
+    coxph = quote(survival::coxph(f, data = data)),
+    quote(stats::glm(f, data = data, family = family))
   )
+  if (!is.null(weights)) {
+    cl$weights <- as.name(weights)
+  }
+  eval(cl)
 }
 
 # .screen_fit(), its failure refused with `failed` as the headline and
@@ -309,10 +371,11 @@
   data,
   family,
   failed,
+  weights = NULL,
   call = rlang::caller_env()
 ) {
   tryCatch(
-    .screen_fit(rhs_names, response, method, data, family),
+    .screen_fit(rhs_names, response, method, data, family, weights),
     error = function(e) {
       spicy_abort(
         c(failed, "x" = conditionMessage(e)),

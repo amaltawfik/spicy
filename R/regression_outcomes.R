@@ -59,6 +59,26 @@
 #' complete on all the outcomes, the exposure and the covariates; the
 #' note then gives that common N.
 #'
+#' # Weights
+#' `weights` names a numeric column of `data`, given to every model as
+#' its `weights` argument, and the note names it ("Weights: w."). Each
+#' fitting function reads the weights its own way:
+#' * `lm()` fits weighted least squares and reads them as precision
+#'   weights: a row of weight 2 has half the residual variance.
+#' * `glm()` reads them as prior weights: the number of trials of a
+#'   binomial outcome given as a proportion, otherwise frequency weights
+#'   in the likelihood.
+#'
+#' None of these standard errors accounts for a sampling design. For
+#' survey data, fit each model on the design with `survey::svyglm()` and
+#' pass the models to [table_regression()]; the `_svy` tables, such as
+#' [table_continuous_svy()], describe a design.
+#'
+#' A missing weight takes its row out of the models, and out of the
+#' common sample under `complete_cases = TRUE`. A row of zero weight stays
+#' in the fit but is not counted in `n`, as [stats::nobs()] does. A
+#' negative or infinite weight is an error.
+#'
 #' # Multiplicity
 #' The p-values are adjusted by default (`p_adjust = "holm"`), across
 #' the exposure rows of every model taken as one family: k tests for a
@@ -110,6 +130,12 @@
 #' @param complete_cases Logical, default `FALSE`. `TRUE` fits every
 #'   model on the rows complete on all the outcomes, the exposure and the
 #'   covariates. See *Sample sizes*.
+#' @param weights Optional weights: a numeric column of `data`, unquoted
+#'   or as a string (`weights = w`, `weights = "w"`), given to every
+#'   model. The column is not part of the `outcomes`, `exposure` or
+#'   `covariates`. A vector that is no column of `data` is an error: add
+#'   it to `data` first, since each model's call names the column. See
+#'   *Weights*.
 #' @param p_adjust The adjustment of the p-values for multiple testing,
 #'   across the exposure rows of all the models: `"holm"` (default),
 #'   `"none"`, or any other method of [stats::p.adjust()]. See
@@ -201,6 +227,7 @@ table_regression_outcomes <- function(
   ...,
   # After `...`, so a name must be typed in full: `note =` would
   # otherwise partially match `note_labels`.
+  weights = NULL,
   note_labels = NULL,
   note = NULL,
   note_add = NULL,
@@ -230,17 +257,19 @@ table_regression_outcomes <- function(
   dots <- list(...)
   .outcomes_refuse_args(dots, show_columns)
 
-  # The exposure first: the outcomes and the covariates are selected
-  # without it, and an outcome is no covariate.
+  # The weights and the exposure first: the outcomes and the covariates
+  # are selected without them, and an outcome is no covariate.
+  weights_name <- .screen_weights_column(rlang::enquo(weights), data)
   exposure_name <- resolve_single_column_selection(
     rlang::enquo(exposure),
     data,
     "exposure"
   )
+  .screen_refuse_weights_role(weights_name, exposure_name, "exposure")
   outcome_names <- .resolve_selection_without(
     rlang::enquo(outcomes),
     data,
-    roles = c(exposure = exposure_name),
+    roles = c(exposure = exposure_name, weights = weights_name),
     arg = "outcomes"
   )
   if (length(outcome_names) == 0L) {
@@ -264,9 +293,12 @@ table_regression_outcomes <- function(
   covariate_names <- .resolve_selection_without(
     rlang::enquo(covariates),
     data,
-    roles = stats::setNames(
-      c(exposure_name, outcome_names),
-      c("exposure", rep("outcomes", length(outcome_names)))
+    roles = c(
+      stats::setNames(
+        c(exposure_name, outcome_names),
+        c("exposure", rep("outcomes", length(outcome_names)))
+      ),
+      weights = weights_name
     ),
     arg = "covariates"
   )
@@ -309,7 +341,7 @@ table_regression_outcomes <- function(
   dots$p_adjust <- p_adjust
 
   if (isTRUE(complete_cases)) {
-    cc <- .screen_complete_cases(data, vars, dots$cluster)
+    cc <- .screen_complete_cases(data, c(vars, weights_name), dots$cluster)
     data <- cc$data
     dots$cluster <- cc$cluster
   }
@@ -338,6 +370,7 @@ table_regression_outcomes <- function(
         "The model for the outcome `%s` failed to fit.",
         outcome_names[k]
       ),
+      weights = weights_name,
       call = oc_env
     )
   }

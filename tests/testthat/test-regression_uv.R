@@ -1762,3 +1762,197 @@ test_that("Tjur's R-squared of a univariable glm screen is checked on its fits",
     class = "spicy_invalid_input"
   )
 })
+
+
+# ---- Weights ---------------------------------------------------------------
+
+.uv_weighted <- function() {
+  d <- .uv_soc()
+  d$w <- rep(c(0.5, 1, 1.5, 2.5), length.out = nrow(d))
+  d$wi <- rep(1:3, length.out = nrow(d))
+  d
+}
+
+test_that("weighted lm rows equal lm() fitted with the same weights", {
+  skip_on_cran()
+  d <- .uv_weighted()
+  tbl <- table_regression_uv(
+    d,
+    outcome = wellbeing_score,
+    predictors = c(age, sex),
+    weights = w
+  )
+  td <- broom::tidy(tbl)
+  ca <- attr(tbl, "spicy_long")
+  for (g in c("Univariable", "Multivariable")) {
+    for (v in c("age", "sexMale")) {
+      rhs <- if (g == "Univariable") sub("Male$", "", v) else c("age", "sex")
+      f <- stats::lm(
+        stats::reformulate(rhs, "wellbeing_score"),
+        data = d,
+        weights = w
+      )
+      sm <- summary(f)$coefficients
+      row <- td$model_id == g & td$term == v
+      expect_identical(sum(row), 1L)
+      expect_equal(td$estimate[row], unname(sm[v, 1]), tolerance = 1e-10)
+      expect_equal(td$std.error[row], unname(sm[v, 2]), tolerance = 1e-10)
+      expect_equal(td$p.value[row], unname(sm[v, 4]), tolerance = 1e-12)
+      if (g == "Univariable") {
+        n_row <- ca$model_id == g & ca$term == v & !is.na(ca$n_obs)
+        expect_identical(ca$n_obs[n_row], as.numeric(stats::nobs(f)))
+      }
+    }
+  }
+  expect_match(attr(tbl, "note"), "Weights: w.", fixed = TRUE)
+  # One sentence for the two column groups, which share the weights.
+  expect_identical(
+    lengths(regmatches(
+      attr(tbl, "note"),
+      gregexpr("Weights:", attr(tbl, "note"))
+    )),
+    1L
+  )
+})
+
+test_that("weighted glm and coxph rows equal the fits with the same weights", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .uv_weighted()
+  tbl <- table_regression_uv(
+    d,
+    outcome = smoking,
+    predictors = c(age, bmi),
+    method = "glm",
+    weights = "wi",
+    multivariable = FALSE
+  )
+  td <- broom::tidy(tbl)
+  expect_gt(nrow(td), 0L)
+  for (v in c("age", "bmi")) {
+    f <- stats::glm(
+      stats::reformulate(v, "smoking"),
+      family = stats::binomial(),
+      data = d,
+      weights = wi
+    )
+    sm <- summary(f)$coefficients
+    expect_equal(td$estimate[td$term == v], unname(sm[v, 1]), tolerance = 1e-10)
+    expect_equal(td$std.error[td$term == v], unname(sm[v, 2]), tolerance = 1e-9)
+    expect_equal(td$p.value[td$term == v], unname(sm[v, 4]), tolerance = 1e-12)
+  }
+
+  lu <- survival::lung
+  lu$w <- rep(c(0.5, 1, 1.5, 2.5), length.out = nrow(lu))
+  cx <- table_regression_uv(
+    lu,
+    outcome = Surv(time, status),
+    predictors = c(age, ph.ecog),
+    method = "coxph",
+    weights = w,
+    exponentiate = TRUE,
+    multivariable = FALSE
+  )
+  tc <- broom::tidy(cx)
+  expect_gt(nrow(tc), 0L)
+  for (v in c("age", "ph.ecog")) {
+    f <- survival::coxph(
+      stats::as.formula(paste("survival::Surv(time, status) ~", v)),
+      data = lu,
+      weights = w
+    )
+    sm <- summary(f)$coefficients
+    ci <- exp(stats::confint(f)[v, ])
+    expect_equal(
+      tc$estimate[tc$term == v],
+      exp(unname(sm[v, 1])),
+      tolerance = 1e-10
+    )
+    expect_equal(tc$conf.low[tc$term == v], unname(ci[1]), tolerance = 1e-9)
+    expect_equal(tc$conf.high[tc$term == v], unname(ci[2]), tolerance = 1e-9)
+    expect_equal(
+      tc$p.value[tc$term == v],
+      unname(sm[v, "Pr(>|z|)"]),
+      tolerance = 1e-12
+    )
+  }
+  expect_match(attr(cx, "note"), "Weights: w.", fixed = TRUE)
+})
+
+test_that("missing and zero weights leave n, and complete_cases counts the weights", {
+  skip_on_cran()
+  d <- .uv_weighted()
+  d$w[1:5] <- NA
+  d$w[6:8] <- 0
+  tbl <- table_regression_uv(
+    d,
+    outcome = wellbeing_score,
+    predictors = c(age),
+    weights = w,
+    multivariable = FALSE
+  )
+  f <- stats::lm(wellbeing_score ~ age, data = d, weights = w)
+  ca <- attr(tbl, "spicy_long")
+  expect_identical(ca$n_obs[!is.na(ca$n_obs)], as.numeric(stats::nobs(f)))
+  cc <- table_regression_uv(
+    d,
+    outcome = wellbeing_score,
+    predictors = c(age, bmi),
+    weights = w,
+    complete_cases = TRUE,
+    multivariable = FALSE
+  )
+  keep <- stats::complete.cases(d[, c("wellbeing_score", "age", "bmi", "w")])
+  expect_match(
+    attr(cc, "note"),
+    sprintf("%d common complete cases", sum(keep)),
+    fixed = TRUE
+  )
+})
+
+test_that("weights are refused when they are no column, negative, or a role", {
+  skip_on_cran()
+  d <- .uv_weighted()
+  ww <- d$w
+  expect_error(
+    table_regression_uv(d, outcome = bmi, predictors = c(age), weights = ww),
+    class = "spicy_invalid_input"
+  )
+  d$wneg <- d$w
+  d$wneg[1] <- -1
+  expect_error(
+    table_regression_uv(d, outcome = bmi, predictors = c(age), weights = wneg),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_uv(d, outcome = w, predictors = c(age), weights = w),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_uv(d, outcome = bmi, predictors = c(age, w), weights = w),
+    class = "spicy_invalid_input"
+  )
+  # A selection helper skips the weights column.
+  ev <- table_regression_uv(
+    d[, c("bmi", "age", "w")],
+    outcome = bmi,
+    predictors = everything(),
+    weights = w,
+    multivariable = FALSE
+  )
+  expect_identical(unique(broom::tidy(ev)$term), "age")
+  # coxph refuses a zero weight; the screen says which fit failed.
+  skip_if_not_installed("survival")
+  lu <- survival::lung
+  lu$w <- rep(c(0, 1), length.out = nrow(lu))
+  expect_error(
+    table_regression_uv(
+      lu,
+      outcome = Surv(time, status),
+      predictors = c(age),
+      method = "coxph",
+      weights = w
+    ),
+    class = "spicy_invalid_data"
+  )
+})
