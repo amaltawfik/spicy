@@ -497,21 +497,32 @@ test_that("every abbreviation of the note heads a column or is defined", {
   skip_on_cran()
   fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
   abbr <- c("CI", "SE", "OR", "AME", "AIC")
-  check <- function(...) {
-    x <- table_regression(fit, exponentiate = TRUE, ...)
+  # `exempt`: the abbreviations the style in force leaves undefined (the
+  # APA, the default, exempts SE; the Lancet CI and SE).
+  check_table <- function(x, abbr, exempt = character()) {
     out <- capture.output(print(x))
     header <- paste(
       out[seq_len(grep("\u253c", out)[[1L]] - 1L)],
       collapse = " "
     )
     note <- gsub("\u00A0", " ", attr(x, "note"))
-    word <- function(a) paste0("(^|[^A-Za-z])", a, "([^A-Za-z]|$)")
+    word <- function(a) paste0("(^|[^A-Za-z])", a, "s?([^A-Za-z]|$)")
     for (a in abbr[vapply(abbr, function(a) grepl(word(a), note), NA)]) {
-      expect_true(
-        grepl(word(a), header) || grepl(paste0(a, " = "), note, fixed = TRUE),
-        info = paste(a, "in:", note)
-      )
+      # "SE = 0.03" is a value, "SE = standard error" a definition.
+      defined <- grepl(paste0(a, " = [[:alpha:]]"), note)
+      if (a %in% exempt) {
+        expect_false(defined, info = paste(a, "in:", note))
+      } else {
+        expect_true(
+          grepl(word(a), header) || defined,
+          info = paste(a, "in:", note)
+        )
+      }
     }
+    invisible(note)
+  }
+  check <- function(...) {
+    check_table(table_regression(fit, exponentiate = TRUE, ...), abbr)
   }
   check()
   check(column_labels = c(ci = "Interval"))
@@ -527,6 +538,153 @@ test_that("every abbreviation of the note heads a column or is defined", {
     show_columns = c("b", "p", "p_adj", "ame", "ame_p"),
     column_labels = c(ame_p = "AME p (Holm)")
   )
+
+  # A renamed header no longer defines its abbreviation, but a sentence of
+  # the note that employs it keeps it defined ...
+  ame <- c("b", "ci", "p", "ame", "ame_ci", "ame_p")
+  note <- check_table(
+    table_regression(
+      fit,
+      show_columns = ame,
+      column_labels = c(ame = "Marginal effect")
+    ),
+    "AME"
+  )
+  expect_match(note, "AME of a continuous predictor", fixed = TRUE)
+  expect_match(note, "AME = average marginal effect", fixed = TRUE)
+  # ... and leaves it when no sentence does.
+  note <- check_table(
+    table_regression(
+      glm(
+        am ~ cyl,
+        data = transform(mtcars, cyl = factor(cyl)),
+        family = binomial
+      ),
+      show_columns = ame,
+      column_labels = c(ame = "Marginal effect")
+    ),
+    "AME"
+  )
+  expect_no_match(note, "AME", fixed = TRUE)
+
+  skip_if_not_installed("lme4")
+  m <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  set.seed(1)
+  g <- factor(rep(1:25, length.out = 500))
+  x <- rnorm(500)
+  y <- rbinom(500, 1, plogis(0.5 + 0.8 * x + rnorm(25)[g]))
+  gm <- lme4::glmer(y ~ x + (1 | g), family = binomial)
+  note <- check_table(
+    table_regression(gm, show_columns = ame, column_labels = c(ame = "ME")),
+    "AME"
+  )
+  expect_match(note, "AME of a mixed model", fixed = TRUE)
+  expect_match(note, "AME = average marginal effect", fixed = TRUE)
+  # The profile intervals of the variance components: "CIs", "no SE".
+  note <- check_table(
+    table_regression(m, re_ci = "profile", column_labels = c(ci = "Interval")),
+    c("CI", "SE"),
+    exempt = "SE"
+  )
+  expect_match(note, "CI = confidence interval", fixed = TRUE)
+  check_table(
+    table_regression(
+      m,
+      re_ci = "profile",
+      column_labels = c(ci = "Interval"),
+      style = "lancet"
+    ),
+    c("CI", "SE"),
+    exempt = c("CI", "SE")
+  )
+  ses <- c("b", "se", "ci", "p")
+  check_table(
+    table_regression(
+      m,
+      re_ci = "profile",
+      show_columns = ses,
+      column_labels = c(se = "Std. err.")
+    ),
+    "SE",
+    exempt = "SE"
+  )
+  note <- check_table(
+    table_regression(
+      m,
+      re_ci = "profile",
+      show_columns = ses,
+      column_labels = c(se = "Std. err."),
+      style = spicy_style(abbreviations = "all")
+    ),
+    "SE"
+  )
+  expect_match(note, "SE = standard error", fixed = TRUE)
+  local({
+    withr::local_options(spicy.language = "fr")
+    note <- check_table(
+      table_regression(m, show_columns = ame, column_labels = c(ame = "EM")),
+      c("AME", "IC")
+    )
+    expect_match(note, "AME = effet marginal moyen", fixed = TRUE)
+  })
+
+  skip_if_not_installed("lmerTest")
+  mt <- lmerTest::lmer(
+    Reaction ~ Days + (1 | Subject),
+    data = lme4::sleepstudy
+  )
+  note <- check_table(
+    table_regression(mt, show_columns = ame, column_labels = c(ame = "ME")),
+    "AME"
+  )
+  expect_match(note, "Satterthwaite df", fixed = TRUE)
+  expect_match(note, "AME inference: t distribution", fixed = TRUE)
+  expect_match(note, "AME = average marginal effect", fixed = TRUE)
+
+  skip_if_not_installed("ordinal")
+  o <- ordinal::clm(factor(cyl) ~ wt, data = mtcars, link = "cloglog")
+  note <- check_table(
+    table_regression(
+      o,
+      exponentiate = TRUE,
+      column_labels = c(b = "Hazard ratio")
+    ),
+    c("HR", "CI")
+  )
+  expect_match(note, "HR is the grouped-time hazard ratio", fixed = TRUE)
+  expect_match(note, "HR = hazard ratio", fixed = TRUE)
+
+  # The survival estimands: the renamed column defines itself, "SEs by
+  # bootstrap" stays undefined under the APA.
+  skip_if_not_installed("survival")
+  d <- survival::lung
+  cx <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = d)
+  set.seed(1)
+  note <- check_table(
+    table_regression(
+      cx,
+      show_columns = c("b", "rmst", "rmst_ci"),
+      tau = 500,
+      boot_n = 5,
+      column_labels = c(rmst = "Diff. RMST")
+    ),
+    c("SE", "CI"),
+    exempt = "SE"
+  )
+  expect_match(note, "Diff. RMST = difference", fixed = TRUE)
+  set.seed(1)
+  note <- check_table(
+    table_regression(
+      cx,
+      show_columns = c("b", "risk_diff"),
+      at_time = 300,
+      boot_n = 5,
+      column_labels = c(risk_diff = "Risk diff.")
+    ),
+    "SE",
+    exempt = "SE"
+  )
+  expect_match(note, "Risk diff. = difference", fixed = TRUE)
 })
 
 test_that("column_labels applies to every model of a table", {

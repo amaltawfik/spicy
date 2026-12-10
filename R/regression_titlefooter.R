@@ -679,10 +679,58 @@ build_regression_footer_from_frames <- function(
       }
     )
   )
+  # A header `column_labels` renames no longer defines its abbreviation,
+  # but a sentence of the note that still employs it ("AME of a continuous
+  # predictor") keeps it defined.
+  if (length(column_labels)) {
+    text <- unlist(
+      p[setdiff(
+        names(p),
+        c("abbreviation_items", "abbreviation_items_bounds", "models")
+      )],
+      use.names = FALSE
+    )
+    for (nm in c("abbreviation_items", "abbreviation_items_bounds")) {
+      full <- build_abbreviations_footer_block_from_frames(
+        show_columns,
+        model_frames,
+        standardized,
+        show_fit_stats = show_fit_stats,
+        re_scale = re_scale,
+        as_items = TRUE,
+        bounds = identical(nm, "abbreviation_items_bounds")
+      )
+      p[[nm]] <- .reg_abbrevs_in_use(full, p[[nm]], text)
+    }
+  }
   if (isTRUE(parts)) {
     return(p)
   }
   .compose_note_parts(p)
+}
+
+# The items of `full` that `kept` holds, or whose symbol a sentence of
+# `text` employs (as a word, or with a plural "s": "SEs").
+.reg_abbrevs_in_use <- function(full, kept, text) {
+  text <- paste(text, collapse = " ")
+  used <- function(it) {
+    id <- if (is.list(it)) it$id else it
+    sym <- if (is.list(it)) it$symbol
+    sym <- sym %||% .style_header(.abbrev_registry()[[id]]$symbol)
+    if (!length(sym) || !nzchar(sym)) {
+      return(FALSE)
+    }
+    rx <- gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", sym)
+    grepl(paste0("(^|[^[:alnum:]])", rx, "s?([^[:alnum:]]|$)"), text)
+  }
+  keep <- vapply(
+    full,
+    function(it) {
+      any(vapply(kept, identical, logical(1), it)) || used(it)
+    },
+    logical(1)
+  )
+  full[keep]
 }
 
 # The quantity the AME of a continuous predictor is (`ame_type`): the
