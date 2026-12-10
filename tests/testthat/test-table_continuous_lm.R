@@ -7296,3 +7296,110 @@ test_that("a row is counted once, for the first variable that takes it out", {
   expect_match(attr(x, "note"), nb("N = 56 (unweighted):"), fixed = TRUE)
   check(x, 56L, "2 for y1, 3 for y2, 3 for c1, 2 for c2, 1 for g")
 })
+
+# ---- p_adjust ---------------------------------------------------------------
+
+test_that("p_adjust adjusts the one test of each outcome, together", {
+  skip_on_cran()
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  d$am <- factor(d$am)
+  one_p <- function(x) {
+    c(tapply(x$p.value, x$variable, function(p) p[!is.na(p)][1])[
+      unique(x$variable)
+    ])
+  }
+  # A factor of three levels (one global test per outcome) and of two
+  # (the test repeated on the row of the difference).
+  for (by in c("cyl", "am")) {
+    raw <- table_continuous_lm(
+      d,
+      c(mpg, hp, qsec),
+      by = all_of(by),
+      output = "long"
+    )
+    expect_length(one_p(raw), 3L)
+    for (method in c("holm", "BH", "bonferroni")) {
+      adj <- table_continuous_lm(
+        d,
+        c(mpg, hp, qsec),
+        by = all_of(by),
+        p_adjust = method,
+        output = "long"
+      )
+      expect_equal(
+        unname(one_p(adj)),
+        stats::p.adjust(unname(one_p(raw)), method = method)
+      )
+      expect_equal(adj$p_unadjusted, raw$p.value)
+      expect_identical(
+        names(adj)[match("p.value", names(adj)) + 1L],
+        "p_unadjusted"
+      )
+    }
+  }
+})
+
+test_that("p_adjust: the displayed p, the object, tidy() and the note agree", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  d <- mtcars
+  d$am <- factor(d$am)
+  raw <- table_continuous_lm(d, c(mpg, hp, qsec), by = am, output = "long")
+  raw_p <- raw$p.value[!is.na(raw$p.value) & raw$level == "0"]
+  tbl <- table_continuous_lm(d, c(mpg, hp, qsec), by = am, p_adjust = "holm")
+
+  s <- as_structured(tbl)
+  meta <- s$col_meta$p
+  tested <- !is.na(s$body$p)
+  expect_gt(sum(tested), 0L)
+  expect_equal(s$body$p[tested], stats::p.adjust(raw_p, method = "holm"))
+  expect_equal(meta$p_unadjusted[tested], raw_p)
+  expect_identical(meta$p_adjust, "holm")
+  expect_identical(meta$p_adjust_m, 3L)
+
+  td <- broom::tidy(tbl)
+  diffs <- td[td$estimate_type == "difference", ]
+  expect_gt(nrow(diffs), 0L)
+  expect_equal(diffs$p_unadjusted, raw_p)
+  expect_equal(diffs$p.value, stats::p.adjust(raw_p, method = "holm"))
+  expect_true(all(is.na(td$p_unadjusted[td$estimate_type == "emmean"])))
+  # Without p_adjust, tidy() keeps its schema.
+  plain <- broom::tidy(table_continuous_lm(d, mpg, by = am))
+  expect_false("p_unadjusted" %in% names(plain))
+
+  expect_match(
+    attr(tbl, "note"),
+    "P-values: t-test from the linear model. Adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+  one <- table_continuous_lm(d, mpg, by = am, p_adjust = "BH")
+  expect_match(
+    attr(one, "note"),
+    "Adjusted for 1 test (Benjamini-Hochberg method).",
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  fr <- table_continuous_lm(d, c(mpg, hp), by = am, p_adjust = "holm")
+  expect_match(
+    attr(fr, "note"),
+    "Ajustées pour 2 tests (méthode de Holm).",
+    fixed = TRUE
+  )
+})
+
+test_that("p_adjust needs the p-value column and a known method", {
+  skip_on_cran()
+  d <- mtcars
+  d$am <- factor(d$am)
+  expect_error(
+    table_continuous_lm(d, mpg, by = am, p_value = FALSE, p_adjust = "holm"),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_continuous_lm(d, mpg, by = am, p_adjust = "tukey"),
+    class = "spicy_invalid_input"
+  )
+  # p_value = FALSE without an adjustment stays valid.
+  expect_no_error(table_continuous_lm(d, mpg, by = am, p_value = FALSE))
+})

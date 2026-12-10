@@ -284,6 +284,14 @@
 #'   `output = "long"` then drops `p.value`, and `test_type`,
 #'   `statistic`, `df` and `df.residual` too unless `statistic = TRUE`;
 #'   `tidy()` and `glance()` keep theirs, `NA`.
+#' @param p_adjust Multiple-comparison adjustment of the *p*-value
+#'   column, applied to the family of every test in the table: one
+#'   *p*-value per outcome, the test of `by` in its model (the global
+#'   test of a factor of three levels or more). One of `"none"`
+#'   (default), `"holm"`, `"hochberg"`, `"hommel"`, `"bonferroni"`,
+#'   `"BH"` / `"fdr"`, or `"BY"`, as in [table_regression()]; delegated
+#'   to [stats::p.adjust()]. Needs the *p*-value column. See
+#'   *Multiple-comparison adjustment*.
 #' @param show_n Logical. If `TRUE`, includes an unweighted `n` column in the
 #'   wide and rendered outputs. Defaults to `TRUE`.
 #' @param show_weighted_n Logical. If `TRUE` and `weights` is supplied,
@@ -488,6 +496,7 @@
 #' @inheritParams table_categorical
 #'
 #' @inheritSection freq Declared missing values
+#' @inheritSection table_categorical Multiple-comparison adjustment
 #'
 #' @return Depends on `output`:
 #' \itemize{
@@ -1210,6 +1219,7 @@ table_continuous_lm <- function(
   contrast = c("auto", "none"),
   statistic = FALSE,
   p_value = NULL,
+  p_adjust = "none",
   show_n = TRUE,
   show_weighted_n = FALSE,
   effect_size = c("none", "f2", "cohens_d", "hedges_g", "omega2"),
@@ -1296,6 +1306,8 @@ table_continuous_lm <- function(
   if (is.null(p_value)) {
     p_value <- TRUE
   }
+  # `by` is required here, so the only refusal left is `p_value = FALSE`.
+  .check_desc_p_adjust(p_adjust, TRUE, p_value)
   for (.arg in c(
     "regex",
     "verbose",
@@ -1718,6 +1730,11 @@ table_continuous_lm <- function(
   )
   result <- do.call(rbind, rows)
   rownames(result) <- NULL
+  # `p_adjust`: one test per outcome, its p-value on the outcome's first
+  # row. Adjusted on the compute frame, before any route formats it.
+  adj <- .desc_apply_p_adjust(result, "p.value", result$variable, p_adjust)
+  result <- adj$df
+  p_adjust_info <- adj$info
 
   attr(result, "ci_level") <- ci_level
   attr(result, "digits") <- digits
@@ -1926,7 +1943,8 @@ table_continuous_lm <- function(
       spec = spec,
       outcome_labels = stats::setNames(outcome_notes, numeric_outcomes),
       add = note_add,
-      source = note_source
+      source = note_source,
+      p_adjust_note = .desc_p_adjust_note(p_adjust_info)
     ),
     note,
     note_add,
@@ -1992,6 +2010,7 @@ table_continuous_lm <- function(
     spec = spec,
     digits_by_var = digits_by_var
   )
+  structured <- .struct_attach_p_adjust(structured, p_adjust_info)
   if (output %in% c("default", "data.frame")) {
     attr(result, "structured") <- structured
     class(result) <- c(

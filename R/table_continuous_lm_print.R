@@ -209,10 +209,11 @@ print.spicy_continuous_lm_table <- function(x, ...) {
 #       table_continuous_lm() -- values and rows removed, the levels
 #       with no data;
 #   (c) the inference: the test behind the p-values or the statistic
-#       the table shows (`.tclm_test_note()`), then the SE estimator of
-#       a non-classical `vcov` -- robust and resampling standard errors
-#       are never silently labeled, the doctrine of table_regression()'s
-#       footers;
+#       the table shows (`.tclm_test_note()`), the adjustment of the
+#       p-values (`p_adjust_note`, `.desc_p_adjust_note()`), then the SE
+#       estimator of a non-classical `vcov` -- robust and resampling
+#       standard errors are never silently labeled, the doctrine of
+#       table_regression()'s footers;
 #   (d) the definitions: the order of the subtraction the contrast
 #       column reports (`.tclm_delta_note()`), which its header no longer
 #       states;
@@ -237,7 +238,8 @@ print.spicy_continuous_lm_table <- function(x, ...) {
   outcome_labels = NULL,
   add = NULL,
   source = NULL,
-  sample_size = NULL
+  sample_size = NULL,
+  p_adjust_note = NULL
 ) {
   adjustment <- attr(x, "adjustment") %||% NA_character_
   vcov_type <- attr(x, "vcov_type") %||% "classical"
@@ -288,6 +290,9 @@ print.spicy_continuous_lm_table <- function(x, ...) {
       cluster_robust = startsWith(vcov_type, "CR")
     )
   }
+  # The adjustment of the p-values (`p_adjust`), right after the sentence
+  # that names their test, as in the other descriptive tables.
+  inference <- c(inference, p_adjust_note)
   if (!identical(vcov_type, "classical")) {
     inference <- c(
       inference,
@@ -825,6 +830,12 @@ tidy.spicy_continuous_lm_table <- function(x, ...) {
     )
   } else {
     effect_df <- emmean_df[integer(0), , drop = FALSE]
+  }
+  # Under `p_adjust`, the raw p-value of each test after the adjusted one,
+  # as in the long output.
+  if ("p_unadjusted" %in% names(long)) {
+    emmean_df$p_unadjusted <- rep(NA_real_, nrow(emmean_df))
+    effect_df$p_unadjusted <- long$p_unadjusted[effect_idx]
   }
 
   result <- rbind(emmean_df, effect_df)
