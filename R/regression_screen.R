@@ -1,8 +1,8 @@
 # The checks and the fitting shared by the functions that fit their own
 # models and hand them to `table_regression()` as one bundle:
-# table_regression_uv() today. Each helper keeps the message, the class
-# and the `call` of the error the user sees; a helper that names the
-# calling function takes it as an argument.
+# table_regression_uv() and table_regression_outcomes(). Each helper
+# keeps the message, the class and the `call` of the error the user
+# sees; a helper that names the calling function takes it as an argument.
 
 # The names `...` passes to `table_regression()`: every one an argument
 # of it, typed in full. `models`, `layout` and the arguments the calling
