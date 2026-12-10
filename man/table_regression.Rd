@@ -284,9 +284,9 @@ would mislabel the estimate. Report response-scale effects for
 those models via the AME column instead. Note that the displayed
 CI is the link-scale CI with exponentiated endpoints (Wald or
 profile per \code{ci_method}), so it is asymmetric around the ratio
-and cannot be reconstructed as \verb{estimate ± q \\u00D7 SE}; the
+and cannot be reconstructed as \verb{estimate ± q × SE}; the
 delta-method SE follows the Stata convention (\verb{[R] logistic},
-Methods and formulas: \verb{se(OR) = OR \\u00D7 se(b)}) and the log-scale
+Methods and formulas: \verb{se(OR) = OR × se(b)}) and the log-scale
 CI endpoints carry the uncertainty more faithfully than this SE.
 The footer states the SE scale and the CI asymmetry whenever an
 SE column is displayed. It also names what a displayed intercept
@@ -520,7 +520,8 @@ several takes the place of the first), then the other terms, in the
 order of the model. A factor, a term of several columns and an
 interaction with a factor move whole, header included, to the place
 of the first pattern that selects one of their rows, and their rows
-keep their order. \code{order} reorders within each block of
+keep their order. \code{\link[=tidy.spicy_regression_table]{tidy.spicy_regression_table()}} and
+\code{output = "long"} follow the order of the table. \code{order} reorders within each block of
 coefficients that \code{keep} filters (the coefficients, each component
 block, the smooth terms, the error terms); the blocks stay in their
 place. A multinomial model shown in rows groups the categories under

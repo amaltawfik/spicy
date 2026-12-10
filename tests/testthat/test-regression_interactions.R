@@ -535,3 +535,20 @@ test_that("haven labels name the parts; rms splines and selection keep their nam
   expect_true("x:gb" %in% out)
   expect_false(any(grepl("\u00D7", out, fixed = TRUE)))
 })
+
+test_that("the block terms do not depend on the names of the list of models", {
+  skip_on_cran()
+  num <- list(
+    A = lm(mpg ~ hp * wt, data = mtcars),
+    B = lm(mpg ~ hp * wt + qsec, data = mtcars)
+  )
+  expect_identical(.reg_interaction_block_terms(num), character(0))
+  expect_identical(.reg_interaction_block_terms(unname(num)), character(0))
+  d <- .ix_data()
+  fac <- list(
+    A = lm(mpg ~ wt * am, data = d),
+    B = lm(mpg ~ wt * am + qsec, data = d)
+  )
+  expect_identical(.reg_interaction_block_terms(fac), "wt:am")
+  expect_identical(.reg_interaction_block_terms(unname(fac)), "wt:am")
+})

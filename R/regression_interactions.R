@@ -420,10 +420,13 @@
 # The interaction terms that head a block, over every model, read off the
 # fits as `.reg_interaction_blocks()` reads them.
 .reg_interaction_block_terms <- function(models) {
+  # unname(): the names of a named list of models would prefix the
+  # coefficient names ("A.hp:wt"), and one row shared by two models would
+  # count twice.
   ps <- unlist(
-    lapply(models, function(fit) {
+    unname(lapply(models, function(fit) {
       tryCatch(.reg_interaction_parts(fit), error = function(e) list())
-    }),
+    })),
     recursive = FALSE
   )
   if (length(ps) == 0L) {

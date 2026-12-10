@@ -999,9 +999,9 @@
 #'   those models via the AME column instead. Note that the displayed
 #'   CI is the link-scale CI with exponentiated endpoints (Wald or
 #'   profile per `ci_method`), so it is asymmetric around the ratio
-#'   and cannot be reconstructed as `estimate ± q \u00D7 SE`; the
+#'   and cannot be reconstructed as `estimate ± q × SE`; the
 #'   delta-method SE follows the Stata convention (`[R] logistic`,
-#'   Methods and formulas: `se(OR) = OR \u00D7 se(b)`) and the log-scale
+#'   Methods and formulas: `se(OR) = OR × se(b)`) and the log-scale
 #'   CI endpoints carry the uncertainty more faithfully than this SE.
 #'   The footer states the SE scale and the CI asymmetry whenever an
 #'   SE column is displayed. It also names what a displayed intercept
