@@ -1316,8 +1316,10 @@ build_design_footer_block_from_frames <- function(frames) {
 # The prior weights and the offset of each model, one sentence each
 # ("Weights: w. Offset: log(t)."), the expressions as the call wrote them.
 # The weights of a survey design are said by the design sentence, so a
-# design fit gets the offset sentence only. Equal weights, when their
-# values can be read, give no sentence: they do not change the fit. The
+# design fit gets the offset sentence only. Weights that are all 1, when
+# their values can be read, give no sentence. Weights all equal to another
+# value do: they leave a linear model's estimates and errors unchanged,
+# but they scale the information of a glm or a Cox model. The
 # offset is that of the conditional (count, mean) part of the model. Weights
 # or an offset the call holds as values, not as an expression (do.call(),
 # rlang::inject()), are said without one ("Weighted fit."), so that a
@@ -1394,7 +1396,7 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
 
 # The weights of a fit outside a survey design, as its call wrote them ("" when
 # the call holds their values, not an expression); NA without weights, or
-# with weights whose values are all equal. The `weights` of nlme's lme()
+# with weights that are all 1. The `weights` of nlme's lme()
 # and gls() is a variance function, not prior weights: no sentence. A brms
 # fit writes its weights in the formula, `y | weights(w) ~ x`.
 .reg_weights_text <- function(fit) {
@@ -1423,7 +1425,7 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
   if (!is.numeric(vals) && is.numeric(e)) {
     vals <- e
   }
-  if (is.numeric(vals) && length(unique(vals)) == 1L) {
+  if (is.numeric(vals) && all(vals == 1, na.rm = TRUE)) {
     return(NA_character_)
   }
   txt <- .reg_call_expr_text(e)

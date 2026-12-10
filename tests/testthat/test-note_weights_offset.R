@@ -191,12 +191,18 @@ test_that("weights or an offset held as values: the sentence without a name", {
     list(cnt ~ x, family = poisson, data = d, offset = log(d$t))
   )
   expect_match(wo_note(fo), "Fit with an offset.", fixed = TRUE)
-  # Equal weights held as values: no sentence.
+  # Weights all 1 held as values: no sentence. Equal weights of 2 change
+  # the information of the glm: they are said.
   f1 <- do.call(
+    "glm",
+    list(cnt ~ x, family = poisson, data = d, weights = rep(1, nrow(d)))
+  )
+  expect_no_match(wo_note(f1), "Weight", fixed = TRUE)
+  f2 <- do.call(
     "glm",
     list(cnt ~ x, family = poisson, data = d, weights = rep(2, nrow(d)))
   )
-  expect_no_match(wo_note(f1), "Weight", fixed = TRUE)
+  expect_match(wo_note(f2), "Weighted fit.", fixed = TRUE)
   withr::local_options(spicy.language = "fr")
   expect_match(wo_note(fw), "Ajustement pondéré.", fixed = TRUE)
   expect_match(
@@ -223,7 +229,8 @@ test_that("weights held as values, read from the call when the model frame has n
     "Multinomial logistic regression. Weighted fit. Reference outcome",
     fixed = TRUE
   )
-  expect_no_match(wo_note(fit_w(rep(2, nrow(d)))), "Weight", fixed = TRUE)
+  expect_no_match(wo_note(fit_w(rep(1, nrow(d)))), "Weight", fixed = TRUE)
+  expect_match(wo_note(fit_w(rep(2, nrow(d)))), "Weighted fit.", fixed = TRUE)
 })
 
 test_that("the weights of a brms formula are read from its response", {
@@ -250,4 +257,34 @@ test_that("an expression that is not one prints nothing", {
   expect_identical(.reg_weights_text(NULL), NA_character_)
   expect_identical(.reg_offset_text(NULL), NA_character_)
   expect_null(build_weights_offset_footer_block_from_frames(list()))
+})
+
+test_that("weights all equal to a value other than 1 are said", {
+  skip_on_cran()
+  d <- wo_data()
+  d$w2 <- 2
+  d$w1 <- 1
+  # A constant weight of 2 doubles the information of a glm.
+  expect_match(
+    wo_note(glm(cnt ~ x, poisson, d, weights = w2)),
+    "Weights: w2.",
+    fixed = TRUE
+  )
+  expect_no_match(
+    wo_note(glm(cnt ~ x, poisson, d, weights = w1)),
+    "Weights",
+    fixed = TRUE
+  )
+  skip_if_not_installed("survival")
+  lu <- survival::lung
+  lu$w2 <- 2
+  expect_match(
+    wo_note(survival::coxph(
+      survival::Surv(time, status) ~ age,
+      lu,
+      weights = w2
+    )),
+    "Weights: w2.",
+    fixed = TRUE
+  )
 })
