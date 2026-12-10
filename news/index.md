@@ -77,6 +77,11 @@ their coefficients.
   (`f_change`), and `lrt_change` is refused outside the gaussian family.
   Their terms take the new `partial_f`, and `partial_chi2` is refused.
 
+- Under a robust `vcov`, the `partial_chi2` of a
+  [`glm()`](https://rdrr.io/r/stats/glm.html) is the Wald chi-square of
+  that variance, where it stayed the likelihood-ratio test of the
+  model-based fit. The note names the test of each model.
+
 - The p-value and interval of an AME use the reference distribution of
   its coefficients: t for
   [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
@@ -416,6 +421,19 @@ output may still change.
   `"df"` and `"ame_df"`, the degrees of freedom of each t test, and
   `"none"`, the fit statistics of the models alone.
 
+- `"partial_chi2"` covers
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html),
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html),
+  [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), and
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) models: the
+  likelihood-ratio test of each term, or its Wald test under a robust
+  variance or `partial_type = "III"`.
+
+- Under a robust `vcov`, `"partial_f"` is the Wald F of that variance,
+  on the degrees of freedom of the coefficient tests. Under `"CR0"` to
+  `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
+  with cluster-robust degrees of freedom.
+
 - `show_fit_stats` gains `"log_lik"`, `"r2_deviance"`, `"concordance"`
   (Cox), `"pseudo_r2_ferrari"`
   ([`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html)), and
@@ -622,6 +640,11 @@ output may still change.
   variable with missing values on a calibrated or post-stratified
   design. They were all dashes.
 
+- `table_continuous(weights = , smd = TRUE)` gives an SMD of 0 for two
+  groups constant at the same value, and a dash with a warning when the
+  two constants differ, as it does without weights. A rounding residue
+  in the weighted SD gave numbers such as 1.15 or -1.7e+16.
+
 - [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)
   labels the respondents who left the question blank “(No answer to the
   question)”, as its note says.
@@ -648,6 +671,10 @@ output may still change.
 - The Nakagawa R2 of a mixed model is computed only when the table shows
   it: a table without its rows no longer refits the null model, which
   took minutes on some `glmmTMB()` fits.
+
+- With `show_re = FALSE`, the table of an lme4 model no longer computes
+  the standard errors of its random effects: on a million rows it takes
+  about 1.5 seconds, where it took 12 to 15.
 
 - Average marginal effects:
 
@@ -754,6 +781,12 @@ output may still change.
 
 - The random-effects test of a `clmm()` model with the cloglog or loglog
   link and a single random intercept is corrected.
+
+- The random-effects test was missing from the note of an lme4, glmmTMB,
+  or `clmm()` model with a transformed term (`log(x)`, `factor(x)`,
+  `poly(x, 2)`) or an [`offset()`](https://rdrr.io/r/stats/offset.html)
+  term. With an `offset =` argument, the test ignored the offset and was
+  wrong.
 
 - With `nested = TRUE`, the AICc row of fixest, Cox, and ordinal models
   shows the AICc, not its change, and ΔAICc no longer counts one

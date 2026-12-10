@@ -436,7 +436,7 @@ Other variable inspection:
 code_book(sochealth)
 #> Codebook
 #> 
-#> Generated on: 2026-12-09
+#> Generated on: 2026-12-10
 #> Observations: 1200
 #> Variables: 29
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -486,7 +486,7 @@ cb
 #> Body mass index
 #> Jane Doe – University of Somewhere
 #> 
-#> Generated on: 2026-12-09
+#> Generated on: 2026-12-10
 #> Observations: 1200
 #> Variables: 2
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -539,10 +539,12 @@ if (requireNamespace("haven", quietly = TRUE)) {
 #> 6        1 trust    9     Refused    TRUE                 1        10      NA  
 #> 7        1 trust    NA    NA         FALSE                1        10      NA  
 
+# \donttest{
 if (requireNamespace("openxlsx2", quietly = TRUE)) {
   path <- tempfile(fileext = ".xlsx")
   code_book(sochealth, output = path)
 }
+# }
 
 # The Typst source of the PDF, which `output = "<path>.pdf"` compiles
 # when Quarto is installed.
