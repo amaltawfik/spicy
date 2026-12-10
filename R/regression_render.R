@@ -523,6 +523,9 @@ render_regression_table <- function(
     )
   }
   fit_rows <- c(build_added_rows(add_rows, model_ids, col_spec), fit_rows)
+  # The rows of that block, whose text cells stay out of the alignment of
+  # the numbers (`.reg_align_with_text()`).
+  bottom_rows <- nrow(body) + seq_along(fit_rows)
   if (length(fit_rows) > 0L) {
     # No rule above the fit statistics of a fit-only table, unless the
     # Outcome row of `outcome_labels` is: nothing else is above them.
@@ -548,7 +551,8 @@ render_regression_table <- function(
       body,
       .reg_ci_col_names(col_spec),
       decimal_mark,
-      rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row)))
+      rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
+      text_rows = bottom_rows
     )
   }
 
@@ -657,20 +661,100 @@ render_regression_table <- function(
   body,
   ci_col_names,
   decimal_mark,
-  rows = seq_len(nrow(body))
+  rows = seq_len(nrow(body)),
+  text_rows = integer(0)
 ) {
   for (col in setdiff(names(body), .REG_KEY_VARIABLE)) {
-    body[[col]][rows] <- if (col %in% ci_col_names) {
-      align_ci_strings(body[[col]][rows], decimal_mark = decimal_mark)
-    } else {
-      decimal_align_strings(
-        body[[col]][rows],
-        decimal_mark = decimal_mark,
-        df_suffix = TRUE
-      )
-    }
+    vals <- body[[col]][rows]
+    body[[col]][rows] <- .reg_align_with_text(
+      vals,
+      rows %in% text_rows & .reg_is_text_cell(vals),
+      function(v) {
+        if (col %in% ci_col_names) {
+          align_ci_strings(v, decimal_mark = decimal_mark)
+        } else {
+          decimal_align_strings(
+            v,
+            decimal_mark = decimal_mark,
+            df_suffix = TRUE
+          )
+        }
+      },
+      decimal_mark = decimal_mark
+    )
   }
   body
+}
+
+# The text of the rows below the coefficients -- a row of `add_rows`, the
+# "Yes" / "No" of the fixed-effects block -- in a column of numbers, in
+# the console. A number of those rows ("12", "0.50") is aligned as the
+# others are; a text takes no part in that alignment, so it never widens
+# the column unless it is longer than the numbers. It is centered on the
+# decimal mark, as published tables center "Yes" (fixest's `etable()`,
+# siunitx S columns), by the placement `decimal_align_strings()` gives a
+# placeholder; in a column of integers it is set flush right with them.
+# A text longer than the numbers widens the column: it fills the cell,
+# and the block of numbers is centered under it. `text` marks the text
+# cells, `align` aligns the others, `decimal_mark` is the mark.
+.reg_align_with_text <- function(values, text, align, decimal_mark = ".") {
+  if (!any(text)) {
+    return(align(values))
+  }
+  out <- values
+  out[!text] <- align(values[!text])
+  num <- out[!text]
+  num <- num[nzchar(trimws(num))]
+  num_w <- max(0L, if (length(num)) safe_glyph_width(num))
+  g <- safe_glyph_width(values[text])
+  width <- max(num_w, g)
+  # The column of the decimal mark in the aligned numbers.
+  pos <- regexpr(decimal_mark, num, fixed = TRUE)
+  mark <- if (any(pos > 0L)) max(pos[pos > 0L]) else NA_integer_
+  shift <- (width - num_w) %/% 2L
+  sp <- function(n) strrep(" ", n)
+  filled <- !text & nzchar(trimws(out))
+  out[filled] <- paste0(sp(shift), out[filled], sp(width - num_w - shift))
+  out[text] <- vapply(
+    seq_along(g),
+    function(i) {
+      left <- if (g[[i]] > num_w) {
+        (width - g[[i]]) %/% 2L
+      } else if (is.na(mark)) {
+        shift + num_w - g[[i]]
+      } else {
+        l <- mark - 1L - (g[[i]] - 1L) %/% 2L
+        if (l < 0L || l + g[[i]] > num_w) {
+          l <- (num_w - g[[i]]) %/% 2L
+        }
+        shift + l
+      }
+      paste0(sp(left), values[text][[i]], sp(width - g[[i]] - left))
+    },
+    character(1)
+  )
+  out
+}
+
+# The rows of a typed body below the coefficients: the rows of
+# `add_rows`, the fit statistics and the fixed-effects block.
+.reg_bottom_rows <- function(sbody) {
+  which(
+    sbody[[".row_role"]] %in%
+      c("added", "fit_stat") |
+      sbody[[".variable"]] %in% "fixed_effects"
+  )
+}
+
+# A cell holding text, not a number nor the dash of an undefined value:
+# no digit-led number with its marks, sign, "<" bound or df suffix.
+.reg_is_text_cell <- function(x) {
+  x <- trimws(gsub("\u2007", " ", as.character(x), fixed = TRUE))
+  core <- sub(" \\([^()]*\\)$", "", x)
+  nzchar(x) &
+    !is.na(x) &
+    x != spicy_str("cell_undefined") &
+    !grepl("^[<>]?[-+\u2212]?[0-9.,]+([ \u00A0\u202F\u2009'][0-9]+)*%?$", core)
 }
 
 

@@ -419,7 +419,10 @@
       dbody,
       .reg_ci_col_names(attr(tables[[1L]], "col_spec", exact = TRUE)),
       decimal_mark,
-      rows = rows
+      rows = rows,
+      text_rows = unlist(lapply(seq_len(n), function(k) {
+        panel_rows[[k]][.reg_bottom_rows(views[[k]]$body)]
+      }))
     )
   }
   # The two bodies of a table hold the same rows, one for one; so do the

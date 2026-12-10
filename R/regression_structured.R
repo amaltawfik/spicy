@@ -2370,13 +2370,20 @@ build_structured_body <- function(
     merged[sp$row, sp$cols] <- TRUE
   }
 
+  # The text of the rows below the coefficients ("Yes", a row of
+  # `add_rows`) is neither measured nor padded: the engine centers it in
+  # its column, as the console centers it (`.reg_align_with_text()`).
+  bottom <- logical(nrow(body))
+  if (length(struct$body[[".row_role"]]) == nrow(body)) {
+    bottom[.reg_bottom_rows(struct$body)] <- TRUE
+  }
   for (j in seq_along(body)) {
     if (j == 1L) {
       next
     } # Variable column stays as-is
     body[[j]] <- .pad_decimal_cells(
       body[[j]],
-      header | merged[, j],
+      header | merged[, j] | (bottom & .reg_is_text_cell(body[[j]])),
       decimal_mark
     )
   }
@@ -2391,7 +2398,7 @@ build_structured_body <- function(
       for (g in split(r, cumsum(c(1L, diff(r) != 1L)))) {
         body[[j]][g] <- .pad_decimal_cells(
           body[[j]][g],
-          header[g],
+          header[g] | .reg_is_text_cell(body[[j]][g]),
           decimal_mark
         )
       }

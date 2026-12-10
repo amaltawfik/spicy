@@ -109,14 +109,21 @@ test_that("add_rows: the rich engines print the cells", {
   expect_identical(bare(ft$body$dataset[4L, 5L]), "No")
   g <- table_regression(list(m1, m2), add_rows = ar, output = "gt")
   expect_identical(bare(g[["_data"]][[2L]][[4L]]), "Yes")
-  # Under "merged" the rows join the merged block.
+  # Text is not padded: the engine centers it in its column.
+  expect_identical(tt@data[4L, 2L], "Yes")
+  expect_identical(ft$body$dataset[4L, 5L], "No")
+  # Under "merged" the rows join the merged block: the cell of row 4
+  # spans the three columns of each model.
   tm <- table_regression(
     list(m1, m2),
     add_rows = ar,
     output = "tinytable",
     fit_stats_layout = "merged"
   )
-  expect_s4_class(tm, "tinytable")
+  expect_identical(tm@data[4L, 2L], "Yes")
+  html <- tinytable::save_tt(tm, output = "html")
+  expect_match(html, "spanCell(4, 2, 1, 3)", fixed = TRUE)
+  expect_match(html, "spanCell(4, 5, 1, 3)", fixed = TRUE)
 })
 
 test_that("add_rows: Excel writes the text of the cells", {
@@ -215,5 +222,44 @@ test_that("add_rows: invalid values are refused", {
     ),
     "not available for `table_regression_outcomes()`",
     fixed = TRUE
+  )
+})
+
+test_that("add_rows: text takes no part in the decimal alignment", {
+  # A short text does not widen the column: centered on the mark.
+  base <- table_regression(m1)
+  x <- table_regression(m1, add_rows = data.frame(r = "Ctl", v = "Yes"))
+  expect_identical(unique(nchar(x$B)), unique(nchar(base$B)))
+  expect_identical(x$B[x$Variable == "n"], base$B[base$Variable == "n"])
+  # A longer one widens it to its own width, the numbers centered under it.
+  long <- "Within, two-way demeaned"
+  y <- table_regression(m1, add_rows = data.frame(r = "Est", v = long))
+  expect_identical(unique(nchar(y$B)), nchar(long))
+  expect_identical(y$B[y$Variable == "Est"], long)
+  dots <- regexpr(".", y$B[y$Variable %in% c("wt", "hp", "R²")], fixed = TRUE)
+  expect_length(unique(dots), 1L)
+  # A number of the rows keeps the alignment of its column.
+  z <- table_regression(m1, add_rows = data.frame(r = "Rho", v = 0.5))
+  expect_identical(
+    regexpr(".", z$B[z$Variable == "Rho"], fixed = TRUE),
+    regexpr(".", z$B[z$Variable == "wt"], fixed = TRUE)
+  )
+})
+
+test_that("add_rows: the Yes of a fixed-effects block keeps its place", {
+  skip_if_not_installed("fixest")
+  f1 <- fixest::feols(mpg ~ wt | cyl, data = mtcars)
+  f2 <- fixest::feols(mpg ~ wt + hp | cyl + gear, data = mtcars)
+  base <- table_regression(list(f1, f2))
+  x <- table_regression(
+    list(f1, f2),
+    add_rows = data.frame(r = "Ctl", a = "Yes", b = "No")
+  )
+  keep <- x$Variable != "Ctl"
+  expect_identical(x[keep, ]$`Model 1: B`, base$`Model 1: B`)
+  expect_identical(x[keep, ]$`Model 2: B`, base$`Model 2: B`)
+  expect_identical(
+    x$`Model 1: B`[x$Variable == "Ctl"],
+    x$`Model 1: B`[x$Variable == "  cyl"]
   )
 })
