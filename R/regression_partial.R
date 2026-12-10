@@ -1521,6 +1521,9 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   }
   cl$formula <- f_new
   cl$subset <- rows
+  if (length(drop)) {
+    cl <- .ml_restrict_start(cl, fit, drop, env)
+  }
   cl[[1L]] <- if (inherits(fit, "coxph")) {
     quote(survival::coxph)
   } else if (inherits(fit, "tobit")) {
@@ -1569,4 +1572,43 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     }
   }
   list(fit = refit, warnings = warned)
+}
+
+# The call `cl` of a refit without the terms `drop`, its starting values
+# (`init` of coxph and survreg, `start` of polr) restricted to the
+# coefficients the refit keeps: the full vector has the length of the
+# model, and the refit stops on it. The values that follow the
+# coefficients stay (the thresholds of a polr, the log-scale of a
+# survreg). When the restriction is not sure (values that cannot be
+# evaluated, unexpected length, names that are not those of the
+# coefficients, a term not found), the refit starts from its default.
+.ml_restrict_start <- function(cl, fit, drop, env) {
+  arg <- if (inherits(fit, "polr")) "start" else "init"
+  if (is.null(cl[[arg]])) {
+    return(cl)
+  }
+  sv <- tryCatch(eval(cl[[arg]], env), error = function(e) NULL)
+  b <- stats::coef(fit)
+  p <- length(b)
+  asgn <- tryCatch(.coef_term_assign(fit, b), error = function(e) NULL)
+  k_drop <- match(drop, attr(stats::terms(fit), "term.labels"))
+  extra <- if (inherits(fit, "polr")) {
+    length(fit$zeta)
+  } else if (inherits(fit, "survreg") && length(sv) > p) {
+    length(fit$scale)
+  } else {
+    0L
+  }
+  sure <- is.numeric(sv) &&
+    length(sv) == p + extra &&
+    length(asgn) == p &&
+    !anyNA(k_drop) &&
+    (is.null(names(sv)) || identical(names(sv)[seq_len(p)], names(b)))
+  if (!sure) {
+    cl[[arg]] <- NULL
+    return(cl)
+  }
+  keep <- is.na(asgn) | !asgn %in% k_drop
+  cl[[arg]] <- c(sv[seq_len(p)][keep], sv[-seq_len(p)])
+  cl
 }

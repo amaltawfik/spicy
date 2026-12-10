@@ -1556,3 +1556,97 @@ test_that("polr has its own tolerance for the reference refit", {
     fixed = TRUE
   )
 })
+
+test_that("starting values in the call are restricted to the coefficients kept", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("car")
+  d <- .pchi_lung()
+  f <- survival::Surv(time, status) ~ age + ecog
+  pc <- c("b", "partial_chi2")
+  no_warning <- function(fit) {
+    res <- .with_warnings(table_regression(fit, show_columns = pc))
+    expect_length(res$warnings, 0L)
+    .pchi_rows(res$value)
+  }
+  cox0 <- survival::coxph(f, data = d)
+  iv <- c(0.01, 0.3, 0.8)
+  cox1 <- survival::coxph(f, data = d, init = iv)
+  chi <- no_warning(cox1)
+  expect_gt(length(chi), 0L)
+  expect_equal(
+    chi,
+    .pchi_rows(table_regression(cox0, show_columns = pc)),
+    tolerance = 1e-6
+  )
+  ref <- car::Anova(cox0, type = 2, test.statistic = "LR")
+  expect_equal(unname(chi["ecog1"]), ref["ecog", "LR Chisq"], tolerance = 1e-6)
+  # init given with the log-scale of a survreg.
+  sr0 <- survival::survreg(f, data = d)
+  sr1 <- survival::survreg(f, data = d, init = c(6, 0, -0.3, -0.7, -0.3))
+  expect_equal(
+    no_warning(sr1),
+    .pchi_rows(table_regression(sr0, show_columns = pc)),
+    tolerance = 1e-6
+  )
+  # polr: the thresholds follow the coefficients in `start`.
+  hs <- MASS::housing
+  st <- c(rep(0, 6L), -0.5, 0.7)
+  p0 <- MASS::polr(
+    Sat ~ Infl + Type + Cont,
+    weights = Freq,
+    data = hs,
+    Hess = TRUE
+  )
+  p1 <- MASS::polr(
+    Sat ~ Infl + Type + Cont,
+    weights = Freq,
+    data = hs,
+    start = st,
+    Hess = TRUE
+  )
+  chi_p <- no_warning(p1)
+  expect_equal(
+    chi_p,
+    .pchi_rows(table_regression(p0, show_columns = pc)),
+    tolerance = 1e-6
+  )
+  dr <- stats::drop1(p0, test = "Chisq")
+  expect_equal(unname(chi_p["ContHigh"]), dr["Cont", "LRT"], tolerance = 1e-6)
+})
+
+test_that("starting values that cannot be restricted surely are left out", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .pchi_lung()
+  f <- survival::Surv(time, status) ~ age + ecog
+  fit <- survival::coxph(f, data = d, init = c(z = 0.01, y = 0.3, w = 0.8))
+  env <- environment()
+  cl <- stats::getCall(fit)
+  # Names that are not those of the coefficients.
+  expect_null(.ml_restrict_start(cl, fit, "age", env)$init)
+  # A term that is not in the model.
+  cl$init <- c(0.01, 0.3, 0.8)
+  expect_null(.ml_restrict_start(cl, fit, "sex", env)$init)
+  # Values that cannot be evaluated.
+  cl$init <- quote(.spicy_no_such_object.)
+  expect_null(.ml_restrict_start(cl, fit, "age", env)$init)
+  # Named after the coefficients: restricted by position.
+  cl$init <- c(age = 0.01, ecog1 = 0.3, ecog2 = 0.8)
+  expect_identical(
+    .ml_restrict_start(cl, fit, "age", env)$init,
+    c(ecog1 = 0.3, ecog2 = 0.8)
+  )
+  # A call without starting values is left as it is.
+  cl$init <- NULL
+  expect_identical(.ml_restrict_start(cl, fit, "age", env), cl)
+  expect_equal(
+    .pchi_rows(table_regression(fit, show_columns = c("b", "partial_chi2"))),
+    .pchi_rows(table_regression(
+      survival::coxph(f, data = d),
+      show_columns = c("b", "partial_chi2")
+    )),
+    tolerance = 1e-6
+  )
+})
