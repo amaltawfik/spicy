@@ -319,3 +319,64 @@ test_that("AME, exponentiated, multinomial, mixed and stacked tables", {
   out_s <- capture.output(print(s))
   expect_true(any(grepl("-0.03 [-0.05, -0.01]", out_s, fixed = TRUE)))
 })
+
+test_that("a factor's header row stays blank, its levels align", {
+  skip_on_cran()
+  m <- lm(mpg ~ wt * factor(am) + factor(cyl), data = mtcars)
+  x <- table_regression(m, ci_layout = "inline", se_layout = "inline")
+  v <- spicy:::.reg_engine_view(attr(x, "structured"))
+  p <- spicy:::.pad_for_decimal_align(
+    spicy:::.format_structured_to_string_body(v),
+    v
+  )
+  head_rows <- v$body$.row_role == "factor_header"
+  expect_gt(sum(head_rows), 0L)
+  expect_true(all(!nzchar(p[["B"]][head_rows])))
+  cells <- p[["B"]][v$body$.row_role %in% c("coef", "level")]
+  expect_gt(length(cells), 0L)
+  expect_length(unique(regexpr("[", cells, fixed = TRUE)), 1L)
+  expect_length(unique(regexpr("(", cells, fixed = TRUE)), 1L)
+})
+
+test_that("table_regression_outcomes() sets the cells in both forms", {
+  skip_on_cran()
+  cols <- c("b", "se", "ci", "p")
+  a <- table_regression_outcomes(
+    mtcars,
+    outcomes = c("mpg", "qsec"),
+    exposure = "wt",
+    show_columns = cols,
+    ci_layout = "inline",
+    se_layout = "inline"
+  )
+  expect_true(any(grepl(
+    "-5.34 (0.56) [-6.49, -4.20]",
+    capture.output(print(a)),
+    fixed = TRUE
+  )))
+  fits <- list(
+    mpg = lm(mpg ~ wt + hp, data = mtcars),
+    qsec = lm(qsec ~ wt + hp, data = mtcars)
+  )
+  b <- table_regression_outcomes(
+    outcomes = fits,
+    exposure = "wt",
+    show_columns = cols,
+    ci_layout = "inline",
+    se_layout = "inline",
+    output = "data.frame"
+  )
+  expect_true("B (SE) [95% CI]" %in% names(b))
+  expect_true("-3.88 (0.63) [-5.17, -2.58]" %in% b[["B (SE) [95% CI]"]])
+})
+
+test_that("a descriptive stack carries no parts to align", {
+  skip_on_cran()
+  cat_tab <- table_categorical(mtcars, select = c("cyl", "gear"), by = "am")
+  con_tab <- table_continuous(mtcars, select = c("mpg", "wt"), by = "am")
+  expect_null(attr(cat_tab, "spicy_inline_parts"))
+  expect_null(attr(con_tab, "spicy_inline_parts"))
+  s <- table_stack(cat_tab, con_tab)
+  out <- capture.output(print(s))
+  expect_true(any(grepl("17.15", out, fixed = TRUE)))
+})
