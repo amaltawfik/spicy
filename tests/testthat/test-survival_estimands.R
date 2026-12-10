@@ -951,3 +951,276 @@ test_that("a weighted survreg fit standardizes with its weights", {
   re <- spicy:::.survreg_refit_on(wf, rec)
   expect_equal(stats::coef(re), stats::coef(wf), tolerance = 1e-10)
 })
+
+
+# ---- What a bootstrap replicate draws ---------------------------------------
+# Clusters when the inference of the table is grouped, the subjects of
+# integer weights under the model variance, rows otherwise
+# (.estimand_boot_mode()).
+
+.est_small <- function(n = 240L) {
+  d <- .est_mgus()
+  d <- d[d$futime > 0, ][seq_len(n), ]
+  d$cl <- rep(seq_len(n / 4L), length.out = n)
+  d
+}
+
+.est_boot_rows <- function(fit, ..., seed = 5L, boot_n = 5L) {
+  set.seed(seed)
+  out <- as.data.frame(table_regression(
+    fit,
+    show_columns = c("b", "rmst", "risk_diff"),
+    tau = 120,
+    at_time = 60,
+    boot_n = boot_n,
+    output = "long",
+    ...
+  ))
+  out[out$estimate_type %in% c("rmst", "risk_diff"), ]
+}
+
+test_that("the mode follows the inference of the table", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  set.seed(3)
+  d$rw <- stats::runif(nrow(d), 0.5, 2)
+  d$w1 <- 1
+  f <- survival::Surv(futime, death) ~ sex + age
+  mode <- function(fit, vcov = "model", cluster = NULL) {
+    est <- if (inherits(fit, "survreg")) {
+      spicy:::.survreg_estimand_data(fit)
+    } else {
+      spicy:::.coxph_estimand_data(fit)
+    }
+    spicy:::.estimand_boot_mode(fit, est, vcov, cluster)$mode
+  }
+  expect_identical(mode(survival::coxph(f, data = d)), "rows")
+  expect_identical(mode(survival::coxph(f, data = d, weights = fw)), "subjects")
+  expect_identical(
+    mode(survival::survreg(f, data = d, weights = fw)),
+    "subjects"
+  )
+  expect_identical(mode(survival::coxph(f, data = d, weights = w1)), "rows")
+  # Non-integer weights: coxph() turns robust, survreg() keeps the model
+  # variance; both draw rows.
+  expect_identical(mode(survival::coxph(f, data = d, weights = rw)), "rows")
+  expect_identical(mode(survival::survreg(f, data = d, weights = rw)), "rows")
+  expect_identical(
+    mode(survival::coxph(f, data = d, weights = fw, robust = TRUE)),
+    "rows"
+  )
+  # Grouped inference: the table's cluster, or the fit's own.
+  wf <- survival::coxph(f, data = d, weights = fw)
+  expect_identical(mode(wf, vcov = "CR0", cluster = d$cl), "clusters")
+  expect_identical(
+    mode(survival::coxph(
+      survival::Surv(futime, death) ~ sex + age + cluster(cl),
+      data = d
+    )),
+    "clusters"
+  )
+  expect_identical(
+    mode(survival::survreg(f, data = d, cluster = cl)),
+    "clusters"
+  )
+})
+
+test_that("the subject draw: counts sum to sum(w), a weight of 0 is never drawn", {
+  skip_on_cran()
+  d <- data.frame(x = 1:4, .spicy_estimand_w. = c(3, 0, 1, 6))
+  set.seed(1)
+  counts <- t(vapply(
+    seq_len(4000L),
+    function(i) {
+      r <- spicy:::.estimand_draw_subjects(d)
+      out <- numeric(4)
+      out[r$x] <- r[[".spicy_estimand_w."]]
+      out
+    },
+    numeric(4)
+  ))
+  expect_true(all(rowSums(counts) == 10))
+  expect_true(all(counts[, 2] == 0))
+  # The mean count of a row is its weight (sd of the mean below 0.03).
+  expect_equal(colMeans(counts), d[[".spicy_estimand_w."]], tolerance = 0.1)
+})
+
+test_that("a replicate under frequency weights is the replicated rows' replicate", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  fit <- survival::coxph(
+    survival::Surv(futime, death) ~ sex + age,
+    data = d,
+    weights = fw,
+    ties = "breslow"
+  )
+  est <- spicy:::.coxph_estimand_data(fit)
+  set.seed(11)
+  dboot <- spicy:::.estimand_draw_subjects(est)
+  w <- dboot[[".spicy_estimand_w."]]
+  wide <- dboot[rep(seq_len(nrow(dboot)), w), ]
+  wide[[".spicy_estimand_w."]] <- NULL
+  rw <- spicy:::.coxph_refit_on(stats::formula(fit), dboot, w, ties = "breslow")
+  rr <- spicy:::.coxph_refit_on(stats::formula(fit), wide, ties = "breslow")
+  expect_equal(
+    unname(stats::coef(rw)),
+    unname(stats::coef(rr)),
+    tolerance = 1e-10
+  )
+  pts <- function(m, dat) {
+    spicy:::.coxph_estimand_points(m, dat, TRUE, TRUE, 120, 60)
+  }
+  expect_equal(pts(rw, dboot)$rmst, pts(rr, wide)$rmst, tolerance = 1e-10)
+  expect_equal(pts(rw, dboot)$risk, pts(rr, wide)$risk, tolerance = 1e-10)
+})
+
+test_that("the bootstrap SE equals the one recomputed by hand, by subjects and by clusters", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  f <- survival::Surv(futime, death) ~ sex + age
+  by_hand <- function(fit, draw) {
+    est <- spicy:::.coxph_estimand_data(fit)
+    set.seed(5)
+    reps <- t(vapply(
+      seq_len(5L),
+      function(b) {
+        dd <- draw(est)
+        w <- dd[[".spicy_estimand_w."]]
+        m <- spicy:::.coxph_refit_on(f, dd, w, ties = fit$method)
+        p <- spicy:::.coxph_estimand_points(m, dd, TRUE, TRUE, 120, 60)
+        c(p$rmst[p$term == "sexM"], p$risk[p$term == "sexM"])
+      },
+      numeric(2)
+    ))
+    apply(reps, 2L, stats::sd)
+  }
+  se_of <- function(rows) {
+    c(
+      rows$std.error[rows$term == "sexM" & rows$estimate_type == "rmst"],
+      rows$std.error[rows$term == "sexM" & rows$estimate_type == "risk_diff"]
+    )
+  }
+  wf <- survival::coxph(f, data = d, weights = fw)
+  subjects <- function(est) {
+    w <- est[[".spicy_estimand_w."]]
+    cnt <- as.vector(stats::rmultinom(1L, sum(w), w))
+    out <- est[cnt > 0, ]
+    out[[".spicy_estimand_w."]] <- cnt[cnt > 0]
+    out
+  }
+  expect_equal(
+    se_of(.est_boot_rows(wf)),
+    by_hand(wf, subjects),
+    tolerance = 1e-10
+  )
+  uf <- survival::coxph(f, data = d)
+  groups <- split(seq_len(nrow(d)), factor(d$cl, levels = unique(d$cl)))
+  clusters <- function(est) {
+    g <- sample.int(length(groups), length(groups), replace = TRUE)
+    est[unlist(groups[g], use.names = FALSE), ]
+  }
+  expect_equal(
+    se_of(.est_boot_rows(uf, vcov = "CR0", cluster = d$cl)),
+    by_hand(uf, clusters),
+    tolerance = 1e-10
+  )
+})
+
+test_that("clusters of duplicated rows give the row bootstrap of the original rows", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small(120L)
+  d$id <- seq_len(nrow(d))
+  dup <- rbind(d, d)
+  f <- survival::Surv(futime, death) ~ sex + age
+  one <- .est_boot_rows(survival::coxph(f, data = d, ties = "breslow"))
+  two <- .est_boot_rows(
+    survival::coxph(f, data = dup, ties = "breslow"),
+    vcov = "CR0",
+    cluster = dup$id
+  )
+  expect_equal(two$estimate, one$estimate, tolerance = 1e-8)
+  expect_equal(two$std.error, one$std.error, tolerance = 1e-8)
+})
+
+test_that("weights all 1 bootstrap as the fit without weights", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  d$w1 <- 1
+  f <- survival::Surv(futime, death) ~ sex + age
+  a <- .est_boot_rows(survival::coxph(f, data = d, weights = w1))
+  b <- .est_boot_rows(survival::coxph(f, data = d))
+  expect_identical(a$estimate, b$estimate)
+  expect_identical(a$std.error, b$std.error)
+})
+
+test_that("rows the fit dropped: clusters and subjects are drawn on the rows it kept", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  d$age[c(3, 50, 51, 120, 200)] <- NA
+  f <- survival::Surv(futime, death) ~ sex + age
+  se_of <- function(rows) {
+    c(
+      rows$std.error[rows$term == "sexM" & rows$estimate_type == "rmst"],
+      rows$std.error[rows$term == "sexM" & rows$estimate_type == "risk_diff"]
+    )
+  }
+  by_hand <- function(fit, draw) {
+    est <- spicy:::.coxph_estimand_data(fit)
+    set.seed(5)
+    reps <- t(vapply(
+      seq_len(5L),
+      function(b) {
+        dd <- draw(est)
+        m <- spicy:::.coxph_refit_on(
+          f,
+          dd,
+          dd[[".spicy_estimand_w."]],
+          ties = fit$method
+        )
+        p <- spicy:::.coxph_estimand_points(m, dd, TRUE, TRUE, 120, 60)
+        c(p$rmst[p$term == "sexM"], p$risk[p$term == "sexM"])
+      },
+      numeric(2)
+    ))
+    apply(reps, 2L, stats::sd)
+  }
+  uf <- survival::coxph(f, data = d)
+  kept <- d[stats::complete.cases(d[, c("futime", "death", "sex", "age")]), ]
+  groups <- split(
+    seq_len(nrow(kept)),
+    factor(kept$cl, levels = unique(kept$cl))
+  )
+  hand_cl <- by_hand(uf, function(est) {
+    g <- sample.int(length(groups), length(groups), replace = TRUE)
+    est[unlist(groups[g], use.names = FALSE), ]
+  })
+  # The cluster as a column name and as a formula.
+  expect_equal(
+    se_of(.est_boot_rows(uf, vcov = "CR0", cluster = "cl")),
+    hand_cl,
+    tolerance = 1e-10
+  )
+  expect_equal(
+    se_of(.est_boot_rows(uf, vcov = "CR0", cluster = ~cl)),
+    hand_cl,
+    tolerance = 1e-10
+  )
+  wf <- survival::coxph(f, data = d, weights = fw)
+  expect_equal(
+    se_of(.est_boot_rows(wf)),
+    by_hand(wf, function(est) {
+      w <- est[[".spicy_estimand_w."]]
+      cnt <- as.vector(stats::rmultinom(1L, sum(w), w))
+      out <- est[cnt > 0, ]
+      out[[".spicy_estimand_w."]] <- cnt[cnt > 0]
+      out
+    }),
+    tolerance = 1e-10
+  )
+})

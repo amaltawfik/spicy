@@ -87,8 +87,10 @@
 # a bootstrap resample carries each row's weight with it: they weight the
 # standardization (the average of the per-subject curves) and every
 # refit, as the AME of a weighted model averages with its weights
-# (.spicy_ame_fit_wts()). The bootstrap holds them fixed. An unweighted
-# fit gets no column and takes the unweighted path unchanged.
+# (.spicy_ame_fit_wts()). The bootstrap either draws the subjects that
+# frequency weights stand for or holds the weights fixed
+# (.estimand_boot_mode()). An unweighted fit, and one whose weights are
+# all 1, get no column and take the unweighted path unchanged.
 .estimand_keep_fitted_rows <- function(fit, data, fvars) {
   keep <- stats::complete.cases(data[,
     intersect(fvars, names(data)),
@@ -119,7 +121,9 @@
   }
   keep <- keep & !is.na(w)
   data <- data[keep, , drop = FALSE]
-  data[[.ESTIMAND_W]] <- as.numeric(w[keep])
+  if (!all(w[keep] == 1)) {
+    data[[.ESTIMAND_W]] <- as.numeric(w[keep])
+  }
   data
 }
 
@@ -680,6 +684,108 @@
 
 # ---- Bootstrap inference ---------------------------------------------------
 
+# What a bootstrap replicate draws, in this order:
+#   * clusters, when the inference of the table is grouped: the `cluster`
+#     of a robust `vcov`, or the clusters of the fit's own robust variance
+#     (`cluster = `, a cluster() term, a coxph `id`), read as its label
+#     reads them (.survival_own_cluster_expr()). A cluster comes with all
+#     its rows, each with its weight;
+#   * subjects, under integer weights and the model variance: coxph() and
+#     survreg() read such weights as frequencies (the variance of the
+#     replicated rows), and the bootstrap draws the subjects the rows
+#     stand for;
+#   * rows otherwise, each with its weight held fixed (`robust = TRUE`
+#     without clusters, non-integer weights).
+# Returns the mode and, for clusters, the rows of each cluster.
+.estimand_boot_mode <- function(fit, data, vcov, cluster) {
+  cl <- .estimand_cluster(fit, data, vcov, cluster)
+  if (!is.null(cl)) {
+    return(list(
+      mode = "clusters",
+      groups = unname(split(
+        seq_len(nrow(data)),
+        factor(cl, levels = unique(cl))
+      ))
+    ))
+  }
+  if (.estimand_frequency_weights(fit, data, vcov)) {
+    return(list(mode = "subjects"))
+  }
+  list(mode = "rows")
+}
+
+.estimand_frequency_weights <- function(fit, data, vcov) {
+  w <- data[[.ESTIMAND_W]]
+  !is.null(w) &&
+    is.null(fit$naive.var) &&
+    .is_model_vcov(vcov) &&
+    all(w == round(w)) &&
+    sum(w) > 0
+}
+
+# The clusters of the rows of `data` (the fit's rows), NULL when the
+# inference is not grouped. The table's `cluster` arrives aligned with
+# those rows (resolve_cluster()).
+.estimand_cluster <- function(fit, data, vcov, cluster) {
+  if (!is.null(cluster) && !.is_model_vcov(vcov)) {
+    if (is.atomic(cluster) && length(cluster) == nrow(data)) {
+      return(cluster)
+    }
+    spicy_abort(
+      paste0(
+        "RMST / risk-difference columns need one cluster per row of the ",
+        "fit to resample its clusters."
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  if (is.null(fit$naive.var)) {
+    return(NULL)
+  }
+  expr <- .survival_own_cluster_expr(fit)
+  if (is.null(expr)) {
+    return(NULL)
+  }
+  cl <- tryCatch(
+    eval(expr, data, environment(stats::formula(fit))),
+    error = function(e) NULL
+  )
+  if (!is.atomic(cl) || length(cl) != nrow(data)) {
+    spicy_abort(
+      sprintf(
+        paste0(
+          "RMST / risk-difference columns resample the clusters of the ",
+          "fit, and `%s` could not be read in its data."
+        ),
+        deparse1(expr)
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  cl
+}
+
+# One replicate by clusters: as many clusters as there are, drawn with
+# replacement, each with all its rows. sample.int(G, G) draws as the row
+# bootstrap draws sample.int(n, n): with one row per cluster the two are
+# the same replicate.
+.estimand_draw_clusters <- function(data, groups) {
+  g <- sample.int(length(groups), length(groups), replace = TRUE)
+  data[unlist(groups[g], use.names = FALSE), , drop = FALSE]
+}
+
+# One replicate under frequency weights: the counts of the rows drawn from
+# a multinomial of size sum(w) and probabilities w / sum(w), the bootstrap
+# of the replicated rows without replicating them. A row drawn k times
+# enters with weight k; a row not drawn leaves the replicate.
+.estimand_draw_subjects <- function(data) {
+  w <- data[[.ESTIMAND_W]]
+  cnt <- as.vector(stats::rmultinom(1L, size = sum(w), prob = w))
+  out <- data[cnt > 0L, , drop = FALSE]
+  out[[.ESTIMAND_W]] <- as.numeric(cnt[cnt > 0L])
+  out
+}
+
 .coxph_estimand_rows <- function(
   fit,
   model_id,
@@ -688,7 +794,9 @@
   tau = NULL,
   at_time = NULL,
   ci_level = 0.95,
-  boot_n = 1000L
+  boot_n = 1000L,
+  vcov = "model",
+  cluster = NULL
 ) {
   .survival_estimand_rows(
     fit,
@@ -698,10 +806,12 @@
     at_time,
     ci_level,
     boot_n,
+    vcov = vcov,
+    cluster = cluster,
     gates_fn = .coxph_estimand_gates,
     data_fn = .coxph_estimand_data,
     points_fn = .coxph_estimand_points,
-    # Each resampled row keeps its weight, and the refit keeps the ties
+    # Each row of the replicate carries its weight, and the refit keeps the ties
     # method of the fit (a Breslow fit is not bootstrapped under Efron).
     refit_fn = function(fit, dboot) {
       .coxph_refit_on(
@@ -723,7 +833,9 @@
   tau = NULL,
   at_time = NULL,
   ci_level = 0.95,
-  boot_n = 1000L
+  boot_n = 1000L,
+  vcov = "model",
+  cluster = NULL
 ) {
   .survival_estimand_rows(
     fit,
@@ -733,6 +845,8 @@
     at_time,
     ci_level,
     boot_n,
+    vcov = vcov,
+    cluster = cluster,
     gates_fn = .survreg_estimand_gates,
     data_fn = .survreg_estimand_data,
     points_fn = .survreg_estimand_points,
@@ -762,6 +876,8 @@
   ci_level = 0.95,
   boot_n = 1000L,
   df = Inf,
+  vcov = "model",
+  cluster = NULL,
   gates_fn,
   data_fn,
   points_fn,
@@ -851,18 +967,26 @@
     return(NULL)
   }
 
-  # Bootstrap: resample subjects, refit, recompute every contrast.
+  # Bootstrap: resample, refit, recompute every contrast. A replicate
+  # draws clusters, subjects or rows (.estimand_boot_mode()).
   n <- nrow(data)
+  bm <- .estimand_boot_mode(fit, data, vcov, cluster)
   boot_est <- array(
     NA_real_,
     dim = c(boot_n, nrow(pts), 2L),
     dimnames = list(NULL, pts$term, c("rmst", "risk"))
   )
   for (b in seq_len(boot_n)) {
-    idx <- sample.int(n, n, replace = TRUE)
+    dboot <- if (identical(bm$mode, "clusters")) {
+      .estimand_draw_clusters(data, bm$groups)
+    } else if (identical(bm$mode, "subjects")) {
+      .estimand_draw_subjects(data)
+    } else {
+      data[sample.int(n, n, replace = TRUE), , drop = FALSE]
+    }
     rep_fit <- tryCatch(
       suppressWarnings(
-        refit_fn(fit, data[idx, , drop = FALSE])
+        refit_fn(fit, dboot)
       ),
       error = function(e) NULL
     )
@@ -875,7 +999,7 @@
     rep_pts <- tryCatch(
       suppressWarnings(points_fn(
         rep_fit,
-        data[idx, , drop = FALSE],
+        dboot,
         want_rmst,
         want_risk,
         tau_resolved,

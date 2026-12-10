@@ -93,7 +93,9 @@ as_regression_frame.coxph <- function(
     tau = tau,
     at_time = at_time,
     ci_level = ci_level,
-    boot_n = boot_n
+    boot_n = boot_n,
+    vcov = vcov,
+    cluster = cluster
   )
   if (!is.null(estimands)) {
     coefs <- rbind(coefs, estimands$rows)
@@ -213,7 +215,9 @@ as_regression_frame.survreg <- function(
     tau = tau,
     at_time = at_time,
     ci_level = ci_level,
-    boot_n = boot_n
+    boot_n = boot_n,
+    vcov = vcov,
+    cluster = cluster
   )
   if (!is.null(estimands)) {
     coefs <- rbind(coefs, estimands$rows)
@@ -608,6 +612,18 @@ as_regression_frame.survreg <- function(
   if (is.null(fit$naive.var)) {
     return(NULL)
   }
+  cl <- .survival_own_cluster_expr(fit)
+  if (is.null(cl)) {
+    return(spicy_fmt("note_vcov_robust_plain", estimator))
+  }
+  .robust_vcov_label("CR0", extract_arg_column_name(cl), estimator)
+}
+
+# The clusters of a coxph or survreg fit's own robust variance, as its call
+# wrote them: `cluster = `, a cluster() term, or a coxph `id`. NULL
+# without. Read by the label above and by the bootstrap of the survival
+# estimands (.estimand_cluster()).
+.survival_own_cluster_expr <- function(fit) {
   cl <- fit$call$cluster
   if (is.null(cl)) {
     find <- function(e) {
@@ -628,10 +644,7 @@ as_regression_frame.survreg <- function(
     cl <- find(tryCatch(stats::formula(fit), error = function(e) NULL)) %||%
       fit$call$id
   }
-  if (is.null(cl)) {
-    return(spicy_fmt("note_vcov_robust_plain", estimator))
-  }
-  .robust_vcov_label("CR0", extract_arg_column_name(cl), estimator)
+  cl
 }
 
 

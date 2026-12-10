@@ -72,12 +72,18 @@ curve of every subject is predicted under each level of the predictor,
 the other covariates kept as observed, the curves are averaged, and the
 two standardized curves are integrated up to \code{tau} (RMST) or read at
 \code{at_time} and complemented (risk). Their standard errors and intervals
-come from a nonparametric bootstrap of \code{boot_n} replicates. A weighted
-fit averages the curves with its weights, and each replicate refits
-the model on the rows it draws, each with its own weight. A row is
-drawn as one unit, also when an integer weight counts it as several
-subjects, and the weights are held fixed: the uncertainty of weights
-estimated beforehand (propensity scores) is not counted. For
+come from a nonparametric bootstrap of \code{boot_n} replicates, and a
+weighted fit averages the curves with its weights. What a replicate
+draws follows the inference of the table. When it is grouped (a
+\code{cluster} with a robust \code{vcov}, or the fit's own \code{cluster}), whole
+clusters are drawn with all their rows. Otherwise, integer weights under
+the model variance count subjects, and the subjects the rows stand for
+are drawn, as if the rows were replicated. In every other case rows
+are drawn, each with its weight: so for a \code{survreg()} fit with
+non-integer weights, the standard errors of the coefficients stay
+those of the model while the bootstrap draws rows. Weights are never
+estimated again, so the uncertainty of weights estimated beforehand
+(propensity scores) is not counted. For
 \code{coxph}, the columns are defined for right-censored single-record fits.
 \code{strata()} is supported: standardization keeps each subject's own
 stratum baseline, and the note says so. For \code{survreg}, the closed-form
