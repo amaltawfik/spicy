@@ -2091,7 +2091,7 @@ resolve_label <- function(term, labels) {
 # is ignored, so one vector can serve every table of a project, and the
 # block headers the package sets (Random effects, Thresholds, ...) stay
 # out of its reach.
-.reg_variable_labels <- function(labels, models, frames) {
+.reg_variable_labels <- function(labels, models, frames, grouped = TRUE) {
   attr_base <- .labels_attr_base(labels)
   user <- if (is.character(labels)) unclass(labels) else character(0)
   # A non-syntactic variable is named bare or backticked, as for the
@@ -2137,8 +2137,12 @@ resolve_label <- function(term, labels) {
   }
   # An interaction keyed by its term label ("age:wc") labels its row
   # ("age:wcyes") when it names one row; the coefficient name, when given
-  # too, wins. One that names several rows has warned.
+  # too, wins. One that names several rows has warned. Grouped, a term
+  # that heads a block (a factor enters it) names its header instead.
   inter <- .reg_interaction_rows(models, names(user))
+  if (isTRUE(grouped)) {
+    inter <- inter[!names(inter) %in% .reg_interaction_block_terms(models)]
+  }
   for (k in names(inter)) {
     row <- inter[[k]]
     if (length(row) == 1L && !row %in% names(user)) {

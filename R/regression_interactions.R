@@ -263,14 +263,17 @@
   parts <- list()
   owner <- rep(NA_character_, nrow(cl))
   pos <- rep(NA_integer_, nrow(cl))
+  with_factor <- rep(FALSE, nrow(cl))
   plain <- is.na(cl$factor_term)
   for (i in seq_along(frames)) {
     fit <- attr(frames[[i]], "fit")
     in_m <- cl$model_id == model_ids[[i]]
     p <- tryCatch(.reg_interaction_parts(fit), error = function(e) list())
     for (r in which(in_m & plain & cl$term %in% names(p))) {
-      owner[[r]] <- p[[cl$term[[r]]]]$term
-      pos[[r]] <- p[[cl$term[[r]]]]$pos
+      q <- p[[cl$term[[r]]]]
+      owner[[r]] <- q$term
+      pos[[r]] <- q$pos
+      with_factor[[r]] <- .reg_interaction_has_factor(q)
     }
     named <- intersect(c(cl$term[in_m], cl$factor_term[in_m]), names(p))
     named <- setdiff(named, names(parts))
@@ -293,9 +296,7 @@
       }
     }
   }
-  has <- !is.na(owner)
-  n_rows <- tapply(cl$term[has], owner[has], function(x) length(unique(x)))
-  blocks <- names(n_rows)[n_rows > 1L]
+  blocks <- .reg_interaction_heads(owner, cl$term, with_factor)
   blk <- owner %in% blocks
   cl$factor_term[blk] <- owner[blk]
   cl$factor_level[blk] <- cl$term[blk]
@@ -392,16 +393,43 @@
   rownames(fac)[rowSums(fac[, ord >= 2L, drop = FALSE]) > 0L]
 }
 
-# The interaction terms that head a block, over every model: those that
-# name two rows or more (`.reg_interaction_blocks()`), read off the fits.
-.reg_interaction_block_terms <- function(models) {
-  terms <- unlist(lapply(models, function(fit) {
-    p <- tryCatch(.reg_interaction_parts(fit), error = function(e) list())
-    stats::setNames(vapply(p, `[[`, character(1), "term"), names(p))
-  }))
-  if (length(terms) == 0L) {
+# Whether a factor (or a logical or character variable) enters the
+# interaction coefficient `q` (an entry of .reg_interaction_parts()).
+.reg_interaction_has_factor <- function(q) {
+  any(vapply(q$parts, function(x) identical(x$kind, "factor"), logical(1)))
+}
+
+# The interaction terms that head a block, from the term each row belongs
+# to (`owner`, NA for a row of no interaction), the row's coefficient
+# name (`term`) and whether a factor enters it (`with_factor`). A term
+# heads a block when a factor enters it, as a factor heads its levels,
+# even with one row; a term of numeric variables heads one only when it
+# names two rows or more (a matrix term: "poly(hp, 2)1:wt").
+.reg_interaction_heads <- function(owner, term, with_factor) {
+  has <- !is.na(owner)
+  if (!any(has)) {
     return(character(0))
   }
-  rows <- tapply(names(terms), terms, function(x) length(unique(x)))
-  names(rows)[rows > 1L]
+  n_rows <- tapply(term[has], owner[has], function(x) length(unique(x)))
+  fac <- tapply(with_factor[has], owner[has], any)
+  names(n_rows)[n_rows > 1L | fac[names(n_rows)]]
+}
+
+# The interaction terms that head a block, over every model, read off the
+# fits as `.reg_interaction_blocks()` reads them.
+.reg_interaction_block_terms <- function(models) {
+  ps <- unlist(
+    lapply(models, function(fit) {
+      tryCatch(.reg_interaction_parts(fit), error = function(e) list())
+    }),
+    recursive = FALSE
+  )
+  if (length(ps) == 0L) {
+    return(character(0))
+  }
+  .reg_interaction_heads(
+    vapply(ps, `[[`, character(1), "term"),
+    names(ps),
+    vapply(ps, .reg_interaction_has_factor, logical(1))
+  )
 }

@@ -46,11 +46,13 @@ the same table as a tibble.
 }
 \details{
 \code{level} holds the level as the model names it, never the text the row
-displays. An interaction whose rows sit under a header has the term as
-\code{variable} (\code{"hp:cyl"}) and the coefficient name as \code{level}
-(\code{"hp:cyl8"}); an interaction of one row has the coefficient name as
-\code{variable}. The coefficient name of a row is so its \code{level} in an
-interaction block, its \code{variable} on a coefficient row, and its
+displays. An interaction that a factor enters, or that has several
+rows (\code{poly(hp, 2):wt}), has the term as \code{variable} (\code{"hp:cyl"}) and
+the coefficient name as \code{level} (\code{"hp:cyl8"}), under
+\code{factor_layout = "flat"} too, where it has no header row; an
+interaction of numeric variables (\code{"hp:wt"}) has the coefficient name
+as \code{variable} and no \code{level}. The coefficient name of a row is so its
+\code{level} in an interaction, its \code{variable} on a coefficient row, and its
 \code{variable} followed by its \code{level} (\code{"cyl8"}) on a level row of a
 factor under the default contrasts.
 

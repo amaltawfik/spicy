@@ -3840,8 +3840,8 @@ test_that("a stacked table labels an interaction header, warns when flat", {
   )
   expect_true("WC x G3:" %in% trimws(side$Variable))
   expect_true("WC x G3:" %in% trimws(out$Variable))
-  # The term with one row labels it in its panel.
-  expect_true("Age x WC" %in% trimws(out$Variable))
+  # The term of one row with a factor heads it too, in its panel.
+  expect_true("Age x WC:" %in% trimws(out$Variable))
   # Flat, there is no header: the term labels none of its rows, and both
   # layouts give the same warning.
   side <- expect_warning(

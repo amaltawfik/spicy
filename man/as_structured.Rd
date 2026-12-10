@@ -64,8 +64,9 @@ no value (reference level, term absent from a model, factor
 header) is \code{NA}.
 \item \code{body$.variable} -- source variable of the row: the factor name on
 a factor header / level / reference row, the interaction term
-(\code{"hp:cyl"}) on the header and rows of an interaction block, the
-term otherwise, and the fit-statistic token (\code{"nobs"}, \code{"r2"},
+(\code{"hp:cyl"}) on the header and rows of an interaction a factor
+enters or of several rows (an interaction block), the term
+otherwise, and the fit-statistic token (\code{"nobs"}, \code{"r2"},
 \code{"fixed_effects"}, ...) on a fit-statistic row.
 \item \code{body$.level} -- the factor level as the model names it (or the
 coefficient name, \code{"hp:cyl8"}, on a row of an interaction block,

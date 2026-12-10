@@ -284,9 +284,9 @@ would mislabel the estimate. Report response-scale effects for
 those models via the AME column instead. Note that the displayed
 CI is the link-scale CI with exponentiated endpoints (Wald or
 profile per \code{ci_method}), so it is asymmetric around the ratio
-and cannot be reconstructed as \verb{estimate ± q × SE}; the
+and cannot be reconstructed as \verb{estimate ± q \\u00D7 SE}; the
 delta-method SE follows the Stata convention (\verb{[R] logistic},
-Methods and formulas: \verb{se(OR) = OR × se(b)}) and the log-scale
+Methods and formulas: \verb{se(OR) = OR \\u00D7 se(b)}) and the log-scale
 CI endpoints carry the uncertainty more faithfully than this SE.
 The footer states the SE scale and the CI asymmetry whenever an
 SE column is displayed. It also names what a displayed intercept
@@ -517,8 +517,10 @@ Mutually exclusive with \code{keep}. Default \code{NULL}.}
 in \code{keep}, that sets the order of the rows: the terms a pattern
 selects come first, in the order of the patterns (a term selected by
 several takes the place of the first), then the other terms, in the
-order of the model. A factor or a term of several columns moves
-whole, its header included. \code{order} reorders within each block of
+order of the model. A factor, a term of several columns and an
+interaction with a factor move whole, header included, to the place
+of the first pattern that selects one of their rows, and their rows
+keep their order. \code{order} reorders within each block of
 coefficients that \code{keep} filters (the coefficients, each component
 block, the smooth terms, the error terms); the blocks stay in their
 place. A multinomial model shown in rows groups the categories under
@@ -904,8 +906,8 @@ is \code{labels = TRUE}.
 
 The names are model identifiers, not display text: the outcome, the
 term labels of \code{\link[stats:terms]{stats::terms()}} (\code{"age"}, \code{"sex"}, \code{"age:sex"}, a
-factor's term naming its header, an interaction's term its row when
-it has one row and its header when it has several), and the
+factor's term naming its header, an interaction's term its header
+when a factor enters it and its row otherwise), and the
 coefficient names
 (\code{"(Intercept)"}, \code{"sexMale"}; those of an \code{rms} fit in the spelling
 of \code{lm()}, \code{"sexMale"} for rms's \code{"sex=Male"} and \code{"age:sexMale"}
@@ -937,14 +939,25 @@ relabeled here.
 An interaction row is named from its parts, joined by the
 multiplication sign: each variable by its label under
 \code{labels = TRUE} and by its name otherwise, each factor level as on
-its own row (\code{age} and the level \code{Male} give the row "age", sign,
-"Male"). An interaction with a factor that leaves several rows heads
-them, as a factor heads its levels, and its header carries the
-values of the whole term (a partial F or chi-square test, a partial
-effect size). A label given to the term or to the row wins. The sign
-is the label \code{label_interaction_sep} of \code{\link[=spicy_labels]{spicy_labels()}}, which
-\code{options(spicy.labels)} replaces (\code{" x "} where the sign cannot be
-shown). Only the display changes: \code{keep}, \code{drop}, \code{order},
+its own row. An interaction a factor (or a logical or character
+variable) enters is grouped as a factor is, even with one row: a
+header names the term ("age", sign, "sex:") and carries the values
+of the whole term (a partial F or chi-square test, a partial effect
+size), and each coefficient is a row under it ("age", sign, "Male").
+An interaction of numeric variables is one row ("age", sign,
+"income"). Under \code{factor_layout = "flat"} there is no header, and
+each row is named from the coefficient names of its parts
+(from \code{age} and \code{sexMale}). A label given to the term names the
+header (the row of an interaction of numeric variables, or of a
+single row under \code{"flat"}), and a label given to the row wins for
+that row. The sign is the label \code{label_interaction_sep} of
+\code{\link[=spicy_labels]{spicy_labels()}}, which \code{options(spicy.labels)} replaces (\code{" x "}
+where the sign cannot be shown). The separator is free text, its
+spaces included: the default has ordinary spaces, so the row is
+searched and copied without an invisible character, and a no-break
+space (\code{"\\u00A0"}) on either side keeps a line from breaking there.
+Only the display changes: \code{keep},
+\code{drop}, \code{order},
 \code{\link[=inline]{inline()}}, \code{\link[=tidy.spicy_regression_table]{tidy.spicy_regression_table()}} and
 \code{output = "long"} read the coefficient names (\code{"age:sexMale"}). The
 interactions of a \code{brms} fit, of an \code{i()} term of \code{fixest}, of a

@@ -30,9 +30,10 @@ test_that("an interaction row is named from its parts, its factor rows under a h
   at <- match(paste0(.ix("hp", "cyl"), ":"), out)
   expect_false(is.na(at))
   expect_identical(out[at + 1:2], c(.ix("hp", "6"), .ix("hp", "8")))
-  # One row: no header.
-  expect_true(.ix("wt", "manual") %in% out)
-  expect_false(paste0(.ix("wt", "am"), ":") %in% out)
+  # One row with a factor: a header too, as a factor of two levels.
+  at <- match(paste0(.ix("wt", "am"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("wt", "manual"))
   expect_false(any(grepl("hp:cyl", out, fixed = TRUE)))
 
   # labels = TRUE: each part takes its label, the level its name.
@@ -267,4 +268,270 @@ test_that("ci_layout = \"joined\" keeps the interaction rows and header", {
   blk <- dj[dj$variable %in% "hp:cyl", ]
   expect_identical(blk$level, c(NA, "hp:cyl6", "hp:cyl8"))
   expect_false(is.na(blk$F[[1L]]))
+})
+
+.ix_two <- function() {
+  set.seed(2)
+  n <- 200
+  d <- data.frame(
+    age = stats::rnorm(n, 40, 10),
+    x = stats::rnorm(n),
+    z = stats::rnorm(n),
+    smoker = factor(sample(c("No", "Yes"), n, TRUE)),
+    diabetic = factor(sample(c("No", "Yes"), n, TRUE)),
+    flag = sample(c(TRUE, FALSE), n, TRUE)
+  )
+  d$y <- d$age / 10 + d$x + stats::rnorm(n)
+  d
+}
+
+test_that("an interaction of one row heads it when a factor enters it", {
+  skip_on_cran()
+  d <- .ix_two()
+  # Factor by factor, 2 x 2: one coefficient, under the term.
+  fit <- lm(y ~ smoker * diabetic, data = d)
+  expect_identical(
+    grep(":", names(stats::coef(fit)), fixed = TRUE, value = TRUE),
+    "smokerYes:diabeticYes"
+  )
+  out <- .ix_rows(table_regression(fit))
+  at <- match(paste0(.ix("smoker", "diabetic"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("Yes", "Yes"))
+  # A numeric variable by a factor of two levels, and by a logical.
+  out <- .ix_rows(table_regression(lm(y ~ age * smoker, data = d)))
+  at <- match(paste0(.ix("age", "smoker"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("age", "Yes"))
+  out <- .ix_rows(table_regression(lm(y ~ x * flag, data = d)))
+  at <- match(paste0(.ix("x", "flag"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("x", "TRUE"))
+  # Three ways: each term with a factor heads its row.
+  out <- .ix_rows(table_regression(lm(y ~ age * smoker * diabetic, data = d)))
+  at <- match(paste0(.ix("age", "smoker", "diabetic"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("age", "Yes", "Yes"))
+  # Numeric by numeric: one row, no header.
+  out <- .ix_rows(table_regression(lm(y ~ x * z, data = d)))
+  expect_true(.ix("x", "z") %in% out)
+  expect_false(paste0(.ix("x", "z"), ":") %in% out)
+  # Flat: no header, the coefficient names of the parts.
+  out <- .ix_rows(table_regression(
+    lm(y ~ smoker * diabetic, data = d),
+    factor_layout = "flat"
+  ))
+  expect_true(.ix("smokerYes", "diabeticYes") %in% out)
+  expect_false(any(grepl(":$", out)))
+})
+
+test_that("a one-row interaction block: labels, inline() and the keys", {
+  skip_on_cran()
+  d <- .ix_two()
+  fit <- lm(y ~ age * smoker + x * z, data = d)
+  head <- paste0(.ix("age", "smoker"), ":")
+  expect_no_warning(
+    out <- .ix_rows(table_regression(
+      fit,
+      labels = c("age:smoker" = "Age by smoking")
+    ))
+  )
+  at <- match("Age by smoking:", out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("age", "Yes"))
+  out <- .ix_rows(table_regression(
+    fit,
+    labels = c("age:smoker" = "Age by smoking", "age:smokerYes" = "Row")
+  ))
+  expect_identical(out[match("Age by smoking:", out) + 1L], "Row")
+  tb <- table_regression(fit)
+  b <- format(round(stats::coef(fit)[["age:smokerYes"]], 2), nsmall = 2)
+  expect_identical(inline(tb, "age:smokerYes"), b)
+  expect_identical(inline(tb, "age:smoker", "age:smokerYes"), b)
+  keys <- c("variable", "level", ".row_role")
+  df <- as.data.frame(tb)
+  blk <- df[df$variable %in% "age:smoker", keys]
+  expect_identical(blk$level, c(NA, "age:smokerYes"))
+  expect_identical(blk$.row_role, c("factor_header", "level"))
+  num <- df[df$variable %in% "x:z", keys]
+  expect_identical(nrow(num), 1L)
+  expect_true(is.na(num$level))
+  # Flat: the same keys, without the header row.
+  fl <- as.data.frame(table_regression(fit, factor_layout = "flat"))
+  blk <- fl[fl$variable %in% "age:smoker", keys]
+  expect_identical(blk$level, "age:smokerYes")
+  body <- as_structured(tb)$body
+  expect_identical(
+    body$.level[body$.variable %in% "age:smoker"],
+    c(NA, "age:smokerYes")
+  )
+})
+
+test_that("order moves an interaction block whole, and tidy() follows", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  set.seed(5)
+  d <- data.frame(
+    age = stats::rnorm(150, 40, 10),
+    x = stats::rnorm(150),
+    g3 = factor(sample(c("a", "b", "c"), 150, TRUE))
+  )
+  d$y <- d$age / 10 + stats::rnorm(150)
+  fit <- lm(y ~ age * g3 + x, data = d)
+  tb <- table_regression(fit, order = c("x", "age:g3c"))
+  out <- .ix_rows(tb)
+  expect_identical(
+    out[1:5],
+    c(
+      "(Intercept)",
+      "x",
+      paste0(.ix("age", "g3"), ":"),
+      .ix("age", "b"),
+      .ix("age", "c")
+    )
+  )
+  expect_identical(
+    broom::tidy(tb)$term,
+    c("(Intercept)", "x", "age:g3b", "age:g3c", "age", "g3b", "g3c")
+  )
+  lg <- table_regression(fit, order = c("x", "age:g3c"), output = "long")
+  expect_identical(
+    unique(lg$term),
+    c("(Intercept)", "x", "age:g3b", "age:g3c", "age", "g3a", "g3b", "g3c")
+  )
+})
+
+test_that("the header's test matches car::Anova() and drop1()", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  fit <- lm(mpg ~ hp * cyl + wt, data = .ix_data())
+  head_of <- function(x, col) {
+    df <- as.data.frame(x)
+    v <- df[[col]][df$variable %in% "hp:cyl" & df$.row_role == "factor_header"]
+    expect_length(v, 1L)
+    v
+  }
+  for (type in c("II", "III")) {
+    ref <- car::Anova(fit, type = if (type == "II") 2 else 3)
+    got <- head_of(
+      table_regression(
+        fit,
+        show_columns = c("b", "partial_f"),
+        partial_type = type
+      ),
+      "F"
+    )
+    expect_equal(got, ref["hp:cyl", "F value"], tolerance = 1e-8, label = type)
+  }
+  set.seed(4)
+  d <- data.frame(
+    x = stats::rnorm(300),
+    f = factor(sample(c("u", "v", "w"), 300, TRUE))
+  )
+  d$yb <- stats::rbinom(300, 1, stats::plogis(0.5 * d$x))
+  gl <- stats::glm(yb ~ x * f, family = stats::binomial, data = d)
+  df <- as.data.frame(table_regression(
+    gl,
+    show_columns = c("b", "partial_chi2")
+  ))
+  chi <- names(df)[startsWith(names(df), "χ²")][[1L]]
+  got <- df[[chi]][df$variable %in% "x:f" & df$.row_role == "factor_header"]
+  expect_length(got, 1L)
+  ref <- stats::drop1(gl, test = "Chisq")
+  expect_equal(got, ref["x:f", "LRT"], tolerance = 1e-6)
+})
+
+test_that("each class heads its interaction with a factor", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("survey")
+  set.seed(4)
+  n <- 300
+  d <- data.frame(
+    x = stats::rnorm(n),
+    g = factor(sample(c("a", "b"), n, TRUE)),
+    st = factor(sample(c("s1", "s2"), n, TRUE))
+  )
+  d$yb <- stats::rbinom(n, 1, stats::plogis(0.5 * d$x))
+  d$t <- stats::rexp(n, exp(0.3 * d$x))
+  d$ev <- stats::rbinom(n, 1, 0.8)
+  d$yo <- cut(d$x + stats::rnorm(n), 4, ordered_result = TRUE)
+  d$yc <- stats::rpois(n, exp(0.3 * d$x)) * stats::rbinom(n, 1, 0.7)
+  d$p <- stats::plogis(0.3 * d$x + stats::rnorm(n, 0, 0.5))
+  has_block <- function(fit, head, row) {
+    out <- .ix_rows(table_regression(fit))
+    at <- match(paste0(head, ":"), out)
+    expect_false(is.na(at), label = head)
+    expect_identical(out[at + 1L], row)
+    out
+  }
+  has_block(
+    survival::coxph(survival::Surv(t, ev) ~ x * g + strata(st), data = d),
+    .ix("x", "g"),
+    .ix("x", "b")
+  )
+  has_block(
+    survival::coxph(survival::Surv(t, ev) ~ x + x:strata(st), data = d),
+    .ix("x", "strata(st)"),
+    .ix("x", "s2")
+  )
+  has_block(
+    MASS::polr(yo ~ x * g, data = d, Hess = TRUE),
+    .ix("x", "g"),
+    .ix("x", "b")
+  )
+  out <- has_block(
+    pscl::zeroinfl(yc ~ x * g | x * g, data = d),
+    .ix("x", "g"),
+    .ix("x", "b")
+  )
+  expect_true(.ix("x", "g: b") %in% out)
+  out <- has_block(
+    betareg::betareg(p ~ x * g | x * g, data = d),
+    .ix("x", "g"),
+    .ix("x", "b")
+  )
+  expect_true(.ix("x", "g: b") %in% out)
+  des <- suppressWarnings(survey::svydesign(ids = ~1, data = d))
+  has_block(
+    survey::svyglm(yb ~ x * g, design = des, family = stats::quasibinomial()),
+    .ix("x", "g"),
+    .ix("x", "b")
+  )
+})
+
+test_that("haven labels name the parts; rms splines and selection keep their names", {
+  skip_on_cran()
+  skip_if_not_installed("haven")
+  skip_if_not_installed("rms")
+  skip_if_not_installed("sampleSelection")
+  set.seed(4)
+  n <- 300
+  d <- data.frame(
+    x = stats::rnorm(n),
+    z = stats::rnorm(n),
+    g = factor(sample(c("a", "b"), n, TRUE))
+  )
+  d$p <- stats::plogis(0.3 * d$x + stats::rnorm(n, 0, 0.5))
+  d$h <- haven::as_factor(haven::labelled(
+    sample(1:2, n, TRUE),
+    c(Low = 1, High = 2),
+    label = "Level"
+  ))
+  attr(d$x, "label") <- "Exposure"
+  out <- .ix_rows(table_regression(lm(p ~ x * h, data = d), labels = TRUE))
+  at <- match(paste0(.ix("Exposure", "Level"), ":"), out)
+  expect_false(is.na(at))
+  expect_identical(out[at + 1L], .ix("Exposure", "High"))
+  out <- .ix_rows(table_regression(rms::ols(p ~ rms::rcs(x, 4) * g, data = d)))
+  expect_true(all(c("x:gb", "x':gb", "x'':gb") %in% out))
+  d$sel <- stats::rbinom(n, 1, stats::plogis(0.5 + d$x)) == 1
+  d$ys <- d$x + stats::rnorm(n)
+  ss <- sampleSelection::selection(sel ~ z * g, ys ~ x * g, data = d)
+  out <- .ix_rows(table_regression(ss))
+  expect_true("x:gb" %in% out)
+  expect_false(any(grepl("\u00D7", out, fixed = TRUE)))
 })

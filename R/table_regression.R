@@ -999,9 +999,9 @@
 #'   those models via the AME column instead. Note that the displayed
 #'   CI is the link-scale CI with exponentiated endpoints (Wald or
 #'   profile per `ci_method`), so it is asymmetric around the ratio
-#'   and cannot be reconstructed as `estimate ± q × SE`; the
+#'   and cannot be reconstructed as `estimate ± q \u00D7 SE`; the
 #'   delta-method SE follows the Stata convention (`[R] logistic`,
-#'   Methods and formulas: `se(OR) = OR × se(b)`) and the log-scale
+#'   Methods and formulas: `se(OR) = OR \u00D7 se(b)`) and the log-scale
 #'   CI endpoints carry the uncertainty more faithfully than this SE.
 #'   The footer states the SE scale and the CI asymmetry whenever an
 #'   SE column is displayed. It also names what a displayed intercept
@@ -1230,8 +1230,10 @@
 #'   in `keep`, that sets the order of the rows: the terms a pattern
 #'   selects come first, in the order of the patterns (a term selected by
 #'   several takes the place of the first), then the other terms, in the
-#'   order of the model. A factor or a term of several columns moves
-#'   whole, its header included. `order` reorders within each block of
+#'   order of the model. A factor, a term of several columns and an
+#'   interaction with a factor move whole, header included, to the place
+#'   of the first pattern that selects one of their rows, and their rows
+#'   keep their order. `order` reorders within each block of
 #'   coefficients that `keep` filters (the coefficients, each component
 #'   block, the smooth terms, the error terms); the blocks stay in their
 #'   place. A multinomial model shown in rows groups the categories under
@@ -1590,8 +1592,8 @@
 #'
 #'   The names are model identifiers, not display text: the outcome, the
 #'   term labels of [stats::terms()] (`"age"`, `"sex"`, `"age:sex"`, a
-#'   factor's term naming its header, an interaction's term its row when
-#'   it has one row and its header when it has several), and the
+#'   factor's term naming its header, an interaction's term its header
+#'   when a factor enters it and its row otherwise), and the
 #'   coefficient names
 #'   (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the spelling
 #'   of `lm()`, `"sexMale"` for rms's `"sex=Male"` and `"age:sexMale"`
@@ -1623,14 +1625,25 @@
 #'   An interaction row is named from its parts, joined by the
 #'   multiplication sign: each variable by its label under
 #'   `labels = TRUE` and by its name otherwise, each factor level as on
-#'   its own row (`age` and the level `Male` give the row "age", sign,
-#'   "Male"). An interaction with a factor that leaves several rows heads
-#'   them, as a factor heads its levels, and its header carries the
-#'   values of the whole term (a partial F or chi-square test, a partial
-#'   effect size). A label given to the term or to the row wins. The sign
-#'   is the label `label_interaction_sep` of [spicy_labels()], which
-#'   `options(spicy.labels)` replaces (`" x "` where the sign cannot be
-#'   shown). Only the display changes: `keep`, `drop`, `order`,
+#'   its own row. An interaction a factor (or a logical or character
+#'   variable) enters is grouped as a factor is, even with one row: a
+#'   header names the term ("age", sign, "sex:") and carries the values
+#'   of the whole term (a partial F or chi-square test, a partial effect
+#'   size), and each coefficient is a row under it ("age", sign, "Male").
+#'   An interaction of numeric variables is one row ("age", sign,
+#'   "income"). Under `factor_layout = "flat"` there is no header, and
+#'   each row is named from the coefficient names of its parts
+#'   (from `age` and `sexMale`). A label given to the term names the
+#'   header (the row of an interaction of numeric variables, or of a
+#'   single row under `"flat"`), and a label given to the row wins for
+#'   that row. The sign is the label `label_interaction_sep` of
+#'   [spicy_labels()], which `options(spicy.labels)` replaces (`" x "`
+#'   where the sign cannot be shown). The separator is free text, its
+#'   spaces included: the default has ordinary spaces, so the row is
+#'   searched and copied without an invisible character, and a no-break
+#'   space (`"\u00A0"`) on either side keeps a line from breaking there.
+#'   Only the display changes: `keep`,
+#'   `drop`, `order`,
 #'   [inline()], [tidy.spicy_regression_table()] and
 #'   `output = "long"` read the coefficient names (`"age:sexMale"`). The
 #'   interactions of a `brms` fit, of an `i()` term of `fixest`, of a
@@ -4341,7 +4354,12 @@ table_regression <- function(
   # coefficient name of the table warns, and is left out, as in the
   # descriptive tables (`.warn_unknown_label_names()`), once the rows are
   # aligned (below).
-  var_labs <- .reg_variable_labels(labels, models, frames)
+  var_labs <- .reg_variable_labels(
+    labels,
+    models,
+    frames,
+    grouped = identical(factor_layout, "grouped")
+  )
   # A table of outcomes: the label of each block, and the outcomes the
   # note names its models by.
   ob_labs <- .reg_outcome_block_labels(frames, var_labs$terms)

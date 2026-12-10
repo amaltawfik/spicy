@@ -3362,8 +3362,9 @@ output_word <- function(
 #'   header) is `NA`.
 #' * `body$.variable` -- source variable of the row: the factor name on
 #'   a factor header / level / reference row, the interaction term
-#'   (`"hp:cyl"`) on the header and rows of an interaction block, the
-#'   term otherwise, and the fit-statistic token (`"nobs"`, `"r2"`,
+#'   (`"hp:cyl"`) on the header and rows of an interaction a factor
+#'   enters or of several rows (an interaction block), the term
+#'   otherwise, and the fit-statistic token (`"nobs"`, `"r2"`,
 #'   `"fixed_effects"`, ...) on a fit-statistic row.
 #' * `body$.level` -- the factor level as the model names it (or the
 #'   coefficient name, `"hp:cyl8"`, on a row of an interaction block,

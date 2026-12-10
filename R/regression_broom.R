@@ -222,11 +222,13 @@ glance.spicy_regression_table <- function(x, ...) {
 #' the same table as a tibble.
 #'
 #' `level` holds the level as the model names it, never the text the row
-#' displays. An interaction whose rows sit under a header has the term as
-#' `variable` (`"hp:cyl"`) and the coefficient name as `level`
-#' (`"hp:cyl8"`); an interaction of one row has the coefficient name as
-#' `variable`. The coefficient name of a row is so its `level` in an
-#' interaction block, its `variable` on a coefficient row, and its
+#' displays. An interaction that a factor enters, or that has several
+#' rows (`poly(hp, 2):wt`), has the term as `variable` (`"hp:cyl"`) and
+#' the coefficient name as `level` (`"hp:cyl8"`), under
+#' `factor_layout = "flat"` too, where it has no header row; an
+#' interaction of numeric variables (`"hp:wt"`) has the coefficient name
+#' as `variable` and no `level`. The coefficient name of a row is so its
+#' `level` in an interaction, its `variable` on a coefficient row, and its
 #' `variable` followed by its `level` (`"cyl8"`) on a level row of a
 #' factor under the default contrasts.
 #'
