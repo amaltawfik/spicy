@@ -127,7 +127,7 @@ test_that("several unknown arguments of a screen are named together", {
       foo = 1,
       bar = 2
     ),
-    "Unknown arguments passed to `table_regression()` through `...`: `foo`, `bar`.",
+    "Unknown arguments of `table_regression_uv()`: `foo`, `bar`.",
     fixed = TRUE,
     class = "spicy_invalid_input"
   )

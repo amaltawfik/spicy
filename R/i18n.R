@@ -738,6 +738,8 @@
   # covariates beside adjusted ones, and the range of the N, the models
   # fitted on data of their own.
   note_outcomes_unadjusted = "Unadjusted.",
+  note_outcomes_adjusted_stratified = "Adjusted for %s; stratified by %s.",
+  note_outcomes_stratified = "Stratified by %s.",
   note_outcomes_random_effects = "Random effects: %s.",
   note_outcomes_fitted_varying_n = "Each model is fit on its own sample; n varies by outcome (%s).",
   # The type footer's same-family plural ("Linear regression models.").

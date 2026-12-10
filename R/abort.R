@@ -749,6 +749,17 @@ resolve_cluster <- function(
   if (is.null(cluster)) {
     return(NULL)
   }
+  # A table of outcomes from fitted models reads the clusters in the data
+  # of each model, when the frame of that model is built
+  # (.screen_cluster_for_fit()).
+  if (
+    inherits(fit, "spicy_outcomes_screen") &&
+      isTRUE(fit$fitted) &&
+      (inherits(cluster, "formula") ||
+        (is.character(cluster) && length(cluster) == 1L))
+  ) {
+    return(cluster)
+  }
   # A design-based fit has the clusters of its design: `cluster` is
   # ignored with a warning (validate_cluster_lists()), so a formula or a
   # column name is not looked up. A design variable the model does not

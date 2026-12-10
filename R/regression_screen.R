@@ -13,6 +13,7 @@
   dot_names,
   n_dots,
   own_args,
+  fun = "table_regression_uv",
   layout_msg = c(
     "`layout` does not apply to a univariable screen: the screen is one table.",
     "i" = "Stack several screens with `table_stack()`."
@@ -60,11 +61,13 @@
   spicy_abort(
     c(
       sprintf(
-        "Unknown argument%s passed to `table_regression()` through `...`: %s.",
+        "Unknown argument%s of `%s()`: %s.",
         if (length(bad) > 1L) "s" else "",
+        fun,
         paste0("`", bad, "`", collapse = ", ")
       ),
-      hints
+      hints,
+      "i" = "The arguments of `...` go to `table_regression()`, each by its full name."
     ),
     class = "spicy_invalid_input",
     call = call
@@ -615,8 +618,28 @@
 
 
 # The bundle-level cluster vector has one value per row of the data;
-# each fit wants one per row of its OWN estimation sample.
-.screen_cluster_for_fit <- function(cluster, fit) {
+# each fit wants one per row of its OWN estimation sample. A formula or a
+# column name (a table of fitted models) is read in the data of each
+# model; a variable that model's data lacks is refused, naming `who`.
+.screen_cluster_for_fit <- function(cluster, fit, who = NULL) {
+  if (
+    inherits(cluster, "formula") ||
+      (is.character(cluster) && length(cluster) == 1L)
+  ) {
+    return(withCallingHandlers(
+      resolve_cluster(cluster, fit, call = NULL),
+      spicy_error = function(e) {
+        spicy_abort(
+          sprintf(
+            "`cluster` cannot be read in the data of the model for `%s`.",
+            who
+          ),
+          class = "spicy_invalid_input",
+          parent = e
+        )
+      }
+    ))
+  }
   if (!is.null(cluster) && is.atomic(cluster)) {
     om <- stats::na.action(fit)
     if (!is.null(om) && length(cluster) != .uv_fit_n(fit)) {

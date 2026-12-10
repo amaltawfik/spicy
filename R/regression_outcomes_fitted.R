@@ -53,6 +53,22 @@
   is_surv <- function(e) {
     is.call(e) && deparse1(e[[1L]]) %in% c("Surv", "survival::Surv")
   }
+  # Models joined by `c()` are merged into the list of their components.
+  if (is.call(expr) && deparse1(expr[[1L]]) %in% c("c", "base::c")) {
+    joined <- lapply(as.list(expr)[-1L], function(e) {
+      tryCatch(rlang::eval_tidy(e, env = env), error = function(err) NULL)
+    })
+    if (any(vapply(joined, .outcomes_is_model, logical(1)))) {
+      spicy_abort(
+        c(
+          "The models of `outcomes` are joined by `c()`, which merges their components.",
+          "i" = "Put them in a list: `outcomes = list(Death = m1, \"Systolic BP\" = m2)`."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+  }
   items <- if (
     is.call(expr) && deparse1(expr[[1L]]) %in% c("list", "base::list")
   ) {
@@ -71,9 +87,33 @@
       }
       tryCatch(
         rlang::eval_tidy(items[[i]], env = env),
-        error = function(e) NULL
+        error = function(e) {
+          structure(list(error = e), class = "spicy_eval_failed")
+        }
       )
     })
+    # An element that cannot be evaluated (an object that does not exist,
+    # a fit that fails, a package that is not installed) is named, with
+    # the error it raised. A list of `Surv()` expressions is read later.
+    failed <- vapply(values, inherits, logical(1), "spicy_eval_failed")
+    if (any(failed) && !any(surv)) {
+      i <- which(failed)[1L]
+      nm <- names(items)[i]
+      spicy_abort(
+        sprintf(
+          "The element %s of `outcomes` cannot be evaluated.",
+          if (is.null(nm) || is.na(nm) || !nzchar(nm)) {
+            sprintf("%d", i)
+          } else {
+            sprintf("`%s`", nm)
+          }
+        ),
+        class = "spicy_invalid_input",
+        parent = values[[i]]$error,
+        call = call
+      )
+    }
+    values[failed] <- list(NULL)
     is_model <- vapply(values, .outcomes_is_model, logical(1))
     if (!any(is_model)) {
       return(NULL)
@@ -208,7 +248,10 @@
 }
 
 # The exposure of a list of models, without data to select it from: its
-# name, unquoted or as a string, or a string held in an object.
+# name, unquoted or as a string. A bare name is the exposure itself, even
+# when an object of that name holds a string (`exposure = e` names `e`);
+# a string held in an object is injected (`exposure = !!e`), or given by
+# a call that evaluates to it (`exposure = vars[1]`).
 .outcomes_fitted_exposure <- function(quo, call = rlang::caller_env()) {
   expr <- rlang::quo_get_expr(quo)
   if (rlang::is_symbol(expr)) {
@@ -237,6 +280,11 @@
 # that can be read.
 .outcomes_fit_term_labels <- function(fit) {
   tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
+  # The terms of a GAM name the variables of its smooths (`age`); its
+  # formula names the smooths (`s(age)`), as the user wrote them.
+  if (inherits(fit, "gam")) {
+    tt <- NULL
+  }
   # flic and flac keep the names of their coefficients as `terms`, which
   # carry no term labels: their formula does.
   if (is.null(attr(tt, "term.labels"))) {
@@ -258,10 +306,12 @@
 # The exposure in each model: a term of its own, entered once, as it is.
 # Absent, transformed (`log(dose)`), or also in an interaction or another
 # term: refused, naming the model. Returns, per model, the other terms
-# (its covariates).
+# (its covariates). `held` is the string an object named like the exposure
+# holds where the function was called, for the hint of the refusal.
 .outcomes_check_fitted_exposure <- function(
   fits,
   exposure,
+  held = NULL,
   call = rlang::caller_env()
 ) {
   out <- vector("list", length(fits))
@@ -304,6 +354,12 @@
           who,
           other[1L]
         )
+      } else if (exposure %in% .outcomes_zero_part_labels(fits[[k]])) {
+        sprintf(
+          "The exposure `%s` is in the zero part of the model for `%s` only, not in its count part.",
+          exposure,
+          who
+        )
       } else {
         sprintf(
           "The exposure `%s` is not a term of the model for `%s`.",
@@ -311,9 +367,20 @@
           who
         )
       }
+      inject <- if (
+        is.character(held) && !exposure %in% bare && held %in% bare
+      ) {
+        sprintf(
+          "`%s` holds \"%s\": write `exposure = !!%s` to name that term.",
+          exposure,
+          held,
+          exposure
+        )
+      }
       spicy_abort(
         c(
           msg,
+          "i" = inject,
           "i" = paste0(
             "The exposure must be a main effect, entered as it is, in every ",
             "model: its row is the one the table shows."
@@ -338,6 +405,62 @@
     out[[k]] <- c(bare[bare != exposure], absorbed)
   }
   out
+}
+
+# The terms of the zero part of a zero-inflated or hurdle model, whose
+# rows the table does not show. Empty for any other model.
+.outcomes_zero_part_labels <- function(fit) {
+  tt <- if (inherits(fit, c("zeroinfl", "hurdle"))) {
+    fit$terms$zero
+  } else if (inherits(fit, "glmmTMB")) {
+    zi <- fit$modelInfo$allForm$ziformula
+    if (inherits(zi, "formula") && length(all.vars(zi)) > 0L) {
+      tryCatch(stats::terms(zi), error = function(e) NULL)
+    }
+  }
+  gsub("`", "", attr(tt, "term.labels") %||% character(0), fixed = TRUE)
+}
+
+# The classes a table of outcomes cannot take, refused by name before
+# their terms are read: a class table_regression() does not support, and
+# a nonlinear model, whose rows are its parameters, not terms.
+.outcomes_refuse_classes <- function(fits, call = rlang::caller_env()) {
+  for (k in seq_along(fits)) {
+    fit <- fits[[k]]
+    who <- names(fits)[k]
+    if (inherits(fit, "nls")) {
+      spicy_abort(
+        c(
+          sprintf(
+            "The model for `%s` is an `nls` fit: its rows are its parameters, not terms, and none of them is the row of an exposure.",
+            who
+          ),
+          "i" = "Pass that model to `table_regression()`."
+        ),
+        class = "spicy_unsupported",
+        call = call
+      )
+    }
+    if (!.has_as_regression_frame_method(fit)) {
+      spicy_abort(
+        c(
+          sprintf(
+            "The model for `%s` is of class `%s`, which `table_regression()` does not support.",
+            who,
+            class(fit)[1L]
+          ),
+          "i" = paste0(
+            "Supported model classes: ",
+            paste(.supported_models_registry()$class, collapse = ", "),
+            "."
+          )
+        ),
+        class = "spicy_unsupported",
+        call = call
+      )
+    }
+  }
+  invisible(NULL)
 }
 
 # Bayesian and frequentist models in one table: one interval column
@@ -418,6 +541,7 @@
   user_call
 ) {
   .outcomes_check_fitted(fits, call = call_env)
+  .outcomes_refuse_classes(fits, call = call_env)
   exposure_name <- .outcomes_fitted_exposure(exposure_quo, call = call_env)
   if (exposure_name %in% names(fits)) {
     spicy_abort(
@@ -429,9 +553,18 @@
       call = call_env
     )
   }
+  # A name that holds a string where the function was called: the refusal
+  # of an exposure that is no term says how to inject it.
+  held <- if (rlang::is_symbol(rlang::quo_get_expr(exposure_quo))) {
+    tryCatch(rlang::eval_tidy(exposure_quo), error = function(e) NULL)
+  }
+  if (!(is.character(held) && length(held) == 1L && !is.na(held))) {
+    held <- NULL
+  }
   covariates <- .outcomes_check_fitted_exposure(
     fits,
     exposure_name,
+    held = held,
     call = call_env
   )
   # A Bayesian table has no p-value: the default columns leave it out,
@@ -469,7 +602,13 @@
       call = call_env
     )
   }
-  vars <- unique(c(exposure_name, unlist(covariates)))
+  # The variables of a stratum, of a frailty and of an interaction between
+  # covariates are named in the note by their labels.
+  vars <- unique(c(
+    exposure_name,
+    unlist(covariates),
+    unlist(lapply(unlist(covariates), .outcomes_term_parts))
+  ))
   .warn_unknown_names("note_labels", names(note_labels), vars)
   noted <- .outcomes_fitted_labels(vars, fits, labels, note_labels)
   names(noted) <- vars
@@ -699,30 +838,77 @@
 # ("Death, Relapse: Adjusted for age and sex."), and "Unadjusted." for a
 # model without covariates beside adjusted ones.
 .outcomes_fitted_design <- function(bundle, frames) {
-  sets <- lapply(bundle$covariates_by_fit, function(v) {
-    unname(bundle$covariates_note[v])
-  })
+  lab <- function(v) {
+    x <- unname(bundle$covariates_note[v])
+    if (length(x) != 1L || is.na(x)) .reg_untick(v) else x
+  }
+  # A term is named by its label, an interaction of covariates by the
+  # labels of its variables, joined as the rows of an interaction are
+  # ("sex \u00D7 dose"), any other term as it is written (`s(age)`).
+  display <- function(t) {
+    own <- unname(bundle$covariates_note[t])
+    if (identical(.outcomes_term_kind(t), "interaction") && identical(own, t)) {
+      return(paste(
+        vapply(.outcomes_term_parts(t), lab, character(1)),
+        collapse = spicy_str("label_interaction_sep")
+      ))
+    }
+    lab(t)
+  }
+  # A stratum of a Cox model is no covariate: the model is stratified by
+  # it. A frailty is a random effect, said with the grouping factors.
   adjust <- vapply(
-    sets,
-    function(s) {
-      if (length(s) == 0L) {
-        spicy_str("note_outcomes_unadjusted")
+    bundle$covariates_by_fit,
+    function(v) {
+      kind <- vapply(v, .outcomes_term_kind, character(1), USE.NAMES = FALSE)
+      adj <- vapply(
+        v[kind %in% c("term", "interaction")],
+        display,
+        character(1),
+        USE.NAMES = FALSE
+      )
+      strata <- unique(unlist(lapply(
+        v[kind == "strata"],
+        .outcomes_term_parts
+      )))
+      strata <- vapply(strata, lab, character(1), USE.NAMES = FALSE)
+      if (length(adj) > 0L && length(strata) > 0L) {
+        spicy_fmt(
+          "note_outcomes_adjusted_stratified",
+          .join_and(adj),
+          .join_and(strata)
+        )
+      } else if (length(strata) > 0L) {
+        spicy_fmt("note_outcomes_stratified", .join_and(strata))
+      } else if (length(adj) > 0L) {
+        spicy_fmt("note_outcomes_adjusted_for", .join_and(adj))
       } else {
-        spicy_fmt("note_outcomes_adjusted_for", .join_and(s))
+        spicy_str("note_outcomes_unadjusted")
       }
     },
     character(1)
   )
-  if (all(lengths(sets) == 0L)) {
+  if (all(adjust == spicy_str("note_outcomes_unadjusted"))) {
     adjust[] <- NA_character_
   }
   groups <- vapply(
-    frames,
-    function(fr) {
-      vc <- fr$info$random_effects$variance_components
+    seq_along(frames),
+    function(k) {
+      vc <- frames[[k]]$info$random_effects$variance_components
       g <- if (is.data.frame(vc)) {
         unique(as.character(vc$group[vc$group != "Residual"]))
       }
+      v <- bundle$covariates_by_fit[[k]]
+      frail <- v[vapply(v, .outcomes_term_kind, character(1)) == "frailty"]
+      g <- unique(c(
+        g,
+        vapply(
+          unlist(lapply(frail, .outcomes_term_parts)),
+          lab,
+          character(1),
+          USE.NAMES = FALSE
+        )
+      ))
       g <- g[!is.na(g) & nzchar(g)]
       if (length(g) == 0L) {
         NA_character_
@@ -739,6 +925,38 @@
       .outcomes_lines_by_outcome(groups, bundle$outcomes)
     ),
     collapse = " "
+  )
+}
+
+# The kind of a covariate term of a fitted model: the stratum of a Cox
+# model (`strata(sex)`), a shared frailty (`frailty(site)`), an
+# interaction of covariates (`sex:dose`), or a term as it is written.
+.outcomes_term_kind <- function(term) {
+  if (grepl("^(survival::)?strata\\(", term)) {
+    "strata"
+  } else if (grepl("^(survival::)?frailty(\\.[A-Za-z]+)?\\(", term)) {
+    "frailty"
+  } else if (
+    grepl(":", term, fixed = TRUE) && !grepl("(", term, fixed = TRUE)
+  ) {
+    "interaction"
+  } else {
+    "term"
+  }
+}
+
+# The variables a stratum, a frailty or an interaction names; none for
+# any other term.
+.outcomes_term_parts <- function(term) {
+  switch(
+    .outcomes_term_kind(term),
+    strata = ,
+    frailty = tryCatch(
+      all.vars(str2lang(term)),
+      error = function(e) character(0)
+    ),
+    interaction = strsplit(term, ":", fixed = TRUE)[[1L]],
+    character(0)
   )
 }
 

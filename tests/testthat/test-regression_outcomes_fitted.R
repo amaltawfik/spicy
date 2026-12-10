@@ -431,9 +431,12 @@ test_that("the arguments of table_regression() for one table go through", {
   )
   td <- broom::tidy(tbl)
   expect_equal(nrow(td), 3L)
+  # The raw p of each model's own table, adjusted by p.adjust().
+  raw <- vapply(m, function(f) .of_rows(f, "trtDrug")$p.value, numeric(1))
+  expect_equal(td$p_unadjusted, unname(raw), tolerance = 1e-12)
   expect_equal(
     td$p.value,
-    stats::p.adjust(td$p_unadjusted, "holm"),
+    unname(stats::p.adjust(raw, "holm")),
     tolerance = 1e-12
   )
   # The rows of the table are its outcomes.
@@ -694,6 +697,9 @@ test_that("a model with one exposure row per outcome level is refused", {
 
 test_that("Bayesian and frequentist models are not mixed", {
   skip_on_cran()
+  # An object of the class alone: the refusal reads the class. The table
+  # of Bayesian models (no p column by default) has no test here: the
+  # Stan toolchain of the test machine does not fit models.
   d <- .of_data()
   fake <- structure(list(), class = c("stanreg", "glm", "lm"))
   expect_error(
@@ -725,8 +731,18 @@ test_that("a variance one model of the list refuses names the models", {
 
 # Each class fixture twice in the list, under two names, the exposure its
 # first main-effect term: the row of each outcome is the exposure row of
-# the fixture's own table_regression(), cell by cell, or the table is
-# refused by a classed error. Never a base error.
+# the fixture's own table_regression(), cell by cell. The fixtures a table
+# of outcomes refuses are listed with the class of their refusal: one row
+# per outcome level (multinom), alternatives (mlogit), terms that cannot
+# be read (selection), parameters (nls), and an exposure that is not a
+# term of the second stage (feols_iv, whose first term is instrumented).
+.of_refused <- c(
+  multinom = "spicy_unsupported",
+  mlogit = "spicy_unsupported",
+  selection = "spicy_unsupported",
+  nls = "spicy_unsupported",
+  feols_iv = "spicy_invalid_input"
+)
 for (id in names(.CLASS_FIXTURES)) {
   local({
     fx_id <- id
@@ -746,10 +762,11 @@ for (id in names(.CLASS_FIXTURES)) {
         ))),
         error = function(e) e
       )
-      if (inherits(out, "error")) {
-        expect_s3_class(out, "spicy_error")
+      if (fx_id %in% names(.of_refused)) {
+        expect_s3_class(out, .of_refused[[fx_id]])
         return(invisible())
       }
+      expect_s3_class(out, "spicy_regression_table")
       td <- broom::tidy(out)
       td <- td[
         td$outcome == "first" & td$estimate_type == "B" & !is.na(td$estimate),
@@ -823,4 +840,342 @@ test_that("a column only some models have leaves the others' cells empty", {
   td <- broom::tidy(tbl)
   expect_true(any(td$estimate_type == "rmst" & td$outcome == "Event"))
   expect_false(any(td$estimate_type == "rmst" & td$outcome == "Death"))
+})
+
+
+# ---- 6. After the audit ----------------------------------------------------
+
+test_that("cluster is read in the data of each model", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  d <- .of_data()
+  # Two models fitted on different data, `site` a term of the first only.
+  m <- list(
+    A = stats::lm(sbp ~ trt + age + site, d),
+    B = stats::glm(death ~ trt + age, binomial, d[d$sex == "F", ])
+  )
+  for (cl in list(~site, "site")) {
+    tbl <- table_regression_outcomes(
+      outcomes = m,
+      exposure = trt,
+      vcov = "CR1",
+      cluster = cl,
+      p_adjust = "none"
+    )
+    td <- broom::tidy(tbl)
+    expect_equal(nrow(td), 2L)
+    for (k in seq_along(m)) {
+      one <- broom::tidy(table_regression(
+        m[[k]],
+        vcov = "CR1",
+        cluster = ~site
+      ))
+      one <- one[one$term == "trtDrug", ]
+      expect_equal(nrow(one), 1L)
+      expect_equal(td$estimate[k], one$estimate, tolerance = 1e-10)
+      expect_equal(td$std.error[k], one$std.error, tolerance = 1e-10)
+      expect_equal(td$p.value[k], one$p.value, tolerance = 1e-10)
+    }
+  }
+  expect_match(
+    attr(tbl, "note", exact = TRUE),
+    "clusters by site",
+    fixed = TRUE
+  )
+  d3 <- d
+  d3$site <- NULL
+  expect_error(
+    table_regression_outcomes(
+      outcomes = list(A = m$A, B = stats::lm(sbp ~ trt + age, d3)),
+      exposure = trt,
+      vcov = "CR1",
+      cluster = ~site
+    ),
+    "`cluster` cannot be read in the data of the model for `B`.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("an element that cannot be evaluated is named with its error", {
+  skip_on_cran()
+  d <- .of_data()
+  m1 <- stats::lm(sbp ~ trt + age, d)
+  err <- tryCatch(
+    table_regression_outcomes(
+      outcomes = list(A = m1, B = spicy_no_such_object_xyz),
+      exposure = trt
+    ),
+    error = function(e) e
+  )
+  expect_s3_class(err, "spicy_invalid_input")
+  expect_match(
+    conditionMessage(err),
+    "The element `B` of `outcomes` cannot be evaluated.",
+    fixed = TRUE
+  )
+  expect_match(
+    conditionMessage(err$parent),
+    "spicy_no_such_object_xyz",
+    fixed = TRUE
+  )
+  # A fit that fails, every element failing: the first is named.
+  err <- tryCatch(
+    table_regression_outcomes(
+      outcomes = list(
+        A = stats::lm(sbp ~ spicy_no_such_var_xyz, d),
+        B = spicy_no_such_object_xyz
+      ),
+      exposure = trt
+    ),
+    error = function(e) e
+  )
+  expect_s3_class(err, "spicy_invalid_input")
+  expect_match(conditionMessage(err), "The element `A`", fixed = TRUE)
+  expect_false(is.null(err$parent))
+  # An object of models that does not exist, without data.
+  err <- tryCatch(
+    table_regression_outcomes(
+      outcomes = spicy_no_such_list_xyz,
+      exposure = trt
+    ),
+    error = function(e) e
+  )
+  expect_s3_class(err, "spicy_invalid_input")
+  expect_match(
+    conditionMessage(err$parent),
+    "spicy_no_such_list_xyz",
+    fixed = TRUE
+  )
+})
+
+test_that("a missing exposure is refused in both forms", {
+  skip_on_cran()
+  d <- .of_data()
+  m <- list(
+    A = stats::lm(sbp ~ trt + age, d),
+    B = stats::lm(sbp ~ trt, d)
+  )
+  expect_error(
+    table_regression_outcomes(outcomes = m),
+    "`exposure` is required.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(d, outcomes = c(sbp, age)),
+    "`exposure` is required.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("a nonlinear model and a class without a table are refused by class", {
+  skip_on_cran()
+  d <- .of_data()
+  m1 <- stats::lm(sbp ~ trt + age, d)
+  nl <- stats::nls(
+    sbp ~ a + b * age,
+    data = d,
+    start = list(a = 100, b = 0.5)
+  )
+  expect_error(
+    table_regression_outcomes(outcomes = list(A = m1, B = nl), exposure = age),
+    "its rows are its parameters, not terms",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+  expect_error(
+    table_regression_outcomes(
+      outcomes = list(A = m1, B = stats::t.test(1:10)),
+      exposure = trt
+    ),
+    "The model for `B` is of class `htest`",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("model_labels is refused in both forms", {
+  skip_on_cran()
+  d <- .of_data()
+  m <- list(
+    A = stats::lm(sbp ~ trt + age, d),
+    B = stats::lm(sbp ~ trt, d)
+  )
+  for (ml in list("X", c("x", "y"))) {
+    expect_error(
+      table_regression_outcomes(
+        outcomes = m,
+        exposure = trt,
+        model_labels = ml
+      ),
+      "`model_labels` does not apply to `table_regression_outcomes()`.",
+      fixed = TRUE,
+      class = "spicy_invalid_input"
+    )
+  }
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = c(sbp, age),
+      exposure = trt,
+      model_labels = "X"
+    ),
+    "name them in `outcomes`",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("the refusals say what to do with a list of fitted models", {
+  skip_on_cran()
+  d <- .of_data()
+  m1 <- stats::lm(sbp ~ trt + age, d)
+  m2 <- stats::lm(sbp ~ trt, d)
+  expect_error(
+    table_regression_outcomes(outcomes = c(A = m1, B = m2), exposure = trt),
+    "joined by `c()`",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      outcomes = list(A = m1, B = m2),
+      exposure = trt,
+      show_columns = c("b", "ame")
+    ),
+    "Pass each model to `table_regression()` for its AME.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      outcomes = list(A = m1, B = m2),
+      exposure = trt,
+      robust = TRUE
+    ),
+    "Unknown argument of `table_regression_outcomes()`: `robust`.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  # A bare name is the exposure itself; the refusal says how to inject a
+  # string an object of that name holds.
+  e <- "trt"
+  expect_error(
+    table_regression_outcomes(outcomes = list(A = m1, B = m2), exposure = e),
+    "`e` holds \"trt\": write `exposure = !!e`",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  td <- broom::tidy(table_regression_outcomes(
+    outcomes = list(A = m1, B = m2),
+    exposure = !!e
+  ))
+  expect_identical(td$term, c("trtDrug", "trtDrug"))
+})
+
+test_that("an exposure in the zero part only says where it is", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  d <- .class_fixture_data()
+  zi <- pscl::zeroinfl(zcnt ~ z | x, data = d)
+  expect_error(
+    table_regression_outcomes(
+      outcomes = list(a = zi, b = stats::glm(cnt ~ x, poisson, d)),
+      exposure = x
+    ),
+    "in the zero part of the model for `a` only",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("the note names strata, smooths and interactions as the model has them", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("mgcv")
+  d <- .of_data()
+  d$dose <- stats::rnorm(nrow(d))
+  m <- list(
+    Event = survival::coxph(
+      survival::Surv(time, event) ~ trt + age + survival::strata(sex),
+      d
+    ),
+    Strata = survival::coxph(
+      survival::Surv(time, event) ~ trt + survival::strata(sex),
+      d
+    ),
+    Frailty = survival::coxph(
+      survival::Surv(time, event) ~ trt + age + survival::frailty(site),
+      d
+    ),
+    Smooth = mgcv::gam(sbp ~ trt + s(age) + s(dose), data = d),
+    Inter = stats::lm(sbp ~ trt + sex * dose, d),
+    Spline = stats::lm(sbp ~ trt + splines::ns(age, 3), d)
+  )
+  note <- attr(
+    suppressWarnings(table_regression_outcomes(
+      outcomes = m,
+      exposure = trt,
+      labels = c(sex = "Sex", dose = "Dose")
+    )),
+    "note",
+    exact = TRUE
+  )
+  expect_match(
+    note,
+    "Event: adjusted for age; stratified by Sex.",
+    fixed = TRUE
+  )
+  expect_match(note, "Strata: stratified by Sex.", fixed = TRUE)
+  expect_match(note, "Frailty: random effects: site.", fixed = TRUE)
+  expect_match(note, "Smooth: adjusted for s(age) and s(dose)", fixed = TRUE)
+  expect_match(
+    note,
+    "Inter: adjusted for Sex, Dose, and Sex \u00D7 Dose.",
+    fixed = TRUE
+  )
+  expect_match(note, "Spline: adjusted for splines::ns(age, 3).", fixed = TRUE)
+  expect_no_match(note, "strata(", fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  note <- attr(
+    table_regression_outcomes(outcomes = m[1:2], exposure = trt),
+    "note",
+    exact = TRUE
+  )
+  expect_match(
+    note,
+    "Event\u00A0: ajust\u00E9 sur age, stratifi\u00E9 selon sex.",
+    fixed = TRUE
+  )
+})
+
+test_that("the sentence of the one GEE of a mixed list names its outcome", {
+  skip_on_cran()
+  skip_if_not_installed("geepack")
+  d <- .of_data()
+  d <- d[order(d$site), ]
+  m <- list(
+    G = geepack::geeglm(
+      death ~ trt + age,
+      id = site,
+      family = stats::binomial(),
+      data = d,
+      corstr = "exchangeable"
+    ),
+    B = stats::glm(death ~ trt + age, binomial, d)
+  )
+  note <- attr(
+    table_regression_outcomes(outcomes = m, exposure = trt),
+    "note",
+    exact = TRUE
+  )
+  expect_match(note, "G: GEE working correlation: exchangeable", fixed = TRUE)
+  # One GEE alone keeps its sentence bare.
+  expect_match(
+    attr(table_regression(m$G), "note", exact = TRUE),
+    "GEE working correlation: exchangeable",
+    fixed = TRUE
+  )
 })

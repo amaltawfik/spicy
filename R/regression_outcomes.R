@@ -158,7 +158,8 @@
 #'
 #' # Refused
 #' `nested`, `layout`, `keep`, `drop`, `order`, `factor_layout = "flat"`,
-#' `fit_stats_layout = "note"`, `add_rows`, `outcome_labels`, `standardized`, the AME columns,
+#' `fit_stats_layout = "note"`, `add_rows`, `model_labels`, `outcome_labels`,
+#' `standardized`, the AME columns,
 #' `show_columns = "none"` and a survey design are refused, each with
 #' what to do instead; so are an exposure that is also an outcome or a
 #' covariate, and a single outcome (use [table_regression()]).
@@ -225,12 +226,15 @@
 #'   `cluster`, `ci_level`, `digits`, `output`, ...), each by its full
 #'   name: an unknown or abbreviated name is an error. `nested`, `layout`,
 #'   `keep`, `drop`, `order`, `factor_layout = "flat"`,
-#'   `fit_stats_layout = "note"`, `add_rows`, `outcome_labels` and
+#'   `fit_stats_layout = "note"`, `add_rows`, `model_labels`,
+#'   `outcome_labels` and
 #'   `standardized` do not apply to a table of outcomes and are refused.
 #'   `df` sets the distribution of the tests of every model;
 #'   `df = "residual"` takes the residual df of each fit.
 #'   `cluster` must be a single vector with one value per row of `data`;
-#'   it is aligned to each model's own estimation sample.
+#'   it is aligned to each model's own estimation sample. With a list of
+#'   fitted models, it is a formula or a column name, read in each model's
+#'   data.
 #' @param note_labels A named character vector giving the exposure (in
 #'   the title) and the covariates (in the note) a label of their own. The
 #'   outcomes are named in the rows and take none.
@@ -325,6 +329,7 @@ table_regression_outcomes <- function(
     names(as.list(substitute(list(...)))[-1L]),
     ...length(),
     names(formals(table_regression_outcomes)),
+    fun = "table_regression_outcomes",
     layout_msg = c(
       paste0(
         "`layout` does not apply to `table_regression_outcomes()`: ",
@@ -333,6 +338,15 @@ table_regression_outcomes <- function(
       "i" = "Stack several tables with `table_stack()`."
     )
   )
+  if (missing(exposure)) {
+    spicy_abort(
+      c(
+        "`exposure` is required.",
+        "i" = "Name the term whose row each outcome shows, e.g. `exposure = treatment`."
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
   method_supplied <- !missing(method)
   family_supplied <- !missing(family)
   # A list of fitted models: the models carry their data, covariates,
@@ -354,7 +368,7 @@ table_regression_outcomes <- function(
     .check_note_labels_arg(note_labels)
     validate_logical_scalar(show_intercept, "show_intercept")
     dots <- list(...)
-    .outcomes_refuse_args(dots, show_columns)
+    .outcomes_refuse_args(dots, show_columns, fitted = TRUE)
     return(.outcomes_from_fits(
       fitted,
       rlang::enquo(exposure),
@@ -374,6 +388,18 @@ table_regression_outcomes <- function(
     ))
   }
   if (missing(data)) {
+    # An `outcomes` that cannot be evaluated says why, whatever it was
+    # meant to be (a list of models held in an object, a fit).
+    oq <- rlang::enquo(outcomes)
+    why <- if (!rlang::quo_is_missing(oq)) {
+      tryCatch(
+        {
+          rlang::eval_tidy(oq)
+          NULL
+        },
+        error = function(e) e
+      )
+    }
     spicy_abort(
       c(
         "`data` is required.",
@@ -382,7 +408,8 @@ table_regression_outcomes <- function(
           "fitted models as `outcomes`."
         )
       ),
-      class = "spicy_invalid_input"
+      class = "spicy_invalid_input",
+      parent = why
     )
   }
   .check_data_frame(data, "table_regression_outcomes")
@@ -927,6 +954,7 @@ table_regression_outcomes <- function(
 .outcomes_refuse_args <- function(
   dots,
   show_columns,
+  fitted = FALSE,
   call = rlang::caller_env()
 ) {
   refuse <- function(msg, hint) {
@@ -963,7 +991,11 @@ table_regression_outcomes <- function(
   if (is.character(show_columns) && any(.AME_COLUMN_TOKENS %in% show_columns)) {
     refuse(
       "Average marginal effects are not available in `table_regression_outcomes()`.",
-      "Fit the models and pass them to `table_regression()` for their AME."
+      if (fitted) {
+        "Pass each model to `table_regression()` for its AME."
+      } else {
+        "Fit the models and pass them to `table_regression()` for their AME."
+      }
     )
   }
   if (isTRUE(dots$nested)) {
@@ -994,6 +1026,15 @@ table_regression_outcomes <- function(
     refuse(
       "`factor_layout = \"flat\"` is not available for `table_regression_outcomes()`.",
       "A factor exposure is shown as one block of levels per outcome."
+    )
+  }
+  if (!is.null(dots$model_labels)) {
+    refuse(
+      "`model_labels` does not apply to `table_regression_outcomes()`.",
+      paste0(
+        "Its rows are its outcomes: name them in `outcomes` ",
+        "(`list(Death = m1)`) or rename them with `labels`."
+      )
     )
   }
   if (!is.null(dots$outcome_labels)) {
@@ -1081,7 +1122,11 @@ as_regression_frame.spicy_outcomes_screen <- function(
       bundle$fits[[k]],
       model_id = model_id,
       vcov = vcov,
-      cluster = .screen_cluster_for_fit(cluster, bundle$fits[[k]]),
+      cluster = .screen_cluster_for_fit(
+        cluster,
+        bundle$fits[[k]],
+        who = bundle$outcomes[[k]]
+      ),
       boot_n = boot_n,
       ci_level = ci_level,
       ci_method = ci_method,

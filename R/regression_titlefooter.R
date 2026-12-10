@@ -954,6 +954,18 @@ capitalize_first <- function(s) {
   )
 }
 
+# The sentence of the one model of a table that says it. In a table of
+# outcomes from fitted models it names its outcome ("G: GEE working
+# correlation: ..."), as every sentence of one model of several does; any
+# other table keeps it bare, as before.
+.lone_model_text <- function(frames, idx, text) {
+  if (length(frames) > 1L && isTRUE(frames[[idx]]$info$extras$outcome_line)) {
+    .model_line(frames, idx, text)
+  } else {
+    text
+  }
+}
+
 # A sentence after the outcome of a table of fitted models, "Death:
 # adjusted for age.", takes a lower-case initial (lowercase_first(), which
 # keeps an acronym), as the sentences by model of the inference do. The
@@ -2895,7 +2907,11 @@ build_gee_footer_block_from_frames <- function(frames, decimal_mark = ".") {
   }
 
   if (length(per_model) == 1L) {
-    return(per_model[[1L]]$text)
+    return(.lone_model_text(
+      frames,
+      per_model[[1L]]$idx,
+      per_model[[1L]]$text
+    ))
   }
   lines <- vapply(
     per_model,
