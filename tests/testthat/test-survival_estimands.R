@@ -1224,3 +1224,98 @@ test_that("rows the fit dropped: clusters and subjects are drawn on the rows it 
     tolerance = 1e-10
   )
 })
+
+test_that("a fit with `subset` gets the columns of the fit on the filtered data", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- tibble::as_tibble(.est_small())
+  d$age[c(3L, 50L)] <- NA
+  min_age <- 50
+  f <- survival::Surv(futime, death) ~ sex + age
+  sub <- survival::coxph(f, data = d, subset = age > min_age)
+  pre <- survival::coxph(f, data = d[!is.na(d$age) & d$age > min_age, ])
+  a <- .est_boot_rows(sub)
+  b <- .est_boot_rows(pre)
+  expect_gt(nrow(a), 0L)
+  expect_equal(a$estimate, b$estimate, tolerance = 1e-10)
+  expect_equal(a$std.error, b$std.error, tolerance = 1e-10)
+  # Clusters of a robust `vcov`, read on the rows the fit kept.
+  expect_equal(
+    .est_boot_rows(sub, vcov = "CR0", cluster = "cl")$std.error,
+    .est_boot_rows(pre, vcov = "CR0", cluster = "cl")$std.error,
+    tolerance = 1e-10
+  )
+  # Fitted inside a function, the subset on a variable of that function.
+  local_fit <- (function(dl) {
+    lo <- 50
+    survival::coxph(
+      survival::Surv(futime, death) ~ sex + age,
+      data = dl,
+      subset = age > lo
+    )
+  })(d)
+  expect_equal(
+    .est_boot_rows(local_fit)$estimate,
+    b$estimate,
+    tolerance = 1e-10
+  )
+})
+
+test_that("a `subset` the recovery cannot reproduce is refused with what to do", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  f <- survival::Surv(futime, death) ~ sex + age
+  keep <- d$age > 50
+  fit <- survival::coxph(f, data = d, subset = keep)
+  d <- d[-1L, ]
+  err <- expect_error(
+    spicy:::.coxph_estimand_data(fit),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "without `subset =`", fixed = TRUE)
+  # Without `subset`, the advice is to refit.
+  fit2 <- survival::coxph(f, data = d)
+  d <- d[-1L, ]
+  err <- expect_error(
+    spicy:::.coxph_estimand_data(fit2),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "Refit the model", fixed = TRUE)
+})
+
+test_that("a `subset` whose variable is out of reach is refused with what to do", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_small()
+  env <- new.env()
+  env$lo <- 50
+  fits <- local(
+    list(
+      survival::coxph(
+        survival::Surv(futime, death) ~ sex + age,
+        data = d,
+        subset = age > lo
+      ),
+      survival::survreg(
+        survival::Surv(futime, death) ~ sex + age,
+        data = d,
+        subset = age > lo
+      )
+    ),
+    envir = env
+  )
+  rm("lo", envir = env)
+  for (fit in fits) {
+    err <- expect_error(
+      table_regression(
+        fit,
+        show_columns = c("b", "rmst"),
+        tau = 120,
+        boot_n = 5L
+      ),
+      class = "spicy_invalid_input"
+    )
+    expect_match(conditionMessage(err), "without `subset =`", fixed = TRUE)
+  }
+})

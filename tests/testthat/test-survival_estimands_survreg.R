@@ -191,3 +191,38 @@ test_that("survreg data recovery fails loudly when the data is gone or stale", {
     class = "spicy_invalid_input"
   )
 })
+
+
+test_that("a survreg fit with `subset` gets the columns of the filtered data", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .aft_lung()
+  min_age <- 55
+  f <- survival::Surv(time, status) ~ age + ecog
+  sub <- survival::survreg(f, data = d, subset = age > min_age)
+  pre <- survival::survreg(f, data = d[d$age > min_age, ])
+  cols <- function(fit) {
+    set.seed(31)
+    out <- as.data.frame(table_regression(
+      fit,
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 500,
+      at_time = 365,
+      boot_n = 10,
+      output = "long"
+    ))
+    out[out$estimate_type %in% c("rmst", "risk_diff"), ]
+  }
+  a <- cols(sub)
+  b <- cols(pre)
+  expect_gt(nrow(a), 0L)
+  expect_equal(a$estimate, b$estimate, tolerance = 1e-10)
+  expect_equal(a$std.error, b$std.error, tolerance = 1e-10)
+  # A numeric subset selects rows by position, as in model.frame().
+  idx <- which(d$age > min_age)
+  by_idx <- survival::survreg(f, data = d, subset = idx)
+  expect_identical(
+    nrow(spicy:::.survreg_estimand_data(by_idx)),
+    length(idx)
+  )
+})

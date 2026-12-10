@@ -63,19 +63,85 @@
   # Guard against a silent mismatch between the recovered rows and the
   # fit (e.g. the data frame changed since fitting).
   if (nrow(data) != as.integer(fit$n[length(fit$n)])) {
-    spicy_abort(
-      c(
-        "The recovered data does not match the fitted sample.",
-        "i" = sprintf(
-          "Recovered %d complete rows; the fit used %d.",
-          nrow(data),
-          as.integer(fit$n[length(fit$n)])
-        )
-      ),
-      class = "spicy_invalid_input"
-    )
+    .estimand_abort_rows(fit, nrow(data), as.integer(fit$n[length(fit$n)]))
   }
   data
+}
+
+# The refusal of recovered data whose rows are not those of the fit, with
+# what to do: fit on data filtered beforehand when the call has a
+# `subset` the recovery could not reproduce, refit otherwise.
+.estimand_abort_rows <- function(fit, n_data, n_fit) {
+  spicy_abort(
+    c(
+      "The recovered data does not match the fitted sample.",
+      "i" = sprintf(
+        "Recovered %d complete rows; the fit used %d.",
+        n_data,
+        n_fit
+      ),
+      "i" = if (!is.null(fit$call$subset)) {
+        paste0(
+          "Fit the model on the data already filtered (`data = ",
+          "d[keep, ]`), without `subset =`."
+        )
+      } else {
+        paste0(
+          "The data frame was probably modified after the model was ",
+          "fitted. Refit the model, or build the table before changing ",
+          "the data."
+        )
+      }
+    ),
+    class = "spicy_invalid_input"
+  )
+}
+
+# The rows of `data` the `subset` of the call keeps, evaluated as
+# model.frame() evaluates it: in the data, then in the environment of the
+# formula, a missing value of a logical subset dropping its row. `data`
+# unchanged when the call has no `subset`, or when it gives neither a
+# logical of one value per row nor positions (the concordance check then
+# refuses). A `subset` that cannot be evaluated here is refused.
+.estimand_apply_subset <- function(fit, data) {
+  s <- fit$call$subset
+  if (is.null(s)) {
+    return(data)
+  }
+  keep <- tryCatch(
+    eval(s, data, environment(stats::formula(fit))),
+    error = function(e) .estimand_abort_subset(fit, e)
+  )
+  if (is.logical(keep) && length(keep) == nrow(data)) {
+    return(data[!is.na(keep) & keep, , drop = FALSE])
+  }
+  if (is.numeric(keep) && !anyNA(keep)) {
+    return(data[keep, , drop = FALSE])
+  }
+  data
+}
+
+# The refusal of a `subset` of the model call that cannot be evaluated
+# where the table is made (a variable removed, or local to a function the
+# formula was not built in): the rows of the fit cannot be found again.
+.estimand_abort_subset <- function(fit, e) {
+  spicy_abort(
+    c(
+      sprintf(
+        paste0(
+          "RMST / risk-difference columns need the rows the fit kept, and ",
+          "its `subset = %s` cannot be evaluated here."
+        ),
+        deparse1(fit$call$subset)
+      ),
+      "x" = conditionMessage(e),
+      "i" = paste0(
+        "Fit the model on the data already filtered (`data = ",
+        "d[keep, ]`), without `subset =`."
+      )
+    ),
+    class = "spicy_invalid_input"
+  )
 }
 
 # The column of the recovered data that holds the weights of the fit.
@@ -92,6 +158,7 @@
 # (.estimand_boot_mode()). An unweighted fit, and one whose weights are
 # all 1, get no column and take the unweighted path unchanged.
 .estimand_keep_fitted_rows <- function(fit, data, fvars) {
+  data <- .estimand_apply_subset(fit, data)
   keep <- stats::complete.cases(data[,
     intersect(fvars, names(data)),
     drop = FALSE
@@ -173,7 +240,15 @@
       class = "spicy_invalid_input"
     )
   }
-  y <- stats::model.response(stats::model.frame(fit))
+  y <- tryCatch(
+    stats::model.response(stats::model.frame(fit)),
+    error = function(e) {
+      if (is.null(fit$call$subset)) {
+        stop(e)
+      }
+      .estimand_abort_subset(fit, e)
+    }
+  )
   if (!inherits(y, "Surv") || ncol(y) != 2L) {
     spicy_abort(
       c(
@@ -534,17 +609,7 @@
   }
   data <- .estimand_keep_fitted_rows(fit, data, all.vars(stats::formula(fit)))
   if (nrow(data) != length(fit$linear.predictors)) {
-    spicy_abort(
-      c(
-        "The recovered data does not match the fitted sample.",
-        "i" = sprintf(
-          "Recovered %d complete rows; the fit used %d.",
-          nrow(data),
-          length(fit$linear.predictors)
-        )
-      ),
-      class = "spicy_invalid_input"
-    )
+    .estimand_abort_rows(fit, nrow(data), length(fit$linear.predictors))
   }
   data
 }
