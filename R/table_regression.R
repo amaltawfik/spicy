@@ -1197,6 +1197,21 @@
 #' @param drop Character vector of regexes. Coefficient rows
 #'   matching any pattern are removed, with the exemptions of `keep`.
 #'   Mutually exclusive with `keep`. Default `NULL`.
+#' @param order Character vector of term names or regexes, matched as
+#'   in `keep`, that sets the order of the rows: the terms a pattern
+#'   selects come first, in the order of the patterns (a term selected by
+#'   several takes the place of the first), then the other terms, in the
+#'   order of the model. A factor or a term of several columns moves
+#'   whole, its header included. `order` reorders within each block of
+#'   coefficients that `keep` filters (the coefficients, each component
+#'   block, the smooth terms, the error terms); the blocks stay in their
+#'   place. A multinomial model shown in rows groups the categories under
+#'   each term: the term moves with all of them. The intercept, the thresholds and the random effects are
+#'   exempt, as from `keep`: `intercept_position` places the intercept,
+#'   and a pattern that selects the intercept and nothing else is an
+#'   error. `order` runs after `keep` and `drop` and changes neither. A
+#'   pattern that selects no term is told as under `keep`. Default
+#'   `NULL` (the order of the model).
 #' @param show_intercept Whether to display the intercept row.
 #'   Default `TRUE` (APA convention). Hide via `FALSE`. The row shows
 #'   only when a displayed column has a value for it (not in a table of
@@ -2010,6 +2025,7 @@ table_regression <- function(
   show_columns = NULL,
   keep = NULL,
   drop = NULL,
+  order = NULL,
   show_intercept = TRUE,
   show_thresholds = TRUE,
   show_components = TRUE,
@@ -3015,6 +3031,7 @@ table_regression <- function(
     )
   }
   validate_keep_drop(keep, drop)
+  validate_order_arg(order)
   validate_logical_scalar(exponentiate, "exponentiate")
   validate_model_labels(model_labels, models)
   # Step 22b: the labels the columns will actually carry, resolved and
@@ -4303,8 +4320,15 @@ table_regression <- function(
   filter_terms <- unique(
     .reg_filter_terms(aligned$coefs_aligned, aligned$coef_terms)
   )
+  # The patterns of `order` are judged against the rows before `keep` and
+  # `drop` filter them, by the driver of a stacked table against every
+  # panel.
+  order_seen <- .reg_order_seen(aligned)
   if (!is.null(panel_req)) {
     .reg_panel$terms <- c(.reg_panel$terms, list(filter_terms))
+    .reg_panel$order_seen <- c(.reg_panel$order_seen, list(order_seen))
+  } else {
+    .reg_check_order_patterns(order, order_seen)
   }
   # The warning on a name of `labels` that names nothing lists the terms
   # the warning of `keep` lists, which the models name and the reader may
@@ -4327,6 +4351,7 @@ table_regression <- function(
     drop = drop,
     warn = is.null(panel_req)
   )
+  aligned <- apply_order(aligned, order)
   # The error terms each selection model still shows, for the note that
   # defines them. A selection model alone shows them under its first
   # equation group.
@@ -4406,11 +4431,16 @@ table_regression <- function(
     if (sel_mixed) {
       bare <- ifelse(ca$model_id %in% exploded_ids, bare, ca$term)
     }
-    ad$coefs_aligned <- ca[
-      bare %in% unique(aligned$coefs_aligned$term),
-      ,
-      drop = FALSE
-    ]
+    kept <- bare %in% unique(aligned$coefs_aligned$term)
+    ad$coefs_aligned <- ca[kept, , drop = FALSE]
+    # The rows in the order the display took under `order`.
+    if (!is.null(order)) {
+      ad$coefs_aligned <- .reg_rows_in_term_order(
+        ad$coefs_aligned,
+        bare[kept],
+        aligned$term_order
+      )
+    }
     ad
   } else {
     # A table of outcomes names each row by its model's coefficient.
@@ -5264,6 +5294,7 @@ table_regression <- function(
   "p_adjust",
   "keep",
   "drop",
+  "order",
   "show_intercept",
   "show_thresholds",
   "show_components",

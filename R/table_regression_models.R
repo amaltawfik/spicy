@@ -1091,6 +1091,7 @@
   "show_columns",
   "keep",
   "drop",
+  "order",
   "show_intercept",
   "intercept_position",
   "factor_layout",

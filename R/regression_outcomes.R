@@ -127,7 +127,7 @@
 #' outcome, opening with its model's `(Intercept)` row.
 #'
 #' # Refused
-#' `nested`, `layout`, `keep`, `drop`, `factor_layout = "flat"`,
+#' `nested`, `layout`, `keep`, `drop`, `order`, `factor_layout = "flat"`,
 #' `outcome_labels`, `standardized`, the AME columns,
 #' `show_columns = "none"` and a survey design are refused, each with
 #' what to do instead; so are an exposure that is also an outcome or a
@@ -191,7 +191,7 @@
 #' @param ... Passed to [table_regression()] (`exponentiate`, `vcov`,
 #'   `cluster`, `ci_level`, `digits`, `output`, ...), each by its full
 #'   name: an unknown or abbreviated name is an error. `nested`, `layout`,
-#'   `keep`, `drop`, `factor_layout = "flat"`, `outcome_labels` and
+#'   `keep`, `drop`, `order`, `factor_layout = "flat"`, `outcome_labels` and
 #'   `standardized` do not apply to a table of outcomes and are refused.
 #'   `df` sets the distribution of the tests of every model;
 #'   `df = "residual"` takes the residual df of each fit.
@@ -835,17 +835,21 @@ table_regression_outcomes <- function(
       "Its models have different outcomes and are not nested in one another."
     )
   }
-  for (a in intersect(c("keep", "drop"), names(dots))) {
+  for (a in intersect(c("keep", "drop", "order"), names(dots))) {
     if (!is.null(dots[[a]])) {
       refuse(
         sprintf(
           "`%s` does not apply to `table_regression_outcomes()`.",
           a
         ),
-        paste0(
-          "`outcomes` chooses the rows, and the covariates are not shown: ",
-          "the note names them."
-        )
+        if (identical(a, "order")) {
+          "The rows follow the order of `outcomes`: reorder them there."
+        } else {
+          paste0(
+            "`outcomes` chooses the rows, and the covariates are not shown: ",
+            "the note names them."
+          )
+        }
       )
     }
   }

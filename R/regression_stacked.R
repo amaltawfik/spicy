@@ -40,6 +40,7 @@
 .reg_panel$request <- NULL
 .reg_panel$frames <- list()
 .reg_panel$terms <- list()
+.reg_panel$order_seen <- list()
 
 .reg_panel_take <- function() {
   r <- .reg_panel$request
@@ -225,11 +226,13 @@
       .reg_panel$request <- NULL
       .reg_panel$frames <- list()
       .reg_panel$terms <- list()
+      .reg_panel$order_seen <- list()
     },
     add = TRUE
   )
   .reg_panel$frames <- list()
   .reg_panel$terms <- list()
+  .reg_panel$order_seen <- list()
   panels <- vector("list", n)
   for (k in seq_len(n)) {
     .reg_panel$request <- list(
@@ -284,7 +287,8 @@
       ids,
       show_intercept = arg("show_intercept"),
       intercept_position = arg("intercept_position"),
-      reference_style = arg("reference_style")
+      reference_style = arg("reference_style"),
+      order_patterns = arg("order")
     )
   }
   # A `keep` or `drop` pattern that matches no term of any model, once
@@ -294,6 +298,20 @@
   seen <- c(intersect(term_order, seen), setdiff(seen, term_order))
   if (length(.reg_panel$terms) == n) {
     .reg_warn_dead_patterns(seen, arg("keep"), arg("drop"), call = env)
+  }
+  # The patterns of `order`, against the rows of every panel.
+  if (length(.reg_panel$order_seen) == n) {
+    pick <- function(what) {
+      unique(unlist(
+        lapply(.reg_panel$order_seen, `[[`, what),
+        use.names = FALSE
+      ))
+    }
+    .reg_check_order_patterns(
+      arg("order"),
+      list(orderable = pick("orderable"), intercept = pick("intercept")),
+      call = env
+    )
   }
   .reg_emit_gathered(gathered, n, public_call)
   # A token the call names must give a row in one panel at least: the
@@ -462,18 +480,22 @@
   ids,
   show_intercept,
   intercept_position,
-  reference_style
+  reference_style,
+  order_patterns = NULL
 ) {
   bare <- lapply(frames, function(f) {
     f$info$fit_stats <- NULL
     f
   })
-  align_frames(
-    bare,
-    model_ids = ids,
-    show_intercept = show_intercept,
-    intercept_position = intercept_position,
-    reference_style = reference_style
+  apply_order(
+    align_frames(
+      bare,
+      model_ids = ids,
+      show_intercept = show_intercept,
+      intercept_position = intercept_position,
+      reference_style = reference_style
+    ),
+    order_patterns
   )$term_order
 }
 

@@ -268,7 +268,8 @@ apply_keep_drop_filter <- function(
   terms,
   keep = NULL,
   drop = NULL,
-  call = rlang::caller_env()
+  call = rlang::caller_env(),
+  arg = NULL
 ) {
   dead <- character(0)
   for (p in c(keep, drop)) {
@@ -279,7 +280,7 @@ apply_keep_drop_filter <- function(
   if (length(dead) == 0L) {
     return(invisible(NULL))
   }
-  arg <- if (is.null(keep)) "`drop`" else "`keep`"
+  arg <- arg %||% if (is.null(keep)) "`drop`" else "`keep`"
   bad <- dead[!vapply(dead, .is_valid_perl_regex, logical(1))]
   if (length(bad) > 0L) {
     spicy_abort(
@@ -330,4 +331,192 @@ apply_keep_drop_filter <- function(
     hit <- hit | grepl(pattern, terms, perl = TRUE)
   }
   hit
+}
+
+# ---- order ------------------------------------------------------------------
+
+# The blocks whose rows `order` leaves in place, as `keep` and `drop` do:
+# the cut-points of an ordinal model and the random effects.
+.REG_ORDER_FIXED_BLOCKS <- c(.REG_BLOCK_THRESH, .REG_BLOCK_RE)
+
+# The rows of the aligned coefficients as `order` sees them, one per row:
+# the name a pattern matches (`.reg_filter_terms()`, the names of `keep`),
+# the segment the row moves within ("" for the coefficients, the label of
+# its block otherwise), the unit it moves with (a factor with its header
+# and levels, a term of several columns, a univariable fit's intercept
+# with its predictor), and whether it is an intercept or a row of a fixed
+# block, which never move and which no pattern selects. An intercept is
+# a unit of its own, as is a row of a fixed block.
+.reg_order_rows <- function(aligned) {
+  ca <- aligned$coefs_aligned
+  name <- .reg_filter_terms(ca, aligned$coef_terms)
+  ft <- ca$factor_term
+  blk <- .reg_is_block(ft)
+  fixed <- (blk & ft %in% .REG_ORDER_FIXED_BLOCKS) |
+    (ca$estimate_type %in% "vc")
+  # A random intercept ("re::Subject::(Intercept)") is a row of a fixed
+  # block, not an intercept.
+  is_int <- ((ca$is_intercept %in% TRUE) |
+    (blk & endsWith(ca$term, "::(Intercept)"))) &
+    !fixed
+  # A factor and a plain term of the same name are two units: the rows of
+  # a multinomial model's "wt" (its categories under a "wt" header) do not
+  # move with the "wt" row of a linear model beside it.
+  plain <- blk | is.na(ft)
+  owner <- ifelse(plain, ca$term, ft)
+  unit <- paste0(ifelse(plain, "T:", "F:"), owner)
+  # The intercept of a univariable fit ("wt: (Intercept)") follows its
+  # predictor, as it does under `keep`.
+  uv_pred <- sub(": \\(Intercept\\)$", "", ca$term)
+  uv_int <- is_int &
+    is.na(ft) &
+    grepl(": \\(Intercept\\)$", ca$term) &
+    uv_pred %in% owner[!is_int]
+  unit[uv_int] <- unit[!is_int][match(uv_pred[uv_int], owner[!is_int])]
+  alone <- (is_int & !uv_int) | fixed
+  unit[alone] <- paste0("T:", ca$term[alone])
+  data.frame(
+    term = ca$term,
+    name = name,
+    key = paste(ifelse(blk, ft, ""), unit, sep = "\r"),
+    segment = ifelse(blk, ft, ""),
+    is_int = is_int,
+    movable_row = !alone,
+    selectable = !is_int & !fixed,
+    stringsAsFactors = FALSE
+  )
+}
+
+# The names `order` can select in a table (`orderable`) and the names of
+# its intercepts (`intercept`), read before `keep` and `drop` filter the
+# rows: the patterns are judged against them (`.reg_check_order_patterns()`).
+.reg_order_seen <- function(aligned) {
+  if (NROW(aligned$coefs_aligned) == 0L) {
+    return(list(orderable = character(0), intercept = character(0)))
+  }
+  r <- .reg_order_rows(aligned)
+  list(
+    orderable = unique(r$name[r$selectable]),
+    intercept = unique(r$name[r$is_int])
+  )
+}
+
+# A pattern of `order` that selects an intercept and nothing else is
+# refused: `intercept_position` places the intercept. One that selects
+# nothing is told as a pattern of `keep` is (`.reg_warn_dead_patterns()`).
+.reg_check_order_patterns <- function(
+  order_patterns,
+  seen,
+  call = rlang::caller_env()
+) {
+  if (is.null(order_patterns)) {
+    return(invisible(NULL))
+  }
+  hits <- function(p, terms) any(.reg_pattern_hits(p, terms))
+  icpt <- vapply(
+    order_patterns,
+    function(p) !hits(p, seen$orderable) && hits(p, seen$intercept),
+    logical(1)
+  )
+  if (any(icpt)) {
+    bad <- order_patterns[icpt]
+    spicy_abort(
+      c(
+        sprintf(
+          "`order` pattern%s %s select%s the intercept only.",
+          if (length(bad) > 1L) "s" else "",
+          paste(.quote_val(bad), collapse = ", "),
+          if (length(bad) > 1L) "" else "s"
+        ),
+        "i" = paste0(
+          "`order` leaves the intercept in place: ",
+          "`intercept_position = \"last\"` moves it to the bottom."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  .reg_warn_dead_patterns(
+    seen$orderable,
+    keep = order_patterns,
+    call = call,
+    arg = "`order`"
+  )
+}
+
+# Reorder the rows of the aligned coefficients by the patterns of `order`:
+# the units a pattern selects come first, in the order of the patterns (a
+# unit selected by several takes the rank of the first), then the others,
+# in the order of the model. Each segment -- the coefficients, then each
+# block -- is reordered within itself; an intercept and the rows of a
+# fixed block never move ahead of a unit that preceded them. Runs after
+# `keep` and `drop`, on what they left.
+apply_order <- function(aligned, order_patterns = NULL) {
+  if (is.null(order_patterns) || NROW(aligned$coefs_aligned) == 0L) {
+    return(aligned)
+  }
+  r <- .reg_order_rows(aligned)
+  rank_row <- rep(Inf, nrow(r))
+  for (k in rev(seq_along(order_patterns))) {
+    hit <- r$selectable & .reg_pattern_hits(order_patterns[[k]], r$name)
+    rank_row[hit] <- k
+  }
+  if (all(is.infinite(rank_row))) {
+    return(aligned)
+  }
+  term_order <- aligned$term_order
+  tk <- r$key[match(term_order, r$term)]
+  tk[is.na(tk)] <- term_order[is.na(tk)] # nocov -- every term has a row
+  units <- unique(tk)
+  u_rank <- vapply(
+    units,
+    function(u) suppressWarnings(min(rank_row[r$key == u])),
+    numeric(1)
+  )
+  u_move <- vapply(
+    units,
+    function(u) all(r$movable_row[r$key == u]),
+    logical(1)
+  )
+  u_seg <- r$segment[match(units, r$key)]
+  new_units <- units
+  for (s in unique(u_seg)) {
+    idx <- which(u_seg %in% s)
+    # What opens the segment before its first movable unit (the intercept
+    # under `intercept_position = "first"`, the intercept of a block)
+    # stays first; the selected units follow, then every other unit in
+    # its place, an intercept placed last included.
+    first <- match(TRUE, u_move[idx])
+    if (is.na(first)) {
+      next
+    }
+    lead <- idx[seq_len(first - 1L)]
+    rest <- setdiff(idx, lead)
+    sel <- rest[u_move[rest] & is.finite(u_rank[rest])]
+    sel <- sel[order(u_rank[sel], sel)]
+    new_units[idx] <- units[c(lead, sel, setdiff(rest, sel))]
+  }
+  term_order <- unlist(
+    lapply(new_units, function(u) term_order[tk == u]),
+    use.names = FALSE
+  )
+  aligned$term_order <- term_order
+  aligned$coefs_aligned <- .reg_rows_in_term_order(
+    aligned$coefs_aligned,
+    aligned$coefs_aligned$term,
+    term_order
+  )
+  aligned
+}
+
+# The rows of `ca` in the order of `term_order`, by `terms` (one per row:
+# the term itself, or the bare term a row of a multinomial or selection
+# model shows under), the rows of one term keeping their order.
+.reg_rows_in_term_order <- function(ca, terms, term_order) {
+  pos <- match(terms, term_order)
+  ca <- ca[order(pos), , drop = FALSE]
+  ca$order_idx <- match(ca$term, unique(ca$term))
+  rownames(ca) <- NULL
+  ca
 }

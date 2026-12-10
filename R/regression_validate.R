@@ -4476,6 +4476,32 @@ validate_p_adjust <- function(p_adjust, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
+# `order` validation: NULL (the order of the model) or a non-empty
+# character vector with no NA / empty-string elements, as `keep`. A
+# pattern that compiles as no regular expression may still name a term:
+# it is refused once the terms are known (`.reg_check_order_patterns()`).
+validate_order_arg <- function(order, call = rlang::caller_env()) {
+  if (is.null(order)) {
+    return(invisible(NULL))
+  }
+  if (
+    !is.character(order) ||
+      length(order) == 0L ||
+      anyNA(order) ||
+      any(!nzchar(order))
+  ) {
+    spicy_abort(
+      paste0(
+        "`order` must be NULL or a non-empty character vector ",
+        "with no NA or empty-string elements."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 # `keep` / `drop` validation. Each is NULL (no filter) or a non-empty
 # character vector with no NA / empty-string elements. They are
 # mutually exclusive \u2013 supplying both raises an error rather than

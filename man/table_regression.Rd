@@ -23,6 +23,7 @@ table_regression(
   show_columns = NULL,
   keep = NULL,
   drop = NULL,
+  order = NULL,
   show_intercept = TRUE,
   show_thresholds = TRUE,
   show_components = TRUE,
@@ -479,6 +480,22 @@ before filtering. Default \code{NULL} (no filter).}
 \item{drop}{Character vector of regexes. Coefficient rows
 matching any pattern are removed, with the exemptions of \code{keep}.
 Mutually exclusive with \code{keep}. Default \code{NULL}.}
+
+\item{order}{Character vector of term names or regexes, matched as
+in \code{keep}, that sets the order of the rows: the terms a pattern
+selects come first, in the order of the patterns (a term selected by
+several takes the place of the first), then the other terms, in the
+order of the model. A factor or a term of several columns moves
+whole, its header included. \code{order} reorders within each block of
+coefficients that \code{keep} filters (the coefficients, each component
+block, the smooth terms, the error terms); the blocks stay in their
+place. A multinomial model shown in rows groups the categories under
+each term: the term moves with all of them. The intercept, the thresholds and the random effects are
+exempt, as from \code{keep}: \code{intercept_position} places the intercept,
+and a pattern that selects the intercept and nothing else is an
+error. \code{order} runs after \code{keep} and \code{drop} and changes neither. A
+pattern that selects no term is told as under \code{keep}. Default
+\code{NULL} (the order of the model).}
 
 \item{show_intercept}{Whether to display the intercept row.
 Default \code{TRUE} (APA convention). Hide via \code{FALSE}. The row shows

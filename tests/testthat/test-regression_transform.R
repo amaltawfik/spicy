@@ -544,3 +544,258 @@ test_that("the note counts the terms when it reports the term tests", {
     fixed = TRUE
   )
 })
+
+
+# ============================================================================
+# order
+# ============================================================================
+
+# The variables of the coefficient rows of a table, in display order, one
+# per row (a factor's header and levels repeat its name).
+order_vars <- function(tb) {
+  b <- as_structured(tb)$body
+  b$.variable[b$.row_role != "fit_stat"]
+}
+
+test_that("order puts the selected terms first, the others in model order", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + factor(cyl) + hp + qsec, data = mtcars)
+  tb <- table_regression(fit, order = c("hp", "cyl"))
+  expect_identical(
+    unique(order_vars(tb)),
+    c("(Intercept)", "hp", "factor(cyl)", "wt", "qsec")
+  )
+  # The factor moves whole, header and reference row included.
+  v <- order_vars(tb)
+  expect_identical(v[3:6], rep("factor(cyl)", 4L))
+  # keep and drop are untouched, and the machine outputs follow.
+  long <- table_regression(fit, order = c("hp", "cyl"), output = "long")
+  expect_identical(
+    unique(long$term),
+    c(
+      "(Intercept)",
+      "hp",
+      "factor(cyl)4",
+      "factor(cyl)6",
+      "factor(cyl)8",
+      "wt",
+      "qsec"
+    )
+  )
+  df <- table_regression(fit, order = c("hp", "cyl"), output = "data.frame")
+  expect_identical(unique(df$variable[df$.row_role != "fit_stat"]), unique(v))
+})
+
+test_that("order: a term selected by several patterns takes the first", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  tb <- table_regression(fit, order = c("qsec", "^(hp|qsec)$"))
+  expect_identical(order_vars(tb), c("(Intercept)", "qsec", "hp", "wt"))
+  # Within one pattern, the order of the model.
+  tb <- table_regression(fit, order = "^(qsec|hp)$")
+  expect_identical(order_vars(tb), c("(Intercept)", "hp", "qsec", "wt"))
+})
+
+test_that("order leaves the intercept where intercept_position puts it", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  tb <- table_regression(fit, order = "qsec", intercept_position = "last")
+  expect_identical(order_vars(tb), c("qsec", "wt", "hp", "(Intercept)"))
+  # A pattern that selects the intercept and other terms orders the others.
+  tb <- table_regression(fit, order = c("q", "."))
+  expect_identical(order_vars(tb), c("(Intercept)", "qsec", "wt", "hp"))
+  # The intercept alone is refused.
+  expect_error(
+    table_regression(fit, order = "Intercept"),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("order: a pattern that selects nothing is told as under keep", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  expect_warning(
+    table_regression(fit, order = c("hp", "zzz")),
+    class = "spicy_no_match"
+  )
+  expect_error(
+    suppressWarnings(table_regression(fit, order = "(")),
+    class = "spicy_invalid_input"
+  )
+  # Judged on the rows before `keep` filters them: a term `keep` removes
+  # is still a term of the table.
+  expect_no_warning(table_regression(fit, keep = "wt", order = "hp"))
+  tb <- table_regression(fit, drop = "hp", order = "qsec")
+  expect_identical(order_vars(tb), c("(Intercept)", "qsec", "wt"))
+})
+
+test_that("order is validated like keep", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  for (bad in list(character(0), NA_character_, "", 1L)) {
+    expect_error(
+      table_regression(fit, order = bad),
+      class = "spicy_invalid_input"
+    )
+  }
+  expect_warning(
+    table_regression(fit, show_columns = "none", order = "hp"),
+    class = "spicy_ignored_arg"
+  )
+})
+
+test_that("order renders the same rows in every engine", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + hp + qsec, data = mtcars)
+  first_col <- function(x) {
+    x <- as.character(unlist(x))
+    c(
+      hp = match(TRUE, grepl("^\\s*hp", x)),
+      wt = match(TRUE, grepl("^\\s*wt", x))
+    )
+  }
+  before <- function(pos) {
+    expect_false(anyNA(pos))
+    expect_lt(pos[["hp"]], pos[["wt"]])
+  }
+  tb <- table_regression(fit, order = "hp")
+  before(first_col(tb$Variable))
+  out <- capture.output(print(tb))
+  before(first_col(out))
+  skip_if_not_installed("tinytable")
+  before(first_col(table_regression(
+    fit,
+    order = "hp",
+    output = "tinytable"
+  )@data[[1L]]))
+  skip_if_not_installed("gt")
+  before(first_col(table_regression(fit, order = "hp", output = "gt")[[
+    "_data"
+  ]][[1L]]))
+  skip_if_not_installed("flextable")
+  before(first_col(
+    table_regression(fit, order = "hp", output = "flextable")$body$dataset[[1L]]
+  ))
+})
+
+test_that("order moves a multinomial term with its categories", {
+  skip_on_cran()
+  skip_if_not_installed("nnet")
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  mn <- nnet::multinom(factor(cyl) ~ wt + am, data = mtcars, trace = FALSE)
+  # In rows, beside another model: the categories of `am` move under it,
+  # and the multinomial intercepts stay where they were.
+  v <- order_vars(table_regression(list(fit, mn), order = "am"))
+  v <- v[c(TRUE, v[-1L] != v[-length(v)])]
+  expect_identical(v[1:2], c("(Intercept)", "am"))
+  expect_identical(utils::tail(v, 2L), c("(Intercept)", "wt"))
+  # Alone, its categories in columns: the rows and the long output follow.
+  expect_identical(
+    order_vars(table_regression(mn, order = "am")),
+    c("(Intercept)", "am", "wt")
+  )
+  long <- table_regression(mn, order = "am", output = "long")
+  expect_identical(
+    long$term,
+    c("6: (Intercept)", "8: (Intercept)", "6: am", "8: am", "6: wt", "8: wt")
+  )
+})
+
+test_that("order reorders within a component block, its intercept first", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  set.seed(11)
+  d <- data.frame(x = rnorm(200), z = rnorm(200))
+  d$y <- rpois(200, exp(0.5 + 0.2 * d$x)) * rbinom(200, 1, 0.7)
+  fit <- pscl::zeroinfl(y ~ x + z | x + z, data = d)
+  long <- table_regression(fit, order = "z", output = "long")
+  expect_identical(
+    long$term,
+    c(
+      "(Intercept)",
+      "z",
+      "x",
+      "Zero-inflation::(Intercept)",
+      "Zero-inflation::z",
+      "Zero-inflation::x"
+    )
+  )
+})
+
+test_that("order leaves the random effects in place", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(
+    Reaction ~ Days + I(Days^2) + (1 | Subject),
+    data = lme4::sleepstudy
+  )
+  tb <- suppressMessages(table_regression(fit, order = "I\\(Days"))
+  v <- unique(order_vars(tb))
+  expect_identical(v[1:3], c("(Intercept)", "I(Days^2)", "Days"))
+  # A random effect is no term `order` can select.
+  expect_warning(
+    suppressMessages(table_regression(fit, order = "Subject")),
+    class = "spicy_no_match"
+  )
+})
+
+test_that("order moves a univariable fit with its intercept", {
+  skip_on_cran()
+  tb <- table_regression_uv(
+    mtcars,
+    mpg,
+    c(wt, qsec, hp),
+    order = "hp",
+    show_intercept = TRUE
+  )
+  b <- as_structured(tb)$body
+  b <- b[b$.row_role != "fit_stat", , drop = FALSE]
+  expect_identical(
+    b$.variable,
+    c(
+      "hp: (Intercept)",
+      "hp",
+      "wt: (Intercept)",
+      "wt",
+      "qsec: (Intercept)",
+      "qsec",
+      "(Intercept)"
+    )
+  )
+})
+
+test_that("order in a stacked table: each panel, checked once for all", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + hp, data = mtcars)
+  m2 <- lm(mpg ~ qsec + hp, data = mtcars)
+  long <- table_regression(
+    list(A = m1, B = m2),
+    layout = "stacked",
+    order = "hp",
+    output = "long"
+  )
+  expect_identical(
+    long$term[long$model_id == "B"],
+    c("(Intercept)", "hp", "qsec")
+  )
+  # A pattern one panel matches is not dead.
+  expect_no_warning(
+    table_regression(list(A = m1, B = m2), layout = "stacked", order = "wt")
+  )
+  expect_warning(
+    table_regression(list(A = m1, B = m2), layout = "stacked", order = "zz"),
+    class = "spicy_no_match"
+  )
+  expect_error(
+    table_regression(list(A = m1, B = m2), layout = "stacked", order = "Int"),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("order is refused by table_regression_outcomes()", {
+  skip_on_cran()
+  expect_error(
+    table_regression_outcomes(mtcars, c(mpg, qsec), wt, order = "wt"),
+    class = "spicy_invalid_input"
+  )
+})
