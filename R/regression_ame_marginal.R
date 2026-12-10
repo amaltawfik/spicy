@@ -187,6 +187,12 @@
     return(values[1L])
   }
   if (!requested %in% values) {
+    # The condition of the registry cell the fit does not meet.
+    cond <- regmatches(
+      .REG_AME_RE[[cls]],
+      regexpr(paste0(requested, " \\([^)]*\\)"), .REG_AME_RE[[cls]])
+    )
+    cond <- sub("^[^(]*\\((.*)\\)$", "\\1", cond)
     spicy_abort(
       c(
         sprintf(
@@ -194,6 +200,9 @@
           requested,
           cls
         ),
+        "x" = if (length(cond)) {
+          sprintf("It needs a fit with %s.", cond)
+        },
         "i" = sprintf(
           "Available: %s.",
           paste0("\"", values, "\"", collapse = ", ")
@@ -375,40 +384,56 @@
 }
 
 # The Hessian of the deviance of a glmer fit that did not store it,
-# computed numerically on its deviance function; an error that names the
-# other values of `ame_re` when that fails.
+# computed numerically on its deviance function. When that fails, an
+# error that names the cause, the remedy of that cause, and the other
+# values of `ame_re`.
 .ame_re_lme4_hessian <- function(fit, par) {
-  H <- tryCatch(
-    {
-      if (!requireNamespace("numDeriv", quietly = TRUE)) {
-        stop("the 'numDeriv' package is not installed")
-      }
-      if (isTRUE(lme4::getME(fit, "devcomp")$dims[["nAGQ"]] == 0)) {
-        stop("a fit with `nAGQ = 0` does not estimate them jointly")
-      }
-      dd <- stats::update(fit, devFunOnly = TRUE)
-      H <- numDeriv::hessian(dd, unname(par))
-      if (!all(is.finite(H)) || nrow(H) != length(par)) {
-        stop("the deviance function is not one of (theta, beta)")
-      }
-      H
-    },
-    error = function(e) e
-  )
-  if (inherits(H, "error")) {
+  refuse <- function(why, remedy = NULL) {
     spicy_abort(
       c(
         "The marginal AME of this `glmerMod` fit cannot be computed.",
         "x" = paste0(
           "The joint covariance of the fixed effects and the variance ",
           "parameters is not available: ",
-          conditionMessage(H),
+          why,
           "."
         ),
-        "i" = "Use `ame_re = \"zero\"` or `ame_re = \"conditional\"`, or refit with `nAGQ = 1`."
+        "i" = "Use `ame_re = \"conditional\"` or `ame_re = \"zero\"`.",
+        "i" = remedy
       ),
       class = "spicy_invalid_input"
     )
+  }
+  if (isTRUE(lme4::getME(fit, "devcomp")$dims[["nAGQ"]] == 0)) {
+    refuse(
+      "a fit with `nAGQ = 0` does not estimate them jointly",
+      "Or refit with `nAGQ = 1`."
+    )
+  }
+  if (!spicy_pkg_available("numDeriv")) {
+    refuse(
+      "its Hessian was not stored and the numDeriv package is not installed",
+      "Or install numDeriv."
+    )
+  }
+  dd <- tryCatch(stats::update(fit, devFunOnly = TRUE), error = function(e) e)
+  if (inherits(dd, "error")) {
+    refuse(
+      paste0(
+        "its Hessian was not stored, and its deviance function cannot be ",
+        "rebuilt (",
+        conditionMessage(dd),
+        ")"
+      ),
+      paste0(
+        "Or make the data of the fit available again, or refit with ",
+        "`control = glmerControl(calc.derivs = TRUE)`."
+      )
+    )
+  }
+  H <- tryCatch(numDeriv::hessian(dd, unname(par)), error = function(e) NULL)
+  if (is.null(H) || !all(is.finite(H)) || nrow(H) != length(par)) {
+    refuse("its Hessian is not finite")
   }
   H
 }

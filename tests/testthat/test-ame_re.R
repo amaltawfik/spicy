@@ -312,6 +312,39 @@ test_that("a stored Hessian and a recomputed one agree; nAGQ = 0 is refused", {
   expect_no_error(suppressWarnings(
     table_regression(f0, show_columns = c("b", "ame"), ame_re = "zero")
   ))
+  expect_error(
+    .ame_re_parts(f0),
+    "refit with `nAGQ = 1`",
+    class = "spicy_invalid_input"
+  )
+  # One remedy by cause, when the Hessian was not stored.
+  gone <- f2
+  gone@call$data <- quote(a_data_frame_that_does_not_exist)
+  expect_error(
+    .ame_re_parts(gone),
+    "make the data of the fit available again, or refit with `control = glmerControl\\(calc.derivs = TRUE\\)`",
+    class = "spicy_invalid_input"
+  )
+  local({
+    local_mocked_bindings(spicy_pkg_available = function(pkg) FALSE)
+    expect_error(
+      .ame_re_parts(f2),
+      "install numDeriv",
+      class = "spicy_invalid_input"
+    )
+  })
+  local({
+    local_mocked_bindings(
+      hessian = function(func, x, ...) matrix(NA_real_, length(x), length(x)),
+      .package = "numDeriv"
+    )
+    err <- expect_error(
+      .ame_re_parts(f2),
+      "not finite",
+      class = "spicy_invalid_input"
+    )
+    expect_false(grepl("refit", conditionMessage(err)))
+  })
 })
 
 test_that("the values of each class, and the refusals", {
@@ -335,6 +368,12 @@ test_that("the values of each class, and the refusals", {
   expect_error(
     .ame_re_resolve(zi, "marginal"),
     "\"conditional\", \"zero\"",
+    class = "spicy_invalid_input"
+  )
+  # The refusal names the condition the fit does not meet.
+  expect_error(
+    .ame_re_resolve(zi, "marginal"),
+    "It needs a fit with no zero-inflation, hurdle, truncated or ordered family",
     class = "spicy_invalid_input"
   )
   expect_error(
