@@ -126,7 +126,11 @@ indices in \code{body}: the model labels of a multi-model regression
 table, the \code{by} levels of a categorical one (each spanning its
 \code{n} / \verb{\%} pair).
 \item \code{ci_pairs} -- list of \verb{(label, cols)} entries describing each
-CI pair in \code{body}.
+CI pair in \code{body}. Under \code{ci_layout = "joined"} in
+\code{\link[=table_regression]{table_regression()}}, an entry also carries \code{layout} (\code{"joined"}),
+\code{name} (the one column the rendered outputs print, \code{"95\% CI"}),
+\code{brackets} and \code{sep} (the delimiters of the style); its two bounds
+stay numbers in \code{body}.
 \item \code{format_spec} -- global format defaults (decimal mark, digits,
 p-style, CI level, etc.).
 }

@@ -229,8 +229,8 @@
 #' `at_time`, `standardized`, `exponentiate`, `ame_type`, `p_adjust`,
 #' `keep`, `drop`, `show_intercept`, `show_thresholds`,
 #' `show_components`, `intercept_position`, `factor_layout`,
-#' `reference_style`, `reference_label`, `fit_stats_layout`, `show_re`,
-#' `re_scale`, `re_columns`, `re_test`, `re_ci`, `stars`,
+#' `reference_style`, `reference_label`, `fit_stats_layout`, `ci_layout`,
+#' `show_re`, `re_scale`, `re_columns`, `re_test`, `re_ci`, `stars`,
 #' `effect_size_digits`, and `vcov`, `cluster` and `boot_n` unless
 #' `nested = TRUE` (where a robust `vcov` gives the Wald change rows).
 #' An information criterion (AIC, BIC, deviance, ...) shown for models

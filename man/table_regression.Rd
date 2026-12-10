@@ -34,6 +34,7 @@ table_regression(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
+  ci_layout = c("split", "joined"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -687,6 +688,27 @@ Under \code{nested = TRUE} the change rows carry their degrees of
 freedom (\code{F-change} prints \code{7.29 (2, 28)}), which widens the \code{B}
 column in the \code{"first_col"} layout; \code{"merged"} spans them over
 the model's columns in the engines that merge.}
+
+\item{ci_layout}{How a confidence (or credible) interval is set out, for
+every interval of the table (\code{ci}, \code{ame_ci}, \code{rmst_ci},
+\code{risk_diff_ci}, and those of the partial effect sizes):
+\itemize{
+\item \code{"split"} (default): two columns, \code{LL} and \code{UL}, under the
+label of the interval, in \code{tinytable}, \code{gt}, \code{flextable}, \code{word},
+\code{excel}, \code{clipboard} and \code{data.frame}.
+\item \code{"joined"}: one column, the cell the console prints,
+\verb{[0.98, 1.54]}, its brackets and separator those of the style
+(\code{spicy_style(ci_brackets = , ci_sep = )}). The cell is text in
+\code{excel} and in \code{data.frame}, whose column is named after the
+interval (\code{"95\% CI"}).
+}
+The console always prints the interval in one column, whatever the
+layout. \code{output = "long"}, \link[=tidy.spicy_regression_table]{tidy()} and
+\code{\link[=as_structured]{as_structured()}} keep the two bounds as numbers. Set on a table that
+shows no interval, it is ignored with a warning. In \code{\link[=table_stack]{table_stack()}}, a
+\code{"joined"} panel under a \code{"split"} one gets its own header row and
+its columns are matched by position, as for any panels whose columns
+differ.}
 
 \item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
 bottom of the table, above the fit statistics (alone in that block

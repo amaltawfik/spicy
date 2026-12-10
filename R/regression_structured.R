@@ -159,7 +159,12 @@
 #     ),
 #     ci_pairs = list(              # CI pairs in structured cols
 #       list(label = "95% CI", cols = c(ll_idx, ul_idx)),
-#       ...
+#       ...                         # under `ci_layout = "joined"`, also
+#                                   # layout = "joined", name = the one
+#                                   # column the engines lay out ("95%
+#                                   # CI", the console's), brackets =
+#                                   # chr(2) and sep = chr(1) of the
+#                                   # style. The bounds stay numbers.
 #     ),
 #
 #     format_spec = list(           # global format defaults
@@ -507,7 +512,8 @@ build_structured_body <- function(
   stars_map = NULL,
   re_columns = c("est", "se", "ci"),
   fit_only = FALSE,
-  add_rows = NULL
+  add_rows = NULL,
+  ci_layout = "split"
 ) {
   group_factor_levels <- identical(factor_layout, "grouped")
   coefs <- aligned$coefs_aligned
@@ -1184,15 +1190,27 @@ build_structured_body <- function(
   }
 
   # ---- CI pairs ---------------------------------------------------------
+  # Under `ci_layout` other than "split", each pair says how the engines
+  # set it out (`.reg_engine_view()`): `layout`, the column it becomes
+  # (`name`, the column of the console) and the delimiters of the style
+  # in force, kept here because the engines may draw the table after the
+  # call (`table_stack()`). The bounds stay numbers in this view.
   ci_pairs <- list()
   for (e in expanded) {
     if (identical(e$ci_role, .REG_CI_ROLE_LL)) {
       ll_idx <- match(e$name, struct_col_names) + 1L # +1 for Variable
       ul_idx <- match(e$ci_pair, struct_col_names) + 1L
-      ci_pairs[[length(ci_pairs) + 1L]] <- list(
+      pair <- list(
         label = e$ci_label,
         cols = c(ll_idx, ul_idx)
       )
+      if (!identical(ci_layout, "split")) {
+        pair$layout <- ci_layout
+        pair$name <- e$cs$col_name
+        pair$brackets <- .style_ci_brackets()
+        pair$sep <- ci_bracket_separator(decimal_mark)
+      }
+      ci_pairs[[length(ci_pairs) + 1L]] <- pair
     }
   }
 
@@ -2403,11 +2421,31 @@ build_structured_body <- function(
     if (j == 1L) {
       next
     } # Variable column stays as-is
-    body[[j]] <- .pad_decimal_cells(
-      body[[j]],
-      header | merged[, j] | (bottom & .reg_is_text_cell(body[[j]])),
-      decimal_mark
-    )
+    ignore <- header | merged[, j] | (bottom & .reg_is_text_cell(body[[j]]))
+    # An interval in one cell (`ci_layout = "joined"`) aligns its brackets
+    # and both bounds, as in the console (`align_ci_strings()`), among the
+    # joined cells of its column; the other cells pad as numbers.
+    meta <- struct$col_meta[[names(body)[[j]]]]
+    delims <- if (!is.null(meta$ci_joined) || !is.null(meta$row_fmt)) {
+      lapply(seq_len(nrow(body)), function(i) .resolve_cell_fmt(meta, i)$joined)
+    } else {
+      vector("list", nrow(body))
+    }
+    joined <- !vapply(delims, is.null, logical(1)) &
+      !ignore &
+      !is.na(body[[j]]) &
+      nzchar(body[[j]])
+    if (any(joined)) {
+      d <- delims[[which(joined)[[1L]]]]
+      body[[j]][joined] <- align_ci_strings(
+        body[[j]][joined],
+        decimal_mark = decimal_mark,
+        pad_char = intToUtf8(0x2007L), # figure space, as below
+        brackets = d$brackets,
+        sep = d$sep
+      )
+    }
+    body[[j]] <- .pad_decimal_cells(body[[j]], ignore | joined, decimal_mark)
   }
 
   # The merged cells, one group per model and block of fit rows. The
@@ -2573,15 +2611,51 @@ build_structured_body <- function(
 # text as the `suffix` of its format (`row_fmt`, read first by
 # `.resolve_cell_fmt()`): Excel keeps the number and prints the df
 # through its number format, 0.00" (1, 28)", as for a change test.
+#
+# An interval pair of `ci_layout = "joined"` is ONE column too, named as
+# in the console ("95% CI"), headed by the label of its interval and with
+# no pair left: its cells are text, "[0.98, 1.54]" in `display_cells`
+# (`.reg_ci_joined_cells()`), the dash of a reference or undefined cell
+# in `cell_status`, and its values NA. `ci_joined` marks the column with
+# the delimiters of its cells, for the decimal padding
+# (`.pad_for_decimal_align()`).
 .reg_engine_view <- function(struct) {
   meta <- struct$col_meta
   stat_cols <- .reg_test_stat_cols(meta)
-  if (length(stat_cols) == 0L) {
+  joined <- Filter(function(p) identical(p$layout, "joined"), struct$ci_pairs)
+  if (length(stat_cols) == 0L && length(joined) == 0L) {
     return(struct)
   }
   body <- struct$body
   decimal_mark <- struct$format_spec$decimal_mark
   drop <- character(0)
+  shown <- names(.struct_display_body(body))
+  for (p in joined) {
+    ll <- shown[[p$cols[[1L]]]]
+    ul <- shown[[p$cols[[2L]]]]
+    st_ll <- .struct_cell_status(struct, ll)
+    st_ul <- .struct_cell_status(struct, ul)
+    status <- ifelse(nzchar(st_ll), st_ll, st_ul)
+    cells <- .reg_ci_joined_cells(body, ll, ul, meta, status, p, decimal_mark)
+    m <- meta[[ll]]
+    m$ci_role <- NULL
+    m$ci_pair <- NULL
+    m$ci_joined <- list(brackets = p$brackets, sep = p$sep)
+    m$display_cells <- if (any(!is.na(cells))) cells
+    names(body)[names(body) == ll] <- p$name
+    body[[p$name]] <- rep(NA_real_, nrow(body))
+    meta[[p$name]] <- m
+    meta[[ll]] <- NULL
+    struct$cell_status[c(ll, ul)] <- NULL
+    if (any(nzchar(status))) {
+      struct$cell_status[[p$name]] <- status
+    }
+    drop <- c(drop, ul)
+  }
+  struct$ci_pairs <- Filter(
+    function(p) !identical(p$layout, "joined"),
+    struct$ci_pairs
+  )
   for (nm in stat_cols) {
     m <- meta[[nm]]
     disp <- m[["display_cells"]]
@@ -2629,6 +2703,36 @@ build_structured_body <- function(
   struct
 }
 
+# The cells of an interval in one column (`ci_layout = "joined"`), as the
+# console prints them: each bound formatted as in its own column (its
+# precision, the sign of a zero), between the brackets and around the
+# separator the pair carries. NA where the row has no interval to print:
+# a blank cell, or the dash of `status` (a reference level, an undefined
+# bound).
+.reg_ci_joined_cells <- function(
+  body,
+  ll,
+  ul,
+  meta,
+  status,
+  pair,
+  decimal_mark
+) {
+  lo <- body[[ll]]
+  hi <- body[[ul]]
+  out <- rep(NA_character_, nrow(body))
+  for (i in which(!is.na(lo) & !is.na(hi) & !nzchar(status))) {
+    out[[i]] <- paste0(
+      pair$brackets[[1L]],
+      .cell_to_string(lo[[i]], i, meta[[ll]], decimal_mark = decimal_mark),
+      pair$sep,
+      .cell_to_string(hi[[i]], i, meta[[ul]], decimal_mark = decimal_mark),
+      pair$brackets[[2L]]
+    )
+  }
+  out
+}
+
 
 # Resolve the per-cell precision + p_style for column `col_name` at body
 # row index `row_idx`, honoring any fit_stat_overrides recorded by
@@ -2674,7 +2778,11 @@ build_structured_body <- function(
     suffix = suffix,
     # An interval bound, which keeps the sign of a zero. Per row, because
     # a stacked table puts the cells of several panels in one column.
-    bound = !is.null(col_meta_entry$ci_role)
+    bound = !is.null(col_meta_entry$ci_role),
+    # An interval in one cell (`ci_layout = "joined"`): the delimiters of
+    # the cell, which the padding aligns on, NULL elsewhere. Per row, for
+    # the same reason.
+    joined = col_meta_entry$ci_joined
   )
 }
 

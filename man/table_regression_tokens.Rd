@@ -229,8 +229,8 @@ set to other than their default: \code{ci_level}, \code{ci_method}, \code{tau},
 \code{at_time}, \code{standardized}, \code{exponentiate}, \code{ame_type}, \code{p_adjust},
 \code{keep}, \code{drop}, \code{show_intercept}, \code{show_thresholds},
 \code{show_components}, \code{intercept_position}, \code{factor_layout},
-\code{reference_style}, \code{reference_label}, \code{fit_stats_layout}, \code{show_re},
-\code{re_scale}, \code{re_columns}, \code{re_test}, \code{re_ci}, \code{stars},
+\code{reference_style}, \code{reference_label}, \code{fit_stats_layout}, \code{ci_layout},
+\code{show_re}, \code{re_scale}, \code{re_columns}, \code{re_test}, \code{re_ci}, \code{stars},
 \code{effect_size_digits}, and \code{vcov}, \code{cluster} and \code{boot_n} unless
 \code{nested = TRUE} (where a robust \code{vcov} gives the Wald change rows).
 An information criterion (AIC, BIC, deviance, ...) shown for models

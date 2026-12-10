@@ -1014,7 +1014,17 @@ ci_bracket_separator <- function(decimal_mark) {
 # `"[LL, UL]"` or blank / en-dash strings). NA / blank / en-dash
 # cells pass through and are padded to the same total width as
 # the aligned CI cells so the column stays rectangular.
-align_ci_strings <- function(values, decimal_mark = ".", pad_char = " ") {
+#
+# `brackets` and `sep` are the delimiters of the cells: those of the style
+# in force by default, those a cell was built with when the caller knows
+# them (an interval of `ci_layout = "joined"`, `.pad_for_decimal_align()`).
+align_ci_strings <- function(
+  values,
+  decimal_mark = ".",
+  pad_char = " ",
+  brackets = .style_ci_brackets(),
+  sep = ci_bracket_separator(decimal_mark)
+) {
   if (length(values) == 0L) {
     return(character(0))
   }
@@ -1025,12 +1035,10 @@ align_ci_strings <- function(values, decimal_mark = ".", pad_char = " ") {
   # (literal text); escape defensively because a style may set either
   # the separator or the brackets to anything.
   esc <- function(s) gsub("([.|()\\^{}+$*?\\[\\]])", "\\\\\\1", s, perl = TRUE)
-  brackets <- .style_ci_brackets()
   open_re <- esc(brackets[[1L]])
   close_re <- esc(brackets[[2L]])
   is_ci <- grepl(paste0("^", open_re), values) &
     grepl(paste0(close_re, "\\s*$"), values)
-  sep <- ci_bracket_separator(decimal_mark)
   sep_re <- esc(sep)
   pattern <- paste0(
     "^",

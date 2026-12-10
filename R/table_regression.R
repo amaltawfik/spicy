@@ -1394,6 +1394,26 @@
 #'   freedom (`F-change` prints `7.29 (2, 28)`), which widens the `B`
 #'   column in the `"first_col"` layout; `"merged"` spans them over
 #'   the model's columns in the engines that merge.
+#' @param ci_layout How a confidence (or credible) interval is set out, for
+#'   every interval of the table (`ci`, `ame_ci`, `rmst_ci`,
+#'   `risk_diff_ci`, and those of the partial effect sizes):
+#'   \itemize{
+#'     \item `"split"` (default): two columns, `LL` and `UL`, under the
+#'       label of the interval, in `tinytable`, `gt`, `flextable`, `word`,
+#'       `excel`, `clipboard` and `data.frame`.
+#'     \item `"joined"`: one column, the cell the console prints,
+#'       `[0.98, 1.54]`, its brackets and separator those of the style
+#'       (`spicy_style(ci_brackets = , ci_sep = )`). The cell is text in
+#'       `excel` and in `data.frame`, whose column is named after the
+#'       interval (`"95% CI"`).
+#'   }
+#'   The console always prints the interval in one column, whatever the
+#'   layout. `output = "long"`, [tidy()][tidy.spicy_regression_table] and
+#'   [as_structured()] keep the two bounds as numbers. Set on a table that
+#'   shows no interval, it is ignored with a warning. In [table_stack()], a
+#'   `"joined"` panel under a `"split"` one gets its own header row and
+#'   its columns are matched by position, as for any panels whose columns
+#'   differ.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block
 #'   when they go to the note): the first column holds the label of each
@@ -2092,6 +2112,7 @@ table_regression <- function(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
+  ci_layout = c("split", "joined"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -2209,6 +2230,7 @@ table_regression <- function(
   reference_style <- spicy_match_arg(reference_style)
   factor_layout <- spicy_match_arg(factor_layout)
   fit_stats_layout <- spicy_match_arg(fit_stats_layout)
+  ci_layout <- spicy_match_arg(ci_layout)
   layout <- spicy_match_arg(layout)
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
@@ -4682,6 +4704,11 @@ table_regression <- function(
       footer_parts$missing
     )
   }
+  # An interval in one cell has no bound in a column of its own: no output
+  # heads one "LL" or "UL", so no note defines them.
+  if (!identical(ci_layout, "split")) {
+    footer_parts$abbreviation_items_bounds <- footer_parts$abbreviation_items
+  }
   footer_main <- .compose_note_parts(footer_parts)
 
   # "none" + flat: silent information loss flag. Inform-level
@@ -4842,6 +4869,7 @@ table_regression <- function(
     re_columns = re_columns_val,
     fit_only = fit_only,
     column_labels = column_labels,
+    ci_layout = ci_layout,
     # A model shown in several column groups (a multinomial by category, a
     # selection model beside another class) takes its cell in the first.
     add_rows = .reg_add_rows_cells(
@@ -4866,6 +4894,18 @@ table_regression <- function(
         model_ids
       ),
       show_columns
+    )
+  }
+  # `ci_layout` sets out the intervals of the table: one with none shows
+  # nothing of it.
+  if (
+    !identical(ci_layout, "split") &&
+      length(attr(rendered, "structured")$ci_pairs) == 0L
+  ) {
+    .warn_ignored(
+      "ci_layout",
+      "when the table shows no interval",
+      spicy_gather = .reg_gather(panel_req, "ci_layout", every = TRUE)
     )
   }
   # A table of outcomes heads its label column "Outcome": its rows are
@@ -5488,6 +5528,7 @@ table_regression <- function(
   "reference_style",
   "reference_label",
   "fit_stats_layout",
+  "ci_layout",
   "show_re",
   "re_scale",
   "re_columns",

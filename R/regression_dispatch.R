@@ -3424,7 +3424,11 @@ output_word <- function(
 #'   table, the `by` levels of a categorical one (each spanning its
 #'   `n` / `%` pair).
 #' * `ci_pairs` -- list of `(label, cols)` entries describing each
-#'   CI pair in `body`.
+#'   CI pair in `body`. Under `ci_layout = "joined"` in
+#'   [table_regression()], an entry also carries `layout` (`"joined"`),
+#'   `name` (the one column the rendered outputs print, `"95% CI"`),
+#'   `brackets` and `sep` (the delimiters of the style); its two bounds
+#'   stay numbers in `body`.
 #' * `format_spec` -- global format defaults (decimal mark, digits,
 #'   p-style, CI level, etc.).
 #'

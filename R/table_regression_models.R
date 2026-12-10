@@ -1100,6 +1100,7 @@
   "reference_label",
   "show_fit_stats",
   "fit_stats_layout",
+  "ci_layout",
   "add_rows",
   "layout",
   "model_labels",

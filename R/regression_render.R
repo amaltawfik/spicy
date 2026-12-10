@@ -84,6 +84,7 @@ render_regression_table <- function(
   fit_only = FALSE,
   column_labels = NULL,
   add_rows = NULL,
+  ci_layout = "split",
   call = rlang::caller_env()
 ) {
   align <- match.arg(align)
@@ -602,7 +603,8 @@ render_regression_table <- function(
     stars_map = stars_map,
     re_columns = re_columns,
     fit_only = fit_only,
-    add_rows = add_rows
+    add_rows = add_rows,
+    ci_layout = ci_layout
   )
 
   body

@@ -298,6 +298,10 @@ as_tibble.spicy_regression_table <- function(x, ...) {
     parts = .regression_df_parts(st, attr(x, "spicy_long", exact = TRUE)),
     note = attr(x, "note", exact = TRUE)
   )
+  # An interval of `ci_layout = "joined"` is one column of text, named as
+  # in the console ("95% CI"), in the place of its two bounds: the cell
+  # the table prints, NA where it prints none.
+  df <- .regression_df_joined(df, st, x)
   # The bounds of an interval are named after the interval and the bound,
   # "95% CI LL", as in every other table of the family. The typed view
   # keeps its own sub-column grammar ("95% CI: LL"), part of the
@@ -319,6 +323,41 @@ as_tibble.spicy_regression_table <- function(x, ...) {
   # The text of `add_rows` is NA in the frame (its numbers are values):
   # the rows as given are here.
   attr(df, "add_rows") <- attr(x, "spicy_add_rows", exact = TRUE)
+  df
+}
+
+# The intervals of `ci_layout = "joined"` in the data frame `df` read off
+# the typed view `st` of table `x`: one text column each, in the place of
+# the two bounds, with the cells the engines print
+# (`.reg_ci_joined_cells()`). The bounds are formatted under the style the
+# table was built with, `as.data.frame()` being callable after the call.
+.regression_df_joined <- function(df, st, x) {
+  joined <- Filter(function(p) identical(p$layout, "joined"), st$ci_pairs)
+  if (length(joined) == 0L) {
+    return(df)
+  }
+  pushed <- .style_restore(x)
+  on.exit(.style_end(pushed), add = TRUE)
+  shown <- names(.struct_display_body(st$body))
+  for (p in joined) {
+    ll <- shown[[p$cols[[1L]]]]
+    ul <- shown[[p$cols[[2L]]]]
+    status <- paste0(
+      .struct_cell_status(st, ll),
+      .struct_cell_status(st, ul)
+    )
+    cells <- .reg_ci_joined_cells(
+      st$body,
+      ll,
+      ul,
+      st$col_meta,
+      status,
+      p,
+      st$format_spec$decimal_mark
+    )
+    df <- .insert_cols_after(df, stats::setNames(list(cells), p$name), ll)
+    df[c(ll, ul)] <- NULL
+  }
   df
 }
 
