@@ -1279,6 +1279,23 @@ validate_regression_frame <- function(frame) {
 }
 
 
+# The model without random effects of the LR test in the note was fitted
+# and the fit failed: the note leaves the test out, and says why here. Not
+# for a class or a family the test is not attempted for.
+.warn_null_lrt_failed <- function(err) {
+  spicy_warn(
+    c(
+      paste0(
+        "The LR test of the random effects is left out of the note: the ",
+        "model without random effects could not be fitted."
+      ),
+      "x" = conditionMessage(err)
+    ),
+    class = "spicy_fallback",
+    spicy_once = "null_lrt_failed"
+  )
+}
+
 .null_lrt_merMod <- function(fit) {
   if (!requireNamespace("lme4", quietly = TRUE)) {
     return(NULL)
@@ -1339,9 +1356,10 @@ validate_regression_frame <- function(frame) {
     } else {
       stats::glm(null_f, data = data, family = fam, weights = w)
     },
-    error = function(e) NULL
+    error = function(e) e
   )
-  if (is.null(fit_null)) {
+  if (inherits(fit_null, "error")) {
+    .warn_null_lrt_failed(fit_null)
     return(NULL)
   }
 
@@ -1521,9 +1539,10 @@ validate_regression_frame <- function(frame) {
   }
   fit_null <- tryCatch(
     suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
-    error = function(e) NULL
+    error = function(e) e
   )
-  if (is.null(fit_null)) {
+  if (inherits(fit_null, "error")) {
+    .warn_null_lrt_failed(fit_null)
     return(NULL)
   }
 
@@ -1869,7 +1888,8 @@ validate_regression_frame <- function(frame) {
           ),
           "i" = "Without it the R-squared would depend on the unit of the offset."
         ),
-        class = "spicy_fallback"
+        class = "spicy_fallback",
+        spicy_once = "nakagawa_null_failed"
       )
       return(.nakagawa_na())
     }

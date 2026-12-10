@@ -851,3 +851,55 @@ test_that(".rhs_on_frame() names frame columns and keeps bars and offsets", {
     "`log(x)`:z + offset(`offset(log(p))`) + (log(x) | g) + offset(`(offset)`)"
   )
 })
+
+test_that("a null of the LR test whose fit fails is said", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  m <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    family = binomial,
+    data = lme4::cbpp
+  )
+  # A null formula on a column the frame does not hold: glm() fails.
+  local_mocked_bindings(.rhs_on_frame = function(...) quote(no_such_column))
+  expect_warning(
+    out <- spicy:::.null_lrt_merMod(m),
+    class = "spicy_fallback"
+  )
+  expect_null(out)
+})
+
+test_that("a failed null is said once per table, side by side or stacked", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  m1 <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    family = binomial,
+    data = lme4::cbpp
+  )
+  m2 <- lme4::glmer(
+    cbind(incidence, size - incidence) ~ 1 + (1 | herd),
+    family = binomial,
+    data = lme4::cbpp
+  )
+  local_mocked_bindings(.rhs_on_frame = function(...) quote(no_such_column))
+  for (layout in c("columns", "stacked")) {
+    n <- 0L
+    withCallingHandlers(
+      table_regression(list(m1, m2), layout = layout),
+      spicy_fallback = function(w) {
+        n <<- n + 1L
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_identical(n, 1L, info = layout)
+  }
+})
+
+test_that("no warning where the LR test is not attempted", {
+  skip_on_cran()
+  # Not a mixed model: the test is not tried, and nothing is said.
+  expect_no_warning(
+    expect_null(spicy:::.compute_null_model_lrt(lm(mpg ~ wt, mtcars)))
+  )
+})

@@ -136,8 +136,12 @@ test_that(".null_lrt_glmmTMB returns NULL when the null refit fails", {
   # the null formula was written on the columns of the model frame. `tried`
   # shows that the NULL comes from the refit and not from an earlier return.
   tried <- FALSE
+  # The failure is said: the note loses the test with a warning.
   testthat::with_mocked_bindings(
-    expect_null(spicy:::.null_lrt_glmmTMB(fit_ok)),
+    expect_warning(
+      expect_null(spicy:::.null_lrt_glmmTMB(fit_ok)),
+      class = "spicy_fallback"
+    ),
     glmmTMB = function(...) {
       tried <<- TRUE
       stop("refit")

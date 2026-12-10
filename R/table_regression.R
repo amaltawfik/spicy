@@ -3266,35 +3266,47 @@ table_regression <- function(
   partial_type_before <- .partial_state$type
   .partial_state$type <- partial_type
   on.exit(.partial_state$type <- partial_type_before, add = TRUE)
+  # A warning of a frame that carries `spicy_once` is held and given once
+  # per table, after the frames (and once per stacked table, gathered).
+  once <- list()
+  hold_once <- function(w) {
+    if (!is.null(w$spicy_once)) {
+      once[[w$spicy_once]] <<- once[[w$spicy_once]] %||% w
+      invokeRestart("muffleWarning")
+    }
+  }
   for (i in seq_len(n_models)) {
     # The frame computes the variances (`R/vcov.R`): an estimator that
     # fails there is refused in the name of this function.
-    frames[[i]] <- .with_public_call(
-      as_regression_frame_validated(
-        models[[i]],
-        fallback = fallback,
-        # A panel of a stacked table names its model in the messages of
-        # the frame as the side-by-side table would; its display keeps
-        # `model_ids`, those of the model alone.
-        model_id = panel_req$id %||% model_ids[i],
-        vcov = vcov_list[[i]],
-        cluster = cluster_list[[i]],
-        boot_n = boot_n,
-        ci_level = ci_level,
-        ci_method = ci_method,
-        standardized = standardized,
-        exponentiate = exponentiate,
-        show_columns = show_columns,
-        show_fit_stats = show_fit_stats,
-        use_ame_satterthwaite = use_ame_satt,
-        cluster_name = cluster_name_list[i],
-        re_ci = re_ci_val,
-        show_re = isTRUE(show_re),
-        tau = tau,
-        at_time = at_time,
-        df = df_list[[i]]
-      ),
-      public_call
+    frames[[i]] <- withCallingHandlers(
+      warning = hold_once,
+      .with_public_call(
+        as_regression_frame_validated(
+          models[[i]],
+          fallback = fallback,
+          # A panel of a stacked table names its model in the messages of
+          # the frame as the side-by-side table would; its display keeps
+          # `model_ids`, those of the model alone.
+          model_id = panel_req$id %||% model_ids[i],
+          vcov = vcov_list[[i]],
+          cluster = cluster_list[[i]],
+          boot_n = boot_n,
+          ci_level = ci_level,
+          ci_method = ci_method,
+          standardized = standardized,
+          exponentiate = exponentiate,
+          show_columns = show_columns,
+          show_fit_stats = show_fit_stats,
+          use_ame_satterthwaite = use_ame_satt,
+          cluster_name = cluster_name_list[i],
+          re_ci = re_ci_val,
+          show_re = isTRUE(show_re),
+          tau = tau,
+          at_time = at_time,
+          df = df_list[[i]]
+        ),
+        public_call
+      )
     )
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
@@ -3568,6 +3580,10 @@ table_regression <- function(
         re_test = re_test_val
       )
     }
+  }
+  for (held in once) {
+    held$spicy_gather <- .reg_gather(panel_req, held$spicy_once)
+    warning(held)
   }
 
   # A model that reaches the renderer with no rows at all cannot produce

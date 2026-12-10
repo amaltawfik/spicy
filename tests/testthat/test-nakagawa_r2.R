@@ -813,3 +813,36 @@ test_that("the offset is read off glmer and glmmTMB fits, however written", {
     glmmTMB::glmmTMB(f_arg, family = poisson, data = d)
   ))
 })
+
+test_that("an R^2 left empty for want of a null is said once per table", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("performance")
+  d <- glmmTMB::Owls
+  fit_with <- function(rhs) {
+    lme4::glmer(
+      stats::as.formula(paste(
+        "SiblingNegotiation ~",
+        rhs,
+        "+ offset(log(BroodSize)) + (1 | Nest)"
+      )),
+      family = poisson,
+      data = d
+    )
+  }
+  m1 <- fit_with("FoodTreatment")
+  m2 <- fit_with("ArrivalTime")
+  local_mocked_bindings(.nakagawa_null_fit = function(...) NULL)
+  for (layout in c("columns", "stacked")) {
+    n <- 0L
+    withCallingHandlers(
+      table_regression(list(m1, m2), layout = layout),
+      spicy_fallback = function(w) {
+        n <<- n + 1L
+        invokeRestart("muffleWarning")
+      }
+    )
+    expect_identical(n, 1L, info = layout)
+  }
+})
