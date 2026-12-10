@@ -343,3 +343,136 @@ test_that("resolve_stars_thresholds – TRUE → APA preset; FALSE → NULL", {
     c("***" = 0.001, "**" = 0.01, "*" = 0.05)
   )
 })
+
+
+# ---- column_labels ----------------------------------------------------------
+
+test_that("column_labels replaces the header of its token in every engine", {
+  skip_on_cran()
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  lab <- c(b = "Odds ratio", ci = "95% interval")
+  tb <- table_regression(fit, exponentiate = TRUE, column_labels = lab)
+  expect_true(all(c("Odds ratio", "95% interval") %in% names(tb)))
+  out <- capture.output(print(tb))
+  expect_true(any(grepl("Odds ratio", out, fixed = TRUE)))
+  expect_true(any(grepl("95% interval", out, fixed = TRUE)))
+  df <- table_regression(
+    fit,
+    exponentiate = TRUE,
+    column_labels = lab,
+    output = "data.frame"
+  )
+  expect_true(all(
+    c("Odds ratio", "95% interval LL", "95% interval UL") %in% names(df)
+  ))
+  # The bounds keep their headers; the group takes the label.
+  st <- as_structured(tb)
+  ci_meta <- Filter(function(m) identical(m$token, "ci"), st$col_meta)
+  expect_length(ci_meta, 2L)
+  expect_true(all(vapply(ci_meta, `[[`, "", "ci_label") == "95% interval"))
+  skip_if_not_installed("tinytable")
+  tt <- table_regression(
+    fit,
+    exponentiate = TRUE,
+    column_labels = lab,
+    output = "tinytable"
+  )
+  # The headers sit in the group row above the bounds.
+  hdr_tt <- unlist(tt@group_data_j)
+  expect_true(all(c("Odds ratio", "95% interval") %in% hdr_tt))
+  skip_if_not_installed("gt")
+  g <- table_regression(
+    fit,
+    exponentiate = TRUE,
+    column_labels = lab,
+    output = "gt"
+  )
+  expect_true(all(
+    c("Odds ratio", "95% interval") %in% unlist(g[["_spanners"]]$spanner_label)
+  ))
+  skip_if_not_installed("flextable")
+  ft <- table_regression(
+    fit,
+    exponentiate = TRUE,
+    column_labels = lab,
+    output = "flextable"
+  )
+  hdr <- unlist(ft$header$dataset)
+  expect_true(all(c("Odds ratio", "95% interval") %in% hdr))
+})
+
+test_that("column_labels drops the abbreviations its headers replace", {
+  skip_on_cran()
+  fit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  plain <- table_regression(fit, exponentiate = TRUE)
+  expect_match(attr(plain, "note"), "CI\u00A0=\u00A0confidence interval")
+  tb <- table_regression(
+    fit,
+    exponentiate = TRUE,
+    column_labels = c(b = "Odds ratio", ci = "Interval")
+  )
+  expect_no_match(attr(tb, "note"), "confidence interval", fixed = TRUE)
+  # The bounds of a relabeled interval stay defined where they head columns.
+  bounds <- attr(tb, "spicy_bounds_note")
+  expect_match(bounds, "LL\u00A0=\u00A0lower limit")
+})
+
+test_that("column_labels applies to every model of a table", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp, data = mtcars)
+  tb <- table_regression(list(m1, m2), column_labels = c(se = "Std. err."))
+  expect_true(all(
+    c("Model 1: Std. err.", "Model 2: Std. err.") %in% names(tb)
+  ))
+})
+
+test_that("column_labels is validated", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt, data = mtcars)
+  m2 <- lm(mpg ~ wt + hp, data = mtcars)
+  bad <- list(
+    "x",
+    c(b = NA_character_),
+    c(b = ""),
+    c(b = "x", b = "y"),
+    list(b = "x"),
+    c(zz = "x")
+  )
+  for (cl in bad) {
+    expect_error(
+      table_regression(m1, column_labels = cl),
+      class = "spicy_invalid_input"
+    )
+  }
+  # A token the table does not show: the interval of a compact table.
+  expect_error(
+    table_regression(list(m1, m2), column_labels = c(ci = "x")),
+    class = "spicy_invalid_input"
+  )
+  # Two columns of one model under one header.
+  expect_error(
+    table_regression(m1, column_labels = c(b = "p")),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression(m1, column_labels = c(b = "X", se = "X")),
+    class = "spicy_invalid_input"
+  )
+  expect_warning(
+    table_regression(m1, show_columns = "none", column_labels = c(b = "x")),
+    class = "spicy_ignored_arg"
+  )
+})
+
+test_that("column_labels reaches a univariable screen and a stacked panel", {
+  skip_on_cran()
+  tb <- table_regression_uv(mtcars, mpg, c(wt, hp), column_labels = c(n = "N"))
+  expect_true(any(grepl(": N$", names(tb))))
+  st <- table_regression(
+    list(A = lm(mpg ~ wt, mtcars), B = lm(mpg ~ hp, mtcars)),
+    layout = "stacked",
+    column_labels = c(b = "Slope")
+  )
+  expect_true(any(grepl("Slope", capture.output(print(st)), fixed = TRUE)))
+})

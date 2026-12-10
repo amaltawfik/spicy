@@ -21,6 +21,7 @@ table_regression(
   partial_type = c("II", "III"),
   p_adjust = "none",
   show_columns = NULL,
+  column_labels = NULL,
   keep = NULL,
   drop = NULL,
   order = NULL,
@@ -452,6 +453,17 @@ token is always the B / beta p-value; for the AME-specific
 p-value use \code{"ame_p"}. \code{"none"} shows the fit statistics alone,
 one column per model (see \emph{Fit statistics alone} in
 \link{table_regression_tokens}).}
+
+\item{column_labels}{Named character vector, the headers of columns
+named by their token of \code{show_columns}:
+\code{c(b = "OR", ci = "95\% CI")}. Each text replaces the header of its
+column as typed, in every model of the table, and in the column
+names of \code{output = "data.frame"}; \code{output = "long"} and \code{tidy()}
+keep their names. The label of \code{ci} heads the interval, whose bounds
+keep "LL" and "UL" in the outputs that head them. The note no longer
+defines an abbreviation that only a relabeled header used. A token
+the table does not show, and two columns of one model under the same
+header, are errors. Default \code{NULL} (spicy's headers).}
 
 \item{keep}{Character vector of term names or regexes. Only
 coefficient rows whose term name (as in \code{\link[stats:coef]{stats::coef()}} -- e.g.

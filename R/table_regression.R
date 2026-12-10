@@ -1171,6 +1171,16 @@
 #'   p-value use `"ame_p"`. `"none"` shows the fit statistics alone,
 #'   one column per model (see *Fit statistics alone* in
 #'   [table_regression_tokens]).
+#' @param column_labels Named character vector, the headers of columns
+#'   named by their token of `show_columns`:
+#'   `c(b = "OR", ci = "95% CI")`. Each text replaces the header of its
+#'   column as typed, in every model of the table, and in the column
+#'   names of `output = "data.frame"`; `output = "long"` and `tidy()`
+#'   keep their names. The label of `ci` heads the interval, whose bounds
+#'   keep "LL" and "UL" in the outputs that head them. The note no longer
+#'   defines an abbreviation that only a relabeled header used. A token
+#'   the table does not show, and two columns of one model under the same
+#'   header, are errors. Default `NULL` (spicy's headers).
 #' @param keep Character vector of term names or regexes. Only
 #'   coefficient rows whose term name (as in [stats::coef()] -- e.g.
 #'   `"wt"`, `"cyl6"`, `"factor(cyl)8"`; the terms of an `rms` fit in the
@@ -2023,6 +2033,7 @@ table_regression <- function(
   partial_type = c("II", "III"),
   p_adjust = "none",
   show_columns = NULL,
+  column_labels = NULL,
   keep = NULL,
   drop = NULL,
   order = NULL,
@@ -2417,6 +2428,8 @@ table_regression <- function(
       c(show_columns, "beta")
     }
   }
+  # `column_labels`, against the tokens the table shows.
+  validate_column_labels(column_labels, show_columns)
 
   # show_fit_stats class-aware default: when NULL, pick the
   # appropriate token set per model class. Mixed lm + glm sets
@@ -4548,7 +4561,8 @@ table_regression <- function(
     # The labels of the other rows, for the intercept of a component
     # block ("Zero-inflation::(Intercept)").
     term_labels = var_labs$terms,
-    fit_only = fit_only
+    fit_only = fit_only,
+    column_labels = column_labels
   )
   footer_main <- .compose_note_parts(footer_parts)
 
@@ -4703,7 +4717,8 @@ table_regression <- function(
     title = title,
     note = full_footer_str,
     re_columns = re_columns_val,
-    fit_only = fit_only
+    fit_only = fit_only,
+    column_labels = column_labels
   )
   # A table of outcomes heads its label column "Outcome": its rows are
   # its outcomes (.reg_stub_header(), read by every engine).
@@ -5292,6 +5307,7 @@ table_regression <- function(
   "ame_re",
   "partial_type",
   "p_adjust",
+  "column_labels",
   "keep",
   "drop",
   "order",

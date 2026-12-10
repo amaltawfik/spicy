@@ -1089,6 +1089,7 @@
   "partial_type",
   "p_adjust",
   "show_columns",
+  "column_labels",
   "keep",
   "drop",
   "order",

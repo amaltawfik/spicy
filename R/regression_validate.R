@@ -4502,6 +4502,67 @@ validate_order_arg <- function(order, call = rlang::caller_env()) {
   invisible(NULL)
 }
 
+# `column_labels`: NULL, or a character vector named by tokens of
+# `show_columns` (after the group tokens are expanded), one header each,
+# not empty. A token the table does not show is refused with the list of
+# those it shows.
+validate_column_labels <- function(
+  column_labels,
+  show_columns,
+  call = rlang::caller_env()
+) {
+  if (is.null(column_labels)) {
+    return(invisible(NULL))
+  }
+  nm <- names(column_labels)
+  if (
+    !is.character(column_labels) ||
+      length(column_labels) == 0L ||
+      is.null(nm) ||
+      anyNA(nm) ||
+      any(!nzchar(nm)) ||
+      anyNA(column_labels) ||
+      any(!nzchar(column_labels))
+  ) {
+    spicy_abort(
+      c(
+        paste0(
+          "`column_labels` must be a character vector of headers, named by ",
+          "the tokens of `show_columns`, with no NA or empty string."
+        ),
+        "i" = "E.g. `column_labels = c(b = \"OR\", ci = \"95% CI\")`."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  if (anyDuplicated(nm)) {
+    spicy_abort(
+      sprintf(
+        "`column_labels` names the %s twice.",
+        .token_msg("{tokens}", unique(nm[duplicated(nm)]))
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  bad <- setdiff(nm, show_columns)
+  if (length(bad)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "%s in `column_labels`: the table shows no such column.",
+          .token_msg("Unknown {tokens}", bad)
+        ),
+        "i" = sprintf("Columns shown: %s.", .fmt_tokens(show_columns))
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 # `keep` / `drop` validation. Each is NULL (no filter) or a non-empty
 # character vector with no NA / empty-string elements. They are
 # mutually exclusive \u2013 supplying both raises an error rather than

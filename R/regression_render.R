@@ -81,7 +81,9 @@ render_regression_table <- function(
   title = NULL,
   note = NULL,
   re_columns = c("est", "se", "ci"),
-  fit_only = FALSE
+  fit_only = FALSE,
+  column_labels = NULL,
+  call = rlang::caller_env()
 ) {
   align <- match.arg(align)
   reference_style <- match.arg(reference_style)
@@ -267,9 +269,11 @@ render_regression_table <- function(
       models_with_n = models_with_n,
       models_with_r2 = models_with_r2,
       estimand_horizons = aligned$estimand_horizons,
-      decimal_mark = decimal_mark
+      decimal_mark = decimal_mark,
+      column_labels = column_labels
     )
   }
+  .reg_check_column_label_clash(col_spec, call = call)
 
   # One render row per unique term (in canonical order).
   term_meta <- .reg_term_meta(coefs)
@@ -800,7 +804,11 @@ build_column_spec <- function(
   bare_ame <- !("ame" %in% show_columns)
   for (i in seq_along(shown)) {
     shown[[i]]$col_name <- named[[i]]$col_name
-    if (bare_ame && identical(shown[[i]]$estimate_type, "ame")) {
+    if (
+      bare_ame &&
+        identical(shown[[i]]$estimate_type, "ame") &&
+        !isTRUE(shown[[i]]$user_label)
+    ) {
       shown[[i]]$display_label <- spicy_fmt(
         "header_ame_qualified",
         spicy_str("header_ame"),
@@ -828,6 +836,7 @@ build_column_spec <- function(
   models_with_r2 = NULL,
   estimand_horizons = NULL,
   decimal_mark = ".",
+  column_labels = NULL,
   lab,
   lab_fmt
 ) {
@@ -1156,6 +1165,13 @@ build_column_spec <- function(
       } else {
         desc$header_short
       }
+      # `column_labels`: the user's header, as typed, in every model.
+      user_label <- if (tk %in% names(column_labels)) {
+        column_labels[[tk]]
+      }
+      if (!is.null(user_label)) {
+        header_short <- user_label
+      }
 
       # Per-category AME pivot: when this model carries per-category AME rows
       # (ordinal / multinomial), an AME-family token expands into ONE column
@@ -1201,10 +1217,58 @@ build_column_spec <- function(
           fields = desc$fields,
           outcome_level = cv$outcome_level
         )
+        if (!is.null(user_label)) {
+          out[[length(out)]]$user_label <- TRUE
+          # A relabeled interval heads its group with the user's text;
+          # its bounds keep "LL" and "UL".
+          if (identical(desc$fields, c("ci_low", "ci_high"))) {
+            out[[length(out)]]$ci_label <- cv$hs
+          }
+        }
       }
     }
   }
   out
+}
+
+# Two columns of one model under one header, one of them named by
+# `column_labels`, would read alike: refused, naming both tokens. The
+# headers spicy gives alone may repeat ("p" over the B and the AME
+# p-values), the place of the column telling them apart.
+.reg_check_column_label_clash <- function(
+  col_spec,
+  call = rlang::caller_env()
+) {
+  user <- vapply(col_spec, function(cs) isTRUE(cs$user_label), logical(1))
+  if (!any(user)) {
+    return(invisible(NULL))
+  }
+  key <- vapply(
+    col_spec,
+    function(cs) paste(cs$model_id, cs$outcome_level %||% NA, sep = "\r"),
+    character(1)
+  )
+  lab <- vapply(col_spec, `[[`, character(1), "display_label")
+  tok <- vapply(col_spec, `[[`, character(1), "token")
+  for (i in which(user)) {
+    j <- which(key == key[[i]] & lab == lab[[i]] & seq_along(lab) != i)
+    if (length(j)) {
+      pair <- sort(unique(c(tok[[i]], tok[j])))
+      spicy_abort(
+        c(
+          sprintf(
+            "`column_labels` gives the columns %s the same header, %s.",
+            paste0("`", pair, "`", collapse = " and "),
+            .quote_val(lab[[i]])
+          ),
+          "i" = "Give each column a header of its own."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+  }
+  invisible(NULL)
 }
 
 make_unique_col_name <- function(spec_so_far, candidate) {

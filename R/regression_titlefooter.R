@@ -373,7 +373,8 @@ build_regression_footer_from_frames <- function(
   show_intercept = TRUE,
   intercept_label = "(Intercept)",
   term_labels = NULL,
-  fit_only = FALSE
+  fit_only = FALSE,
+  column_labels = NULL
 ) {
   # `fit_only` (`show_columns = "none"`): the table shows fit statistics
   # alone, so the note keeps what describes the models and their fit and
@@ -610,7 +611,8 @@ build_regression_footer_from_frames <- function(
       standardized,
       show_fit_stats = show_fit_stats,
       re_scale = re_scale,
-      as_items = TRUE
+      as_items = TRUE,
+      relabeled = names(column_labels)
     ),
     # The same, with the bounds "LL" and "UL" of the intervals: the note
     # of the outputs that head them so (`.reg_bounds_note()`).
@@ -621,7 +623,8 @@ build_regression_footer_from_frames <- function(
       show_fit_stats = show_fit_stats,
       re_scale = re_scale,
       as_items = TRUE,
-      bounds = TRUE
+      bounds = TRUE,
+      relabeled = names(column_labels)
     ),
     probability = build_stars_footer_block(stars, decimal_mark),
     # The sentences of `note_add`, before the abbreviations
@@ -1798,7 +1801,8 @@ build_abbreviations_footer_block_from_frames <- function(
   show_fit_stats = character(0),
   re_scale = "sd",
   as_items = FALSE,
-  bounds = FALSE
+  bounds = FALSE,
+  relabeled = character(0)
 ) {
   if (!is.list(frames)) {
     frames <- list() # nocov -- every caller passes the list of frames
@@ -1977,6 +1981,14 @@ build_abbreviations_footer_block_from_frames <- function(
   items <- list()
   for (f in if (length(frames)) frames else list(NULL)) {
     for (tk in show_columns) {
+      # A header the user wrote (`column_labels`) is defined by the user:
+      # only the bounds "LL" and "UL" of a relabeled interval remain.
+      if (tk %in% relabeled) {
+        if (isTRUE(bounds) && (tk == "ci" || endsWith(tk, "_ci"))) {
+          items <- c(items, ci_items[-1L])
+        }
+        next
+      }
       items <- c(
         items,
         # Its header names the AME when the `ame` column is not shown.
