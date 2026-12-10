@@ -767,11 +767,16 @@ detect_factor_term_meta <- function(fit) {
   if (!is.character(cf_names) || length(cf_names) == 0L) {
     return(list())
   }
-  tl <- tryCatch(
-    attr(.spicy_get_terms(fit), "term.labels"),
-    error = function(e) NULL
-  )
-  tl <- tl[!grepl(":", tl, fixed = TRUE)]
+  tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
+  tl <- attr(tt, "term.labels")
+  # An interaction is a term of order 2 or more, never a label holding a
+  # colon: `splines::ns(x, 3)` is a main effect.
+  ord <- attr(tt, "order")
+  tl <- if (length(ord) == length(tl)) {
+    tl[ord == 1L]
+  } else {
+    tl[!grepl(":", tl, fixed = TRUE)]
+  }
   opens <- vapply(
     tl,
     function(t) sum(startsWith(cf_names, t) & cf_names != t) >= 2L,
@@ -953,11 +958,17 @@ detect_factor_term_meta <- function(fit) {
 # (`factor(cyl)`, `I(x > 0)`); one that is a term once backticked takes
 # the backticks.
 .reg_tick_as_terms <- function(x, fit) {
-  tl <- tryCatch(
-    attr(.spicy_get_terms(fit), "term.labels"),
-    error = function(e) NULL
-  )
-  pieces <- unique(unlist(strsplit(as.character(tl), ":", fixed = TRUE)))
+  tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
+  tl <- attr(tt, "term.labels")
+  # The variables of the terms, as the terms write them: the row names of
+  # the factors matrix, never the ":"-pieces of a label (`` `a:b` `` is
+  # one variable).
+  fac <- attr(tt, "factors")
+  pieces <- if (is.matrix(fac) && !is.null(rownames(fac))) {
+    unique(c(tl, rownames(fac)))
+  } else {
+    unique(unlist(strsplit(as.character(tl), ":", fixed = TRUE)))
+  }
   ticked <- .reg_tick_names(x)
   ifelse(!x %in% pieces & ticked %in% pieces, ticked, x)
 }

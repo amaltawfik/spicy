@@ -5168,11 +5168,12 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
 
 # The coefficient rows each interaction term label of `keys` names, over
 # every model: "age:wc" names "age:wcyes", and "wc:g3" names "wcyes:g3b"
-# and "wcyes:g3c". A row belongs to the term when its ":"-pieces open, in
-# order, with the pieces of the term, each piece read as the longest
-# piece of the model's terms that opens it ("age2:wcyes" belongs to
-# "age2:wc", not to "age:wc"). A named list, one entry per key that is an
-# interaction term of some model.
+# and "wcyes:g3c". The rows come from the terms and codings of the fit
+# (.reg_interaction_parts()). For a term those leave out, a row belongs
+# to the term when its ":"-pieces open, in order, with the pieces of the
+# term, each piece read as the longest piece of the model's terms that
+# opens it ("age2:wcyes" belongs to "age2:wc", not to "age:wc"). A named
+# list, one entry per key that is an interaction term of some model.
 .reg_interaction_rows <- function(models, keys) {
   keys <- unique(keys[grepl(":", keys, fixed = TRUE)])
   out <- list()
@@ -5180,11 +5181,28 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
     return(out)
   }
   for (fit in models) {
-    tl <- tryCatch(
-      attr(.spicy_get_terms(fit), "term.labels"),
-      error = function(e) character(0)
+    tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
+    tl <- attr(tt, "term.labels") %||% character(0)
+    # An interaction is a term of order 2 or more: `splines::ns(x, 3)` is
+    # not one.
+    ord <- attr(tt, "order")
+    cand <- intersect(
+      keys,
+      if (length(ord) == length(tl)) tl[ord >= 2L] else tl
     )
-    cand <- intersect(keys, tl)
+    if (length(cand) == 0L) {
+      next
+    }
+    # The rows the terms and codings decompose (.reg_interaction_parts()),
+    # a level holding a colon included; the ":"-pieces below only for a
+    # term they leave out (fixest's i(), an rms spline).
+    parts <- tryCatch(.reg_interaction_parts(fit), error = function(e) list())
+    owner_of <- vapply(parts, `[[`, character(1), "term")
+    done <- intersect(cand, owner_of)
+    for (k in done) {
+      out[[k]] <- unique(c(out[[k]], names(parts)[owner_of == k]))
+    }
+    cand <- setdiff(cand, done)
     if (length(cand) == 0L) {
       next
     }
