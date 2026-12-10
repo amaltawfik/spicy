@@ -323,3 +323,21 @@ test_that("everything() drops both Surv components from the Cox screen", {
   # no outcome-on-outcome fit; the true predictors all screen.
   expect_setequal(unique(out$term), c("age", "sexMale", "sexFemale"))
 })
+
+test_that("an outcome without an event is refused, naming it", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .uv_lung()
+  d$none <- 0
+  expect_error(
+    table_regression_uv(
+      d,
+      outcome = Surv(time, none),
+      predictors = c(age, sex),
+      method = "coxph"
+    ),
+    "`Surv(time, none)` has no event in the rows used.",
+    fixed = TRUE,
+    class = "spicy_invalid_data"
+  )
+})

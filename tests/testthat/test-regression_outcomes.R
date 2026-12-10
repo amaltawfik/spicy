@@ -1900,3 +1900,58 @@ test_that("a refused vcov names the models and the function, not the bundle", {
     "?table_regression_outcomes"
   )
 })
+
+test_that("survival outcomes: a name that is also the exposure or a covariate is refused", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .oc_mgus()
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = list(sex = Surv(futime, death), Prog = Surv(ptime, pstat)),
+      exposure = sex,
+      method = "coxph"
+    ),
+    "The outcome name `sex` is also the exposure.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = list(Death = Surv(futime, death), age = Surv(ptime, pstat)),
+      exposure = sex,
+      covariates = c(hgb, age),
+      method = "coxph"
+    ),
+    "The outcome name `age` is also a covariate.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("survival outcomes: an outcome without an event is refused by name", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .oc_mgus()
+  d$none <- 0
+  e <- expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = list(Nothing = Surv(futime, none), Prog = Surv(ptime, pstat)),
+      exposure = sex,
+      method = "coxph"
+    ),
+    class = "spicy_invalid_data"
+  )
+  expect_match(
+    conditionMessage(e),
+    "The model for the outcome `Nothing` failed to fit.",
+    fixed = TRUE
+  )
+  expect_match(
+    conditionMessage(e),
+    "`Surv(futime, none)` has no event in the rows used.",
+    fixed = TRUE
+  )
+})

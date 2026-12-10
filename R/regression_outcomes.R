@@ -47,7 +47,10 @@
 #' `rlang::exprs()` and inject it: `outcomes = !!outs`. An element is
 #' checked as in the Cox screen of [table_regression_uv()]: it must be a
 #' `Surv()` call that reads a column of `data`, and `family` is refused.
-#' `n` is each model's number of subjects; `"n_events"` adds the events
+#' `n` is the number of rows each model uses: its subjects, or its
+#' intervals for a `Surv(start, stop, event)` outcome, never a sum of
+#' weights. An outcome without an event in those rows is an error, as is
+#' a name of the list that is also the exposure or a covariate. `"n_events"` adds the events
 #' per level of a factor exposure, and the RMST and risk-difference
 #' columns work with a numeric `tau` or `at_time`, as in the Cox screen.
 #' The Cox model gives hazard ratios with `exponentiate = TRUE`.
@@ -362,6 +365,16 @@ table_regression_outcomes <- function(
     ),
     arg = "covariates"
   )
+  # The name of a survival outcome labels its rows beside the exposure
+  # and covariate rows: one name for two variables is refused.
+  if (!is.null(surv)) {
+    .outcomes_refuse_name_clash(
+      outcome_names,
+      exposure_name,
+      covariate_names,
+      oc_env
+    )
+  }
   models <- .outcomes_resolve_models(
     method,
     family,
@@ -624,6 +637,42 @@ table_regression_outcomes <- function(
     call = call
   )
   list(methods = rep("glm", k), families = rep(list(family), k))
+}
+
+# A name of the list of survival outcomes that is also the exposure or a
+# covariate: the rows of the outcome and those of the variable would read
+# the same name.
+.outcomes_refuse_name_clash <- function(
+  outcome_names,
+  exposure_name,
+  covariate_names,
+  call = rlang::caller_env()
+) {
+  roles <- c(
+    stats::setNames(exposure_name, "the exposure"),
+    stats::setNames(
+      covariate_names,
+      rep("a covariate", length(covariate_names))
+    )
+  )
+  hit <- match(outcome_names, roles)
+  k <- which(!is.na(hit))
+  if (length(k) == 0L) {
+    return(invisible(NULL))
+  }
+  k <- k[1L]
+  spicy_abort(
+    c(
+      sprintf(
+        "The outcome name `%s` is also %s.",
+        outcome_names[k],
+        names(roles)[hit[k]]
+      ),
+      "i" = "Give that outcome another name in the `outcomes` list."
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
 }
 
 # The outcomes of a Cox table: a named list of `Surv()` expressions, typed

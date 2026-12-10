@@ -195,7 +195,10 @@ required, once. Inside a function, build the list with
 \code{rlang::exprs()} and inject it: \code{outcomes = !!outs}. An element is
 checked as in the Cox screen of \code{\link[=table_regression_uv]{table_regression_uv()}}: it must be a
 \code{Surv()} call that reads a column of \code{data}, and \code{family} is refused.
-\code{n} is each model's number of subjects; \code{"n_events"} adds the events
+\code{n} is the number of rows each model uses: its subjects, or its
+intervals for a \code{Surv(start, stop, event)} outcome, never a sum of
+weights. An outcome without an event in those rows is an error, as is
+a name of the list that is also the exposure or a covariate. \code{"n_events"} adds the events
 per level of a factor exposure, and the RMST and risk-difference
 columns work with a numeric \code{tau} or \code{at_time}, as in the Cox screen.
 The Cox model gives hazard ratios with \code{exponentiate = TRUE}.

@@ -505,6 +505,15 @@
       }
     }
   )
+  # A Cox outcome without an event in the rows used: coxph() returns a
+  # fit whose coefficients are all dropped.
+  if (identical(method, "coxph") && isTRUE(fit$nevent == 0)) {
+    spicy_abort(
+      c(failed, "x" = sprintf("`%s` has no event in the rows used.", response)),
+      class = "spicy_invalid_data",
+      call = call
+    )
+  }
   fit
 }
 
