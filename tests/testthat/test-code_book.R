@@ -1508,3 +1508,223 @@ test_that("the data files and their checksums reach the Excel file", {
   )
   expect_identical(counts[[1]], c(3, 1))
 })
+
+# Two households of two persons and one of one: `pid` repeats across
+# households, `hhid` + `pid` identifies a row.
+cb_households <- function() {
+  data.frame(
+    hhid = c(1, 1, 2, 2, 3),
+    pid = c(1, 2, 1, 2, 1),
+    age = c(30, 40, 25, 50, 61)
+  )
+}
+
+# Whether a cell of a workbook is set in bold, read through the style chain
+# the file stores: cell -> cellXfs -> fonts.
+cb_xl_bold <- function(wb, sheet, cell) {
+  s <- openxlsx2::wb_get_cell_style(wb, sheet, cell)
+  if (!nzchar(s)) {
+    return(FALSE)
+  }
+  styles <- wb$styles_mgr$styles
+  xf <- openxlsx2::xml_attr(styles$cellXfs[[as.integer(s) + 1L]], "xf")[[1]]
+  font <- styles$fonts[[as.integer(xf[["fontId"]]) + 1L]]
+  grepl("<b val=\"1\"/>", font, fixed = TRUE)
+}
+
+test_that("id names the identifier in the header and the facts", {
+  skip_on_cran()
+  d <- cb_households()
+  cb <- code_book(d, id = c(hhid, pid))
+  expect_identical(cb$header$id, c("hhid", "pid"))
+  info <- code_book_info(cb$header)
+  # After the counts, before the files and the notes, one row: a composite
+  # key reads as one key.
+  expect_identical(
+    info$key,
+    c("title", "date", "observations", "variables", "identifier", "note")
+  )
+  expect_identical(info$value[info$key == "identifier"], "hhid + pid")
+  out <- capture.output(print(cb))
+  expect_true("Identifier: hhid + pid" %in% out)
+  # One column, given as text or by a helper; and in French.
+  one <- code_book(data.frame(k = 1:3, y = 4:6), id = "k")
+  expect_identical(one$header$id, "k")
+  expect_identical(
+    code_book(data.frame(k = 1:3, y = 4:6), id = starts_with("k"))$header$id,
+    "k"
+  )
+  expect_true("Identifier: k" %in% capture.output(print(one)))
+  # Without id: no row, and an empty field.
+  none <- code_book(d)
+  expect_identical(none$header$id, character())
+  expect_false("identifier" %in% code_book_info(none$header)$key)
+  # A codebook built before the argument existed has no identifier.
+  old <- none
+  old$header$id <- NULL
+  expect_false("identifier" %in% code_book_info(old$header)$key)
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book(d, id = c(hhid, pid))
+  expect_true("Identifiant : hhid + pid" %in% capture.output(print(fr)))
+})
+
+test_that("id is checked on x, not on the columns the codebook describes", {
+  skip_on_cran()
+  d <- cb_households()
+  cb <- code_book(d, age, id = c(hhid, pid))
+  expect_identical(cb$variables$name, "age")
+  expect_identical(cb$header$id, c("hhid", "pid"))
+  expect_true("Identifier: hhid + pid" %in% capture.output(print(cb)))
+  # The check reads every row of x, whichever columns are described.
+  expect_error(code_book(d, age, id = pid), class = "spicy_id_duplicated")
+})
+
+test_that("the console sets the names of the identifier in bold", {
+  skip_on_cran()
+  withr::local_options(crayon.enabled = TRUE, cli.num_colors = 8)
+  skip_if_not(crayon::has_color(), "crayon cannot be forced to color")
+  out <- capture.output(print(code_book(cb_households(), id = c(hhid, pid))))
+  rows <- out[grepl("│", out)][-1]
+  expect_length(rows, 3L)
+  expect_true(grepl(crayon::bold("hhid"), rows[[1]], fixed = TRUE))
+  expect_true(grepl(crayon::bold("pid"), rows[[2]], fixed = TRUE))
+  expect_false(grepl("\033[1m", rows[[3]], fixed = TRUE))
+  # Without colors, the names as they are.
+  withr::local_options(crayon.enabled = FALSE, cli.num_colors = 1)
+  plain <- capture.output(print(
+    code_book(cb_households(), hhid, id = c(hhid, pid))
+  ))
+  expect_true(any(grepl("hhid", plain, fixed = TRUE)))
+  expect_false(any(grepl("\033[", plain, fixed = TRUE)))
+})
+
+test_that("id refuses a column that is not in x, and a selection it cannot read", {
+  skip_on_cran()
+  d <- cb_households()
+  expect_error(
+    code_book(d, id = hhidd),
+    "`id` names \"hhidd\", which is not a column of `x`",
+    class = "spicy_missing_column"
+  )
+  expect_error(
+    code_book(d, id = c("hhid", "nope")),
+    "\"nope\"",
+    class = "spicy_missing_column"
+  )
+  for (bad in list(TRUE, 1.5i, list("hhid"))) {
+    expect_error(code_book(d, id = !!bad), class = "spicy_invalid_input")
+  }
+  expect_error(
+    code_book(d, id = starts_with("zz")),
+    "`id` selects no column",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("id refuses a missing value, and names the rows", {
+  skip_on_cran()
+  d <- cb_households()
+  d$pid[c(2, 4)] <- NA
+  err <- expect_error(
+    code_book(d, id = c(hhid, pid)),
+    class = "spicy_id_missing"
+  )
+  expect_s3_class(err, "spicy_invalid_data")
+  msg <- conditionMessage(err)
+  expect_match(msg, "2 rows lack one", fixed = TRUE)
+  expect_match(msg, "`pid`: rows 2, 4.", fixed = TRUE)
+  expect_false(grepl("`hhid`:", msg, fixed = TRUE))
+  # Past five rows, the first five.
+  many <- data.frame(k = c(1, rep(NA, 7)))
+  msg <- conditionMessage(expect_error(
+    code_book(many, id = k),
+    class = "spicy_id_missing"
+  ))
+  expect_match(msg, "7 rows lack one", fixed = TRUE)
+  expect_match(msg, "`k`: rows 2, 3, 4, 5, 6, ...", fixed = TRUE)
+  one <- data.frame(k = c(1, NA))
+  expect_error(code_book(one, id = k), "`k`: row 2.", fixed = TRUE)
+})
+
+test_that("id refuses a declared missing value, whatever user_na", {
+  skip_on_cran()
+  skip_if_not_installed("haven")
+  d <- data.frame(
+    k = haven::labelled_spss(c(1, 2, 99, 3), na_values = 99),
+    r = haven::labelled_spss(c(1, 2, 3, 900), na_range = c(900, 999))
+  )
+  for (user_na in c(TRUE, FALSE)) {
+    expect_error(
+      code_book(d, id = k, user_na = user_na),
+      "`k`: row 3.",
+      fixed = TRUE,
+      class = "spicy_id_missing"
+    )
+    expect_error(
+      code_book(d, id = r, user_na = user_na),
+      "`r`: row 4.",
+      fixed = TRUE,
+      class = "spicy_id_missing"
+    )
+  }
+  # Valid codes of a labelled vector identify rows.
+  ok <- data.frame(k = haven::labelled_spss(c(1, 2, 3), labels = c(a = 1)))
+  expect_identical(code_book(ok, id = k)$header$id, "k")
+})
+
+test_that("id refuses a repeated value, simple or composite", {
+  skip_on_cran()
+  d <- cb_households()
+  err <- expect_error(code_book(d, id = pid), class = "spicy_id_duplicated")
+  expect_s3_class(err, "spicy_invalid_data")
+  msg <- conditionMessage(err)
+  expect_match(msg, "3 rows repeat the `pid` of an earlier row", fixed = TRUE)
+  expect_match(msg, "Repeated: 1; 2.", fixed = TRUE)
+  # A composite key: each combination as "a = 1, b = 2".
+  d$pid[[4]] <- 1
+  msg <- conditionMessage(expect_error(
+    code_book(d, id = c(hhid, pid)),
+    class = "spicy_id_duplicated"
+  ))
+  expect_match(msg, "1 row repeats the `hhid` + `pid`", fixed = TRUE)
+  expect_match(msg, "Repeated: hhid = 2, pid = 1.", fixed = TRUE)
+  # Text in quotes, dates as dates, five values at most.
+  k <- data.frame(k = rep(letters[1:7], each = 2))
+  msg <- conditionMessage(expect_error(
+    code_book(k, id = k),
+    class = "spicy_id_duplicated"
+  ))
+  expect_match(
+    msg,
+    "Repeated: \"a\"; \"b\"; \"c\"; \"d\"; \"e\"; and 2 more.",
+    fixed = TRUE
+  )
+  day <- data.frame(day = as.Date("2024-01-01") + c(0, 0, 1))
+  expect_error(
+    code_book(day, id = day),
+    "Repeated: 2024-01-01.",
+    fixed = TRUE,
+    class = "spicy_id_duplicated"
+  )
+  # A factor by its levels; a key unique on its own columns passes.
+  f <- data.frame(g = factor(c("x", "y", "x")), n = c(1, 1, 2))
+  expect_identical(code_book(f, id = c(g, n))$header$id, c("g", "n"))
+  expect_error(code_book(f, id = g), "Repeated: \"x\".", fixed = TRUE)
+})
+
+test_that("the identifier reaches the Excel file, its names in bold", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  code_book(cb_households(), id = c(hhid, pid), output = path)
+  info <- openxlsx2::read_xlsx(path, sheet = 1)
+  expect_identical(info$Value[info$Field == "Identifier"], "hhid + pid")
+  expect_identical(which(info$Field == "Identifier"), 5L)
+  wb <- openxlsx2::wb_load(path)
+  # Rows 2 and 3 of `variables` hold hhid and pid, row 4 age.
+  expect_true(cb_xl_bold(wb, 2, "B2"))
+  expect_true(cb_xl_bold(wb, 2, "B3"))
+  expect_false(cb_xl_bold(wb, 2, "B4"))
+  vars <- openxlsx2::read_xlsx(path, sheet = 2)
+  expect_identical(vars$Variable, c("hhid", "pid", "age"))
+})

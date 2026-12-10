@@ -302,6 +302,13 @@ so generic input handlers still catch it.
 \item \code{spicy_bad_authors} -- the \code{authors} argument of
 \code{\link[=code_book]{code_book()}} has none of its accepted shapes. Signaled
 together with \code{spicy_invalid_input}.
+\item \code{spicy_id_missing} -- a column of the \code{id} of
+\code{\link[=code_book]{code_book()}} is missing, or declared missing, on some rows; the
+message names them. Signaled together with
+\code{spicy_invalid_data}.
+\item \code{spicy_id_duplicated} -- two rows share the value of
+the \code{id} of \code{\link[=code_book]{code_book()}}; the message gives the first values
+repeated. Signaled together with \code{spicy_invalid_data}.
 \item \code{spicy_invalid_sheet_name} -- \code{excel_sheet} is not a
 sheet name Excel accepts (empty, longer than 31 characters,
 holding one of \verb{[ ] : * ? /} or a backslash, starting or

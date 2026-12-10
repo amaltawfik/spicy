@@ -189,6 +189,139 @@ validate_code_book_notes <- function(notes, call = rlang::caller_env()) {
 }
 
 
+# The columns of `id`, which identify a row of `x`: a tidyselect selection
+# of one column, or of several that make a composite key. Every row must
+# have a value in each of them, and no two rows the same combination. A
+# value declared missing (`na_values`, `na_range`) counts as missing
+# whatever `user_na`: a row whose identifier is declared missing is not
+# identified. The check reads `x`, not the columns the codebook describes.
+code_book_id <- function(quo, x, call = rlang::caller_env()) {
+  if (rlang::quo_is_null(quo)) {
+    return(character())
+  }
+  id <- resolve_multi_column_selection(quo, x, "id", "`x`", call)
+  if (!length(id)) {
+    .abort_empty_selection("id", call = call)
+  }
+  cols <- lapply(id, function(nm) {
+    col <- .subset2(x, nm)
+    if (inherits(col, "POSIXlt")) as.POSIXct(col) else col
+  })
+  names(cols) <- id
+  first <- function(rows) {
+    shown <- paste(utils::head(rows, 5L), collapse = ", ")
+    if (length(rows) > 5L) paste0(shown, ", ...") else shown
+  }
+
+  lack <- lapply(cols, function(col) {
+    which(is.na(col) | .user_na_mask(col))
+  })
+  n_lack <- lengths(lack)
+  if (any(n_lack > 0L)) {
+    rows <- sort(unique(unlist(lack)))
+    hit <- which(n_lack > 0L)
+    spicy_abort(
+      c(
+        paste0(
+          "`id` must have a value on every row, neither missing nor ",
+          "declared missing: ",
+          length(rows),
+          if (length(rows) == 1L) " row lacks one." else " rows lack one."
+        ),
+        stats::setNames(
+          vapply(
+            hit,
+            function(i) {
+              paste0(
+                "`",
+                id[[i]],
+                "`: ",
+                if (n_lack[[i]] == 1L) "row " else "rows ",
+                first(lack[[i]]),
+                "."
+              )
+            },
+            character(1)
+          ),
+          rep("x", length(hit))
+        )
+      ),
+      class = c("spicy_id_missing", "spicy_invalid_data"),
+      call = call
+    )
+  }
+
+  # The values as stored: a labelled vector by its codes, a factor by its
+  # levels.
+  keys <- lapply(cols, function(col) {
+    if (is.factor(col)) as.character(col) else as.vector(unclass(col))
+  })
+  # A data frame of the keys, with one column, or several: duplicated()
+  # and unique() compare whole rows.
+  frame <- structure(
+    keys,
+    names = id,
+    class = "data.frame",
+    row.names = c(NA_integer_, -nrow(x))
+  )
+  dup <- duplicated(frame)
+  if (any(dup)) {
+    # Each repeated value once, in the order of its first repeat; the
+    # first five written out, "a = 1, b = 2" for a composite key. Text in
+    # quotes, numbers and codes in full, dates as dates.
+    at <- which(dup)
+    at <- at[!duplicated(frame[at, , drop = FALSE])]
+    n_rep <- length(at)
+    top <- utils::head(at, 5L)
+    parts <- vapply(
+      cols,
+      function(col) {
+        v <- col[top]
+        if (is.character(v) || is.factor(v)) {
+          .quote_val(v)
+        } else if (is.numeric(v)) {
+          .format_code(as.vector(unclass(v)))
+        } else {
+          format(v)
+        }
+      },
+      character(length(top))
+    )
+    parts <- matrix(parts, nrow = length(top))
+    combo <- if (length(id) == 1L) {
+      parts[, 1L]
+    } else {
+      apply(parts, 1L, function(p) paste(paste(id, "=", p), collapse = ", "))
+    }
+    listed <- paste(combo, collapse = "; ")
+    if (n_rep > 5L) {
+      listed <- paste0(listed, "; and ", n_rep - 5L, " more")
+    }
+    n_dup <- sum(dup)
+    spicy_abort(
+      c(
+        paste0(
+          "`id` must identify each row once: ",
+          n_dup,
+          if (n_dup == 1L) " row repeats" else " rows repeat",
+          " the ",
+          if (length(id) == 1L) {
+            paste0("`", id, "`")
+          } else {
+            paste0("`", paste(id, collapse = "` + `"), "`")
+          },
+          " of an earlier row."
+        ),
+        "x" = paste0("Repeated: ", listed, ".")
+      ),
+      class = c("spicy_id_duplicated", "spicy_invalid_data"),
+      call = call
+    )
+  }
+  id
+}
+
+
 # The sentence on the unweighted counts, in the language of the codebook:
 # the default under TRUE, NA under FALSE, or the text given in its place.
 code_book_unweighted_note <- function(x, call = rlang::caller_env()) {

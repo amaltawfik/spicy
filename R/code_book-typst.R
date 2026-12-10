@@ -144,12 +144,22 @@ code_book_typst_data <- function(cb) {
   # sentence that replaces the one on unweighted counts.
   typo <- if (identical(lang, "fr")) code_book_typo_fr else identity
   unweighted <- h$unweighted_note %||% spicy_str("note_codebook_unweighted")
+  # The identifier, its columns joined by "+": one key, not two.
+  id <- h$id %||% character()
+  id_key <- if (length(id)) paste(id, collapse = " + ")
   meta <- rbind(
     data.frame(
       key = c("observations", "variables"),
       field = c(spicy_str("row_observations"), spicy_str("row_variables")),
       value = as.character(c(h$n_obs, h$n_vars))
     ),
+    if (length(id)) {
+      data.frame(
+        key = "identifier",
+        field = spicy_str("row_identifier"),
+        value = id_key
+      )
+    },
     code_book_file_rows(h$data_files, mark),
     # The cover takes its colophon from the row keyed "generated_with".
     data.frame(
@@ -162,8 +172,9 @@ code_book_typst_data <- function(cb) {
     )
   )
   # A checksum is set in the code font, at a size that keeps its 64
-  # characters on one line.
-  meta$code <- meta$key == "checksum"
+  # characters on one line, and the names of the identifier in the code
+  # font of the variable names.
+  meta$code <- meta$key %in% c("checksum", "identifier")
   stat_cols <- intersect(
     c("min", "max", "mean", "sd", "median", "earliest", "latest"),
     names(v)
@@ -263,6 +274,8 @@ code_book_typst_data <- function(cb) {
       label = if (is.na(v$label[[i]])) "" else v$label[[i]],
       type = v$type[[i]],
       source = v$source[[i]],
+      # The identifier on the sheet of each of its columns.
+      id = if (v$name[[i]] %in% id) id_key,
       declared_codes = v$declared_codes[[i]],
       counts = as.list(vapply(counts, \(k) as.character(v[[k]][[i]]), "")),
       stats = stats,
@@ -326,6 +339,7 @@ code_book_typst_data <- function(cb) {
       marker = spicy_str("marker_declared_missing"),
       missing = spicy_str("header_marker_missing"),
       notes = spicy_str("row_notes"),
+      identifier = spicy_str("row_identifier"),
       # NA, `none` in Typst, under `unweighted_note = FALSE`.
       unweighted = typo(unweighted),
       continued = spicy_str("note_codebook_continued"),

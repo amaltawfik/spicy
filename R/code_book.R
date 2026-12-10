@@ -16,6 +16,17 @@
 #' @param ... Optional tidyselect-style column selectors (e.g.
 #'   `starts_with("bmi")`, `where(is.numeric)`). Columns can be selected or
 #'   reordered, but renaming selections is not supported.
+#' @param id The column that identifies a row of `x`, or the columns that
+#'   do it together, a composite key: a tidyselect selection, such as
+#'   `id = pid` or `id = c(hhid, pid)`. The codebook checks it on every row
+#'   of `x` and stops with an error naming the rows at fault when a value
+#'   is missing, or declared missing (`na_values`, `na_range`) whatever
+#'   `user_na`, or when two rows share one. The facts of the codebook name
+#'   it, its columns joined by "+" (`hhid + pid`); the PDF marks the sheet
+#'   of each of its columns with a row "Identifier", and the console and
+#'   the Excel file set their names in bold in the list of variables. Its
+#'   columns need not be among the ones the codebook describes. `NULL`
+#'   (the default) declares no identifier.
 #' @param title Title of the codebook, such as the name of the study. The
 #'   PDF adds the word "Codebook" above it on the cover and before it in
 #'   the page header, unless the title already contains the word.
@@ -177,7 +188,7 @@
 #' The workbook has three worksheets, named in the language of the
 #' codebook. The first, `codebook`, holds the header as field-value pairs:
 #' title, subtitle, one row per author, the date the codebook was
-#' generated on, numbers of observations and variables, the data files
+#' generated on, numbers of observations and variables, the identifier, the data files
 #' and their checksums, declared missing values, notes, and the versions
 #' of spicy and R that wrote it, with the date and time of writing. Its
 #' title, in the properties of the file, is the one of the PDF. The other
@@ -201,8 +212,8 @@
 #' the title already contains it), the subtitle, the authors with their
 #' affiliations and ORCID addresses, the date, and at the foot the
 #' versions of spicy and R that made it. A page about the data follows
-#' (numbers of observations and variables, the data files and their
-#' checksums, the date the codebook was generated on, then the notes and
+#' (numbers of observations and variables, the identifier, the data files
+#' and their checksums, the date the codebook was generated on, then the notes and
 #' the declared missing values), then the list of variables with the page
 #' of each. The title of the document, which a PDF reader shows in its
 #' tab and in the properties of the file, is "Codebook", the title, and
@@ -210,8 +221,9 @@
 #'
 #' One sheet per variable comes next, under the heading "Variable sheets":
 #' a dark band with the position, name, and type (a name over 45
-#' characters takes a row of its own), rows for the label, the declared
-#' missing codes, and the source code, then the counts (valid, missing,
+#' characters takes a row of its own), rows for the label, the identifier
+#' the variable belongs to, the declared missing codes, and the source
+#' code, then the counts (valid, missing,
 #' and distinct values), the statistics, and the table of the values. The
 #' number of categories is not among the counts: the table of values
 #' shows them, one row each, and a row "Other categories (n)" the rest
@@ -241,7 +253,8 @@
 #' \describe{
 #'   \item{`header`}{A list: `title`, `subtitle`, `authors` (a tibble with
 #'     `name`, `affiliation`, and `orcid`), `date` (of the call to
-#'     `code_book()`), `n_obs`, `n_vars`, `notes` (blank notes dropped),
+#'     `code_book()`), `n_obs`, `n_vars`, `id` (the names of the columns
+#'     of `id`, `character(0)` without one), `notes` (blank notes dropped),
 #'     `unweighted_note` (the sentence on the unweighted counts, `NA`
 #'     under `unweighted_note = FALSE`), `data_files`, a tibble of the
 #'     files of `data_files` (`name`, `format`, `NA` for an extension it
@@ -330,6 +343,7 @@
 code_book <- function(
   x,
   ...,
+  id = NULL,
   title = "Codebook",
   subtitle = NULL,
   authors = NULL,
@@ -380,6 +394,7 @@ code_book <- function(
     font_size
   )
   format <- code_book_output_format(output)
+  id <- code_book_id(rlang::enquo(id), x)
   quarto <- if (identical(format, "pdf")) code_book_quarto(c(font, font_code))
   lang <- getOption("spicy.language", NULL)
   lang <- if (is.null(lang)) "en" else .spicy_language_option(lang)
@@ -527,6 +542,7 @@ code_book <- function(
         date = Sys.Date(),
         n_obs = nrow(x),
         n_vars = nrow(variables),
+        id = id,
         notes = notes %||% character(),
         unweighted_note = unweighted_note,
         data_files = data_files,
@@ -577,10 +593,15 @@ print.spicy_codebook <- function(x, ...) {
   is_top <- info$key %in% c("title", "subtitle", "author")
   top <- info$value[is_top]
   facts <- info[!is_top, , drop = FALSE]
+  # The columns of the identifier in the list, in bold where the console
+  # shows it; plain text elsewhere.
   v <- x$variables
+  name <- v$name
+  is_id <- name %in% (x$header$id %||% character())
+  name[is_id] <- crayon::bold(name[is_id])
   disp <- data.frame(
     position = as.character(v$position),
-    name = v$name,
+    name = name,
     # A line break or a tab would split the row of the label.
     label = gsub("[\r\n\t]+", " ", v$label),
     type = v$type,
@@ -927,6 +948,7 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
   # the argument existed carries the sentence of its time.
   unweighted <- header$unweighted_note %||%
     spicy_str("note_codebook_unweighted")
+  id <- header$id %||% character()
   parts <- list(
     title = if (is.na(header$title)) character() else header$title,
     subtitle = if (is.na(header$subtitle)) character() else header$subtitle,
@@ -934,6 +956,8 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
     date = format(header$date),
     observations = as.character(header$n_obs),
     variables = as.character(header$n_vars),
+    # The columns of a composite key joined by "+", read as one key.
+    identifier = if (length(id)) paste(id, collapse = " + ") else character(),
     declared = declared,
     note = code_book_plain(c(unweighted[!is.na(unweighted)], header$notes))
   )
@@ -944,6 +968,7 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
     date = "row_generated_on",
     observations = "row_observations",
     variables = "row_variables",
+    identifier = "row_identifier",
     declared = "row_declared_missing",
     note = "row_note"
   )
@@ -953,8 +978,9 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
     field = rep(vapply(fields, spicy_str, character(1), USE.NAMES = FALSE), n),
     value = unlist(parts, use.names = FALSE)
   )
-  # The data files after the counts, each with its checksum.
-  at <- sum(n[seq_len(match("variables", names(parts)))])
+  # The data files after the counts and the identifier, each with its
+  # checksum.
+  at <- sum(n[seq_len(match("identifier", names(parts)))])
   out <- rbind(
     rows[seq_len(at), ],
     code_book_file_rows(header$data_files, mark),

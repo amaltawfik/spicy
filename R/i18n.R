@@ -1834,6 +1834,10 @@
   cover_day_first = "1",
   row_observations = "Observations",
   row_variables = "Variables",
+  # The column, or the columns joined by "+", that `id` declares to identify
+  # a row of the data: "Identifier: hhid + pid". Also the row that marks
+  # each of them on its sheet of the PDF.
+  row_identifier = "Identifier",
   # A file of `data_files`: its name, then its format and its size,
   # "survey.sav (SPSS, 1.2 MB)". The units of the size go by 1000 bytes,
   # from the byte up. The checksum row names its algorithm: "SHA-256

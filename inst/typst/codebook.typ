@@ -92,11 +92,11 @@
     fill: (x, y) => if y == 0 { c.band },
     ..d.keys().map(k => hdr(s.at(k))), ..d.values(),
   )
-  // A row of its own across the band of a sheet: the label, the declared
-  // missing codes, the source. The keys take the width of the longest key
+  // A row of its own across the band of a sheet: the label, the identifier
+  // the variable belongs to, the declared missing codes, the source. The keys take the width of the longest key
   // the document uses, so the values start at one edge on every sheet and
   // a long label hangs under its first line.
-  let keys = (s.label,) + if data.vars.any(x => x.declared_codes != none) { (s.declared_codes,) } else { () } + if data.vars.any(x => x.source != none) { (s.source,) } else { () }
+  let keys = (s.label,) + if data.vars.any(x => x.id != none) { (s.identifier,) } else { () } + if data.vars.any(x => x.declared_codes != none) { (s.declared_codes,) } else { () } + if data.vars.any(x => x.source != none) { (s.source,) } else { () }
   let wide(word, body) = (table.cell(colspan: 3, align: left, context grid(
     columns: (calc.max(..keys.map(k => measure(hdr(k)).width)), 1fr), column-gutter: 10pt,
     align: left + top, hdr(word), body)),)
@@ -153,7 +153,6 @@
   // missing values under "About the data".
   show heading.where(level: 2): it => block(above: 16pt, below: 8pt, sticky: true,
     text(base + 1pt, weight: "bold", fill: c.primary, it.body))
-
   // ---- Cover ----------------------------------------------------------------
   // Reading order: the genre as a spaced capital kicker, the study as the
   // title, its subtitle, who and when; the colophon at the foot.
@@ -212,7 +211,8 @@
     inset: (x, y) => (left: if x == 0 { 0pt } else { 5pt }, right: 5pt, y: 4pt), align: left + top,
     // A checksum in the code font, at most 8pt: its 64 characters stay on
     // one line of the value column, whatever the size of the text.
-    ..data.meta.map(m => (hdr(m.field), if m.code { mono(size: calc.min(0.8 * base, 8pt), m.value) } else { m.value })).flatten(),
+    // The identifier in the code font at the size of the variable names.
+    ..data.meta.map(m => (hdr(m.field), if m.key == "checksum" { mono(size: calc.min(0.8 * base, 8pt), m.value) } else if m.code { mono(m.value) } else { m.value })).flatten(),
   )
   // The sentence on unweighted counts, unless `unweighted_note = FALSE`.
   if s.unweighted != none {
@@ -286,6 +286,7 @@
     let title = if x.label == "" { x.name } else { x.name + " \u{2013} " + x.label }
     let mark = place(hide(heading(level: 2, outlined: false, bookmarked: true, title)))
     let lab = if x.label == "" { () } else { wide(s.label, x.label) }
+    let ident-row = if x.id == none { () } else { wide(s.identifier, mono(x.id)) }
     let declared = if x.declared_codes == none { () } else { wide(s.declared_codes, x.declared_codes) }
     let source = if x.source == none { () } else { wide(s.source, mono(x.source)) }
     // The band carries the variable itself, position, name and type, in
@@ -307,6 +308,7 @@
       align: (col, row) => (right, left, left).at(col) + horizon,
       ..ident,
       ..lab,
+      ..ident-row,
       ..declared,
       ..source,
     )

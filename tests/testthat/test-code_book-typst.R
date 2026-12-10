@@ -352,6 +352,60 @@ test_that("a note typed with a dash or an asterisk is a list item", {
   expect_false(any(notes(c("A.", "-B", "*C", " - D"))$bullet))
 })
 
+test_that("the identifier reaches the facts and the sheets of the PDF", {
+  skip_on_cran()
+  d <- data.frame(hhid = c(1, 1, 2), pid = c(1, 2, 1), age = c(30, 40, 25))
+  x <- code_book_typst_data(code_book(d, id = c(hhid, pid)))
+  meta <- x$data$meta
+  expect_identical(
+    meta$key,
+    c(
+      "observations",
+      "variables",
+      "identifier",
+      "generated_on",
+      "generated_with"
+    )
+  )
+  expect_identical(meta$value[[3]], "hhid + pid")
+  expect_identical(meta$field[[3]], "Identifier")
+  # In the code font, as the names of the variables.
+  expect_identical(meta$code, c(FALSE, FALSE, TRUE, FALSE, FALSE))
+  ids <- lapply(x$data$vars, `[[`, "id")
+  expect_identical(ids[1:2], list("hhid + pid", "hhid + pid"))
+  expect_null(ids[[3]])
+  expect_identical(x$strings$identifier, "Identifier")
+  # Without id, no row and no mark.
+  y <- code_book_typst_data(code_book(d))
+  expect_false("identifier" %in% y$data$meta$key)
+  expect_true(all(vapply(y$data$vars, \(v) is.null(v$id), logical(1))))
+  # Described in part: only the sheets of its columns are marked.
+  z <- code_book_typst_data(code_book(d, pid, age, id = c(hhid, pid)))
+  expect_identical(
+    lapply(z$data$vars, `[[`, "id"),
+    list("hhid + pid", NULL)
+  )
+  tpl <- readLines(system.file("typst", "codebook.typ", package = "spicy"))
+  expect_true(any(grepl(
+    "wide(s.identifier, mono(x.id))",
+    tpl,
+    fixed = TRUE
+  )))
+  withr::local_options(spicy.language = "fr")
+  fr <- code_book_typst_data(code_book(d, id = c(hhid, pid)))
+  expect_identical(fr$data$meta$field[[3]], "Identifiant")
+})
+
+test_that("an identifier compiles", {
+  skip_without_quarto()
+  skip_if_not_installed("pdftools")
+  pdf <- withr::local_tempfile(fileext = ".pdf")
+  d <- data.frame(hhid = c(1, 1, 2), pid = c(1, 2, 1), age = c(30, 40, 25))
+  code_book(d, id = c(hhid, pid), output = pdf)
+  text <- paste(pdftools::pdf_text(pdf), collapse = "\n")
+  expect_match(text, "Identifier\\s+hhid \\+ pid")
+})
+
 test_that("statistics: min and max as the data, summaries at the SD's precision", {
   # The sign of a negative statistic has a test of its own, below.
   withr::local_options(spicy.style = spicy_style(minus_sign = "ascii"))

@@ -290,6 +290,13 @@
 #'       \item \code{spicy_bad_authors} -- the `authors` argument of
 #'         [code_book()] has none of its accepted shapes. Signaled
 #'         together with \code{spicy_invalid_input}.
+#'       \item \code{spicy_id_missing} -- a column of the `id` of
+#'         [code_book()] is missing, or declared missing, on some rows; the
+#'         message names them. Signaled together with
+#'         \code{spicy_invalid_data}.
+#'       \item \code{spicy_id_duplicated} -- two rows share the value of
+#'         the `id` of [code_book()]; the message gives the first values
+#'         repeated. Signaled together with \code{spicy_invalid_data}.
 #'       \item \code{spicy_invalid_sheet_name} -- `excel_sheet` is not a
 #'         sheet name Excel accepts (empty, longer than 31 characters,
 #'         holding one of `[ ] : * ? /` or a backslash, starting or

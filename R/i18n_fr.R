@@ -827,6 +827,7 @@
   cover_day_first = "1er",
   row_author = "Auteur",
   row_generated_on = "G\u00E9n\u00E9r\u00E9 le",
+  row_identifier = "Identifiant",
   row_data_file = "Fichier de donn\u00E9es",
   cell_file_units = "o|ko|Mo|Go|To",
   row_checksum = "Empreinte %s",

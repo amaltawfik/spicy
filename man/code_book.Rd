@@ -7,6 +7,7 @@
 code_book(
   x,
   ...,
+  id = NULL,
   title = "Codebook",
   subtitle = NULL,
   authors = NULL,
@@ -35,6 +36,18 @@ code_book(
 \item{...}{Optional tidyselect-style column selectors (e.g.
 \code{starts_with("bmi")}, \code{where(is.numeric)}). Columns can be selected or
 reordered, but renaming selections is not supported.}
+
+\item{id}{The column that identifies a row of \code{x}, or the columns that
+do it together, a composite key: a tidyselect selection, such as
+\code{id = pid} or \code{id = c(hhid, pid)}. The codebook checks it on every row
+of \code{x} and stops with an error naming the rows at fault when a value
+is missing, or declared missing (\code{na_values}, \code{na_range}) whatever
+\code{user_na}, or when two rows share one. The facts of the codebook name
+it, its columns joined by "+" (\code{hhid + pid}); the PDF marks the sheet
+of each of its columns with a row "Identifier", and the console and
+the Excel file set their names in bold in the list of variables. Its
+columns need not be among the ones the codebook describes. \code{NULL}
+(the default) declares no identifier.}
 
 \item{title}{Title of the codebook, such as the name of the study. The
 PDF adds the word "Codebook" above it on the cover and before it in
@@ -178,7 +191,8 @@ given: a list with
 \describe{
 \item{\code{header}}{A list: \code{title}, \code{subtitle}, \code{authors} (a tibble with
 \code{name}, \code{affiliation}, and \code{orcid}), \code{date} (of the call to
-\code{code_book()}), \code{n_obs}, \code{n_vars}, \code{notes} (blank notes dropped),
+\code{code_book()}), \code{n_obs}, \code{n_vars}, \code{id} (the names of the columns
+of \code{id}, \code{character(0)} without one), \code{notes} (blank notes dropped),
 \code{unweighted_note} (the sentence on the unweighted counts, \code{NA}
 under \code{unweighted_note = FALSE}), \code{data_files}, a tibble of the
 files of \code{data_files} (\code{name}, \code{format}, \code{NA} for an extension it
@@ -270,7 +284,7 @@ makes the list fit the console; the object keeps the labels whole.
 The workbook has three worksheets, named in the language of the
 codebook. The first, \code{codebook}, holds the header as field-value pairs:
 title, subtitle, one row per author, the date the codebook was
-generated on, numbers of observations and variables, the data files
+generated on, numbers of observations and variables, the identifier, the data files
 and their checksums, declared missing values, notes, and the versions
 of spicy and R that wrote it, with the date and time of writing. Its
 title, in the properties of the file, is the one of the PDF. The other
@@ -296,8 +310,8 @@ The PDF opens on a cover: the word "Codebook" above the title (unless
 the title already contains it), the subtitle, the authors with their
 affiliations and ORCID addresses, the date, and at the foot the
 versions of spicy and R that made it. A page about the data follows
-(numbers of observations and variables, the data files and their
-checksums, the date the codebook was generated on, then the notes and
+(numbers of observations and variables, the identifier, the data files
+and their checksums, the date the codebook was generated on, then the notes and
 the declared missing values), then the list of variables with the page
 of each. The title of the document, which a PDF reader shows in its
 tab and in the properties of the file, is "Codebook", the title, and
@@ -305,8 +319,9 @@ the subtitle.
 
 One sheet per variable comes next, under the heading "Variable sheets":
 a dark band with the position, name, and type (a name over 45
-characters takes a row of its own), rows for the label, the declared
-missing codes, and the source code, then the counts (valid, missing,
+characters takes a row of its own), rows for the label, the identifier
+the variable belongs to, the declared missing codes, and the source
+code, then the counts (valid, missing,
 and distinct values), the statistics, and the table of the values. The
 number of categories is not among the counts: the table of values
 shows them, one row each, and a row "Other categories (n)" the rest

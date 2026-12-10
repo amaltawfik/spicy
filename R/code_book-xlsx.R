@@ -159,6 +159,25 @@ code_book_write_xlsx <- function(cb, path, font = NULL) {
       dims = openxlsx2::wb_dims(rows = which(info$key == k) + 1L, cols = 2L)
     )
   }
+  # In `variables`, the name of each column of the identifier in bold.
+  bold <- list(
+    list(
+      sheet = 2L,
+      rows = which(cb$variables$name %in% (h$id %||% character())),
+      col = match("name", names(cb$variables))
+    )
+  )
+  for (b in bold) {
+    for (r in b$rows) {
+      wb <- openxlsx2::wb_add_font(
+        wb,
+        sheet = sheets[[b$sheet]],
+        dims = openxlsx2::wb_dims(rows = r + 1L, cols = b$col),
+        bold = TRUE,
+        name = head_font
+      )
+    }
+  }
   # Percentages shown to one decimal; the cells keep their full precision.
   # Means and SDs keep the General format, which a fixed number of
   # decimals would turn to 0.00 on a small scale.
