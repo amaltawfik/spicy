@@ -44,6 +44,7 @@ dispatch_regression_output <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   labels = NULL
 ) {
   output <- match.arg(
@@ -66,7 +67,7 @@ dispatch_regression_output <- function(
     default = output_default(rendered, aligned, labels),
     data.frame = as.data.frame(output_default(rendered, aligned, labels)),
     long = output_long(aligned, note = attr(rendered, "note", exact = TRUE)),
-    tinytable = output_tinytable(rendered),
+    tinytable = .spicy_tt_file(output_tinytable(rendered), file),
     gt = output_gt(rendered),
     flextable = output_flextable(rendered),
     excel = output_excel(rendered, excel_path, excel_sheet, excel_append),

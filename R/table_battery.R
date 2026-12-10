@@ -426,6 +426,7 @@ table_battery <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   style = NULL
 ) {
   # `select` has no default: the items ARE the battery.
@@ -449,6 +450,7 @@ table_battery <- function(
   test <- spicy_match_arg(test)
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   percent_base <- spicy_match_arg(percent_base)
   if (is.null(excel_sheet)) {
     excel_sheet <- .excel_default_sheet("excel_sheet_battery")
@@ -785,6 +787,7 @@ table_battery <- function(
     word_path = word_path,
     word_template = word_template,
     word_append = word_append,
+    file = file,
     by_name = by_name,
     by_note = by_note,
     nobs = data.frame(
@@ -851,6 +854,7 @@ table_battery <- function(
   word_path,
   word_template,
   word_append = FALSE,
+  file = NULL,
   by_name,
   by_note,
   class,
@@ -957,6 +961,7 @@ table_battery <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       note = note_txt,
       header_layout = .mr_header_layout(cols),
       clipboard_label = "Battery table copied to clipboard.",

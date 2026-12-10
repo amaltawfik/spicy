@@ -41,6 +41,7 @@ table_outcome_svy(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL
 )
@@ -358,6 +359,18 @@ functions can share one file this way. If no file exists yet, it
 is created. \code{word_template} is read only when the file is created:
 given with \code{word_append = TRUE} for an existing file, it is ignored
 with a warning.}
+
+\item{file}{Optional path of a file to write the table to, rendered by
+tinytable, as \code{output = "tinytable"} builds it. The extension, in any
+case, sets the format: \code{".html"} (a standalone web page), \code{".tex"}
+(LaTeX), \code{".typ"} (Typst) or \code{".md"} (the Pandoc Markdown the table
+gives in a knitted document: characters escaped, the minus sign, the
+lead-in of the note in italics). A file already there is replaced.
+The function then returns the path invisibly. \code{file} goes with
+\code{output = "default"} or \code{"tinytable"}; a \code{.docx} or \code{.xlsx} file is
+written by \code{output = "word"} or \code{"excel"}. For another format of
+tinytable, build the table with \code{output = "tinytable"} and pass it to
+\code{tinytable::save_tt()}. Default \code{NULL} (no file).}
 
 \item{user_na}{Logical. If \code{TRUE} (the default), declared missing
 values are treated as missing: those of the outcome leave its

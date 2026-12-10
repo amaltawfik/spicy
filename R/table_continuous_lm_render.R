@@ -737,6 +737,7 @@ export_continuous_lm_table <- function(
   word_path,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   note = NULL,
   title = NULL,
   labels = NULL,
@@ -972,7 +973,7 @@ export_continuous_lm_table <- function(
       }
     }
 
-    return(tt)
+    return(.spicy_tt_file(tt, file, call = call))
   }
 
   if (identical(output, "gt")) {

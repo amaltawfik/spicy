@@ -307,9 +307,14 @@ sheet name Excel accepts (empty, longer than 31 characters,
 holding one of \verb{[ ] : * ? /} or a backslash, starting or
 ending with an apostrophe, or \code{"History"}). Signaled together
 with \code{spicy_invalid_input}.
-\item \code{spicy_file_locked} -- the file at \code{excel_path} cannot
-be written: it is open in Excel or another program, or
-read-only.
+\item \code{spicy_file_locked} -- the file at \code{excel_path} or
+\code{file} cannot be written: it is open in Excel or another
+program, or read-only.
+\item \code{spicy_invalid_file} -- \code{file} is not a path the table
+functions write (its extension is not \code{.html}, \code{.tex}, \code{.typ} or
+\code{.md}, its directory does not exist), or it is given with an
+\code{output} other than \code{"default"} or \code{"tinytable"}. Signaled
+together with \code{spicy_invalid_input}.
 \item \code{spicy_label_collision} -- a label a summary table
 adds (the row or column of missing values, the margin, a base
 row, the \code{Overall} row) would be displayed beside a level, a

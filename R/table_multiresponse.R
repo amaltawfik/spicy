@@ -587,6 +587,7 @@ table_multiresponse <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   style = NULL
 ) {
   # `select` has no default: the indicator columns ARE the question, and a
@@ -620,6 +621,7 @@ table_multiresponse <- function(
   global_test <- spicy_match_arg(global_test)
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   if (is.null(excel_sheet)) {
     excel_sheet <- .excel_default_sheet("excel_sheet_multiresponse")
   }
@@ -1134,6 +1136,7 @@ table_multiresponse <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       note = note_txt,
       header_layout = .mr_header_layout(cols),
       clipboard_label = "Multiple-response table copied to clipboard.",

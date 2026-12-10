@@ -1781,6 +1781,7 @@
 #'                  excel_path = tempfile(fileext = ".xlsx"))
 #' table_regression(fit, output = "word",
 #'                  word_path  = tempfile(fileext = ".docx"))
+#' table_regression(fit, file = tempfile(fileext = ".tex"))
 #'
 #' # ---- System clipboard (interactive use) --------------------------
 #' table_regression(fit, output = "clipboard")
@@ -2000,6 +2001,7 @@ table_regression <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   style = NULL,
   fallback = NULL
 ) {
@@ -2076,6 +2078,7 @@ table_regression <- function(
   layout <- spicy_match_arg(layout)
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   # The `labels` contract of the descriptive tables (decision 54), checked
   # by their validator so that the error is the same everywhere, and so
   # is `note_labels`.
@@ -4637,6 +4640,7 @@ table_regression <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       labels = var_labs$terms
     ),
     public_call

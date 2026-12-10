@@ -243,6 +243,7 @@ table_battery_svy <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   style = NULL
 ) {
   .style_pushed <- .style_begin(style, match.call(), environment())
@@ -286,6 +287,7 @@ table_battery_svy <- function(
   .check_note_labels_arg(note_labels)
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   percent_base <- spicy_match_arg(percent_base)
   excel_sheet <- cfg$excel_sheet
   p_adjust_explicit <- !missing(p_adjust)
@@ -718,6 +720,7 @@ table_battery_svy <- function(
     word_path = word_path,
     word_template = word_template,
     word_append = word_append,
+    file = file,
     by_name = by_name,
     by_note = by_note,
     nobs = data.frame(

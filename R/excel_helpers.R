@@ -265,7 +265,7 @@
 # A file already at `path` that cannot be opened for writing: open in
 # Excel, which locks it on Windows, or read-only. Opening it with "r+b"
 # writes nothing and fails in both cases; `file.access(path, 2)` reports a
-# file Excel holds as writable.
+# file Excel holds as writable. Used by the Excel routes and by `file`.
 .check_file_writable <- function(path, call = rlang::caller_env()) {
   if (!file.exists(path)) {
     return(invisible(path))

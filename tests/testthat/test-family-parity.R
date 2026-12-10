@@ -2934,6 +2934,21 @@ test_that("every file output of the family returns its path, invisibly", {
       info = fn
     )
   }
+  # And `file`, NULL by default, on every function with a tinytable route.
+  tt_writers <- Filter(
+    function(fn) {
+      f <- get(fn, envir = ns)
+      is.function(f) &&
+        "output" %in% names(formals(f)) &&
+        any(grepl("\"tinytable\"", deparse(formals(f)$output), fixed = TRUE))
+    },
+    getNamespaceExports("spicy")
+  )
+  expect_setequal(tt_writers, writers)
+  for (fn in tt_writers) {
+    expect_true("file" %in% names(formals(get(fn, envir = ns))), info = fn)
+    expect_null(formals(get(fn, envir = ns))$file, info = fn)
+  }
 })
 
 test_that("every table of the family inherits `spicy_table`", {

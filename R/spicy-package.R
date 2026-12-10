@@ -295,9 +295,14 @@
 #'         holding one of `[ ] : * ? /` or a backslash, starting or
 #'         ending with an apostrophe, or `"History"`). Signaled together
 #'         with \code{spicy_invalid_input}.
-#'       \item \code{spicy_file_locked} -- the file at `excel_path` cannot
-#'         be written: it is open in Excel or another program, or
-#'         read-only.
+#'       \item \code{spicy_file_locked} -- the file at `excel_path` or
+#'         `file` cannot be written: it is open in Excel or another
+#'         program, or read-only.
+#'       \item \code{spicy_invalid_file} -- `file` is not a path the table
+#'         functions write (its extension is not `.html`, `.tex`, `.typ` or
+#'         `.md`, its directory does not exist), or it is given with an
+#'         `output` other than `"default"` or `"tinytable"`. Signaled
+#'         together with \code{spicy_invalid_input}.
 #'       \item \code{spicy_label_collision} -- a label a summary table
 #'         adds (the row or column of missing values, the margin, a base
 #'         row, the `Overall` row) would be displayed beside a level, a

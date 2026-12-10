@@ -87,7 +87,8 @@
   "clipboard_delim",
   "word_path",
   "word_template",
-  "word_append"
+  "word_append",
+  "file"
 )
 
 # `call` is the match.call() of table_regression(), `env` its frame (the
@@ -397,6 +398,7 @@
       word_path = arg("word_path"),
       word_template = arg("word_template"),
       word_append = arg("word_append"),
+      file = arg("file"),
       machine = list(ids = ids, term_order = term_order)
     ),
     public_call

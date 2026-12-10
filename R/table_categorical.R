@@ -1567,6 +1567,17 @@
 #'   is created. `word_template` is read only when the file is created:
 #'   given with `word_append = TRUE` for an existing file, it is ignored
 #'   with a warning.
+#' @param file Optional path of a file to write the table to, rendered by
+#'   tinytable, as `output = "tinytable"` builds it. The extension, in any
+#'   case, sets the format: `".html"` (a standalone web page), `".tex"`
+#'   (LaTeX), `".typ"` (Typst) or `".md"` (the Pandoc Markdown the table
+#'   gives in a knitted document: characters escaped, the minus sign, the
+#'   lead-in of the note in italics). A file already there is replaced.
+#'   The function then returns the path invisibly. `file` goes with
+#'   `output = "default"` or `"tinytable"`; a `.docx` or `.xlsx` file is
+#'   written by `output = "word"` or `"excel"`. For another format of
+#'   tinytable, build the table with `output = "tinytable"` and pass it to
+#'   `tinytable::save_tt()`. Default `NULL` (no file).
 #' @param user_na Logical. If `TRUE` (the default), declared missing
 #'   values in the row variables and in `by` are treated as missing:
 #'   they join the `"(Missing)"` level under `drop_na = FALSE`, and
@@ -2177,6 +2188,7 @@ table_categorical <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL,
   v_digits
@@ -2196,6 +2208,7 @@ table_categorical <- function(
   .style_pushed <- .style_begin(style, match.call(), environment())
   on.exit(.style_end(.style_pushed), add = TRUE)
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.
   if (is.null(excel_sheet)) {
@@ -3529,7 +3542,7 @@ table_categorical <- function(
           line_width = 0.03
         )
       }
-      return(tt)
+      return(.spicy_tt_file(tt, file))
     }
 
     if (output == "gt") {
@@ -5670,7 +5683,7 @@ table_categorical <- function(
       )
     }
 
-    return(tt)
+    return(.spicy_tt_file(tt, file))
   }
 
   # ---------------- gt ----------------

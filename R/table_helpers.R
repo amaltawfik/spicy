@@ -1258,6 +1258,142 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   invisible(path)
 }
 
+# ---- file: the table written by the tinytable engine ------------------------
+
+# The extensions `file` writes, and the tinytable format of each.
+.FILE_FORMATS <- c(
+  html = "html",
+  tex = "latex",
+  typ = "typst",
+  md = "markdown"
+)
+
+# The `output` a table function builds: "tinytable" when `file` is given,
+# `output` itself otherwise. `file` writes the tinytable rendering, so it
+# goes with `output = "default"` or `"tinytable"` only; the file is
+# checked here, before any work, as `.check_output_path()` checks
+# `excel_path` and `word_path`.
+.output_for_file <- function(file, output, call = rlang::caller_env()) {
+  if (is.null(file)) {
+    return(output)
+  }
+  if (!output %in% c("default", "tinytable")) {
+    spicy_abort(
+      c(
+        paste(
+          "`file` writes the table rendered by tinytable: it is used with",
+          "`output = \"default\"` or `output = \"tinytable\"`."
+        ),
+        "x" = sprintf("Got `output = \"%s\"`.", output),
+        "i" = "Drop `file`, or drop `output`."
+      ),
+      class = c("spicy_invalid_file", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  .check_output_file(file, call = call)
+  "tinytable"
+}
+
+# `file`: a single path ending in one of the four extensions of
+# `.FILE_FORMATS` (case ignored), in a directory that exists. A Word or
+# Excel file is refused with the route that writes it, any other
+# extension with the four and the tinytable function that writes the
+# rest.
+.check_output_file <- function(file, call = rlang::caller_env()) {
+  if (
+    !is.character(file) ||
+      length(file) != 1L ||
+      is.na(file) ||
+      !nzchar(trimws(file))
+  ) {
+    spicy_abort(
+      c(
+        "`file` must be a single file path.",
+        "i" = "For example `file = \"results/table.html\"`."
+      ),
+      class = c("spicy_invalid_file", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  ext <- tolower(tools::file_ext(file))
+  route <- switch(
+    ext,
+    docx = c("word", "word_path"),
+    xlsx = c("excel", "excel_path")
+  )
+  if (!is.null(route)) {
+    spicy_abort(
+      c(
+        sprintf("`file` does not write a .%s file.", ext),
+        "i" = sprintf(
+          "Use `output = \"%s\"` with `%s = %s`.",
+          route[[1L]],
+          route[[2L]],
+          .quote_val(file)
+        )
+      ),
+      class = c("spicy_invalid_file", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  if (!ext %in% names(.FILE_FORMATS)) {
+    spicy_abort(
+      c(
+        "`file` must be a path ending in \".html\", \".tex\", \".typ\" or \".md\".",
+        "x" = paste0("Got ", .quote_val(file), "."),
+        "i" = paste(
+          "For another format of tinytable, build the table with",
+          "`output = \"tinytable\"` and pass it to `tinytable::save_tt()`."
+        )
+      ),
+      class = c("spicy_invalid_file", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  if (!dir.exists(dirname(file))) {
+    spicy_abort(
+      paste0(
+        "The directory of `file` does not exist: ",
+        .quote_val(dirname(file)),
+        "."
+      ),
+      class = c("spicy_invalid_file", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  if (dir.exists(file)) {
+    spicy_abort(
+      paste0("`file` names a directory, not a file: ", .quote_val(file), "."),
+      class = c("spicy_invalid_file", "spicy_invalid_input"),
+      call = call
+    )
+  }
+  invisible(file)
+}
+
+# The tinytable `tt`, or, given `file`, `tt` written there and the path
+# returned invisibly, as `output = "word"` and `"excel"` return theirs. A
+# file already there is replaced, as those routes replace theirs, and one
+# that cannot be written is refused first (`.check_file_writable()`). The
+# `.html`, `.tex` and `.typ` files hold what `tinytable::save_tt()` writes
+# for `tt`; the `.md` file holds the markdown of a document
+# (`.spicy_md_for_pandoc()`), not the grid the console prints.
+.spicy_tt_file <- function(tt, file = NULL, call = rlang::caller_env()) {
+  if (is.null(file)) {
+    return(tt)
+  }
+  .check_file_writable(file, call = call)
+  if (identical(.FILE_FORMATS[[tolower(tools::file_ext(file))]], "markdown")) {
+    # The value found on entry is given back on exit, error or not.
+    old <- .spicy_tt_state$md_document
+    .spicy_tt_state$md_document <- TRUE
+    on.exit(.spicy_tt_state$md_document <- old, add = TRUE)
+  }
+  tinytable::save_tt(tt, output = file, overwrite = TRUE)
+  invisible(file)
+}
+
 # `effect_size` names a measure. The logical it once also took is
 # refused with the replacement: `TRUE` and `FALSE` used to be read as
 # "auto" and "none" by two of the three tables that have the argument.
@@ -1381,14 +1517,21 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # `typed` is the set of arguments the caller typed: the names of the
 # table function's `match.call()`.
 .warn_ignored_output_args <- function(output, typed) {
+  # `file` sets the tinytable route (`.output_for_file()`): the warning
+  # names what the call typed.
+  when <- if ("file" %in% typed && identical(output, "tinytable")) {
+    "when `file` is given"
+  } else {
+    sprintf("when `output = \"%s\"`", output)
+  }
   for (arg in intersect(names(.OUTPUT_SCOPED_ARGS), typed)) {
     serves <- .OUTPUT_SCOPED_ARGS[[arg]]
     if (!output %in% serves) {
       .warn_ignored(
         arg,
         sprintf(
-          "when `output = \"%s\"`: it applies to %s",
-          output,
+          "%s: it applies to %s",
+          when,
           paste0("`output = \"", serves, "\"`", collapse = " and ")
         )
       )

@@ -968,6 +968,7 @@ table_continuous <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -1030,6 +1031,7 @@ table_continuous <- function(
     )
   }
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   .warn_ignored_output_args(output, names(match.call()))
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.
@@ -2127,6 +2129,7 @@ table_continuous <- function(
         word_path = word_path,
         word_template = word_template,
         word_append = word_append,
+        file = file,
         note = table_note,
         es_ci = isTRUE(attr(result, "show_effect_size_ci")),
         structured = structured
@@ -4203,6 +4206,7 @@ export_desc_table <- function(
   word_path,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   note = NULL,
   header_layout = NULL,
   clipboard_label = NULL,
@@ -4461,7 +4465,7 @@ export_desc_table <- function(
     }
     tt <- .spicy_tt_span_label(tt, span_rows, span_cols)
 
-    return(tt)
+    return(.spicy_tt_file(tt, file, call = call))
   }
 
   # ---- gt ----

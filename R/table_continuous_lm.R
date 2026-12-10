@@ -1246,6 +1246,7 @@ table_continuous_lm <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -1309,6 +1310,7 @@ table_continuous_lm <- function(
   }
 
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   .warn_ignored_output_args(output, names(match.call()))
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.
@@ -2020,6 +2022,7 @@ table_continuous_lm <- function(
     word_path = word_path,
     word_template = word_template,
     word_append = word_append,
+    file = file,
     note = table_note,
     title = .continuous_lm_title(by_note),
     labels = .lm_spec_labels(spec),

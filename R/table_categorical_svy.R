@@ -810,6 +810,7 @@ table_categorical_svy <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL
 ) {
@@ -818,6 +819,7 @@ table_categorical_svy <- function(
 
   .require_survey("table_categorical_svy")
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   align <- spicy_match_arg(align)
   chisq_statistic_explicit <- !missing(chisq_statistic)
   ci_method <- spicy_match_arg(ci_method)
@@ -1583,6 +1585,7 @@ table_categorical_svy <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       note = table_note,
       header_layout = layout,
       clipboard_label = "Categorical table copied to clipboard.",

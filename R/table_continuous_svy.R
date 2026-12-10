@@ -955,6 +955,7 @@ table_continuous_svy <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -964,6 +965,7 @@ table_continuous_svy <- function(
 
   .require_survey("table_continuous_svy")
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   align <- spicy_match_arg(align)
   cfg <- .svy_validate_common(
     design = design,
@@ -1664,6 +1666,7 @@ table_continuous_svy <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       note = table_note,
       structured = structured
     ))

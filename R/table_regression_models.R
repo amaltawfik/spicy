@@ -1039,6 +1039,7 @@
   "word_path",
   "word_template",
   "word_append",
+  "file",
   "style",
   "fallback"
 )

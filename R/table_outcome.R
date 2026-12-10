@@ -883,6 +883,7 @@ table_outcome <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL,
   by
@@ -975,6 +976,7 @@ table_outcome <- function(
     )
   }
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   excel_sheet <- .outcome_excel_sheet(excel_sheet)
   test_explicit <- !missing(test)
   show_n_explicit <- !missing(show_n)
@@ -1494,6 +1496,7 @@ table_outcome <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       note = table_note,
       es_ci = isTRUE(effect_size_ci),
       structured = structured

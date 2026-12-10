@@ -793,6 +793,21 @@
     identical(knitr::opts_knit$get("rmarkdown.pandoc.to"), "docx")
 }
 
+# The markdown written for a `.md` file (`file = "table.md"`,
+# `.spicy_tt_file()`) is the markdown of a document, the one pandoc reads
+# in a knit to Word: cells and note escaped, the minus sign, the lead-in
+# of the note in italics. The writer says so here, for the time of its
+# `save_tt()` call, and the two preparation steps below read it; knitr's
+# own state is left alone.
+.spicy_tt_state <- new.env(parent = emptyenv())
+.spicy_tt_state$md_document <- FALSE
+
+# TRUE when the markdown of a tinytable is written for pandoc: inside a
+# knit to Word, or for a `.md` file.
+.spicy_md_for_pandoc <- function() {
+  .spicy_knit_docx() || isTRUE(.spicy_tt_state$md_document)
+}
+
 # The preparation step that sets the minus sign in the cells tinytable
 # is about to write (`.spicy_minus_sign()`), after the `stub` label
 # columns: the labels keep the text the user typed, as the headers do.
@@ -805,7 +820,7 @@
 .spicy_tt_minus <- function(stub = 1L, decimal_mark = ".") {
   structure(
     function(tbl) {
-      if (identical(tbl@output, "markdown") && !.spicy_knit_docx()) {
+      if (identical(tbl@output, "markdown") && !.spicy_md_for_pandoc()) {
         return(tbl)
       }
       engine <- if (identical(tbl@output, "typst")) "typst" else "latex"
@@ -1068,10 +1083,11 @@
 .spicy_tt_note_markdown <- function(lead, minus = identity) {
   structure(
     function(tbl) {
-      knit <- isTRUE(getOption("knitr.in.progress"))
+      knit <- isTRUE(getOption("knitr.in.progress")) ||
+        isTRUE(.spicy_tt_state$md_document)
       # The numbers of the note take the minus sign in a Word document
-      # only, as the cells do (`.spicy_tt_minus()`).
-      sign <- if (.spicy_knit_docx()) minus else identity
+      # (and a `.md` file) only, as the cells do (`.spicy_tt_minus()`).
+      sign <- if (.spicy_md_for_pandoc()) minus else identity
       # In a document, the note is escaped so that it prints as typed,
       # its raw segments (`I()`) passed as markdown; in a terminal, both
       # print as typed.

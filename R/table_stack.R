@@ -214,10 +214,12 @@ table_stack <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
-  word_append = FALSE
+  word_append = FALSE,
+  file = NULL
 ) {
   public_call <- sys.call()
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   validate_caption_arg(title, "title")
   .check_note_args(note, note_add, note_source)
   note <- .note_raw_arg(note)
@@ -253,7 +255,8 @@ table_stack <- function(
       clipboard_delim = clipboard_delim,
       word_path = word_path,
       word_template = word_template,
-      word_append = word_append
+      word_append = word_append,
+      file = file
     ),
     public_call
   )
@@ -741,6 +744,7 @@ table_stack <- function(
   word_path,
   word_template,
   word_append = FALSE,
+  file = NULL,
   machine = NULL
 ) {
   old <- .stack_language_options(tables)
@@ -786,7 +790,8 @@ table_stack <- function(
     clipboard_delim = clipboard_delim,
     word_path = word_path,
     word_template = word_template,
-    word_append = word_append
+    word_append = word_append,
+    file = file
   )
 }
 
@@ -799,7 +804,8 @@ table_stack <- function(
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
-  word_append = FALSE
+  word_append = FALSE,
+  file = NULL
 ) {
   # The object returned keeps the note as printed, a raw note as typed.
   plain <- st
@@ -809,7 +815,7 @@ table_stack <- function(
     default = plain,
     data.frame = as.data.frame(plain),
     long = .stack_long(plain),
-    tinytable = output_tinytable(st),
+    tinytable = .spicy_tt_file(output_tinytable(st), file),
     gt = output_gt(st),
     flextable = output_flextable(st),
     excel = output_excel(st, excel_path, excel_sheet, excel_append),

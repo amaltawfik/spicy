@@ -225,6 +225,7 @@ table_outcome_svy <- function(
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL
 ) {
@@ -294,6 +295,7 @@ table_outcome_svy <- function(
     )
   }
   output <- spicy_match_arg(output)
+  output <- .output_for_file(file, output)
   align <- spicy_match_arg(align)
   .warn_ignored_output_args(output, names(match.call()))
   test_explicit <- !missing(test)
@@ -821,6 +823,7 @@ table_outcome_svy <- function(
       word_path = word_path,
       word_template = word_template,
       word_append = word_append,
+      file = file,
       note = table_note,
       structured = structured
     ))
