@@ -668,6 +668,68 @@ test_that("a Poisson glmer with an offset: one ICC and R^2, however written", {
   }
 })
 
+test_that("a Poisson glmmTMB fit gets the native R^2, offset or not", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  d <- glmmTMB::Owls
+  # Without an offset, the native path matches performance (it failed on
+  # the parts of glmmTMB's fixef() and VarCorr() and fell back to it).
+  f0 <- glmmTMB::glmmTMB(
+    SiblingNegotiation ~ FoodTreatment + ArrivalTime + (1 | Nest),
+    family = poisson,
+    data = d
+  )
+  expect_false(is.null(spicy:::.nakagawa_components(f0)))
+  skip_if_not_installed("performance")
+  p0 <- performance::r2_nakagawa(f0, verbose = FALSE)
+  expect_equal(
+    unlist(spicy:::.nakagawa_r2(f0), use.names = FALSE),
+    c(p0$R2_marginal, p0$R2_conditional),
+    tolerance = 1e-6,
+    ignore_attr = TRUE
+  )
+  # With an offset, both writings and two exposure units give the values
+  # of the hand calculation (null model without the offset, var(X b)).
+  null <- lme4::glmer(
+    SiblingNegotiation ~ 1 + (1 | Nest),
+    family = poisson,
+    data = d
+  )
+  lambda <- exp(
+    lme4::fixef(null)[[1L]] + 0.5 * as.numeric(lme4::VarCorr(null)$Nest)
+  )
+  for (u in c(1, 10)) {
+    d$E <- d$BroodSize * u
+    fits <- list(
+      glmmTMB::glmmTMB(
+        SiblingNegotiation ~ FoodTreatment + ArrivalTime + (1 | Nest),
+        offset = log(E),
+        family = poisson,
+        data = d
+      ),
+      glmmTMB::glmmTMB(
+        SiblingNegotiation ~
+          FoodTreatment + ArrivalTime + offset(log(E)) + (1 | Nest),
+        family = poisson,
+        data = d
+      )
+    )
+    for (f in fits) {
+      vf <- stats::var(drop(
+        glmmTMB::getME(f, "X") %*% glmmTMB::fixef(f)$cond
+      ))
+      vg <- as.numeric(glmmTMB::VarCorr(f)$cond$Nest)
+      vd <- log1p(1 / lambda)
+      expect_equal(
+        unlist(spicy:::.nakagawa_r2(f), use.names = FALSE),
+        c(vf, vf + vg) / (vf + vg + vd),
+        tolerance = 1e-5
+      )
+    }
+  }
+})
+
 test_that("a negative-binomial glmer with an offset: the R^2 of the unit", {
   skip_on_cran()
   skip_if_not_installed("lme4")

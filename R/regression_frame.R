@@ -2305,6 +2305,11 @@ validate_regression_frame <- function(frame) {
 .nakagawa_null_params_of <- function(null_fit) {
   na_pair <- list(intercept = NA_real_, var_g = NA_real_)
   fe <- tryCatch(lme4::fixef(null_fit), error = function(e) NULL)
+  # glmmTMB gives the coefficients and the variances of each part of the
+  # model: the conditional part is the one of the formula.
+  if (inherits(null_fit, "glmmTMB")) {
+    fe <- fe$cond
+  }
   if (is.null(fe) || length(fe) == 0L) {
     return(na_pair) # nocov -- the null "~ 1 + (re|g)" fit always has an intercept
   }
@@ -2322,6 +2327,9 @@ validate_regression_frame <- function(frame) {
   # corrupting the distribution variance. Verified to reproduce
   # performance::r2_nakagawa() to ~1e-16 on (x | g) Poisson fits.
   vc_null <- tryCatch(lme4::VarCorr(null_fit), error = function(e) NULL)
+  if (inherits(null_fit, "glmmTMB")) {
+    vc_null <- vc_null$cond
+  }
   if (is.null(vc_null)) {
     return(list(intercept = int, var_g = NA_real_)) # nocov -- VarCorr present for the converged null fit
   }
@@ -2445,12 +2453,14 @@ validate_regression_frame <- function(frame) {
     stats::formula(fit, component = "disp"),
     error = function(e) NULL
   )
+  # The zi formula is one-sided (`~0` without zero-inflation): its
+  # right-hand side is its second element.
   if (
     !is.null(zi_form) &&
-      length(zi_form) >= 3L &&
+      length(zi_form) >= 2L &&
       !identical(deparse(zi_form[[length(zi_form)]]), "0")
   ) {
-    return(NULL) # nocov -- glmmTMB zi formulas are one-sided (length 2); this >= 3 arm is a defensive guard
+    return(NULL)
   }
   if (
     !is.null(disp_form) &&
