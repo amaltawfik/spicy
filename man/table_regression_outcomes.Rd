@@ -27,16 +27,19 @@ table_regression_outcomes(
 }
 \arguments{
 \item{data}{A data frame. A survey design is refused with a pointer to
-the design-based route (class \code{spicy_wrong_regime}).}
+the design-based route (class \code{spicy_wrong_regime}). Left out when
+\code{outcomes} is a list of fitted models.}
 
 \item{outcomes}{The outcome columns, two at least (tidyselect, e.g.
 \code{c(bmi, wellbeing_score)} or \code{starts_with("life_sat")}). The exposure
 is not part of the selection: \code{everything()} and the other helpers
 skip it, and naming it is an error. For \code{method = "coxph"}, a named
-list of \code{Surv()} expressions: see \emph{Survival outcomes}.}
+list of \code{Surv()} expressions: see \emph{Survival outcomes}. Or a named
+list of fitted models: see \emph{Models fitted beforehand}.}
 
 \item{exposure}{The exposure column (unquoted name, tidyselect): numeric,
-logical, a factor or a character column.}
+logical, a factor or a character column. With fitted models, the
+name of a term of every model, unquoted or as a string.}
 
 \item{covariates}{Covariate columns entered in every model (tidyselect),
 or \code{NULL} (default) for unadjusted models. The exposure and the
@@ -165,7 +168,34 @@ row per outcome for a numeric exposure, one block of rows per outcome
 for a factor. The covariates enter every model and are named in the
 note, not shown in the table. Each outcome is fitted by \code{\link[stats:lm]{stats::lm()}},
 \code{\link[stats:glm]{stats::glm()}} or \code{survival::coxph()}, as \code{method} and \code{family} say.
+Models fitted beforehand, of any class \code{\link[=table_regression]{table_regression()}} supports,
+are passed as a named list in \code{outcomes}: see \emph{Models fitted
+beforehand}.
 }
+\section{Models fitted beforehand}{
+\code{outcomes} also takes a named list of fitted models, one per outcome,
+with \code{data} left out: \code{table_regression_outcomes(outcomes = list(Death = m1, "Systolic BP" = m2), exposure = treatment)}. The names label the
+rows. The models may mix classes (a linear model, a logistic model, a
+Cox model, a mixed model, a survey-weighted model) and be fitted on
+different data or subsets: the \code{n} column gives each model's own.
+Each row is the exposure row of the \code{\link[=table_regression]{table_regression()}} of its
+model, with the p-values adjusted across the outcomes.
+
+\code{exposure} names a term of every model, a main effect entered as it
+is, coded alike (the same levels and reference level): a model without
+it, or with it transformed or in an interaction, is an error that
+names the model. The other terms of each model are its covariates,
+named in the note; models adjusted differently each say what they are
+adjusted for. The note names the weights of each model, and a
+\code{cluster} formula (\code{cluster = ~site}) is read in each model's data.
+\code{covariates}, \code{method}, \code{family}, \code{weights} and \code{complete_cases} are
+refused, as each model already carries them, and so are a model that
+gives the exposure one row per level of its outcome (a multinomial
+model), random-effect rows (\code{show_re = TRUE}) and Bayesian models
+beside frequentist ones. A Bayesian table leaves out the p-value
+column by default.
+}
+
 \section{Which model for which outcome}{
 The function does not guess a model from the type of an outcome: it
 fits what \code{method} and \code{family} say.\tabular{ll}{
@@ -213,6 +243,8 @@ headed by it ("B", "OR", "IRR"). When the measures differ, the column
 is headed "Estimate" and each outcome names its own ("smoking (OR)",
 "bmi (B)"); the note says which models are exponentiated. \code{tidy()} and
 \code{output = "long"} say it row by row in their \code{exponentiated} column.
+\code{exponentiate} also takes one value per outcome, in the order of
+\code{outcomes} or named after them: \code{exponentiate = c(bmi = FALSE, smoking = TRUE)}.
 The \code{"t"} column is refused when linear models and glm mix: it would
 hold a t for some rows and a z for others.
 }
@@ -317,6 +349,15 @@ table_regression_outcomes(
   exposure     = age,
   covariates   = sex,
   family       = list(smoking = binomial()),
+  exponentiate = TRUE
+)
+
+# Models fitted beforehand, one per outcome.
+fit_bmi <- lm(bmi ~ age + sex, data = sochealth)
+fit_smk <- glm(smoking ~ age + sex, family = binomial, data = sochealth)
+table_regression_outcomes(
+  outcomes     = list(BMI = fit_bmi, Smoking = fit_smk),
+  exposure     = age,
   exponentiate = TRUE
 )
 

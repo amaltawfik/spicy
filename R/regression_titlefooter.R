@@ -238,6 +238,14 @@ build_regression_title_from_frames <- function(
   if (!is.list(frames) || length(frames) == 0L) {
     return(spicy_str("title_regression_fallback"))
   }
+  # A table of outcomes from fitted models titles itself
+  # (.outcomes_fitted_title()).
+  if (length(frames) == 1L) {
+    own <- frames[[1L]]$info$extras$outcomes_title
+    if (is.character(own)) {
+      return(own)
+    }
+  }
   # The outcome's NAME tells whether the models share it; the title
   # prints its DISPLAY, the name or the label `labels` gives it (decision
   # 54), which table_regression() stores as `info$dv_display`, or the
@@ -430,6 +438,20 @@ build_regression_footer_from_frames <- function(
   # (the design, the cases, the adjustment, the references) read the one
   # table.
   model_frames <- .reg_expand_blocks(frames)
+  # A table of outcomes from models the user fitted: each model has its
+  # own design, weights and inference, so those themes read each model
+  # too. The table of models the function fits reads the one table.
+  each_frames <- if (
+    any(vapply(
+      frames,
+      function(f) isTRUE(f$info$extras$outcomes_fitted),
+      logical(1)
+    ))
+  ) {
+    model_frames
+  } else {
+    frames
+  }
   thresholds_as_rows <- any(vapply(
     frames,
     function(f) isTRUE(any(f$coefs$is_threshold)),
@@ -463,10 +485,13 @@ build_regression_footer_from_frames <- function(
       # Before the variance label (c), so a design table reads "what the
       # design is" then "where the standard errors come from" -- the
       # order the descriptive twins use.
-      build_design_footer_block_from_frames(frames),
-      build_weights_offset_footer_block_from_frames(frames),
+      build_design_footer_block_from_frames(each_frames),
+      build_weights_offset_footer_block_from_frames(each_frames),
       build_design_aic_footer_block_from_frames(frames, show_fit_stats),
-      build_gee_footer_block_from_frames(frames, decimal_mark = decimal_mark),
+      build_gee_footer_block_from_frames(
+        each_frames,
+        decimal_mark = decimal_mark
+      ),
       build_survival_footer_block_from_frames(
         frames,
         decimal_mark = decimal_mark,
@@ -488,7 +513,7 @@ build_regression_footer_from_frames <- function(
         intercept_label
       ),
       build_penalized_footer_block_from_frames(
-        frames,
+        each_frames,
         decimal_mark,
         show_fit_stats,
         coef_note
@@ -498,8 +523,10 @@ build_regression_footer_from_frames <- function(
         fit_only = fit_only,
         re_se_ci_shown = re_se_ci_shown
       ),
-      build_icc_omitted_footer_block_from_frames(frames, show_fit_stats),
-      if (coef_note) build_reference_outcome_footer_block_from_frames(frames),
+      build_icc_omitted_footer_block_from_frames(each_frames, show_fit_stats),
+      if (coef_note) {
+        build_reference_outcome_footer_block_from_frames(each_frames)
+      },
       if (coef_note) {
         build_reference_alternative_footer_block_from_frames(frames)
       },
@@ -542,7 +569,7 @@ build_regression_footer_from_frames <- function(
       },
       if (coef_note) {
         build_mixed_inference_footer_block_from_frames(
-          frames,
+          each_frames,
           decimal_mark,
           show_columns = show_columns,
           stars = stars_on
@@ -689,6 +716,15 @@ build_regression_footer_from_frames <- function(
         c("abbreviation_items", "abbreviation_items_bounds", "models")
       )],
       use.names = FALSE
+    )
+    # The measures a table of outcomes of mixed scales names in its block
+    # labels ("Visits (IRR)") stay defined when the header is renamed.
+    text <- c(
+      text,
+      unlist(lapply(frames, function(f) {
+        ob <- f$info$extras$outcome_blocks
+        if (isTRUE(ob$mixed_scale[1L])) ob$measure
+      }))
     )
     for (nm in c("abbreviation_items", "abbreviation_items_bounds")) {
       full <- build_abbreviations_footer_block_from_frames(
@@ -911,7 +947,23 @@ capitalize_first <- function(s) {
 # "Model <idx>", so tables without custom labels render byte-identical
 # to the historical "Model %d: %s" template.
 .model_line <- function(frames, idx, text) {
-  spicy_fmt("note_model_line", .model_ref(frames, idx), text)
+  spicy_fmt(
+    "note_model_line",
+    .model_ref(frames, idx),
+    .after_outcome_case(frames, idx, text)
+  )
+}
+
+# A sentence after the outcome of a table of fitted models, "Death:
+# adjusted for age.", takes a lower-case initial (lowercase_first(), which
+# keeps an acronym), as the sentences by model of the inference do. The
+# frames of the other tables keep the sentence as it is.
+.after_outcome_case <- function(frames, idx, text) {
+  if (isTRUE(frames[[idx[1L]]]$info$extras$outcome_line)) {
+    lowercase_first(text)
+  } else {
+    text
+  }
 }
 
 # A sentence of the inference or of the description of the models, said by
@@ -935,7 +987,11 @@ capitalize_first <- function(s) {
       )
       # Names that hold a comma ("LSDV, CR1") are joined by a semicolon,
       # as the items of the standard-errors sentence are.
-      spicy_fmt("note_model_line", .join_note_vars(refs), t)
+      spicy_fmt(
+        "note_model_line",
+        .join_note_vars(refs),
+        .after_outcome_case(frames, idx[texts == t], t)
+      )
     },
     character(1),
     USE.NAMES = FALSE
@@ -1260,6 +1316,14 @@ lowercase_first <- function(s) {
   )
   first_word <- sub("[ -].*$", "", s)
   if (first_word %in% proper || grepl("^[A-Z]{2,}[0-9A-Z]*$", first_word)) {
+    return(s)
+  }
+  # A symbol keeps its case: one capital, alone or with a digit, a
+  # superscript or a subscript ("N = 1200", "R\u00B2"), and the compound it
+  # opens ("F-test", "R-squared", "C-index"). "A" and "I" are words. The p
+  # of a p-value is lowercase.
+  symbol <- grepl("^[B-HJ-Z][0-9\u00B2\u00B3\u00B9\u2070-\u209F]*$", first_word)
+  if (symbol && !startsWith(s, "P-")) {
     return(s)
   }
   paste0(tolower(substr(s, 1L, 1L)), substring(s, 2L))

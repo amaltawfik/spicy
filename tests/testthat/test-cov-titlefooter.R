@@ -86,6 +86,27 @@ test_that("lowercase_first keeps proper names and acronyms", {
   )
 })
 
+test_that("lowercase_first keeps a symbol of one capital", {
+  lf <- spicy:::lowercase_first
+  keep <- c(
+    "N = 1200.",
+    "F = 3.2.",
+    "B = 2.",
+    "C-index: 0.71.",
+    "F-test of the model.",
+    "R-squared: 0.20.",
+    "R\u00B2 = 0.40.",
+    "R2 = 0.40."
+  )
+  for (s in keep) {
+    expect_identical(lf(s), s, label = s)
+  }
+  # The p of a p-value is lowercase, and "A" is a word.
+  expect_identical(lf("P-values adjusted."), "p-values adjusted.")
+  expect_identical(lf("A dash marks."), "a dash marks.")
+  expect_identical(lf("Adjusted for age."), "adjusted for age.")
+})
+
 
 # ---- Per-block empty-frame guards ----------------------------------------
 

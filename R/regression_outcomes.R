@@ -15,8 +15,35 @@
 #' for a factor. The covariates enter every model and are named in the
 #' note, not shown in the table. Each outcome is fitted by [stats::lm()],
 #' [stats::glm()] or `survival::coxph()`, as `method` and `family` say.
+#' Models fitted beforehand, of any class [table_regression()] supports,
+#' are passed as a named list in `outcomes`: see *Models fitted
+#' beforehand*.
 #'
 #' @details
+#' # Models fitted beforehand
+#' `outcomes` also takes a named list of fitted models, one per outcome,
+#' with `data` left out: `table_regression_outcomes(outcomes = list(Death
+#' = m1, "Systolic BP" = m2), exposure = treatment)`. The names label the
+#' rows. The models may mix classes (a linear model, a logistic model, a
+#' Cox model, a mixed model, a survey-weighted model) and be fitted on
+#' different data or subsets: the `n` column gives each model's own.
+#' Each row is the exposure row of the [table_regression()] of its
+#' model, with the p-values adjusted across the outcomes.
+#'
+#' `exposure` names a term of every model, a main effect entered as it
+#' is, coded alike (the same levels and reference level): a model without
+#' it, or with it transformed or in an interaction, is an error that
+#' names the model. The other terms of each model are its covariates,
+#' named in the note; models adjusted differently each say what they are
+#' adjusted for. The note names the weights of each model, and a
+#' `cluster` formula (`cluster = ~site`) is read in each model's data.
+#' `covariates`, `method`, `family`, `weights` and `complete_cases` are
+#' refused, as each model already carries them, and so are a model that
+#' gives the exposure one row per level of its outcome (a multinomial
+#' model), random-effect rows (`show_re = TRUE`) and Bayesian models
+#' beside frequentist ones. A Bayesian table leaves out the p-value
+#' column by default.
+#'
 #' # Which model for which outcome
 #' The function does not guess a model from the type of an outcome: it
 #' fits what `method` and `family` say.
@@ -63,6 +90,9 @@
 #' is headed "Estimate" and each outcome names its own ("smoking (OR)",
 #' "bmi (B)"); the note says which models are exponentiated. `tidy()` and
 #' `output = "long"` say it row by row in their `exponentiated` column.
+#' `exponentiate` also takes one value per outcome, in the order of
+#' `outcomes` or named after them: `exponentiate = c(bmi = FALSE,
+#' smoking = TRUE)`.
 #' The `"t"` column is refused when linear models and glm mix: it would
 #' hold a t for some rows and a z for others.
 #'
@@ -134,14 +164,17 @@
 #' covariate, and a single outcome (use [table_regression()]).
 #'
 #' @param data A data frame. A survey design is refused with a pointer to
-#'   the design-based route (class `spicy_wrong_regime`).
+#'   the design-based route (class `spicy_wrong_regime`). Left out when
+#'   `outcomes` is a list of fitted models.
 #' @param outcomes The outcome columns, two at least (tidyselect, e.g.
 #'   `c(bmi, wellbeing_score)` or `starts_with("life_sat")`). The exposure
 #'   is not part of the selection: `everything()` and the other helpers
 #'   skip it, and naming it is an error. For `method = "coxph"`, a named
-#'   list of `Surv()` expressions: see *Survival outcomes*.
+#'   list of `Surv()` expressions: see *Survival outcomes*. Or a named
+#'   list of fitted models: see *Models fitted beforehand*.
 #' @param exposure The exposure column (unquoted name, tidyselect): numeric,
-#'   logical, a factor or a character column.
+#'   logical, a factor or a character column. With fitted models, the
+#'   name of a term of every model, unquoted or as a string.
 #' @param covariates Covariate columns entered in every model (tidyselect),
 #'   or `NULL` (default) for unadjusted models. The exposure and the
 #'   outcomes are not part of the selection.
@@ -242,6 +275,15 @@
 #'   exponentiate = TRUE
 #' )
 #'
+#' # Models fitted beforehand, one per outcome.
+#' fit_bmi <- lm(bmi ~ age + sex, data = sochealth)
+#' fit_smk <- glm(smoking ~ age + sex, family = binomial, data = sochealth)
+#' table_regression_outcomes(
+#'   outcomes     = list(BMI = fit_bmi, Smoking = fit_smk),
+#'   exposure     = age,
+#'   exponentiate = TRUE
+#' )
+#'
 #' # Two survival outcomes, named by the list: hazard ratios.
 #' if (requireNamespace("survival", quietly = TRUE)) {
 #'   table_regression_outcomes(
@@ -293,6 +335,56 @@ table_regression_outcomes <- function(
   )
   method_supplied <- !missing(method)
   family_supplied <- !missing(family)
+  # A list of fitted models: the models carry their data, covariates,
+  # family and weights (R/regression_outcomes_fitted.R).
+  if (!missing(data)) {
+    .outcomes_refuse_models_as_data(data)
+  }
+  fitted <- .outcomes_fitted_list(rlang::enquo(outcomes))
+  if (!is.null(fitted)) {
+    .outcomes_refuse_fitted_args(c(
+      if (!missing(data)) "data",
+      if (!missing(covariates)) "covariates",
+      if (method_supplied) "method",
+      if (family_supplied) "family",
+      if (!missing(weights)) "weights",
+      if (!missing(complete_cases)) "complete_cases"
+    ))
+    .check_labels_arg(labels)
+    .check_note_labels_arg(note_labels)
+    validate_logical_scalar(show_intercept, "show_intercept")
+    dots <- list(...)
+    .outcomes_refuse_args(dots, show_columns)
+    return(.outcomes_from_fits(
+      fitted,
+      rlang::enquo(exposure),
+      p_adjust = p_adjust,
+      show_columns = show_columns,
+      show_intercept = show_intercept,
+      labels = labels,
+      title = title,
+      dots = dots,
+      show_columns_default = missing(show_columns),
+      note = note,
+      note_add = note_add,
+      note_source = note_source,
+      note_labels = note_labels,
+      call_env = oc_env,
+      user_call = oc_call
+    ))
+  }
+  if (missing(data)) {
+    spicy_abort(
+      c(
+        "`data` is required.",
+        "i" = paste0(
+          "Pass the data the outcomes are columns of, or a named list of ",
+          "fitted models as `outcomes`."
+        )
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
   .check_data_frame(data, "table_regression_outcomes")
   .check_labels_arg(labels)
   .check_note_labels_arg(note_labels)
@@ -413,6 +505,12 @@ table_regression_outcomes <- function(
   )
   dots$show_intercept <- show_intercept
   dots$p_adjust <- p_adjust
+  # The value of each outcome goes to the bundle; table_regression(), to
+  # which the bundle is one model, is told whether any is exponentiated.
+  exponentiate_by <- .outcomes_exponentiate(dots, outcome_names, oc_env)
+  if (!is.null(exponentiate_by)) {
+    dots$exponentiate <- any(exponentiate_by)
+  }
 
   if (isTRUE(complete_cases)) {
     cc <- .screen_complete_cases(
@@ -477,7 +575,8 @@ table_regression_outcomes <- function(
       complete_cases = isTRUE(complete_cases),
       n_data = .screen_n_used(data, weights_name),
       weights = weights_name,
-      show_intercept = show_intercept
+      show_intercept = show_intercept,
+      exponentiate = exponentiate_by
     ),
     class = c("spicy_outcomes_screen", "spicy_screen")
   )
@@ -802,6 +901,25 @@ table_regression_outcomes <- function(
   )
 }
 
+# `exponentiate` of a table of outcomes: one TRUE or FALSE for the table,
+# or one per outcome, by position or by the names of `outcomes`, as
+# table_regression() takes one per model. Returns the value of each
+# outcome, or NULL when the argument was not given. exp() reaches only
+# the fits whose link makes a ratio.
+.outcomes_exponentiate <- function(
+  dots,
+  outcome_names,
+  call = rlang::caller_env()
+) {
+  if (!"exponentiate" %in% names(dots)) {
+    return(NULL)
+  }
+  ex <- dots[["exponentiate"]]
+  validate_exponentiate_arg(ex, length(outcome_names), call = call)
+  ex <- .reg_exponentiate_by_name(ex, outcome_names, call = call)
+  rep_len(ex, length(outcome_names))
+}
+
 # The arguments of `table_regression()` a table of outcomes has no use
 # for: they compare nested models, pick rows the outcomes already pick,
 # rename an Outcome row the table does not have, or show columns that
@@ -821,17 +939,6 @@ table_regression_outcomes <- function(
         "Each model reports its sample size on the rows of its outcome ",
         "(`\"n\"`). To compare fitted models by their fit statistics alone, ",
         "use `table_regression(models, show_columns = \"none\")`."
-      )
-    )
-  }
-  # The table is one model to table_regression(): each outcome takes the
-  # one value, and exp() reaches only the fits whose link makes a ratio.
-  if ("exponentiate" %in% names(dots) && length(dots[["exponentiate"]]) != 1L) {
-    refuse(
-      "`exponentiate` must be a single `TRUE` or `FALSE` in `table_regression_outcomes()`.",
-      paste0(
-        "`exponentiate = TRUE` exponentiates the glm with a log or logit ",
-        "link and leaves the linear models on their scale."
       )
     )
   }
@@ -925,6 +1032,14 @@ table_regression_outcomes <- function(
 #' @export
 terms.spicy_outcomes_screen <- function(x, ...) {
   bt <- function(v) paste0("`", v, "`")
+  # Models the user fitted: their terms as they wrote them (`log(age)`).
+  if (isTRUE(x$fitted)) {
+    labs <- unique(unlist(lapply(x$fits, .outcomes_fit_term_labels)))
+    return(stats::terms(stats::reformulate(
+      labs,
+      response = bt(x$outcomes[[1L]])
+    )))
+  }
   stats::terms(stats::reformulate(
     bt(c(x$exposure, x$covariates)),
     response = bt(x$outcomes[[1L]])
@@ -957,8 +1072,11 @@ as_regression_frame.spicy_outcomes_screen <- function(
   expo <- c(bundle$exposure, .reg_tick_names(bundle$exposure))
   frames <- vector("list", length(bundle$fits))
   blocks <- vector("list", length(bundle$fits))
+  raw_blocks <- vector("list", length(bundle$fits))
   ns <- integer(length(bundle$fits))
   for (k in seq_along(bundle$fits)) {
+    # One value per outcome when `exponentiate` was given per outcome.
+    exp_this <- bundle$exponentiate[[k]] %||% exponentiate
     fr <- .screen_block_frame(
       bundle$fits[[k]],
       model_id = model_id,
@@ -967,7 +1085,7 @@ as_regression_frame.spicy_outcomes_screen <- function(
       boot_n = boot_n,
       ci_level = ci_level,
       ci_method = ci_method,
-      exponentiate = exponentiate,
+      exponentiate = exp_this,
       show_columns = show_columns,
       show_fit_stats = show_fit_stats,
       cluster_name = cluster_name,
@@ -975,10 +1093,26 @@ as_regression_frame.spicy_outcomes_screen <- function(
       at_time = at_time,
       df = df
     )
+    # The classes that do not exponentiate in their own frame (svyglm,
+    # polr, logistf, ...) are exponentiated as table_regression() does
+    # it; a no-op for lm(), glm() and coxph(), which already have.
+    ex <- .apply_exp_to_frame(fr$coefs, fr$info, exp_this)
+    fr$coefs <- ex$coefs
+    fr$info <- ex$info
     frames[[k]] <- fr
-    ns[k] <- .uv_fit_n(bundle$fits[[k]])
+    # A class without a nobs() method (multinom) is refused below.
+    ns[k] <- tryCatch(
+      .uv_fit_n(bundle$fits[[k]]),
+      error = function(e) NA_integer_
+    )
+    if (is.na(ns[k])) {
+      ns[k] <- as.integer(fr$info$n_obs %||% NA_integer_)
+    }
     cf <- fr$coefs
     block <- cf[cf$parent_var %in% expo, , drop = FALSE]
+    if (isTRUE(bundle$fitted)) {
+      .outcomes_check_fitted_frame(block, fr, bundle, k)
+    }
     # The N of the model, and its R-squared, on the first coefficient row
     # of its block, as in the univariable screen.
     first <- which(block$estimate_type == "B" & !block$is_ref)[1L]
@@ -998,6 +1132,7 @@ as_regression_frame.spicy_outcomes_screen <- function(
       ic$is_intercept <- TRUE
       block <- rbind(ic, block)
     }
+    raw_blocks[[k]] <- block
     blocks[[k]] <- .outcomes_rekey_block(
       block,
       bundle$outcomes[[k]],
@@ -1007,6 +1142,10 @@ as_regression_frame.spicy_outcomes_screen <- function(
             block$parent_var[!block$is_intercept]
         )
     )
+  }
+  fitted <- isTRUE(bundle$fitted)
+  if (fitted) {
+    .outcomes_check_fitted_blocks(raw_blocks, bundle$fits)
   }
   # The frames of lm() and glm() fits do not carry the same columns.
   coefs <- Reduce(.rbind_union, blocks)
@@ -1074,21 +1213,70 @@ as_regression_frame.spicy_outcomes_screen <- function(
   info$extras$block_fit_stats <- lapply(frames, function(fr) {
     fr$info$fit_stats
   })
-  info$extras$outcomes_design <- paste(
-    c(
-      spicy_str("note_outcomes_separate"),
-      if (length(bundle$covariates) > 0L) {
-        spicy_fmt(
-          "note_outcomes_adjusted_for",
-          .join_and(bundle$covariates_note)
-        )
-      }
-    ),
-    collapse = " "
-  )
+  info$extras$outcomes_design <- if (fitted) {
+    .outcomes_fitted_design(bundle, frames)
+  } else {
+    paste(
+      c(
+        spicy_str("note_outcomes_separate"),
+        if (length(bundle$covariates) > 0L) {
+          spicy_fmt(
+            "note_outcomes_adjusted_for",
+            .join_and(bundle$covariates_note)
+          )
+        }
+      ),
+      collapse = " "
+    )
+  }
+  # Models the user fitted: the themes of the note read each model, and
+  # the title names their type when they share it.
+  if (fitted) {
+    # The pooled info starts from the first model's: the rows
+    # table_regression() would bind for it (random effects, cut-points,
+    # scale and error terms) are not rows of the exposure.
+    info$random_effects <- NULL
+    info$extras$thresholds <- NULL
+    info$extras$scale_effects <- NULL
+    info$extras$error_terms <- NULL
+    info$extras$component_blocks <- NULL
+    info$extras$smooth_terms <- NULL
+    # The horizon of the RMST and risk-difference columns, from the Cox
+    # models that have them, whatever the place of the first.
+    es <- Filter(
+      Negate(is.null),
+      lapply(frames, function(fr) fr$info$extras$survival_estimands)
+    )
+    if (length(es) > 0L) {
+      pooled <- es[[1L]]
+      pooled$boot_valid <- min(vapply(
+        es,
+        function(e) as.numeric(e$boot_valid %||% NA_real_),
+        numeric(1)
+      ))
+      pooled$stratified <- any(vapply(
+        es,
+        function(e) isTRUE(e$stratified),
+        logical(1)
+      ))
+      info$extras$survival_estimands <- pooled
+    }
+    info$extras$outcomes_fitted <- TRUE
+    info$extras$outcomes_title <- .outcomes_fitted_title(
+      frames,
+      bundle$exposure_note
+    )
+  }
   # The sample sentence of the note, read by the theme of the univariable
   # screen: nothing when every model has the same N.
-  info$extras$uv_disclosure <- if (isTRUE(bundle$complete_cases)) {
+  info$extras$uv_disclosure <- if (fitted) {
+    if (length(unique(ns)) > 1L) {
+      spicy_fmt(
+        "note_outcomes_fitted_varying_n",
+        .fmt_range(min(ns), max(ns), count = TRUE)
+      )
+    }
+  } else if (isTRUE(bundle$complete_cases)) {
     spicy_fmt("note_uv_common_complete_cases", bundle$n_data)
   } else if (length(unique(ns)) > 1L) {
     spicy_fmt(
@@ -1191,6 +1379,12 @@ build_outcomes_design_footer_block_from_frames <- function(frames) {
       sub$info$fit_stats <- f$info$fit_stats
       sub$info$extras$fit_stats_display_blank <- TRUE
       sub$coefs <- f$coefs[f$coefs$outcome == ob$outcome[[k]], , drop = FALSE]
+      # Models the user fitted are read one by one (their weights, their
+      # design), each from its own fit.
+      if (isTRUE(f$info$extras$outcomes_fitted)) {
+        attr(sub, "fit") <- attr(f, "fit")$fits[[k]]
+        sub$info$extras$outcome_line <- TRUE
+      }
       out[[length(out) + 1L]] <- sub
     }
   }

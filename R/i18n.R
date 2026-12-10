@@ -734,6 +734,12 @@
   note_outcomes_separate = "One model per outcome, fitted separately.",
   note_outcomes_adjusted_for = "Adjusted for %s.",
   note_outcomes_varying_n = "Each model is fit on its own complete cases; n varies by outcome (%s).",
+  # The same table from models the user fitted: a model without
+  # covariates beside adjusted ones, and the range of the N, the models
+  # fitted on data of their own.
+  note_outcomes_unadjusted = "Unadjusted.",
+  note_outcomes_random_effects = "Random effects: %s.",
+  note_outcomes_fitted_varying_n = "Each model is fit on its own sample; n varies by outcome (%s).",
   # The type footer's same-family plural ("Linear regression models.").
   # French inverts the construction, so the whole sentence is the unit.
   note_type_models = "%s models.",

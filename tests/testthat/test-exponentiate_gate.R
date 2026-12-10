@@ -629,7 +629,7 @@ test_that("a named exponentiate goes to the models by name", {
   )
 })
 
-test_that("the screens take a single exponentiate", {
+test_that("the univariable screen takes a single exponentiate, the outcomes one per outcome", {
   skip_on_cran()
   expect_error(
     table_regression_uv(
@@ -649,9 +649,9 @@ test_that("the screens take a single exponentiate", {
       mtcars,
       exposure = wt,
       outcomes = c(mpg, am),
-      exponentiate = c(TRUE, FALSE)
+      exponentiate = c(TRUE, FALSE, TRUE)
     ),
-    "single `TRUE` or `FALSE` in `table_regression_outcomes()`",
+    "one TRUE or FALSE per model (2 values)",
     fixed = TRUE,
     class = "spicy_invalid_input"
   )

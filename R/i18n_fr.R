@@ -821,6 +821,9 @@
   note_outcomes_separate = "Un mod\u00E8le par variable d\u00E9pendante, estim\u00E9 s\u00E9par\u00E9ment.",
   note_outcomes_adjusted_for = "Ajust\u00E9 sur %s.",
   note_outcomes_varying_n = "Chaque mod\u00E8le est estim\u00E9 sur ses propres cas complets. L'effectif n varie selon la variable d\u00E9pendante (%s).",
+  note_outcomes_unadjusted = "Non ajust\u00E9.",
+  note_outcomes_random_effects = "Effets al\u00E9atoires\u00A0: %s.",
+  note_outcomes_fitted_varying_n = "Chaque mod\u00E8le est estim\u00E9 sur son propre \u00E9chantillon. L'effectif n varie selon la variable d\u00E9pendante (%s).",
   # La phrase entiere est l'unite : "Modeles de regression lineaire."
   # (le prefixe arrive en minuscule initiale, regle du site d'appel).
   note_type_models = "Mod\u00E8les de %s.",

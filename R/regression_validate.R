@@ -1628,7 +1628,13 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       }
       # A bundle of fits is named by its models and the function that
       # fitted them, never by its internal class.
-      what <- if (inherits(models[[i]], "spicy_screen")) {
+      what <- if (
+        inherits(models[[i]], "spicy_screen") && isTRUE(models[[i]]$fitted)
+      ) {
+        # Models the user fitted, of several classes: only those that
+        # refuse, by their outcomes.
+        .outcomes_vcov_refusers(models[[i]], vt)
+      } else if (inherits(models[[i]], "spicy_screen")) {
         .screen_models_label(models[[i]])
       } else {
         sprintf("`%s` models", class(models[[i]])[1L])
