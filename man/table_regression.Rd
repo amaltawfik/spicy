@@ -342,8 +342,8 @@ random effect is set to zero, a typical group. \code{NULL} (default):
 \code{glmer.nb()}, \code{lmer()}, \code{lme()}, and \code{glmmTMB()} without
 zero-inflation, hurdle, truncated or ordered family), the conditional
 AME otherwise, as before (\code{glmmTMB()} with a zero-inflation part, a
-hurdle, truncated or ordered family, multilevel \code{stanreg} and \code{brmsfit} fits, whose AME is computed on the
-posterior draws). Column \code{ame_re} of \code{\link[=table_regression_models]{table_regression_models()}} gives
+hurdle, truncated or ordered family, multilevel \code{stanreg} and
+\code{brmsfit} fits, whose AME is computed on the posterior draws). Column \code{ame_re} of \code{\link[=table_regression_models]{table_regression_models()}} gives
 the values of each class; a value a model cannot take is an error.
 Under an identity link the marginal AME is the AME at zero, computed
 as such; with random intercepts only, the three coincide. The

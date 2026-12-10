@@ -1015,8 +1015,8 @@
 #'   `glmer.nb()`, `lmer()`, `lme()`, and `glmmTMB()` without
 #'   zero-inflation, hurdle, truncated or ordered family), the conditional
 #'   AME otherwise, as before (`glmmTMB()` with a zero-inflation part, a
-#'   hurdle, truncated or ordered family, multilevel `stanreg` and `brmsfit` fits, whose AME is computed on the
-#'   posterior draws). Column `ame_re` of [table_regression_models()] gives
+#'   hurdle, truncated or ordered family, multilevel `stanreg` and
+#'   `brmsfit` fits, whose AME is computed on the posterior draws). Column `ame_re` of [table_regression_models()] gives
 #'   the values of each class; a value a model cannot take is an error.
 #'   Under an identity link the marginal AME is the AME at zero, computed
 #'   as such; with random intercepts only, the three coincide. The
