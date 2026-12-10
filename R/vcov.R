@@ -1778,6 +1778,43 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   )
 }
 
+# A polr whose weights do not sum to its number of rows has no cluster-
+# robust variance here. MASS counts such a fit by the sum of its weights
+# (nobs()), and sandwich::vcovCL() pairs a bread scaled by that sum with
+# one score per row: on MASS::housing (72 rows, weights summing to 1681)
+# it gave standard errors of 12.7 to 16.9 where the expanded data give
+# 0.096 to 0.153 (2026-12-09). Refused for any cluster length, with the
+# two ways out.
+.refuse_polr_frequency_cluster <- function(fit, call = rlang::caller_env()) {
+  if (!inherits(fit, "polr")) {
+    return(invisible(NULL))
+  }
+  n_rows <- NROW(fit$fitted.values)
+  n_w <- suppressWarnings(tryCatch(stats::nobs(fit), error = function(e) NA))
+  if (!is.finite(n_w) || n_rows == 0L || abs(n_w - n_rows) < 1e-8 * n_rows) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "A cluster-robust variance is not available for this `polr` fit.",
+      "x" = sprintf(
+        paste0(
+          "Its weights sum to %s over %d rows: MASS::polr() counts each ",
+          "row as that many observations, and the sandwich would not."
+        ),
+        format(n_w, digits = 8L),
+        n_rows
+      ),
+      "i" = paste0(
+        "Expand the data to one row per observation and refit ",
+        "without `weights`, or use `vcov = \"classical\"`."
+      )
+    ),
+    class = "spicy_unsupported_vcov",
+    call = call
+  )
+}
+
 .check_cluster_length <- function(
   fit,
   cluster,
@@ -1787,6 +1824,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (is.null(cluster) || !is.atomic(cluster)) {
     return(invisible(NULL))
   }
+  .refuse_polr_frequency_cluster(fit, call = call)
   n_exp <- .expected_cluster_length(fit)
   # If the required length can't be determined (NA), skip the check and let the
   # compute layer raise the appropriate error (e.g. rms without x/y).

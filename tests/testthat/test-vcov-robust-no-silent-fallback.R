@@ -84,6 +84,46 @@ test_that("the refusal names the failing engine and the honest alternative", {
   expect_false(grepl("Falling back", msg, fixed = TRUE))
 })
 
+test_that("a polr whose weights do not sum to its rows has no cluster-robust variance", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("sandwich")
+  hs <- MASS::housing
+  hs$cl <- factor(rep_len(seq_len(12L), nrow(hs)))
+  fit <- MASS::polr(
+    Sat ~ Infl + Type + Cont,
+    data = hs,
+    weights = Freq,
+    Hess = TRUE
+  )
+  # One value per row, per unit of weight, a column name: one refusal.
+  for (cl in list(hs$cl, rep(hs$cl, hs$Freq), "cl")) {
+    err <- expect_error(
+      table_regression(fit, vcov = "CR1", cluster = cl),
+      class = "spicy_unsupported_vcov"
+    )
+    expect_match(conditionMessage(err), "refit without `weights`", fixed = TRUE)
+  }
+  expect_error(
+    compute_model_vcov(fit, type = "CR1", cluster = hs$cl),
+    class = "spicy_unsupported_vcov"
+  )
+  # Weights that sum to the number of rows, and no weights, still pass.
+  # (Non-integer weights: the start of polr() warns through glm.)
+  hs$w <- hs$Freq / mean(hs$Freq)
+  for (f in list(
+    suppressWarnings(
+      MASS::polr(Sat ~ Infl + Type + Cont, data = hs, weights = w, Hess = TRUE)
+    ),
+    MASS::polr(Sat ~ Infl + Type + Cont, data = hs, Hess = TRUE)
+  )) {
+    expect_s3_class(
+      table_regression(f, vcov = "CR1", cluster = hs$cl),
+      "spicy_regression_table"
+    )
+  }
+})
+
 test_that("the classical estimator still returns the model variance", {
   fit <- stats::lm(mpg ~ wt, data = mtcars)
   expect_identical(
