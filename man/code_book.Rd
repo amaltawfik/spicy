@@ -71,7 +71,13 @@ the PDF, an element that starts with \code{"- "} or \code{"* "} is a list item,
 consecutive items making one list, and any other element is a
 paragraph:
 \code{notes = c("Wave 3 only.", "- Weight: design weight.", "- BMI: kg/m2.")}.
-A note may carry \verb{*italics*}, \verb{**bold**}, and \code{`code`} (not
+An element that starts with \code{"### "}, three hashes and a space, is a
+heading over the notes that follow it (\code{"### Sampling"}): a heading
+of the PDF, outside its outline and bookmarks, and the words in bold
+in the Excel file and in the console, where they stay plain if the
+console shows no colors. \code{"###"} without the space and \code{"#### "}
+start a paragraph; a heading without words is an error. A note, or a
+heading, may carry \verb{*italics*}, \verb{**bold**}, and \code{`code`} (not
 nested), and a web address or a \verb{doi:} becomes a link. The PDF
 renders these and turns straight apostrophes into typographic ones.
 In French, it also sets the spaces of French typography: a

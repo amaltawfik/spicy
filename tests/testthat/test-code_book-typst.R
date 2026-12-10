@@ -352,6 +352,37 @@ test_that("a note typed with a dash or an asterisk is a list item", {
   expect_false(any(notes(c("A.", "-B", "*C", " - D"))$bullet))
 })
 
+test_that("a note typed '### ' is a heading of level 3 in the PDF", {
+  skip_on_cran()
+  notes <- function(x) {
+    code_book_typst_data(code_book(data.frame(x = 1), notes = x))$data$notes
+  }
+  n <- notes(c("### Sampling", "Text.", "- Item.", "### A", "### B"))
+  expect_identical(n$text, c("Sampling", "Text.", "Item.", "A", "B"))
+  expect_identical(n$heading, c(TRUE, FALSE, FALSE, TRUE, TRUE))
+  expect_identical(n$bullet, c(FALSE, FALSE, TRUE, FALSE, FALSE))
+  # Without the space, or with four hashes, a paragraph as typed.
+  edge <- notes(c("###No", "#### Four"))
+  expect_false(any(edge$heading))
+  expect_identical(edge$text, c("###No", "#### Four"))
+  # The markup stays for the template, and French typography applies.
+  expect_identical(notes("### **Bold** `q`")$text, "**Bold** `q`")
+  withr::local_options(spicy.language = "fr")
+  expect_identical(
+    notes("### Échantillon : tirage")$text,
+    "Échantillon : tirage"
+  )
+  # The template sets the heading at level 3, out of the outline and the
+  # bookmarks, in a style of its own.
+  tpl <- readLines(system.file("typst", "codebook.typ", package = "spicy"))
+  expect_true(any(grepl("show heading.where(level: 3)", tpl, fixed = TRUE)))
+  expect_true(any(grepl(
+    "heading(level: 3, outlined: false, bookmarked: false, n.text)",
+    tpl,
+    fixed = TRUE
+  )))
+})
+
 test_that("the identifier reaches the facts and the sheets of the PDF", {
   skip_on_cran()
   d <- data.frame(hhid = c(1, 1, 2), pid = c(1, 2, 1), age = c(30, 40, 25))
@@ -396,14 +427,25 @@ test_that("the identifier reaches the facts and the sheets of the PDF", {
   expect_identical(fr$data$meta$field[[3]], "Identifiant")
 })
 
-test_that("an identifier compiles", {
+test_that("an identifier and headings in the notes compile", {
   skip_without_quarto()
   skip_if_not_installed("pdftools")
   pdf <- withr::local_tempfile(fileext = ".pdf")
   d <- data.frame(hhid = c(1, 1, 2), pid = c(1, 2, 1), age = c(30, 40, 25))
-  code_book(d, id = c(hhid, pid), output = pdf)
+  code_book(
+    d,
+    id = c(hhid, pid),
+    notes = c("### Sampling frame", "Text.", "### Coding", "### Last"),
+    output = pdf
+  )
   text <- paste(pdftools::pdf_text(pdf), collapse = "\n")
   expect_match(text, "Identifier\\s+hhid \\+ pid")
+  expect_match(text, "Sampling frame", fixed = TRUE)
+  expect_false(grepl("###", text, fixed = TRUE))
+  # The headings stay out of the bookmarks, which name the variables.
+  toc <- unlist(pdftools::pdf_toc(pdf))
+  expect_true(any(grepl("hhid", toc, fixed = TRUE)))
+  expect_false(any(grepl("Sampling frame|Coding|Last", toc)))
 })
 
 test_that("statistics: min and max as the data, summaries at the SD's precision", {

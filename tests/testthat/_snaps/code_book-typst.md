@@ -28,7 +28,7 @@
           (key: "generated_with", field: "Generated with", value: "spicy <version>, R <version>", code: false),
         ),
         notes: (
-          (text: "Coded with # and \\.", bullet: false),
+          (text: "Coded with # and \\.", bullet: false, heading: false),
         ),
         declared: (
           (

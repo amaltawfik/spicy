@@ -292,6 +292,9 @@ code_book_typst_data <- function(cb) {
     )
   })
   dm <- h$declared_missing
+  heading <- code_book_note_heading(h$notes)
+  note_text <- sub("^[-*] +", "", h$notes)
+  note_text[heading] <- trimws(substring(h$notes[heading], 5L))
   data <- list(
     lang = lang,
     paper = if (look$paper == "letter") "us-letter" else "a4",
@@ -309,10 +312,12 @@ code_book_typst_data <- function(cb) {
     authors = h$authors,
     date = code_book_cover_date(h$date),
     meta = meta,
-    # A note typed "- " or "* " is a list item, any other a paragraph.
+    # A note typed "### " is a heading, one typed "- " or "* " a list item,
+    # any other a paragraph.
     notes = data.frame(
-      text = typo(sub("^[-*] +", "", h$notes)),
-      bullet = grepl("^[-*] ", h$notes)
+      text = typo(note_text),
+      bullet = grepl("^[-*] ", h$notes),
+      heading = heading
     ),
     # One dictionary per declared code; its variables as an array, so that
     # the template sets each name on its own (a long one in the small size).

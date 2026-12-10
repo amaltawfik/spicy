@@ -185,7 +185,32 @@ validate_code_book_notes <- function(notes, call = rlang::caller_env()) {
       call = call
     )
   }
+  # A heading, "### " then its text, must have text.
+  empty <- which(
+    code_book_note_heading(notes) & !nzchar(trimws(substring(notes, 5L)))
+  )
+  if (length(empty) > 0L) {
+    spicy_abort(
+      c(
+        "`notes` holds a heading without text: \"### \" must be followed by the words of the heading.",
+        "x" = paste0(
+          "Empty heading at element ",
+          paste(empty, collapse = ", "),
+          "."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
   invisible(notes)
+}
+
+
+# Which notes are headings: those that start with three hashes and a
+# space. "###" without the space and "#### " are paragraphs.
+code_book_note_heading <- function(notes) {
+  startsWith(notes %||% character(), "### ")
 }
 
 

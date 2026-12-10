@@ -1728,3 +1728,91 @@ test_that("the identifier reaches the Excel file, its names in bold", {
   vars <- openxlsx2::read_xlsx(path, sheet = 2)
   expect_identical(vars$Variable, c("hhid", "pid", "age"))
 })
+
+test_that("a note typed '### ' is a heading, in the console and the facts", {
+  skip_on_cran()
+  notes <- c("### Sampling", "Random **draw**.", "### Coding", "- Age: years.")
+  cb <- code_book(data.frame(q = 1), notes = notes)
+  # The object keeps the notes as typed.
+  expect_identical(cb$header$notes, notes)
+  info <- code_book_info(cb$header)
+  n <- info[info$key %in% c("note", "note_heading"), ]
+  expect_identical(
+    n$key,
+    c("note", "note_heading", "note", "note_heading", "note")
+  )
+  expect_identical(
+    n$value[-1],
+    c("Sampling", "Random draw.", "Coding", "- Age: years.")
+  )
+  expect_identical(unique(n$field), "Note")
+  out <- capture.output(print(cb))
+  expect_true(all(c("Note: Sampling", "Note: Coding") %in% out))
+  # Two headings in a row, and a heading last, are headings.
+  last <- code_book_info(
+    code_book(
+      data.frame(q = 1),
+      notes = c("### A", "### B", "Text", "### C")
+    )$header
+  )
+  expect_identical(
+    last$key[last$key %in% c("note", "note_heading")],
+    c("note", "note_heading", "note_heading", "note", "note_heading")
+  )
+  # The marker needs its space, and three hashes exactly.
+  edge <- code_book_info(
+    code_book(
+      data.frame(q = 1),
+      notes = c("###No", "#### Four", " ### Lead")
+    )$header
+  )
+  expect_false("note_heading" %in% edge$key)
+  expect_true(all(c("###No", "#### Four", " ### Lead") %in% edge$value))
+  # The sentence on unweighted counts never is a heading.
+  own <- code_book(data.frame(q = 1), unweighted_note = "### Mine")
+  expect_false("note_heading" %in% code_book_info(own$header)$key)
+})
+
+test_that("a heading of the notes is bold in the console that shows colors", {
+  skip_on_cran()
+  withr::local_options(crayon.enabled = TRUE, cli.num_colors = 8)
+  skip_if_not(crayon::has_color(), "crayon cannot be forced to color")
+  out <- capture.output(print(
+    code_book(data.frame(q = 1), notes = c("### Sampling", "Text."))
+  ))
+  expect_true(paste0("Note: ", crayon::bold("Sampling")) %in% out)
+  expect_true("Note: Text." %in% out)
+})
+
+test_that("a heading without words is an error", {
+  skip_on_cran()
+  d <- data.frame(q = 1)
+  for (bad in c("### ", "###    ")) {
+    expect_error(
+      code_book(d, notes = c("Text.", bad)),
+      "Empty heading at element 2",
+      class = "spicy_invalid_input"
+    )
+  }
+  # "###" alone is a paragraph, as "#" or "##" are.
+  expect_identical(code_book(d, notes = "###")$header$notes, "###")
+})
+
+test_that("a heading of the notes is bold in the Excel file", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  code_book(
+    data.frame(q = 1),
+    notes = c("### *Sampling*", "Random."),
+    output = path
+  )
+  info <- openxlsx2::read_xlsx(path, sheet = 1)
+  at <- which(info$Value == "Sampling")
+  expect_length(at, 1L)
+  expect_identical(info$Field[[at]], "Note")
+  wb <- openxlsx2::wb_load(path)
+  # Data row `at` of the sheet is row at + 1, under the header.
+  expect_true(cb_xl_bold(wb, 1, paste0("B", at + 1L)))
+  expect_false(cb_xl_bold(wb, 1, paste0("B", at + 2L)))
+})

@@ -46,7 +46,13 @@
 #'   consecutive items making one list, and any other element is a
 #'   paragraph:
 #'   `notes = c("Wave 3 only.", "- Weight: design weight.", "- BMI: kg/m2.")`.
-#'   A note may carry `*italics*`, `**bold**`, and `` `code` `` (not
+#'   An element that starts with `"### "`, three hashes and a space, is a
+#'   heading over the notes that follow it (`"### Sampling"`): a heading
+#'   of the PDF, outside its outline and bookmarks, and the words in bold
+#'   in the Excel file and in the console, where they stay plain if the
+#'   console shows no colors. `"###"` without the space and `"#### "`
+#'   start a paragraph; a heading without words is an error. A note, or a
+#'   heading, may carry `*italics*`, `**bold**`, and `` `code` `` (not
 #'   nested), and a web address or a `doi:` becomes a link. The PDF
 #'   renders these and turns straight apostrophes into typographic ones.
 #'   In French, it also sets the spaces of French typography: a
@@ -593,8 +599,10 @@ print.spicy_codebook <- function(x, ...) {
   is_top <- info$key %in% c("title", "subtitle", "author")
   top <- info$value[is_top]
   facts <- info[!is_top, , drop = FALSE]
-  # The columns of the identifier in the list, in bold where the console
-  # shows it; plain text elsewhere.
+  # A heading among the notes, and the columns of the identifier in the
+  # list, in bold where the console shows it; plain text elsewhere.
+  bold <- facts$key == "note_heading"
+  facts$value[bold] <- crayon::bold(facts$value[bold])
   v <- x$variables
   name <- v$name
   is_id <- name %in% (x$header$id %||% character())
@@ -948,6 +956,16 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
   # the argument existed carries the sentence of its time.
   unweighted <- header$unweighted_note %||%
     spicy_str("note_codebook_unweighted")
+  unweighted <- unweighted[!is.na(unweighted)]
+  notes <- c(unweighted, header$notes)
+  # A heading among the notes ("### Sampling") keeps its words, without the
+  # marker: the console sets it in bold, and so does the Excel file. The
+  # sentence on unweighted counts is never one.
+  heading <- c(
+    rep(FALSE, length(unweighted)),
+    code_book_note_heading(header$notes)
+  )
+  notes[heading] <- trimws(substring(notes[heading], 5L))
   id <- header$id %||% character()
   parts <- list(
     title = if (is.na(header$title)) character() else header$title,
@@ -959,7 +977,7 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
     # The columns of a composite key joined by "+", read as one key.
     identifier = if (length(id)) paste(id, collapse = " + ") else character(),
     declared = declared,
-    note = code_book_plain(c(unweighted[!is.na(unweighted)], header$notes))
+    note = code_book_plain(notes)
   )
   fields <- c(
     title = "row_title",
@@ -978,6 +996,8 @@ code_book_info <- function(header, orcid = FALSE, mark = ".") {
     field = rep(vapply(fields, spicy_str, character(1), USE.NAMES = FALSE), n),
     value = unlist(parts, use.names = FALSE)
   )
+  is_note <- rows$key == "note"
+  rows$key[is_note][heading] <- "note_heading"
   # The data files after the counts and the identifier, each with its
   # checksum.
   at <- sum(n[seq_len(match("identifier", names(parts)))])

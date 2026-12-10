@@ -153,6 +153,11 @@
   // missing values under "About the data".
   show heading.where(level: 2): it => block(above: 16pt, below: 8pt, sticky: true,
     text(base + 1pt, weight: "bold", fill: c.primary, it.body))
+  // A heading among the notes ("### " in R): bold at the size of the text,
+  // under the "Notes" of level 2, outside the outline and the bookmarks.
+  show heading.where(level: 3): it => block(above: 12pt, below: 6pt, sticky: true,
+    text(base, weight: "bold", fill: c.primary, it.body))
+
   // ---- Cover ----------------------------------------------------------------
   // Reading order: the genre as a spaced capital kicker, the study as the
   // title, its subtitle, who and when; the colophon at the foot.
@@ -221,12 +226,14 @@
   }
   if data.notes.len() > 0 {
     heading(level: 2, s.notes)
-    // A note is a paragraph; consecutive list items make one list. The
-    // notes take the width of the text, as in the codebooks of the data
-    // archives.
+    // A note is a paragraph; consecutive list items make one list; a
+    // heading heads the notes after it. The notes take the width of the
+    // text, as in the codebooks of the data archives.
     set list(indent: 0pt, body-indent: 6pt, spacing: 5pt)
     show: marked
-    for n in data.notes { if n.bullet { list.item(n.text) } else { par(n.text) } }
+    for n in data.notes {
+      if n.heading { heading(level: 3, outlined: false, bookmarked: false, n.text) } else if n.bullet { list.item(n.text) } else { par(n.text) }
+    }
   }
   if data.declared.len() > 0 {
     heading(level: 2, s.declared)

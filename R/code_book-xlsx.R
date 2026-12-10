@@ -159,8 +159,10 @@ code_book_write_xlsx <- function(cb, path, font = NULL) {
       dims = openxlsx2::wb_dims(rows = which(info$key == k) + 1L, cols = 2L)
     )
   }
-  # In `variables`, the name of each column of the identifier in bold.
+  # A heading among the notes in bold, without its marker; in `variables`,
+  # the name of each column of the identifier in bold too.
   bold <- list(
+    list(sheet = 1L, rows = which(info$key == "note_heading"), col = 2L),
     list(
       sheet = 2L,
       rows = which(cb$variables$name %in% (h$id %||% character())),
