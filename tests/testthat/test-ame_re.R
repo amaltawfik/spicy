@@ -1130,7 +1130,8 @@ test_that("offsets: in the formula, or given as an argument", {
   on.exit(.ame_state$re <- old)
   expect_warning(
     r <- .compute_ame_rows_for_frame(fo, ci_level = 0.95),
-    "no longer match",
+    "given as the `offset` argument",
+    fixed = TRUE,
     class = "spicy_fallback"
   )
   expect_null(r)

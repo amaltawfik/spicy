@@ -275,7 +275,9 @@ test_that("an lme4 offset given as an argument: the warning says to put it in th
   ff <- lme4::glmer(cnt ~ x + offset(log(e)) + (1 | id), d, poisson)
   out <- adc_run(ff, ame_re = "conditional")
   expect_length(out$warnings, 0L)
-  ref <- marginaleffects::avg_slopes(ff, variables = "x")
+  # marginaleffects warns that its standard errors leave the random
+  # effects out: only its estimate is compared here.
+  ref <- suppressWarnings(marginaleffects::avg_slopes(ff, variables = "x"))
   expect_equal(
     unname(out$ame[startsWith(names(out$ame), "x")]),
     ref$estimate,
