@@ -2505,8 +2505,11 @@ build_outcome_row <- function(outcome_labels, model_ids, label_map, col_spec) {
 # (`model_ids`). `owner[k]` is the model of the call that model k shows:
 # a multinomial laid out by category, or a selection model beside another
 # class, shows one model in several column groups, and its cell goes to
-# the first. Text is kept as typed; an integer is a count; any other
-# number takes `digits` decimals; NA or blank text is an empty cell.
+# the first. Text is kept as typed; NA or blank text is an empty cell. The
+# numbers of a row are formatted alike: counts, with the thousands
+# separator of the style, when every number of the row is whole, else
+# `digits` decimals (`.reg_add_rows_whole()`). `values` holds the numbers
+# (NA elsewhere) and `whole` the rule of each row, for the typed view.
 .reg_add_rows_cells <- function(
   add_rows,
   owner,
@@ -2516,11 +2519,17 @@ build_outcome_row <- function(outcome_labels, model_ids, label_map, col_spec) {
   if (is.null(add_rows)) {
     return(NULL)
   }
+  whole <- .reg_add_rows_whole(add_rows)
+  num <- function(x) {
+    if (is.numeric(x)) as.double(x) else rep(NA_real_, length(x))
+  }
   fmt <- function(x) {
-    out <- if (is.integer(x)) {
-      .fmt_count(x, decimal_mark = decimal_mark)
-    } else if (is.numeric(x)) {
-      format_fixed(x, digits, decimal_mark)
+    out <- if (is.numeric(x)) {
+      ifelse(
+        whole,
+        .fmt_count(x, decimal_mark = decimal_mark),
+        format_fixed(x, digits, decimal_mark)
+      )
     } else {
       as.character(x)
     }
@@ -2528,18 +2537,46 @@ build_outcome_row <- function(outcome_labels, model_ids, label_map, col_spec) {
     out
   }
   by_model <- lapply(add_rows[-1L], fmt)
+  val_model <- lapply(add_rows[-1L], num)
   first <- !duplicated(owner)
-  cells <- matrix(
-    "",
-    nrow = nrow(add_rows),
-    ncol = length(owner)
-  )
+  cells <- matrix("", nrow = nrow(add_rows), ncol = length(owner))
+  values <- matrix(NA_real_, nrow = nrow(add_rows), ncol = length(owner))
   for (k in which(first)) {
     cells[, k] <- by_model[[owner[[k]]]]
+    values[, k] <- val_model[[owner[[k]]]]
   }
   # A row without a cell is a label the caller wants, a subheading such
   # as "Fixed effects" above "Region" and "Year": it stays.
-  list(labels = as.character(add_rows[[1L]]), cells = cells)
+  list(
+    labels = as.character(add_rows[[1L]]),
+    cells = cells,
+    values = values,
+    whole = whole,
+    digits = digits
+  )
+}
+
+# Whether the numbers of each row of `add_rows` are all whole (a row with
+# no number reads TRUE). A panel of a stacked table keeps the rule of the
+# whole table, which it receives as the attribute `whole`
+# (`.reg_add_rows_panel()`).
+.reg_add_rows_whole <- function(add_rows) {
+  given <- attr(add_rows, "whole", exact = TRUE)
+  if (!is.null(given)) {
+    return(given)
+  }
+  vapply(
+    seq_len(nrow(add_rows)),
+    function(i) {
+      v <- as.double(unlist(
+        lapply(add_rows[-1L], function(x) if (is.numeric(x)) x[[i]]),
+        use.names = FALSE
+      ))
+      v <- v[!is.na(v)]
+      all(v == round(v))
+    },
+    logical(1)
+  )
 }
 
 # The rows of `add_rows` that panel `k` of a stacked table keeps: a row
@@ -2557,7 +2594,11 @@ build_outcome_row <- function(outcome_labels, model_ids, label_map, col_spec) {
   if (!any(keep)) {
     return(NULL)
   }
-  add_rows[keep, c(1L, k + 1L), drop = FALSE]
+  whole <- .reg_add_rows_whole(add_rows)
+  out <- add_rows[keep, c(1L, k + 1L), drop = FALSE]
+  # The numbers of a row are formatted by the rule of the whole row.
+  attr(out, "whole") <- whole[keep]
+  out
 }
 
 # The rows of `add_rows` in the character body: the label, then each

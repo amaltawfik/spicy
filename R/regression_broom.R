@@ -316,7 +316,8 @@ as_tibble.spicy_regression_table <- function(x, ...) {
       )
     }
   }
-  # The rows of `add_rows` are text: NA in the frame, given as typed here.
+  # The text of `add_rows` is NA in the frame (its numbers are values):
+  # the rows as given are here.
   attr(df, "add_rows") <- attr(x, "spicy_add_rows", exact = TRUE)
   df
 }

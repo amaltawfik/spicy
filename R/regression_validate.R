@@ -4574,6 +4574,27 @@ validate_add_rows <- function(add_rows, n_models, call = rlang::caller_env()) {
       call = call
     )
   }
+  # A number the table cannot print (Inf, -Inf, NaN): refused, naming its
+  # row and its column.
+  for (j in seq_along(add_rows)[-1L]) {
+    x <- add_rows[[j]]
+    bad <- if (is.numeric(x)) which(is.nan(x) | is.infinite(x)) else integer(0)
+    if (length(bad) > 0L) {
+      spicy_abort(
+        c(
+          sprintf(
+            "`add_rows` holds %s in row %s, column %s: a cell must be a finite number.",
+            format(x[[bad[[1L]]]]),
+            .quote_val(as.character(lab[[bad[[1L]]]])),
+            .quote_val(names(add_rows)[[j]])
+          ),
+          "i" = "Give it as text (\"Inf\"), or NA for an empty cell."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+  }
   invisible(NULL)
 }
 

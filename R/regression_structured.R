@@ -924,9 +924,10 @@ build_structured_body <- function(
   }
 
   # --- Rows of `add_rows` ---
-  # Above the fit statistics, as in the console. Their cells are text the
-  # caller typed, which no number of the table stands for: the value is
-  # NA and the text goes to `display_cells`.
+  # Above the fit statistics, as in the console. A number is a value, with
+  # the format of its row (`.reg_add_rows_cells()`: a count, or `digits`
+  # decimals), recorded as a fit statistic's is; text the caller typed,
+  # which no number stands for, is NA with its text in `display_cells`.
   if (!is.null(add_rows)) {
     first_col <- stats::setNames(
       rep(NA_character_, length(model_ids)),
@@ -940,15 +941,30 @@ build_structured_body <- function(
     for (i in seq_along(add_rows$labels)) {
       row <- empty_row
       row$Variable <- add_rows$labels[[i]]
+      vals <- add_rows$values[i, ]
+      is_num <- !is.na(first_col) & !is.na(vals)
+      for (k in which(is_num)) {
+        row[[first_col[[k]]]] <- vals[[k]]
+      }
       row_idx <- push_row(
         row,
         variable = NA_character_,
         level = NA_character_,
         role = "added"
       )
+      for (k in which(is_num)) {
+        col_meta[[first_col[[k]]]]$fit_stat_overrides <- c(
+          col_meta[[first_col[[k]]]]$fit_stat_overrides %||% list(),
+          list(list(
+            row = row_idx,
+            precision = if (add_rows$whole[[i]]) 0L else add_rows$digits,
+            fit_stat = if (add_rows$whole[[i]]) "added_count" else "added"
+          ))
+        )
+      }
       disp <- add_rows$cells[i, ]
       names(disp) <- first_col
-      disp <- disp[!is.na(names(disp)) & nzchar(disp)]
+      disp <- disp[!is.na(names(disp)) & nzchar(disp) & !is_num]
       if (length(disp) > 0L) {
         display_by_row[[as.character(row_idx)]] <- disp
       }
@@ -2293,7 +2309,8 @@ build_structured_body <- function(
   is_count <- if (is.null(cfmt$fit_stat)) {
     isTRUE(col_meta_entry$token %in% c("n", "n_events"))
   } else {
-    isTRUE(cfmt$fit_stat %in% .COUNT_FIT_TOKENS)
+    # "added_count": a row of `add_rows` whose numbers are all whole.
+    isTRUE(cfmt$fit_stat %in% c(.COUNT_FIT_TOKENS, "added_count"))
   }
   # A nested-comparison difference (Delta R^2, Delta AIC, ...) carries
   # its sign, as in the console: the token set is the shared one.

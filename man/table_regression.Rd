@@ -693,14 +693,16 @@ bottom of the table, above the fit statistics (alone in that block
 when they go to the note): the first column holds the label of each
 row, as text, then one column per model, in the order of the models.
 A cell is text, printed as typed ("Yes", "Clustered by school"), or
-a number: an integer prints as a count, any other number with
-\code{digits} decimals. \code{NA} or blank text leaves the cell empty; a row
-with no cell is a subheading ("Fixed effects" above "Region" and
-"Year") and stays. Each value sits where
-a fit statistic of its model sits, and follows \code{fit_stats_layout = "merged"}. The rows describe the table, not the models: \code{output = "long"}, \code{tidy()} and \code{glance()} leave them out. In \code{output = "data.frame"} and \code{\link[=as_structured]{as_structured()}} they have the role \code{"added"} and
-\code{NA} cells; the data frame keeps \code{add_rows} as given in
-\code{attr(, "add_rows")}, and the typed view their text in
-\code{display_cells}. Under \code{layout = "stacked"}, each panel takes its
+a number. The numbers of a row print alike: as counts, with the
+thousands separator of the style, when all of them are whole, else
+with \code{digits} decimals; for another format, give the number as text
+("2.00"). \code{Inf}, \code{-Inf} and \code{NaN} are refused. \code{NA} or blank text
+leaves the cell empty; a row with no cell is a subheading ("Fixed
+effects" above "Region" and "Year") and stays. Each value sits where
+a fit statistic of its model sits, and follows \code{fit_stats_layout = "merged"}. The rows describe the table, not the models: \code{output = "long"}, \code{tidy()} and \code{glance()} leave them out. In \code{output = "data.frame"} and \code{\link[=as_structured]{as_structured()}} they have the role \code{"added"},
+their numbers as values and their text as \code{NA}; the data frame keeps
+\code{add_rows} as given in \code{attr(, "add_rows")}, and the typed view the
+text in \code{display_cells}. Excel writes the numbers as numbers. Under \code{layout = "stacked"}, each panel takes its
 model's column and keeps the subheadings; a row filled for other
 models only is left out of the panel.}
 

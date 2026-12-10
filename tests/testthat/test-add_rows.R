@@ -24,7 +24,7 @@ test_that("add_rows: rows above the fit statistics, in the first column", {
   expect_identical(trimws(x[["mpg: SE"]][4L]), "")
 })
 
-test_that("add_rows: numbers take digits, integers print as counts", {
+test_that("add_rows: the numbers of a row print alike", {
   x <- table_regression(
     m1,
     add_rows = data.frame(r = c("Rho", "Clusters"), v = c(0.5, NA)),
@@ -33,6 +33,32 @@ test_that("add_rows: numbers take digits, integers print as counts", {
   expect_identical(trimws(x$B[x$Variable == "Rho"]), "0,50")
   y <- table_regression(m1, add_rows = data.frame(r = "Clusters", v = 12L))
   expect_identical(trimws(y$B[y$Variable == "Clusters"]), "12")
+  # A whole double is a count, with the thousands separator of the style.
+  rows <- data.frame(
+    r = c("Clusters", "Mean DV", "Big"),
+    a = c(12345, 20.0906, 2),
+    b = c(12, 0.4375, 2.5)
+  )
+  z <- table_regression(
+    list(m1, m1),
+    add_rows = rows,
+    style = spicy_style(big_mark = ",")
+  )
+  cell <- function(row, col) trimws(z[[col]][z$Variable == row])
+  expect_identical(cell("Clusters", "Model 1: B"), "12,345")
+  expect_identical(cell("Clusters", "Model 2: B"), "12")
+  # A row with one decimal number gives every number of the row decimals.
+  expect_identical(cell("Mean DV", "Model 1: B"), "20.09")
+  expect_identical(cell("Big", "Model 1: B"), "2.00")
+  expect_identical(cell("Big", "Model 2: B"), "2.50")
+  # A stacked panel keeps the rule of the whole row.
+  st <- as.data.frame(
+    table_regression(list(m1, m1), add_rows = rows, layout = "stacked")
+  )
+  big <- st[st$label %in% "Big", ]
+  expect_identical(big$B, c(2, 2.5))
+  sz <- table_regression(list(m1, m1), add_rows = rows, layout = "stacked")
+  expect_identical(trimws(sz$B[sz$Variable == "Big"]), c("2.00", "2.50"))
 })
 
 test_that("add_rows: a row with no cell is a subheading and stays", {
@@ -58,6 +84,19 @@ test_that("add_rows: alone in the block under fit_stats_layout = 'note'", {
 
 test_that("add_rows: typed view v5, role added, text in display_cells", {
   x <- table_regression(list(m1, m2), add_rows = ar)
+  # A number is a value, with the format of its row.
+  n <- as_structured(
+    table_regression(
+      m1,
+      add_rows = data.frame(r = c("Rho", "G"), v = c(0.5, 12))
+    )
+  )
+  added <- which(n$body$.row_role == "added")
+  expect_identical(n$body$B[added], c(0.5, 12))
+  expect_true(all(is.na(n$col_meta$B$display_cells[added])))
+  fmt <- lapply(added, function(i) spicy:::.resolve_cell_fmt(n$col_meta$B, i))
+  expect_equal(fmt[[1L]]$precision, 2)
+  expect_identical(fmt[[2L]]$fit_stat, "added_count")
   s <- as_structured(x)
   expect_identical(s$version, 5L)
   rows <- which(s$body$.row_role == "added")
@@ -126,18 +165,51 @@ test_that("add_rows: the rich engines print the cells", {
   expect_match(html, "spanCell(4, 5, 1, 3)", fixed = TRUE)
 })
 
-test_that("add_rows: Excel writes the text of the cells", {
+test_that("add_rows: Excel writes text as text and numbers as numbers", {
   skip_if_not_installed("openxlsx2")
   f <- withr::local_tempfile(fileext = ".xlsx")
+  rows <- data.frame(
+    r = c("Controls", "Clusters", "Mean DV"),
+    a = c("Yes", NA, NA),
+    b = c(NA, 1234, 0.4375)
+  )
   table_regression(
     list(m1, m2),
-    add_rows = ar,
+    add_rows = rows,
     output = "excel",
     excel_path = f
   )
-  wb <- openxlsx2::read_xlsx(f, col_names = FALSE)
-  expect_true("Yes" %in% wb[[2L]])
-  expect_true("No" %in% wb[[5L]])
+  wb <- openxlsx2::wb_load(f)
+  cc <- wb$worksheets[[1L]]$sheet_data$cc
+  # The row of the sheet whose label cell reads `label`.
+  at <- function(label, col) {
+    lab <- cc[
+      startsWith(cc$r, "A") &
+        grepl(paste0("<t>", label, "</t>"), cc$is, fixed = TRUE),
+    ]
+    cc[cc$r == paste0(col, sub("^A", "", lab$r[[1L]])), ]
+  }
+  # Text: a string cell.
+  expect_identical(at("Controls", "B")$c_t, "inlineStr")
+  # Numbers: numeric cells holding the value, formatted as the row is.
+  for (lab in c("Clusters", "Mean DV")) {
+    cell <- at(lab, "E")
+    expect_true(cell$c_t %in% c("", "n"))
+  }
+  expect_identical(as.numeric(at("Clusters", "E")$v), 1234)
+  expect_identical(as.numeric(at("Mean DV", "E")$v), 0.4375)
+  fmt_of <- function(cell) {
+    xf <- wb$styles_mgr$styles$cellXfs[[as.integer(cell$c_s) + 1L]]
+    id <- sub('.*numFmtId="([0-9]+)".*', "\\1", xf)
+    hit <- grep(
+      paste0('numFmtId="', id, '"'),
+      wb$styles_mgr$styles$numFmts,
+      value = TRUE
+    )
+    sub('.*formatCode="([^"]*)".*', "\\1", hit[[1L]])
+  }
+  expect_false(grepl(".", fmt_of(at("Clusters", "E")), fixed = TRUE))
+  expect_match(fmt_of(at("Mean DV", "E")), ".00", fixed = TRUE)
 })
 
 test_that("add_rows: stacked panels take their model's column", {
@@ -185,19 +257,20 @@ test_that("add_rows: fit-only tables, uv screens and multinomial columns", {
 })
 
 test_that("add_rows: invalid values are refused", {
-  expect_error(
-    table_regression(m1, add_rows = "x"),
-    class = "spicy_invalid_input"
-  )
-  expect_error(
+  refused <- function(expr, msg = NULL, ...) {
+    err <- expect_error(expr, class = "spicy_invalid_input")
+    if (!is.null(msg)) expect_match(conditionMessage(err), msg, ...)
+  }
+  refused(table_regression(m1, add_rows = "x"))
+  refused(
     table_regression(m1, add_rows = data.frame(r = "a", v = 1)[0, ]),
     "at least one row"
   )
-  expect_error(
+  refused(
     table_regression(m1, add_rows = data.frame(r = "a", b = 1, c = 2)),
     "where a table of 1 model needs 2"
   )
-  expect_error(
+  refused(
     table_regression(
       list(m1, m2),
       layout = "stacked",
@@ -205,15 +278,15 @@ test_that("add_rows: invalid values are refused", {
     ),
     "where a table of 2 models needs 3"
   )
-  expect_error(
+  refused(
     table_regression(m1, add_rows = data.frame(r = NA_character_, b = 1)),
     "labels of the rows"
   )
-  expect_error(
+  refused(
     table_regression(m1, add_rows = data.frame(r = "a", b = I(list(1)))),
     "must hold text or numbers"
   )
-  expect_error(
+  refused(
     table_regression_outcomes(
       mtcars,
       exposure = wt,
@@ -223,6 +296,17 @@ test_that("add_rows: invalid values are refused", {
     "not available for `table_regression_outcomes()`",
     fixed = TRUE
   )
+  # A number the table cannot print, named by its row and its column.
+  for (v in c(Inf, -Inf, NaN)) {
+    refused(
+      table_regression(
+        list(m1, m2),
+        add_rows = data.frame(r = c("ok", "Bad"), a = 1, b = c(2, v))
+      ),
+      'in row "Bad", column "b"',
+      fixed = TRUE
+    )
+  }
 })
 
 test_that("add_rows: text takes no part in the decimal alignment", {
