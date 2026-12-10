@@ -998,3 +998,205 @@ test_that("the data frame, long, tidy and glance outputs carry a panel column", 
   expect_identical(unique(broom::tidy(st)$panel), c("A", "B"))
   expect_identical(unique(broom::glance(st)$panel), c("A", "B"))
 })
+
+# ---- corrections after the audit ---------------------------------------------
+
+test_that("a descriptive table whose rows were changed is refused", {
+  skip_on_cran()
+  d <- .sd_data()
+  a <- table_categorical(d, c(smoking, education), by = sex)
+  k <- table_continuous(d, c(age, bmi), by = sex)
+  expect_error(
+    table_stack(A = a, B = a[-(1:2), ]),
+    "Table 2 was modified after it was built",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_stack(A = k, B = k[1:2, ]),
+    "Rebuild it with `table_continuous()`",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  # The rows of a regression table are guarded by the same message.
+  r <- table_regression(stats::lm(bmi ~ age + sex, data = d))
+  expect_error(
+    table_stack(A = r, B = r[-1L, ]),
+    "Table 2 was modified after it was built",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("NULL and spicy objects that are not tables are named", {
+  skip_on_cran()
+  d <- .sd_data()
+  a <- table_categorical(d, smoking, by = sex)
+  expect_error(
+    table_stack(A = a, B = NULL),
+    "Panel `B` (table 2) is `NULL`.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_stack(a, NULL),
+    "Table 2 is `NULL`.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  others <- list(
+    "a frequency table of `freq()`" = freq(d, smoking),
+    "a cross-table of `cross_tab()`" = cross_tab(d, smoking, sex),
+    "a codebook of `code_book()`" = code_book(d[1:3])
+  )
+  for (what in names(others)) {
+    err <- expect_error(
+      table_stack(a, others[[what]]),
+      paste0("Table 2 is ", what, ", which cannot be a panel."),
+      fixed = TRUE,
+      class = "spicy_invalid_input"
+    )
+    expect_match(conditionMessage(err), "table_categorical()", fixed = TRUE)
+    expect_no_match(conditionMessage(err), "output = \"default\"", fixed = TRUE)
+  }
+  # The advice on `output` stays for a plain data frame.
+  expect_error(
+    table_stack(a, data.frame(x = 1)),
+    "output = \"default\"",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("the console heads the groups in full under a header-n style", {
+  skip_on_cran()
+  d <- .sd_data()
+  for (sty in c("jama", "lancet")) {
+    a <- table_categorical(d, smoking, by = sex, style = sty)
+    k <- table_continuous(d, bmi, by = sex, style = sty)
+    # The n of a header is spaced by no-break spaces.
+    alone <- gsub(.sd_nbsp, " ", capture.output(print(a)), fixed = TRUE)
+    st <- table_stack(A = a, B = k)
+    for (w in c(200L, 70L)) {
+      withr::local_options(width = w)
+      out <- gsub(.sd_nbsp, " ", capture.output(print(st)), fixed = TRUE)
+      for (g in c("Female (n = 620)", "Male (n = 580)")) {
+        expect_true(any(grepl(g, alone, fixed = TRUE)), info = sty)
+        expect_true(
+          any(grepl(g, out, fixed = TRUE)),
+          info = sprintf("%s, width %d: %s", sty, w, g)
+        )
+      }
+      expect_false(
+        any(grepl(intToUtf8(0x2026L), out, fixed = TRUE)),
+        info = sprintf("%s, width %d", sty, w)
+      )
+    }
+  }
+})
+
+test_that("a descriptive stack writes its sheet under Descriptives", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  b <- .sd_builders()
+  p <- withr::local_tempfile(fileext = ".xlsx")
+  table_stack(
+    A = b$cat_by("default"),
+    B = b$con_by("default"),
+    output = "excel",
+    excel_path = p
+  )
+  expect_identical(openxlsx2::wb_load(p)$sheet_names, "Descriptives")
+  # Appended next to the sheet of a table alone, under a name of its own.
+  b$cat_one("excel", excel_path = p, excel_sheet = "Alone")
+  table_stack(
+    A = b$cat_by("default"),
+    B = b$con_by("default"),
+    output = "excel",
+    excel_path = p,
+    excel_sheet = "Stack",
+    excel_append = TRUE
+  )
+  sheets <- openxlsx2::wb_load(p)$sheet_names
+  expect_true("Stack" %in% sheets)
+  expect_true("Alone" %in% sheets)
+  got <- openxlsx2::read_xlsx(p, sheet = "Stack", col_names = FALSE)
+  cells <- unlist(got, use.names = FALSE)
+  expect_true(any(grepl("^A:?$", cells)))
+  expect_true(any(grepl("^B:?$", cells)))
+})
+
+test_that("a stack written to a file holds one note and every panel", {
+  skip_on_cran()
+  skip_if_not_installed("tinytable")
+  b <- .sd_builders()
+  for (ext in c(".html", ".tex", ".typ")) {
+    p <- withr::local_tempfile(fileext = ext)
+    res <- table_stack(
+      Alpha = b$cat_by("default"),
+      Beta = b$con_by("default"),
+      file = p
+    )
+    expect_identical(res, p)
+    txt <- paste(
+      readLines(p, warn = FALSE, encoding = "UTF-8"),
+      collapse = "\n"
+    )
+    for (lab in c("Alpha", "Beta")) {
+      expect_match(txt, lab, fixed = TRUE, info = ext)
+    }
+    expect_identical(
+      lengths(gregexpr("column percentages", txt, fixed = TRUE)),
+      1L,
+      info = ext
+    )
+  }
+})
+
+test_that("tidy() and glance() hold each panel's own rows", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  b <- .sd_builders()
+  tabs <- list(A = b$cat_by("default"), B = b$con_by("default"))
+  st <- do.call(table_stack, tabs)
+  for (f in c("tidy", "glance")) {
+    fun <- getExportedValue("broom", f)
+    got <- fun(st)
+    for (p in names(tabs)) {
+      alone <- as.data.frame(fun(tabs[[p]]))
+      mine <- as.data.frame(got[got$panel == p, names(alone), drop = FALSE])
+      rownames(mine) <- NULL
+      rownames(alone) <- NULL
+      # The note of the stack is that of the stack, compared elsewhere.
+      attr(mine, "note") <- NULL
+      expect_equal(mine, alone, info = paste(f, p))
+    }
+  }
+})
+
+test_that("a survey stack with unequal numbers of tests names them", {
+  skip_on_cran()
+  b <- .sd_svy_builders()
+  des <- .sd_design()
+  st <- table_stack(
+    b$ksvy("default"),
+    table_continuous_svy(des, api00, by = sch.wide, p_adjust = "holm")
+  )
+  expect_match(
+    attr(st, "note"),
+    "P-values adjusted within each panel (Holm method), for 2 and 1 tests respectively.",
+    fixed = TRUE
+  )
+})
+
+test_that("a label ending with a colon keeps one colon in the note", {
+  skip_on_cran()
+  d <- .sd_data()
+  st <- table_stack(
+    "Smoking:" = table_categorical(d, smoking, by = sex),
+    "BMI: men and women :" = table_continuous(d, bmi, by = sex)
+  )
+  note <- attr(st, "note")
+  expect_match(note, "Smoking: Percentages are column", fixed = TRUE)
+  expect_match(note, "BMI: men and women: Missing values", fixed = TRUE)
+  expect_no_match(note, "::", fixed = TRUE)
+  expect_no_match(note, " :", fixed = TRUE)
+})

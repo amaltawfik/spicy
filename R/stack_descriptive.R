@@ -86,6 +86,10 @@
     )
   )
   attr(x, "language") <- .spicy_language_code()
+  # The rows the table was built with: rows taken out afterwards
+  # (`x[-1, ]`) leave the typed view whole, and the stack refuses a table
+  # whose rows no longer run with it, as it refuses a regression table.
+  attr(x, "spicy_n_rows") <- nrow(x)
   x
 }
 
@@ -544,7 +548,8 @@
   if (
     is.null(attr(x, "structured", exact = TRUE)) ||
       is.null(attr(x, "spicy_note_parts", exact = TRUE)) ||
-      is.null(attr(x, "language", exact = TRUE))
+      is.null(attr(x, "language", exact = TRUE)) ||
+      is.null(attr(x, "spicy_n_rows", exact = TRUE))
   ) {
     spicy_abort(
       c(
@@ -554,6 +559,21 @@
         ),
         "i" = sprintf(
           "Rebuild it with `%s`.",
+          .STRUCTURED_TABLE_BUILDERS[[family]]
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  # Rows taken out of (or added to) the table after it was built: the
+  # message of a regression table, the advice of its family.
+  if (!identical(nrow(x), attr(x, "spicy_n_rows", exact = TRUE))) {
+    spicy_abort(
+      c(
+        sprintf("Table %d was modified after it was built.", k),
+        "i" = sprintf(
+          "Rebuild it with `%s`, choosing its variables with `select`.",
           .STRUCTURED_TABLE_BUILDERS[[family]]
         )
       ),

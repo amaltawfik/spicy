@@ -47,6 +47,11 @@
 #' @param output Output format, as in [table_regression()]: `"default"`
 #'   (a printable data frame), `"data.frame"`, `"long"`, `"tinytable"`,
 #'   `"gt"`, `"flextable"`, `"excel"`, `"clipboard"` or `"word"`.
+#' @param excel_sheet Sheet name when writing to Excel. `NULL` (the
+#'   default) uses `"Regression"` for a stack of regression tables and
+#'   `"Descriptives"` for a stack of descriptive tables. A name Excel does
+#'   not accept is an error, and `excel_append = TRUE` adds the sheet to
+#'   an existing workbook (see [table_categorical()]).
 #' @inheritParams table_regression
 #'
 #' @details
@@ -153,13 +158,17 @@
 #'
 #'   With `output = "data.frame"` (and from `as.data.frame()`), the data
 #'   frames of the panels bound by rows; with `output = "long"` (and from
-#'   `broom::tidy()` and `broom::glance()`), the outputs of their models,
-#'   or the long outputs of the descriptive tables.
-#'   Each opens with a `panel` column holding the label of the panel; the
-#'   columns are the union of the panels' and the note, as printed, is the
-#'   `note` attribute. In the output of `table_stack()`, a row is keyed by
-#'   `panel`, `model_id` (the model inside its panel), `term` and
-#'   `estimate_type`. With `table_regression(layout = "stacked")`, these
+#'   `broom::tidy()` and `broom::glance()`), the same outputs of each
+#'   panel's table, bound by rows. Each opens with a `panel` column holding
+#'   the label of the panel; the columns are the union of the panels' and
+#'   the note, as printed, is the `note` attribute. In a stack of
+#'   regression tables, a row is keyed by `panel`, `model_id` (the model
+#'   inside its panel), `term` and `estimate_type`. In a stack of
+#'   descriptive tables, the rows are those each table gives: its long
+#'   output and `tidy()` hold one row per variable, level and group (per
+#'   variable and group for a continuous table, its statistics in
+#'   columns), `glance()` one row per variable with its test and effect
+#'   size, each under its `panel`. With `table_regression(layout = "stacked")`, these
 #'   three outputs are those of the same models side by side, `panel`
 #'   aside: one row per `(model_id, term, estimate_type)`, `model_id`
 #'   being the identifier of the model in the list. With `"tinytable"`,
@@ -168,10 +177,11 @@
 #'   stacked table, invisibly.
 #'
 #' @section Classed conditions:
-#' Errors carry `spicy_invalid_input` (no table, an object that is not a
-#' table built with `output = "default"`, a stack passed as a panel, a
-#' table whose rows were changed after it was built, invalid or
-#' duplicated labels), `spicy_empty_table` (a table without rows),
+#' Errors carry `spicy_invalid_input` (no table, a `NULL` panel, an object
+#' that is not a table built with `output = "default"`, a spicy object
+#' that is not a table, such as a `freq()` or `cross_tab()` result, a
+#' stack passed as a panel, a regression or descriptive table whose rows
+#' were changed after it was built, invalid or duplicated labels), `spicy_empty_table` (a table without rows),
 #' `spicy_not_implemented` with `spicy_unsupported` (a table of a family
 #' that cannot be a panel yet) and `spicy_stack_mismatch` with
 #' `spicy_invalid_input` (panels of both kinds, or built in different
@@ -408,9 +418,43 @@ table_stack <- function(
         call = call
       )
     }
+    nm <- names(tables)[k] %||% ""
+    panels_hint <- paste0(
+      "Panels are tables of `table_regression()`, ",
+      "`table_regression_uv()`, `table_categorical()`, ",
+      "`table_continuous()` and their survey twins."
+    )
+    # A panel left NULL (a table not built, a branch that returned
+    # nothing): said as such, under its name when it has one.
+    if (is.null(x)) {
+      spicy_abort(
+        c(
+          if (!is.na(nm) && nzchar(nm)) {
+            sprintf("Panel `%s` (table %d) is `NULL`.", nm, k)
+          } else {
+            sprintf("Table %d is `NULL`.", k)
+          },
+          "i" = panels_hint
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+    # A spicy object of another kind (a frequency table, a cross-table, a
+    # codebook): named by its function, with what can be a panel.
+    other <- .stack_other_spicy(x)
+    if (!is.null(other)) {
+      spicy_abort(
+        c(
+          sprintf("Table %d is %s, which cannot be a panel.", k, other),
+          "i" = panels_hint
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
     # A named value that is no table: an argument of another function
     # (`labels`), or a mistyped one of ours, which `...` took as a table.
-    nm <- names(tables)[k] %||% ""
     if (!is.na(nm) && nzchar(nm) && (is.atomic(x) || is.null(x))) {
       formal <- setdiff(names(formals(table_stack)), "...")
       cand <- formal[startsWith(formal, nm)]
@@ -456,6 +500,29 @@ table_stack <- function(
     )
   }
   invisible(NULL)
+}
+
+# What a spicy object that cannot be a panel is, in words ("a frequency
+# table of `freq()`"), or NULL for any other object. Its families carry
+# no typed view to lay out as a panel.
+.stack_other_spicy <- function(x) {
+  known <- c(
+    spicy_freq_table = "a frequency table of `freq()`",
+    spicy_cross_table = "a cross-table of `cross_tab()`",
+    spicy_codebook = "a codebook of `code_book()`"
+  )
+  hit <- intersect(names(known), class(x))
+  if (length(hit)) {
+    return(known[[hit[[1L]]]])
+  }
+  # A rendered table (a spicy flextable among them) is said as such below.
+  if (inherits(x, c("gt_tbl", "flextable", "tinytable"))) {
+    return(NULL)
+  }
+  cl <- grep("^spicy_", class(x), value = TRUE)
+  if (length(cl)) {
+    sprintf("a spicy object of class `%s`", cl[[1L]])
+  }
 }
 
 # One language, one decimal mark, one alignment and one style for the
@@ -827,6 +894,14 @@ table_stack <- function(
   }
   attr(st, "spicy_model_ids") <- machine$ids
   attr(st, "spicy_term_order") <- machine$term_order
+  # A stack of descriptive tables writes the sheet of the descriptive
+  # tables, whatever their families.
+  if (
+    is.null(excel_sheet) &&
+      !is.null(.stack_desc_family(tables[[1L]]))
+  ) {
+    excel_sheet <- .excel_default_sheet("excel_sheet_continuous")
+  }
   .stack_dispatch(
     st,
     output,
@@ -905,6 +980,12 @@ table_stack <- function(
   if (isFALSE(note)) {
     return(NULL)
   }
+  # A label that ends with a colon loses it before "Label: sentence".
+  panel_labels <- sub(
+    paste0("[[:space:]", intToUtf8(0xA0L), "]*:$"),
+    "",
+    panel_labels
+  )
   parts <- lapply(tables, attr, which = "spicy_note_parts", exact = TRUE)
   live <- !vapply(parts, function(p) isTRUE(p$suppressed), logical(1))
   typed <- vapply(parts, function(p) !is.null(p$typed), logical(1))
@@ -1419,6 +1500,11 @@ print.spicy_stack_table <- function(x, ...) {
   # The column of the groups of continuous panels is a label column, left
   # aligned as in their tables.
   stub <- attr(x, "spicy_stub_cols", exact = TRUE) %||% 1L
+  desc <- any(vapply(
+    attr(x, "panels", exact = TRUE),
+    function(p) !is.null(.stack_desc_family(p)),
+    logical(1)
+  ))
   .print_regression_like(
     body,
     display_labels = attr(x, "display_labels", exact = TRUE),
@@ -1430,11 +1516,11 @@ print.spicy_stack_table <- function(x, ...) {
     blank_row_groups = unname(lapply(groups, at)),
     width_groups = if (length(hr)) unname(lapply(spans, at)),
     align_left_cols = if (length(stub) > 1L) stub,
-    qualify_companions = !any(vapply(
-      attr(x, "panels", exact = TRUE),
-      function(p) !is.null(.stack_desc_family(p)),
-      logical(1)
-    )),
+    qualify_companions = !desc,
+    # A descriptive table widens the columns of a group to its label
+    # ("Female (n = 620)" under a style that heads the groups with their
+    # n), so its panel does too.
+    whole_spanners = desc,
     ...
   )
   invisible(x)

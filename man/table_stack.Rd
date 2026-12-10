@@ -66,9 +66,10 @@ general note, after the sources of the panels. \code{I()} as for \code{note}.}
 \code{excel_append = TRUE}.}
 
 \item{excel_sheet}{Sheet name when writing to Excel. \code{NULL} (the
-default) uses \code{"Regression"}. A name Excel does not accept is an
-error, and \code{excel_append = TRUE} adds the sheet to an existing
-workbook (see \code{\link[=table_categorical]{table_categorical()}}).}
+default) uses \code{"Regression"} for a stack of regression tables and
+\code{"Descriptives"} for a stack of descriptive tables. A name Excel does
+not accept is an error, and \code{excel_append = TRUE} adds the sheet to
+an existing workbook (see \code{\link[=table_categorical]{table_categorical()}}).}
 
 \item{excel_append}{Logical. \code{FALSE} (the default) writes a new
 workbook, replacing any file at \code{excel_path}. \code{TRUE} adds the table
@@ -199,13 +200,17 @@ typed views of the panels, as a named list.
 
 With \code{output = "data.frame"} (and from \code{as.data.frame()}), the data
 frames of the panels bound by rows; with \code{output = "long"} (and from
-\code{broom::tidy()} and \code{broom::glance()}), the outputs of their models,
-or the long outputs of the descriptive tables.
-Each opens with a \code{panel} column holding the label of the panel; the
-columns are the union of the panels' and the note, as printed, is the
-\code{note} attribute. In the output of \code{table_stack()}, a row is keyed by
-\code{panel}, \code{model_id} (the model inside its panel), \code{term} and
-\code{estimate_type}. With \code{table_regression(layout = "stacked")}, these
+\code{broom::tidy()} and \code{broom::glance()}), the same outputs of each
+panel's table, bound by rows. Each opens with a \code{panel} column holding
+the label of the panel; the columns are the union of the panels' and
+the note, as printed, is the \code{note} attribute. In a stack of
+regression tables, a row is keyed by \code{panel}, \code{model_id} (the model
+inside its panel), \code{term} and \code{estimate_type}. In a stack of
+descriptive tables, the rows are those each table gives: its long
+output and \code{tidy()} hold one row per variable, level and group (per
+variable and group for a continuous table, its statistics in
+columns), \code{glance()} one row per variable with its test and effect
+size, each under its \code{panel}. With \code{table_regression(layout = "stacked")}, these
 three outputs are those of the same models side by side, \code{panel}
 aside: one row per \verb{(model_id, term, estimate_type)}, \code{model_id}
 being the identifier of the model in the list. With \code{"tinytable"},
@@ -324,10 +329,11 @@ header. The other descriptive tables (\code{\link[=table_outcome]{table_outcome(
 
 \section{Classed conditions}{
 
-Errors carry \code{spicy_invalid_input} (no table, an object that is not a
-table built with \code{output = "default"}, a stack passed as a panel, a
-table whose rows were changed after it was built, invalid or
-duplicated labels), \code{spicy_empty_table} (a table without rows),
+Errors carry \code{spicy_invalid_input} (no table, a \code{NULL} panel, an object
+that is not a table built with \code{output = "default"}, a spicy object
+that is not a table, such as a \code{freq()} or \code{cross_tab()} result, a
+stack passed as a panel, a regression or descriptive table whose rows
+were changed after it was built, invalid or duplicated labels), \code{spicy_empty_table} (a table without rows),
 \code{spicy_not_implemented} with \code{spicy_unsupported} (a table of a family
 that cannot be a panel yet) and \code{spicy_stack_mismatch} with
 \code{spicy_invalid_input} (panels of both kinds, or built in different
