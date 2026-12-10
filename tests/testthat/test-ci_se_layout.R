@@ -320,20 +320,27 @@ test_that("AME, exponentiated, multinomial, mixed and stacked tables", {
   expect_true(any(grepl("-0.03 [-0.05, -0.01]", out_s, fixed = TRUE)))
 })
 
-test_that("a factor's header row stays blank, its levels align", {
+test_that("factor and interaction headers stay blank, their rows align", {
   skip_on_cran()
-  m <- lm(mpg ~ wt * factor(am) + factor(cyl), data = mtcars)
+  m <- lm(mpg ~ wt * factor(am) + factor(cyl) + hp * qsec, data = mtcars)
   x <- table_regression(m, ci_layout = "inline", se_layout = "inline")
   v <- spicy:::.reg_engine_view(attr(x, "structured"))
   p <- spicy:::.pad_for_decimal_align(
     spicy:::.format_structured_to_string_body(v),
     v
   )
-  head_rows <- v$body$.row_role == "factor_header"
-  expect_gt(sum(head_rows), 0L)
-  expect_true(all(!nzchar(p[["B"]][head_rows])))
-  cells <- p[["B"]][v$body$.row_role %in% c("coef", "level")]
-  expect_gt(length(cells), 0L)
+  lab <- trimws(v$body[[1]])
+  role <- v$body$.row_role
+  head_rows <- role == "factor_header"
+  expect_equal(sum(head_rows), 3L)
+  expect_true("wt \u00d7 factor(am):" %in% lab[head_rows])
+  expect_true(all(!nzchar(trimws(p[["B"]][head_rows]))))
+  # A factor's interaction opens a header, even over one row.
+  expect_identical(role[match("wt \u00d7 1", lab)], "level")
+  # Two numeric variables give one row, without a header.
+  expect_identical(role[match("hp \u00d7 qsec", lab)], "coef")
+  cells <- p[["B"]][role %in% c("coef", "level")]
+  expect_length(cells, 9L)
   expect_length(unique(regexpr("[", cells, fixed = TRUE)), 1L)
   expect_length(unique(regexpr("(", cells, fixed = TRUE)), 1L)
 })
