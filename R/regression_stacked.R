@@ -361,7 +361,8 @@
     frames,
     arg("labels"),
     arg("note_labels"),
-    seen
+    seen,
+    grouped = identical(arg("factor_layout"), "grouped")
   )
   .reg_warn_exponentiate_noop(frames, arg("exponentiate"), msg_names)
   .reg_warn_re_args_noop(

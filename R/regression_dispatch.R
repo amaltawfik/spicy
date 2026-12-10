@@ -3361,13 +3361,16 @@ output_word <- function(
 #'   no value (reference level, term absent from a model, factor
 #'   header) is `NA`.
 #' * `body$.variable` -- source variable of the row: the factor name on
-#'   a factor header / level / reference row, the term otherwise, and
-#'   the fit-statistic token (`"nobs"`, `"r2"`, `"fixed_effects"`,
-#'   ...) on a fit-statistic row.
-#' * `body$.level` -- the factor level (or the absorbed factor of a
-#'   fixed-effects block, or the grouping factor of a `"Groups (...)"`
-#'   row, or the outcome category of a multinomial model's row under the
-#'   header of its term); `NA` outside a factor.
+#'   a factor header / level / reference row, the interaction term
+#'   (`"hp:cyl"`) on the header and rows of an interaction block, the
+#'   term otherwise, and the fit-statistic token (`"nobs"`, `"r2"`,
+#'   `"fixed_effects"`, ...) on a fit-statistic row.
+#' * `body$.level` -- the factor level as the model names it (or the
+#'   coefficient name, `"hp:cyl8"`, on a row of an interaction block,
+#'   or the absorbed factor of a fixed-effects block, or the grouping
+#'   factor of a `"Groups (...)"` row, or the outcome category of a
+#'   multinomial model's row under the header of its term); `NA`
+#'   outside a factor.
 #' * `body$.row_role` -- what the row *is*: `"coef"`,
 #'   `"factor_header"`, `"level"`, `"reference"`, `"fit_stat"`,
 #'   `"outcome"`, `"vc"` (variance component), `"added"` (a row of

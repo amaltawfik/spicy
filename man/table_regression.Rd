@@ -888,10 +888,9 @@ Four forms:
 not \code{NA}, and not empty, and the name otherwise: "Linear
 regression: Body mass index", "Age (years)", "Sex:". The attribute
 is read off the model frame, or off the data the model was fit on
-where the model frame lost it. Factor levels, interactions, and
-transformed terms (\code{log(income)}, \code{poly(age, 2)}) are not variables
-and keep their names, as do the coefficient rows of
-\code{factor_layout = "flat"}.
+where the model frame lost it. Factor levels and transformed terms
+(\code{log(income)}, \code{poly(age, 2)}) are not variables and keep their
+names, as do the coefficient rows of \code{factor_layout = "flat"}.
 \item \code{labels = c(age = "Age (years)", sexMale = "Men")}, a named
 character vector, gives the variables and rows it names these
 labels. Every other variable follows \code{options(spicy.var_labels)}:
@@ -906,7 +905,8 @@ is \code{labels = TRUE}.
 The names are model identifiers, not display text: the outcome, the
 term labels of \code{\link[stats:terms]{stats::terms()}} (\code{"age"}, \code{"sex"}, \code{"age:sex"}, a
 factor's term naming its header, an interaction's term its row when
-it has one row), and the coefficient names
+it has one row and its header when it has several), and the
+coefficient names
 (\code{"(Intercept)"}, \code{"sexMale"}; those of an \code{rms} fit in the spelling
 of \code{lm()}, \code{"sexMale"} for rms's \code{"sex=Male"} and \code{"age:sexMale"}
 for \code{"age * sex=Male"}), each naming one
@@ -933,6 +933,23 @@ headers of the
 subordinate blocks (\verb{Random effects}, \code{Thresholds},
 \code{Zero-inflation}, ...) are set by the package and cannot be
 relabeled here.
+
+An interaction row is named from its parts, joined by the
+multiplication sign: each variable by its label under
+\code{labels = TRUE} and by its name otherwise, each factor level as on
+its own row (\code{age} and the level \code{Male} give the row "age", sign,
+"Male"). An interaction with a factor that leaves several rows heads
+them, as a factor heads its levels, and its header carries the
+values of the whole term (a partial F or chi-square test, a partial
+effect size). A label given to the term or to the row wins. The sign
+is the label \code{label_interaction_sep} of \code{\link[=spicy_labels]{spicy_labels()}}, which
+\code{options(spicy.labels)} replaces (\code{" x "} where the sign cannot be
+shown). Only the display changes: \code{keep}, \code{drop}, \code{order},
+\code{\link[=inline]{inline()}}, \code{\link[=tidy.spicy_regression_table]{tidy.spicy_regression_table()}} and
+\code{output = "long"} read the coefficient names (\code{"age:sexMale"}). The
+interactions of a \code{brms} fit, of an \code{i()} term of \code{fixest}, of a
+spline of rms (\code{rcs()}) and of a sample-selection model keep their
+coefficient names.
 
 The default reads \code{options(spicy.var_labels)}, and a \code{TRUE} or
 \code{FALSE} typed in the call wins over it. Any other value, \code{NULL}

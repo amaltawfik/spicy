@@ -3808,7 +3808,7 @@ test_that("a stacked note names the models of a family as side by side", {
   }
 })
 
-test_that("a stacked table warns of an interaction term with several rows", {
+test_that("a stacked table labels an interaction header, warns when flat", {
   skip_on_cran()
   set.seed(2)
   d <- data.frame(
@@ -3826,15 +3826,38 @@ test_that("a stacked table warns of an interaction term with several rows", {
     grep(":", names(stats::coef(models[[2L]])), fixed = TRUE, value = TRUE),
     c("wcyes:g3b", "wcyes:g3c")
   )
-  side <- expect_warning(
-    table_regression(models, labels = c("wc:g3" = "WC x G3")),
-    class = "spicy_unknown_name"
+  # Grouped, the two rows sit under a header, which the term label names,
+  # side by side and stacked alike.
+  expect_no_warning(
+    side <- table_regression(models, labels = c("wc:g3" = "WC x G3"))
   )
-  st <- expect_warning(
+  expect_no_warning(
     out <- table_regression(
       models,
       layout = "stacked",
       labels = c("wc:g3" = "WC x G3", "age:wc" = "Age x WC")
+    )
+  )
+  expect_true("WC x G3:" %in% trimws(side$Variable))
+  expect_true("WC x G3:" %in% trimws(out$Variable))
+  # The term with one row labels it in its panel.
+  expect_true("Age x WC" %in% trimws(out$Variable))
+  # Flat, there is no header: the term labels none of its rows, and both
+  # layouts give the same warning.
+  side <- expect_warning(
+    table_regression(
+      models,
+      labels = c("wc:g3" = "WC x G3"),
+      factor_layout = "flat"
+    ),
+    class = "spicy_unknown_name"
+  )
+  st <- expect_warning(
+    flat <- table_regression(
+      models,
+      layout = "stacked",
+      labels = c("wc:g3" = "WC x G3", "age:wc" = "Age x WC"),
+      factor_layout = "flat"
     ),
     class = "spicy_unknown_name"
   )
@@ -3844,9 +3867,8 @@ test_that("a stacked table warns of an interaction term with several rows", {
     fixed = TRUE
   )
   expect_identical(conditionMessage(st), conditionMessage(side))
-  # The term with one row labels it in its panel.
-  expect_true("Age x WC" %in% trimws(out$Variable))
-  expect_false("WC x G3" %in% trimws(out$Variable))
+  expect_true("Age x WC" %in% trimws(flat$Variable))
+  expect_false(any(grepl("WC x G3", flat$Variable, fixed = TRUE)))
 })
 
 test_that("an intercept-only model between: the note names the models tested", {

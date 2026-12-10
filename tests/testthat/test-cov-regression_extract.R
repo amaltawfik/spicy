@@ -589,24 +589,27 @@ test_that("glm(binomial): colon levels stay in the block under exponentiate", {
 
 test_that("interaction rows are unaffected by the colon-level fix", {
   d <- colon_level_data()
-  # Convention on a colon-FREE factor first: interaction rows are flat coef
-  # rows at indent 0, carrying the raw interaction name and no level.
+  # Convention on a colon-FREE factor first: the interaction is a block,
+  # its header the term, its rows the coefficient names at indent 1.
   ref <- as_structured(table_regression(lm(y ~ x * grp, data = d)))$body
-  ix_ref <- ref[ref$.variable %in% c("x:grpB", "x:grpC"), ]
-  expect_identical(nrow(ix_ref), 2L)
-  expect_identical(ix_ref$.row_role, rep("coef", 2L))
-  expect_true(all(is.na(ix_ref$.level)))
-  expect_identical(ix_ref$.indent, rep(0L, 2L))
+  ix_ref <- ref[ref$.variable %in% "x:grp", ]
+  expect_identical(ix_ref$.row_role, c("factor_header", "level", "level"))
+  expect_identical(ix_ref$.level, c(NA, "x:grpB", "x:grpC"))
+  expect_identical(ix_ref$.indent, c(0L, 1L, 1L))
 
   # Same shape of model with the colon levels: main effects grouped, the
-  # interaction rows identical to the convention above.
+  # interaction block shaped as above, the colons inside the levels kept.
   body <- as_structured(table_regression(lm(y ~ x * employment, data = d)))$body
-  expect_identical(body$.level[body$.row_role == "level"], COLON_LEVELS)
-  ix <- body[body$.variable %in% paste0("x:employment", COLON_LEVELS), ]
-  expect_identical(nrow(ix), 2L)
+  lv <- body$.row_role == "level" & body$.variable == "employment"
+  expect_identical(body$.level[lv], COLON_LEVELS)
+  ix <- body[body$.variable %in% "x:employment", ]
   expect_identical(ix$.row_role, ix_ref$.row_role)
-  expect_true(all(is.na(ix$.level)))
+  expect_identical(ix$.level, c(NA, paste0("x:employment", COLON_LEVELS)))
   expect_identical(ix$.indent, ix_ref$.indent)
+  expect_identical(
+    trimws(table_regression(lm(y ~ x * employment, data = d))$Variable)[8:9],
+    paste("x", COLON_LEVELS, sep = " \u00D7 ")
+  )
 
   # The matcher itself: an interaction coef never equals paste0(var, level),
   # on either side of the colon.

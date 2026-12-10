@@ -5106,8 +5106,15 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
   # lme returns random-effect-augmented coefficients; clm mixes
   # thresholds in). .spicy_fixed_coef_names() knows each class.
   all_coefs <- unlist(lapply(models, .reg_coef_keys_of))
-  # The variable of a term with several columns labels its block.
-  unique(c(all_terms, all_coefs, names(.reg_matrix_term_vars(models))))
+  # The variable of a term with several columns labels its block, and
+  # the variables of an interaction its rows (`.reg_interaction_labels()`),
+  # a variable without a term of its own included (`y ~ a:b`).
+  unique(c(
+    all_terms,
+    all_coefs,
+    names(.reg_matrix_term_vars(models)),
+    unlist(lapply(models, .reg_interaction_vars))
+  ))
 }
 
 # The variable of each term with several columns, over every model: a

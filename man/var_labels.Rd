@@ -36,8 +36,9 @@ in one point: the variables it leaves out follow
 In a regression table, the names are the model's: the outcome, the
 term labels (\code{age}, or \code{sex} for the header of a factor), and the
 coefficient names (\code{sexMale}, \code{(Intercept)}). The attribute names the
-outcome, the numeric terms, and the factor headers. Factor levels,
-interactions, and transformed terms keep their names.
+outcome, the numeric terms, and the factor headers. Factor levels and
+transformed terms keep their names; an interaction is named from the
+names or labels of its parts.
 }
 \examples{
 # The label attribute of every column, one rename.

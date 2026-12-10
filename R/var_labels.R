@@ -20,8 +20,9 @@
 #' In a regression table, the names are the model's: the outcome, the
 #' term labels (`age`, or `sex` for the header of a factor), and the
 #' coefficient names (`sexMale`, `(Intercept)`). The attribute names the
-#' outcome, the numeric terms, and the factor headers. Factor levels,
-#' interactions, and transformed terms keep their names.
+#' outcome, the numeric terms, and the factor headers. Factor levels and
+#' transformed terms keep their names; an interaction is named from the
+#' names or labels of its parts.
 #'
 #' @param ... `name = "label"` pairs, one per variable to rename, each
 #'   label a single string. A named character vector can be spliced with

@@ -1,0 +1,407 @@
+# ---- Interaction rows ------------------------------------------------------
+#
+# The row of an interaction is named by composing the labels of its parts,
+# joined by `label_interaction_sep` (the multiplication sign): "Horsepower
+# x Weight", "Horsepower x manual". An interaction with a factor that
+# leaves several rows heads them as a factor heads its levels, and its
+# header carries the values of the term (`partial_f`, `partial_chi2`, the
+# partial effect sizes). Display only: each row keeps the coefficient name
+# that `keep`, `drop`, `order`, `labels`, inline(), tidy() and the long
+# output read, and the machine outputs give the rows as the models do
+# (`.reg_interaction_unblock()`). A user's label wins: one given to the
+# term ("hp:am") names its header, or its row when it has one, and one
+# given to a row ("hp:ammanual") names the row.
+
+# The parts of each interaction coefficient of `fit` (its main equation).
+# See `.reg_interaction_parts_of()`.
+.reg_interaction_parts <- function(fit) {
+  # A brms fit renames its coefficients (spaces and other characters
+  # dropped) and could not be checked: its interaction rows keep their
+  # names.
+  if (inherits(fit, "brmsfit")) {
+    return(list())
+  }
+  tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
+  cf <- tryCatch(.reg_coef_keys_of(fit), error = function(e) NULL)
+  .reg_interaction_parts_of(fit, tt, cf)
+}
+
+# The parts of each interaction coefficient of the components of `fit`
+# that the table shows as blocks of their own: the zero-inflation or
+# hurdle part (`zero`) and the dispersion or precision part (`disp`) of
+# glmmTMB, the precision part of betareg, the zero part of pscl. A list by
+# component, each as `.reg_interaction_parts_of()` returns it.
+.reg_interaction_component_parts <- function(fit) {
+  comps <- tryCatch(
+    if (inherits(fit, "glmmTMB")) {
+      fe <- glmmTMB::fixef(fit)
+      forms <- fit$modelInfo$allForm
+      list(
+        zero = list(tt = stats::terms(forms$ziformula), cf = names(fe$zi)),
+        disp = list(tt = stats::terms(forms$dispformula), cf = names(fe$disp))
+      )
+    } else if (inherits(fit, "betareg")) {
+      list(
+        disp = list(
+          tt = fit$terms$precision,
+          cf = names(stats::coef(fit, model = "precision"))
+        )
+      )
+    } else if (inherits(fit, c("zeroinfl", "hurdle"))) {
+      list(
+        zero = list(
+          tt = fit$terms$zero,
+          cf = names(stats::coef(fit, model = "zero"))
+        )
+      )
+    },
+    error = function(e) NULL
+  )
+  lapply(comps, function(cp) .reg_interaction_parts_of(fit, cp$tt, cp$cf))
+}
+
+# The blocks of the table that hold the rows of each component
+# (`.reg_interaction_component_parts()`).
+.reg_interaction_component_blocks <- function() {
+  list(
+    zero = c(.REG_BLOCK_ZI, .REG_BLOCK_HURDLE, .REG_BLOCK_HURDLE_ZERO),
+    disp = c(.REG_BLOCK_DISP, .REG_BLOCK_PREC)
+  )
+}
+
+# The parts of each interaction coefficient of the terms `tt` of `fit`,
+# whose coefficients are named `cf`, read off the terms and the coding of
+# each variable, never off the ":" of a name (a factor level may hold
+# one). The names model.matrix() gives the columns of an interaction term
+# are rebuilt: for each variable of the term, in the order of the term
+# label, the variable as the term label writes it followed by the name of
+# each of its columns (the contrast columns of a factor, or all its levels
+# where the term codes them all, the columns of a matrix, nothing for a
+# numeric vector), crossed with the first variable varying fastest and
+# joined by ":". A coefficient whose name comes out of the crossing is
+# decomposed; a name that two crossings give is ambiguous and left out,
+# as is every term with a variable that cannot be read. A named list,
+# coefficient name -> list(
+#   term  = the term label ("hp:am"),
+#   pos   = the rank of the column by the levels it crosses,
+#   parts = one entry per variable: list(var, kind ("numeric", "factor"
+#           or "matrix"), suffix (the column name model.matrix() appends,
+#           "" for a numeric vector), level (the level of a factor column,
+#           the suffix itself under a coding without one level per
+#           column), key (the name of the same column as a main effect,
+#           which `labels` keys its row by))).
+.reg_interaction_parts_of <- function(fit, tt, cf) {
+  fac <- attr(tt, "factors")
+  ord <- attr(tt, "order")
+  tl <- attr(tt, "term.labels")
+  if (
+    !is.matrix(fac) ||
+      length(ord) == 0L ||
+      !any(ord >= 2L) ||
+      !is.character(cf) ||
+      length(cf) == 0L
+  ) {
+    return(list())
+  }
+  xlev <- tryCatch(.spicy_get_xlevels(fit), error = function(e) NULL)
+  specs <- tryCatch(.spicy_contrast_specs(fit), error = function(e) NULL)
+  # The model frame is read once, and only for a variable the fit keeps
+  # no levels or coding of: a matrix column (poly(), ns()), a factor of a
+  # component alone.
+  mf_cache <- new.env(parent = emptyenv())
+  mf <- function() {
+    if (!exists("mf", envir = mf_cache, inherits = FALSE)) {
+      mf_cache$mf <- tryCatch(stats::model.frame(fit), error = function(e) {
+        NULL
+      })
+    }
+    mf_cache$mf
+  }
+  out <- list()
+  made <- character(0)
+  for (t in intersect(tl[ord >= 2L], colnames(fac))) {
+    vars <- rownames(fac)[fac[, t] > 0L]
+    cols <- lapply(vars, function(v) {
+      .reg_interaction_columns(v, fac[v, t], xlev, specs, mf)
+    })
+    if (any(vapply(cols, is.null, logical(1)))) {
+      next
+    }
+    grid <- as.matrix(expand.grid(lapply(cols, function(c) {
+      seq_along(c$suffix)
+    })))
+    nm <- apply(grid, 1L, function(ix) {
+      paste(
+        vapply(
+          seq_along(vars),
+          function(k) paste0(vars[[k]], cols[[k]]$suffix[[ix[[k]]]]),
+          character(1)
+        ),
+        collapse = ":"
+      )
+    })
+    made <- c(made, nm)
+    # The rank of a column by the levels it crosses, the first variable
+    # varying fastest: the same in every model that has the levels,
+    # whether or not its other columns are there.
+    n <- vapply(cols, function(c) c$n, numeric(1))
+    stride <- cumprod(c(1, n[-length(n)]))
+    for (j in which(nm %in% cf)) {
+      rank <- vapply(
+        seq_along(vars),
+        function(k) cols[[k]]$index[[grid[j, k]]],
+        numeric(1)
+      )
+      out[[nm[[j]]]] <- list(
+        term = t,
+        pos = as.integer(1 + sum((rank - 1) * stride)),
+        parts = lapply(seq_along(vars), function(k) {
+          c(
+            list(var = vars[[k]], kind = cols[[k]]$kind),
+            lapply(cols[[k]][c("suffix", "level", "key")], `[[`, grid[j, k])
+          )
+        })
+      )
+    }
+  }
+  # A name two columns would take tells neither apart.
+  out[!names(out) %in% made[duplicated(made)]]
+}
+
+# The columns one variable opens in an interaction term: `coding` 1 for
+# its contrast columns, 2 for one column per level (a term codes a factor
+# fully when the factor's main effect is absent). Each column with its
+# suffix, level, main-effect key and rank (`index`, out of `n`). The
+# levels and the coding are the fit's, else the model frame's, as
+# model.matrix() reads them there. NULL when the variable cannot be read.
+.reg_interaction_columns <- function(v, coding, xlev, specs, mf) {
+  bare <- .reg_untick(v)
+  col <- NULL
+  lvls <- xlev[[v]]
+  if (is.null(lvls)) {
+    col <- mf()[[bare]] %||% mf()[[v]]
+    lvls <- if (is.logical(col)) {
+      c("FALSE", "TRUE")
+    } else if (is.factor(col)) {
+      levels(col)
+    } else if (is.character(col)) {
+      sort(unique(col))
+    }
+  }
+  if (!is.null(lvls)) {
+    if (identical(as.integer(coding), 2L)) {
+      return(list(
+        kind = "factor",
+        suffix = lvls,
+        level = lvls,
+        key = paste0(v, lvls),
+        index = seq_along(lvls),
+        n = length(lvls)
+      ))
+    }
+    spec <- specs[[v]] %||% specs[[bare]]
+    if (is.null(spec)) {
+      col <- col %||% mf()[[bare]] %||% mf()[[v]]
+      spec <- attr(col, "contrasts") %||%
+        getOption("contrasts")[[if (is.ordered(col)) 2L else 1L]]
+    }
+    m <- .spicy_contrast_matrix(spec, lvls)
+    if (!is.matrix(m) || nrow(m) != length(lvls) || ncol(m) == 0L) {
+      return(NULL)
+    }
+    suffix <- colnames(m) %||% as.character(seq_len(ncol(m)))
+    # An indicator column is its level (the level of its single 1);
+    # another coding has no level per column, and its column is named by
+    # its suffix, as the main effect's row is.
+    ones <- m == 1
+    indicator <- is.numeric(m) &&
+      all(ones | m == 0) &&
+      all(colSums(ones) == 1L)
+    at <- if (indicator) apply(ones, 2L, which) else seq_along(suffix)
+    return(list(
+      kind = "factor",
+      suffix = suffix,
+      level = if (indicator) lvls[at] else suffix,
+      key = paste0(v, suffix),
+      index = at,
+      n = if (indicator) length(lvls) else length(suffix)
+    ))
+  }
+  if (is.matrix(col) && ncol(col) >= 2L) {
+    suffix <- colnames(col) %||% as.character(seq_len(ncol(col)))
+    return(list(
+      kind = "matrix",
+      suffix = suffix,
+      level = suffix,
+      key = paste0(v, suffix),
+      index = seq_along(suffix),
+      n = length(suffix)
+    ))
+  }
+  list(
+    kind = "numeric",
+    suffix = "",
+    level = NA_character_,
+    key = v,
+    index = 1L,
+    n = 1L
+  )
+}
+
+# The interaction rows of the aligned coefficients (`cl`, every model):
+# the parts of each row an interaction coefficient names (by its term, by
+# the term of its header, as a multinomial row is headed by its
+# coefficient, or, in the block of a component, by the coefficient of
+# that component), and the blocks. A term whose rows, over every model,
+# are two or more is a block: its rows take the term label as their
+# `factor_term`, their coefficient name as their `factor_level` and their
+# rank as their `factor_level_pos`, which group them under a header as a
+# factor's levels are grouped, and move them as one unit under `order`.
+# A row already in a block (a multinomial category, a component) stays
+# in it.
+.reg_interaction_blocks <- function(cl, frames, model_ids) {
+  parts <- list()
+  owner <- rep(NA_character_, nrow(cl))
+  pos <- rep(NA_integer_, nrow(cl))
+  plain <- is.na(cl$factor_term)
+  for (i in seq_along(frames)) {
+    fit <- attr(frames[[i]], "fit")
+    in_m <- cl$model_id == model_ids[[i]]
+    p <- tryCatch(.reg_interaction_parts(fit), error = function(e) list())
+    for (r in which(in_m & plain & cl$term %in% names(p))) {
+      owner[[r]] <- p[[cl$term[[r]]]]$term
+      pos[[r]] <- p[[cl$term[[r]]]]$pos
+    }
+    named <- intersect(c(cl$term[in_m], cl$factor_term[in_m]), names(p))
+    named <- setdiff(named, names(parts))
+    parts[named] <- p[named]
+    # The rows of a component: "Zero-inflation::x:gb".
+    comps <- tryCatch(
+      .reg_interaction_component_parts(fit),
+      error = function(e) list()
+    )
+    for (k in names(comps)) {
+      blk <- .reg_interaction_component_blocks()[[k]]
+      for (r in which(in_m & cl$factor_term %in% blk)) {
+        nm <- substring(cl$term[[r]], nchar(cl$factor_term[[r]]) + 3L)
+        if (nm %in% names(comps[[k]]) && !cl$term[[r]] %in% names(parts)) {
+          parts[[cl$term[[r]]]] <- c(
+            comps[[k]][[nm]],
+            list(block = cl$factor_term[[r]])
+          )
+        }
+      }
+    }
+  }
+  has <- !is.na(owner)
+  n_rows <- tapply(cl$term[has], owner[has], function(x) length(unique(x)))
+  blocks <- names(n_rows)[n_rows > 1L]
+  blk <- owner %in% blocks
+  cl$factor_term[blk] <- owner[blk]
+  cl$factor_level[blk] <- cl$term[blk]
+  cl$factor_level_pos[blk] <- pos[blk]
+  list(coefs = cl, blocks = blocks %||% character(0), parts = parts)
+}
+
+# The labels of the interaction rows and headers, to add to the labels
+# the renderer looks every row up in (`labels`, the user's and the
+# variables' own, which win). A part is named as the table names it
+# elsewhere: a variable (a numeric one in a row, any in a header) by its
+# label, else its name; a factor level as on its own level row, by the
+# label `labels` gives the main-effect coefficient ("ammanual"), else the
+# level in the grouped layout and that coefficient name in the flat one;
+# a column of a matrix term ("poly(hp, 2)1") by its name. In the block of
+# a component, whose rows name their variables, a part is named as that
+# block names it: "x", "g: b". The parts are joined by
+# `label_interaction_sep`. A named character vector: row term or header
+# term -> label.
+.reg_interaction_labels <- function(aligned, labels, grouped = TRUE) {
+  parts <- aligned$interaction_parts
+  if (length(parts) == 0L) {
+    return(character(0))
+  }
+  sep <- spicy_str("label_interaction_sep")
+  part_text <- function(q, header, block) {
+    if (!is.null(block)) {
+      if (q$kind == "factor") {
+        return(.reg_component_level_display(
+          paste0(.reg_untick(q$var), ": ", q$level),
+          block
+        ))
+      }
+      return(.reg_untick(q$key))
+    }
+    key <- if (header || q$kind == "numeric") q$var else q$key
+    if (!is.null(labels) && key %in% names(labels)) {
+      return(labels[[key]])
+    }
+    if (q$kind == "factor" && !header && isTRUE(grouped)) {
+      return(q$level)
+    }
+    .reg_untick(key)
+  }
+  compose <- function(p, header) {
+    paste(
+      vapply(
+        p$parts,
+        part_text,
+        character(1),
+        header = header,
+        block = p$block
+      ),
+      collapse = sep
+    )
+  }
+  out <- vapply(parts, compose, character(1), header = FALSE)
+  terms <- vapply(parts, `[[`, character(1), "term")
+  blocks <- intersect(aligned$interaction_blocks, terms)
+  heads <- vapply(
+    blocks,
+    function(t) compose(parts[[match(t, terms)]], header = TRUE),
+    character(1)
+  )
+  c(out, heads)
+}
+
+# The aligned coefficients as the models give them: the rows of each
+# interaction block back to plain rows (no `factor_term`, no level), for
+# the machine outputs and the note.
+.reg_interaction_unblock <- function(aligned) {
+  ca <- aligned$coefs_aligned
+  blk <- !is.na(ca$factor_term) &
+    ca$factor_term %in% aligned$interaction_blocks
+  if (any(blk)) {
+    ca$factor_term[blk] <- NA_character_
+    ca$factor_level[blk] <- NA_character_
+    ca$factor_level_pos[blk] <- NA_integer_
+    aligned$coefs_aligned <- ca
+  }
+  aligned
+}
+
+# The variables the interaction terms of `fit` cross, as the term labels
+# write them: the keys `labels` names them by, a variable that enters the
+# model only through an interaction (`y ~ a:b`, `a / b`) included.
+.reg_interaction_vars <- function(fit) {
+  tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
+  fac <- attr(tt, "factors")
+  ord <- attr(tt, "order")
+  if (!is.matrix(fac) || !any(ord >= 2L)) {
+    return(character(0))
+  }
+  rownames(fac)[rowSums(fac[, ord >= 2L, drop = FALSE]) > 0L]
+}
+
+# The interaction terms that head a block, over every model: those that
+# name two rows or more (`.reg_interaction_blocks()`), read off the fits.
+.reg_interaction_block_terms <- function(models) {
+  terms <- unlist(lapply(models, function(fit) {
+    p <- tryCatch(.reg_interaction_parts(fit), error = function(e) list())
+    stats::setNames(vapply(p, `[[`, character(1), "term"), names(p))
+  }))
+  if (length(terms) == 0L) {
+    return(character(0))
+  }
+  rows <- tapply(names(terms), terms, function(x) length(unique(x)))
+  names(rows)[rows > 1L]
+}

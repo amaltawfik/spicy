@@ -395,6 +395,9 @@
   # its spacing is language-dependent -- it closes up against the word
   # in English and takes a thin space in French.
   label_block_header = "%s:",
+  # Joins the parts of an interaction row ("Horsepower x manual") and of
+  # its header: the multiplication sign, spaced. No hole.
+  label_interaction_sep = " \u00D7 ",
   # Two holes: the header (or the row label) and the reference level. A
   # `%` inside either is safe: both arrive as sprintf arguments.
   label_ref_annotation = "%s [ref: %s]",

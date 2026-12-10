@@ -907,12 +907,15 @@ test_that("labels - an interaction's term label names its one row", {
     )
     expect_length(inter, 1L)
     base <- trimws(table_regression(fit)$Variable)
+    # The row is named from its parts: the variable, the level.
+    row <- "age \u00D7 yes"
+    expect_true(row %in% base, label = nm)
     out <- trimws(
       table_regression(fit, labels = c("age:wc" = "Age x WC"))$Variable
     )
-    # The row shown under the coefficient name takes the label, in place.
-    expect_identical(out[base == "age:wcyes"], "Age x WC", label = nm)
-    expect_identical(out[base != "age:wcyes"], base[base != "age:wcyes"])
+    # The term label names the row, in place.
+    expect_identical(out[base == row], "Age x WC", label = nm)
+    expect_identical(out[base != row], base[base != row])
     # The coefficient key, given too, wins.
     both <- trimws(
       table_regression(
@@ -920,7 +923,7 @@ test_that("labels - an interaction's term label names its one row", {
         labels = c("age:wc" = "Term", "age:wcyes" = "Row")
       )$Variable
     )
-    expect_identical(both[base == "age:wcyes"], "Row", label = nm)
+    expect_identical(both[base == row], "Row", label = nm)
   }
   # A variable whose name opens another's: "age:wc" names "age:wcyes",
   # never "age2:wcyes", which belongs to "age2:wc".
@@ -937,15 +940,25 @@ test_that("labels - an interaction's term label names its one row", {
       labels = c("age:wc" = "Age x WC", "age2:wc" = "Age2 x WC")
     )$Variable
   )
-  expect_identical(out2[base2 == "age:wcyes"], "Age x WC")
-  expect_identical(out2[base2 == "age2:wcyes"], "Age2 x WC")
-  # A factor by a three-level factor: the term names two rows, labels
-  # none, and the warning lists them.
+  expect_identical(out2[base2 == "age \u00D7 yes"], "Age x WC")
+  expect_identical(out2[base2 == "age2 \u00D7 yes"], "Age2 x WC")
+  # A factor by a three-level factor: the term names two rows. Grouped,
+  # they sit under a header, which the term label names.
   fit <- stats::lm(y ~ wc * g3, data = d)
   rows <- grep(":", names(stats::coef(fit)), fixed = TRUE, value = TRUE)
   expect_identical(rows, c("wcyes:g3b", "wcyes:g3c"))
+  expect_no_warning(
+    grouped <- table_regression(fit, labels = c("wc:g3" = "WC x G3"))
+  )
+  expect_true("WC x G3:" %in% trimws(grouped$Variable))
+  # Flat, there is no header: the term labels none of its rows, and the
+  # warning lists them.
   w <- expect_warning(
-    out <- table_regression(fit, labels = c("wc:g3" = "WC x G3")),
+    out <- table_regression(
+      fit,
+      labels = c("wc:g3" = "WC x G3"),
+      factor_layout = "flat"
+    ),
     class = "spicy_unknown_name"
   )
   # A warning of its own: the term is a term of the table, it spans
@@ -963,7 +976,10 @@ test_that("labels - an interaction's term label names its one row", {
   )
   expect_match(msg, '"wc:g3" names "wcyes:g3b", "wcyes:g3c".', fixed = TRUE)
   expect_false(grepl("matches nothing", conditionMessage(w), fixed = TRUE))
-  expect_identical(out$Variable, table_regression(fit)$Variable)
+  expect_identical(
+    out$Variable,
+    table_regression(fit, factor_layout = "flat")$Variable
+  )
 })
 
 
@@ -1093,12 +1109,13 @@ test_that("labels = TRUE - a fit whose data is gone keeps its names, silently", 
   expect_true(all(c("age", "sex:") %in% out$Variable))
 })
 
-test_that("labels = TRUE - interactions and transformed terms keep their names", {
+test_that("labels = TRUE - transformed terms keep their names, interactions read their parts", {
   skip_on_cran()
   fit <- lm(bmi ~ poly(age, 2) + sex * income + log(income), data = sochealth)
   out <- table_regression(fit, labels = TRUE)$Variable
+  inc <- "Monthly household income (CHF)"
   expect_true(all(
-    c("poly(age, 2):", "sexMale:income", "log(income)") %in% out
+    c("poly(age, 2):", paste0("Male \u00D7 ", inc), "log(income)") %in% out
   ))
   # The main effect of income is the variable and takes its label; the
   # log(income) column, onto which the model frame copied the attribute,
@@ -4560,7 +4577,8 @@ test_that("interactions, transforms and the outcome drop the backticks; a level 
   out <- capture.output(print(table_regression(fit)))
   expect_match(out[1L], "mon y", fixed = TRUE)
   expect_true(any(grepl("^ log\\(a b\\) ", out)))
-  expect_true(any(grepl("^ a b:gu ", out)))
+  # The interaction row composes the bare name and the level.
+  expect_true(any(grepl("^ a b \u00D7 u ", out)))
   # A level written with backticks is data.
   expect_true(any(grepl("^   `v` \\(ref\\.\\)", out)))
   tab <- table_regression(fit, keep = "`a b`")

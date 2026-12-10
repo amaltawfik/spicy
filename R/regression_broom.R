@@ -221,6 +221,15 @@ glance.spicy_regression_table <- function(x, ...) {
 #' note, as printed, is kept in `attr(, "note")`. `as_tibble()` returns
 #' the same table as a tibble.
 #'
+#' `level` holds the level as the model names it, never the text the row
+#' displays. An interaction whose rows sit under a header has the term as
+#' `variable` (`"hp:cyl"`) and the coefficient name as `level`
+#' (`"hp:cyl8"`); an interaction of one row has the coefficient name as
+#' `variable`. The coefficient name of a row is so its `level` in an
+#' interaction block, its `variable` on a coefficient row, and its
+#' `variable` followed by its `level` (`"cyl8"`) on a level row of a
+#' factor under the default contrasts.
+#'
 #' For one row per coefficient with the broom names, use
 #' `output = "long"` or [tidy.spicy_regression_table()].
 #'

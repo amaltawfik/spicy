@@ -2082,10 +2082,11 @@ resolve_label <- function(term, labels) {
 # the attribute base, a variable that enters a model as itself -- the
 # outcome, a numeric term, the variable of a factor header -- shows its
 # `label` attribute (`.reg_model_var_labels()`; for the outcome, the frame
-# builder's reading, `info$dv_label`, comes first). A factor level, an
-# interaction or a transformed term (`log(income)`, `poly(age, 2)`) is not
-# a variable and keeps its name, even where the model frame copied the
-# attribute onto the transformed column, as `log()` does. The user's
+# builder's reading, `info$dv_label`, comes first). A factor level or a
+# transformed term (`log(income)`, `poly(age, 2)`) is not a variable and
+# keeps its name, even where the model frame copied the attribute onto the
+# transformed column, as `log()` does. An interaction is named from its
+# parts, after this map (`.reg_interaction_labels()`). The user's
 # entries win. A key that is no term label, coefficient name or outcome
 # is ignored, so one vector can serve every table of a project, and the
 # block headers the package sets (Random effects, Thresholds, ...) stay

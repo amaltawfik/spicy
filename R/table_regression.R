@@ -1575,10 +1575,9 @@
 #'     not `NA`, and not empty, and the name otherwise: "Linear
 #'     regression: Body mass index", "Age (years)", "Sex:". The attribute
 #'     is read off the model frame, or off the data the model was fit on
-#'     where the model frame lost it. Factor levels, interactions, and
-#'     transformed terms (`log(income)`, `poly(age, 2)`) are not variables
-#'     and keep their names, as do the coefficient rows of
-#'     `factor_layout = "flat"`.
+#'     where the model frame lost it. Factor levels and transformed terms
+#'     (`log(income)`, `poly(age, 2)`) are not variables and keep their
+#'     names, as do the coefficient rows of `factor_layout = "flat"`.
 #'   * `labels = c(age = "Age (years)", sexMale = "Men")`, a named
 #'     character vector, gives the variables and rows it names these
 #'     labels. Every other variable follows `options(spicy.var_labels)`:
@@ -1592,7 +1591,8 @@
 #'   The names are model identifiers, not display text: the outcome, the
 #'   term labels of [stats::terms()] (`"age"`, `"sex"`, `"age:sex"`, a
 #'   factor's term naming its header, an interaction's term its row when
-#'   it has one row), and the coefficient names
+#'   it has one row and its header when it has several), and the
+#'   coefficient names
 #'   (`"(Intercept)"`, `"sexMale"`; those of an `rms` fit in the spelling
 #'   of `lm()`, `"sexMale"` for rms's `"sex=Male"` and `"age:sexMale"`
 #'   for `"age * sex=Male"`), each naming one
@@ -1619,6 +1619,23 @@
 #'   subordinate blocks (`Random effects`, `Thresholds`,
 #'   `Zero-inflation`, ...) are set by the package and cannot be
 #'   relabeled here.
+#'
+#'   An interaction row is named from its parts, joined by the
+#'   multiplication sign: each variable by its label under
+#'   `labels = TRUE` and by its name otherwise, each factor level as on
+#'   its own row (`age` and the level `Male` give the row "age", sign,
+#'   "Male"). An interaction with a factor that leaves several rows heads
+#'   them, as a factor heads its levels, and its header carries the
+#'   values of the whole term (a partial F or chi-square test, a partial
+#'   effect size). A label given to the term or to the row wins. The sign
+#'   is the label `label_interaction_sep` of [spicy_labels()], which
+#'   `options(spicy.labels)` replaces (`" x "` where the sign cannot be
+#'   shown). Only the display changes: `keep`, `drop`, `order`,
+#'   [inline()], [tidy.spicy_regression_table()] and
+#'   `output = "long"` read the coefficient names (`"age:sexMale"`). The
+#'   interactions of a `brms` fit, of an `i()` term of `fixest`, of a
+#'   spline of rms (`rcs()`) and of a sample-selection model keep their
+#'   coefficient names.
 #'
 #'   The default reads `options(spicy.var_labels)`, and a `TRUE` or
 #'   `FALSE` typed in the call wins over it. Any other value, `NULL`
@@ -4419,12 +4436,15 @@ table_regression <- function(
   # ---- Multi-model alignment + wide pivot (Layer 2) ----------------------
   # align_frames() consumes the frames list directly and produces the
   # aligned long-format data structure consumed by the body builder.
+  # The rows of an interaction with a factor are grouped under a header
+  # here, for the display (`.reg_interaction_blocks()`).
   aligned <- align_frames(
     frames_render,
     model_ids = model_ids_render,
     show_intercept = show_intercept,
     intercept_position = intercept_position,
-    reference_style = reference_style
+    reference_style = reference_style,
+    interactions = TRUE
   )
 
   # `keep` / `drop` filter -- runs AFTER alignment (so canonical term
@@ -4459,7 +4479,8 @@ table_regression <- function(
       if (sel_mixed) frames_render else frames,
       labels,
       note_labels,
-      filter_terms
+      filter_terms,
+      grouped = identical(factor_layout, "grouped")
     )
   }
   aligned <- apply_keep_drop_filter(
@@ -4560,8 +4581,9 @@ table_regression <- function(
     }
     ad
   } else {
-    # A table of outcomes names each row by its model's coefficient.
-    .reg_dekey_aligned(aligned, frames)
+    # A table of outcomes names each row by its model's coefficient, and
+    # the rows of an interaction are plain rows again.
+    .reg_interaction_unblock(.reg_dekey_aligned(aligned, frames))
   }
 
   # glance(): a table of outcomes gives the fit statistics of each of its
@@ -4606,7 +4628,9 @@ table_regression <- function(
   # column. Coalesce to recover the parent-var view of the display.
   # A table of outcomes names the variables of its rows by their models'
   # terms, not by the outcome keys of its blocks.
-  ca <- .reg_dekey_aligned(aligned, frames)$coefs_aligned
+  ca <- .reg_interaction_unblock(
+    .reg_dekey_aligned(aligned, frames)
+  )$coefs_aligned
   frames_render_note <- .reg_dekey_frames(frames_render)
   displayed_parent_vars <- unique(ifelse(
     is.na(ca$factor_term),
@@ -4838,6 +4862,20 @@ table_regression <- function(
   # The KEY of the interval header travels: the renderer words the header
   # in the language and the column name in English.
   ci_label_key <- .reg_ci_label_key(frames)
+  # The rows and headers of the interactions, named from the labels of
+  # their parts, after every label the user gave or the variables carry.
+  inter_labs <- .reg_interaction_labels(
+    aligned,
+    var_labs$terms,
+    grouped = identical(factor_layout, "grouped")
+  )
+  row_labs <- c(
+    var_labs$terms,
+    inter_labs[!names(inter_labs) %in% names(var_labs$terms)]
+  )
+  if (length(row_labs) == 0L) {
+    row_labs <- NULL
+  }
   rendered <- render_regression_table(
     aligned,
     show_columns = show_columns,
@@ -4862,7 +4900,7 @@ table_regression <- function(
     ic_digits = ic_digits,
     decimal_mark = decimal_mark,
     align = align,
-    labels = var_labs$terms,
+    labels = row_labs,
     outcome_labels = outcome_labels,
     title = title,
     note = full_footer_str,
@@ -4998,7 +5036,7 @@ table_regression <- function(
       word_template = word_template,
       word_append = word_append,
       file = file,
-      labels = var_labs$terms
+      labels = row_labs
     ),
     public_call
   )
@@ -5009,13 +5047,21 @@ table_regression <- function(
 # (`.warn_unknown_label_names()`), with the terms the models name. An
 # interaction term label that names several rows ("wc:g3" for
 # "wcyes:g3b" and "wcyes:g3c") labels none of them: it warns too, with
-# its rows. The side-by-side table and the driver of a stack check the
+# its rows, unless the term heads them in the grouped layout (`grouped`),
+# where it names the header. The side-by-side table and the driver of a stack check the
 # names of all the models here. `terms`: the names `keep` and `drop` match
 # (`.reg_filter_terms()`); the rows of a block ("s(age)", "rho") are
 # labeled under them. The warning lists those `labels` accepts: a row
 # named after its equation or outcome category ("selection: z", "b: x")
 # under its term ("z", "x"), which labels its header.
-.reg_warn_label_names <- function(models, frames, labels, note_labels, terms) {
+.reg_warn_label_names <- function(
+  models,
+  frames,
+  labels,
+  note_labels,
+  terms,
+  grouped = TRUE
+) {
   label_keys <- c(.reg_label_keys(models), .reg_frame_label_keys(frames))
   # A non-syntactic variable is named bare too (.reg_variable_labels()).
   ticked <- grepl("^`[^`]+`$", label_keys)
@@ -5028,6 +5074,13 @@ table_regression <- function(
       function(r) length(r) > 1L,
       .reg_interaction_rows(models, names(labels))
     )
+  }
+  # In the grouped layout such a term heads its rows, and its label names
+  # the header (`.reg_interaction_blocks()`).
+  if (isTRUE(grouped) && length(several) > 0L) {
+    several <- several[
+      !names(several) %in% .reg_interaction_block_terms(models)
+    ]
   }
   if (length(several) > 0L) {
     one <- length(several) == 1L

@@ -278,6 +278,15 @@ inline <- function(
   formatted <- df_view$formatted
 
   var_chr <- .inline_variable_chr(rlang::enquo(variable))
+  # A row of an interaction under its header is addressed by its
+  # coefficient name, as when it stood alone: the term, at that level.
+  if (inherits(x, "spicy_regression_table") && is.null(level)) {
+    term <- .inline_interaction_term(x, s$body, var_chr)
+    if (!is.null(term)) {
+      level <- var_chr
+      var_chr <- term
+    }
+  }
   # Two stages, and the order matters. The variable is resolved FIRST,
   # so an unknown one still refuses before anything else; the ROW is
   # resolved last, because on a block table which row answers depends
@@ -352,6 +361,21 @@ inline <- function(
     return(.inline_pattern(s, formatted, row, column, cols))
   }
   .inline_cell(s, formatted, row, column, cols)
+}
+
+# The term that heads the row of interaction coefficient `var`: a level
+# row whose level is that coefficient's name, which the machine output
+# gives as a plain row (`.reg_interaction_unblock()`) and no row of the
+# body names as its variable. NULL otherwise.
+.inline_interaction_term <- function(x, body, var) {
+  long <- attr(x, "spicy_long", exact = TRUE)
+  if (var %in% body$.variable || !var %in% long$term[is.na(long$factor_term)]) {
+    return(NULL)
+  }
+  term <- unique(body$.variable[
+    body$.row_role %in% "level" & body$.level %in% var
+  ])
+  if (length(term) == 1L) term else NULL
 }
 
 # A regression table shows a term-level value (a term's test, its partial

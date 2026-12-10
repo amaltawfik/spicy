@@ -63,13 +63,16 @@ association measure of \code{\link[=table_categorical]{table_categorical()}}, an
 no value (reference level, term absent from a model, factor
 header) is \code{NA}.
 \item \code{body$.variable} -- source variable of the row: the factor name on
-a factor header / level / reference row, the term otherwise, and
-the fit-statistic token (\code{"nobs"}, \code{"r2"}, \code{"fixed_effects"},
-...) on a fit-statistic row.
-\item \code{body$.level} -- the factor level (or the absorbed factor of a
-fixed-effects block, or the grouping factor of a \code{"Groups (...)"}
-row, or the outcome category of a multinomial model's row under the
-header of its term); \code{NA} outside a factor.
+a factor header / level / reference row, the interaction term
+(\code{"hp:cyl"}) on the header and rows of an interaction block, the
+term otherwise, and the fit-statistic token (\code{"nobs"}, \code{"r2"},
+\code{"fixed_effects"}, ...) on a fit-statistic row.
+\item \code{body$.level} -- the factor level as the model names it (or the
+coefficient name, \code{"hp:cyl8"}, on a row of an interaction block,
+or the absorbed factor of a fixed-effects block, or the grouping
+factor of a \code{"Groups (...)"} row, or the outcome category of a
+multinomial model's row under the header of its term); \code{NA}
+outside a factor.
 \item \code{body$.row_role} -- what the row \emph{is}: \code{"coef"},
 \code{"factor_header"}, \code{"level"}, \code{"reference"}, \code{"fit_stat"},
 \code{"outcome"}, \code{"vc"} (variance component), \code{"added"} (a row of

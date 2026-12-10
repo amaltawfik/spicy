@@ -202,6 +202,7 @@
   label_equation_outcome = "r\u00E9sultat",
   label_block_alternative_invariant = "Invariant entre alternatives",
   label_block_header = "%s\u00A0:",
+  label_interaction_sep = " \u00D7 ",
   label_ref_annotation = "%s [r\u00E9f.\u00A0: %s]",
   label_ref = "(r\u00E9f.)",
   note_reference_categories = "Modalit\u00E9s de r\u00E9f\u00E9rence\u00A0: %s.",

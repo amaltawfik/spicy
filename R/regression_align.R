@@ -152,6 +152,9 @@
 #   3. Key apart the rows that share a name without sharing a role
 #      (`.reg_key_rows()`); the order of the terms is then their order
 #      of first appearance, model after model.
+#   3b. Under `interactions = TRUE` (the display of table_regression()),
+#      group the rows of an interaction with a factor under its term
+#      (`.reg_interaction_blocks()`); the machine outputs align without.
 #   4. The remaining alignment logic (factor_ref_levels capture,
 #      group_factor_terms,
 #      reference-style filter, order_idx assignment, outcome_labels
@@ -165,7 +168,8 @@ align_frames <- function(
   model_ids,
   show_intercept = TRUE,
   intercept_position = c("first", "last"),
-  reference_style = c("row", "annotation", "footer", "none")
+  reference_style = c("row", "annotation", "footer", "none"),
+  interactions = FALSE
 ) {
   intercept_position <- match.arg(intercept_position)
   reference_style <- match.arg(reference_style)
@@ -400,6 +404,16 @@ align_frames <- function(
 
   coefs_long <- .reg_ame_on_coef_levels(coefs_long)
 
+  # The display groups the rows of an interaction with a factor under a
+  # header, as a factor's levels (`.reg_interaction_blocks()`); the machine
+  # outputs align without it.
+  inter <- if (isTRUE(interactions)) {
+    .reg_interaction_blocks(coefs_long, frames, model_ids)
+  } else {
+    list(coefs = coefs_long, blocks = character(0), parts = list())
+  }
+  coefs_long <- inter$coefs
+
   # ---- Everything below carried over from the legacy aligner ------------
   ref_rows_all <- coefs_long[coefs_long$is_reference, , drop = FALSE]
   factor_ref_levels <- if (nrow(ref_rows_all) == 0L) {
@@ -606,7 +620,9 @@ align_frames <- function(
     estimand_horizons = estimand_horizons,
     blank_fit_stats_models = blank_fit_stats_models,
     coef_terms = keyed$keys,
-    ame_heads = keyed$heads
+    ame_heads = keyed$heads,
+    interaction_blocks = inter$blocks,
+    interaction_parts = inter$parts
   )
 }
 
