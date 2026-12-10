@@ -245,6 +245,44 @@ test_that("an offset keeps the AME, in the formula or as an argument", {
   expect_ame_kept(MASS::polr(ord ~ x + offset(z / 3), data = d, Hess = TRUE))
 })
 
+test_that("an lme4 offset given as an argument: the warning says to put it in the formula", {
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("lme4")
+  d <- adc_data()
+  # predict() of lme4 leaves an `offset =` argument out of a prediction
+  # on data: the AME is refused, and the warning names the cause.
+  fits <- list(
+    lme4::glmer(cnt ~ x + (1 | id), d, poisson, offset = log(e)),
+    lme4::lmer(y ~ x + (1 | id), d, offset = z)
+  )
+  for (fit in fits) {
+    w <- character()
+    withCallingHandlers(
+      table_regression(fit, show_columns = c("b", "ame")),
+      warning = function(e) {
+        w <<- c(w, conditionMessage(e))
+        invokeRestart("muffleWarning")
+      }
+    )
+    w <- paste(w, collapse = "\n")
+    expect_match(w, "given as the `offset` argument", fixed = TRUE)
+    expect_match(w, "Write the offset in the formula", fixed = TRUE)
+    expect_no_match(w, "probably modified", fixed = TRUE)
+  }
+  # Written in the formula, the AME is computed, and it is the AME of
+  # the same model computed by marginaleffects.
+  ff <- lme4::glmer(cnt ~ x + offset(log(e)) + (1 | id), d, poisson)
+  out <- adc_run(ff, ame_re = "conditional")
+  expect_length(out$warnings, 0L)
+  ref <- marginaleffects::avg_slopes(ff, variables = "x")
+  expect_equal(
+    unname(out$ame[startsWith(names(out$ame), "x")]),
+    ref$estimate,
+    tolerance = 1e-8
+  )
+})
+
 test_that("transformations in the formula keep the AME", {
   skip_if_no_adc()
   skip_if_not_installed("splines")

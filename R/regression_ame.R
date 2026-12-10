@@ -1708,6 +1708,17 @@ extract_ame_glm <- function(
   ) {
     return(NULL)
   }
+  # predict() of lme4 leaves an `offset =` argument out of a prediction
+  # on data, not an offset() term of the formula.
+  if (inherits(model, "merMod") && !is.null(model@call$offset)) {
+    return(structure(
+      paste0(
+        "its offset, given as the `offset` argument, is left out of ",
+        "its predictions on data."
+      ),
+      hint = "Write the offset in the formula, `+ offset(...)`, and refit."
+    ))
+  }
   p1 <- .ame_data_predict(model, data)
   if (is.null(p1) || !identical(dim(p1), dim(p0))) {
     return(NULL)
@@ -1860,7 +1871,9 @@ extract_ame_glm <- function(
 }
 
 .warn_ame_data_check <- function(fit, reason) {
-  hint <- if (isTRUE(attr(reason, "from_frame"))) {
+  hint <- if (!is.null(attr(reason, "hint"))) {
+    attr(reason, "hint")
+  } else if (isTRUE(attr(reason, "from_frame"))) {
     paste0(
       "The data frame was probably removed or renamed after the model ",
       "was fitted. Refit the model, or build the table before removing ",
