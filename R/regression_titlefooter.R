@@ -1743,10 +1743,13 @@ build_logistf_inference_footer_block_from_frames <- function(
               .join_note_vars(li$none_terms)
             )
           },
-          # The statistic column is a chi-square on 1 df: the one of a
-          # Wald row is z^2.
+          # The statistic column is a likelihood-ratio chi-square on 1
+          # df: the one of a Wald row is z^2.
           if (length(li$wald_terms) && "t" %in% show_columns) {
-            spicy_str("note_logistf_wald_z2")
+            spicy_fmt(
+              "note_logistf_wald_z2",
+              .style_header("symbol_chi_sq_lr")
+            )
           }
         )
       }
@@ -1760,6 +1763,20 @@ build_logistf_inference_footer_block_from_frames <- function(
   idx <- which(!is.na(texts))
   if (length(idx) == 0L) {
     return(NULL)
+  }
+  # Said by model, a sentence follows a colon ("Model 3: p-values ..."),
+  # as the other sentences by model do ("ML: logistic regression"): its
+  # first word takes a lower-case initial (lowercase_first(), which keeps
+  # an acronym, "AME").
+  by_model <- length(idx) != length(frames) ||
+    length(unique(texts[idx])) > 1L
+  if (by_model) {
+    texts[idx] <- vapply(
+      texts[idx],
+      lowercase_first,
+      character(1),
+      USE.NAMES = FALSE
+    )
   }
   .note_lines_by_model(frames, idx, texts[idx])
 }
@@ -1872,12 +1889,12 @@ build_abbreviations_footer_block_from_frames <- function(
   # symbol qualified by the models it holds for, "F (Model 2, Model 3) =
   # partial Wald F statistic (Type II)", so that no separator sits inside
   # an entry.
-  per_model <- function(id, kind, keys) {
+  per_model <- function(id, kind, keys, term = typed) {
     idx <- which(!is.na(kind))
     if (length(unique(kind[idx])) <= 1L) {
       return(list(.abbr(
         id,
-        term = typed(keys[[if (length(idx)) kind[idx[1L]] else 1L]])
+        term = term(keys[[if (length(idx)) kind[idx[1L]] else 1L]])
       )))
     }
     refs <- vapply(idx, function(i) .model_ref(frames, i), character(1))
@@ -1885,7 +1902,7 @@ build_abbreviations_footer_block_from_frames <- function(
     lapply(unique(kind[idx]), function(k) {
       .abbr(
         id,
-        term = typed(keys[[k]]),
+        term = term(keys[[k]]),
         symbol = spicy_fmt(
           "abbrev_symbol_models",
           symbol,
@@ -1933,6 +1950,26 @@ build_abbreviations_footer_block_from_frames <- function(
       htz = "abbrev_f_partial_htz"
     )
   )
+  # The statistic column of a logistf fit whose rows are profile tests,
+  # "LR chi2": the likelihood-ratio chi-square of each coefficient,
+  # penalized or not, defined so that it is not read as the partial
+  # chi-square of the term.
+  lr_kind <- vapply(
+    frames,
+    function(f) {
+      li <- f$info$extras$logistf_inference
+      if (is.null(li) || isTRUE(li$all_wald)) NA_character_ else li$profile
+    },
+    character(1)
+  )
+  chi2_lr <- if (any(!is.na(lr_kind))) {
+    per_model(
+      "chi2_lr",
+      lr_kind,
+      c(penalized = "abbrev_chi2_lr_plrt", likelihood = "abbrev_chi2_lr_lrt"),
+      term = spicy_str
+    )
+  }
   f2 <- .abbr("f2", term = typed("abbrev_f2_partial"))
   eta2 <- .abbr("eta2", term = typed("abbrev_eta2_partial"))
   omega2 <- .abbr("omega2", term = typed("abbrev_omega2_partial"))
@@ -1978,6 +2015,7 @@ build_abbreviations_footer_block_from_frames <- function(
           partial_omega2_ci = c(list(omega2), ci_items),
           partial_chi2 = chi2,
           partial_f = partial_f,
+          t = chi2_lr,
           # n, n_events, p, the t or z statistic and the survival
           # estimands: N, n, p and the test statistics are never defined,
           # and the estimand sentence defines dRMST and dRisk with their

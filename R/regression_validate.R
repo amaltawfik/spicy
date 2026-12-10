@@ -2160,6 +2160,7 @@ absorbs_fixed_effects <- function(model) {
     carries_f = disp | lm_fit,
     carries_chi2 = chi2,
     lm = lm_fit,
+    bias_reduced = vapply(eff_models, .is_bias_reduced, logical(1)),
     label = label
   )
 }
@@ -2179,7 +2180,18 @@ absorbs_fixed_effects <- function(model) {
     other <- setdiff(c("partial_chi2", "partial_f"), tok)
     has <- if (tok == "partial_f") facts$carries_f else facts$carries_chi2
     has_other <- if (tok == "partial_f") facts$carries_chi2 else facts$carries_f
-    test_of <- if (tok == "partial_f") {
+    # A bias-reduced glm of a family whose dispersion is estimated: its
+    # coefficients are tested by z, and its term test is the Wald
+    # chi-square, never the F of the deviance change.
+    br_f <- tok == "partial_f" && any(facts$bias_reduced & !has)
+    test_of <- if (br_f) {
+      paste0(
+        q("partial_f"),
+        " is not defined for a bias-reduced `brglmFit` fit: its ",
+        "coefficients are tested by z, without an F distribution, and its ",
+        "term-level test is the Wald chi-square."
+      )
+    } else if (tok == "partial_f") {
       paste0(
         q("partial_f"),
         " is the partial F of an `lm` and of a `glm` whose ",
@@ -2224,6 +2236,8 @@ absorbs_fixed_effects <- function(model) {
               " for the ",
               "variance-explained partials of an `lm`."
             )
+          } else if (br_f) {
+            paste0("Use ", q("partial_chi2"), ", the Wald test of the term.")
           } else {
             paste0("Use ", q(other), ".")
           }
@@ -2713,12 +2727,29 @@ validate_class_appropriate_tokens <- function(
           "i" = "Replace with `\"partial_f\"` or drop the token."
         )
       } else {
+        # The test the partial chi-square of these models is: Wald for a
+        # bias-reduced glm, the penalized likelihood ratio for logistf.
+        chi2_test <- unique(vapply(
+          seq_along(eff_models)[facts$carries_chi2],
+          function(j) {
+            if (facts$bias_reduced[j]) {
+              "Wald"
+            } else if (inherits(eff_models[[j]], "logistf")) {
+              "penalized likelihood-ratio"
+            } else {
+              "likelihood-ratio"
+            }
+          },
+          character(1)
+        ))
         c(
           "i" = paste0(
             "Variance-explained partition (R\u00B2 / partial f\u00B2 / \u03B7\u00B2 / \u03C9\u00B2) ",
             "does not apply outside the least-squares framework. The ",
             "`glm`-appropriate analog is `\"partial_chi2\"` (Type-II ",
-            "partial likelihood-ratio chi-square; ",
+            "partial ",
+            if (length(chi2_test) == 1L) paste0(chi2_test, " ") else "",
+            "chi-square; ",
             "Long & Freese 2014 \u00A73.2.2, \u00A73.2.4)."
           ),
           "i" = "Replace with `\"partial_chi2\"` or drop the token."
@@ -3953,6 +3984,21 @@ validate_class_appropriate_tokens <- function(
       },
       logical(1)
     ))
+    # A bias-reduced glm of any family: refused for the estimator, which
+    # maximizes no likelihood, not for its family.
+    if (!categorical && any(vapply(eff_models, .is_bias_reduced, logical(1)))) {
+      spicy_abort(
+        c(
+          paste0(
+            "Token `\"r2_deviance\"` in `show_fit_stats` has no value for ",
+            "a bias-reduced `brglmFit` fit."
+          ),
+          "i" = .reg_token_domain_reason("r2_deviance", eff_models)
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
     spicy_abort(
       c(
         paste0(

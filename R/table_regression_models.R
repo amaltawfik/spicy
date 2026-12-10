@@ -673,9 +673,11 @@
   ),
   negbin = "nobs, theta, pseudo_r2_mcfadden, aic",
   brglmFit = paste(
-    "nobs, pseudo_r2_tjur (binomial logit, binary outcome),",
+    "nobs,",
+    "pseudo_r2_tjur (binomial logit, binary outcome, maximum likelihood),",
     "pseudo_r2_mcfadden (binomial or Poisson, maximum likelihood),",
-    "r2_deviance (Gaussian, Gamma), aic (maximum likelihood)"
+    "r2_deviance (Gaussian, Gamma, maximum likelihood),",
+    "aic (maximum likelihood)"
   ),
   logistf = "nobs",
   flic = "nobs",
@@ -912,6 +914,12 @@
   },
   "not binomial, maximum likelihood" = function(fit) {
     !.is_bias_reduced(fit) && .glm_carries_r2_deviance(fit)
+  },
+  "binomial logit, binary outcome, maximum likelihood" = function(fit) {
+    !.is_bias_reduced(fit) && "pseudo_r2_tjur" %in% .glm_default_r2_kind(fit)
+  },
+  "Gaussian, Gamma, maximum likelihood" = function(fit) {
+    !.is_bias_reduced(fit) && "r2_deviance" %in% .glm_default_r2_kind(fit)
   },
   "nb() or tw() or a glm family other than binomial" = function(fit) {
     .glm_carries_r2_deviance(fit)

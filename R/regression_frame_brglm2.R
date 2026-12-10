@@ -1,8 +1,8 @@
 # ---------------------------------------------------------------------------
 # as_regression_frame() method for a glm fitted by brglm2::brglmFit().
 #
-# The fit is a glm: its coefficient rows, its Wald tests (z, or t for a
-# Gaussian family, as summary.brglmFit() reports them) and its AME take
+# The fit is a glm: its coefficient rows, its Wald tests (z for every
+# family, as summary.brglmFit() reports them) and its AME take
 # the glm path. What is its own: the title names the estimator of its
 # `type`, and no quantity of a likelihood ratio is shown, since the fit
 # does not maximize the likelihood (`type = "ML"` excepted, which is a
@@ -47,14 +47,22 @@ as_regression_frame.brglmFit <- function(fit, ...) {
   }
   frame$info$fit_stats <- fs
   frame$info$supports$nested_lrt <- FALSE
+  fam <- frame$info$family
+  # "AS_mixed", the default, reduces the mean bias of the coefficients and
+  # the median bias of the dispersion: for a family whose dispersion is
+  # fixed (binomial, Poisson) it is "AS_mean", estimates and variance
+  # alike, and is named so ("mixed" beside "regression" reads as a mixed
+  # model).
+  if (identical(type, "AS_mixed") && fam$family %in% c("binomial", "poisson")) {
+    type <- "AS_mean"
+  }
   frame$info$extras$title_prefix <- .brglm_title_prefix(
     frame$info$extras$title_prefix,
     type
   )
-  fam <- frame$info$family
   frame$info$extras$firth_predictions <- identical(fam$family, "binomial") &&
     identical(fam$link, "logit") &&
-    type %in% c("AS_mean", "AS_mixed", "MPL_Jeffreys")
+    type %in% c("AS_mean", "MPL_Jeffreys")
   validate_regression_frame(frame)
   frame
 }

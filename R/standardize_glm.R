@@ -164,6 +164,17 @@ standardize_refit_glm <- function(
   if (!is.null(weights)) {
     args$weights <- weights
   }
+  # A brglmFit fit is refitted by its own estimator: its method and the
+  # settings of its control (the type of bias reduction among them).
+  # The control it stores also holds derived entries (`Trans`, ...)
+  # that brglmControl() does not take.
+  if (inherits(fit, "brglmFit")) {
+    args$method <- brglm2::brglmFit
+    args$control <- fit$control[intersect(
+      names(fit$control),
+      names(formals(brglm2::brglmControl))
+    )]
+  }
   fit_std <- tryCatch(
     suppressWarnings(do.call(stats::glm, args)),
     error = function(e) NULL

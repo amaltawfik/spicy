@@ -82,10 +82,11 @@ test_that("the title names the estimator of the type", {
   skip_on_cran()
   skip_if_not_installed("brglm2")
   d <- br_data()
+  # "AS_mixed", for a family whose dispersion is fixed, is "AS_mean".
   titles <- c(
     AS_mean = "Logistic regression (mean bias reduction)",
     AS_median = "Logistic regression (median bias reduction)",
-    AS_mixed = "Logistic regression (mixed bias reduction)",
+    AS_mixed = "Logistic regression (mean bias reduction)",
     MPL_Jeffreys = "Logistic regression (Jeffreys-prior penalty)",
     correction = "Logistic regression (bias correction)"
   )
@@ -206,10 +207,38 @@ test_that("a Poisson fit keeps its family title and drops its AIC", {
   out <- br_table(fit)
   expect_match(
     attr(br_title_of(fit), "title"),
-    "Poisson regression (mixed bias reduction)",
+    "Poisson regression (mean bias reduction)",
     fixed = TRUE
   )
   expect_false("aic" %in% out$variable)
+})
+
+test_that("AS_mixed is AS_mean for a fixed dispersion, and named so", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  d <- br_data()
+  for (fm in list(
+    list(f = y ~ x + g, family = binomial),
+    list(f = cnt ~ x + g, family = poisson)
+  )) {
+    a <- br_fit(d, "AS_mixed", fm$f, fm$family)
+    b <- br_fit(d, "AS_mean", fm$f, fm$family)
+    expect_equal(stats::coef(a), stats::coef(b), tolerance = 1e-12)
+    expect_equal(stats::vcov(a), stats::vcov(b), tolerance = 1e-12)
+    expect_match(
+      attr(br_title_of(a), "title"),
+      "(mean bias reduction)",
+      fixed = TRUE
+    )
+  }
+  # With an estimated dispersion, whose median bias AS_mixed reduces,
+  # "mixed" stays.
+  d$yg <- 1 + d$x + stats::rnorm(nrow(d))
+  expect_match(
+    attr(br_title_of(br_fit(d, "AS_mixed", yg ~ x, gaussian)), "title"),
+    "Linear regression (mixed bias reduction)",
+    fixed = TRUE
+  )
 })
 
 test_that("brmultinom, bracl and bias-reduced brnb fits are refused", {
@@ -235,4 +264,135 @@ test_that("brmultinom, bracl and bias-reduced brnb fits are refused", {
   expect_no_error(suppressWarnings(
     table_regression(brglm2::brnb(cnt ~ x, data = d, type = "ML"))
   ))
+})
+
+# ---- Other families, weights, the refit ---------------------------------------
+
+br_data_cont <- function() {
+  set.seed(20261211)
+  d <- data.frame(
+    x = stats::rnorm(120, 5, 2),
+    z = stats::runif(120, 0, 10),
+    g = factor(sample(c("a", "b", "c"), 120, TRUE)),
+    w = stats::runif(120, 0.5, 2)
+  )
+  d$yg <- 2 + 0.5 * d$x - 0.2 * d$z + stats::rnorm(120)
+  d$yG <- stats::rgamma(120, shape = 3, rate = 3 / exp(0.2 + 0.05 * d$x))
+  d$yb <- stats::rbinom(120, 1, stats::plogis(-1 + 0.3 * d$x - 0.1 * d$z))
+  d
+}
+
+test_that("Gaussian and Gamma fits, weighted or not, are those of summary()", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  d <- br_data_cont()
+  fits <- list(
+    gaussian = glm(
+      yg ~ x + z + g,
+      gaussian,
+      d,
+      method = brglm2::brglmFit
+    ),
+    gamma = glm(
+      yG ~ x + z,
+      stats::Gamma("log"),
+      d,
+      method = brglm2::brglmFit,
+      type = "AS_median"
+    ),
+    weighted = glm(
+      yg ~ x + z,
+      gaussian,
+      d,
+      weights = w,
+      method = brglm2::brglmFit,
+      type = "AS_mean"
+    )
+  )
+  for (nm in names(fits)) {
+    fit <- fits[[nm]]
+    fr <- as_regression_frame(fit)
+    b <- fr$coefs[fr$coefs$estimate_type == "B" & !fr$coefs$is_ref, ]
+    sm <- stats::coef(summary(fit))
+    expect_equal(b$estimate, unname(sm[, 1L]), tolerance = 1e-10, label = nm)
+    expect_equal(b$std_error, unname(sm[, 2L]), tolerance = 1e-10, label = nm)
+    expect_equal(b$p_value, unname(sm[, 4L]), tolerance = 1e-10, label = nm)
+    # z for every family.
+    expect_true(all(b$test_type == "z"), label = nm)
+    expect_false(any(
+      br_table(fit)$.row_role == "fit_stat" &
+        br_table(fit)$variable != "nobs"
+    ))
+  }
+  expect_identical(
+    as_regression_frame(fits$weighted)$info$weights_kind,
+    "case"
+  )
+})
+
+test_that("standardized = \"refit\" refits with the estimator of the fit", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  d <- br_data_cont()
+  ds <- d
+  ds$x <- as.numeric(scale(d$x))
+  ds$z <- as.numeric(scale(d$z))
+  cases <- list(
+    list(f = yb ~ x + z + g, family = stats::binomial(), type = "AS_mean"),
+    list(f = yg ~ x + z + g, family = stats::gaussian(), type = "AS_mixed"),
+    list(f = yG ~ x + z, family = stats::Gamma("log"), type = "AS_median")
+  )
+  for (cs in cases) {
+    fit <- glm(cs$f, cs$family, d, method = brglm2::brglmFit, type = cs$type)
+    hand <- glm(cs$f, cs$family, ds, method = brglm2::brglmFit, type = cs$type)
+    lo <- as.data.frame(suppressWarnings(table_regression(
+      fit,
+      standardized = "refit",
+      output = "long"
+    )))
+    lo <- lo[lo$estimate_type != "B" & lo$term %in% c("x", "z"), ]
+    expect_equal(
+      lo$estimate,
+      unname(stats::coef(hand)[lo$term]),
+      tolerance = 1e-8,
+      label = cs$type
+    )
+    expect_equal(
+      lo$std.error,
+      unname(sqrt(diag(stats::vcov(hand)))[lo$term]),
+      tolerance = 1e-8,
+      label = cs$type
+    )
+  }
+})
+
+test_that("partial_f, r2_deviance and the variance partials name the estimator", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  d <- br_data_cont()
+  fg <- glm(yg ~ x + g, gaussian, d, method = brglm2::brglmFit)
+  expect_error(
+    table_regression(fg, show_columns = c("b", "partial_f")),
+    "not defined for a bias-reduced `brglmFit` fit",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression(fg, show_columns = c("b", "partial_f")),
+    "the Wald test of the term",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression(fg, show_fit_stats = "r2_deviance"),
+    "has no value for a bias-reduced `brglmFit` fit",
+    class = "spicy_invalid_input"
+  )
+  fb <- glm(yb ~ x + g, binomial, d, method = brglm2::brglmFit)
+  for (tk in c("partial_f2", "partial_eta2")) {
+    expect_error(
+      table_regression(fb, show_columns = c("b", tk)),
+      "partial Wald chi-square",
+      class = "spicy_invalid_input",
+      label = tk
+    )
+  }
 })

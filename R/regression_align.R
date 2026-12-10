@@ -513,15 +513,16 @@ align_frames <- function(
           !f$coefs$is_ref
       ])
       tt <- tt[!is.na(tt)]
-      # `tt` is the internal TOKEN; the header is its registry label. A
-      # chi-square on 1 df heads the coefficients of a logistf fit whose
-      # rows are profile tests.
+      # `tt` is the internal TOKEN; the header is its registry label. The
+      # likelihood-ratio chi-square on 1 df of each row heads the
+      # coefficients of a logistf fit whose rows are profile tests: "LR",
+      # so that it is not read as the partial chi-square of the term.
       if (length(tt) == 1L && tt %in% c("t", "z", "X2")) {
         switch(
           tt,
           t = spicy_str("symbol_t"),
           z = spicy_str("symbol_z"),
-          X2 = spicy_str("symbol_chi_sq")
+          X2 = spicy_str("symbol_chi_sq_lr")
         )
       } else {
         NA_character_

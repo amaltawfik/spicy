@@ -1146,10 +1146,13 @@ A \code{logistf::logistf()} fit, and its \code{flic()} and \code{flac()}
 corrections, shows the tests the fit computed: profile penalized
 likelihood p-values and intervals by default, Wald with \code{pl = FALSE},
 and no p or interval for the coefficients \code{plconf} left out. The
-statistic column is then \eqn{\chi^2}{chi-squared} on 1 df, \code{z} when
-every row is Wald. \code{ci_level} must equal the level of the fit
-(\code{1 - alpha}). The standard errors are those of the penalized
-information. The slopes of a \code{flic()} fit are those of the Firth fit,
+statistic column is then the likelihood-ratio \eqn{\chi^2}{chi-squared}
+of each row on 1 df, headed "LR \eqn{\chi^2}{chi-squared}", and \code{z}
+when every row is Wald. \code{ci_level} must equal the level of the fit
+(\code{1 - alpha}). The standard errors are those of the fit: the inverse
+Fisher information of the data augmented by Firth's pseudo-observations
+(Puhr et al. 2017, section 2), and of the augmented data of a \code{flac()}
+fit. The slopes of a \code{flic()} fit are those of the Firth fit,
 row for row. Its intercept has the standard error of the information
 at the corrected predictions (Puhr et al. 2017, section 2) and is
 tested by Wald on it: its standard error and p-value differ from those
@@ -1159,17 +1162,22 @@ covariance of its intercept with the slopes is not known (section 5).
 is the penalized likelihood-ratio test of each term
 (\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a term in the
 model without its interactions, Type III with them kept, factors coded
-to sum to zero. Only \code{nobs} is shown among the fit
-statistics, since the penalized log-likelihood is not a
-log-likelihood. \code{nested}, \code{standardized = "refit"}, a robust \code{vcov}
-and \code{df} are refused.
+to sum to zero. A \code{flic()} or \code{flac()} fit has no \code{"partial_chi2"}.
+By default the fit statistics are \code{nobs} alone, since the penalized
+log-likelihood is not a log-likelihood; Tjur's \eqn{R^2}{R^2} is given
+on request. \code{nested}, \code{standardized = "refit"}, a robust \code{vcov} and
+\code{df} are refused.
 
 A \code{glm(method = brglm2::brglmFit)} fit is a glm whose title names the
 estimator of its \code{type} (Firth's mean bias reduction is \code{"AS_mean"}).
-Unless \code{type = "ML"}, the fit statistics and tests that rest on the
-likelihood are refused (AIC, BIC, McFadden's and Nagelkerke's
-\eqn{R^2}{R^2}, \code{nested}), Tjur's \eqn{R^2}{R^2} is given on request,
-and \code{"partial_chi2"} is a Wald test.
+The default \code{"AS_mixed"} is named mean bias reduction for a binomial
+or Poisson family, whose dispersion is fixed: its estimates are those
+of \code{"AS_mean"}. Unless \code{type = "ML"}, the fit statistics and tests that
+rest on the likelihood are refused (AIC, BIC, McFadden's and
+Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, \code{nested},
+\code{"partial_f"}), Tjur's \eqn{R^2}{R^2} is given on request, and
+\code{"partial_chi2"} is a Wald test. Every coefficient is tested by \code{z}.
+\code{standardized = "refit"} refits with the same \code{type}.
 
 Under Firth's penalty the predicted probabilities are biased toward
 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.

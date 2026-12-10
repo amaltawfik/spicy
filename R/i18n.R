@@ -229,6 +229,9 @@
   # `symbol_chi_sq` is that of its partial chi-squared.
   symbol_f = "F",
   symbol_chi_sq = "\u03C7\u00B2",
+  # The statistic column of a fit whose coefficients are tested by
+  # profile likelihood (logistf): each row's likelihood-ratio chi-square.
+  symbol_chi_sq_lr = "LR \u03C7\u00B2",
   symbol_beta = "\u03B2",
   # The increment glyph a difference-of-means header opens with. Not
   # `fitstat_change_prefix` ("\u0394%s"), which is a template for a
@@ -865,6 +868,8 @@
   abbrev_chi2_lrt = "partial likelihood-ratio chi-squared",
   abbrev_chi2_wald = "partial Wald chi-squared",
   abbrev_chi2_plrt = "partial penalized likelihood-ratio chi-squared",
+  abbrev_chi2_lr_plrt = "penalized likelihood-ratio chi-squared, 1 df",
+  abbrev_chi2_lr_lrt = "likelihood-ratio chi-squared, 1 df",
   abbrev_f_partial = "partial F statistic",
   # The partial F under a robust variance: the Wald F of that variance.
   abbrev_f_partial_wald = "partial Wald F statistic",
@@ -1601,12 +1606,16 @@
   note_panels_sep = ", ",
   fitstat_change_vs = "%s vs %s",
   note_vcov_classical_glm = "classical (Fisher information)",
-  # A Firth fit: the inverse of the information of its penalized
-  # likelihood.
-  note_vcov_penalized_information = "classical (penalized-likelihood information)",
+  # A Firth or FLAC fit: the inverse Fisher information of the data
+  # augmented by pseudo-observations (Puhr et al. 2017, section 2), each
+  # observation of weight w with two of weight h / 2, h the diagonal of
+  # the hat matrix: (X' diag((w + h) p (1 - p)) X)^-1 for a Firth fit,
+  # the covariance of the maximum-likelihood fit of the augmented data
+  # for a FLAC fit.
+  note_vcov_augmented_data = "classical (Fisher information of the augmented data)",
   # A FLIC fit: the slopes of the Firth fit, the intercept of Puhr et al.
   # (2017, section 2).
-  note_vcov_flic = "classical (penalized-likelihood information, Fisher information at the corrected predictions for the intercept)",
+  note_vcov_flic = "classical (Fisher information of the augmented data, and at the corrected predictions for the intercept)",
   note_vcov_classical_lm = "classical (OLS)",
   # One estimator, one name (dev/decisions/2026-11-19-note-inference-
   # labels.md): the model-based default opens on "classical", and its
@@ -1746,7 +1755,7 @@
   # The terms the fit did not profile (`plconf`).
   note_logistf_not_computed = "P-values and CIs not computed for %s.",
   # The chi-square column of a fit with profile and Wald rows.
-  note_logistf_wald_z2 = "\u03C7\u00B2 of a Wald row = z\u00B2.",
+  note_logistf_wald_z2 = "In the %s column, a Wald row gives z\u00B2.",
   note_method_profile_penalized = "profile penalized likelihood",
   note_method_profile_likelihood = "profile likelihood",
   # The interval of a Bayesian model in a table that also holds

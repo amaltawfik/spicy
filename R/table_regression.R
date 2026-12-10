@@ -57,10 +57,13 @@
 #' corrections, shows the tests the fit computed: profile penalized
 #' likelihood p-values and intervals by default, Wald with `pl = FALSE`,
 #' and no p or interval for the coefficients `plconf` left out. The
-#' statistic column is then \eqn{\chi^2}{chi-squared} on 1 df, `z` when
-#' every row is Wald. `ci_level` must equal the level of the fit
-#' (`1 - alpha`). The standard errors are those of the penalized
-#' information. The slopes of a `flic()` fit are those of the Firth fit,
+#' statistic column is then the likelihood-ratio \eqn{\chi^2}{chi-squared}
+#' of each row on 1 df, headed "LR \eqn{\chi^2}{chi-squared}", and `z`
+#' when every row is Wald. `ci_level` must equal the level of the fit
+#' (`1 - alpha`). The standard errors are those of the fit: the inverse
+#' Fisher information of the data augmented by Firth's pseudo-observations
+#' (Puhr et al. 2017, section 2), and of the augmented data of a `flac()`
+#' fit. The slopes of a `flic()` fit are those of the Firth fit,
 #' row for row. Its intercept has the standard error of the information
 #' at the corrected predictions (Puhr et al. 2017, section 2) and is
 #' tested by Wald on it: its standard error and p-value differ from those
@@ -70,17 +73,22 @@
 #' is the penalized likelihood-ratio test of each term
 #' (`logistf::logistftest()`, as `drop1()`): Type II tests a term in the
 #' model without its interactions, Type III with them kept, factors coded
-#' to sum to zero. Only `nobs` is shown among the fit
-#' statistics, since the penalized log-likelihood is not a
-#' log-likelihood. `nested`, `standardized = "refit"`, a robust `vcov`
-#' and `df` are refused.
+#' to sum to zero. A `flic()` or `flac()` fit has no `"partial_chi2"`.
+#' By default the fit statistics are `nobs` alone, since the penalized
+#' log-likelihood is not a log-likelihood; Tjur's \eqn{R^2}{R^2} is given
+#' on request. `nested`, `standardized = "refit"`, a robust `vcov` and
+#' `df` are refused.
 #'
 #' A `glm(method = brglm2::brglmFit)` fit is a glm whose title names the
 #' estimator of its `type` (Firth's mean bias reduction is `"AS_mean"`).
-#' Unless `type = "ML"`, the fit statistics and tests that rest on the
-#' likelihood are refused (AIC, BIC, McFadden's and Nagelkerke's
-#' \eqn{R^2}{R^2}, `nested`), Tjur's \eqn{R^2}{R^2} is given on request,
-#' and `"partial_chi2"` is a Wald test.
+#' The default `"AS_mixed"` is named mean bias reduction for a binomial
+#' or Poisson family, whose dispersion is fixed: its estimates are those
+#' of `"AS_mean"`. Unless `type = "ML"`, the fit statistics and tests that
+#' rest on the likelihood are refused (AIC, BIC, McFadden's and
+#' Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, `nested`,
+#' `"partial_f"`), Tjur's \eqn{R^2}{R^2} is given on request, and
+#' `"partial_chi2"` is a Wald test. Every coefficient is tested by `z`.
+#' `standardized = "refit"` refits with the same `type`.
 #'
 #' Under Firth's penalty the predicted probabilities are biased toward
 #' 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
@@ -4009,10 +4017,22 @@ table_regression <- function(
             "`partial_omega2`) are defined here for the least-squares ",
             "families. The term-level tests are `partial_f` for `lm` and ",
             "for a `glm` whose dispersion is estimated, and `partial_chi2` ",
-            "for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects ",
-            "families. This class has ",
+            "for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the ",
+            "mixed-effects families. This class has ",
             "neither (see ?table_regression_models)."
           ),
+          # FLIC and FLAC correct the predictions of a Firth fit after the
+          # fact; spicy computes no term-level test for them.
+          "i" = if (any(classes %in% c("flic", "flac"))) {
+            paste0(
+              "A FLIC or FLAC fit corrects the predicted probabilities of a ",
+              "Firth fit, and spicy computes no term-level test for it. The ",
+              "slopes of a FLIC fit are those of its Firth fit: ",
+              "`partial_chi2` of the `logistf()` fit tests them. For a FLAC ",
+              "fit, `drop1()` of logistf tests each term on the augmented ",
+              "data."
+            )
+          },
           "i" = "Drop the `partial_*` token(s) from `show_columns`.",
           "i" = if (any(classes %in% c("svyglm", "svyolr", "svycoxph"))) {
             "For a design-based fit, test a term with `survey::regTermTest(fit, ~term)`."

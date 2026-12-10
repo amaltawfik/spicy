@@ -1950,6 +1950,12 @@
             zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"r2_deviance"` in `show_fit_stats` has no value for a bias-reduced `brglmFit` fit.
+        i A Firth (logistf) or bias-reduced (brglmFit) fit does not maximize the likelihood, and no fit statistic of a likelihood is shown for it.
+      Received by 1:
+        "r2_deviance": brglm_mean
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm` and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i For a binomial, ordinal or multinomial response, the deviance R<U+00B2> equals McFadden's R<U+00B2>: use `"pseudo_r2_mcfadden"`.
       Received by 13:
@@ -1960,13 +1966,13 @@
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is defined only for `glm` and `mgcv` GAM families other than the binomial, and no model in the table is one.
         i It is 1 - deviance / null deviance of a `glm` or a GAM of a gaussian, Gamma, inverse Gaussian, Tweedie, Poisson, negative binomial or quasi family.
-      Received by 36:
-        "r2_deviance": betareg, brglm_mean, coxph, coxph_cluster, coxph_strata,
-            cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois,
-            fepois_nofe, flac, flexsurvreg, flic, gam_betar, gls, hurdle,
-            hurdle_negbin, iv_robust, ivreg, lm_robust, lm_robust_fe, logistf,
-            logistf_wald, mlogit, nls, rq, selection, survreg, survreg_robust,
-            survreg_strata, tobit, zeroinfl, zeroinfl_negbin
+      Received by 35:
+        "r2_deviance": betareg, coxph, coxph_cluster, coxph_strata, cph, cph_xy,
+            fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe, flac,
+            flexsurvreg, flic, gam_betar, gls, hurdle, hurdle_negbin, iv_robust,
+            ivreg, lm_robust, lm_robust_fe, logistf, logistf_wald, mlogit, nls,
+            rq, selection, survreg, survreg_robust, survreg_strata, tobit,
+            zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` is for `glm` models only.

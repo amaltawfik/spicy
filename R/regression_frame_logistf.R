@@ -373,10 +373,13 @@ as_regression_frame.flac <- function(
     ),
     vcov_kind = "model",
     vcov_label = spicy_str(
+      # The fit's `var`: the inverse Fisher information of the augmented
+      # data, for a Firth fit and for FLAC (note_vcov_augmented_data);
+      # that of the data for a logistf fit without the penalty.
       if (inherits(fit, "flic")) {
         "note_vcov_flic"
-      } else if (inherits(fit, "logistf") && firth) {
-        "note_vcov_penalized_information"
+      } else if (inherits(fit, "flac") || firth) {
+        "note_vcov_augmented_data"
       } else {
         "note_vcov_classical_glm"
       }

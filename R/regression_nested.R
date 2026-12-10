@@ -1880,18 +1880,43 @@ abort_nested_anova_refused <- function(fit_prev, fit_curr, cnd) {
       "the table."
     )
   }
+  # formula.tools, which logistf imports, registers an as.character()
+  # method for formulas that returns one string where survival's
+  # anova.survreglist() indexes the three parts: the comparison of two
+  # survreg (or tobit) fits then fails, whatever the fits.
+  cause <- if (
+    inherits(fit_prev, "survreg") &&
+      inherits(fit_curr, "survreg") &&
+      isNamespaceLoaded("formula.tools")
+  ) {
+    c(
+      "i" = paste0(
+        "The cause is the formula.tools package, which logistf loads: it ",
+        "replaces `as.character()` of a formula, and the `anova()` of ",
+        "survival then fails."
+      ),
+      "i" = "Make this table in an R session where logistf is not loaded."
+    )
+  }
   spicy_abort(
     c(
-      paste0(
-        "`nested = TRUE` cannot compare these models: their own ",
-        "`anova()` method refused."
-      ),
+      if (is.null(cause)) {
+        paste0(
+          "`nested = TRUE` cannot compare these models: their own ",
+          "`anova()` method refused."
+        )
+      } else {
+        "`nested = TRUE` cannot compare these models: `anova()` failed."
+      },
       "x" = sprintf("anova() failed: %s", detail),
-      "i" = paste0(
-        "spicy does not substitute a likelihood-ratio test that the ",
-        "model's own comparison method declined to perform."
-      ),
-      "i" = hint
+      cause %||%
+        c(
+          "i" = paste0(
+            "spicy does not substitute a likelihood-ratio test that the ",
+            "model's own comparison method declined to perform."
+          ),
+          "i" = hint
+        )
     ),
     class = "spicy_invalid_input"
   )

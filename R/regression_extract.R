@@ -1115,6 +1115,13 @@ detect_factor_term_meta <- function(fit) {
       error = function(e) NULL
     ))
   }
+  # flic() and flac(): the terms of their model frame (.spicy_get_terms()).
+  if (inherits(fit, c("flic", "flac"))) {
+    return(tryCatch(
+      stats::.getXlevels(.spicy_get_terms(fit), fit$model),
+      error = function(e) NULL
+    ))
+  }
   # nlme lme / gls: stats::model.frame(fit) returns reStruct / corStruct
   # objects (not the data frame). Use .nlme_get_data(), which rebuilds
   # the modeling data frame from fit$call, NULL when it cannot.
@@ -1147,6 +1154,12 @@ detect_factor_term_meta <- function(fit) {
 # whose $formula slot is the actual formula) and for any S4 fit where
 # stats::terms() raises on the fit directly.
 .spicy_get_terms <- function(fit) {
+  # flic() and flac() fits have no terms() method: terms.default()
+  # returns their `terms` element, the names of the coefficients. Their
+  # model frame carries the terms, which terms.logistf() reads.
+  if (inherits(fit, c("flic", "flac"))) {
+    return(attr(fit$model, "terms", exact = TRUE))
+  }
   # Try the generic path first (lm, glm, merMod, svyglm, stanreg).
   trms <- tryCatch(stats::terms(fit), error = function(e) NULL)
   if (!is.null(trms)) {
