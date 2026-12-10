@@ -2013,8 +2013,8 @@ table_continuous <- function(
   # its p-value, its statistic or its effect size, which belongs to the
   # comparison, as in table_outcome(); and the adjustment), the method
   # sentences of the columns, then the abbreviations of the headers. It
-  # opens with "Note." here.
-  table_note <- .compose_note(
+  # opens with "Note." here. Its parts are kept for `table_stack()`.
+  note_parts <- .desc_note_parts(
     what = c(build_size_note(), build_weights_note()),
     missing = build_missing_note(),
     inference = c(
@@ -2033,7 +2033,7 @@ table_continuous <- function(
       build_column_glosses(tokens_union, result, ci_level, decimal_mark),
       build_smd_note(do_smd, real_group_levels, decimal_mark)
     ),
-    abbreviations = .note_abbreviations(c(
+    abbreviation_items = c(
       .continuous_abbrev_items(
         tokens_union,
         ci_level,
@@ -2047,10 +2047,12 @@ table_continuous <- function(
         es_ci = attr(result, "show_effect_size_ci"),
         smd = do_smd
       )
-    )),
+    ),
     add = note_add,
-    source = note_source
+    source = note_source,
+    p_adjust = p_adjust_info
   )
+  table_note <- .compose_note_parts(note_parts)
   # `note` replaces or removes it, for every route.
   table_note <- .table_note(
     table_note,
@@ -2155,6 +2157,7 @@ table_continuous <- function(
   # The title the console prints, from the helper every engine reads,
   # for a pipeline that renders the table itself.
   attr(result, "title") <- .continuous_title(by_note)
+  result <- .desc_note_record(result, note_parts, note, note_add)
   class(result) <- c("spicy_continuous_table", "spicy_table", class(result))
   # `output = "data.frame"` is the displayed table with its numbers,
   # `as.data.frame()` of the object the call would print (decision 5 of

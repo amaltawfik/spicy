@@ -1477,35 +1477,38 @@ table_categorical_svy <- function(
     .no_data_sentences(label_of[no_data_vars])
   }
   # The whole note, for every route: it opens with "Note." there, once.
+  # Composed from its parts, which `table_stack()` merges.
+  note_parts <- .cat_svy_note(
+    meta = meta,
+    degf_dom_used = degf_dom_used,
+    df_user = df_user,
+    na_dropped = .label_counts(na_dropped, label_of),
+    user_na_dropped = .label_counts(user_na_dropped, label_of),
+    by_na_dropped = by_na_dropped,
+    group_col_name = by_note,
+    decimal_mark = decimal_mark,
+    proportion_ci = proportion_ci,
+    ci_method = ci_method,
+    ci_bound = ci_bound,
+    ci_refused = ci_refused,
+    deff = deff,
+    p_value = p_value && n_test_ran > 0L,
+    chisq_statistic = chisq_statistic,
+    n_p = .n_p_shown(result[[.CAT_KEY_P]], result$variable),
+    n_negative_weights = .design_negative_weights(design),
+    test_refused = test_refused,
+    not_estimated = .svy_failure_note(svy_failures),
+    no_data = no_data_note,
+    p_adjust_info = p_adjust_info,
+    add = note_add,
+    source = note_source,
+    percent_column = has_group,
+    smd_groups = if (do_smd) real_groups,
+    smd_multinomial = smd_multinomial,
+    parts = TRUE
+  )
   table_note <- .table_note(
-    .cat_svy_note(
-      meta = meta,
-      degf_dom_used = degf_dom_used,
-      df_user = df_user,
-      na_dropped = .label_counts(na_dropped, label_of),
-      user_na_dropped = .label_counts(user_na_dropped, label_of),
-      by_na_dropped = by_na_dropped,
-      group_col_name = by_note,
-      decimal_mark = decimal_mark,
-      proportion_ci = proportion_ci,
-      ci_method = ci_method,
-      ci_bound = ci_bound,
-      ci_refused = ci_refused,
-      deff = deff,
-      p_value = p_value && n_test_ran > 0L,
-      chisq_statistic = chisq_statistic,
-      n_p = .n_p_shown(result[[.CAT_KEY_P]], result$variable),
-      n_negative_weights = .design_negative_weights(design),
-      test_refused = test_refused,
-      not_estimated = .svy_failure_note(svy_failures),
-      no_data = no_data_note,
-      p_adjust_info = p_adjust_info,
-      add = note_add,
-      source = note_source,
-      percent_column = has_group,
-      smd_groups = if (do_smd) real_groups,
-      smd_multinomial = smd_multinomial
-    ),
+    .compose_note_parts(note_parts),
     note,
     note_add,
     note_source = note_source
@@ -1606,6 +1609,7 @@ table_categorical_svy <- function(
     .build_categorical_svy_structured(result, display_df),
     p_adjust_info
   )
+  result <- .desc_note_record(result, note_parts, note, note_add)
   if (identical(output, "data.frame")) {
     return(as.data.frame(result))
   }

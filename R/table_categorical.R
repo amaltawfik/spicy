@@ -766,7 +766,12 @@
 #
 # Example output:
 #   "Cramer's V: smoking, education. Kendall's Tau-b: self_rated_health."
-.assoc_note_apa <- function(per_row_measures, labels, no_value = character(0)) {
+.assoc_note_apa <- function(
+  per_row_measures,
+  labels,
+  no_value = character(0),
+  collapse = TRUE
+) {
   shown <- per_row_measures[per_row_measures != "none"]
   if (length(unique(unname(shown))) <= 1L) {
     return(NULL)
@@ -788,7 +793,9 @@
     },
     character(1)
   )
-  paste(parts, collapse = " ")
+  # `collapse = FALSE`: one sentence per measure, which a stack labels one
+  # by one (`.stack_note()`).
+  if (collapse) paste(parts, collapse = " ") else unname(parts)
 }
 
 # -- Internal helpers for the per-variable test ------------------------------
@@ -2443,7 +2450,9 @@ table_categorical <- function(
   # what drop_na = TRUE removed, then the groups with no data. NULL when
   # there is nothing to say. Read lazily at assembly time, after the
   # tabulation loops have filled the ledger.
-  build_missing_note <- function() {
+  # `collapse = FALSE` gives the sentences apart, the parts of the note
+  # `table_stack()` merges.
+  build_missing_note <- function(collapse = TRUE) {
     # Each variable is named by its label in the apparatus (`note_labs`
     # above), and `by` closes the list.
     label_of <- stats::setNames(note_labs, select_names)
@@ -2507,6 +2516,9 @@ table_categorical <- function(
       .no_data_sentences(unname(label_of[no_data_vars]))
     }
     parts <- c(parts, no_data)
+    if (!collapse) {
+      return(parts)
+    }
     if (length(parts)) paste(parts, collapse = " ") else NULL
   }
   # The sample size, the first sentence of the note (decision of
@@ -2560,7 +2572,7 @@ table_categorical <- function(
   # weights, in the words of `table_continuous()` (decision 17). The base
   # of the percentages takes no sentence: the table shows it, the levels
   # summing to 100 and the `(Missing)` row with a count and no percentage.
-  build_what_note <- function() {
+  build_what_note <- function(collapse = TRUE) {
     parts <- c(
       build_size_note(),
       if (has_group) {
@@ -2579,6 +2591,9 @@ table_categorical <- function(
         )
       }
     )
+    if (!collapse) {
+      return(parts)
+    }
     paste(parts, collapse = " ")
   }
   validate_logical_scalar(rescale, "rescale")
@@ -3377,6 +3392,13 @@ table_categorical <- function(
     # assembled (and opened with "Note.") by `.categorical_note()`.
     what_note <- build_what_note()
     missing_note <- build_missing_note()
+    # The same note in its parts, sentence by sentence, for `table_stack()`.
+    note_parts <- .desc_note_parts(
+      what = build_what_note(collapse = FALSE),
+      missing = build_missing_note(collapse = FALSE),
+      add = note_add,
+      source = note_source
+    )
     oneway_note <- .table_note(
       .categorical_note(
         what_note,
@@ -3430,6 +3452,7 @@ table_categorical <- function(
       # The counts of each variable, for glance().
       attr(out, "glance_counts") <- do.call(rbind, glance_counts)
       attr(out, "structured") <- structured
+      out <- .desc_note_record(out, note_parts, note, note_add)
       # See `.style_stamp()`: the style levers with no argument have to
       # outlive this call, because `inline()` re-formats the typed body
       # to cite a cell.
@@ -4814,15 +4837,16 @@ table_categorical <- function(
   # whose note defines the bounds too (`bounds = TRUE`). The data frames
   # carry the note print() shows: their column names are keys, English
   # in every language, not headers to define.
-  abbrev_of <- function(bounds) {
-    .note_abbreviations(c(
+  abbrev_items_of <- function(bounds) {
+    c(
       if (!is.null(measure_symbol)) list(measure_symbol),
       if (show_assoc && assoc_ci) {
         as.list(if (bounds) .abbrev_ci_bounds() else "ci")
       },
       if (do_smd) list("smd")
-    ))
+    )
   }
+  abbrev_of <- function(bounds) .note_abbreviations(abbrev_items_of(bounds))
   abbrev_note <- abbrev_of(FALSE)
   # The definitions of the note, (d) of `.compose_note()`: which measure
   # each variable carries, then the direction of the SMD. The multivariate
@@ -4832,7 +4856,8 @@ table_categorical <- function(
   definitions_note <- .assoc_note_apa(
     assoc_measures_per_row,
     note_labs,
-    no_value = c(no_value_vars, untested_vars)
+    no_value = c(no_value_vars, untested_vars),
+    collapse = FALSE
   )
   if (do_smd) {
     definitions_note <- c(
@@ -5091,6 +5116,19 @@ table_categorical <- function(
   # the routes that print the bounds of `assoc_ci` in columns.
   what_note <- build_what_note()
   missing_note <- build_missing_note()
+  # The same note in its parts, sentence by sentence, for `table_stack()`:
+  # the statistics part of `assoc_note_text`, (c) then (d), in its two
+  # kinds, the abbreviations of the console and the rendered tables.
+  note_parts <- .desc_note_parts(
+    what = build_what_note(collapse = FALSE),
+    missing = build_missing_note(collapse = FALSE),
+    inference = inference_note,
+    definitions = definitions_note,
+    abbreviation_items = abbrev_items_of(FALSE),
+    add = note_add,
+    source = note_source,
+    p_adjust = p_adjust_info
+  )
   note_with <- function(abbreviations) {
     .table_note(
       .categorical_note(
@@ -5441,6 +5479,7 @@ table_categorical <- function(
     attr(out, "assoc_note") <- assoc_note_text
     attr(out, "abbrev_note") <- abbrev_note
     attr(out, "structured") <- structured
+    out <- .desc_note_record(out, note_parts, note, note_add)
     # The n print() heads each group with, under `spicy_style(sample_size
     # = "header")`.
     attr(out, "header_n") <- header_n

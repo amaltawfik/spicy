@@ -77,52 +77,9 @@ print.spicy_categorical_table <- function(x, ...) {
   # score" holds too. A degraded object without its typed view draws none.
   total_rows <- if (typed) .categorical_total_rows_typed(s) else integer(0)
 
-  # The header a reader sees is the col_meta display_label, never the
-  # frozen column key (decision 13). Guarded on SHAPE like `sep_rows`
-  # above, not merely on `s` being present: `spicy_print_table()` aborts
-  # on a label vector that does not match the frame, and a degraded
-  # object that fell back to `x` (wide_raw, with `Level` / `Chi2` / `df`
-  # the typed view has not) must still print.
-  header_labels <- if (is.null(s)) {
-    NULL
-  } else {
-    vals <- .struct_value_cols(s$body)
-    labs <- vapply(
-      vals,
-      function(nm) s$col_meta[[nm]]$display_label %||% nm,
-      character(1),
-      USE.NAMES = FALSE
-    )
-    # The interval of the association measure shares the measure's cell,
-    # as in the rich engines: its bounds have no column of the display
-    # frame, and the measure's header names the interval ("V [95% CI]").
-    ci <- c(.CAT_KEY_CI_LL, .CAT_KEY_CI_UL)
-    if (all(ci %in% vals) && !any(ci %in% names(display_df))) {
-      is_assoc <- vapply(
-        s$col_meta[vals],
-        function(m) identical(m$token, "assoc"),
-        logical(1)
-      )
-      labs[is_assoc] <- spicy_fmt(
-        "header_estimate_ci",
-        labs[is_assoc],
-        s$col_meta[[.CAT_KEY_CI_LL]]$ci_label
-      )
-      labs <- labs[!vals %in% ci]
-    }
-    labs <- c(spicy_str("header_variable"), labs)
-    if (length(labs) == ncol(display_df)) labs else NULL
-  }
-  # Under `by`, each group heads its own columns, as in the rich engines.
-  spanners <- NULL
-  if (!is.null(header_labels)) {
-    hdr <- ascii_group_header(
-      header_labels,
-      .categorical_header_groups(s, attr(x, "header_n", exact = TRUE))
-    )
-    header_labels <- hdr$labels
-    spanners <- hdr$spanners
-  }
+  hdr <- .categorical_console_header(x, display_df)
+  header_labels <- hdr$labels
+  spanners <- hdr$spanners
 
   # Auto-select padding: use 0 (compact) when the default 2-char
   # padding would overflow the console.
@@ -179,6 +136,58 @@ print.spicy_categorical_table <- function(x, ...) {
   )
 
   invisible(x)
+}
+
+# Internal: the console header of a categorical table over the columns of
+# `display_df`: `labels`, one per column, and `spanners`, the groups of
+# `by` over their columns. Shared by print() and by `table_stack()`, which
+# heads a panel as its table alone. The header a reader sees is the
+# col_meta display_label, never the frozen column key (decision 13).
+# Guarded on SHAPE like the separators of print(), not merely on the
+# typed view being present: `spicy_print_table()` aborts on a label
+# vector that does not match the frame, and a degraded object that fell
+# back to `x` (wide_raw, with `Level` / `Chi2` / `df` the typed view has
+# not) must still print: both are NULL then.
+.categorical_console_header <- function(x, display_df) {
+  s <- attr(x, "structured", exact = TRUE)
+  header_labels <- if (is.null(s)) {
+    NULL
+  } else {
+    vals <- .struct_value_cols(s$body)
+    labs <- vapply(
+      vals,
+      function(nm) s$col_meta[[nm]]$display_label %||% nm,
+      character(1),
+      USE.NAMES = FALSE
+    )
+    # The interval of the association measure shares the measure's cell,
+    # as in the rich engines: its bounds have no column of the display
+    # frame, and the measure's header names the interval ("V [95% CI]").
+    ci <- c(.CAT_KEY_CI_LL, .CAT_KEY_CI_UL)
+    if (all(ci %in% vals) && !any(ci %in% names(display_df))) {
+      is_assoc <- vapply(
+        s$col_meta[vals],
+        function(m) identical(m$token, "assoc"),
+        logical(1)
+      )
+      labs[is_assoc] <- spicy_fmt(
+        "header_estimate_ci",
+        labs[is_assoc],
+        s$col_meta[[.CAT_KEY_CI_LL]]$ci_label
+      )
+      labs <- labs[!vals %in% ci]
+    }
+    labs <- c(spicy_str("header_variable"), labs)
+    if (length(labs) == ncol(display_df)) labs else NULL
+  }
+  # Under `by`, each group heads its own columns, as in the rich engines.
+  if (is.null(header_labels)) {
+    return(list(labels = NULL, spanners = NULL))
+  }
+  ascii_group_header(
+    header_labels,
+    .categorical_header_groups(s, attr(x, "header_n", exact = TRUE))
+  )
 }
 
 # Internal: the groups of `by` over their columns, in the records of a

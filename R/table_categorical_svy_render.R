@@ -547,7 +547,8 @@
   source = NULL,
   percent_column = FALSE,
   smd_groups = NULL,
-  smd_multinomial = FALSE
+  smd_multinomial = FALSE,
+  parts = FALSE
 ) {
   # The df span the DOMAINS carry, never the caller's `df`: the design
   # line states a fact about the design, and the caller cannot change
@@ -641,18 +642,24 @@
   )
   # The headers of a group, left to right: n, %, the interval of the
   # percentage, the design effect; then the SMD column.
-  abbreviations <- .note_abbreviations(c(
-    if (isTRUE(proportion_ci)) as.list(.abbrev_ci_bounds()),
-    if (!isFALSE(deff)) list("deff"),
-    if (!is.null(smd_groups)) list("smd")
-  ))
-  .compose_note(
+  # `parts = TRUE` returns the parts of the note, which `table_stack()`
+  # merges, and the note is composed from them.
+  note_parts <- .desc_note_parts(
     what = what,
     missing = missing,
     inference = inference,
     definitions = definitions,
-    abbreviations = abbreviations,
+    abbreviation_items = c(
+      if (isTRUE(proportion_ci)) as.list(.abbrev_ci_bounds()),
+      if (!isFALSE(deff)) list("deff"),
+      if (!is.null(smd_groups)) list("smd")
+    ),
     add = add,
-    source = source
+    source = source,
+    p_adjust = p_adjust_info
   )
+  if (isTRUE(parts)) {
+    return(note_parts)
+  }
+  .compose_note_parts(note_parts)
 }

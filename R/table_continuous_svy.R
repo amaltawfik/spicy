@@ -1527,7 +1527,9 @@ table_continuous_svy <- function(
   svy_failures <- svy_log$failures()
   # The note names each variable by its label in the apparatus.
   label_of <- stats::setNames(note_labs, numeric_cols)
-  table_note <- .svy_continuous_note(
+  # The parts of the note, which `table_stack()` merges, and the note
+  # composed from them.
+  note_parts <- .svy_continuous_note(
     meta = meta,
     degf_used = degf_used,
     degf_dom_used = degf_dom_used,
@@ -1558,11 +1560,12 @@ table_continuous_svy <- function(
     p_adjust_info = p_adjust_info,
     smd_groups = if (do_smd) real_group_levels,
     add = note_add,
-    source = note_source
+    source = note_source,
+    parts = TRUE
   )
   # `note` replaces or removes it, for every route.
   table_note <- .table_note(
-    table_note,
+    .compose_note_parts(note_parts),
     note,
     note_add,
     note_source = note_source
@@ -1685,6 +1688,7 @@ table_continuous_svy <- function(
     structured,
     p_adjust_info
   )
+  result <- .desc_note_record(result, note_parts, note, note_add)
   if (identical(output, "data.frame")) {
     return(as.data.frame(result))
   }
@@ -1975,7 +1979,8 @@ table_continuous_svy <- function(
   p_adjust_info = NULL,
   smd_groups = NULL,
   add = NULL,
-  source = NULL
+  source = NULL,
+  parts = FALSE
 ) {
   # `smd_groups`: the two groups of the SMD column, in the order of the
   # subtraction, NULL when the table has none.
@@ -2009,7 +2014,9 @@ table_continuous_svy <- function(
     var_labels,
     .n_p_shown(result[["p.value"]], result$variable)
   )
-  .compose_note(
+  # `parts = TRUE` returns the parts of the note, which `table_stack()`
+  # merges, and the note is composed from them.
+  note_parts <- .desc_note_parts(
     what = c(
       .design_n_note(
         meta$n_obs,
@@ -2054,7 +2061,7 @@ table_continuous_svy <- function(
     ),
     # The design-based standard error and the design effect say how they
     # were computed, so their definitions stay under every rule.
-    abbreviations = .note_abbreviations(c(
+    abbreviation_items = c(
       .continuous_abbrev_items(
         tokens,
         ci_level,
@@ -2063,8 +2070,13 @@ table_continuous_svy <- function(
         ci_of_mean = TRUE
       ),
       .continuous_abbrev_compare(smd = show_smd)
-    )),
+    ),
     add = add,
-    source = source
+    source = source,
+    p_adjust = p_adjust_info
   )
+  if (isTRUE(parts)) {
+    return(note_parts)
+  }
+  .compose_note_parts(note_parts)
 }

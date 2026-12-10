@@ -31,40 +31,12 @@ print.spicy_continuous_table <- function(x, ...) {
   # `.style_stamp()`); with no style it is a no-op.
   .style_pushed <- .style_restore(x)
   on.exit(.style_end(.style_pushed), add = TRUE)
-  digits <- attr(x, "digits") %||% 2L
-  effect_size_digits <- attr(x, "effect_size_digits") %||% 2L
-  p_digits <- attr(x, "p_digits") %||% 3L
   decimal_mark <- attr(x, "decimal_mark") %||% "."
   align <- attr(x, "align") %||% "decimal"
   ci_level <- attr(x, "ci_level") %||% 0.95
   group_var <- attr(x, "group_var")
 
-  show_p <- isTRUE(attr(x, "show_p"))
-  show_statistic <- isTRUE(attr(x, "show_statistic"))
-  show_n <- attr(x, "show_n") %||% TRUE
-  show_ci <- attr(x, "show_ci") %||% TRUE
-  show_effect_size <- isTRUE(attr(x, "show_effect_size"))
-  show_effect_size_ci <- isTRUE(attr(x, "show_effect_size_ci"))
-  show_smd <- isTRUE(attr(x, "show_smd"))
-
-  display_df <- build_display_df(
-    x,
-    digits = digits,
-    effect_size_digits = effect_size_digits,
-    p_digits = p_digits,
-    decimal_mark = decimal_mark,
-    ci_level = ci_level,
-    show_p = show_p,
-    show_statistic = show_statistic,
-    show_n = show_n,
-    show_ci = show_ci,
-    show_effect_size = show_effect_size,
-    show_effect_size_ci = show_effect_size_ci,
-    show_smd = show_smd,
-    tokens_union = attr(x, "show_columns"),
-    tokens_by_var = attr(x, "show_columns_by_var"),
-    digits_by_var = attr(x, "digits_by_var")
-  )
+  display_df <- .continuous_display_frame(x)
 
   has_group <- !is.null(group_var)
   align_left <- if (has_group) c(1L, 2L) else 1L
@@ -195,6 +167,32 @@ print.spicy_continuous_table <- function(x, ...) {
   )
 
   invisible(x)
+}
+
+# Internal: the cells the console prints for a table of the continuous
+# family, before their decimal alignment, re-formatted from the raw
+# values under the formats the object records. Shared by print() and by
+# `table_stack()`, which shows a panel as its table alone. The style of
+# the table must be in force (`.style_restore()`).
+.continuous_display_frame <- function(x) {
+  build_display_df(
+    x,
+    digits = attr(x, "digits") %||% 2L,
+    effect_size_digits = attr(x, "effect_size_digits") %||% 2L,
+    p_digits = attr(x, "p_digits") %||% 3L,
+    decimal_mark = attr(x, "decimal_mark") %||% ".",
+    ci_level = attr(x, "ci_level") %||% 0.95,
+    show_p = isTRUE(attr(x, "show_p")),
+    show_statistic = isTRUE(attr(x, "show_statistic")),
+    show_n = attr(x, "show_n") %||% TRUE,
+    show_ci = attr(x, "show_ci") %||% TRUE,
+    show_effect_size = isTRUE(attr(x, "show_effect_size")),
+    show_effect_size_ci = isTRUE(attr(x, "show_effect_size_ci")),
+    show_smd = isTRUE(attr(x, "show_smd")),
+    tokens_union = attr(x, "show_columns"),
+    tokens_by_var = attr(x, "show_columns_by_var"),
+    digits_by_var = attr(x, "digits_by_var")
+  )
 }
 
 # Internal: the console header of the continuous family, its interval
