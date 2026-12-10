@@ -93,7 +93,7 @@ Suggests:
     openxlsx2,
     parameters,
     pdftools,
-    performance,
+    performance (>= 0.12.1),
     rmarkdown,
     spelling,
     testthat (>= 3.0.0),

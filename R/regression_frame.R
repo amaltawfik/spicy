@@ -1853,11 +1853,32 @@ validate_regression_frame <- function(frame) {
   if (!requireNamespace("performance", quietly = TRUE)) {
     return(.nakagawa_na())
   }
+  # With an offset, performance's own null model keeps it, and the mean of
+  # the distribution variance becomes the rate at an exposure of 1: the R^2
+  # would change with the unit of the exposure. It gets the null model of
+  # the native path instead, without the offset (.nakagawa_null_fit()).
+  null_model <- NULL
+  if (!is.null(.fit_cond_offset(fit))) {
+    null_model <- .nakagawa_null_fit(fit)
+    if (is.null(null_model)) {
+      spicy_warn(
+        c(
+          paste0(
+            "The R-squared of Nakagawa is left empty: the null model of ",
+            "this model with an offset could not be fitted without it."
+          ),
+          "i" = "Without it the R-squared would depend on the unit of the offset."
+        ),
+        class = "spicy_fallback"
+      )
+      return(.nakagawa_na())
+    }
+  }
   # `verbose = FALSE`: on a singular fit performance prints its notice
   # with cat(), which suppressMessages() does not catch.
   res <- tryCatch(
     suppressWarnings(suppressMessages(
-      performance::r2_nakagawa(fit, verbose = FALSE)
+      performance::r2_nakagawa(fit, null_model = null_model, verbose = FALSE)
     )),
     error = function(e) NULL
   )
@@ -1904,6 +1925,24 @@ validate_regression_frame <- function(frame) {
   } else {
     .nakagawa_na()
   }
+}
+
+# The offset of the conditional part of a mixed fit, one value a fitted row,
+# NULL without one. The model frame of a glmmTMB fit given `offset =` holds
+# it twice, as an offset() term and as "(offset)", so model.offset() would
+# double it: the vector glmmTMB fitted with is read instead.
+.fit_cond_offset <- function(fit) {
+  off <- tryCatch(
+    if (inherits(fit, "glmmTMB")) {
+      fit$obj$env$data$offset
+    } else if (inherits(fit, "merMod")) {
+      lme4::getME(fit, "offset")
+    } else {
+      stats::model.offset(stats::model.frame(fit))
+    },
+    error = function(e) NULL
+  )
+  if (is.null(off) || !any(off != 0, na.rm = TRUE)) NULL else as.numeric(off)
 }
 
 # Engine dispatch. Returns NULL when no method applies, or a list
@@ -2161,8 +2200,9 @@ validate_regression_frame <- function(frame) {
   )
 }
 
-# Refit the null model (random structure intact, fixed effects ~ 1)
-# and return its intercept + random-effect variance on the link scale.
+# Refit the null model (random structure intact, fixed effects ~ 1, no
+# offset) and return its intercept + random-effect variance on the link
+# scale.
 # Used by the Poisson distribution-variance formula (Nakagawa et al.
 # 2017 sec. 3.6, "Observation-level log-normal approximation"). Returns
 # a list of NAs when not needed (Gaussian, Bernoulli -- the formula
@@ -2176,12 +2216,22 @@ validate_regression_frame <- function(frame) {
   if (!identical(fam$family, "poisson")) {
     return(na_pair)
   }
+  null_fit <- .nakagawa_null_fit(fit)
+  if (is.null(null_fit)) {
+    return(na_pair)
+  }
+  .nakagawa_null_params_of(null_fit)
+}
+
+# The null model of `fit`: its random structure, an intercept, no offset.
+# NULL when the refit fails.
+.nakagawa_null_fit <- function(fit) {
   bars <- tryCatch(
     (.re_findbars(stats::formula(fit))),
     error = function(e) NULL
   )
   if (is.null(bars) || length(bars) == 0L) {
-    return(na_pair) # nocov -- a mixed-effects poisson fit always has random-effect bars
+    return(NULL) # nocov -- a mixed-effects fit always has random-effect bars
   }
   null_rhs <- paste0(
     "1 + ",
@@ -2201,17 +2251,39 @@ validate_regression_frame <- function(frame) {
       collapse = " + "
     )
   )
-  null_formula <- stats::reformulate(
-    null_rhs,
-    response = as.character(stats::formula(fit)[[2L]])
-  )
-  null_fit <- tryCatch(
-    suppressWarnings(suppressMessages(stats::update(fit, null_formula))),
+  # The response as written, a call included (`I(y + 1)`), which
+  # reformulate() refuses as a character vector of length > 1.
+  null_formula <- tryCatch(
+    stats::as.formula(
+      paste(deparse1(stats::formula(fit)[[2L]]), "~", null_rhs)
+    ),
     error = function(e) NULL
   )
-  if (is.null(null_fit)) {
-    return(na_pair)
+  if (is.null(null_formula)) {
+    return(NULL) # nocov -- a deparsed response and bars parse back
   }
+  # The null model has no offset, whichever way the fit gives it: the
+  # rebuilt formula drops an offset() term, and `offset = NULL` drops the
+  # `offset =` argument that update() would otherwise keep. lambda is the
+  # mean count E[y] (Nakagawa et al. 2017, eqs 5.8-5.9); with the offset
+  # kept it would be the rate at an exposure of 1, and the ICC of one model
+  # would change with the unit of the exposure (0.30, 0.78, 0.10 for
+  # glmmTMB::Owls with BroodSize, BroodSize / 10, BroodSize * 10). The
+  # call is evaluated where the model formula was made, as lme4's update()
+  # does: glmmTMB's update() would evaluate it from this frame, where data
+  # local to the user's function is not visible.
+  tryCatch(
+    suppressWarnings(suppressMessages({
+      cl <- stats::update(fit, null_formula, offset = NULL, evaluate = FALSE)
+      eval(cl, environment(stats::formula(fit)) %||% parent.frame())
+    })),
+    error = function(e) NULL
+  )
+}
+
+# The intercept and the random-intercept variance of a null fit.
+.nakagawa_null_params_of <- function(null_fit) {
+  na_pair <- list(intercept = NA_real_, var_g = NA_real_)
   fe <- tryCatch(lme4::fixef(null_fit), error = function(e) NULL)
   if (is.null(fe) || length(fe) == 0L) {
     return(na_pair) # nocov -- the null "~ 1 + (re|g)" fit always has an intercept

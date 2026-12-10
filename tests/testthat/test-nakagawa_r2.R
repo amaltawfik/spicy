@@ -600,3 +600,49 @@ test_that("the R^2 of Nakagawa is computed only when the table shows it", {
   as_regression_frame(fit)
   expect_identical(calls, 3L)
 })
+
+test_that("the offset is read off glmer and glmmTMB fits, however written", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  # The fix rests on .fit_cond_offset(): if glmmTMB or lme4 moved the
+  # offset, it would return NULL and the R^2 would depend on the unit
+  # again without a word. Pin the value, row by row.
+  d <- glmmTMB::Owls
+  d$E <- d$BroodSize * 10
+  rhs <- "FoodTreatment + ArrivalTime + (1 | Nest)"
+  f_arg <- stats::as.formula(paste("SiblingNegotiation ~", rhs))
+  f_in <- stats::as.formula(
+    paste("SiblingNegotiation ~ offset(log(E)) +", rhs)
+  )
+  fits <- list(
+    glmer_arg = lme4::glmer(
+      f_arg,
+      offset = log(E),
+      family = poisson,
+      data = d
+    ),
+    glmer_formula = lme4::glmer(f_in, family = poisson, data = d),
+    tmb_arg = glmmTMB::glmmTMB(
+      f_arg,
+      offset = log(E),
+      family = poisson,
+      data = d
+    ),
+    tmb_formula = glmmTMB::glmmTMB(f_in, family = poisson, data = d)
+  )
+  for (nm in names(fits)) {
+    expect_equal(
+      spicy:::.fit_cond_offset(fits[[nm]]),
+      log(d$E),
+      tolerance = 1e-12,
+      info = nm
+    )
+  }
+  expect_null(spicy:::.fit_cond_offset(
+    lme4::glmer(f_arg, family = poisson, data = d)
+  ))
+  expect_null(spicy:::.fit_cond_offset(
+    glmmTMB::glmmTMB(f_arg, family = poisson, data = d)
+  ))
+})

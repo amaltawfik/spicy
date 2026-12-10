@@ -350,6 +350,10 @@ distribution variance of the link scale (the adjusted ICC of
 Nakagawa, Johnson & Schielzeth 2017): \eqn{\pi^2/3}{pi^2/3} for the
 logit, 1 for the probit, \eqn{\pi^2/6}{pi^2/6} for the cloglog, and
 \eqn{\log(1 + 1/\lambda)}{log(1 + 1/lambda)} for a Poisson log fit.
+\eqn{\lambda}{lambda} is the mean count of the intercept-only model,
+fitted without the offset of the model: the ICC of a model with an
+exposure does not depend on its unit, nor on whether the offset is
+written in the formula or given as the \code{offset} argument.
 The latent variance does not depend on the trials of a row: a
 binomial \code{cbind()} response, or proportions with the trials as
 \code{weights}, has the ICC of the same model fitted to its expanded 0/1
@@ -359,8 +363,12 @@ empty. With several
 grouping factors there is no single ICC, and the note says so.
 \item \code{"r2_marginal"}, \code{"r2_conditional"}: the R-squared of Nakagawa &
 Schielzeth (2013), the variance explained by the fixed effects
-alone and by the fixed and random effects together; the values
-match \code{performance::r2_nakagawa()}. A binomial model is measured on
+alone and by the fixed and random effects together. Without an
+offset, the values match \code{performance::r2_nakagawa()}. With an
+offset, the mean of a count family comes from the intercept-only
+model fitted without it, as for the ICC above, and the values can
+then differ from those of \code{performance::r2_nakagawa()}. A binomial
+model is measured on
 its trials, as the pseudo-\eqn{R^2}{R^2} of a \code{glm()}: a \code{cbind()}
 response, proportions with the trials as \code{weights}, and weighted
 0/1 rows give the values of the expanded 0/1 rows, with the latent
