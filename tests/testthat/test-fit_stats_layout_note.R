@@ -119,7 +119,8 @@ test_that("note layout: a multinomial model is one model, unnamed", {
   skip_if_not_installed("nnet")
   mn <- nnet::multinom(factor(gear) ~ wt, data = mtcars, trace = FALSE)
   nt <- note_of(table_regression(mn, fit_stats_layout = "note"))
-  expect_match(nt, paste0("N = ", nobs(mn), ", "), fixed = TRUE)
+  # nnet has no nobs() method: the count is the rows of the data.
+  expect_match(nt, paste0("N = ", nrow(mtcars), ", "), fixed = TRUE)
   expect_no_match(nt, "Model 1:", fixed = TRUE)
   # Beside another model, each is named.
   nt2 <- note_of(table_regression(list(mn, m1), fit_stats_layout = "note"))
