@@ -287,6 +287,39 @@ test_that("a stack of the tables says the family once", {
   expect_false(grepl("within each model", note, fixed = TRUE))
 })
 
+test_that("a joined interval and an interaction header leave the family intact", {
+  skip_on_cran()
+  d <- .pat_data()
+  # `cyl * am`: the interaction rows sit under a header of their own,
+  # which is no test.
+  fi <- lm(mpg ~ cyl * am + wt, data = d)
+  fj <- lm(mpg ~ wt + qsec, data = d)
+  raw <- c(
+    .pat_reg_p(table_regression(fi, output = "long")),
+    .pat_reg_p(table_regression(fj, output = "long"))
+  )
+  expect_length(raw, 8L)
+  res <- p_adjust_tables(
+    i = table_regression(fi, output = "long"),
+    j = table_regression(fj, ci_layout = "joined", output = "long")
+  )
+  expect_equal(
+    c(.pat_reg_p(res$i), .pat_reg_p(res$j)),
+    stats::p.adjust(raw, method = "holm")
+  )
+  shown <- p_adjust_tables(
+    i = table_regression(fi),
+    j = table_regression(fj, ci_layout = "joined")
+  )
+  for (tb in shown) {
+    expect_match(
+      attr(tb, "note"),
+      "P-values adjusted for 8 tests across 2 tables (Holm method).",
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("a stack of descriptive tables says their family, not one per panel", {
   skip_on_cran()
   d <- .pat_data()
