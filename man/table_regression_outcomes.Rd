@@ -87,7 +87,7 @@ outcome has the same (\code{"Linear regression of each outcome on <exposure>"}, 
 \code{cluster}, \code{ci_level}, \code{digits}, \code{output}, ...), each by its full
 name: an unknown or abbreviated name is an error. \code{nested}, \code{layout},
 \code{keep}, \code{drop}, \code{order}, \code{factor_layout = "flat"},
-\code{fit_stats_layout = "note"}, \code{outcome_labels} and
+\code{fit_stats_layout = "note"}, \code{add_rows}, \code{outcome_labels} and
 \code{standardized} do not apply to a table of outcomes and are refused.
 \code{df} sets the distribution of the tests of every model;
 \code{df = "residual"} takes the residual df of each fit.
@@ -285,7 +285,7 @@ outcome, opening with its model's \code{(Intercept)} row.
 
 \section{Refused}{
 \code{nested}, \code{layout}, \code{keep}, \code{drop}, \code{order}, \code{factor_layout = "flat"},
-\code{fit_stats_layout = "note"}, \code{outcome_labels}, \code{standardized}, the AME columns,
+\code{fit_stats_layout = "note"}, \code{add_rows}, \code{outcome_labels}, \code{standardized}, the AME columns,
 \code{show_columns = "none"} and a survey design are refused, each with
 what to do instead; so are an exposure that is also an outcome or a
 covariate, and a single outcome (use \code{\link[=table_regression]{table_regression()}}).

@@ -1344,10 +1344,11 @@ print.spicy_stack_table <- function(x, ...) {
     attr(x, "section_sep_rows", exact = TRUE)
   )
   # When the console splits the table by width, a continuation leaves
-  # out each panel that has no cell in it, and each fit statistic whose
-  # value sits in an earlier one, as a table split alone does.
+  # out each panel that has no cell in it, and each fit statistic (or row
+  # of `add_rows`) whose value sits in an earlier one, as a table split
+  # alone does.
   role <- attr(x, "structured", exact = TRUE)$body$.row_role
-  groups <- c(spans, as.list(which(role == "fit_stat")))
+  groups <- c(spans, as.list(which(role %in% c("added", "fit_stat"))))
   .print_regression_like(
     body,
     display_labels = attr(x, "display_labels", exact = TRUE),

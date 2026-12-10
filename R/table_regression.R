@@ -1390,6 +1390,24 @@
 #'   freedom (`F-change` prints `7.29 (2, 28)`), which widens the `B`
 #'   column in the `"first_col"` layout; `"merged"` spans them over
 #'   the model's columns in the engines that merge.
+#' @param add_rows `NULL` (default) or a data frame of rows to add at the
+#'   bottom of the table, above the fit statistics (alone in that block
+#'   when they go to the note): the first column holds the label of each
+#'   row, as text, then one column per model, in the order of the models.
+#'   A cell is text, printed as typed ("Yes", "Clustered by school"), or
+#'   a number: an integer prints as a count, any other number with
+#'   `digits` decimals. `NA` or blank text leaves the cell empty; a row
+#'   with no cell is a subheading ("Fixed effects" above "Region" and
+#'   "Year") and stays. Each value sits where
+#'   a fit statistic of its model sits, and follows `fit_stats_layout =
+#'   "merged"`. The rows describe the table, not the models: `output =
+#'   "long"`, `tidy()` and `glance()` leave them out. In `output =
+#'   "data.frame"` and [as_structured()] they have the role `"added"` and
+#'   `NA` cells; the data frame keeps `add_rows` as given in
+#'   `attr(, "add_rows")`, and the typed view their text in
+#'   `display_cells`. Under `layout = "stacked"`, each panel takes its
+#'   model's column and keeps the subheadings; a row filled for other
+#'   models only is left out of the panel.
 #' @param layout How several models are laid out. `"columns"` (default)
 #'   sets them side by side, one group of columns per model. `"stacked"`
 #'   sets them one under the other, one panel per model: each panel is
@@ -2068,6 +2086,7 @@ table_regression <- function(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
+  add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
   re_scale = c("sd", "variance"),
@@ -2209,6 +2228,7 @@ table_regression <- function(
   # One value for the table or one per model, checked before a stack
   # gives each panel its own.
   validate_exponentiate_arg(exponentiate, n_models)
+  validate_add_rows(add_rows, n_models)
   # A model outside the scope of its frame (an ordinal or categorical
   # Bayesian fit, a GAM with several linear predictors) is refused before
   # any argument is resolved against it.
@@ -4810,7 +4830,19 @@ table_regression <- function(
     note = full_footer_str,
     re_columns = re_columns_val,
     fit_only = fit_only,
-    column_labels = column_labels
+    column_labels = column_labels,
+    # A model shown in several column groups (a multinomial by category, a
+    # selection model beside another class) takes its cell in the first.
+    add_rows = .reg_add_rows_cells(
+      add_rows,
+      owner = if (mn_exploded) {
+        rep(1L, length(model_ids_render))
+      } else {
+        sel_owner
+      },
+      digits = digits,
+      decimal_mark = decimal_mark
+    )
   )
   # The adjustment in the typed view, as the descriptive tables record it.
   if (!identical(p_adjust, "none") && !fit_only) {
@@ -4878,6 +4910,8 @@ table_regression <- function(
   if (outcome_row_off) {
     attr(rendered, "spicy_outcome_row") <- FALSE
   }
+  # `add_rows` as given, for `attr(, "add_rows")` of the data frame.
+  attr(rendered, "spicy_add_rows") <- add_rows
   # What `table_stack()` merges the note of a panel from: the parts the
   # note was composed of, the note the call typed (with its `note_add`),
   # and whether the call removed the note. The name must not open with

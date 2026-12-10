@@ -83,6 +83,7 @@ render_regression_table <- function(
   re_columns = c("est", "se", "ci"),
   fit_only = FALSE,
   column_labels = NULL,
+  add_rows = NULL,
   call = rlang::caller_env()
 ) {
   align <- match.arg(align)
@@ -497,8 +498,11 @@ render_regression_table <- function(
   # group_sep_rows attr tells the printer where the body ends and the
   # fit-stats footer begins. Already-prepended outcome row is part of
   # the body so its index is folded in via nrow(body).
+  # The rows of `add_rows` open that block, above the fit statistics, and
+  # form it alone when the body shows none.
   fit_stats <- aligned$fit_stats_aligned
   group_sep <- integer(0)
+  fit_rows <- list()
   if (
     length(show_fit_stats) > 0L && !is.null(fit_stats) && nrow(fit_stats) > 0L
   ) {
@@ -517,14 +521,15 @@ render_regression_table <- function(
       fixef_by_model = aligned$fixef_by_model,
       blank_models = aligned$blank_fit_stats_models
     )
-    if (length(fit_rows) > 0L) {
-      # No rule above the fit statistics of a fit-only table, unless the
-      # Outcome row of `outcome_labels` is: nothing else is above them.
-      if (!fit_only || nrow(body) > 0L) {
-        group_sep <- nrow(body) + 1L
-      }
-      body <- rbind(body, do.call(rbind, fit_rows))
+  }
+  fit_rows <- c(build_added_rows(add_rows, model_ids, col_spec), fit_rows)
+  if (length(fit_rows) > 0L) {
+    # No rule above the fit statistics of a fit-only table, unless the
+    # Outcome row of `outcome_labels` is: nothing else is above them.
+    if (!fit_only || nrow(body) > 0L) {
+      group_sep <- nrow(body) + 1L
     }
+    body <- rbind(body, do.call(rbind, fit_rows))
   }
 
   # Apply decimal alignment to numeric cells (default). CI-bracket
@@ -592,7 +597,8 @@ render_regression_table <- function(
     model_outcome_labels = model_outcome_labels,
     stars_map = stars_map,
     re_columns = re_columns,
-    fit_only = fit_only
+    fit_only = fit_only,
+    add_rows = add_rows
   )
 
   body
@@ -2395,6 +2401,100 @@ build_outcome_row <- function(outcome_labels, model_ids, label_map, col_spec) {
   })
   attr(out, "structured") <- st
   out
+}
+
+
+# ---- Rows of `add_rows` --------------------------------------------------
+
+# The rows `add_rows` gives, as the table prints them: the label of each
+# row and its cell under each model, one column per model of the table
+# (`model_ids`). `owner[k]` is the model of the call that model k shows:
+# a multinomial laid out by category, or a selection model beside another
+# class, shows one model in several column groups, and its cell goes to
+# the first. Text is kept as typed; an integer is a count; any other
+# number takes `digits` decimals; NA or blank text is an empty cell.
+.reg_add_rows_cells <- function(
+  add_rows,
+  owner,
+  digits,
+  decimal_mark
+) {
+  if (is.null(add_rows)) {
+    return(NULL)
+  }
+  fmt <- function(x) {
+    out <- if (is.integer(x)) {
+      .fmt_count(x, decimal_mark = decimal_mark)
+    } else if (is.numeric(x)) {
+      format_fixed(x, digits, decimal_mark)
+    } else {
+      as.character(x)
+    }
+    out[is.na(x) | !nzchar(trimws(out))] <- ""
+    out
+  }
+  by_model <- lapply(add_rows[-1L], fmt)
+  first <- !duplicated(owner)
+  cells <- matrix(
+    "",
+    nrow = nrow(add_rows),
+    ncol = length(owner)
+  )
+  for (k in which(first)) {
+    cells[, k] <- by_model[[owner[[k]]]]
+  }
+  # A row without a cell is a label the caller wants, a subheading such
+  # as "Fixed effects" above "Region" and "Year": it stays.
+  list(labels = as.character(add_rows[[1L]]), cells = cells)
+}
+
+# The rows of `add_rows` that panel `k` of a stacked table keeps: a row
+# with a cell for this model, or with no cell for any model (a subheading).
+# A row filled for other models only stays with their panels. NULL when no
+# row is left. Empty is NA or blank text.
+.reg_add_rows_panel <- function(add_rows, k) {
+  filled <- vapply(
+    add_rows[-1L],
+    function(x) !is.na(x) & nzchar(trimws(as.character(x))),
+    logical(nrow(add_rows))
+  )
+  filled <- matrix(filled, nrow = nrow(add_rows))
+  keep <- filled[, k] | rowSums(filled) == 0L
+  if (!any(keep)) {
+    return(NULL)
+  }
+  add_rows[keep, c(1L, k + 1L), drop = FALSE]
+}
+
+# The rows of `add_rows` in the character body: the label, then each
+# model's cell in its first column, as a fit statistic sits.
+build_added_rows <- function(add_rows, model_ids, col_spec) {
+  if (is.null(add_rows) || length(col_spec) == 0L) {
+    return(list())
+  }
+  all_data_cols <- vapply(col_spec, `[[`, character(1), "col_name")
+  first_col <- vapply(
+    model_ids,
+    function(m_id) {
+      for (cs in col_spec) {
+        if (identical(cs$model_id, m_id)) return(cs$col_name)
+      }
+      NA_character_
+    },
+    character(1)
+  )
+  lapply(seq_along(add_rows$labels), function(i) {
+    cells <- list(Variable = add_rows$labels[[i]])
+    for (col in all_data_cols) {
+      cells[[col]] <- ""
+    }
+    for (k in seq_along(model_ids)) {
+      if (!is.na(first_col[[k]])) {
+        cells[[first_col[[k]]]] <- add_rows$cells[i, k]
+      }
+    }
+    .cells_row(cells)
+  })
 }
 
 

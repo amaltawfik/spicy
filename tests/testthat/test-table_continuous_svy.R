@@ -1773,7 +1773,7 @@ test_that("the typed view carries the design tokens and the row identity", {
   d <- .svyc_design("clus1")
   tbl <- table_continuous_svy(d, select = api00, by = stype, deff = TRUE)
   s <- as_structured(tbl)
-  expect_identical(s$version, 4L)
+  expect_identical(s$version, 5L)
   expect_identical(s$body$.row_role, rep("group", 3L))
   expect_identical(s$body$.level, c("E", "H", "M"))
   expect_identical(s$body$.variable, rep("api00", 3L))

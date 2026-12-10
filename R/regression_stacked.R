@@ -193,6 +193,10 @@
     if (length(a[["exponentiate"]]) > 1L) {
       a["exponentiate"] <- list(a[["exponentiate"]][[k]])
     }
+    # The labels and the column of model k.
+    if (is.data.frame(a[["add_rows"]])) {
+      a["add_rows"] <- list(.reg_add_rows_panel(a[["add_rows"]], k))
+    }
     cl <- if (per_model_cluster) cluster[[k]] else cluster
     if (is.atomic(cl) && !is.character(cl) && !is.na(cluster_names[k])) {
       attr(cl, "spicy_cluster_name") <- cluster_names[k]

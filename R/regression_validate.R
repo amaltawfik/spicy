@@ -4447,6 +4447,78 @@ validate_exponentiate_arg <- function(
   rep_len(exponentiate, n_models)
 }
 
+# `add_rows`: a data frame of at least one row, its first column the
+# labels (text, no NA), then one column per model, in the order of the
+# models. A cell is text or a number; NA is an empty cell.
+validate_add_rows <- function(add_rows, n_models, call = rlang::caller_env()) {
+  if (is.null(add_rows)) {
+    return(invisible(NULL))
+  }
+  hint <- sprintf(
+    "Give a data frame of %d columns: the label of each row, then one column per model.",
+    n_models + 1L
+  )
+  if (!is.data.frame(add_rows) || nrow(add_rows) == 0L) {
+    spicy_abort(
+      c("`add_rows` must be a data frame with at least one row.", "i" = hint),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  if (ncol(add_rows) != n_models + 1L) {
+    spicy_abort(
+      c(
+        sprintf(
+          "`add_rows` has %d column%s, where a table of %d model%s needs %d.",
+          ncol(add_rows),
+          if (ncol(add_rows) == 1L) "" else "s",
+          n_models,
+          if (n_models == 1L) "" else "s",
+          n_models + 1L
+        ),
+        "i" = hint
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  lab <- add_rows[[1L]]
+  if (!(is.character(lab) || is.factor(lab)) || anyNA(lab)) {
+    spicy_abort(
+      c(
+        "The first column of `add_rows` holds the labels of the rows: text, without NA.",
+        "i" = hint
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  ok <- vapply(
+    add_rows[-1L],
+    function(x) {
+      is.character(x) ||
+        is.factor(x) ||
+        (is.numeric(x) && !is.object(x)) ||
+        (is.logical(x) && all(is.na(x)))
+    },
+    logical(1)
+  )
+  if (!all(ok)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "Column %s of `add_rows` must hold text or numbers.",
+          paste(.quote_val(names(add_rows)[-1L][!ok]), collapse = ", ")
+        ),
+        "i" = hint
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
 # Caption-style args (`title`, `note`). Three accepted forms:
 #   NULL              -> auto-build (default)
 #   FALSE             -> suppress

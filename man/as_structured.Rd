@@ -72,7 +72,9 @@ row, or the outcome category of a multinomial model's row under the
 header of its term); \code{NA} outside a factor.
 \item \code{body$.row_role} -- what the row \emph{is}: \code{"coef"},
 \code{"factor_header"}, \code{"level"}, \code{"reference"}, \code{"fit_stat"},
-\code{"outcome"}, \code{"vc"} (variance component) in a regression table,
+\code{"outcome"}, \code{"vc"} (variance component), \code{"added"} (a row of
+\code{add_rows}, whose cells are text, in \code{display_cells}) in a
+regression table,
 plus \code{"summary"} (a row summarizing one variable), \code{"group"} (a
 row keyed by one level of \code{by}), \code{"missing"} (a row keyed by
 the \emph{missing} value), \code{"none"} (the respondents who chose no
@@ -246,6 +248,11 @@ Version \code{4} renames one component: in the \code{format_spec} of
 measure and the SMD is \code{effect_size_digits}, the key of the other
 tables, where it was \code{v_digits} (the argument was renamed alike). An
 object carrying version \code{3} is refused as an older contract.
+
+Version \code{5} adds the role \code{"added"}, the rows \code{add_rows} gives
+\code{\link[=table_regression]{table_regression()}}: their cells hold \code{NA}, and their text in
+\code{display_cells}. A reader of version \code{4} would take them for absent
+cells, so an object carrying version \code{4} is refused.
 }
 
 \examples{

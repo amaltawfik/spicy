@@ -3355,7 +3355,9 @@ output_word <- function(
 #'   header of its term); `NA` outside a factor.
 #' * `body$.row_role` -- what the row *is*: `"coef"`,
 #'   `"factor_header"`, `"level"`, `"reference"`, `"fit_stat"`,
-#'   `"outcome"`, `"vc"` (variance component) in a regression table,
+#'   `"outcome"`, `"vc"` (variance component), `"added"` (a row of
+#'   `add_rows`, whose cells are text, in `display_cells`) in a
+#'   regression table,
 #'   plus `"summary"` (a row summarizing one variable), `"group"` (a
 #'   row keyed by one level of `by`), `"missing"` (a row keyed by
 #'   the *missing* value), `"none"` (the respondents who chose no
@@ -3523,6 +3525,11 @@ output_word <- function(
 #' tables, where it was `v_digits` (the argument was renamed alike). An
 #' object carrying version `3` is refused as an older contract.
 #'
+#' Version `5` adds the role `"added"`, the rows `add_rows` gives
+#' [table_regression()]: their cells hold `NA`, and their text in
+#' `display_cells`. A reader of version `4` would take them for absent
+#' cells, so an object carrying version `4` is refused.
+#'
 #' @seealso [table_regression()], [table_categorical()],
 #'   [table_continuous()], [table_continuous_lm()] for the
 #'   user-facing entry points.
@@ -3635,6 +3642,12 @@ as_structured <- function(x) {
         paste(
           "v4 renamed `format_spec$v_digits` of a categorical table",
           "`format_spec$effect_size_digits`, as in the other tables."
+        )
+      },
+      if (v < 5L) {
+        paste(
+          "v5 added the row role \"added\" (the rows of `add_rows`),",
+          "whose cells hold NA and their text in `display_cells`."
         )
       }
     )

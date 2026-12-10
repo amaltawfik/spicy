@@ -104,7 +104,7 @@ expect_faithful <- function(struct, display, skip_cols = character(0)) {
 
 # Every descriptive view answers the same schema questions.
 expect_v3_shape <- function(struct) {
-  expect_identical(struct$version, 4L)
+  expect_identical(struct$version, 5L)
   expect_null(struct$stars)
   expect_true(all(
     spicy:::.STRUCT_META_COLS %in% names(struct$body)

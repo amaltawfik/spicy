@@ -1528,7 +1528,7 @@ test_that("the typed view keys every column by its block", {
     deff = TRUE
   )
   s <- as_structured(tbl)
-  expect_identical(s$version, 4L)
+  expect_identical(s$version, 5L)
   expect_identical(
     s$body$.row_role,
     c("factor_header", "level", "level", "level")

@@ -34,6 +34,7 @@ table_regression(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
+  add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
   re_scale = c("sd", "variance"),
@@ -683,6 +684,22 @@ Under \code{nested = TRUE} the change rows carry their degrees of
 freedom (\code{F-change} prints \code{7.29 (2, 28)}), which widens the \code{B}
 column in the \code{"first_col"} layout; \code{"merged"} spans them over
 the model's columns in the engines that merge.}
+
+\item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
+bottom of the table, above the fit statistics (alone in that block
+when they go to the note): the first column holds the label of each
+row, as text, then one column per model, in the order of the models.
+A cell is text, printed as typed ("Yes", "Clustered by school"), or
+a number: an integer prints as a count, any other number with
+\code{digits} decimals. \code{NA} or blank text leaves the cell empty; a row
+with no cell is a subheading ("Fixed effects" above "Region" and
+"Year") and stays. Each value sits where
+a fit statistic of its model sits, and follows \code{fit_stats_layout = "merged"}. The rows describe the table, not the models: \code{output = "long"}, \code{tidy()} and \code{glance()} leave them out. In \code{output = "data.frame"} and \code{\link[=as_structured]{as_structured()}} they have the role \code{"added"} and
+\code{NA} cells; the data frame keeps \code{add_rows} as given in
+\code{attr(, "add_rows")}, and the typed view their text in
+\code{display_cells}. Under \code{layout = "stacked"}, each panel takes its
+model's column and keeps the subheadings; a row filled for other
+models only is left out of the panel.}
 
 \item{layout}{How several models are laid out. \code{"columns"} (default)
 sets them side by side, one group of columns per model. \code{"stacked"}

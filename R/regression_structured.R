@@ -38,6 +38,8 @@
 #                                   #                "reference" |
 #                                   #                "fit_stat" |
 #                                   #                "outcome" | "vc" |
+#                                   #                "added" (a row of
+#                                   #                `add_rows`, v5) |
 #                                   #                "summary" | "group" |
 #                                   #                "missing" | "none" |
 #                                   #                "total" (the last
@@ -195,7 +197,11 @@
 #      (`v_digits` became `effect_size_digits` in table_categorical(),
 #      spicy 0.14.0). A renamed component is a contract change, as the
 #      removed index vectors of v3 were: a v3 object is refused.
-.spicy_structured_version <- function() 4L
+#   5: the row role "added", the rows `add_rows` gives a regression
+#      table: their cells hold NA and their text in `display_cells`. A
+#      reader of v4 would take those cells for absent: a v4 object is
+#      refused.
+.spicy_structured_version <- function() 5L
 
 # The dot-prefixed identity columns of the v3 body, in emission order.
 # They are appended AFTER the value columns so every existing column
@@ -286,6 +292,8 @@
 #   header   a row of column headers inside the body of a stacked table
 #            (R/stack_render.R), the header of a panel. Never present in
 #            the view of a table, which `as_structured()` returns.
+#   added    a row `add_rows` gives a regression table, above its fit
+#            statistics: its cells are text, in `display_cells` (v5).
 .STRUCT_ROW_ROLES <- c(
   "coef",
   "factor_header",
@@ -299,7 +307,8 @@
   "missing",
   "none",
   "total",
-  "header"
+  "header",
+  "added"
 )
 
 # Value (displayable) columns of a structured body: everything but the
@@ -497,7 +506,8 @@ build_structured_body <- function(
   ci_label = spicy_str("header_ci_label_confidence"),
   stars_map = NULL,
   re_columns = c("est", "se", "ci"),
-  fit_only = FALSE
+  fit_only = FALSE,
+  add_rows = NULL
 ) {
   group_factor_levels <- identical(factor_layout, "grouped")
   coefs <- aligned$coefs_aligned
@@ -909,6 +919,38 @@ build_structured_body <- function(
       term_blocks[[nb]]$rows <- c(term_blocks[[nb]]$rows, r)
       if (!isTRUE(rt$is_reference)) {
         term_blocks[[nb]]$levels <- c(term_blocks[[nb]]$levels, r)
+      }
+    }
+  }
+
+  # --- Rows of `add_rows` ---
+  # Above the fit statistics, as in the console. Their cells are text the
+  # caller typed, which no number of the table stands for: the value is
+  # NA and the text goes to `display_cells`.
+  if (!is.null(add_rows)) {
+    first_col <- stats::setNames(
+      rep(NA_character_, length(model_ids)),
+      model_ids
+    )
+    for (e in expanded) {
+      if (is.na(first_col[[e$cs$model_id]]) && is.null(e$ci_role)) {
+        first_col[[e$cs$model_id]] <- e$name
+      }
+    }
+    for (i in seq_along(add_rows$labels)) {
+      row <- empty_row
+      row$Variable <- add_rows$labels[[i]]
+      row_idx <- push_row(
+        row,
+        variable = NA_character_,
+        level = NA_character_,
+        role = "added"
+      )
+      disp <- add_rows$cells[i, ]
+      names(disp) <- first_col
+      disp <- disp[!is.na(names(disp)) & nzchar(disp)]
+      if (length(disp) > 0L) {
+        display_by_row[[as.character(row_idx)]] <- disp
       }
     }
   }
