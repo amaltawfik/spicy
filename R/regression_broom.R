@@ -313,6 +313,9 @@ as_tibble.spicy_regression_table <- function(x, ...) {
   # in the console ("95% CI"), in the place of its two bounds: the cell
   # the table prints, NA where it prints none.
   df <- .regression_df_joined(df, st, x)
+  # So is a cell that holds its estimate's SE or interval, named after
+  # its header ("B [95% CI]"): its SE and its bounds leave the frame.
+  df <- .regression_df_inline(df, st, x)
   # The bounds of an interval are named after the interval and the bound,
   # "95% CI LL", as in every other table of the family. The typed view
   # keeps its own sub-column grammar ("95% CI: LL"), part of the
@@ -368,6 +371,35 @@ as_tibble.spicy_regression_table <- function(x, ...) {
     )
     df <- .insert_cols_after(df, stats::setNames(list(cells), p$name), ll)
     df[c(ll, ul)] <- NULL
+  }
+  df
+}
+
+# The cells that hold their estimate's SE or interval (`ci_layout` /
+# `se_layout = "inline"`) in the data frame `df` read off the typed view
+# `st` of table `x`: the estimate's column becomes text, the cells the
+# engines print ("0.52 (0.11) [0.30, 0.74]", a fit statistic's number),
+# NA where they print none or a dash, and takes the name of the cell; its
+# SE and bounds leave the frame.
+.regression_df_inline <- function(df, st, x) {
+  anchors <- Filter(
+    function(nm) !is.null(st$col_meta[[nm]]$in_cell),
+    intersect(names(st$col_meta), names(df))
+  )
+  if (length(anchors) == 0L) {
+    return(df)
+  }
+  pushed <- .style_restore(x)
+  on.exit(.style_end(pushed), add = TRUE)
+  v <- .reg_engine_view(st)
+  txt <- .format_structured_to_string_body(v)
+  for (nm in anchors) {
+    g <- st$col_meta[[nm]]$in_cell
+    cells <- txt[[nm]]
+    cells[!nzchar(cells) | nzchar(.struct_cell_status(v, nm))] <- NA_character_
+    df[[nm]] <- cells
+    names(df)[names(df) == nm] <- g$name
+    df[intersect(c(g$se, g$ci), names(df))] <- NULL
   }
   df
 }

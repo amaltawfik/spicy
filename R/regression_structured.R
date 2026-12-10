@@ -140,6 +140,13 @@
 #                                   # no p): "chi_squared",
 #                                   # "n1_chi_squared", "fisher_exact",
 #                                   # "fisher_midp", "fisher_exact_mc".
+#         in_cell = NULL | list(    # regression, an estimate whose cell
+#           label, name,            # holds its SE or interval
+#           se = NULL | chr,        # (`se_layout`, `ci_layout =
+#           ci = NULL | chr(2),     # "inline"`): the header and name of
+#           se_brackets, brackets,  # the cell, the columns it takes
+#           sep                     # (which stay numbers here) and the
+#         )                         # delimiters of the style.
 #       ),
 #       ...
 #     ),
@@ -165,6 +172,10 @@
 #                                   # CI", the console's), brackets =
 #                                   # chr(2) and sep = chr(1) of the
 #                                   # style. The bounds stay numbers.
+#                                   # Under `ci_layout = "inline"`,
+#                                   # layout = "inline" and anchor = the
+#                                   # estimate's column, whose cell
+#                                   # holds the interval (its `in_cell`).
 #     ),
 #
 #     format_spec = list(           # global format defaults
@@ -513,7 +524,8 @@ build_structured_body <- function(
   re_columns = c("est", "se", "ci"),
   fit_only = FALSE,
   add_rows = NULL,
-  ci_layout = "split"
+  ci_layout = "split",
+  inline_groups = list()
 ) {
   group_factor_levels <- identical(factor_layout, "grouped")
   coefs <- aligned$coefs_aligned
@@ -1195,6 +1207,13 @@ build_structured_body <- function(
   # (`name`, the column of the console) and the delimiters of the style
   # in force, kept here because the engines may draw the table after the
   # call (`table_stack()`). The bounds stay numbers in this view.
+  # Under "inline", a pair in the cell of its estimate says so
+  # (`layout = "inline"`, the estimate's column in `anchor`); one whose
+  # estimate the table does not show is joined.
+  in_cell_ci <- stats::setNames(
+    vapply(inline_groups, function(g) g$anchor, character(1)),
+    vapply(inline_groups, function(g) g$ci %||% "", character(1))
+  )
   ci_pairs <- list()
   for (e in expanded) {
     if (identical(e$ci_role, .REG_CI_ROLE_LL)) {
@@ -1205,13 +1224,42 @@ build_structured_body <- function(
         cols = c(ll_idx, ul_idx)
       )
       if (!identical(ci_layout, "split")) {
-        pair$layout <- ci_layout
+        anchor <- in_cell_ci[e$cs$col_name]
+        pair$layout <- if (is.na(anchor)) "joined" else "inline"
         pair$name <- e$cs$col_name
         pair$brackets <- .style_ci_brackets()
         pair$sep <- ci_bracket_separator(decimal_mark)
+        if (!is.na(anchor)) {
+          pair$anchor <- unname(anchor)
+        }
       }
       ci_pairs[[length(ci_pairs) + 1L]] <- pair
     }
+  }
+
+  # ---- Statistics in the cell of their estimate --------------------------
+  # `ci_layout` / `se_layout = "inline"` (`.reg_inline_groups()`): the
+  # estimate's meta says which columns its cell takes (`in_cell`: `se`,
+  # the two bounds `ci`), its header and its name, and the delimiters of
+  # the style in force. The columns stay numbers in this view.
+  for (g in inline_groups) {
+    if (!g$anchor %in% names(col_meta)) {
+      next # nocov
+    }
+    col_meta[[g$anchor]]$in_cell <- list(
+      label = g$label,
+      name = g$name,
+      se = g$se,
+      ci = if (!is.null(g$ci)) {
+        c(
+          .reg_ci_sub_name(g$ci, .REG_CI_ROLE_LL),
+          .reg_ci_sub_name(g$ci, .REG_CI_ROLE_UL)
+        )
+      },
+      se_brackets = c("(", ")"),
+      brackets = .style_ci_brackets(),
+      sep = ci_bracket_separator(decimal_mark)
+    )
   }
 
   # ---- Format spec ------------------------------------------------------
@@ -2426,11 +2474,30 @@ build_structured_body <- function(
     # and both bounds, as in the console (`align_ci_strings()`), among the
     # joined cells of its column; the other cells pad as numbers.
     meta <- struct$col_meta[[names(body)[[j]]]]
-    delims <- if (!is.null(meta$ci_joined) || !is.null(meta$row_fmt)) {
-      lapply(seq_len(nrow(body)), function(i) .resolve_cell_fmt(meta, i)$joined)
+    fmts <- if (!is.null(meta$ci_joined) || !is.null(meta$row_fmt)) {
+      lapply(seq_len(nrow(body)), function(i) .resolve_cell_fmt(meta, i))
     } else {
       vector("list", nrow(body))
     }
+    # A cell that sets statistics after its estimate (`parts` of its
+    # format, `ci_layout` / `se_layout = "inline"`): each part is aligned
+    # among the cells of its column -- the estimates with the other
+    # numbers of the column, on their decimal mark, the SEs on theirs,
+    # the intervals on their brackets -- and the parts are put back
+    # together, a missing part as figure spaces of its width.
+    parts <- lapply(fmts, function(f) f$parts)
+    inl <- !vapply(parts, is.null, logical(1)) & !ignore
+    if (any(inl)) {
+      body[[j]] <- .pad_inline_cells(
+        body[[j]],
+        parts,
+        inl,
+        ignore,
+        decimal_mark
+      )
+      next
+    }
+    delims <- lapply(fmts, function(f) f$joined)
     joined <- !vapply(delims, is.null, logical(1)) &
       !ignore &
       !is.na(body[[j]]) &
@@ -2465,6 +2532,63 @@ build_structured_body <- function(
     }
   }
   body
+}
+
+# The padding of a column whose cells `inl` hold their estimate's SE or
+# interval, the parts of each in `parts` (`.reg_engine_view()`): the
+# estimates are padded with the column's other cells, the SEs among
+# themselves, the intervals by `align_ci_strings()`; a cell without a part
+# takes figure spaces of its width, so the parts line up down the column.
+.pad_inline_cells <- function(col_vals, parts, inl, ignore, decimal_mark) {
+  fig <- "\u2007"
+  n <- length(col_vals)
+  est <- col_vals
+  est[inl] <- vapply(parts[inl], `[[`, character(1), "est")
+  est <- .pad_decimal_cells(est, ignore, decimal_mark)
+  # The parts follow the estimates, not the widest cell of the column (a
+  # change test with its df): the room the cells with parts share on the
+  # right of their estimates is taken off.
+  spare <- nchar(est[inl]) - nchar(sub(paste0(fig, "+$"), "", est[inl]))
+  est[inl] <- substr(est[inl], 1L, nchar(est[inl]) - min(spare))
+  tail <- character(n)
+  for (k in c("se", "ci")) {
+    got <- inl & !vapply(parts, function(p) is.null(p[[k]]), logical(1))
+    if (!any(got)) {
+      next
+    }
+    v <- character(n)
+    v[got] <- vapply(parts[got], `[[`, character(1), k)
+    on <- got & nzchar(v)
+    if (identical(k, "ci") && any(on)) {
+      d <- parts[[which(got)[[1L]]]]
+      v[on] <- align_ci_strings(
+        v[on],
+        decimal_mark = decimal_mark,
+        pad_char = fig,
+        brackets = d$brackets,
+        sep = d$sep
+      )
+    } else if (any(on)) {
+      # An SE is aligned inside its parentheses; a dash takes figure
+      # spaces in their place.
+      d <- parts[[which(got)[[1L]]]]$se_brackets %||% c("(", ")")
+      num <- on & v != spicy_str("cell_undefined")
+      v[on] <- .pad_decimal_cells(v[on], logical(sum(on)), decimal_mark)
+      v[num] <- paste0(d[[1L]], v[num], d[[2L]])
+      v[on & !num] <- paste0(fig, v[on & !num], fig)
+    }
+    w <- max(0L, nchar(v[on]))
+    v[!on] <- strrep(fig, w)
+    tail <- paste0(tail, fig, v)
+  }
+  filled <- !ignore & !is.na(col_vals) & nzchar(col_vals)
+  out <- est[filled]
+  out[inl[filled]] <- paste0(out[inl[filled]], tail[filled & inl])
+  # One width for every cell, so that an engine centering them keeps the
+  # parts in line.
+  w <- nchar(out)
+  col_vals[filled] <- paste0(out, strrep(fig, max(0L, w) - w))
+  col_vals
 }
 
 # Pad one group of cells (a column, or the merged fit cells of a model)
@@ -2623,7 +2747,10 @@ build_structured_body <- function(
   meta <- struct$col_meta
   stat_cols <- .reg_test_stat_cols(meta)
   joined <- Filter(function(p) identical(p$layout, "joined"), struct$ci_pairs)
-  if (length(stat_cols) == 0L && length(joined) == 0L) {
+  in_cell <- Filter(function(nm) !is.null(meta[[nm]]$in_cell), names(meta))
+  if (
+    length(stat_cols) == 0L && length(joined) == 0L && length(in_cell) == 0L
+  ) {
     return(struct)
   }
   body <- struct$body
@@ -2652,8 +2779,86 @@ build_structured_body <- function(
     }
     drop <- c(drop, ul)
   }
+  # The statistics set in the cell of their estimate (`in_cell` of the
+  # estimate's meta, `ci_layout` / `se_layout = "inline"`): the cell
+  # prints the estimate (its stars after it), its SE between parentheses,
+  # then its interval, in `display_cells`. Each such row records its parts
+  # in its format (`parts` of `row_fmt`), which the padding aligns one by
+  # one. A reference level keeps its dash alone, a row with no statistic
+  # (a fit statistic) its own cell. The SE and the bounds leave the view.
+  for (nm in in_cell) {
+    g <- meta[[nm]]$in_cell
+    m <- meta[[nm]]
+    m$in_cell <- NULL
+    n <- nrow(body)
+    status <- .struct_cell_status(struct, nm)
+    star <- struct$stars$markers[[nm]] %||% rep("", n)
+    cell <- function(col, i, st = "", sr = "") {
+      .cell_to_string(body[[col]][[i]], i, meta[[col]], st, decimal_mark, sr)
+    }
+    est <- vapply(
+      seq_len(n),
+      function(i) cell(nm, i, status[[i]], star[[i]]),
+      character(1)
+    )
+    se <- se_bare <- ci <- character(n)
+    if (!is.null(g$se)) {
+      st_se <- .struct_cell_status(struct, g$se)
+      se <- vapply(seq_len(n), function(i) cell(g$se, i, st_se[[i]]), "")
+      se_bare <- se
+      num <- !is.na(body[[g$se]]) & !nzchar(st_se)
+      se[num] <- paste0(g$se_brackets[[1L]], se[num], g$se_brackets[[2L]])
+      drop <- c(drop, g$se)
+    }
+    if (!is.null(g$ci)) {
+      st_lo <- .struct_cell_status(struct, g$ci[[1L]])
+      st_ci <- ifelse(
+        nzchar(st_lo),
+        st_lo,
+        .struct_cell_status(struct, g$ci[[2L]])
+      )
+      cells <- .reg_ci_joined_cells(
+        body,
+        g$ci[[1L]],
+        g$ci[[2L]],
+        meta,
+        st_ci,
+        g,
+        decimal_mark
+      )
+      ci <- ifelse(
+        is.na(cells),
+        ifelse(nzchar(st_ci), spicy_str("cell_undefined"), ""),
+        cells
+      )
+      drop <- c(drop, g$ci)
+    }
+    ref <- status == "reference"
+    se[ref] <- ""
+    se_bare[ref] <- ""
+    ci[ref] <- ""
+    disp <- m$display_cells %||% rep(NA_character_, n)
+    m$row_fmt <- lapply(seq_len(n), function(i) .resolve_cell_fmt(m, i))
+    for (i in which(nzchar(se) | nzchar(ci))) {
+      p <- c(est[[i]], se[[i]], ci[[i]])
+      disp[[i]] <- paste(p[nzchar(p)], collapse = " ")
+      # The SE without its parentheses, which the padding puts back
+      # around the aligned number.
+      m$row_fmt[[i]]$parts <- list(
+        est = est[[i]],
+        se = if (!is.null(g$se)) se_bare[[i]],
+        ci = if (!is.null(g$ci)) ci[[i]],
+        se_brackets = g$se_brackets,
+        brackets = g$brackets,
+        sep = g$sep
+      )
+    }
+    m$display_cells <- if (any(!is.na(disp))) disp
+    m$display_label <- g$label
+    meta[[nm]] <- m
+  }
   struct$ci_pairs <- Filter(
-    function(p) !identical(p$layout, "joined"),
+    function(p) !isTRUE(p$layout %in% c("joined", "inline")),
     struct$ci_pairs
   )
   for (nm in stat_cols) {

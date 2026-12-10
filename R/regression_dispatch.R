@@ -299,7 +299,8 @@ output_long <- function(aligned, note = NULL) {
 ) {
   m <- col_meta[[nm]]
   if (!is.null(m)) {
-    return(m$display_label %||% nm)
+    # A cell that holds its estimate's SE or interval is headed by both.
+    return(m$in_cell$label %||% m$display_label %||% nm)
   }
   m_ll <- col_meta[[.reg_ci_sub_name(nm, .REG_CI_ROLE_LL)]]
   if (!is.null(m_ll)) {

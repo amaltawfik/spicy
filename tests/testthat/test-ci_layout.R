@@ -184,7 +184,7 @@ test_that("ci_layout is ignored with a warning when no interval is shown", {
 test_that("ci_layout accepts only the layouts it draws", {
   skip_on_cran()
   expect_error(
-    table_regression(fit_ci(), ci_layout = "inline"),
+    table_regression(fit_ci(), ci_layout = "below"),
     class = "spicy_invalid_input"
   )
 })

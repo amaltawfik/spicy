@@ -34,7 +34,8 @@ table_regression(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
-  ci_layout = c("split", "joined"),
+  ci_layout = c("split", "joined", "inline"),
+  se_layout = c("column", "inline"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -704,14 +705,40 @@ label of the interval, in \code{tinytable}, \code{gt}, \code{flextable}, \code{w
 (\code{spicy_style(ci_brackets = , ci_sep = )}). The cell is text in
 \code{excel} and in \code{data.frame}, whose column is named after the
 interval (\code{"95\% CI"}).
+\item \code{"inline"}: in the cell of its estimate, after it,
+\code{1.23 [0.98, 1.54]}, under a header made of both, \code{"B [95\% CI]"}
+(\code{"OR (95\% CI)"} under a style with parentheses), in every
+output, the console included. The cell is text in \code{excel} and in
+\code{data.frame}, whose column is named after its header. An interval
+whose estimate the table does not show keeps a column, as under
+\code{"joined"}, with a warning.
 }
-The console always prints the interval in one column, whatever the
-layout. \code{output = "long"}, \link[=tidy.spicy_regression_table]{tidy()} and
-\code{\link[=as_structured]{as_structured()}} keep the two bounds as numbers. Set on a table that
-shows no interval, it is ignored with a warning. In \code{\link[=table_stack]{table_stack()}}, a
-\code{"joined"} panel under a \code{"split"} one gets its own header row and
-its columns are matched by position, as for any panels whose columns
-differ.}
+The console prints the interval in one column under \code{"split"} and
+\code{"joined"}. The cells of \code{"joined"} and \code{"inline"} are text in every
+output: for numbers, keep \code{"split"} or use
+\link[=tidy.spicy_regression_table]{tidy()}. \code{output = "long"}, \code{tidy()}
+and \code{\link[=as_structured]{as_structured()}} keep the two bounds as numbers. Set on a table
+that shows no interval, it is ignored with a warning. In
+\code{\link[=table_stack]{table_stack()}}, a \code{"joined"} panel under a \code{"split"} one gets its own
+header row and its columns are matched by position, as for any panels
+whose columns differ.}
+
+\item{se_layout}{How a standard error is set out (\code{se}, \code{ame_se},
+\code{rmst_se}, \code{risk_diff_se}):
+\itemize{
+\item \code{"column"} (default): a column of its own.
+\item \code{"inline"}: between parentheses in the cell of its estimate,
+\code{0.52 (0.11)}, under \code{"B (SE)"}, in every output, the console
+included. With \code{ci_layout = "inline"}, the interval follows,
+\code{0.52 (0.11) [0.30, 0.74]}. The cell is text in every output, as
+in \code{excel} and \code{data.frame}: for numbers, keep \code{"column"} or use
+\link[=tidy.spicy_regression_table]{tidy()}. A standard error whose
+estimate the table does not show keeps its column, with a
+warning.
+}
+The stars of \code{stars} follow the estimate, a reference level keeps its
+dash alone. Set on a table that shows no standard error, it is
+ignored with a warning.}
 
 \item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
 bottom of the table, above the fit statistics (alone in that block

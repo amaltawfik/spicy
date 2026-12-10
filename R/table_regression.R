@@ -1409,14 +1409,39 @@
 #'       (`spicy_style(ci_brackets = , ci_sep = )`). The cell is text in
 #'       `excel` and in `data.frame`, whose column is named after the
 #'       interval (`"95% CI"`).
+#'     \item `"inline"`: in the cell of its estimate, after it,
+#'       `1.23 [0.98, 1.54]`, under a header made of both, `"B [95% CI]"`
+#'       (`"OR (95% CI)"` under a style with parentheses), in every
+#'       output, the console included. The cell is text in `excel` and in
+#'       `data.frame`, whose column is named after its header. An interval
+#'       whose estimate the table does not show keeps a column, as under
+#'       `"joined"`, with a warning.
 #'   }
-#'   The console always prints the interval in one column, whatever the
-#'   layout. `output = "long"`, [tidy()][tidy.spicy_regression_table] and
-#'   [as_structured()] keep the two bounds as numbers. Set on a table that
-#'   shows no interval, it is ignored with a warning. In [table_stack()], a
-#'   `"joined"` panel under a `"split"` one gets its own header row and
-#'   its columns are matched by position, as for any panels whose columns
-#'   differ.
+#'   The console prints the interval in one column under `"split"` and
+#'   `"joined"`. The cells of `"joined"` and `"inline"` are text in every
+#'   output: for numbers, keep `"split"` or use
+#'   [tidy()][tidy.spicy_regression_table]. `output = "long"`, `tidy()`
+#'   and [as_structured()] keep the two bounds as numbers. Set on a table
+#'   that shows no interval, it is ignored with a warning. In
+#'   [table_stack()], a `"joined"` panel under a `"split"` one gets its own
+#'   header row and its columns are matched by position, as for any panels
+#'   whose columns differ.
+#' @param se_layout How a standard error is set out (`se`, `ame_se`,
+#'   `rmst_se`, `risk_diff_se`):
+#'   \itemize{
+#'     \item `"column"` (default): a column of its own.
+#'     \item `"inline"`: between parentheses in the cell of its estimate,
+#'       `0.52 (0.11)`, under `"B (SE)"`, in every output, the console
+#'       included. With `ci_layout = "inline"`, the interval follows,
+#'       `0.52 (0.11) [0.30, 0.74]`. The cell is text in every output, as
+#'       in `excel` and `data.frame`: for numbers, keep `"column"` or use
+#'       [tidy()][tidy.spicy_regression_table]. A standard error whose
+#'       estimate the table does not show keeps its column, with a
+#'       warning.
+#'   }
+#'   The stars of `stars` follow the estimate, a reference level keeps its
+#'   dash alone. Set on a table that shows no standard error, it is
+#'   ignored with a warning.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block
 #'   when they go to the note): the first column holds the label of each
@@ -2143,7 +2168,8 @@ table_regression <- function(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
-  ci_layout = c("split", "joined"),
+  ci_layout = c("split", "joined", "inline"),
+  se_layout = c("column", "inline"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -2262,6 +2288,7 @@ table_regression <- function(
   factor_layout <- spicy_match_arg(factor_layout)
   fit_stats_layout <- spicy_match_arg(fit_stats_layout)
   ci_layout <- spicy_match_arg(ci_layout)
+  se_layout <- spicy_match_arg(se_layout)
   layout <- spicy_match_arg(layout)
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
@@ -4927,6 +4954,7 @@ table_regression <- function(
     fit_only = fit_only,
     column_labels = column_labels,
     ci_layout = ci_layout,
+    se_layout = se_layout,
     # A model shown in several column groups (a multinomial by category, a
     # selection model beside another class) takes its cell in the first.
     add_rows = .reg_add_rows_cells(
@@ -4965,6 +4993,27 @@ table_regression <- function(
       spicy_gather = .reg_gather(panel_req, "ci_layout", every = TRUE)
     )
   }
+  # So does `se_layout` on a table that shows no standard error.
+  if (
+    !identical(se_layout, "column") &&
+      !any(vapply(
+        attr(rendered, "structured")$col_meta,
+        function(m) isTRUE(m$token %in% .REG_SE_TOKENS),
+        logical(1)
+      ))
+  ) {
+    .warn_ignored(
+      "se_layout",
+      "when the table shows no standard error",
+      spicy_gather = .reg_gather(panel_req, "se_layout", every = TRUE)
+    )
+  }
+  .reg_warn_inline_orphans(
+    attr(rendered, "structured"),
+    ci_layout,
+    se_layout,
+    panel_req
+  )
   # A table of outcomes heads its label column "Outcome": its rows are
   # its outcomes (.reg_stub_header(), read by every engine).
   if (
@@ -5606,6 +5655,7 @@ table_regression <- function(
   "reference_label",
   "fit_stats_layout",
   "ci_layout",
+  "se_layout",
   "show_re",
   "re_scale",
   "re_columns",

@@ -415,7 +415,15 @@
   stub <- .stack_stub_cols(tables)
   if (shared && same_structure && identical(align, "decimal")) {
     rows <- setdiff(seq_len(n_rows), c(header_rows, outcome_rows))
-    labels_kept <- dbody[stub]
+    text_rows <- unlist(lapply(seq_len(n), function(k) {
+      panel_rows[[k]][.reg_bottom_rows(views[[k]]$body)]
+    }))
+    # A cell that holds its estimate's SE or interval (`ci_layout` /
+    # `se_layout = "inline"`) is set again from its parts, aligned part by
+    # part across the panels (`.reg_inline_compose()`).
+    in_cells <- .stack_inline_cells(tables, dcols, dkeys, panel_rows, n_rows)
+    kept <- union(as.integer(stub), which(names(dbody) %in% names(in_cells)))
+    labels_kept <- dbody[kept]
     for (dk in dkeys) {
       dbody[[dk]][rows] <- trimws(dbody[[dk]][rows])
     }
@@ -424,11 +432,20 @@
       .reg_ci_col_names(attr(tables[[1L]], "col_spec", exact = TRUE)),
       decimal_mark,
       rows = rows,
-      text_rows = unlist(lapply(seq_len(n), function(k) {
-        panel_rows[[k]][.reg_bottom_rows(views[[k]]$body)]
-      }))
+      text_rows = text_rows
     )
-    dbody[stub] <- labels_kept
+    dbody[kept] <- labels_kept
+    for (dk in names(in_cells)) {
+      p <- in_cells[[dk]]
+      dbody[[dk]][rows] <- .reg_inline_compose(
+        p$est[rows],
+        p$se[rows],
+        p$ci[rows],
+        decimal_mark,
+        text = rows %in% text_rows & .reg_is_text_cell(p$est[rows]),
+        align = align
+      )
+    }
   }
   # The two bodies of a table hold the same rows, one for one; so do the
   # two bodies of the stack.
@@ -575,6 +592,42 @@
 # same decimals. Panels whose decimals differ keep their own padding:
 # aligned together, the bounds of the narrower interval would be padded
 # inside its brackets ("[23.18 , 24.71 ]").
+# The parts of the cells that hold their estimate's SE or interval, per
+# column of the stacked console body (`dkeys`), over its `n_rows` rows:
+# each panel's (`spicy_inline_parts`, `.reg_inline_char_body()`) at its
+# rows, blank elsewhere. A column some panel cannot give its parts for is
+# left out: it keeps the alignment of each panel.
+.stack_inline_cells <- function(tables, dcols, dkeys, panel_rows, n_rows) {
+  out <- list()
+  for (j in seq_along(dkeys)) {
+    p <- list(est = character(n_rows))
+    ok <- TRUE
+    for (k in seq_along(tables)) {
+      pk <- attr(tables[[k]], "spicy_inline_parts", exact = TRUE)[[
+        dcols[[k]][j]
+      ]]
+      if (
+        is.null(pk) ||
+          length(pk$est) != length(panel_rows[[k]]) ||
+          (k > 1L && !identical(names(pk), names(p)))
+      ) {
+        ok <- FALSE
+        break
+      }
+      for (f in names(pk)) {
+        if (is.null(p[[f]])) {
+          p[[f]] <- character(n_rows)
+        }
+        p[[f]][panel_rows[[k]]] <- pk[[f]]
+      }
+    }
+    if (ok) {
+      out[[dkeys[[j]]]] <- p
+    }
+  }
+  out
+}
+
 .stack_same_structure <- function(views, tables) {
   layout <- function(k) {
     cs <- attr(tables[[k]], "col_spec", exact = TRUE)

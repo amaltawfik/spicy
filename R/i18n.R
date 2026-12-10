@@ -293,6 +293,11 @@
   # "AME" before the header of an AME column shown without `ame` ("AME p").
   header_ame_qualified = "%s %s",
   header_companion_qualified = "%s (%s)",
+  # The header of a cell that holds its estimate's SE or interval
+  # (`se_layout`, `ci_layout = "inline"`): "B (SE)", then "B (SE) [95% CI]",
+  # the brackets those of the style (holes 2 and 4).
+  header_inline_se = "%s (%s)",
+  header_inline_ci = "%s %s%s%s",
   # Exponentiated-coefficient headers, per family / link.
   header_exp_or = "OR",
   header_exp_irr = "IRR",

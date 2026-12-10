@@ -85,6 +85,7 @@ render_regression_table <- function(
   column_labels = NULL,
   add_rows = NULL,
   ci_layout = "split",
+  se_layout = "column",
   call = rlang::caller_env()
 ) {
   align <- match.arg(align)
@@ -556,17 +557,33 @@ render_regression_table <- function(
       text_rows = bottom_rows
     )
   }
+  # `ci_layout` / `se_layout = "inline"`: the SE and the interval join the
+  # cell of their estimate. The typed view keeps their columns
+  # (`col_spec`, unchanged), the console body and its spec lose them.
+  inline_groups <- if (!fit_only) {
+    .reg_inline_groups(col_spec, ci_layout, se_layout)
+  }
+  shown <- .reg_inline_char_body(
+    body,
+    col_spec,
+    inline_groups,
+    decimal_mark,
+    rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
+    text_rows = bottom_rows,
+    align = align
+  )
+  body <- shown$body
 
   attr(body, "title") <- title
   attr(body, "note") <- note
-  attr(body, "col_spec") <- col_spec
+  attr(body, "col_spec") <- shown$col_spec
   attr(body, "group_sep_rows") <- group_sep
   attr(body, "section_sep_rows") <- thr_sep
   attr(body, "align") <- align
   attr(body, "decimal_mark") <- decimal_mark
   # A fit-only table heads each column with its model: no group to span.
   attr(body, "spanners") <- if (!fit_only) {
-    build_model_spanners(body, col_spec, label_map)
+    build_model_spanners(body, shown$col_spec, label_map)
   }
 
   # ---- Structured (typed) view -------------------------------------------
@@ -604,7 +621,8 @@ render_regression_table <- function(
     re_columns = re_columns,
     fit_only = fit_only,
     add_rows = add_rows,
-    ci_layout = ci_layout
+    ci_layout = ci_layout,
+    inline_groups = inline_groups
   )
 
   body
@@ -651,6 +669,284 @@ render_regression_table <- function(
     logical(1)
   )
   vapply(col_spec[ci_cols], `[[`, character(1), "col_name")
+}
+
+# ---- ci_layout / se_layout = "inline" --------------------------------------
+
+# The tokens of a standard error, which `se_layout` sets out.
+.REG_SE_TOKENS <- c("se", "ame_se", "rmst_se", "risk_diff_se")
+
+# The statistics that `ci_layout = "inline"` and `se_layout = "inline"`
+# set in the cell of their estimate: for each estimate column (B, beta,
+# AME, RMST, risk difference, partial effect size), the SE and the
+# interval of the same model, estimate and outcome category. A statistic
+# whose estimate the table does not show keeps a column of its own. One
+# entry per estimate that takes a statistic: the columns (`anchor`, `se`,
+# `ci`, NULL when absent), the header of the cell (`label`): the
+# estimate's, then the SE's between parentheses and the interval's between
+# the brackets of the style, "B (SE) [95% CI]", each as the table heads it
+# (`column_labels` included), the category of a per-category column
+# after them; and its column name (`name`), composed alike from the
+# English headers, the model's label before it.
+.reg_inline_groups <- function(col_spec, ci_layout, se_layout) {
+  se_on <- identical(se_layout, "inline")
+  ci_on <- identical(ci_layout, "inline")
+  if ((!se_on && !ci_on) || length(col_spec) == 0L) {
+    return(list())
+  }
+  key <- vapply(
+    col_spec,
+    function(cs) {
+      paste(
+        cs$model_id,
+        cs$estimate_type,
+        cs$outcome_level %||% NA_character_,
+        sep = "\r"
+      )
+    },
+    character(1)
+  )
+  has <- function(i, f) identical(col_spec[[i]]$fields, f)
+  first <- function(idx) if (length(idx)) idx[[1L]]
+  br <- .style_ci_brackets()
+  compose <- function(est, se, ci, level, fmt) {
+    if (!is.null(se)) {
+      est <- fmt("header_inline_se", est, se)
+    }
+    if (!is.null(ci)) {
+      est <- fmt("header_inline_ci", est, br[[1L]], ci, br[[2L]])
+    }
+    if (!is.na(level)) {
+      est <- fmt("header_ame_by_category", est, level)
+    }
+    est
+  }
+  names_cs <- vapply(col_spec, `[[`, character(1), "col_name")
+  out <- list()
+  for (a in seq_along(col_spec)) {
+    if (!has(a, "estimate")) {
+      next
+    }
+    same <- which(key == key[[a]])
+    se <- if (se_on) first(same[vapply(same, has, logical(1), "se")])
+    ci <- if (ci_on) {
+      first(same[vapply(same, has, logical(1), c("ci_low", "ci_high"))])
+    }
+    if (is.null(se) && is.null(ci)) {
+      next
+    }
+    lab <- function(i, f) if (!is.null(i)) col_spec[[i]][[f]]
+    anchor <- col_spec[[a]]
+    level <- anchor$outcome_level %||% NA_character_
+    name <- compose(
+      anchor$stat_name %||% anchor$col_name,
+      lab(se, "stat_name"),
+      lab(ci, "stat_name"),
+      level,
+      .spicy_fmt_en
+    )
+    if (nzchar(anchor$model_key %||% "")) {
+      name <- .spicy_fmt_en("header_model_prefixed", anchor$model_key, name)
+    }
+    # A name taken by another column of the table takes the suffix of
+    # `make_unique_col_name()`.
+    if (name %in% names_cs[-c(a, se, ci)]) {
+      name <- make_unique_col_name(col_spec, name) # nocov
+    }
+    out[[length(out) + 1L]] <- list(
+      anchor = anchor$col_name,
+      se = lab(se, "col_name"),
+      ci = lab(ci, "col_name"),
+      label = compose(
+        anchor$stat_label %||% anchor$display_label,
+        lab(se, "stat_label"),
+        lab(ci, "stat_label"),
+        level,
+        spicy_fmt
+      ),
+      name = name
+    )
+  }
+  out
+}
+
+# A statistic that `ci_layout` / `se_layout = "inline"` would set in the
+# cell of its estimate, in a table that does not show that estimate,
+# keeps a column of its own, an interval joined: said once per table,
+# naming the columns. `struct` is the typed view of the table.
+.reg_warn_inline_orphans <- function(struct, ci_layout, se_layout, panel) {
+  meta <- struct$col_meta
+  taken <- unlist(lapply(meta, function(m) m$in_cell$se))
+  se <- character(0)
+  if (identical(se_layout, "inline")) {
+    se <- names(Filter(
+      function(m) isTRUE(m$token %in% .REG_SE_TOKENS),
+      meta
+    ))
+    se <- setdiff(se, taken)
+  }
+  ci <- character(0)
+  if (identical(ci_layout, "inline")) {
+    ci <- unlist(lapply(struct$ci_pairs, function(p) {
+      if (identical(p$layout, "joined")) p$name
+    }))
+  }
+  cols <- unique(c(
+    vapply(se, function(nm) meta[[nm]]$display_label %||% nm, character(1)),
+    vapply(
+      struct$ci_pairs[vapply(
+        struct$ci_pairs,
+        function(p) {
+          isTRUE(p$name %in% ci)
+        },
+        logical(1)
+      )],
+      function(p) p$label %||% p$name,
+      character(1)
+    )
+  ))
+  if (length(cols) == 0L) {
+    return(invisible(NULL))
+  }
+  args <- c(
+    if (length(se)) "`se_layout = \"inline\"`",
+    if (length(ci)) "`ci_layout = \"inline\"`"
+  )
+  spicy_warn(
+    c(
+      sprintf(
+        "%s: the table shows no estimate for %s to join.",
+        paste(args, collapse = " and "),
+        paste0("`", cols, "`", collapse = ", ")
+      ),
+      "i" = paste(
+        "Each keeps a column of its own; an interval prints in one cell,",
+        "as under `ci_layout = \"joined\"`."
+      )
+    ),
+    class = "spicy_ignored_arg",
+    spicy_gather = .reg_gather(panel, "inline_orphans", every = TRUE)
+  )
+}
+
+# The cells of `.reg_inline_groups()` in the console's character body:
+# the estimate, then its SE between parentheses, then its interval
+# (`.reg_inline_compose()`). `rows` are the rows aligned (the Outcome row
+# is not), `text_rows` those whose text stays out of the alignment of the
+# numbers. The SE and interval columns leave the body and `col_spec`,
+# whose estimate takes the header of the cell. The parts of each cell,
+# unaligned, stay on the body (`spicy_inline_parts`), for a stacked table
+# to align them across its panels.
+.reg_inline_char_body <- function(
+  body,
+  col_spec,
+  groups,
+  decimal_mark,
+  rows,
+  text_rows = integer(0),
+  align = "decimal"
+) {
+  if (length(groups) == 0L) {
+    return(list(body = body, col_spec = col_spec))
+  }
+  dash <- spicy_str("cell_undefined")
+  names_cs <- vapply(col_spec, `[[`, character(1), "col_name")
+  drop <- character(0)
+  parts <- list()
+  for (g in groups) {
+    p <- list(est = trimws(body[[g$anchor]]))
+    if (!is.null(g$se)) {
+      p$se <- trimws(body[[g$se]])
+      drop <- c(drop, g$se)
+    }
+    if (!is.null(g$ci)) {
+      p$ci <- trimws(body[[g$ci]])
+      drop <- c(drop, g$ci)
+    }
+    body[[g$anchor]][rows] <- .reg_inline_compose(
+      p$est[rows],
+      p$se[rows],
+      p$ci[rows],
+      decimal_mark,
+      text = rows %in% text_rows & .reg_is_text_cell(p$est[rows]),
+      align = align
+    )
+    parts[[g$anchor]] <- p
+    at <- match(g$anchor, names_cs)
+    col_spec[[at]]$display_label <- g$label
+    col_spec[[at]]$inline <- TRUE
+  }
+  keep <- !names_cs %in% drop
+  body <- body[, !names(body) %in% drop, drop = FALSE]
+  attr(body, "spicy_inline_parts") <- parts
+  list(body = body, col_spec = col_spec[keep])
+}
+
+# One column of cells that hold their estimate's SE or interval, from the
+# parts, unaligned: `est` the estimates (and the other cells of the
+# column, a fit statistic, a dash), `se` the SEs between parentheses and
+# `ci` the intervals, NULL when the cell has none; `text` marks the text
+# cells of the rows below the coefficients. Under `align = "decimal"`,
+# each part is aligned among the cells of the column (the estimates and
+# the SEs on their decimal mark, the intervals on their brackets), so the
+# parts line up down the column, and the parts follow the estimates, not
+# the widest cell of the column (a change test with its df, "12.38 (1,
+# 29)"): the room the cells with parts share on the right of their
+# estimates is taken off. Otherwise the parts are set one after the
+# other, and the engine places the cell. A reference level keeps its dash
+# alone.
+.reg_inline_compose <- function(est, se, ci, decimal_mark, text, align) {
+  dash <- spicy_str("cell_undefined")
+  ref <- est == dash
+  dec <- identical(align, "decimal")
+  pad_right <- function(v) {
+    w <- safe_glyph_width(v)
+    w[!nzchar(v)] <- 0L
+    paste0(v, strrep(" ", max(0L, w) - w))
+  }
+  if (dec) {
+    est <- .reg_align_with_text(
+      est,
+      text,
+      function(v) {
+        decimal_align_strings(v, decimal_mark = decimal_mark, df_suffix = TRUE)
+      },
+      decimal_mark = decimal_mark
+    )
+  }
+  tail <- character(length(est))
+  on <- logical(length(est))
+  for (k in c("se", "ci")) {
+    v <- list(se = se, ci = ci)[[k]]
+    if (is.null(v)) {
+      next
+    }
+    v[ref] <- ""
+    on <- on | nzchar(v)
+    # An SE goes between parentheses, aligned inside them; a dash takes
+    # spaces in their place.
+    num <- identical(k, "se") & nzchar(v) & v != dash
+    if (dec) {
+      v <- if (identical(k, "ci")) {
+        align_ci_strings(v, decimal_mark = decimal_mark)
+      } else {
+        v <- decimal_align_strings(v, decimal_mark = decimal_mark)
+        ifelse(num, paste0("(", v, ")"), paste0(" ", v, " "))
+      }
+      tail <- paste(tail, pad_right(v))
+    } else {
+      v[num] <- paste0("(", v[num], ")")
+      tail <- ifelse(nzchar(v), paste(tail, v), tail)
+    }
+  }
+  if (any(on)) {
+    if (dec) {
+      spare <- nchar(est[on]) - nchar(sub("\\s+$", "", est[on]))
+      est[on] <- substr(est[on], 1L, nchar(est[on]) - min(spare))
+    }
+    est[on] <- paste0(est[on], tail[on])
+  }
+  if (dec) pad_right(est) else est
 }
 
 # Decimal alignment of the value cells of a display body, column by
@@ -896,6 +1192,9 @@ build_column_spec <- function(
   bare_ame <- !("ame" %in% show_columns)
   for (i in seq_along(shown)) {
     shown[[i]]$col_name <- named[[i]]$col_name
+    # The same in English, for the name of a cell of several statistics.
+    shown[[i]]$stat_name <- named[[i]]$stat_label
+    shown[[i]]$model_key <- named[[i]]$model_label
     if (
       bare_ame &&
         identical(shown[[i]]$estimate_type, "ame") &&
@@ -1318,7 +1617,21 @@ build_column_spec <- function(
           model_id = m_id,
           estimate_type = desc$estimate_type,
           fields = desc$fields,
-          outcome_level = cv$outcome_level
+          outcome_level = cv$outcome_level,
+          # The header of the statistic alone, before its category, and
+          # the label of its model, from which `.reg_inline_groups()`
+          # composes the header of a cell that holds several statistics.
+          # An interval's is the interval's, "95% CI", whatever its column
+          # says ("f2 95% CI").
+          stat_label = if (
+            is.null(user_label) &&
+              identical(desc$fields, c("ci_low", "ci_high"))
+          ) {
+            ci_hdr
+          } else {
+            header_short
+          },
+          model_label = m_lbl
         )
         if (!is.null(user_label)) {
           out[[length(out)]]$user_label <- TRUE
@@ -2464,6 +2777,14 @@ build_outcome_row <- function(outcome_labels, model_ids, label_map, col_spec) {
   attributes(out)[keep] <- attributes(tbl)[keep]
   for (a in c("group_sep_rows", "section_sep_rows")) {
     attr(out, a) <- as.integer(attr(tbl, a, exact = TRUE)) + 1L
+  }
+  # The parts of the cells that hold their estimate's SE or interval follow
+  # the rows.
+  if (!is.null(attr(tbl, "spicy_inline_parts", exact = TRUE))) {
+    attr(out, "spicy_inline_parts") <- lapply(
+      attr(tbl, "spicy_inline_parts", exact = TRUE),
+      function(p) lapply(p, function(v) c("", v))
+    )
   }
   st <- attr(tbl, "structured", exact = TRUE)
   # A table of fit statistics alone rules them off from the row.
