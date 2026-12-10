@@ -247,11 +247,28 @@
   }
   # The number of nodes, once for the model, at its fitted rows.
   sd <- sqrt(pmax(.ame_re_tau2(p, p$D(p$theta), mf), 0))
-  eta <- as.numeric(stats::predict(fit, re.form = NA, type = "link"))
+  # predict() pads the rows `na.exclude` left out with NA: they are taken
+  # off again, so that every vector holds the rows of `mf`.
+  fitted_rows <- function(v) {
+    # glmmTMB keeps it on its model frame only.
+    na <- stats::na.action(fit) %||% attr(mf, "na.action")
+    v <- as.numeric(v)
+    if (inherits(na, "exclude") && length(v) == nrow(mf) + length(na)) {
+      v <- v[-as.integer(na)]
+    }
+    v
+  }
+  eta <- fitted_rows(stats::predict(fit, re.form = NA, type = "link"))
   # The quadrature averages the inverse link: the mean of the response
   # must be it (not so for a truncated, zero-inflated or ordered model,
   # whatever family the registry does not yet know).
-  mu <- as.numeric(stats::predict(fit, re.form = NA, type = "response"))
+  mu <- fitted_rows(stats::predict(fit, re.form = NA, type = "response"))
+  if (length(eta) != length(sd) || length(mu) != length(sd)) {
+    .ame_re_abort_design(
+      fit,
+      "Its predictions do not match the rows of its model frame."
+    )
+  }
   if (!isTRUE(all.equal(p$linkinv(eta), mu, tolerance = 1e-8))) {
     .ame_re_abort_design(
       fit,

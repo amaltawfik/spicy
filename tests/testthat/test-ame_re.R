@@ -1168,3 +1168,54 @@ test_that("stacked panels take `ame_re` model by model", {
   expect_length(a0, length(a))
   expect_false(isTRUE(all.equal(a0, a)))
 })
+
+test_that("na.exclude: the marginal AME of the rows fitted, as under na.omit", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("marginaleffects")
+  d <- ar_sim()
+  d$x[c(3, 40, 41, 200)] <- NA
+  fits <- list(
+    glmer = function(na) {
+      lme4::glmer(
+        yl ~ x + f + (1 | g),
+        family = binomial,
+        data = d,
+        na.action = na
+      )
+    },
+    glmmTMB = function(na) {
+      glmmTMB::glmmTMB(
+        yl ~ x + f + (1 | g),
+        family = binomial,
+        data = d,
+        na.action = na
+      )
+    }
+  )
+  for (k in names(fits)) {
+    ex <- ar_rows(fits[[k]](stats::na.exclude))
+    om <- ar_rows(fits[[k]](stats::na.omit))
+    expect_gt(nrow(om), 0L)
+    expect_equal(
+      ex[, c("estimate", "std.error")],
+      om[, c("estimate", "std.error")],
+      tolerance = 1e-10,
+      info = k
+    )
+  }
+  # Predictions that still do not match the model frame are refused.
+  fit <- lme4::glmer(
+    yl ~ x + (1 | g),
+    family = binomial,
+    data = d,
+    na.action = stats::na.exclude
+  )
+  local_mocked_bindings(predict = function(object, ...) 1:3, .package = "stats")
+  expect_error(
+    .ame_re_parts(fit),
+    "do not match the rows",
+    class = "spicy_invalid_input"
+  )
+})
