@@ -1284,15 +1284,54 @@ validate_regression_frame <- function(frame) {
 # for a class or a family the test is not attempted for.
 .warn_null_lrt_failed <- function(err) {
   spicy_warn(
-    c(
-      paste0(
-        "The LR test of the random effects is left out of the note: the ",
-        "model without random effects could not be fitted."
-      ),
-      "x" = conditionMessage(err)
-    ),
+    .once_message("null_lrt_failed", details = conditionMessage(err)),
     class = "spicy_fallback",
-    spicy_once = "null_lrt_failed"
+    spicy_once = "null_lrt_failed",
+    spicy_detail = conditionMessage(err)
+  )
+}
+
+# The text of a warning that table_regression() gives once per table
+# (`spicy_once`). `names`, the labels of the models it concerns, NULL for
+# a table of one model; `details`, the error of each of those models,
+# each distinct one said once with the models it came from.
+.once_message <- function(key, names = NULL, details = NULL) {
+  which_models <- if (is.null(names)) {
+    ""
+  } else {
+    paste0(" for ", paste(unique(names), collapse = ", "))
+  }
+  switch(
+    key,
+    null_lrt_failed = {
+      head <- paste0(
+        "The LR test of the random effects is left out of the note",
+        which_models,
+        ": the model without random effects could not be fitted."
+      )
+      if (is.null(names)) {
+        return(c(head, "x" = details[[1L]]))
+      }
+      errs <- unique(details)
+      by_err <- vapply(
+        errs,
+        function(d) {
+          paste0(paste(unique(names[details == d]), collapse = ", "), ": ", d)
+        },
+        character(1)
+      )
+      c(head, stats::setNames(by_err, rep("x", length(by_err))))
+    },
+    nakagawa_null_failed = c(
+      paste0(
+        "The R-squared of Nakagawa is left empty",
+        which_models,
+        ": the null model of ",
+        if (is.null(names)) "this model" else "a model",
+        " with an offset could not be fitted without it."
+      ),
+      "i" = "Without it the R-squared would depend on the unit of the offset."
+    )
   )
 }
 
@@ -1881,13 +1920,7 @@ validate_regression_frame <- function(frame) {
     null_model <- .nakagawa_null_fit(fit)
     if (is.null(null_model)) {
       spicy_warn(
-        c(
-          paste0(
-            "The R-squared of Nakagawa is left empty: the null model of ",
-            "this model with an offset could not be fitted without it."
-          ),
-          "i" = "Without it the R-squared would depend on the unit of the offset."
-        ),
+        .once_message("nakagawa_null_failed"),
         class = "spicy_fallback",
         spicy_once = "nakagawa_null_failed"
       )

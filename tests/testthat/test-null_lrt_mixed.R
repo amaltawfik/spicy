@@ -914,18 +914,33 @@ test_that("a failed null is said once per table, side by side or stacked", {
     family = binomial,
     data = lme4::cbpp
   )
-  local_mocked_bindings(.rhs_on_frame = function(...) quote(no_such_column))
+  # Two models, two different errors: one warning names both models and
+  # keeps each error with its model.
+  local_mocked_bindings(
+    .rhs_on_frame = function(rhs, ...) {
+      if ("period" %in% all.vars(rhs)) quote(col_a) else quote(col_b)
+    }
+  )
   for (layout in c("columns", "stacked")) {
-    n <- 0L
+    msgs <- character()
     withCallingHandlers(
       table_regression(list(m1, m2), layout = layout),
       spicy_fallback = function(w) {
-        n <<- n + 1L
+        msgs <<- c(msgs, conditionMessage(w))
         invokeRestart("muffleWarning")
       }
     )
-    expect_identical(n, 1L, info = layout)
+    expect_length(msgs, 1L)
+    expect_match(msgs, "note for Model 1, Model 2:", fixed = TRUE)
+    expect_match(msgs, "Model 1: [^\n]*col_a")
+    expect_match(msgs, "Model 2: [^\n]*col_b")
   }
+  # One model: the text names none.
+  expect_warning(
+    table_regression(m1),
+    "left out of the note: the model without",
+    class = "spicy_fallback"
+  )
 })
 
 test_that("no warning where the LR test is not attempted", {

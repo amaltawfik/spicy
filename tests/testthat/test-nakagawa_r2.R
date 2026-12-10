@@ -902,15 +902,16 @@ test_that("an R^2 left empty for want of a null is said once per table", {
   m2 <- fit_with("ArrivalTime")
   local_mocked_bindings(.nakagawa_null_fit = function(...) NULL)
   for (layout in c("columns", "stacked")) {
-    n <- 0L
+    msgs <- character()
     withCallingHandlers(
       table_regression(list(m1, m2), layout = layout),
       spicy_fallback = function(w) {
-        n <<- n + 1L
+        msgs <<- c(msgs, conditionMessage(w))
         invokeRestart("muffleWarning")
       }
     )
-    expect_identical(n, 1L, info = layout)
+    expect_length(msgs, 1L)
+    expect_match(msgs, "left empty for Model 1, Model 2:", fixed = TRUE)
   }
 })
 

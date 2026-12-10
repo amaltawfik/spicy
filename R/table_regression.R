@@ -3267,11 +3267,16 @@ table_regression <- function(
   .partial_state$type <- partial_type
   on.exit(.partial_state$type <- partial_type_before, add = TRUE)
   # A warning of a frame that carries `spicy_once` is held and given once
-  # per table, after the frames (and once per stacked table, gathered).
+  # per table, after the frames, naming its models when the table has
+  # several (and once per stacked table, gathered).
   once <- list()
   hold_once <- function(w) {
-    if (!is.null(w$spicy_once)) {
-      once[[w$spicy_once]] <<- once[[w$spicy_once]] %||% w
+    key <- w$spicy_once
+    if (!is.null(key)) {
+      rec <- once[[key]] %||% list(cnd = w, idx = integer(), details = NULL)
+      rec$idx <- c(rec$idx, i)
+      rec$details <- c(rec$details, w$spicy_detail %||% NA_character_)
+      once[[key]] <<- rec
       invokeRestart("muffleWarning")
     }
   }
@@ -3581,9 +3586,26 @@ table_regression <- function(
       )
     }
   }
-  for (held in once) {
-    held$spicy_gather <- .reg_gather(panel_req, held$spicy_once)
-    warning(held)
+  for (key in names(once)) {
+    held <- once[[key]]
+    if (is.null(panel_req) && n_models == 1L) {
+      warning(held$cnd)
+    } else {
+      # The key is bound now: a stacked table builds the text later.
+      once_build <- local({
+        k <- key
+        function(it) .once_message(k, it$names, it$details)
+      })
+      once_items <- list(
+        names = .model_display_names(models, panel_req)[held$idx],
+        details = held$details
+      )
+      spicy_warn(
+        once_build(once_items),
+        class = "spicy_fallback",
+        spicy_gather = .reg_gather(panel_req, key, once_items, once_build)
+      )
+    }
   }
 
   # A model that reaches the renderer with no rows at all cannot produce
