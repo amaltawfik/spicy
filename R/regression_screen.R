@@ -284,40 +284,117 @@
 )
 
 
-# The `weights` of a bundle: the name of a numeric column of `data`, NULL
-# without weights. The column is given as in the descriptive tables (its
-# name, unquoted or as a string); its values are checked as they check
+# The `weights` of a bundle: the name of one numeric column of `data`,
+# NULL without weights. The column is selected as `exposure` is: its
+# name, unquoted or as a string, a string held in an object, or
+# `all_of()`. Its values are checked as the descriptive tables check
 # them. A missing weight takes its row out of the models, as `lm()`,
 # `glm()` and `coxph()` do. A vector that is no column is refused: the
 # call of each model names the column, and the note reads it there.
 .screen_weights_column <- function(quo, data, call = rlang::caller_env()) {
-  w <- resolve_weights_argument(quo, data, "weights", call = call)
-  if (is.null(w)) {
+  if (rlang::quo_is_null(quo)) {
     return(NULL)
   }
-  # The name, data first, without tidyselect: an external numeric vector
-  # would be read there as positions.
+  hint <- "Add the weights to `data` and name the column: `weights = w`."
   expr <- rlang::quo_get_expr(quo)
-  name <- if (
-    rlang::is_symbol(expr) && rlang::as_string(expr) %in% names(data)
-  ) {
-    rlang::as_string(expr)
-  } else {
-    val <- .selection_probe(quo, data)$value
-    if (is.character(val) && length(val) == 1L) val
+  if (!(rlang::is_symbol(expr) && rlang::as_string(expr) %in% names(data))) {
+    # Evaluated outside the data first: NULL held in an object means no
+    # weights, and a vector of values is no column (tidyselect would read
+    # numbers as positions).
+    probe <- .selection_probe(quo, data)
+    if (probe$ok && is.null(probe$value)) {
+      return(NULL)
+    }
+    if (probe$ok && !is.character(probe$value)) {
+      spicy_abort(
+        c(
+          "`weights` must name a column of `data`, not hold values.",
+          "i" = hint
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
   }
-  if (is.null(name)) {
+  name <- tryCatch(
+    resolve_single_column_selection(quo, data, "weights", call = call),
+    error = function(e) {
+      if (inherits(e, "spicy_missing_column")) {
+        stop(e)
+      }
+      spicy_abort(
+        c(
+          sprintf(
+            "`weights` must name one column of `data`, not `%s`.",
+            deparse1(expr)
+          ),
+          "i" = hint
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+  )
+  w <- data[[name]]
+  .check_integer64(w, "`weights`", call = call)
+  if (!is.numeric(w)) {
     spicy_abort(
-      c(
-        "`weights` must name a column of `data`.",
-        "i" = "Add the weights to `data` and name the column: `weights = w`."
+      sprintf(
+        "`weights` must be a numeric column; `%s` is %s.",
+        name,
+        .screen_class_phrase(w)
       ),
       class = "spicy_invalid_input",
       call = call
     )
   }
-  .check_weights_values(w, call = call)
+  .check_weights_values(as.vector(unclass(w)), call = call)
   name
+}
+
+.screen_class_phrase <- function(x) {
+  cls <- class(x)[1L]
+  sprintf("%s `%s`", if (grepl("^[aeiou]", cls)) "an" else "a", cls)
+}
+
+# Weights of 0 under a Cox model: coxph() refuses them, and dropping the
+# rows here would change the table silently. Refused up front, with the
+# count, before any model is fitted.
+.screen_refuse_zero_weights <- function(
+  data,
+  weights_name,
+  is_cox,
+  call = rlang::caller_env()
+) {
+  if (is.null(weights_name) || !is_cox) {
+    return(invisible(NULL))
+  }
+  n0 <- sum(data[[weights_name]] == 0, na.rm = TRUE)
+  if (n0 > 0L) {
+    spicy_abort(
+      c(
+        sprintf(
+          "The `weights` column `%s` has %d row%s of weight 0, which a Cox model refuses.",
+          weights_name,
+          n0,
+          if (n0 == 1L) "" else "s"
+        ),
+        "i" = "Drop those rows from `data`, or give them a positive weight."
+      ),
+      class = "spicy_invalid_data",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+# The rows a bundle's models use, for the note of `complete_cases`: the
+# complete rows, less those of weight 0, which `nobs()` does not count.
+.screen_n_used <- function(data, weights_name) {
+  if (is.null(weights_name)) {
+    return(nrow(data))
+  }
+  sum(data[[weights_name]] > 0, na.rm = TRUE)
 }
 
 # A survival outcome of a Cox screen: a `Surv(time, status)` expression,
@@ -394,7 +471,9 @@
 }
 
 # .screen_fit(), its failure refused with `failed` as the headline and
-# the error of the fitting function below it.
+# the error of the fitting function below it. The warnings of the
+# fitting function go to `log` under `who` (.screen_warning_log()),
+# which says each one once for the whole table.
 .screen_fit_or_abort <- function(
   rhs_names,
   response,
@@ -403,17 +482,78 @@
   family,
   failed,
   weights = NULL,
+  log = NULL,
+  who = NA_character_,
   call = rlang::caller_env()
 ) {
-  tryCatch(
-    .screen_fit(rhs_names, response, method, data, family, weights),
-    error = function(e) {
-      spicy_abort(
-        c(failed, "x" = conditionMessage(e)),
-        class = "spicy_invalid_data",
-        call = call
-      )
+  fit <- withCallingHandlers(
+    tryCatch(
+      .screen_fit(rhs_names, response, method, data, family, weights),
+      error = function(e) {
+        spicy_abort(
+          c(failed, "x" = conditionMessage(e)),
+          class = "spicy_invalid_data",
+          call = call
+        )
+      }
+    ),
+    warning = function(w) {
+      if (!is.null(log)) {
+        log$msg <- c(log$msg, conditionMessage(w))
+        log$who <- c(log$who, who)
+        invokeRestart("muffleWarning")
+      }
     }
+  )
+  fit
+}
+
+# The warnings of a bundle's fits, gathered by .screen_fit_or_abort() and
+# said once each, with the models that raised them: `describe` turns the
+# `who` of those models into the sentence that names them.
+.screen_warning_log <- function() {
+  log <- new.env(parent = emptyenv())
+  log$msg <- character()
+  log$who <- character()
+  log
+}
+
+.screen_emit_fit_warnings <- function(log, describe) {
+  for (m in unique(log$msg)) {
+    spicy_warn(
+      c(m, "i" = describe(unique(log$who[log$msg == m]))),
+      class = c("spicy_fit_warning", "spicy_passthrough")
+    )
+  }
+  invisible(NULL)
+}
+
+# "`a`", "`a` and `b`", "`a`, `b` and `c`".
+.screen_join_names <- function(x) {
+  x <- sprintf("`%s`", x)
+  n <- length(x)
+  if (n < 2L) {
+    return(x)
+  }
+  paste(paste(x[-n], collapse = ", "), x[n], sep = " and ")
+}
+
+# The models of a bundle as a refusal names them: their class and the
+# function that fitted them.
+.screen_function <- function(bundle) {
+  if (inherits(bundle, "spicy_uv_screen")) {
+    "table_regression_uv"
+  } else {
+    "table_regression_outcomes"
+  }
+}
+
+.screen_models_label <- function(bundle) {
+  cls <- unique(vapply(bundle$fits, function(f) class(f)[1L], character(1)))
+  sprintf(
+    "the %s models of `%s()`",
+    .screen_join_names(cls),
+    .screen_function(bundle)
   )
 }
 

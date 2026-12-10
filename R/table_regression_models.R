@@ -1069,6 +1069,9 @@
 # (?table_regression_robust for a tobit), ?table_regression for a class
 # whose family has no page of its own.
 .reg_help_page <- function(fit) {
+  if (inherits(fit, "spicy_screen")) {
+    return(paste0("?", .screen_function(fit)))
+  }
   reg <- .supported_models_registry()
   fam <- reg$family[match(.reg_registry_class(fit), reg$class)]
   page <- if (is.na(fam)) NA_character_ else unname(.REG_FAMILY_PAGE[fam])

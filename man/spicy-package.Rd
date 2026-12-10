@@ -424,7 +424,13 @@ and re-emitted under the spicy taxonomy.
 compiling the PDF of \code{\link[=code_book]{code_book()}}, which it still wrote;
 the condition carries its messages in \code{stderr}. Signaled
 together with \code{spicy_passthrough}.
-\item \code{spicy_summary_failed} -- [varlist()] could not
+\item \code{spicy_fit_warning} -- a warning of the fitting
+function (\code{lm()}, \code{glm()}, \code{coxph()}) raised while
+\code{\link[=table_regression_uv]{table_regression_uv()}} or \code{\link[=table_regression_outcomes]{table_regression_outcomes()}} fitted
+its models, said once per table with the models that raised
+it; its message starts with the fitting function's own.
+Signaled together with \code{spicy_passthrough}.
+\item \code{spicy_summary_failed} -- \code{\link[=varlist]{varlist()}} could not
 summarize one column; the rest of the table is fine.
 \item \code{spicy_renamed_sheet} -- \code{excel_append = TRUE} added
 the table to a workbook that already has a sheet of the

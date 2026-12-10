@@ -412,6 +412,12 @@
 #'         compiling the PDF of [code_book()], which it still wrote;
 #'         the condition carries its messages in `stderr`. Signaled
 #'         together with \code{spicy_passthrough}.
+#'       \item \code{spicy_fit_warning} -- a warning of the fitting
+#'         function (`lm()`, `glm()`, `coxph()`) raised while
+#'         [table_regression_uv()] or [table_regression_outcomes()] fitted
+#'         its models, said once per table with the models that raised
+#'         it; its message starts with the fitting function's own.
+#'         Signaled together with \code{spicy_passthrough}.
 #'       \item \code{spicy_summary_failed} -- [varlist()] could not
 #'         summarize one column; the rest of the table is fine.
 #'       \item \code{spicy_renamed_sheet} -- `excel_append = TRUE` added

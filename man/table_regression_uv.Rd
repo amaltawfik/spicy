@@ -132,8 +132,10 @@ meaningful for a screen and are refused. \code{cluster} must be a
 single vector with one value per row of \code{data}; it is aligned to
 each fit's own estimation sample automatically.}
 
-\item{weights}{Optional weights: a numeric column of \code{data}, unquoted
-or as a string (\code{weights = w}, \code{weights = "w"}), given to every
+\item{weights}{Optional weights: one numeric column of \code{data},
+unquoted, as a string, or as a string held in an object
+(\code{weights = w}, \code{weights = "w"}, \code{weights = all_of(wcol)}), given to
+every
 model. The column is not part of the \code{predictors} selection. A
 vector that is no column of \code{data} is an error: add it to \code{data}
 first, since each model's call names the column. See \emph{Weights}.}
@@ -239,11 +241,15 @@ survey data, fit each model on the design (\code{survey::svyglm()},
 \code{survey::svycoxph()}) and pass the models to \code{\link[=table_regression]{table_regression()}}; the
 \verb{_svy} tables, such as \code{\link[=table_continuous_svy]{table_continuous_svy()}}, describe a design.
 
-A missing weight takes its row out of the models, and out of the
-common sample under \code{complete_cases = TRUE}. A row of zero weight stays
-in the fit of \code{lm()} and \code{glm()} but is not counted in \code{n}, as
-\code{\link[stats:nobs]{stats::nobs()}} does; \code{coxph()} refuses it. A negative or infinite
-weight is an error.
+\code{n}, and the events and totals of \code{"n_events"}, count the rows a model
+uses, never the sum of the weights. A missing weight takes its row out
+of the models, and out of the common sample under
+\code{complete_cases = TRUE}. A row of zero weight stays in the fit of
+\code{lm()} and \code{glm()} but is not counted in \code{n}, as \code{\link[stats:nobs]{stats::nobs()}} does,
+nor in the common N of the note. Under \code{method = "coxph"} a weight of 0
+is an error before any model is fitted, since \code{coxph()} refuses it:
+drop those rows from \code{data} or give them a positive weight. A negative
+or infinite weight is an error.
 }
 
 \section{Variance explained}{

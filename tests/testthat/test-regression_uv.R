@@ -1879,7 +1879,7 @@ test_that("weighted glm and coxph rows equal the fits with the same weights", {
   expect_match(attr(cx, "note"), "Weights: w.", fixed = TRUE)
 })
 
-test_that("missing and zero weights leave n, and complete_cases counts the weights", {
+test_that("missing and zero weights leave n, and complete_cases counts the rows used", {
   skip_on_cran()
   d <- .uv_weighted()
   d$w[1:5] <- NA
@@ -1902,12 +1902,16 @@ test_that("missing and zero weights leave n, and complete_cases counts the weigh
     complete_cases = TRUE,
     multivariable = FALSE
   )
+  # The common N is the n of the models: rows of weight 0 are not used.
   keep <- stats::complete.cases(d[, c("wellbeing_score", "age", "bmi", "w")])
+  n_used <- sum(keep & d$w > 0)
   expect_match(
     attr(cc, "note"),
-    sprintf("%d common complete cases", sum(keep)),
+    sprintf("%d common complete cases", n_used),
     fixed = TRUE
   )
+  ca <- attr(cc, "spicy_long")
+  expect_identical(unique(ca$n_obs[!is.na(ca$n_obs)]), as.numeric(n_used))
 })
 
 test_that("weights are refused when they are no column, negative, or a role", {
@@ -1941,7 +1945,7 @@ test_that("weights are refused when they are no column, negative, or a role", {
     multivariable = FALSE
   )
   expect_identical(unique(broom::tidy(ev)$term), "age")
-  # coxph refuses a zero weight; the screen says which fit failed.
+  # A weight of 0 under coxph is refused before any fit.
   skip_if_not_installed("survival")
   lu <- survival::lung
   lu$w <- rep(c(0, 1), length.out = nrow(lu))
@@ -1954,5 +1958,145 @@ test_that("weights are refused when they are no column, negative, or a role", {
       weights = w
     ),
     class = "spicy_invalid_data"
+  )
+})
+
+test_that("weights are selected as one column, in every form", {
+  skip_on_cran()
+  d <- .uv_weighted()
+  uv <- function(...) {
+    table_regression_uv(
+      d,
+      outcome = wellbeing_score,
+      predictors = c(age, sex),
+      output = "long",
+      ...
+    )
+  }
+  ref <- uv(weights = w)
+  wn <- "w"
+  for (tbl in list(
+    uv(weights = "w"),
+    uv(weights = wn),
+    uv(weights = all_of(wn))
+  )) {
+    expect_identical(tbl$estimate, ref$estimate)
+    expect_match(attr(tbl, "note"), "Weights: w.", fixed = TRUE)
+  }
+  w_null <- NULL
+  expect_identical(uv(weights = w_null)$estimate, uv()$estimate)
+  expect_error(uv(weights = ww), "\"ww\"", class = "spicy_missing_column")
+  expect_error(uv(weights = "ww"), "\"ww\"", class = "spicy_missing_column")
+  d$wchr <- as.character(d$w)
+  expect_error(uv(weights = wchr), "`wchr` is a `character`", fixed = TRUE)
+  expect_error(uv(weights = sex), "`sex` is a `factor`", fixed = TRUE)
+  expect_error(
+    uv(weights = c("w", "wi")),
+    "must name one column",
+    class = "spicy_invalid_input"
+  )
+  ww <- d$w
+  expect_error(
+    uv(weights = ww),
+    "not hold values",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    uv(weights = 2),
+    "not hold values",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    uv(weights = w * 2),
+    "must name one column",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("the note names the weights column of every model, whatever its values", {
+  skip_on_cran()
+  d <- .uv_weighted()
+  d$w1 <- 1
+  tbl <- table_regression_uv(
+    d,
+    outcome = wellbeing_score,
+    predictors = c(age, sex),
+    weights = w1
+  )
+  note <- attr(tbl, "note")
+  expect_match(note, "Linear regression models. Weights: w1.", fixed = TRUE)
+  expect_no_match(note, "Univariable: Weights", fixed = TRUE)
+})
+
+test_that("a weight of 0 under coxph is refused before any fit, with its count", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lu <- survival::lung
+  lu$w <- 1
+  lu$w[c(2, 5)] <- 0
+  expect_error(
+    table_regression_uv(
+      lu,
+      outcome = Surv(time, status),
+      predictors = c(age, sex),
+      method = "coxph",
+      weights = w
+    ),
+    "`w` has 2 rows of weight 0",
+    fixed = TRUE,
+    class = "spicy_invalid_data"
+  )
+})
+
+test_that("a fitting warning is said once, with the models that raised it", {
+  skip_on_cran()
+  d <- .uv_weighted()
+  ws <- list()
+  withCallingHandlers(
+    table_regression_uv(
+      d,
+      outcome = smoking,
+      predictors = c(age, sex),
+      method = "glm",
+      weights = w
+    ),
+    warning = function(w) {
+      ws[[length(ws) + 1L]] <<- w
+      invokeRestart("muffleWarning")
+    }
+  )
+  fw <- Filter(function(w) inherits(w, "spicy_fit_warning"), ws)
+  expect_length(fw, 1L)
+  expect_match(
+    conditionMessage(fw[[1L]]),
+    "Raised by the univariable models of `age` and `sex`, and by the multivariable model.",
+    fixed = TRUE
+  )
+  expect_identical(
+    .uv_warning_models(c("age", NA)),
+    "Raised by the univariable model of `age`, and by the multivariable model."
+  )
+  expect_identical(
+    .uv_warning_models(NA_character_),
+    "Raised by the multivariable model."
+  )
+})
+
+test_that("a refused vcov names the models and the function, not the bundle", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lu <- survival::lung[!is.na(survival::lung$inst), ]
+  expect_error(
+    table_regression_uv(
+      lu,
+      outcome = Surv(time, status),
+      predictors = c(age, sex),
+      method = "coxph",
+      cluster = lu$inst,
+      vcov = "CR1"
+    ),
+    "the `coxph` models of `table_regression_uv()`",
+    fixed = TRUE,
+    class = "spicy_unsupported_vcov"
   )
 })

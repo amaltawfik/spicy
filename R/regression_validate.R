@@ -1592,13 +1592,16 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           )
         }
       }
+      # A bundle of fits is named by its models and the function that
+      # fitted them, never by its internal class.
+      what <- if (inherits(models[[i]], "spicy_screen")) {
+        .screen_models_label(models[[i]])
+      } else {
+        sprintf("`%s` models", class(models[[i]])[1L])
+      }
       spicy_abort(
         c(
-          sprintf(
-            "`vcov = \"%s\"` is not available for `%s` models.",
-            vt,
-            class(models[[i]])[1L]
-          ),
+          sprintf("`vcov = \"%s\"` is not available for %s.", vt, what),
           "i" = why,
           "i" = paste(
             .vcov_supports_sentence(models[[i]]),

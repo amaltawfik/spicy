@@ -1401,9 +1401,18 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
 # fit writes its weights in the formula, `y | weights(w) ~ x`.
 .reg_weights_text <- function(fit) {
   # A bundle of fits (table_regression_uv(), table_regression_outcomes())
-  # fits every model with the same weights: those of its first fit.
+  # fits every model with the same weights column, which it keeps. The
+  # note names it whatever its values: the user gave it.
   if (inherits(fit, "spicy_screen")) {
-    return(.reg_weights_text(fit$fits[[1L]]))
+    if (is.null(fit$weights)) {
+      return(NA_character_)
+    }
+    return(.reg_call_expr_text(as.name(fit$weights)))
+  }
+  # The multivariable model of table_regression_uv() carries the column.
+  screen_w <- attr(fit, "spicy_weights", exact = TRUE)
+  if (!is.null(screen_w)) {
+    return(.reg_call_expr_text(as.name(screen_w)))
   }
   if (is.null(fit) || .is_design_fit(fit) || inherits(fit, c("lme", "gls"))) {
     return(NA_character_)

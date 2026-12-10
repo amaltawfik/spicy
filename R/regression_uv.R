@@ -55,11 +55,15 @@
 #' `survey::svycoxph()`) and pass the models to [table_regression()]; the
 #' `_svy` tables, such as [table_continuous_svy()], describe a design.
 #'
-#' A missing weight takes its row out of the models, and out of the
-#' common sample under `complete_cases = TRUE`. A row of zero weight stays
-#' in the fit of `lm()` and `glm()` but is not counted in `n`, as
-#' [stats::nobs()] does; `coxph()` refuses it. A negative or infinite
-#' weight is an error.
+#' `n`, and the events and totals of `"n_events"`, count the rows a model
+#' uses, never the sum of the weights. A missing weight takes its row out
+#' of the models, and out of the common sample under
+#' `complete_cases = TRUE`. A row of zero weight stays in the fit of
+#' `lm()` and `glm()` but is not counted in `n`, as [stats::nobs()] does,
+#' nor in the common N of the note. Under `method = "coxph"` a weight of 0
+#' is an error before any model is fitted, since `coxph()` refuses it:
+#' drop those rows from `data` or give them a positive weight. A negative
+#' or infinite weight is an error.
 #'
 #' # Variance explained
 #' `show_columns = c("n", "b", "ci", "p", "r2")` adds an
@@ -143,8 +147,10 @@
 #'   ALL models to the rows complete on outcome + every predictor
 #'   (common-sample comparison); the reduction is disclosed in the
 #'   table note.
-#' @param weights Optional weights: a numeric column of `data`, unquoted
-#'   or as a string (`weights = w`, `weights = "w"`), given to every
+#' @param weights Optional weights: one numeric column of `data`,
+#'   unquoted, as a string, or as a string held in an object
+#'   (`weights = w`, `weights = "w"`, `weights = all_of(wcol)`), given to
+#'   every
 #'   model. The column is not part of the `predictors` selection. A
 #'   vector that is no column of `data` is an error: add it to `data`
 #'   first, since each model's call names the column. See *Weights*.
@@ -509,6 +515,12 @@ table_regression_uv <- function(
     data <- cc$data
     dots$cluster <- cc$cluster
   }
+  .screen_refuse_zero_weights(
+    data,
+    weights_name,
+    identical(method, "coxph"),
+    call = uv_env
+  )
 
   # Linear screen on a categorical outcome: a two-level one is fitted as
   # a linear probability model, more than two observed levels are
@@ -525,6 +537,7 @@ table_regression_uv <- function(
     paste0("`", outcome_name, "`")
   }
   fits <- vector("list", length(pred_names))
+  fit_log <- .screen_warning_log()
   for (k in seq_along(pred_names)) {
     fits[[k]] <- .screen_fit_or_abort(
       pred_names[k],
@@ -537,6 +550,8 @@ table_regression_uv <- function(
         pred_names[k]
       ),
       weights = weights_name,
+      log = fit_log,
+      who = pred_names[k],
       call = uv_env
     )
   }
@@ -548,7 +563,8 @@ table_regression_uv <- function(
       outcome = outcome_name,
       predictors = pred_names,
       complete_cases = isTRUE(complete_cases),
-      n_data = nrow(data)
+      n_data = .screen_n_used(data, weights_name),
+      weights = weights_name
     ),
     # `spicy_screen` is the parent of every bundle of fits a function
     # builds itself: the branches that hold for any bundle test it.
@@ -565,8 +581,12 @@ table_regression_uv <- function(
       family,
       failed = "The multivariable model failed to fit.",
       weights = weights_name,
+      log = fit_log,
       call = uv_env
     )
+    # The note names the weights column of the multivariable model as it
+    # names the bundle's, whatever its values.
+    attr(fit_multi, "spicy_weights") <- weights_name
     models$Multivariable <- fit_multi
     # The multivariable fit goes through the ordinary single-model path,
     # whose contract wants one cluster value per row of ITS estimation
@@ -580,6 +600,7 @@ table_regression_uv <- function(
       dots$cluster <- list(dots$cluster, cl_multi)
     }
   }
+  .screen_emit_fit_warnings(fit_log, .uv_warning_models)
   # Stamp the captured column name (subsetting stripped attributes).
   dots$cluster <- .screen_stamp_cluster(dots$cluster, cluster_name)
 
@@ -661,6 +682,23 @@ table_regression_uv <- function(
     return(paste(sub("[(].*$", "", family$family), "regression"))
   }
   lowercase_first(glm_prefix)
+}
+
+# The models that raised a fitting warning, for .screen_emit_fit_warnings():
+# the predictors of the univariable models, NA for the multivariable one.
+.uv_warning_models <- function(who) {
+  uni <- who[!is.na(who)]
+  parts <- c(
+    if (length(uni) > 0L) {
+      sprintf(
+        "the univariable model%s of %s",
+        if (length(uni) > 1L) "s" else "",
+        .screen_join_names(uni)
+      )
+    },
+    if (anyNA(who)) "the multivariable model"
+  )
+  sprintf("Raised by %s.", paste(parts, collapse = ", and by "))
 }
 
 

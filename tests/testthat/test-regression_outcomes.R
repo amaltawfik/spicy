@@ -1733,3 +1733,170 @@ test_that("survival outcomes are refused in any other form", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("weights are selected as one column, in every form", {
+  skip_on_cran()
+  d <- .oc_soc()
+  d$w <- rep(c(1, 2, 3), length.out = nrow(d))
+  oc <- function(data = d, ...) {
+    table_regression_outcomes(
+      data,
+      outcomes = c(bmi, wellbeing_score),
+      exposure = age,
+      output = "long",
+      ...
+    )
+  }
+  ref <- oc(weights = w)
+  wn <- "w"
+  d$wi <- as.integer(d$w)
+  d$wl <- haven::labelled(d$w, label = "Weight")
+  d[["my w"]] <- d$w
+  d$data <- d$w
+  d$f <- d$w
+  d$weights <- d$w
+  for (tbl in list(
+    oc(weights = "w"),
+    oc(weights = wn),
+    oc(weights = all_of(wn)),
+    oc(weights = wi),
+    oc(weights = wl),
+    oc(weights = `my w`),
+    oc(weights = data),
+    oc(weights = f),
+    oc(weights = weights),
+    oc(data = dplyr::group_by(tibble::as_tibble(d), sex), weights = w)
+  )) {
+    expect_identical(tbl$estimate, ref$estimate)
+  }
+  expect_match(
+    attr(oc(weights = `my w`), "note"),
+    "Weights: my w.",
+    fixed = TRUE
+  )
+  w_null <- NULL
+  expect_identical(oc(weights = w_null)$estimate, oc()$estimate)
+  expect_error(oc(weights = ww), "\"ww\"", class = "spicy_missing_column")
+  expect_error(oc(weights = sex), "`sex` is a `factor`", fixed = TRUE)
+  d$wlog <- TRUE
+  expect_error(oc(weights = wlog), "`wlog` is a `logical`", fixed = TRUE)
+  ww <- d$w
+  expect_error(
+    oc(weights = ww),
+    "not hold values",
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    oc(weights = c(w, wi)),
+    "must name one column",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("weights: the note names the column, and the common N counts the rows used", {
+  skip_on_cran()
+  d <- .oc_soc()
+  # Weights all 1 in the first model's rows: the column is still named.
+  d$wv <- ifelse(d$sex == "Male", 1, 3)
+  d$y1 <- ifelse(d$sex == "Male", d$bmi, NA)
+  tbl <- table_regression_outcomes(
+    d,
+    outcomes = c(y1, wellbeing_score),
+    exposure = age,
+    weights = wv
+  )
+  expect_match(.oc_note(tbl), "fitted separately. Weights: wv.", fixed = TRUE)
+  d$wz <- rep(c(1, 2, 3), length.out = nrow(d))
+  d$wz[1:40] <- 0
+  cc <- table_regression_outcomes(
+    d,
+    outcomes = c(bmi, wellbeing_score),
+    exposure = age,
+    weights = wz,
+    complete_cases = TRUE
+  )
+  keep <- stats::complete.cases(d[, c("bmi", "wellbeing_score", "age", "wz")])
+  n_used <- sum(keep & d$wz > 0)
+  expect_match(
+    .oc_note(cc),
+    sprintf("%d common complete cases", n_used),
+    fixed = TRUE
+  )
+  ca <- attr(cc, "spicy_long")
+  expect_identical(unique(ca$n_obs[!is.na(ca$n_obs)]), as.numeric(n_used))
+})
+
+test_that("weights: a weight of 0 under coxph is refused before any fit", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- survival::mgus2
+  d$w <- 1
+  d$w[1:3] <- 0
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = list(Death = Surv(futime, death), Prog = Surv(ptime, pstat)),
+      exposure = sex,
+      method = "coxph",
+      weights = w
+    ),
+    "`w` has 3 rows of weight 0",
+    fixed = TRUE,
+    class = "spicy_invalid_data"
+  )
+})
+
+test_that("a fitting warning is said once, with the outcomes that raised it", {
+  skip_on_cran()
+  d <- .oc_soc()
+  d$w <- rep(c(0.5, 1.5), length.out = nrow(d))
+  ws <- list()
+  withCallingHandlers(
+    table_regression_outcomes(
+      d,
+      outcomes = c(smoking, physical_activity),
+      exposure = age,
+      method = "glm",
+      weights = w
+    ),
+    warning = function(w) {
+      ws[[length(ws) + 1L]] <<- w
+      invokeRestart("muffleWarning")
+    }
+  )
+  fw <- Filter(function(w) inherits(w, "spicy_fit_warning"), ws)
+  expect_length(fw, 1L)
+  expect_match(
+    conditionMessage(fw[[1L]]),
+    "Raised by the models for `smoking` and `physical_activity`.",
+    fixed = TRUE
+  )
+  expect_identical(.screen_join_names("a"), "`a`")
+  expect_identical(.screen_join_names(c("a", "b", "c")), "`a`, `b` and `c`")
+})
+
+test_that("a refused vcov names the models and the function, not the bundle", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- survival::mgus2
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = list(Death = Surv(futime, death), Prog = Surv(ptime, pstat)),
+      exposure = sex,
+      method = "coxph",
+      cluster = d$id,
+      vcov = "CR1"
+    ),
+    "the `coxph` models of `table_regression_outcomes()`",
+    fixed = TRUE,
+    class = "spicy_unsupported_vcov"
+  )
+  expect_identical(
+    .reg_help_page(structure(
+      list(),
+      class = c("spicy_outcomes_screen", "spicy_screen")
+    )),
+    "?table_regression_outcomes"
+  )
+})

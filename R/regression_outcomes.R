@@ -91,11 +91,15 @@
 #' `survey::svycoxph()`) and pass the models to [table_regression()]; the
 #' `_svy` tables, such as [table_continuous_svy()], describe a design.
 #'
-#' A missing weight takes its row out of the models, and out of the
-#' common sample under `complete_cases = TRUE`. A row of zero weight stays
-#' in the fit of `lm()` and `glm()` but is not counted in `n`, as
-#' [stats::nobs()] does; `coxph()` refuses it. A negative or infinite
-#' weight is an error.
+#' `n`, and the events and totals of `"n_events"`, count the rows a model
+#' uses, never the sum of the weights. A missing weight takes its row out
+#' of the models, and out of the common sample under
+#' `complete_cases = TRUE`. A row of zero weight stays in the fit of
+#' `lm()` and `glm()` but is not counted in `n`, as [stats::nobs()] does,
+#' nor in the common N of the note. Under `method = "coxph"` a weight of 0
+#' is an error before any model is fitted, since `coxph()` refuses it:
+#' drop those rows from `data` or give them a positive weight. A negative
+#' or infinite weight is an error.
 #'
 #' # Multiplicity
 #' The p-values are adjusted by default (`p_adjust = "holm"`), across
@@ -150,8 +154,10 @@
 #' @param complete_cases Logical, default `FALSE`. `TRUE` fits every
 #'   model on the rows complete on all the outcomes, the exposure and the
 #'   covariates. See *Sample sizes*.
-#' @param weights Optional weights: a numeric column of `data`, unquoted
-#'   or as a string (`weights = w`, `weights = "w"`), given to every
+#' @param weights Optional weights: one numeric column of `data`,
+#'   unquoted, as a string, or as a string held in an object
+#'   (`weights = w`, `weights = "w"`, `weights = all_of(wcol)`), given to
+#'   every
 #'   model. The column is not part of the `outcomes`, `exposure` or
 #'   `covariates`. A vector that is no column of `data` is an error: add
 #'   it to `data` first, since each model's call names the column. See
@@ -403,6 +409,7 @@ table_regression_outcomes <- function(
     data <- cc$data
     dots$cluster <- cc$cluster
   }
+  .screen_refuse_zero_weights(data, weights_name, is_cox, call = oc_env)
 
   # A two-level outcome of a linear model is coded 0/1: a linear
   # probability model, disclosed unless `method = "lm"` was typed.
@@ -417,6 +424,7 @@ table_regression_outcomes <- function(
 
   rhs <- c(exposure_name, covariate_names)
   fits <- vector("list", length(outcome_names))
+  fit_log <- .screen_warning_log()
   for (k in seq_along(outcome_names)) {
     fits[[k]] <- .screen_fit_or_abort(
       rhs,
@@ -429,10 +437,19 @@ table_regression_outcomes <- function(
         outcome_names[k]
       ),
       weights = weights_name,
+      log = fit_log,
+      who = outcome_names[k],
       call = oc_env
     )
   }
   names(fits) <- outcome_names
+  .screen_emit_fit_warnings(fit_log, function(who) {
+    sprintf(
+      "Raised by the model%s for %s.",
+      if (length(who) > 1L) "s" else "",
+      .screen_join_names(who)
+    )
+  })
 
   bundle <- structure(
     list(
@@ -444,7 +461,8 @@ table_regression_outcomes <- function(
       methods = models$methods,
       families = models$families,
       complete_cases = isTRUE(complete_cases),
-      n_data = nrow(data),
+      n_data = .screen_n_used(data, weights_name),
+      weights = weights_name,
       show_intercept = show_intercept
     ),
     class = c("spicy_outcomes_screen", "spicy_screen")

@@ -1264,7 +1264,11 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   v <- .vcov_cited(fit)
   if (is.null(v$others)) {
     return(sprintf(
-      "This class supports: %s.",
+      if (inherits(fit, "spicy_screen")) {
+        "These models support: %s."
+      } else {
+        "This class supports: %s."
+      },
       paste(v$values, collapse = ", ")
     ))
   }
