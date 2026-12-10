@@ -544,6 +544,29 @@ test_that("the partial chi-square of a mixed model counts once per term", {
   )
 })
 
+test_that("the stars legend sits under a column the stars mark", {
+  skip_on_cran()
+  fit <- lm(mpg ~ factor(cyl) + wt, data = mtcars)
+  note <- function(sc, ..., model = fit) {
+    attr(table_regression(model, show_columns = sc, stars = TRUE, ...), "note")
+  }
+  legend <- nb("p < .05")
+  expect_match(note(c("b", "se")), legend, fixed = TRUE)
+  expect_match(
+    note(
+      c("beta", "se"),
+      standardized = "refit",
+      model = lm(mpg ~ wt + hp, data = mtcars)
+    ),
+    legend,
+    fixed = TRUE
+  )
+  # The term tests alone carry no star: no legend.
+  expect_true(nzchar(note("partial_f")))
+  expect_no_match(note("partial_f"), legend, fixed = TRUE)
+  expect_no_match(note(c("partial_f", "p")), legend, fixed = TRUE)
+})
+
 test_that("the note counts the family of the p-values the table shows", {
   fit <- lm(mpg ~ factor(cyl) + wt + hp, data = mtcars)
   note <- function(sc) {

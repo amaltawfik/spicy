@@ -662,7 +662,11 @@ build_regression_footer_from_frames <- function(
       bounds = TRUE,
       relabeled = names(column_labels)
     ),
-    probability = build_stars_footer_block(stars, decimal_mark),
+    # The legend of the stars, under a table that shows a column they mark
+    # (B, beta, AME: `format_cell_value()`, regression_render.R).
+    probability = if (any(c("b", "beta", "ame") %in% show_columns)) {
+      build_stars_footer_block(stars, decimal_mark)
+    },
     # The sentences of `note_add`, before the abbreviations
     # (`.compose_note()`).
     add = note_add,
