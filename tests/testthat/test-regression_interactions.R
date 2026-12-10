@@ -246,3 +246,25 @@ test_that("fixest i() interactions stay as the engine names them", {
   expect_true(all(c("cyl::4:hp", "cyl::6:hp", "cyl::8:hp") %in% out))
   expect_false(any(grepl("\u00D7", out, fixed = TRUE)))
 })
+
+test_that("ci_layout = \"joined\" keeps the interaction rows and header", {
+  skip_on_cran()
+  fit <- lm(mpg ~ hp * cyl + wt * am, data = .ix_data())
+  tb <- function(layout) {
+    table_regression(
+      fit,
+      ci_layout = layout,
+      show_columns = c("b", "ci", "partial_f")
+    )
+  }
+  split <- tb("split")
+  joined <- tb("joined")
+  expect_true(paste0(.ix("hp", "cyl"), ":") %in% .ix_rows(joined))
+  expect_identical(.ix_rows(joined), .ix_rows(split))
+  keys <- c("variable", "label", "level", ".row_role")
+  dj <- as.data.frame(joined)
+  expect_identical(dj[keys], as.data.frame(split)[keys])
+  blk <- dj[dj$variable %in% "hp:cyl", ]
+  expect_identical(blk$level, c(NA, "hp:cyl6", "hp:cyl8"))
+  expect_false(is.na(blk$F[[1L]]))
+})
