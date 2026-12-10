@@ -15,14 +15,20 @@ am_data <- function() {
   d
 }
 
-am_note <- function(m, show_columns = c("b", "se", "ame", "ame_se")) {
+am_note <- function(
+  m,
+  show_columns = c("b", "se", "ame", "ame_se"),
+  ame_re = "conditional"
+) {
   out <- utils::capture.output(print(suppressWarnings(suppressMessages(
-    table_regression(m, show_columns = show_columns)
+    table_regression(m, show_columns = show_columns, ame_re = ame_re)
   ))))
   paste(out, collapse = "\n")
 }
 
 am_sentence <- "AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors."
+am_marginal <- "AME of a mixed model: averaged over the normal distribution of the random effects (Gauss-Hermite quadrature), with the variance parameters in the delta-method standard errors."
+am_zero <- "AME of a mixed model: with every random effect set to zero."
 
 test_that("a logit glmer with an AME column: the sentence", {
   skip_if_not_installed("lme4")
@@ -30,6 +36,37 @@ test_that("a logit glmer with an AME column: the sentence", {
   d <- am_data()
   fit <- lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
   expect_match(am_note(fit), am_sentence, fixed = TRUE)
+})
+
+test_that("the sentence of each `ame_re`, by model when they differ", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  d <- am_data()
+  fit <- lme4::glmer(yb ~ x + (1 | g), d, family = binomial)
+  expect_match(am_note(fit, ame_re = NULL), am_marginal, fixed = TRUE)
+  expect_match(am_note(fit, ame_re = "zero"), am_zero, fixed = TRUE)
+  # A random-slope lmer: at zero (the marginal AME of an identity link),
+  # nothing to say.
+  rs <- lme4::lmer(y ~ x + (x | g), d)
+  expect_no_match(
+    am_note(rs, ame_re = NULL),
+    "AME of a mixed model",
+    fixed = TRUE
+  )
+  # A zero-inflated glmmTMB keeps the conditional AME: the sentences
+  # differ, so each opens with its model.
+  skip_if_not_installed("glmmTMB")
+  d$cnt <- rpois(nrow(d), exp(0.2 + 0.3 * d$x))
+  zi <- glmmTMB::glmmTMB(
+    cnt ~ x + (1 | g),
+    ziformula = ~1,
+    family = poisson,
+    data = d
+  )
+  out <- am_note(list(fit, zi), ame_re = NULL)
+  expect_match(out, paste0("Model 1: ", am_marginal), fixed = TRUE)
+  expect_match(out, "Model 2: AME of a mixed model: conditional", fixed = TRUE)
 })
 
 test_that("a random-intercept lmer: no sentence; a random slope: the sentence", {

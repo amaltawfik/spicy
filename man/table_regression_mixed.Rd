@@ -21,6 +21,7 @@ of rows; their other rules are those of the ordinal models, in
 
 \if{html}{\out{<div class="sourceCode r">}}\preformatted{table_regression(
   models,
+  ame_re = NULL,
   show_re = TRUE,
   re_scale = c("sd", "variance"),
   re_columns = c("est", "se", "ci"),
@@ -281,14 +282,16 @@ an \code{lmerTest} or \code{lme} fit, or of a \verb{CR*} variance, an identity-l
 AME can therefore carry another p-value than the B of the same row;
 read it as a large-sample approximation.
 
-For a mixed model with a non-identity link, the AME averages the slopes
-of the conditional predictions: each observation is predicted with the
-estimated random effects of its groups. It is neither the effect for a
-typical group (random effects at zero) nor the population-averaged
-effect, which integrates over the distribution of the random effects.
-In a linear mixed model with random intercepts only, the three are
-equal. Otherwise the note of the table says that the AME is conditional
-on the estimated random effects, which its standard errors hold fixed.
+For a mixed model with a non-identity link, the AME is by default the
+population-averaged effect: each prediction is integrated over the
+distribution of the random effects, and the standard errors carry the
+uncertainty of the variance parameters. \code{ame_re} of
+\code{\link[=table_regression]{table_regression()}} gives instead the AME conditional on the
+estimated random effects of each group (\code{"conditional"}, the default
+before spicy 0.15.0) or the AME of a typical group, with the random
+effects at zero (\code{"zero"}). In a linear mixed model the population-averaged AME
+is the AME at zero; with random intercepts only, the three are equal.
+The note of the table names the quantity.
 
 Cluster-robust variance. \code{lmer} and \code{lme} fits take \code{"CR0"} to \code{"CR3"}
 from \code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}}, with Satterthwaite degrees of freedom

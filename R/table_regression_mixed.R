@@ -252,14 +252,16 @@
 #' AME can therefore carry another p-value than the B of the same row;
 #' read it as a large-sample approximation.
 #'
-#' For a mixed model with a non-identity link, the AME averages the slopes
-#' of the conditional predictions: each observation is predicted with the
-#' estimated random effects of its groups. It is neither the effect for a
-#' typical group (random effects at zero) nor the population-averaged
-#' effect, which integrates over the distribution of the random effects.
-#' In a linear mixed model with random intercepts only, the three are
-#' equal. Otherwise the note of the table says that the AME is conditional
-#' on the estimated random effects, which its standard errors hold fixed.
+#' For a mixed model with a non-identity link, the AME is by default the
+#' population-averaged effect: each prediction is integrated over the
+#' distribution of the random effects, and the standard errors carry the
+#' uncertainty of the variance parameters. `ame_re` of
+#' [table_regression()] gives instead the AME conditional on the
+#' estimated random effects of each group (`"conditional"`, the default
+#' before spicy 0.15.0) or the AME of a typical group, with the random
+#' effects at zero (`"zero"`). In a linear mixed model the population-averaged AME
+#' is the AME at zero; with random intercepts only, the three are equal.
+#' The note of the table names the quantity.
 #'
 #' Cluster-robust variance. `lmer` and `lme` fits take `"CR0"` to `"CR3"`
 #' from [clubSandwich::vcovCR()], with Satterthwaite degrees of freedom

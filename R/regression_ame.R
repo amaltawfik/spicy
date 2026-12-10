@@ -1926,6 +1926,9 @@ extract_ame_glm <- function(
   if (!spicy_pkg_available("marginaleffects")) {
     return(NULL)
   }
+  # The quantity of a mixed model (`ame_re`, R/regression_ame_marginal.R),
+  # resolved before the computation so that a refusal is an error.
+  ame_re <- .ame_re_effective(fit, .ame_re_resolve(fit))
   design_in <- NULL
   if (inherits(fit, c("stanreg", "brmsfit"))) {
     # Bayesian fits: draws-native summaries under the table's own
@@ -2014,21 +2017,38 @@ extract_ame_glm <- function(
         return(NULL)
       }
     }
+    # The parts of the marginal prediction, with the joint covariance of
+    # the fixed effects and the variance parameters (`vc` when robust).
+    re_parts <- if (identical(ame_re, "marginal")) .ame_re_parts(fit, vc)
     do_slopes <- function(vcarg) {
+      args <- list(
+        newdata = newdata,
+        conf_level = ci_level,
+        df = df,
+        vcov = vcarg,
+        # Weighted fit: the AME is the weighted average of the
+        # unit-level slopes (Rd Weights section) -- the fit's prior
+        # weights, or the sampling weights of a design fit.
+        wts = .spicy_ame_fit_wts(fit) %||% FALSE,
+        variables = .clm_nominal_ame_vars(fit)
+      )
       suppressWarnings(suppressMessages(
-        .spicy_avg_ame(
-          fit_ame,
-          ame_type,
-          newdata = newdata,
-          conf_level = ci_level,
-          df = df,
-          vcov = vcarg,
-          # Weighted fit: the AME is the weighted average of the
-          # unit-level slopes (Rd Weights section) -- the fit's prior
-          # weights, or the sampling weights of a design fit.
-          wts = .spicy_ame_fit_wts(fit) %||% FALSE,
-          variables = .clm_nominal_ame_vars(fit)
-        )
+        if (is.na(ame_re) || ame_re == "conditional") {
+          do.call(.spicy_avg_ame, c(list(fit_ame, ame_type), args))
+        } else {
+          # The fallback to the fit's own variance takes the joint
+          # covariance of the model, not the robust one of `re_parts`.
+          p <- if (
+            !is.null(vc) &&
+              !identical(vcarg, vc) &&
+              identical(ame_re, "marginal")
+          ) {
+            .ame_re_parts(fit)
+          } else {
+            re_parts
+          }
+          .ame_re_call(fit_ame, ame_re, ame_type, p, newdata %||% md, args)
+        }
       ))
     }
     fail_warn <- function(e) {
@@ -2044,7 +2064,7 @@ extract_ame_glm <- function(
       NULL
     }
     ame_table <- tryCatch(
-      if (inherits(fit, "glmmTMB") && !is.null(vc)) {
+      if (inherits(fit, "glmmTMB") && !is.null(vc) && !ame_re %in% "marginal") {
         # avg_slopes() takes only TRUE / FALSE / "HC0" as the vcov of a
         # glmmTMB fit: the matrix goes through its Jacobian instead.
         .glmmTMB_ame_robust(do_slopes(TRUE), vc, ci_level)

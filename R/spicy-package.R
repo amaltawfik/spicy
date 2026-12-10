@@ -370,6 +370,10 @@
 #'         its optimizer did not converge. The table still shows the
 #'         numbers the model object holds, and a footer note says
 #'         what they are worth.
+#'       \item \code{spicy_ame_re_precision} -- the marginal AME of a
+#'         mixed model (`ame_re` of [table_regression()]) reached its
+#'         largest number of quadrature nodes short of the precision
+#'         sought: random effects too dispersed on the link scale.
 #'       \item \code{spicy_model_choice} -- a defaulted modeling
 #'         choice was made on the user's behalf and is disclosed
 #'         (e.g., the linear probability model

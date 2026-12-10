@@ -1759,6 +1759,11 @@ test_that("a glmmTMB offset variable gets no AME row", {
     data = d,
     family = stats::poisson
   )
+  # The marginal AME leaves the offset variable out too.
+  co <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+  expect_false("exposure" %in% co$term[co$estimate_type == "ame"])
+  # The conditional AME, the one avg_slopes() computes by default.
+  local_ame_re("conditional")
   co <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
   a <- co[co$estimate_type == "ame" & !co$is_ref, ]
   at_optimum(fit)

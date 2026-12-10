@@ -170,3 +170,13 @@ at_optimum <- function(fit) {
   }
   invisible(fit)
 }
+
+# The quantity of a mixed model's AME for the frames built in the calling
+# test (`ame_re` of table_regression(), which sets it for its own call):
+# "conditional" is the AME of spicy 0.14.1, the one avg_slopes() computes
+# by default.
+local_ame_re <- function(value, env = parent.frame()) {
+  old <- .ame_state$re
+  .ame_state$re <- value
+  withr::defer(.ame_state$re <- old, envir = env)
+}

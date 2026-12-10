@@ -928,6 +928,10 @@
   # before that clause.
   note_ame_mixed = "AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors.",
   note_ame_mixed_bayes = "AME of a mixed model: conditional on the estimated group-level effects.",
+  # The two other values of `ame_re`: the prediction integrated over the
+  # random effects, or taken with every random effect at zero.
+  note_ame_mixed_marginal = "AME of a mixed model: averaged over the normal distribution of the random effects (Gauss-Hermite quadrature), with the variance parameters in the delta-method standard errors.",
+  note_ame_mixed_zero = "AME of a mixed model: with every random effect set to zero.",
   # The exponentiation note. The scope is the subject of the sentence:
   # every coefficient, or the models it names (one hole: the model
   # references, joined). The SE gloss names the mechanism behind the

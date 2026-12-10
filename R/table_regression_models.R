@@ -272,11 +272,13 @@
   names(out) <- c("family", "class", "engine", "ame", "exponentiate", "blocks")
   out$vcov <- unname(.REG_VCOV[out$class])
   out$df <- unname(.REG_DF[out$class])
+  out$ame_re <- unname(.REG_AME_RE[out$class])
   out$fit_stats_default <- unname(.REG_FIT_STATS_DEFAULT[out$class])
   out$fit_stats <- unname(.REG_FIT_STATS[out$class])
   stopifnot(
     !anyNA(out$vcov),
     !anyNA(out$df),
+    !anyNA(out$ame_re),
     !anyNA(out$fit_stats_default),
     !anyNA(out$fit_stats)
   )
@@ -516,6 +518,91 @@
     function(cl) length(.reg_df_values(cl)) > 0L,
     logical(1)
   )]
+}
+
+# The `ame_re` values each class takes for a fit with random effects, its
+# default first: the column `ame_re` of the registry, read by
+# .ame_re_resolve() (R/regression_ame_marginal.R). "-" for a class
+# without random effects, whose three quantities coincide. A value holds
+# under the condition of its parenthesis, a predicate of
+# .REG_AME_RE_CONDITIONS on the fit. A class without AME has "-" too.
+.REG_AME_RE_MIXED <- "marginal, conditional, zero"
+.REG_AME_RE <- c(
+  lm = "-",
+  glm = "-",
+  negbin = "-",
+  rlm = "-",
+  nls = "-",
+  lm_robust = "-",
+  iv_robust = "-",
+  ivreg = "-",
+  tobit = "-",
+  rq = "-",
+  fixest = "-",
+  lmerMod = .REG_AME_RE_MIXED,
+  glmerMod = .REG_AME_RE_MIXED,
+  glmmTMB = paste(
+    "marginal (no zero-inflation, hurdle, truncated or ordered family),",
+    "conditional, zero"
+  ),
+  lme = .REG_AME_RE_MIXED,
+  gls = "-",
+  geeglm = "-",
+  polr = "-",
+  clm = "-",
+  clmm = "-",
+  multinom = "-",
+  mlogit = "-",
+  zeroinfl = "-",
+  hurdle = "-",
+  coxph = "-",
+  survreg = "-",
+  cph = "-",
+  flexsurvreg = "-",
+  svyglm = "-",
+  svyolr = "-",
+  svycoxph = "-",
+  gam = "-",
+  betareg = "-",
+  selection = "-",
+  ols = "-",
+  lrm = "-",
+  Glm = "-",
+  stanreg = "conditional",
+  brmsfit = "conditional"
+)
+
+.REG_AME_RE_CONDITIONS <- list(
+  "no zero-inflation, hurdle, truncated or ordered family" = function(fit) {
+    fam <- stats::family(fit)$family
+    # A zi part counts whether its formula holds fixed or random terms.
+    length(glmmTMB::fixef(fit)$zi) == 0L &&
+      length(fit$modelInfo$reTrms$zi$cnms) == 0L &&
+      !startsWith(fam, "truncated_") &&
+      !fam %in% c("ordbeta", "cumulative") &&
+      !.glmmTMB_is_ordinal(fit)
+  }
+)
+
+# The `ame_re` values of a registry class, and those `fit` takes.
+.reg_ame_re_values <- function(class, fit = NULL) {
+  cell <- .REG_AME_RE[[class]]
+  items <- trimws(strsplit(cell, ",(?![^()]*\\))", perl = TRUE)[[1L]])
+  vals <- trimws(sub("\\s*\\(.*$", "", items))
+  if (!is.null(fit)) {
+    cond <- ifelse(
+      grepl("(", items, fixed = TRUE),
+      sub("^[^(]*\\((.*)\\)$", "\\1", items),
+      NA_character_
+    )
+    ok <- vapply(
+      cond,
+      function(k) is.na(k) || isTRUE(.REG_AME_RE_CONDITIONS[[k]](fit)),
+      logical(1)
+    )
+    vals <- vals[ok]
+  }
+  setdiff(vals, "-")
 }
 
 # The fit statistics of a one-model table, one string per registry class:
@@ -894,6 +981,7 @@
   at_time = "Survival",
   show_thresholds = "Ordinal",
   show_components = c("Ordinal", "Counts, two-part"),
+  ame_re = "Mixed effects",
   show_re = "Mixed effects",
   re_scale = "Mixed effects",
   re_columns = "Mixed effects",
@@ -1380,7 +1468,9 @@
 #' @return A data frame with one row per supported engine and columns
 #'   `family`, `class`, `engine`, `ame`, `exponentiate`, `blocks`, `vcov`
 #'   (the values of `vcov` the class accepts), `df` (the values of `df` the
-#'   class accepts, `none` with the reason otherwise), `fit_stats_default` (the
+#'   class accepts, `none` with the reason otherwise), `ame_re` (the values
+#'   of `ame_re` the class takes for a fit with random effects, its default
+#'   first; `-` for a class without random effects), `fit_stats_default` (the
 #'   fit-statistic rows of a one-model table under the default
 #'   `show_fit_stats`, in their order) and `fit_stats` (the tokens of
 #'   `show_fit_stats` that give a row for one model; the change tokens,

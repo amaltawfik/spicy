@@ -441,6 +441,8 @@
   note_ame_tobit = "AME d'un mod\u00E8le tobit\u00A0: calcul\u00E9 sur la variable latente (non censur\u00E9e).",
   note_ame_mixed = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets al\u00E9atoires estim\u00E9s, tenus pour fixes dans les erreurs standards.",
   note_ame_mixed_bayes = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets de groupe estim\u00E9s.",
+  note_ame_mixed_marginal = "AME d'un mod\u00E8le mixte\u00A0: moyenn\u00E9 sur la loi normale des effets al\u00E9atoires (quadrature de Gauss-Hermite), param\u00E8tres de variance compris dans les erreurs standards (m\u00E9thode delta).",
+  note_ame_mixed_zero = "AME d'un mod\u00E8le mixte\u00A0: tous les effets al\u00E9atoires fix\u00E9s \u00E0 z\u00E9ro.",
   note_exp_scope_partial = "%s\u00A0: coefficients",
   note_exp_se_gloss_delta = "m\u00E9thode delta",
   note_exp_se_gloss_bayes = "MAD SD a posteriori des tirages exponenti\u00E9s",

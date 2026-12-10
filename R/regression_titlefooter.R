@@ -712,15 +712,21 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (tobit) {
     out <- c(out, spicy_str("note_ame_tobit"))
   }
-  # The AME of a mixed model is computed on the conditional predictions,
-  # each observation with the estimated random effects of its groups
-  # (.ame_mixed_kind()); said once for the table.
+  # The quantity the AME of a mixed model is (`ame_re`, .ame_mixed_kind()):
+  # said once for the table when its mixed models agree, by model
+  # otherwise.
   mixed <- vapply(frames, .ame_mixed_kind, character(1))
-  if ("frequentist" %in% mixed) {
-    out <- c(out, spicy_str("note_ame_mixed"))
-  }
-  if ("bayesian" %in% mixed) {
-    out <- c(out, spicy_str("note_ame_mixed_bayes"))
+  idx <- which(!is.na(mixed))
+  if (length(idx) > 0L) {
+    texts <- vapply(mixed[idx], spicy_str, character(1), USE.NAMES = FALSE)
+    out <- c(
+      out,
+      if (length(unique(texts)) == 1L) {
+        texts[[1L]]
+      } else {
+        .note_lines_by_model(frames, idx, texts)
+      }
+    )
   }
   if (length(out) == 0L) {
     return(NULL)
@@ -728,13 +734,15 @@ build_ame_quantity_footer_block_from_frames <- function(
   out
 }
 
-# Whether the AME rows of a frame rest on the estimated random effects:
-# "frequentist" for a mixed model whose AME the table shows (the random
-# effects held fixed in the delta method), "bayesian" for a multilevel
-# stanreg or brmsfit (the group-level effects vary with the draws), NA
-# otherwise. An identity link with random intercepts only gives NA: its
-# AME does not depend on the random effects. A link that cannot be read
-# keeps the sentence, but for an lme, linear by class.
+# The note key of the AME of a mixed model whose AME the table shows,
+# after the value of `ame_re` it was computed under: conditional on the
+# estimated random effects (held fixed in the delta method), integrated
+# over them, or at zero; conditional on the draws of the group-level
+# effects for a multilevel stanreg or brmsfit. NA otherwise. Under an
+# identity link the marginal AME is the AME at zero and says nothing, and
+# the conditional one says nothing with random intercepts only: neither
+# depends on the random effects. A link that cannot be read keeps the
+# sentence, but for an lme, linear by class.
 .ame_mixed_kind <- function(frame) {
   fit <- attr(frame, "fit")
   has_ame <- any(
@@ -753,14 +761,34 @@ build_ame_quantity_footer_block_from_frames <- function(
   } else {
     tryCatch(stats::family(fit)$link, error = function(e) NA_character_)
   }
-  slopes <- tryCatch(
-    insight::find_random_slopes(fit),
-    error = function(e) NULL
-  )
-  if (identical(link, "identity") && is.null(slopes)) {
+  bayes <- inherits(fit, c("stanreg", "brmsfit"))
+  # Random effects outside the conditional part (a glmmTMB zi formula)
+  # give NA: the conditional AME.
+  re <- if (bayes) "conditional" else frame$info$extras$ame_re
+  re <- re %||% .ame_re_effective(fit, .ame_re_resolve(fit))
+  if (is.na(re)) {
+    re <- "conditional"
+  }
+  linear <- identical(link, "identity")
+  if (
+    linear &&
+      (re == "zero" ||
+        is.null(tryCatch(
+          insight::find_random_slopes(fit),
+          error = function(e) NULL
+        )))
+  ) {
     return(NA_character_)
   }
-  if (inherits(fit, c("stanreg", "brmsfit"))) "bayesian" else "frequentist"
+  if (bayes) {
+    return("note_ame_mixed_bayes")
+  }
+  switch(
+    re,
+    marginal = "note_ame_mixed_marginal",
+    zero = "note_ame_mixed_zero",
+    "note_ame_mixed"
+  )
 }
 
 # The sentences of footer themes, ready for the paragraph of the general

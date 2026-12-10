@@ -17,6 +17,7 @@ test_that("the registry matches the as_regression_frame dispatch methods", {
       "blocks",
       "vcov",
       "df",
+      "ame_re",
       "fit_stats_default",
       "fit_stats"
     )

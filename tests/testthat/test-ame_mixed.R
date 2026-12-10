@@ -113,9 +113,42 @@ test_that("lmer Gaussian: AME == B coefficient (identity link)", {
   expect_equal(ame_days, b_days, tolerance = 1e-10)
 })
 
+test_that("glmer: the default AME is marginal, by integrate()", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  fit <- .fit_glmer_ame()
+  fr <- as_regression_frame(fit, model_id = "M1", show_columns = c("b", "ame"))
+  b <- lme4::fixef(fit)
+  s <- lme4::getME(fit, "theta")[[1L]]
+  x <- lme4::getME(fit, "X")[, "x"]
+  oracle <- mean(vapply(
+    x,
+    function(xi) {
+      stats::integrate(
+        function(v) {
+          b[["x"]] *
+            stats::dlogis(b[[1L]] + b[["x"]] * xi + s * v) *
+            stats::dnorm(v)
+        },
+        -Inf,
+        Inf,
+        rel.tol = 1e-12
+      )$value
+    },
+    numeric(1)
+  ))
+  ame <- fr$coefs$estimate[
+    fr$coefs$estimate_type == "ame" & fr$coefs$term == "x"
+  ]
+  # The analytic derivative against marginaleffects' finite difference.
+  expect_equal(ame, oracle, tolerance = 1e-6)
+})
+
 test_that("glmer AME estimate matches marginaleffects::avg_slopes() exactly", {
   skip_if_not_installed("marginaleffects")
   fit <- .fit_glmer_ame()
+  # The conditional AME, the one avg_slopes() computes by default.
+  local_ame_re("conditional")
   fr <- as_regression_frame(fit, model_id = "M1", show_columns = c("b", "ame"))
   oracle <- suppressWarnings(suppressMessages(
     marginaleffects::avg_slopes(fit, df = Inf)

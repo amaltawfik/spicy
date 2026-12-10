@@ -360,8 +360,9 @@ test_that("a glmmTMB cbind() binomial AME is weighted by the trials", {
   # The trials come from the response, whatever weights() returns.
   expect_identical(.spicy_ame_fit_wts(mt), as.numeric(d$size))
   # The random-effect variance is ~0 here: glm and glmer give the same
-  # trial-weighted AME, and so does marginaleffects told the trials.
-  ame_mt <- ame_of(mt, "slope")
+  # trial-weighted AME, and so does marginaleffects told the trials. The
+  # conditional AME, the one avg_slopes() computes by default.
+  ame_mt <- ame_of(mt, "slope", ame_re = "conditional")
   expect_equal(
     ame_mt,
     ame_of(glm(cbind(s, f) ~ x, family = binomial, data = d), "slope"),
@@ -372,7 +373,11 @@ test_that("a glmmTMB cbind() binomial AME is weighted by the trials", {
     family = binomial,
     data = d
   ))
-  expect_equal(ame_mt, ame_of(mg, "slope"), tolerance = 1e-8)
+  expect_equal(
+    ame_mt,
+    ame_of(mg, "slope", ame_re = "conditional"),
+    tolerance = 1e-8
+  )
   orc <- suppressWarnings(
     marginaleffects::avg_slopes(mt, variables = "x", wts = d$size)
   )

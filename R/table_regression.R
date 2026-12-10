@@ -999,6 +999,41 @@
 #'   they have changed since (rows dropped, values recoded), the AME
 #'   cells of that model stay empty, with a warning.
 #'   Ignored, with a warning, when no AME column is shown.
+#' @param ame_re What the AME of a mixed model does with the random
+#'   effects. `"marginal"`: each prediction is averaged over the normal
+#'   distribution of the random effects, which gives the
+#'   population-averaged effect (Zeger, Liang and Albert, 1988, p. 1051),
+#'   the quantity Stata's `margins` reports after `melogit`. For each
+#'   observation the integral has one dimension, whatever the random
+#'   slopes and grouping factors, and is computed by Gauss-Hermite
+#'   quadrature; the delta-method standard errors carry the uncertainty of
+#'   the variance parameters as well as that of the fixed effects.
+#'   `"conditional"`: each observation takes the estimated random effects
+#'   of its groups, held fixed in the standard errors. `"zero"`: every
+#'   random effect is set to zero, a typical group. `NULL` (default):
+#'   `"marginal"` for the classes that compute it (`glmer()`,
+#'   `glmer.nb()`, `lmer()`, `lme()`, and `glmmTMB()` without
+#'   zero-inflation, hurdle, truncated or ordered family), the conditional
+#'   AME otherwise, as before (`glmmTMB()` with a zero-inflation part, a
+#'   hurdle, truncated or ordered family, multilevel `stanreg` and `brmsfit` fits, whose AME is computed on the
+#'   posterior draws). Column `ame_re` of [table_regression_models()] gives
+#'   the values of each class; a value a model cannot take is an error.
+#'   Under an identity link the marginal AME is the AME at zero, computed
+#'   as such; with random intercepts only, the three coincide. The
+#'   marginal AME suits questions about a population, such as the
+#'   difference between groups in the share with an outcome (Agresti,
+#'   2019, pp. 283-284); the conditional AME and the AME at zero describe
+#'   the change within a group, the subject-specific effect (Zeger, Liang
+#'   and Albert, 1988, p. 1051). Both can be reported (Fitzmaurice, Laird
+#'   and Ware, 2011, p. 485). The marginal AME depends on the assumption
+#'   that the random effects are normal (Zeger, Liang and Albert, 1988,
+#'   p. 1054, give its closed forms under the log and probit links). Its
+#'   standard errors need the Hessian of a `glmer()` fit, which `lme4`
+#'   stores only below 10,000 observations: beyond, it is computed again,
+#'   at about the cost of a second fit, unless the model is fitted with
+#'   `control = glmerControl(calc.derivs = TRUE)`. The table note names
+#'   the quantity. Ignored, with a warning, when no AME
+#'   column is shown or no model has random effects.
 #' @param partial_type The hypothesis of the term-level tests and of the
 #'   partial effect sizes built on them: every `partial_*` column
 #'   (`"partial_f"`, `"partial_chi2"`, `"partial_f2"`, `"partial_eta2"`,
@@ -1752,6 +1787,9 @@
 #' }
 #'
 #' @references
+#' Agresti, A. (2019). *An introduction to categorical data analysis*
+#' (3rd ed.). Wiley.
+#'
 #' American Psychological Association (2020). *Publication manual of the
 #' American Psychological Association* (7th ed.). American Psychological
 #' Association. \doi{10.1037/0000165-000}
@@ -1781,6 +1819,9 @@
 #' Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 #' rates and proportions. *Journal of Applied Statistics*, 31(7),
 #' 799-815. \doi{10.1080/0266476042000214501}
+#'
+#' Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
+#' longitudinal analysis* (2nd ed.). Wiley.
 #'
 #' Friedrich, R.J. (1982). In defense of multiplicative terms in
 #' multiple regression equations. *American Journal of Political
@@ -1883,6 +1924,10 @@
 #' Venables, W.N. & Ripley, B.D. (2002). *Modern applied statistics with
 #' S* (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}
 #'
+#' Zeger, S.L., Liang, K.-Y. & Albert, P.S. (1988). Models for
+#' longitudinal data: A generalized estimating equation approach.
+#' *Biometrics*, 44(4), 1049-1060.
+#'
 #' @inheritSection freq Rounding
 #' @export
 table_regression <- function(
@@ -1898,6 +1943,7 @@ table_regression <- function(
   standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
   ame_type = c("slope", "unit", "sd"),
+  ame_re = NULL,
   partial_type = c("II", "III"),
   p_adjust = "none",
   show_columns = NULL,
@@ -2015,6 +2061,9 @@ table_regression <- function(
   # Resolve enum args (classed spicy_invalid_input on invalid values)
   standardized <- spicy_match_arg(standardized)
   ame_type <- spicy_match_arg(ame_type)
+  if (!is.null(ame_re)) {
+    ame_re <- spicy_match_arg(ame_re, .AME_RE_VALUES)
+  }
   # The numbers of car::Anova(), afex and lmerTest name the same types.
   partial_type <- .partial_type_numeral(partial_type)
   partial_type <- spicy_match_arg(partial_type)
@@ -2224,6 +2273,37 @@ table_regression <- function(
       "when no AME column is shown",
       spicy_gather = .reg_gather(panel_req, "ame_type")
     )
+  }
+  # `ame_re` defines the AME of a mixed model: a table without an AME
+  # column, or without a model with random effects, reaches nothing. A
+  # value a mixed model cannot take is refused here, in the name of the
+  # model.
+  if (!is.null(ame_re)) {
+    if (!any(.AME_COLUMN_TOKENS %in% show_columns)) {
+      .warn_ignored(
+        "ame_re",
+        "when no AME column is shown",
+        spicy_gather = .reg_gather(panel_req, "ame_re")
+      )
+      ame_re <- NULL
+    } else if (
+      !any(vapply(
+        models,
+        function(m) inherits(m, "spicy_screen") || .ame_re_has_re(m),
+        logical(1)
+      ))
+    ) {
+      .warn_ignored(
+        "ame_re",
+        "when no model has random effects",
+        spicy_gather = .reg_gather(panel_req, "ame_re")
+      )
+      ame_re <- NULL
+    } else {
+      for (m in models) {
+        .ame_re_resolve(m, ame_re)
+      }
+    }
   }
   # `partial_type` defines the term-level tests and the partial effect
   # sizes; a table without one reaches nothing.
@@ -3120,6 +3200,9 @@ table_regression <- function(
   ame_type_before <- .ame_state$type
   .ame_state$type <- ame_type
   on.exit(.ame_state$type <- ame_type_before, add = TRUE)
+  ame_re_before <- .ame_state$re
+  .ame_state$re <- ame_re
+  on.exit(.ame_state$re <- ame_re_before, add = TRUE)
   # The hypothesis of the term-level tests (`.partial_type_in_force()`,
   # R/regression_partial.R), likewise.
   partial_type_before <- .partial_state$type
@@ -3157,6 +3240,11 @@ table_regression <- function(
     )
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
+    # The AME of a mixed model the note names (`ame_re`, resolved).
+    frames[[i]]$info$extras$ame_re <- .ame_re_effective(
+      models[[i]],
+      .ame_re_resolve(models[[i]], ame_re)
+    )
     # What the note names the hypothesis of the partial statistics by.
     frames[[i]]$info$extras$partial_type <- partial_type
     # Truthfulness gate: `standardized` requires a class with a real
@@ -5031,6 +5119,7 @@ table_regression <- function(
   "standardized",
   "exponentiate",
   "ame_type",
+  "ame_re",
   "partial_type",
   "p_adjust",
   "keep",

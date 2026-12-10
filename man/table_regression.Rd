@@ -17,6 +17,7 @@ table_regression(
   standardized = c("none", "refit", "posthoc", "basic", "smart", "pseudo"),
   exponentiate = FALSE,
   ame_type = c("slope", "unit", "sd"),
+  ame_re = NULL,
   partial_type = c("II", "III"),
   p_adjust = "none",
   show_columns = NULL,
@@ -324,6 +325,42 @@ again from the environment of the fit when the table is built: when
 they have changed since (rows dropped, values recoded), the AME
 cells of that model stay empty, with a warning.
 Ignored, with a warning, when no AME column is shown.}
+
+\item{ame_re}{What the AME of a mixed model does with the random
+effects. \code{"marginal"}: each prediction is averaged over the normal
+distribution of the random effects, which gives the
+population-averaged effect (Zeger, Liang and Albert, 1988, p. 1051),
+the quantity Stata's \code{margins} reports after \code{melogit}. For each
+observation the integral has one dimension, whatever the random
+slopes and grouping factors, and is computed by Gauss-Hermite
+quadrature; the delta-method standard errors carry the uncertainty of
+the variance parameters as well as that of the fixed effects.
+\code{"conditional"}: each observation takes the estimated random effects
+of its groups, held fixed in the standard errors. \code{"zero"}: every
+random effect is set to zero, a typical group. \code{NULL} (default):
+\code{"marginal"} for the classes that compute it (\code{glmer()},
+\code{glmer.nb()}, \code{lmer()}, \code{lme()}, and \code{glmmTMB()} without
+zero-inflation, hurdle, truncated or ordered family), the conditional
+AME otherwise, as before (\code{glmmTMB()} with a zero-inflation part, a
+hurdle, truncated or ordered family, multilevel \code{stanreg} and \code{brmsfit} fits, whose AME is computed on the
+posterior draws). Column \code{ame_re} of \code{\link[=table_regression_models]{table_regression_models()}} gives
+the values of each class; a value a model cannot take is an error.
+Under an identity link the marginal AME is the AME at zero, computed
+as such; with random intercepts only, the three coincide. The
+marginal AME suits questions about a population, such as the
+difference between groups in the share with an outcome (Agresti,
+2019, pp. 283-284); the conditional AME and the AME at zero describe
+the change within a group, the subject-specific effect (Zeger, Liang
+and Albert, 1988, p. 1051). Both can be reported (Fitzmaurice, Laird
+and Ware, 2011, p. 485). The marginal AME depends on the assumption
+that the random effects are normal (Zeger, Liang and Albert, 1988,
+p. 1054, give its closed forms under the log and probit links). Its
+standard errors need the Hessian of a \code{glmer()} fit, which \code{lme4}
+stores only below 10,000 observations: beyond, it is computed again,
+at about the cost of a second fit, unless the model is fitted with
+\code{control = glmerControl(calc.derivs = TRUE)}. The table note names
+the quantity. Ignored, with a warning, when no AME
+column is shown or no model has random effects.}
 
 \item{partial_type}{The hypothesis of the term-level tests and of the
 partial effect sizes built on them: every \verb{partial_*} column
@@ -1972,6 +2009,9 @@ table_regression(fit, output = "clipboard")
 
 }
 \references{
+Agresti, A. (2019). \emph{An introduction to categorical data analysis}
+(3rd ed.). Wiley.
+
 American Psychological Association (2020). \emph{Publication manual of the
 American Psychological Association} (7th ed.). American Psychological
 Association. \doi{10.1037/0000165-000}
@@ -2001,6 +2041,9 @@ their application}. Cambridge University Press.
 Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. \emph{Journal of Applied Statistics}, 31(7),
 799-815. \doi{10.1080/0266476042000214501}
+
+Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). \emph{Applied
+longitudinal analysis} (2nd ed.). Wiley.
 
 Friedrich, R.J. (1982). In defense of multiplicative terms in
 multiple regression equations. \emph{American Journal of Political
@@ -2102,6 +2145,10 @@ and Computing}, 27(5), 1413-1432. \doi{10.1007/s11222-016-9696-4}
 
 Venables, W.N. & Ripley, B.D. (2002). \emph{Modern applied statistics with
 S} (4th ed.). Springer. \doi{10.1007/978-0-387-21706-2}
+
+Zeger, S.L., Liang, K.-Y. & Albert, P.S. (1988). Models for
+longitudinal data: A generalized estimating equation approach.
+\emph{Biometrics}, 44(4), 1049-1060.
 }
 \seealso{
 \code{\link[=table_regression_models]{table_regression_models()}} for the registry of supported model

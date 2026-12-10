@@ -362,6 +362,8 @@ test_that("glmmTMB AME is model-based and pinned; CR2 is refused up front", {
   d <- make_d()
   d$g <- factor(sample(14, nrow(d), TRUE))
   fit <- glmmTMB::glmmTMB(y ~ x1 + f + (1 | g), data = d)
+  # The conditional AME, the one avg_slopes() computes by default.
+  local_ame_re("conditional")
   am <- ame_rows(as_regression_frame(fit, show_columns = "ame"))
   # CR2 never reaches the AME path: glmmTMB's sandwich gives CR0 and its
   # CR1 scaling only, so compute_model_vcov() refuses before any fallback
@@ -396,6 +398,8 @@ test_that("glmmTMB CR0 / CR1 AME: marginaleffects' delta method on the sandwich"
     exp(0.3 + 0.3 * d$x1 + stats::rnorm(14, sd = 0.4)[d$g])
   )
   fit <- glmmTMB::glmmTMB(cnt ~ x1 + f + (1 | g), data = d, family = poisson)
+  # The conditional AME, the one avg_slopes() computes by default.
+  local_ame_re("conditional")
   a0 <- ame_rows(as_regression_frame(fit, show_columns = "ame"))
   a1 <- ame_rows(as_regression_frame(fit, vcov = "CR0", show_columns = "ame"))
   # The estimates do not depend on the vcov; the SEs do.

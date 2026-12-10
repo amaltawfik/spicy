@@ -500,11 +500,15 @@ ag_run <- function(fit) {
   )
   on.exit(options(op), add = TRUE)
   warns <- character()
+  # The oracles of the mixed models are conditional, the AME of spicy
+  # 0.14.1; the default, marginal, is checked in test-ame_re.R.
+  re <- if (isTRUE(.ame_re_has_re(fit))) "conditional"
   lo <- withCallingHandlers(
     as.data.frame(table_regression(
       fit,
       show_columns = c("b", "ame", "ame_se"),
-      output = "long"
+      output = "long",
+      ame_re = re
     )),
     warning = function(w) {
       warns <<- c(warns, class(w))
