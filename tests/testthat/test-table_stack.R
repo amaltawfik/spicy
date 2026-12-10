@@ -2050,10 +2050,9 @@ test_that("table_stack() takes regression tables built for the console", {
   # A stack is no panel.
   st <- table_stack(A = t1, B = t2)
   expect_error(table_stack(A = st, B = t1), class = "spicy_invalid_input")
-  # The descriptive tables are not panels yet.
+  # A descriptive table is a panel among descriptive tables only.
   tc <- table_categorical(.st_data(), c(smoking))
-  expect_error(table_stack(A = t1, B = tc), class = "spicy_not_implemented")
-  expect_error(table_stack(A = t1, B = tc), class = "spicy_unsupported")
+  expect_error(table_stack(A = t1, B = tc), class = "spicy_stack_mismatch")
   # A table from a spicy that stored no note parts or no language.
   for (a in c("spicy_note_parts", "language")) {
     old <- t2

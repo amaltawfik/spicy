@@ -1,24 +1,29 @@
 #' Stack tables one under the other
 #'
 #' @description
-#' `table_stack()` sets regression tables one under the other. Each table
-#' becomes a **panel**, opened by a row with its label, and keeps its own
-#' columns, rows, fit statistics and number formats: the cells of a panel
-#' have the content of the table passed, in every engine, under the
-#' "Outcome" row that *Panels* describes when the stack adds one. The
-#' panels share one column header when they have the same columns, and
-#' each opens with its own header otherwise. Their notes are merged into
-#' one.
+#' `table_stack()` sets tables one under the other: regression tables, or
+#' descriptive tables. Each table becomes a **panel**, opened by a row
+#' with its label, and keeps its own columns, rows, fit statistics and
+#' number formats: the cells of a panel have the content of the table
+#' passed, in every engine, under the "Outcome" row that *Panels*
+#' describes when the stack adds one. The panels share one column header
+#' when they have the same columns, and each opens with its own header
+#' otherwise. Their notes are merged into one.
 #'
 #' Build each table with its own arguments (`vcov`, `cluster`,
 #' `exponentiate`, `p_adjust`, `show_columns`, ...), then stack them: a
 #' grid of models is `table_stack(table_regression(list(m1, m2)),
 #' table_regression(list(m3, m4)))`. For one panel per model of a list,
-#' `table_regression(models, layout = "stacked")` is the shortcut.
+#' `table_regression(models, layout = "stacked")` is the shortcut. A
+#' descriptive "Table 1" is a [table_categorical()] and a
+#' [table_continuous()] on the same `by`, stacked.
 #'
-#' @param ... Tables returned by [table_regression()] or
-#'   [table_regression_uv()] with `output = "default"`, one per panel, in
-#'   the order of the panels. A name given here labels its panel:
+#' @param ... Tables built with `output = "default"`, one per panel, in
+#'   the order of the panels: tables of [table_regression()] or
+#'   [table_regression_uv()], or tables of [table_categorical()],
+#'   [table_continuous()], [table_categorical_svy()] and
+#'   [table_continuous_svy()], not both kinds in one stack. A name given
+#'   here labels its panel:
 #'   `table_stack(Women = t1, Men = t2)`. A list of tables is spliced with
 #'   `!!!`: `table_stack(!!!tables)`.
 #' @param panel_labels Character vector, one non-empty label per table, in
@@ -109,6 +114,15 @@
 #' labels of its panels. A panel built with `note = FALSE` contributes no
 #' sentence, and one built with a typed `note` contributes that note.
 #'
+#' The notes of descriptive panels merge the same way: a sentence every
+#' panel carries ("N = 1200.") is printed once, the others open with the
+#' labels of their panels. Each table adjusts its p-values within its own
+#' family of tests, and the stack says so: when every panel with p-values
+#' adjusted them by one method, one sentence gives the method and the
+#' number of tests in each panel ("P-values adjusted within each panel for
+#' 2 tests (Holm method)."); otherwise each panel keeps its own sentence.
+#' No adjustment spans the panels.
+#'
 #' # Compatibility
 #'
 #' The panels must be built in the same language
@@ -121,8 +135,12 @@
 #' table of a theme that sets its own p-values. Otherwise `table_stack()`
 #' stops with `spicy_stack_mismatch`, naming what differs.
 #'
-#' Only the tables of [table_regression()] and [table_regression_uv()]
-#' can be panels for now; the descriptive tables will follow.
+#' A stack holds tables of one kind: regression tables, or descriptive
+#' tables of [table_categorical()], [table_continuous()] and their survey
+#' twins, which can be mixed. Descriptive panels whose `by` has other
+#' levels, or the same levels in another order, open with their own
+#' header. The other descriptive tables ([table_outcome()],
+#' [table_battery()], [table_multiresponse()], ...) cannot be panels yet.
 #'
 #' @return With `output = "default"`, a `spicy_stack_table` (classes
 #'   `c("spicy_stack_table", "spicy_table", "data.frame")`): the cells as
@@ -135,7 +153,8 @@
 #'
 #'   With `output = "data.frame"` (and from `as.data.frame()`), the data
 #'   frames of the panels bound by rows; with `output = "long"` (and from
-#'   `broom::tidy()` and `broom::glance()`), the outputs of their models.
+#'   `broom::tidy()` and `broom::glance()`), the outputs of their models,
+#'   or the long outputs of the descriptive tables.
 #'   Each opens with a `panel` column holding the label of the panel; the
 #'   columns are the union of the panels' and the note, as printed, is the
 #'   `note` attribute. In the output of `table_stack()`, a row is keyed by
@@ -153,10 +172,11 @@
 #' table built with `output = "default"`, a stack passed as a panel, a
 #' table whose rows were changed after it was built, invalid or
 #' duplicated labels), `spicy_empty_table` (a table without rows),
-#' `spicy_not_implemented` with `spicy_unsupported` (a descriptive table)
-#' and `spicy_stack_mismatch` with `spicy_invalid_input` (panels built in
-#' different languages, with different decimal marks or alignments, or
-#' under styles that format a cell differently). Warnings carry
+#' `spicy_not_implemented` with `spicy_unsupported` (a table of a family
+#' that cannot be a panel yet) and `spicy_stack_mismatch` with
+#' `spicy_invalid_input` (panels of both kinds, or built in different
+#' languages, with different decimal marks or alignments, or under styles
+#' that format a cell differently). Warnings carry
 #' `spicy_ignored_arg` (an entry of `panel_labels` overridden by a name in
 #' `...`).
 #'
@@ -188,6 +208,12 @@
 #' # One panel per model.
 #' table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
 #'                  layout = "stacked")
+#'
+#' # A descriptive "Table 1": categorical and continuous variables by sex.
+#' table_stack(
+#'   Categorical = table_categorical(sochealth, smoking, by = sex),
+#'   Continuous = table_continuous(sochealth, age, by = sex)
+#' )
 #'
 #' @export
 table_stack <- function(
@@ -236,6 +262,7 @@ table_stack <- function(
   )
   tables <- rlang::list2(...)
   .stack_check_tables(tables)
+  .stack_check_kinds(tables)
   .stack_check_compatible(tables)
   # The errors of the writers (a locked file, a template that is not
   # there) name this function, not the engine that raised them.
@@ -285,7 +312,8 @@ table_stack <- function(
   # The builders of the tables that carry a typed view, regression apart:
   # their tables cannot be panels yet.
   descriptive <- .STRUCTURED_TABLE_BUILDERS[
-    names(.STRUCTURED_TABLE_BUILDERS) != "spicy_regression_table"
+    !names(.STRUCTURED_TABLE_BUILDERS) %in%
+      c("spicy_regression_table", .STACK_DESC_FAMILIES)
   ]
   for (k in seq_along(tables)) {
     x <- tables[[k]]
@@ -339,16 +367,25 @@ table_stack <- function(
       }
       next
     }
+    family <- .stack_desc_family(x)
+    if (!is.null(family)) {
+      .stack_check_desc_panel(x, k, family, call = call)
+      next
+    }
     desc <- intersect(names(descriptive), class(x))
     if (length(desc)) {
       spicy_abort(
         c(
           sprintf(
-            "Table %d was built by %s: stacking descriptive tables is not implemented yet.",
+            "Table %d was built by %s: stacking its tables is not implemented yet.",
             k,
             descriptive[[desc[[1L]]]]
           ),
-          "i" = "Only `table_regression()` tables can be panels."
+          "i" = paste0(
+            "Panels are tables of `table_regression()`, ",
+            "`table_regression_uv()`, `table_categorical()`, ",
+            "`table_continuous()` and their survey twins."
+          )
         ),
         class = "spicy_not_implemented",
         call = call
@@ -411,7 +448,7 @@ table_stack <- function(
     }
     spicy_abort(
       c(
-        sprintf("Table %d is %s, not a spicy regression table.", k, what),
+        sprintf("Table %d is %s, not a spicy table.", k, what),
         "i" = rebuild
       ),
       class = "spicy_invalid_input",
@@ -764,7 +801,16 @@ table_stack <- function(
     note_source,
     note_extra
   )
-  st <- .stack_build(tables, panel_labels, title, note_txt)
+  # A descriptive panel is laid out by its adapter; the stack keeps the
+  # table itself, for its machine outputs and its typed view.
+  # A sheet and the clipboard take the cells each table writes there.
+  st <- .stack_build(
+    .stack_layout_panels(tables, export = output %in% c("excel", "clipboard")),
+    panel_labels,
+    title,
+    note_txt
+  )
+  attr(st, "panels") <- stats::setNames(tables, panel_labels)
   # The note of the outputs that head the bounds "LL" and "UL"
   # (`.reg_bounds_note()`).
   bounds_txt <- .stack_note(
@@ -864,6 +910,8 @@ table_stack <- function(
   typed <- vapply(parts, function(p) !is.null(p$typed), logical(1))
   auto <- live & !typed
   sep <- spicy_str("note_panels_sep")
+  # The adjustment of descriptive panels, a family each.
+  parts <- .stack_desc_p_adjust(parts, auto)
   # One kind: a list with the sentences of each panel (NULL for a panel
   # that contributes none). The sentences every panel carries come first;
   # then the others, each opening with the labels of its panels, in the
@@ -1261,6 +1309,9 @@ table_stack <- function(
 
 .stack_long <- function(st) {
   out <- maybe_as_tibble(.stack_machine(st, function(p) {
+    if (!is.null(.stack_desc_family(p))) {
+      return(.stack_desc_long(p))
+    }
     output_long(list(coefs_aligned = attr(p, "spicy_long", exact = TRUE)))
   }))
   attr(out, "note") <- attr(st, "note", exact = TRUE)
@@ -1331,6 +1382,20 @@ print.spicy_stack_table <- function(x, ...) {
       shown[[j]] <- v
     }
   }
+  # The groups of a continuous panel stay left in their column, as in
+  # their table, even where another panel puts numbers in that column:
+  # each cell is filled to the width of the column in its panel.
+  for (sc in attr(x, "spicy_stub_cells", exact = TRUE)) {
+    g <- spans[[which(vapply(spans, function(s) sc$rows[[1L]] %in% s, NA))]]
+    r <- setdiff(sc$rows, blank)
+    for (j in sc$cols) {
+      v <- shown[[j]]
+      v[r] <- trimws(v[r])
+      w <- max(0L, nchar(v[g], type = "width"))
+      v[r] <- paste0(v[r], strrep(" ", w - nchar(v[r], type = "width")))
+      shown[[j]] <- v
+    }
+  }
   kept <- setdiff(seq_len(nrow(x)), blank)
   at <- function(r) {
     r <- as.integer(r)
@@ -1351,6 +1416,9 @@ print.spicy_stack_table <- function(x, ...) {
   # alone does.
   role <- attr(x, "structured", exact = TRUE)$body$.row_role
   groups <- c(spans, as.list(which(role %in% c("added", "fit_stat"))))
+  # The column of the groups of continuous panels is a label column, left
+  # aligned as in their tables.
+  stub <- attr(x, "spicy_stub_cols", exact = TRUE) %||% 1L
   .print_regression_like(
     body,
     display_labels = attr(x, "display_labels", exact = TRUE),
@@ -1361,6 +1429,12 @@ print.spicy_stack_table <- function(x, ...) {
     }),
     blank_row_groups = unname(lapply(groups, at)),
     width_groups = if (length(hr)) unname(lapply(spans, at)),
+    align_left_cols = if (length(stub) > 1L) stub,
+    qualify_companions = !any(vapply(
+      attr(x, "panels", exact = TRUE),
+      function(p) !is.null(.stack_desc_family(p)),
+      logical(1)
+    )),
     ...
   )
   invisible(x)
@@ -1435,7 +1509,7 @@ NULL
 #' @rdname tidy.spicy_stack_table
 #' @exportS3Method broom::tidy
 tidy.spicy_stack_table <- function(x, ...) {
-  out <- maybe_as_tibble(.stack_machine(x, tidy.spicy_regression_table))
+  out <- maybe_as_tibble(.stack_machine(x, .stack_panel_method("tidy")))
   attr(out, "note") <- attr(x, "note", exact = TRUE)
   out
 }
@@ -1443,7 +1517,7 @@ tidy.spicy_stack_table <- function(x, ...) {
 #' @rdname tidy.spicy_stack_table
 #' @exportS3Method broom::glance
 glance.spicy_stack_table <- function(x, ...) {
-  out <- maybe_as_tibble(.stack_machine(x, glance.spicy_regression_table))
+  out <- maybe_as_tibble(.stack_machine(x, .stack_panel_method("glance")))
   attr(out, "note") <- attr(x, "note", exact = TRUE)
   out
 }

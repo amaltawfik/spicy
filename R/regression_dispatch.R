@@ -445,7 +445,11 @@ output_tinytable <- function(rendered) {
   body <- .format_structured_to_string_body(struct)
   # The fit cells merged below are padded among themselves, per model.
   fit_specs <- .reg_fit_merge_specs(rendered, body, struct$spanners)
-  body <- .pad_for_decimal_align(body, struct, skip = fit_specs)
+  body <- .stack_stub_keep(
+    .pad_for_decimal_align(body, struct, skip = fit_specs),
+    body,
+    rendered
+  )
   spanners <- struct$spanners
   ci_spanners <- struct$ci_pairs
   level_rows <- .struct_indent_rows(struct)
@@ -660,6 +664,8 @@ output_tinytable <- function(rendered) {
     tt <- tinytable::style_tt(tt, i = model_i, j = seq_len(n_cols), align = "c")
     tt <- tinytable::style_tt(tt, i = model_i, j = 1L, align = "l")
   }
+  # The groups of a descriptive panel, left as in its table.
+  tt <- .stack_stub_align(tt, rendered, "tinytable")
 
   # APA borders applied last (table_continuous_lm convention).
   # Top rule above the outermost header row.
@@ -814,7 +820,7 @@ output_gt <- function(rendered) {
   # exact when the cells are center-aligned by their fixed width.
   struct <- .reg_engine_view(attr(rendered, "structured"))
   body <- .format_structured_to_string_body(struct)
-  body <- .pad_for_decimal_align(body, struct)
+  body <- .stack_stub_keep(.pad_for_decimal_align(body, struct), body, rendered)
   spanners <- struct$spanners
   ci_spanners <- struct$ci_pairs
   level_rows <- .struct_indent_rows(struct)
@@ -1232,6 +1238,7 @@ output_gt <- function(rendered) {
     # `. 213`).
     tbl <- gt::cols_align(tbl, align = "center", columns = gt_names[-1L])
   }
+  tbl <- .stack_stub_align(tbl, rendered, "gt")
   # Factor-level rows: indent the Variable cell.
   if (length(level_rows) > 0L) {
     tbl <- gt::tab_style(
@@ -1693,7 +1700,11 @@ output_flextable <- function(rendered) {
   body <- .format_structured_to_string_body(struct)
   # The fit cells merged below are padded among themselves, per model.
   fit_specs <- .reg_fit_merge_specs(rendered, body, struct$spanners)
-  body <- .pad_for_decimal_align(body, struct, skip = fit_specs)
+  body <- .stack_stub_keep(
+    .pad_for_decimal_align(body, struct, skip = fit_specs),
+    body,
+    rendered
+  )
   # The minus sign of the style in force, in the cells after the label
   # column and in the numbers of the note (`.apply_minus_sign()`).
   body <- .apply_minus_sign(
@@ -2022,6 +2033,7 @@ output_flextable <- function(rendered) {
     numeric_j <- 2:n_cols
     ft <- flextable::align(ft, j = numeric_j, part = "body", align = "center")
   }
+  ft <- .stack_stub_align(ft, rendered, "flextable")
   # Factor-level row indentation.
   if (length(level_rows) > 0L) {
     ft <- flextable::padding(
@@ -3007,6 +3019,8 @@ output_excel <- function(
       }
     }
   }
+  # The cells of descriptive panels, as their tables write them.
+  wb <- .stack_desc_excel_cells(wb, excel_sheet, rendered, body_first_row)
 
   # fit_stats_layout = "merged": for each fit-stat row, merge the
   # numeric sub-columns of every model into a single wide cell
@@ -3822,6 +3836,9 @@ print.spicy_regression_table <- function(x, ...) {
   if (!"total_row_idx" %in% names(dot_args)) {
     dot_args$total_row_idx <- integer(0)
   }
+  # A stack of descriptive tables has no estimate for a column to name.
+  qualify <- dot_args$qualify_companions %||% TRUE
+  dot_args$qualify_companions <- NULL
   do.call(
     spicy_print_table,
     c(
@@ -3838,7 +3855,7 @@ print.spicy_regression_table <- function(x, ...) {
         # The one layout where `SE` / `p` / an interval really is the
         # companion of the estimate column on its left, so an orphaned
         # one can name its carrier ("95% CI (B)").
-        qualify_companions = TRUE
+        qualify_companions = qualify
       ),
       dot_args
     )

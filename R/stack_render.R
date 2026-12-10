@@ -410,8 +410,12 @@
   # changes. A panel with a header of its own is laid out in its own
   # widths (`print.spicy_stack_table()`) and keeps the alignment of its
   # table.
+  # The label columns of descriptive panels (the column of the groups of
+  # a continuous table) keep their text as it is.
+  stub <- .stack_stub_cols(tables)
   if (shared && same_structure && identical(align, "decimal")) {
     rows <- setdiff(seq_len(n_rows), c(header_rows, outcome_rows))
+    labels_kept <- dbody[stub]
     for (dk in dkeys) {
       dbody[[dk]][rows] <- trimws(dbody[[dk]][rows])
     }
@@ -424,6 +428,7 @@
         panel_rows[[k]][.reg_bottom_rows(views[[k]]$body)]
       }))
     )
+    dbody[stub] <- labels_kept
   }
   # The two bodies of a table hold the same rows, one for one; so do the
   # two bodies of the stack.
@@ -515,6 +520,23 @@
   attr(out, "spanners") <- attr(tables[[1L]], "spanners", exact = TRUE)
   attr(out, "align") <- align
   attr(out, "decimal_mark") <- decimal_mark
+  attr(out, "spicy_stub_cols") <- stub
+  attr(out, "spicy_stub_cells") <- .stack_stub_cells(
+    tables,
+    start,
+    n_hdr,
+    panel_rows
+  )
+  attr(out, "spicy_xl_panels") <- Filter(
+    function(p) !is.null(p$halign),
+    lapply(seq_len(n), function(k) {
+      list(
+        rows = panel_rows[[k]],
+        halign = attr(tables[[k]], "spicy_xl_halign", exact = TRUE),
+        ranged = attr(tables[[k]], "spicy_xl_ranged", exact = TRUE)
+      )
+    })
+  )
   attr(out, "padding") <- max(vapply(
     tables,
     function(t) as.integer(attr(t, "padding", exact = TRUE) %||% 0L),

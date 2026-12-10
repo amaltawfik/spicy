@@ -1266,6 +1266,12 @@
   note_fit_stat_item = "%s\u00A0=\u00A0%s",
   note_fit_nobs = "N",
   note_fit_fixed_effects = "fixed effects: %s",
+  # A stack of descriptive tables whose panels all adjusted their p-values
+  # by one method (`.stack_p_adjust_sentence()`): the family is each panel.
+  # The holes and the variants of `note_p_adjusted_per_model`.
+  note_p_adjusted_per_panel = "P-values adjusted within each panel for %s tests (%s method).",
+  note_p_adjusted_per_panel_one = "P-values adjusted within each panel for 1 test (%s method).",
+  note_p_adjusted_per_panel_unequal = "P-values adjusted within each panel (%s method), for %s tests respectively.",
   # The conjunction of a list (`.join_and()`), "2 and 1", "2, 1, and 3":
   # the joiner of two items, then the one before the last of three or more
   # (the others take `note_list_sep_comma`). US English writes the serial

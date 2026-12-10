@@ -24,9 +24,12 @@ table_stack(
 )
 }
 \arguments{
-\item{...}{Tables returned by \code{\link[=table_regression]{table_regression()}} or
-\code{\link[=table_regression_uv]{table_regression_uv()}} with \code{output = "default"}, one per panel, in
-the order of the panels. A name given here labels its panel:
+\item{...}{Tables built with \code{output = "default"}, one per panel, in
+the order of the panels: tables of \code{\link[=table_regression]{table_regression()}} or
+\code{\link[=table_regression_uv]{table_regression_uv()}}, or tables of \code{\link[=table_categorical]{table_categorical()}},
+\code{\link[=table_continuous]{table_continuous()}}, \code{\link[=table_categorical_svy]{table_categorical_svy()}} and
+\code{\link[=table_continuous_svy]{table_continuous_svy()}}, not both kinds in one stack. A name given
+here labels its panel:
 \code{table_stack(Women = t1, Men = t2)}. A list of tables is spliced with
 \verb{!!!}: \code{table_stack(!!!tables)}.}
 
@@ -196,7 +199,8 @@ typed views of the panels, as a named list.
 
 With \code{output = "data.frame"} (and from \code{as.data.frame()}), the data
 frames of the panels bound by rows; with \code{output = "long"} (and from
-\code{broom::tidy()} and \code{broom::glance()}), the outputs of their models.
+\code{broom::tidy()} and \code{broom::glance()}), the outputs of their models,
+or the long outputs of the descriptive tables.
 Each opens with a \code{panel} column holding the label of the panel; the
 columns are the union of the panels' and the note, as printed, is the
 \code{note} attribute. In the output of \code{table_stack()}, a row is keyed by
@@ -210,19 +214,21 @@ or \code{"word"}, the path of the file, invisibly; with \code{"clipboard"}, the
 stacked table, invisibly.
 }
 \description{
-\code{table_stack()} sets regression tables one under the other. Each table
-becomes a \strong{panel}, opened by a row with its label, and keeps its own
-columns, rows, fit statistics and number formats: the cells of a panel
-have the content of the table passed, in every engine, under the
-"Outcome" row that \emph{Panels} describes when the stack adds one. The
-panels share one column header when they have the same columns, and
-each opens with its own header otherwise. Their notes are merged into
-one.
+\code{table_stack()} sets tables one under the other: regression tables, or
+descriptive tables. Each table becomes a \strong{panel}, opened by a row
+with its label, and keeps its own columns, rows, fit statistics and
+number formats: the cells of a panel have the content of the table
+passed, in every engine, under the "Outcome" row that \emph{Panels}
+describes when the stack adds one. The panels share one column header
+when they have the same columns, and each opens with its own header
+otherwise. Their notes are merged into one.
 
 Build each table with its own arguments (\code{vcov}, \code{cluster},
 \code{exponentiate}, \code{p_adjust}, \code{show_columns}, ...), then stack them: a
 grid of models is \code{table_stack(table_regression(list(m1, m2)), table_regression(list(m3, m4)))}. For one panel per model of a list,
-\code{table_regression(models, layout = "stacked")} is the shortcut.
+\code{table_regression(models, layout = "stacked")} is the shortcut. A
+descriptive "Table 1" is a \code{\link[=table_categorical]{table_categorical()}} and a
+\code{\link[=table_continuous]{table_continuous()}} on the same \code{by}, stacked.
 }
 \section{Panels}{
 A row with the label of the panel opens each panel ("Women:"), in the
@@ -286,6 +292,15 @@ abbreviations are defined once. The legend of the stars is printed
 once, and when panels have different legends, each opens with the
 labels of its panels. A panel built with \code{note = FALSE} contributes no
 sentence, and one built with a typed \code{note} contributes that note.
+
+The notes of descriptive panels merge the same way: a sentence every
+panel carries ("N = 1200.") is printed once, the others open with the
+labels of their panels. Each table adjusts its p-values within its own
+family of tests, and the stack says so: when every panel with p-values
+adjusted them by one method, one sentence gives the method and the
+number of tests in each panel ("P-values adjusted within each panel for
+2 tests (Holm method)."); otherwise each panel keeps its own sentence.
+No adjustment spans the panels.
 }
 
 \section{Compatibility}{
@@ -299,8 +314,12 @@ of the note, the abbreviations) is not, nor is \code{p_digits} typed for one
 table of a theme that sets its own p-values. Otherwise \code{table_stack()}
 stops with \code{spicy_stack_mismatch}, naming what differs.
 
-Only the tables of \code{\link[=table_regression]{table_regression()}} and \code{\link[=table_regression_uv]{table_regression_uv()}}
-can be panels for now; the descriptive tables will follow.
+A stack holds tables of one kind: regression tables, or descriptive
+tables of \code{\link[=table_categorical]{table_categorical()}}, \code{\link[=table_continuous]{table_continuous()}} and their survey
+twins, which can be mixed. Descriptive panels whose \code{by} has other
+levels, or the same levels in another order, open with their own
+header. The other descriptive tables (\code{\link[=table_outcome]{table_outcome()}},
+\code{\link[=table_battery]{table_battery()}}, \code{\link[=table_multiresponse]{table_multiresponse()}}, ...) cannot be panels yet.
 }
 
 \section{Classed conditions}{
@@ -309,10 +328,11 @@ Errors carry \code{spicy_invalid_input} (no table, an object that is not a
 table built with \code{output = "default"}, a stack passed as a panel, a
 table whose rows were changed after it was built, invalid or
 duplicated labels), \code{spicy_empty_table} (a table without rows),
-\code{spicy_not_implemented} with \code{spicy_unsupported} (a descriptive table)
-and \code{spicy_stack_mismatch} with \code{spicy_invalid_input} (panels built in
-different languages, with different decimal marks or alignments, or
-under styles that format a cell differently). Warnings carry
+\code{spicy_not_implemented} with \code{spicy_unsupported} (a table of a family
+that cannot be a panel yet) and \code{spicy_stack_mismatch} with
+\code{spicy_invalid_input} (panels of both kinds, or built in different
+languages, with different decimal marks or alignments, or under styles
+that format a cell differently). Warnings carry
 \code{spicy_ignored_arg} (an entry of \code{panel_labels} overridden by a name in
 \code{...}).
 }
@@ -337,6 +357,12 @@ table_stack(
 # One panel per model.
 table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
                  layout = "stacked")
+
+# A descriptive "Table 1": categorical and continuous variables by sex.
+table_stack(
+  Categorical = table_categorical(sochealth, smoking, by = sex),
+  Continuous = table_continuous(sochealth, age, by = sex)
+)
 
 }
 \references{
