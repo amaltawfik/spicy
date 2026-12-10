@@ -4443,7 +4443,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `brmsfit`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 8:
         show_columns = "partial_chi2": brmsfit
@@ -4457,7 +4457,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `stanreg`.
-        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
       Received by 2:
         show_columns = "partial_chi2": stanreg
