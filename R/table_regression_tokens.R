@@ -84,7 +84,6 @@
 #'     warning. The degrees of freedom count the coefficients the term
 #'     adds, so a term that adds none (an aliased term) has an empty
 #'     cell.
-#'
 #'     The test each model shows, by class, `partial_type` and variance
 #'     (the note names it):
 #'     \itemize{
