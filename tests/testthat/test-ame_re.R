@@ -659,19 +659,36 @@ test_that("the nodes are doubled until the integrals settle, with a warning at t
       stats::dlogis,
       fk
     ),
-    "this `glmerMod` fit is computed to a relative precision",
+    "this `glmerMod` fit rests on averages of the predictions",
     class = "spicy_ame_re_precision"
   )
   expect_identical(r8$n, 200L)
   expect_gt(r8$error, 1e-4)
-  # Short of the tolerance but within .AME_RE_WARN: no warning.
-  local_mocked_bindings(.ame_re_node_cap = function() 400L)
+  # Short of the tolerance but within .AME_RE_WARN: no warning. The
+  # error is the move of the two means, the AME's own averages.
   expect_no_warning(
     r5 <- .ame_re_nodes(eta, sd, stats::plogis, stats::dlogis, fk)
   )
-  expect_identical(r5$n, 400L)
+  expect_identical(r5$n, 200L)
   expect_gt(r5$error, 1e-6)
   expect_lte(r5$error, 1e-4)
+  q <- .ame_re_rule(100L)
+  q2 <- .ame_re_rule(200L)
+  means <- function(q) {
+    c(
+      mean(.ame_re_gh(stats::plogis, eta, sd, q)),
+      mean(.ame_re_gh(stats::dlogis, eta, sd, q))
+    )
+  }
+  expect_equal(r5$error, max(abs(means(q) - means(q2)) / abs(means(q2))))
+  # Nodes of weight zero are left out of the rule.
+  expect_true(all(.ame_re_rule(1600L)$weights > 0))
+  # A quadrature that overflows is refused, with the SD that causes it.
+  expect_error(
+    .ame_re_nodes(eta, rep(50, length(eta)), exp, exp, fk),
+    "SD up to 50",
+    class = "spicy_invalid_input"
+  )
 })
 
 test_that("lme4: D(theta) follows theta, with or without stored structures", {

@@ -62,9 +62,13 @@
     p1 <- p2
     s <- s + p1^2
   }
-  # Far nodes overflow the polynomials: their weight is zero.
+  # Far nodes overflow the polynomials: their weight is zero, and they are
+  # left out, so that no node far out times a weight of zero (an inverse
+  # link that overflows there, Inf * 0) can make the sum undefined.
   w <- 1 / s
-  w[!is.finite(w)] <- 0
+  keep <- is.finite(w) & w > 0
+  x <- x[keep]
+  w <- w[keep]
   .ame_state$rules[[key]] <- list(nodes = x, weights = w / sum(w))
   .ame_state$rules[[key]]
 }
@@ -80,13 +84,45 @@
 }
 
 # The number of nodes for a model, at its fitted linear predictors `eta`
-# and random-effect SDs `sd`: list(n, error), `error` the largest
-# relative move of the mean or of the derivative between n and 2n nodes
-# (n / 2 and n at the cap). A warning when it exceeds .AME_RE_WARN.
+# and random-effect SDs `sd`. Two integrals by observation, the mean of
+# the inverse link and of its derivative, are computed with n and 2n
+# nodes. The nodes double while one of them moves by more than
+# .AME_RE_TOL, relative to the larger of its own value and the mean of
+# its column: an observation whose derivative is nearly zero weighs
+# nothing in the AME and does not hold the doubling. list(n, error):
+# `error` is the relative move of the two column means, the averages the
+# table shows, between n and 2n nodes (n / 2 and n at the cap); a
+# warning when it exceeds .AME_RE_WARN.
 .ame_re_nodes <- function(eta, sd, linkinv, mu.eta, fit) {
   both <- function(n) {
     q <- .ame_re_rule(n)
-    cbind(.ame_re_gh(linkinv, eta, sd, q), .ame_re_gh(mu.eta, eta, sd, q))
+    out <- cbind(
+      .ame_re_gh(linkinv, eta, sd, q),
+      .ame_re_gh(mu.eta, eta, sd, q)
+    )
+    if (!all(is.finite(out))) {
+      .ame_re_abort_design(
+        fit,
+        sprintf(
+          paste0(
+            "Its quadrature is not finite: the random effects are too ",
+            "dispersed (SD up to %s on the link scale)."
+          ),
+          format(signif(max(sd), 3))
+        )
+      )
+    }
+    out
+  }
+  move <- function(a, b) {
+    floor <- rep(colMeans(abs(b)), each = nrow(b))
+    max(abs(a - b) / pmax(abs(b), floor, .Machine$double.xmin))
+  }
+  move_mean <- function(a, b) {
+    max(
+      abs(colMeans(a) - colMeans(b)) /
+        pmax(abs(colMeans(b)), .Machine$double.xmin)
+    )
   }
   # No rule beyond the cap is built: at the cap, the error is the move
   # from half the cap, an upper bound.
@@ -95,8 +131,8 @@
   err <- Inf
   while (2L * n <= .ame_re_node_cap()) {
     b <- both(2L * n)
-    err <- max(abs(a - b) / pmax(abs(b), .Machine$double.eps))
-    if (err <= .AME_RE_TOL) {
+    err <- move_mean(a, b)
+    if (move(a, b) <= .AME_RE_TOL) {
       break
     }
     n <- 2L * n
@@ -106,19 +142,26 @@
     spicy_warn(
       c(
         sprintf(
-          "The marginal AME of this `%s` fit is computed to a relative precision of %s only.",
+          paste0(
+            "The marginal AME of this `%s` fit rests on averages of the ",
+            "predictions and of their slopes that move by a relative %s ",
+            "between the last two numbers of quadrature nodes."
+          ),
           class(fit)[1L],
           format(signif(err, 2))
         ),
         "i" = sprintf(
           paste0(
             "Its random effects are too dispersed (SD up to %s on the ",
-            "link scale) for %d quadrature nodes."
+            "link scale) for %d nodes."
           ),
           format(signif(max(sd), 3)),
           n
         ),
-        "i" = "Use `ame_re = \"conditional\"` or `ame_re = \"zero\"` for an exact computation."
+        "i" = paste0(
+          "`ame_re = \"conditional\"` and `ame_re = \"zero\"` give other ",
+          "quantities, which need no quadrature."
+        )
       ),
       class = "spicy_ame_re_precision"
     )
