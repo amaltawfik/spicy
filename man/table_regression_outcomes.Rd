@@ -9,7 +9,7 @@ table_regression_outcomes(
   outcomes,
   exposure,
   covariates = NULL,
-  method = c("lm", "glm"),
+  method = c("lm", "glm", "coxph"),
   family = stats::binomial(),
   complete_cases = FALSE,
   p_adjust = "holm",
@@ -32,7 +32,8 @@ the design-based route (class \code{spicy_wrong_regime}).}
 \item{outcomes}{The outcome columns, two at least (tidyselect, e.g.
 \code{c(bmi, wellbeing_score)} or \code{starts_with("life_sat")}). The exposure
 is not part of the selection: \code{everything()} and the other helpers
-skip it, and naming it is an error.}
+skip it, and naming it is an error. For \code{method = "coxph"}, a named
+list of \code{Surv()} expressions: see \emph{Survival outcomes}.}
 
 \item{exposure}{The exposure column (unquoted name, tidyselect): numeric,
 logical, a factor or a character column.}
@@ -41,9 +42,10 @@ logical, a factor or a character column.}
 or \code{NULL} (default) for unadjusted models. The exposure and the
 outcomes are not part of the selection.}
 
-\item{method}{The model fitted for every outcome: \code{"lm"} (default) or
-\code{"glm"}. Not combined with a list of families. See \emph{Which model for
-which outcome}.}
+\item{method}{The model fitted for every outcome: \code{"lm"} (default),
+\code{"glm"} or \code{"coxph"} (requires the \code{survival} package, and outcomes
+given as a named list of \code{Surv()}). Not combined with a list of
+families. See \emph{Which model for which outcome}.}
 
 \item{family}{The family of the glm: one family for every outcome
 (default \code{binomial()}, used when \code{method = "glm"}; typing a family
@@ -78,8 +80,8 @@ the row of one level, in every block). The default reads
 \code{options(spicy.var_labels)}.}
 
 \item{title}{Table title; \code{NULL} (default) names the model when every
-outcome has the same (\code{"Linear regression of each outcome on <exposure>"}, \code{"Logistic regression of each outcome on <exposure>"}),
-else \code{"Regression of each outcome on <exposure>"}.}
+outcome has the same (\code{"Linear regression of each outcome on <exposure>"}, \code{"Logistic regression of each outcome on <exposure>"},
+\code{"Cox proportional hazards regression of each outcome on <exposure>"}), else \code{"Regression of each outcome on <exposure>"}.}
 
 \item{...}{Passed to \code{\link[=table_regression]{table_regression()}} (\code{exponentiate}, \code{vcov},
 \code{cluster}, \code{ci_level}, \code{digits}, \code{output}, ...), each by its full
@@ -158,8 +160,8 @@ Fits one model per outcome, each with the same exposure and the same
 covariates, and shows the exposure's coefficients in one table: one
 row per outcome for a numeric exposure, one block of rows per outcome
 for a factor. The covariates enter every model and are named in the
-note, not shown in the table. Each outcome is fitted by \code{\link[stats:lm]{stats::lm()}}
-or \code{\link[stats:glm]{stats::glm()}}, as \code{method} and \code{family} say.
+note, not shown in the table. Each outcome is fitted by \code{\link[stats:lm]{stats::lm()}},
+\code{\link[stats:glm]{stats::glm()}} or \code{survival::coxph()}, as \code{method} and \code{family} say.
 }
 \section{Which model for which outcome}{
 The function does not guess a model from the type of an outcome: it
@@ -170,6 +172,7 @@ fits what \code{method} and \code{family} say.\tabular{ll}{
    \code{family = poisson()} (one family) \tab every outcome by \code{glm()} with that family \cr
    \code{family = list(smoking = binomial(), visits = poisson())} \tab the named outcomes by \code{glm()}, the others by \code{lm()} \cr
    a list and \code{method} \tab an error: the list already says which outcomes are glm \cr
+   \code{method = "coxph"}, \code{outcomes} a named list of \code{Surv()} \tab every outcome by \code{coxph()} \cr
 }
 
 
@@ -180,6 +183,20 @@ link (leave that outcome out of the list: it is then fitted by \code{lm()}).
 A two-level outcome (a factor, a logical, or 0/1) fitted by \code{lm()} is a
 linear probability model of its second level, and a warning says so
 unless \code{method = "lm"} was typed.
+}
+
+\section{Survival outcomes}{
+With \code{method = "coxph"}, \code{outcomes} is a named list of \code{Surv()}
+expressions, read as written and evaluated in \code{data} by each model:
+\code{outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime, rstatus))}. The name of each element labels its rows, and each name is
+required, once. Inside a function, build the list with
+\code{rlang::exprs()} and inject it: \code{outcomes = !!outs}. An element is
+checked as in the Cox screen of \code{\link[=table_regression_uv]{table_regression_uv()}}: it must be a
+\code{Surv()} call that reads a column of \code{data}, and \code{family} is refused.
+\code{n} is each model's number of subjects; \code{"n_events"} adds the events
+per level of a factor exposure, and the RMST and risk-difference
+columns work with a numeric \code{tau} or \code{at_time}, as in the Cox screen.
+The Cox model gives hazard ratios with \code{exponentiate = TRUE}.
 }
 
 \section{Scales}{
@@ -216,17 +233,20 @@ weights: a row of weight 2 has half the residual variance.
 \item \code{glm()} reads them as prior weights: the number of trials of a
 binomial outcome given as a proportion, otherwise frequency weights
 in the likelihood.
+\item \code{coxph()} reads integer weights as frequencies, and gives a robust
+(sandwich) variance as soon as one weight is not an integer.
 }
 
 None of these standard errors accounts for a sampling design. For
-survey data, fit each model on the design with \code{survey::svyglm()} and
-pass the models to \code{\link[=table_regression]{table_regression()}}; the \verb{_svy} tables, such as
-\code{\link[=table_continuous_svy]{table_continuous_svy()}}, describe a design.
+survey data, fit each model on the design (\code{survey::svyglm()},
+\code{survey::svycoxph()}) and pass the models to \code{\link[=table_regression]{table_regression()}}; the
+\verb{_svy} tables, such as \code{\link[=table_continuous_svy]{table_continuous_svy()}}, describe a design.
 
 A missing weight takes its row out of the models, and out of the
 common sample under \code{complete_cases = TRUE}. A row of zero weight stays
-in the fit but is not counted in \code{n}, as \code{\link[stats:nobs]{stats::nobs()}} does. A
-negative or infinite weight is an error.
+in the fit of \code{lm()} and \code{glm()} but is not counted in \code{n}, as
+\code{\link[stats:nobs]{stats::nobs()}} does; \code{coxph()} refuses it. A negative or infinite
+weight is an error.
 }
 
 \section{Multiplicity}{
@@ -289,6 +309,19 @@ table_regression_outcomes(
   family       = list(smoking = binomial()),
   exponentiate = TRUE
 )
+
+# Two survival outcomes, named by the list: hazard ratios.
+if (requireNamespace("survival", quietly = TRUE)) {
+  table_regression_outcomes(
+    survival::mgus2,
+    outcomes     = list(Death = Surv(futime, death),
+                        Progression = Surv(ptime, pstat)),
+    exposure     = sex,
+    covariates   = age,
+    method       = "coxph",
+    exponentiate = TRUE
+  )
+}
 }
 \seealso{
 \code{\link[=table_regression_uv]{table_regression_uv()}} for one outcome and several candidate

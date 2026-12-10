@@ -364,29 +364,12 @@ table_regression_uv <- function(
     # The outcome is a `Surv(time, status)` EXPRESSION evaluated in
     # `data` (the gtsummary tbl_uvregression convention), not a single
     # column selection.
-    outcome_expr <- rlang::quo_get_expr(rlang::enquo(outcome))
-    is_surv_call <- is.call(outcome_expr) &&
-      deparse1(outcome_expr[[1L]]) %in% c("Surv", "survival::Surv")
-    if (!is_surv_call) {
-      spicy_abort(
-        c(
-          paste0(
-            "`method = \"coxph\"` needs a survival outcome: ",
-            "`outcome = Surv(time, status)`."
-          ),
-          "i" = sprintf("Got `%s`.", deparse1(outcome_expr))
-        ),
-        class = "spicy_invalid_input"
-      )
-    }
-    outcome_vars <- intersect(all.vars(outcome_expr), names(data))
-    if (length(outcome_vars) == 0L) {
-      spicy_abort(
-        "The `Surv()` outcome references no column of `data`.",
-        class = "spicy_invalid_input"
-      )
-    }
-    outcome_name <- deparse1(outcome_expr)
+    surv <- .screen_surv_outcome(
+      rlang::quo_get_expr(rlang::enquo(outcome)),
+      data
+    )
+    outcome_vars <- surv$vars
+    outcome_name <- surv$response
   } else {
     outcome_name <- resolve_single_column_selection(
       rlang::enquo(outcome),
@@ -668,6 +651,10 @@ table_regression_uv <- function(
 .uv_title_prefix <- function(method, family) {
   if (identical(method, "lm")) {
     return("linear regression")
+  }
+  # The table of outcomes titles a Cox model by this prefix.
+  if (identical(method, "coxph")) {
+    return("Cox proportional hazards regression")
   }
   glm_prefix <- spicy_glm_title_prefix(family$family, family$link)
   if (identical(glm_prefix, "Regression")) {

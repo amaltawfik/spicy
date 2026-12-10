@@ -1475,3 +1475,261 @@ test_that("the weights column is no outcome, exposure or covariate", {
   )
   expect_identical(broom::tidy(cc)$outcome, c("bmi", "wellbeing_score"))
 })
+
+
+# ---- Survival outcomes -----------------------------------------------------
+
+.oc_mgus <- function() {
+  d <- survival::mgus2
+  d$agegrp <- cut(d$age, c(0, 60, 70, Inf), labels = c("<60", "60-70", "70+"))
+  d
+}
+
+.oc_surv_outs <- function() {
+  rlang::exprs(
+    Death = Surv(futime, death),
+    Progression = Surv(ptime, pstat)
+  )
+}
+
+test_that("each survival outcome equals coxph() fitted by hand", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .oc_mgus()
+  tbl <- table_regression_outcomes(
+    d,
+    outcomes = list(
+      Death = Surv(futime, death),
+      Progression = Surv(ptime, pstat)
+    ),
+    exposure = agegrp,
+    covariates = sex,
+    method = "coxph",
+    exponentiate = TRUE,
+    p_adjust = "none"
+  )
+  td <- broom::tidy(tbl)
+  lv <- c("agegrp60-70", "agegrp70+")
+  expect_identical(td$outcome, rep(c("Death", "Progression"), each = 2L))
+  expect_identical(td$term, rep(lv, 2L))
+  ca <- attr(tbl, "spicy_long")
+  lhs <- c(Death = "Surv(futime, death)", Progression = "Surv(ptime, pstat)")
+  for (y in names(lhs)) {
+    f <- survival::coxph(
+      stats::as.formula(paste(lhs[[y]], "~ agegrp + sex")),
+      data = d
+    )
+    sm <- summary(f)$coefficients
+    ci <- exp(stats::confint(f))
+    row <- td$outcome == y
+    expect_equal(td$estimate[row], exp(unname(sm[lv, 1])), tolerance = 1e-10)
+    expect_equal(td$conf.low[row], unname(ci[lv, 1]), tolerance = 1e-9)
+    expect_equal(td$conf.high[row], unname(ci[lv, 2]), tolerance = 1e-9)
+    expect_equal(td$p.value[row], unname(sm[lv, "Pr(>|z|)"]), tolerance = 1e-12)
+    # n is the number of subjects, not the number of events.
+    expect_identical(
+      ca$n_obs[ca$outcome == y & !is.na(ca$n_obs)],
+      as.numeric(f$n)
+    )
+  }
+  expect_identical(
+    attr(tbl, "title"),
+    "Cox proportional hazards regression of each outcome on agegrp"
+  )
+  # The list injected with `!!` gives the same table, adjusted by Holm.
+  holm <- table_regression_outcomes(
+    d,
+    outcomes = !!.oc_surv_outs(),
+    exposure = agegrp,
+    covariates = sex,
+    method = "coxph",
+    exponentiate = TRUE
+  )
+  expect_equal(
+    broom::tidy(holm)$p.value,
+    stats::p.adjust(td$p.value, "holm"),
+    tolerance = 1e-12
+  )
+})
+
+test_that("survival outcomes: events, complete cases and weights", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .oc_mgus()
+  out <- .oc_print(table_regression_outcomes(
+    d,
+    outcomes = !!.oc_surv_outs(),
+    exposure = sex,
+    method = "coxph",
+    show_columns = c("n", "n_events", "b", "ci", "p")
+  ))
+  for (lv in levels(d$sex)) {
+    sel <- d$sex == lv
+    expect_match(out, paste0(sum(d$death[sel]), "/", sum(sel)), fixed = TRUE)
+    expect_match(out, paste0(sum(d$pstat[sel]), "/", sum(sel)), fixed = TRUE)
+  }
+  d$hgb[1:30] <- NA
+  cc <- table_regression_outcomes(
+    d,
+    outcomes = !!.oc_surv_outs(),
+    exposure = sex,
+    covariates = hgb,
+    method = "coxph",
+    complete_cases = TRUE
+  )
+  keep <- stats::complete.cases(
+    d[, c("futime", "death", "ptime", "pstat", "sex", "hgb")]
+  )
+  expect_match(
+    .oc_note(cc),
+    sprintf("%d common complete cases", sum(keep)),
+    fixed = TRUE
+  )
+  d$w <- rep(c(1, 2, 3), length.out = nrow(d))
+  wt <- table_regression_outcomes(
+    d,
+    outcomes = !!.oc_surv_outs(),
+    exposure = age,
+    method = "coxph",
+    weights = w,
+    p_adjust = "none"
+  )
+  f <- survival::coxph(
+    survival::Surv(ptime, pstat) ~ age,
+    data = d,
+    weights = w
+  )
+  tw <- broom::tidy(wt)
+  expect_equal(
+    tw$estimate[tw$outcome == "Progression"],
+    unname(stats::coef(f)),
+    tolerance = 1e-10
+  )
+  expect_match(.oc_note(wt), "Weights: w.", fixed = TRUE)
+})
+
+test_that("survival outcomes: RMST and risk differences equal the single fit", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .oc_mgus()
+  lhs <- c(Death = "Surv(futime, death)", Progression = "Surv(ptime, pstat)")
+  for (tok in c("rmst", "risk_diff")) {
+    horizon <- if (tok == "rmst") list(tau = 60) else list(at_time = 60)
+    set.seed(11)
+    tbl <- do.call(
+      table_regression_outcomes,
+      c(
+        list(
+          d,
+          outcomes = .oc_surv_outs(),
+          exposure = quote(sex),
+          method = "coxph",
+          show_columns = c("n", "b", tok, paste0(tok, "_ci"), "p"),
+          boot_n = 20L
+        ),
+        horizon
+      )
+    )
+    td <- broom::tidy(tbl)
+    td <- td[td$estimate_type == tok, ]
+    expect_identical(td$outcome, c("Death", "Progression"))
+    for (y in names(lhs)) {
+      f <- survival::coxph(
+        stats::as.formula(paste(lhs[[y]], "~ sex")),
+        data = d
+      )
+      if (y == "Death") {
+        set.seed(11)
+      }
+      one <- broom::tidy(do.call(
+        table_regression,
+        c(
+          list(
+            f,
+            show_columns = c("b", tok, paste0(tok, "_ci")),
+            boot_n = 20L
+          ),
+          horizon
+        )
+      ))
+      one <- one[one$estimate_type == tok, ]
+      expect_equal(
+        td$estimate[td$outcome == y],
+        one$estimate,
+        tolerance = 1e-10
+      )
+      if (y == "Death") {
+        expect_equal(
+          td$conf.low[td$outcome == y],
+          one$conf.low,
+          tolerance = 1e-8
+        )
+      }
+    }
+  }
+})
+
+test_that("survival outcomes are refused in any other form", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .oc_mgus()
+  oc <- function(...) table_regression_outcomes(d, exposure = sex, ...)
+  # Columns under coxph, a list under lm.
+  expect_error(
+    oc(outcomes = c(futime, ptime), method = "coxph"),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    oc(outcomes = list(Death = Surv(futime, death), P = Surv(ptime, pstat))),
+    class = "spicy_invalid_input"
+  )
+  # Names required and unique.
+  expect_error(
+    oc(
+      outcomes = list(Surv(futime, death), P = Surv(ptime, pstat)),
+      method = "coxph"
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    oc(
+      outcomes = list(D = Surv(futime, death), D = Surv(ptime, pstat)),
+      method = "coxph"
+    ),
+    class = "spicy_invalid_input"
+  )
+  # The refusals of the Cox screen of table_regression_uv().
+  expect_error(
+    oc(outcomes = list(D = futime, P = Surv(ptime, pstat)), method = "coxph"),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    oc(
+      outcomes = list(D = Surv(t_x, s_x), P = Surv(ptime, pstat)),
+      method = "coxph"
+    ),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    oc(
+      outcomes = !!.oc_surv_outs(),
+      method = "coxph",
+      family = stats::binomial()
+    ),
+    class = "spicy_invalid_input"
+  )
+  # One outcome, and an exposure that an outcome reads.
+  expect_error(
+    oc(outcomes = list(D = Surv(futime, death)), method = "coxph"),
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression_outcomes(
+      d,
+      outcomes = !!.oc_surv_outs(),
+      exposure = pstat,
+      method = "coxph"
+    ),
+    class = "spicy_invalid_input"
+  )
+})

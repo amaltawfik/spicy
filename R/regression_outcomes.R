@@ -13,8 +13,8 @@
 #' covariates, and shows the exposure's coefficients in one table: one
 #' row per outcome for a numeric exposure, one block of rows per outcome
 #' for a factor. The covariates enter every model and are named in the
-#' note, not shown in the table. Each outcome is fitted by [stats::lm()]
-#' or [stats::glm()], as `method` and `family` say.
+#' note, not shown in the table. Each outcome is fitted by [stats::lm()],
+#' [stats::glm()] or `survival::coxph()`, as `method` and `family` say.
 #'
 #' @details
 #' # Which model for which outcome
@@ -28,6 +28,7 @@
 #' | `family = poisson()` (one family) | every outcome by `glm()` with that family |
 #' | `family = list(smoking = binomial(), visits = poisson())` | the named outcomes by `glm()`, the others by `lm()` |
 #' | a list and `method` | an error: the list already says which outcomes are glm |
+#' | `method = "coxph"`, `outcomes` a named list of `Surv()` | every outcome by `coxph()` |
 #'
 #' A family is given in any form [stats::glm()] takes: the object, its
 #' name or its constructor, in a list as alone. A name of the list that is
@@ -36,6 +37,20 @@
 #' A two-level outcome (a factor, a logical, or 0/1) fitted by `lm()` is a
 #' linear probability model of its second level, and a warning says so
 #' unless `method = "lm"` was typed.
+#'
+#' # Survival outcomes
+#' With `method = "coxph"`, `outcomes` is a named list of `Surv()`
+#' expressions, read as written and evaluated in `data` by each model:
+#' `outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime,
+#' rstatus))`. The name of each element labels its rows, and each name is
+#' required, once. Inside a function, build the list with
+#' `rlang::exprs()` and inject it: `outcomes = !!outs`. An element is
+#' checked as in the Cox screen of [table_regression_uv()]: it must be a
+#' `Surv()` call that reads a column of `data`, and `family` is refused.
+#' `n` is each model's number of subjects; `"n_events"` adds the events
+#' per level of a factor exposure, and the RMST and risk-difference
+#' columns work with a numeric `tau` or `at_time`, as in the Cox screen.
+#' The Cox model gives hazard ratios with `exponentiate = TRUE`.
 #'
 #' # Scales
 #' `exponentiate = TRUE` exponentiates the blocks of the glm with a log
@@ -68,16 +83,19 @@
 #' * `glm()` reads them as prior weights: the number of trials of a
 #'   binomial outcome given as a proportion, otherwise frequency weights
 #'   in the likelihood.
+#' * `coxph()` reads integer weights as frequencies, and gives a robust
+#'   (sandwich) variance as soon as one weight is not an integer.
 #'
 #' None of these standard errors accounts for a sampling design. For
-#' survey data, fit each model on the design with `survey::svyglm()` and
-#' pass the models to [table_regression()]; the `_svy` tables, such as
-#' [table_continuous_svy()], describe a design.
+#' survey data, fit each model on the design (`survey::svyglm()`,
+#' `survey::svycoxph()`) and pass the models to [table_regression()]; the
+#' `_svy` tables, such as [table_continuous_svy()], describe a design.
 #'
 #' A missing weight takes its row out of the models, and out of the
 #' common sample under `complete_cases = TRUE`. A row of zero weight stays
-#' in the fit but is not counted in `n`, as [stats::nobs()] does. A
-#' negative or infinite weight is an error.
+#' in the fit of `lm()` and `glm()` but is not counted in `n`, as
+#' [stats::nobs()] does; `coxph()` refuses it. A negative or infinite
+#' weight is an error.
 #'
 #' # Multiplicity
 #' The p-values are adjusted by default (`p_adjust = "holm"`), across
@@ -113,15 +131,17 @@
 #' @param outcomes The outcome columns, two at least (tidyselect, e.g.
 #'   `c(bmi, wellbeing_score)` or `starts_with("life_sat")`). The exposure
 #'   is not part of the selection: `everything()` and the other helpers
-#'   skip it, and naming it is an error.
+#'   skip it, and naming it is an error. For `method = "coxph"`, a named
+#'   list of `Surv()` expressions: see *Survival outcomes*.
 #' @param exposure The exposure column (unquoted name, tidyselect): numeric,
 #'   logical, a factor or a character column.
 #' @param covariates Covariate columns entered in every model (tidyselect),
 #'   or `NULL` (default) for unadjusted models. The exposure and the
 #'   outcomes are not part of the selection.
-#' @param method The model fitted for every outcome: `"lm"` (default) or
-#'   `"glm"`. Not combined with a list of families. See *Which model for
-#'   which outcome*.
+#' @param method The model fitted for every outcome: `"lm"` (default),
+#'   `"glm"` or `"coxph"` (requires the `survival` package, and outcomes
+#'   given as a named list of `Surv()`). Not combined with a list of
+#'   families. See *Which model for which outcome*.
 #' @param family The family of the glm: one family for every outcome
 #'   (default `binomial()`, used when `method = "glm"`; typing a family
 #'   alone selects `glm()`), or a named list giving a family to some
@@ -156,8 +176,9 @@
 #'   `options(spicy.var_labels)`.
 #' @param title Table title; `NULL` (default) names the model when every
 #'   outcome has the same (`"Linear regression of each outcome on
-#'   <exposure>"`, `"Logistic regression of each outcome on <exposure>"`),
-#'   else `"Regression of each outcome on <exposure>"`.
+#'   <exposure>"`, `"Logistic regression of each outcome on <exposure>"`,
+#'   `"Cox proportional hazards regression of each outcome on
+#'   <exposure>"`), else `"Regression of each outcome on <exposure>"`.
 #' @param ... Passed to [table_regression()] (`exponentiate`, `vcov`,
 #'   `cluster`, `ci_level`, `digits`, `output`, ...), each by its full
 #'   name: an unknown or abbreviated name is an error. `nested`, `layout`,
@@ -210,13 +231,26 @@
 #'   family       = list(smoking = binomial()),
 #'   exponentiate = TRUE
 #' )
+#'
+#' # Two survival outcomes, named by the list: hazard ratios.
+#' if (requireNamespace("survival", quietly = TRUE)) {
+#'   table_regression_outcomes(
+#'     survival::mgus2,
+#'     outcomes     = list(Death = Surv(futime, death),
+#'                         Progression = Surv(ptime, pstat)),
+#'     exposure     = sex,
+#'     covariates   = age,
+#'     method       = "coxph",
+#'     exponentiate = TRUE
+#'   )
+#' }
 #' @export
 table_regression_outcomes <- function(
   data,
   outcomes,
   exposure,
   covariates = NULL,
-  method = c("lm", "glm"),
+  method = c("lm", "glm", "coxph"),
   family = stats::binomial(),
   complete_cases = FALSE,
   p_adjust = "holm",
@@ -266,12 +300,32 @@ table_regression_outcomes <- function(
     "exposure"
   )
   .screen_refuse_weights_role(weights_name, exposure_name, "exposure")
-  outcome_names <- .resolve_selection_without(
-    rlang::enquo(outcomes),
-    data,
-    roles = c(exposure = exposure_name, weights = weights_name),
-    arg = "outcomes"
-  )
+  # A Cox table takes its outcomes as a named list of `Surv()`
+  # expressions, read before tidyselect, which would evaluate them.
+  if (method_supplied) {
+    method <- spicy_match_arg(method, c("lm", "glm", "coxph"))
+  }
+  is_cox <- identical(method, "coxph")
+  surv <- .outcomes_surv_list(rlang::enquo(outcomes), data, is_cox)
+  if (is.null(surv)) {
+    outcome_names <- .resolve_selection_without(
+      rlang::enquo(outcomes),
+      data,
+      roles = c(exposure = exposure_name, weights = weights_name),
+      arg = "outcomes"
+    )
+    outcome_vars <- outcome_names
+    responses <- paste0("`", outcome_names, "`")
+  } else {
+    .check_survival_available()
+    outcome_names <- surv$names
+    outcome_vars <- surv$vars
+    responses <- surv$responses
+    if (exposure_name %in% outcome_vars) {
+      .abort_role_in_selection(exposure_name, "outcomes", "`exposure`", oc_env)
+    }
+    .screen_refuse_weights_role(weights_name, outcome_vars, "outcomes")
+  }
   if (length(outcome_names) == 0L) {
     .abort_empty_selection(
       "outcomes",
@@ -295,8 +349,8 @@ table_regression_outcomes <- function(
     data,
     roles = c(
       stats::setNames(
-        c(exposure_name, outcome_names),
-        c("exposure", rep("outcomes", length(outcome_names)))
+        c(exposure_name, outcome_vars),
+        c("exposure", rep("outcomes", length(outcome_vars)))
       ),
       weights = weights_name
     ),
@@ -341,7 +395,11 @@ table_regression_outcomes <- function(
   dots$p_adjust <- p_adjust
 
   if (isTRUE(complete_cases)) {
-    cc <- .screen_complete_cases(data, c(vars, weights_name), dots$cluster)
+    cc <- .screen_complete_cases(
+      data,
+      unique(c(outcome_vars, exposure_name, covariate_names, weights_name)),
+      dots$cluster
+    )
     data <- cc$data
     dots$cluster <- cc$cluster
   }
@@ -362,7 +420,7 @@ table_regression_outcomes <- function(
   for (k in seq_along(outcome_names)) {
     fits[[k]] <- .screen_fit_or_abort(
       rhs,
-      paste0("`", outcome_names[k], "`"),
+      responses[k],
       models$methods[[k]],
       data,
       models$families[[k]],
@@ -421,8 +479,9 @@ table_regression_outcomes <- function(
 # nothing, every outcome by lm(); `method = "glm"`, every outcome by glm()
 # with `family` (binomial by default); a family alone, every outcome by
 # glm() with it; a named list of families, the named outcomes by glm()
-# and the others by lm(). Returns list(methods, families), one element
-# per outcome, the family NULL for lm().
+# and the others by lm(); `method = "coxph"`, every outcome by coxph().
+# Returns list(methods, families), one element per outcome, the family
+# NULL for lm() and coxph().
 .outcomes_resolve_models <- function(
   method,
   family,
@@ -433,6 +492,19 @@ table_regression_outcomes <- function(
   call = rlang::caller_env()
 ) {
   k <- length(outcome_names)
+  if (method_supplied && identical(method, "coxph")) {
+    if (family_supplied) {
+      spicy_abort(
+        c(
+          "`family` is not meaningful for `method = \"coxph\"`.",
+          "i" = "The Cox model has no family; drop the argument."
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+    return(list(methods = rep("coxph", k), families = vector("list", k)))
+  }
   if (family_supplied && is.list(family) && !inherits(family, "family")) {
     if (method_supplied) {
       spicy_abort(
@@ -501,7 +573,7 @@ table_regression_outcomes <- function(
   method <- if (family_supplied && !method_supplied) {
     "glm"
   } else {
-    spicy_match_arg(method, c("lm", "glm"), "method")
+    spicy_match_arg(method, c("lm", "glm", "coxph"), "method")
   }
   family <- .screen_normalize_family(family, env, call = call)
   if (identical(method, "lm")) {
@@ -534,6 +606,74 @@ table_regression_outcomes <- function(
     call = call
   )
   list(methods = rep("glm", k), families = rep(list(family), k))
+}
+
+# The outcomes of a Cox table: a named list of `Surv()` expressions, typed
+# as `list(Death = Surv(time, status), ...)` or injected with `!!` (a list
+# of calls, as `rlang::exprs()` makes), read unevaluated. Each goes
+# through the checks of the Cox screen (.screen_surv_outcome()). NULL for
+# any other expression, a selection of columns, which `method = "coxph"`
+# refuses, as `lm` and `glm` refuse a list. Returns the names (the labels
+# of the rows), the columns the outcomes read and the left-hand sides.
+.outcomes_surv_list <- function(quo, data, is_cox, call = rlang::caller_env()) {
+  expr <- rlang::quo_get_expr(quo)
+  items <- if (
+    is.call(expr) && deparse1(expr[[1L]]) %in% c("list", "base::list")
+  ) {
+    as.list(expr)[-1L]
+  } else if (is.list(expr)) {
+    expr
+  }
+  form <- paste0(
+    "E.g. `outcomes = list(Death = Surv(time, status), ",
+    "Relapse = Surv(rtime, rstatus))`."
+  )
+  if (is.null(items)) {
+    if (is_cox) {
+      spicy_abort(
+        c(
+          paste0(
+            "`method = \"coxph\"` takes the outcomes as a named list of ",
+            "`Surv()` expressions."
+          ),
+          "i" = form
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
+    return(NULL)
+  }
+  if (!is_cox) {
+    spicy_abort(
+      c(
+        "A list of outcomes is for `method = \"coxph\"`.",
+        "i" = "For `lm` and `glm`, select the outcome columns: `outcomes = c(bmi, wellbeing_score)`."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  nms <- names(items)
+  if (
+    length(items) > 0L &&
+      (is.null(nms) || any(is.na(nms) | !nzchar(nms)) || anyDuplicated(nms))
+  ) {
+    spicy_abort(
+      c(
+        "Each outcome of the list must be named, once: the name labels its row.",
+        "i" = form
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  parsed <- lapply(items, .screen_surv_outcome, data = data, call = call)
+  list(
+    names = as.character(nms),
+    vars = unique(unlist(lapply(parsed, `[[`, "vars"))),
+    responses = unname(vapply(parsed, `[[`, character(1), "response"))
+  )
 }
 
 # The default title: "Linear regression of each outcome on income_k",

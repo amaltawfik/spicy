@@ -320,6 +320,37 @@
   name
 }
 
+# A survival outcome of a Cox screen: a `Surv(time, status)` expression,
+# kept unevaluated (the tbl_uvregression convention), whose variables are
+# columns of `data`. Returns the columns it reads and the expression as
+# the left-hand side of the formula.
+.screen_surv_outcome <- function(expr, data, call = rlang::caller_env()) {
+  is_surv_call <- is.call(expr) &&
+    deparse1(expr[[1L]]) %in% c("Surv", "survival::Surv")
+  if (!is_surv_call) {
+    spicy_abort(
+      c(
+        paste0(
+          "`method = \"coxph\"` needs a survival outcome: ",
+          "`outcome = Surv(time, status)`."
+        ),
+        "i" = sprintf("Got `%s`.", deparse1(expr))
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  vars <- intersect(all.vars(expr), names(data))
+  if (length(vars) == 0L) {
+    spicy_abort(
+      "The `Surv()` outcome references no column of `data`.",
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  list(vars = vars, response = deparse1(expr))
+}
+
 # A column with a role of its own given as the weights too.
 .screen_refuse_weights_role <- function(
   weights_name,
