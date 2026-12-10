@@ -601,6 +601,111 @@ test_that("the R^2 of Nakagawa is computed only when the table shows it", {
   expect_identical(calls, 3L)
 })
 
+test_that("a Poisson glmer with an offset: one ICC and R^2, however written", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  d <- glmmTMB::Owls
+  # The same model, the offset as an argument or in the formula, and the
+  # exposure counted in another unit (only the intercept moves).
+  fit_at <- function(u, in_formula) {
+    d$E <- d$BroodSize * u
+    if (in_formula) {
+      lme4::glmer(
+        SiblingNegotiation ~
+          FoodTreatment + ArrivalTime + offset(log(E)) + (1 | Nest),
+        family = poisson,
+        data = d
+      )
+    } else {
+      lme4::glmer(
+        SiblingNegotiation ~ FoodTreatment + ArrivalTime + (1 | Nest),
+        offset = log(E),
+        family = poisson,
+        data = d
+      )
+    }
+  }
+  # Nakagawa et al. (2017, eqs 5.8-5.9): lambda = E[y] = exp(b0 + s2 / 2),
+  # b0 and s2 from the intercept-only model, fitted here by hand.
+  null <- lme4::glmer(
+    SiblingNegotiation ~ 1 + (1 | Nest),
+    family = poisson,
+    data = d
+  )
+  lambda <- exp(
+    lme4::fixef(null)[[1L]] + 0.5 * as.numeric(lme4::VarCorr(null)$Nest)
+  )
+  ref <- fit_at(1, TRUE)
+  vg <- as.numeric(lme4::VarCorr(ref)$Nest)
+  # sigma^2_f = var(sum_h b_h x_hij) (eq. 2.6): the offset has no
+  # coefficient and stays out.
+  vf <- stats::var(drop(lme4::getME(ref, "X") %*% lme4::fixef(ref)))
+  vd <- log1p(1 / lambda)
+  for (u in c(1, 10)) {
+    for (in_formula in c(TRUE, FALSE)) {
+      fr <- as_regression_frame(fit_at(u, in_formula), model_id = "M1")
+      info <- sprintf("unit %g, offset in the formula: %s", u, in_formula)
+      expect_equal(
+        fr$info$random_effects$icc,
+        vg / (vg + vd),
+        tolerance = 1e-6,
+        info = info
+      )
+      expect_equal(
+        fr$info$fit_stats$r2_marginal,
+        vf / (vf + vg + vd),
+        tolerance = 1e-6,
+        info = info
+      )
+      expect_equal(
+        fr$info$fit_stats$r2_conditional,
+        (vf + vg) / (vf + vg + vd),
+        tolerance = 1e-6,
+        info = info
+      )
+    }
+  }
+})
+
+test_that("a negative-binomial glmer with an offset: the R^2 of the unit", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("performance")
+  d <- glmmTMB::Owls
+  nb_at <- function(u) {
+    d$E <- d$BroodSize * u
+    suppressWarnings(lme4::glmer.nb(
+      SiblingNegotiation ~
+        FoodTreatment + ArrivalTime + offset(log(E)) + (1 | Nest),
+      data = d
+    ))
+  }
+  # Nakagawa et al. (2017, Table 1): ln(1 + 1/lambda + 1/theta), lambda
+  # from the null model without the offset (sec. 5).
+  ref <- nb_at(1)
+  null <- suppressWarnings(lme4::glmer.nb(
+    SiblingNegotiation ~ 1 + (1 | Nest),
+    data = d
+  ))
+  lambda <- exp(
+    lme4::fixef(null)[[1L]] + 0.5 * as.numeric(lme4::VarCorr(null)$Nest)
+  )
+  theta <- lme4::getME(ref, "glmer.nb.theta")
+  vf <- stats::var(drop(lme4::getME(ref, "X") %*% lme4::fixef(ref)))
+  vg <- as.numeric(lme4::VarCorr(ref)$Nest)
+  vd <- log1p(1 / lambda + 1 / theta)
+  for (u in c(1, 10)) {
+    expect_equal(
+      unlist(spicy:::.nakagawa_r2(nb_at(u)), use.names = FALSE),
+      c(vf, vf + vg) / (vf + vg + vd),
+      tolerance = 1e-3,
+      info = sprintf("unit %g", u)
+    )
+  }
+})
+
 test_that("the offset is read off glmer and glmmTMB fits, however written", {
   skip_on_cran()
   skip_if_not_installed("lme4")

@@ -364,11 +364,12 @@ grouping factors there is no single ICC, and the note says so.
 \item \code{"r2_marginal"}, \code{"r2_conditional"}: the R-squared of Nakagawa &
 Schielzeth (2013), the variance explained by the fixed effects
 alone and by the fixed and random effects together. Without an
-offset, the values match \code{performance::r2_nakagawa()}. With an
-offset, the mean of a count family comes from the intercept-only
-model fitted without it, as for the ICC above, and the values can
-then differ from those of \code{performance::r2_nakagawa()}. A binomial
-model is measured on
+offset, the values match \code{performance::r2_nakagawa()}. The variance
+of the fixed effects is that of \eqn{X\beta}{X b}, without the
+offset, which has no coefficient. With an offset, the mean of a
+count family comes from the intercept-only model fitted without it,
+as for the ICC above, and the values can then differ from those of
+\code{performance::r2_nakagawa()}. A binomial model is measured on
 its trials, as the pseudo-\eqn{R^2}{R^2} of a \code{glm()}: a \code{cbind()}
 response, proportions with the trials as \code{weights}, and weighted
 0/1 rows give the values of the expanded 0/1 rows, with the latent

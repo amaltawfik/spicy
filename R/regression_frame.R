@@ -1945,6 +1945,23 @@ validate_regression_frame <- function(frame) {
   if (is.null(off) || !any(off != 0, na.rm = TRUE)) NULL else as.numeric(off)
 }
 
+# The fixed part of the linear predictor without the offset: sigma^2_f is
+# var(sum_h b_h x_hij) over the k fixed-effect predictors (Nakagawa et al.
+# 2017, eq. 2.6), and the offset has no coefficient. predict(re.form = NA)
+# adds the offset back, so it is subtracted, which keeps predict()'s
+# handling of the columns dropped as rank-deficient. NULL when the offset
+# does not have one value per row of `lp`.
+.nakagawa_drop_offset <- function(lp, fit) {
+  off <- .fit_cond_offset(fit)
+  if (is.null(off)) {
+    return(lp)
+  }
+  if (length(off) != length(lp)) {
+    return(NULL) # nocov -- both are over the fitted rows
+  }
+  lp - off
+}
+
 # Engine dispatch. Returns NULL when no method applies, or a list
 # with the building blocks (var_f, var_g, family, link, sigma,
 # intercept_lp) consumed by .nakagawa_assemble().
@@ -2127,7 +2144,10 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
     return(NULL)
   }
-  fix_lp <- fix_lp[!is.na(fix_lp)]
+  fix_lp <- .nakagawa_drop_offset(fix_lp[!is.na(fix_lp)], fit)
+  if (is.null(fix_lp)) {
+    return(NULL) # nocov -- the offset has a value per fitted row
+  }
   w <- .nakagawa_trials(fit)
   if (!is.null(w) && length(w) != length(fix_lp)) {
     return(NULL) # nocov -- the trials are those of the fitted rows
@@ -2450,7 +2470,10 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
     return(NULL) # nocov -- conditional predict is finite for a converged glmmTMB
   }
-  fix_lp <- fix_lp[!is.na(fix_lp)]
+  fix_lp <- .nakagawa_drop_offset(fix_lp[!is.na(fix_lp)], fit)
+  if (is.null(fix_lp)) {
+    return(NULL) # nocov -- the offset has a value per fitted row
+  }
   w <- .nakagawa_trials(fit)
   if (!is.null(w) && length(w) != length(fix_lp)) {
     return(NULL) # nocov -- the trials are those of the fitted rows
