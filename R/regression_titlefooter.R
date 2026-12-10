@@ -899,8 +899,11 @@ capitalize_first <- function(s) {
 # several (`refs`). Read from the aligned fit statistics as the rows of
 # the body would be (`build_fit_stats_rows()`): a statistic a model does
 # not have is left out of its sentence, and a model with none has no
-# sentence. The items take a comma, and a semicolon under a decimal
-# comma or when an item holds a comma (`.join_note_vars()`).
+# sentence. The items take a comma, and a semicolon in every sentence as
+# soon as one item of one model holds a comma (a decimal comma, the df of
+# a change test). `several`: the call has several models, so each
+# sentence is opened by its model's name even when only one has fit
+# statistics (a single multinomial model has one sentence, unnamed).
 .reg_fit_stats_note <- function(
   aligned,
   show_fit_stats,
@@ -910,7 +913,8 @@ capitalize_first <- function(s) {
   fit_digits,
   ic_digits,
   p_digits,
-  decimal_mark
+  decimal_mark,
+  several = length(model_ids) > 1L
 ) {
   fs <- aligned$fit_stats_aligned
   if (!length(show_fit_stats)) {
@@ -918,7 +922,8 @@ capitalize_first <- function(s) {
   }
   item <- function(label, value) spicy_fmt("note_fit_stat_item", label, value)
   blank <- aligned$blank_fit_stats_models %||% character(0)
-  out <- character(0)
+  per_model <- list()
+  owner <- integer(0)
   for (k in seq_along(model_ids)) {
     m_id <- model_ids[[k]]
     if (m_id %in% blank) {
@@ -976,24 +981,32 @@ capitalize_first <- function(s) {
     if (!length(items)) {
       next
     }
-    body <- if (identical(decimal_mark, ",")) {
-      paste(items, collapse = spicy_str("note_list_sep_semicolon"))
-    } else {
-      .join_note_vars(items)
-    }
-    out <- c(
-      out,
-      paste0(
-        if (length(model_ids) > 1L) {
-          spicy_fmt("note_model_line", refs[[k]], body)
-        } else {
-          body
-        },
-        "."
-      )
-    )
+    per_model <- c(per_model, list(items))
+    owner <- c(owner, k)
   }
-  if (length(out)) paste(out, collapse = " ")
+  if (!length(per_model)) {
+    return(NULL)
+  }
+  sep <- spicy_str(
+    if (any(grepl(",", unlist(per_model), fixed = TRUE))) {
+      "note_list_sep_semicolon"
+    } else {
+      "note_list_sep_comma"
+    }
+  )
+  named <- several || length(per_model) > 1L
+  out <- vapply(
+    seq_along(per_model),
+    function(j) {
+      body <- paste(per_model[[j]], collapse = sep)
+      if (named) {
+        body <- spicy_fmt("note_model_line", refs[[owner[[j]]]], body)
+      }
+      paste0(body, ".")
+    },
+    character(1)
+  )
+  paste(out, collapse = " ")
 }
 
 # "Rows with missing values removed: 5.": the rows each model left out

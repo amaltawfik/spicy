@@ -9,12 +9,24 @@ m1 <- lm(mpg ~ wt + hp, data = mtcars)
 m2 <- suppressWarnings(glm(am ~ wt + hp, data = mtcars, family = binomial))
 m0 <- lm(mpg ~ wt, data = mtcars)
 
+# The values of the fits, as the note prints them.
+f2 <- function(x) formatC(x, format = "f", digits = 2)
+f1 <- function(x) formatC(x, format = "f", digits = 1)
+r2 <- function(m) f2(summary(m)$r.squared)
+adj <- function(m) f2(summary(m)$adj.r.squared)
+
 test_that("note layout: one sentence after the model type, no fit rows", {
   x <- table_regression(m1, fit_stats_layout = "note")
   expect_identical(
     note_of(x),
-    paste(
-      "Note. Linear regression. N = 32, R² = 0.83, Adj. R² = 0.81.",
+    paste0(
+      "Note. Linear regression. N = ",
+      nobs(m1),
+      ", R² = ",
+      r2(m1),
+      ", Adj. R² = ",
+      adj(m1),
+      ". ",
       "Std. errors: classical (OLS). CI = confidence interval."
     )
   )
@@ -31,7 +43,17 @@ test_that("note layout: one sentence per model, labelled", {
   nt <- note_of(x)
   expect_match(
     nt,
-    "Model 1: N = 32, R² = 0.83, Adj. R² = 0.81, AIC = 156.7.",
+    paste0(
+      "Model 1: N = ",
+      nobs(m1),
+      ", R² = ",
+      r2(m1),
+      ", Adj. R² = ",
+      adj(m1),
+      ", AIC = ",
+      f1(AIC(m1)),
+      "."
+    ),
     fixed = TRUE
   )
   expect_match(
@@ -73,11 +95,36 @@ test_that("note layout: nested tests keep their df, with semicolons", {
   expect_match(
     note_of(x),
     paste0(
-      "Model 2: N = 32; R² = 0.83; Adj. R² = 0.81; ",
-      "ΔR² = +0.07; F-change = 12.38 (1, 29); p (change) = .001."
+      "Model 2: N = 32; R² = ",
+      r2(m1),
+      "; Adj. R² = ",
+      adj(m1),
+      "; ",
+      "ΔR² = +",
+      f2(summary(m1)$r.squared - summary(m0)$r.squared),
+      "; F-change = 12.38 (1, 29); p (change) = .001."
     ),
     fixed = TRUE
   )
+  # One separator for the whole note: Model 1, whose items hold no
+  # comma, takes the semicolons of Model 2.
+  expect_match(
+    note_of(x),
+    paste0("Model 1: N = 32; R² = ", r2(m0), "; Adj. R² = ", adj(m0), "."),
+    fixed = TRUE
+  )
+})
+
+test_that("note layout: a multinomial model is one model, unnamed", {
+  skip_if_not_installed("nnet")
+  mn <- nnet::multinom(factor(gear) ~ wt, data = mtcars, trace = FALSE)
+  nt <- note_of(table_regression(mn, fit_stats_layout = "note"))
+  expect_match(nt, paste0("N = ", nobs(mn), ", "), fixed = TRUE)
+  expect_no_match(nt, "Model 1:", fixed = TRUE)
+  # Beside another model, each is named.
+  nt2 <- note_of(table_regression(list(mn, m1), fit_stats_layout = "note"))
+  expect_match(nt2, "Model 1: N = 32", fixed = TRUE)
+  expect_match(nt2, "Model 2: N = 32", fixed = TRUE)
 })
 
 test_that("note layout: mixed models give their groups and ICC", {

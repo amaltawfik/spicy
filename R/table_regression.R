@@ -1375,8 +1375,9 @@
 #'     \item `"note"`: no fit-statistic row in the body; the values of
 #'       each model open the second paragraph of the note as one
 #'       sentence, "N = 32, R^2 = 0.83, AIC = 156.7.", named by its model
-#'       when the table has several. The items take a semicolon under
-#'       `decimal_mark = ","`. Refused under `show_columns = "none"`,
+#'       when the table has several. The items of every model take a
+#'       semicolon as soon as one item holds a comma (a decimal comma, the
+#'       df of a change test). Refused under `show_columns = "none"`,
 #'       whose body is the fit statistics. `glance()` keeps them.
 #'   }
 #'   `excel`, `flextable`, `word` and `tinytable` (in HTML, LaTeX
@@ -4671,7 +4672,10 @@ table_regression <- function(
         fit_digits = fit_digits,
         ic_digits = ic_digits,
         p_digits = p_digits,
-        decimal_mark = decimal_mark
+        decimal_mark = decimal_mark,
+        # The models of the call, not the columns: the categories of one
+        # multinomial model are one model.
+        several = n_models > 1L
       ),
       footer_parts$missing
     )

@@ -668,8 +668,9 @@ coefficients).
 \item \code{"note"}: no fit-statistic row in the body; the values of
 each model open the second paragraph of the note as one
 sentence, "N = 32, R^2 = 0.83, AIC = 156.7.", named by its model
-when the table has several. The items take a semicolon under
-\code{decimal_mark = ","}. Refused under \code{show_columns = "none"},
+when the table has several. The items of every model take a
+semicolon as soon as one item holds a comma (a decimal comma, the
+df of a change test). Refused under \code{show_columns = "none"},
 whose body is the fit statistics. \code{glance()} keeps them.
 }
 \code{excel}, \code{flextable}, \code{word} and \code{tinytable} (in HTML, LaTeX
