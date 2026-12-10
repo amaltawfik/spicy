@@ -1184,3 +1184,53 @@ test_that("p_adj: column_labels reach the note in French and in a stack", {
   expect_match(fr, "p (Holm)\u00A0: valeurs\u00A0p ajust", fixed = TRUE)
   expect_no_match(fr, "p aj.", fixed = TRUE)
 })
+
+test_that("a pattern that matches only exempt rows names their argument", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  pol <- suppressMessages(MASS::polr(
+    Sat ~ Infl + Type,
+    weights = Freq,
+    data = MASS::housing,
+    Hess = TRUE
+  ))
+  for (arg in c("order", "keep", "drop")) {
+    w <- expect_warning(
+      do.call(
+        table_regression,
+        stats::setNames(list(pol, c("Infl", "Low[|]Medium")), c("", arg))
+      ),
+      class = "spicy_no_match"
+    )
+    verb <- c(order = "move", keep = "select", drop = "remove")[[arg]]
+    expect_match(
+      conditionMessage(w),
+      sprintf(
+        "`%s` pattern \"Low[|]Medium\" matches only cut-points of an ordinal model, which `%s` does not %s.",
+        arg,
+        arg,
+        verb
+      ),
+      fixed = TRUE
+    )
+    expect_match(conditionMessage(w), "`show_thresholds`", fixed = TRUE)
+  }
+  skip_if_not_installed("lme4")
+  mm <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  w <- expect_warning(
+    suppressMessages(table_regression(mm, order = "Subject")),
+    class = "spicy_no_match"
+  )
+  expect_match(
+    conditionMessage(w),
+    "matches only random-effect rows",
+    fixed = TRUE
+  )
+  expect_match(conditionMessage(w), "`show_re`", fixed = TRUE)
+  # A pattern that matches nothing at all keeps the general warning.
+  expect_warning(
+    table_regression(pol, order = "nothing_here"),
+    "matched no coefficient term",
+    class = "spicy_no_match"
+  )
+})

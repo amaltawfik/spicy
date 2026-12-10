@@ -303,8 +303,25 @@
   # table, as the side-by-side table stops before its own check).
   seen <- unique(unlist(.reg_panel$terms, use.names = FALSE))
   seen <- c(intersect(term_order, seen), setdiff(seen, term_order))
+  # The cut-points and random effects of every panel, which the patterns
+  # leave alone (`.reg_exempt_names()`).
+  exempt <- lapply(
+    c(show_thresholds = "show_thresholds", show_re = "show_re"),
+    function(a) {
+      unique(unlist(
+        lapply(.reg_panel$order_seen, function(s) s$exempt[[a]]),
+        use.names = FALSE
+      ))
+    }
+  )
   if (length(.reg_panel$terms) == n) {
-    .reg_warn_dead_patterns(seen, arg("keep"), arg("drop"), call = env)
+    .reg_warn_dead_patterns(
+      setdiff(seen, unlist(exempt, use.names = FALSE)),
+      arg("keep"),
+      arg("drop"),
+      call = env,
+      exempt = exempt
+    )
   }
   # The patterns of `order`, against the rows of every panel.
   if (length(.reg_panel$order_seen) == n) {
@@ -316,7 +333,11 @@
     }
     .reg_check_order_patterns(
       arg("order"),
-      list(orderable = pick("orderable"), intercept = pick("intercept")),
+      list(
+        orderable = pick("orderable"),
+        intercept = pick("intercept"),
+        exempt = exempt
+      ),
       call = env
     )
   }

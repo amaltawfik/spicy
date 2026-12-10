@@ -193,7 +193,16 @@ apply_keep_drop_filter <- function(
   }
 
   if (isTRUE(warn)) {
-    .reg_warn_dead_patterns(terms, keep, drop, call = call)
+    # A pattern that matches only a cut-point or a random-effect row is
+    # told so, with the argument that governs those rows.
+    exempt <- .reg_exempt_names(aligned)
+    .reg_warn_dead_patterns(
+      setdiff(terms, unlist(exempt, use.names = FALSE)),
+      keep,
+      drop,
+      call = call,
+      exempt = exempt
+    )
   }
 
   keep_mask <- if (!is.null(keep)) {
@@ -288,7 +297,8 @@ apply_keep_drop_filter <- function(
   keep = NULL,
   drop = NULL,
   call = rlang::caller_env(),
-  arg = NULL
+  arg = NULL,
+  exempt = list()
 ) {
   dead <- character(0)
   for (p in c(keep, drop)) {
@@ -300,6 +310,50 @@ apply_keep_drop_filter <- function(
     return(invisible(NULL))
   }
   arg <- arg %||% if (is.null(keep)) "`drop`" else "`keep`"
+  # `exempt`: the names of the rows the patterns leave alone, by the
+  # argument that governs them (`.reg_exempt_names()`). A dead pattern
+  # that matches one of them is told what it matched, and by what those
+  # rows are shown.
+  gov <- vapply(
+    dead,
+    function(p) {
+      hit <- vapply(
+        exempt,
+        function(nm) any(.reg_pattern_hits(p, nm)),
+        logical(1)
+      )
+      if (any(hit)) names(exempt)[hit][[1L]] else NA_character_
+    },
+    character(1)
+  )
+  verb <- switch(arg, "`keep`" = "select", "`drop`" = "remove", "move")
+  what <- c(
+    show_thresholds = "cut-points of an ordinal model",
+    show_re = "random-effect rows"
+  )
+  for (a in unique(gov[!is.na(gov)])) {
+    pats <- dead[gov %in% a]
+    spicy_warn(
+      c(
+        sprintf(
+          "%s pattern%s %s match%s only %s, which %s does not %s.",
+          arg,
+          if (length(pats) > 1L) "s" else "",
+          paste(.quote_val(pats), collapse = ", "),
+          if (length(pats) > 1L) "" else "es",
+          what[[a]],
+          arg,
+          verb
+        ),
+        "i" = sprintf("`%s` shows or hides them as a block.", a)
+      ),
+      class = "spicy_no_match"
+    )
+  }
+  dead <- dead[is.na(gov)]
+  if (length(dead) == 0L) {
+    return(invisible(NULL))
+  }
   bad <- dead[!vapply(dead, .is_valid_perl_regex, logical(1))]
   if (length(bad) > 0L) {
     spicy_abort(
@@ -416,7 +470,24 @@ apply_keep_drop_filter <- function(
   r <- .reg_order_rows(aligned)
   list(
     orderable = unique(r$name[r$selectable]),
-    intercept = unique(r$name[r$is_int])
+    intercept = unique(r$name[r$is_int]),
+    exempt = .reg_exempt_names(aligned)
+  )
+}
+
+# The names of the rows `keep`, `drop` and `order` leave alone, by the
+# argument that shows or hides them as a block: the cut-points of an
+# ordinal model (`show_thresholds`) and the random effects (`show_re`).
+.reg_exempt_names <- function(aligned) {
+  ca <- aligned$coefs_aligned
+  if (NROW(ca) == 0L) {
+    return(list())
+  }
+  name <- .reg_filter_terms(ca, aligned$coef_terms)
+  ft <- ca$factor_term
+  list(
+    show_thresholds = unique(name[ft %in% .REG_BLOCK_THRESH]),
+    show_re = unique(name[ft %in% .REG_BLOCK_RE | ca$estimate_type %in% "vc"])
   )
 }
 
@@ -460,7 +531,8 @@ apply_keep_drop_filter <- function(
     seen$orderable,
     keep = order_patterns,
     call = call,
-    arg = "`order`"
+    arg = "`order`",
+    exempt = seen$exempt %||% list()
   )
 }
 
