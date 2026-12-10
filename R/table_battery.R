@@ -451,6 +451,14 @@ table_battery <- function(
   align <- spicy_match_arg(align)
   output <- spicy_match_arg(output)
   output <- .output_for_file(file, output)
+  .check_output_files(
+    output,
+    excel_path = excel_path,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append,
+    word_path = word_path,
+    word_append = word_append
+  )
   percent_base <- spicy_match_arg(percent_base)
   if (is.null(excel_sheet)) {
     excel_sheet <- .excel_default_sheet("excel_sheet_battery")

@@ -853,6 +853,144 @@ test_that("a file that cannot be written is refused with an actionable error", {
       called(),
     "table_battery"
   )
+  # A workbook is the one file whose error names Excel.
+  err <- expect_error(.xa_reg(excel_path = p), class = "spicy_file_locked")
+  expect_match(conditionMessage(err), "Close it in Excel", fixed = TRUE)
+})
+
+test_that("a Word file that cannot be written is refused, appended or not", {
+  skip_on_cran()
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("officer")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.docx")
+  m <- lm(bmi ~ age, data = sochealth)
+  table_regression(m, output = "word", word_path = p)
+  size <- file.size(p)
+  Sys.chmod(p, "0444")
+  withr::defer(Sys.chmod(p, "0666"))
+  skip_if(file.access(p, 2L) == 0L, "the read-only file is writable")
+  for (append in c(FALSE, TRUE)) {
+    err <- expect_error(
+      table_regression(m, output = "word", word_path = p, word_append = append),
+      class = "spicy_file_locked"
+    )
+    expect_identical(as.character(err$call[[1L]]), "table_regression")
+    expect_false(grepl("Excel", conditionMessage(err), fixed = TRUE))
+    expect_error(
+      suppressMessages(table_continuous(
+        sochealth,
+        select = bmi,
+        output = "word",
+        word_path = p,
+        word_append = append
+      )),
+      class = "spicy_file_locked"
+    )
+    expect_error(
+      table_stack(
+        table_regression(m),
+        table_regression(m),
+        output = "word",
+        word_path = p,
+        word_append = append
+      ),
+      class = "spicy_file_locked"
+    )
+  }
+  # The writer checks too, for a caller that skipped the early check.
+  expect_error(
+    spicy:::.spicy_save_docx(flextable::flextable(mtcars[1:2, 1:2]), p),
+    class = "spicy_file_locked"
+  )
+  expect_identical(file.size(p), size)
+})
+
+test_that("the descriptive tables refuse an output file before any work", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  ro <- file.path(dir, "ro.xlsx")
+  .xa_reg(excel_path = ro)
+  Sys.chmod(ro, "0444")
+  withr::defer(Sys.chmod(ro, "0666"))
+  # `select` names no column: a table that got to its computation would
+  # fail on it, with another class.
+  calls <- list(
+    table_categorical = function(...) {
+      table_categorical(sochealth, select = no_such_column, ...)
+    },
+    table_continuous = function(...) {
+      table_continuous(sochealth, select = no_such_column, ...)
+    },
+    table_continuous_lm = function(...) {
+      table_continuous_lm(sochealth, select = no_such_column, by = sex, ...)
+    },
+    table_outcome = function(...) {
+      table_outcome(sochealth, bmi, select = no_such_column, ...)
+    },
+    table_multiresponse = function(...) {
+      table_multiresponse(sochealth, select = no_such_column, ...)
+    },
+    table_battery = function(...) {
+      table_battery(sochealth, select = no_such_column, ...)
+    }
+  )
+  if (
+    requireNamespace("survey", quietly = TRUE) &&
+      utils::packageVersion("survey") >= "4.5"
+  ) {
+    des <- survey::svydesign(ids = ~1, weights = ~weight, data = sochealth)
+    calls$table_categorical_svy <- function(...) {
+      table_categorical_svy(des, select = no_such_column, ...)
+    }
+    calls$table_continuous_svy <- function(...) {
+      table_continuous_svy(des, select = no_such_column, ...)
+    }
+    calls$table_outcome_svy <- function(...) {
+      table_outcome_svy(des, bmi, select = no_such_column, ...)
+    }
+    calls$table_battery_svy <- function(...) {
+      table_battery_svy(des, select = no_such_column, ...)
+    }
+  }
+  p <- file.path(dir, "t.xlsx")
+  q <- function(e) suppressMessages(e)
+  for (fn in names(calls)) {
+    f <- calls[[fn]]
+    # The control: with good output arguments, the computation fails.
+    err <- expect_error(q(f(output = "excel", excel_path = p)), label = fn)
+    expect_false(
+      inherits(err, c("spicy_invalid_sheet_name", "spicy_file_locked")),
+      label = fn
+    )
+    expect_error(
+      q(f(output = "excel", excel_path = p, excel_sheet = "a:b")),
+      class = "spicy_invalid_sheet_name",
+      label = fn
+    )
+    expect_error(
+      q(f(output = "excel", excel_path = p, excel_append = NA)),
+      "`excel_append` must be TRUE or FALSE",
+      fixed = TRUE,
+      label = fn
+    )
+    expect_error(
+      q(f(output = "word", word_path = p)),
+      "`word_path` must be a path ending in \".docx\"",
+      fixed = TRUE,
+      label = fn
+    )
+    if (file.access(ro, 2L) != 0L) {
+      err <- expect_error(
+        q(f(output = "excel", excel_path = ro)),
+        class = "spicy_file_locked",
+        label = fn
+      )
+      expect_identical(as.character(err$call[[1L]]), fn, label = fn)
+    }
+  }
+  expect_false(file.exists(p))
 })
 
 test_that("a Word template that is not there is refused in the name of the call", {

@@ -1311,6 +1311,14 @@ table_continuous_lm <- function(
 
   output <- spicy_match_arg(output)
   output <- .output_for_file(file, output)
+  .check_output_files(
+    output,
+    excel_path = excel_path,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append,
+    word_path = word_path,
+    word_append = word_append
+  )
   .warn_ignored_output_args(output, names(match.call()))
   # Decision 16: NULL resolves to the family's registry sheet name,
   # keeping the usage line of the Rd clean of a display string.

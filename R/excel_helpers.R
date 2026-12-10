@@ -272,7 +272,9 @@
 # A file already at `path` that cannot be opened for writing: open in
 # Excel, which locks it on Windows, or read-only. Opening it with "r+b"
 # writes nothing and fails in both cases; `file.access(path, 2)` reports a
-# file Excel holds as writable. Used by the Excel routes and by `file`.
+# file Excel holds as writable. Used by the Excel and Word routes and by
+# `file`, before the table is built (`validate_output_resources()`,
+# `.check_output_file()`) and again when it is written.
 .check_file_writable <- function(path, call = rlang::caller_env()) {
   if (!file.exists(path)) {
     return(invisible(path))
@@ -282,6 +284,13 @@
     error = function(e) NULL
   )
   if (is.null(con)) {
+    # Excel is named for a workbook only: a document, a web page or a
+    # LaTeX file is held by another program.
+    holder <- if (identical(tolower(tools::file_ext(path)), "xlsx")) {
+      "Close it in Excel or the program that holds it"
+    } else {
+      "Close it in the program that holds it"
+    }
     spicy_abort(
       c(
         paste0(
@@ -289,9 +298,9 @@
           .quote_val(path),
           ": the file is open in another program, or read-only."
         ),
-        "i" = paste(
-          "Close it in Excel or the program that holds it, or make it",
-          "writable, and run the call again."
+        "i" = paste0(
+          holder,
+          ", or make it writable, and run the call again."
         )
       ),
       class = "spicy_file_locked",

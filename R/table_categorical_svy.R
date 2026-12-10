@@ -820,6 +820,14 @@ table_categorical_svy <- function(
   .require_survey("table_categorical_svy")
   output <- spicy_match_arg(output)
   output <- .output_for_file(file, output)
+  .check_output_files(
+    output,
+    excel_path = excel_path,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append,
+    word_path = word_path,
+    word_append = word_append
+  )
   align <- spicy_match_arg(align)
   chisq_statistic_explicit <- !missing(chisq_statistic)
   ci_method <- spicy_match_arg(ci_method)

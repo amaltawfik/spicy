@@ -571,6 +571,9 @@
   word_append = FALSE,
   call = rlang::caller_env()
 ) {
+  if (!is.null(word_path)) {
+    .check_file_writable(word_path, call = call)
+  }
   if (.spicy_word_appends(word_path, word_append)) {
     if (!is.null(word_template) && nzchar(word_template)) {
       .warn_ignored(
@@ -610,6 +613,7 @@
     (is.null(word_template) || !nzchar(word_template)) &&
       !.spicy_word_appends(word_path, word_append)
   ) {
+    .check_file_writable(word_path, call = call)
     flextable::save_as_docx(ft, path = word_path)
   } else {
     doc <- flextable::body_add_flextable(

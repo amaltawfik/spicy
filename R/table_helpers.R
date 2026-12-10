@@ -1258,6 +1258,40 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   invisible(path)
 }
 
+# The file arguments of the output chosen, checked when a table function
+# starts, before any work, so that a wrong one is refused in no time
+# rather than after the table is computed: the path
+# (`.check_output_path()`), `excel_append` or `word_append`, a sheet name
+# typed (`NULL` resolves later to the default name, which is valid), and
+# a file already there that cannot be written (`.check_file_writable()`).
+# The regression tables reach it through `validate_output_resources()`,
+# the descriptive tables call it next to `.output_for_file()`, which
+# checks `file`. The writers check the sheet and the file again.
+.check_output_files <- function(
+  output,
+  excel_path = NULL,
+  excel_sheet = NULL,
+  excel_append = FALSE,
+  word_path = NULL,
+  word_append = FALSE,
+  call = rlang::caller_env()
+) {
+  if (identical(output, "excel")) {
+    .check_output_path(excel_path, output, call = call)
+    validate_logical_scalar(excel_append, "excel_append", call = call)
+    if (!is.null(excel_sheet)) {
+      .check_excel_sheet(as.vector(excel_sheet), call = call)
+    }
+    .check_file_writable(excel_path, call = call)
+  }
+  if (identical(output, "word")) {
+    .check_output_path(word_path, output, call = call)
+    validate_logical_scalar(word_append, "word_append", call = call)
+    .check_file_writable(word_path, call = call)
+  }
+  invisible(NULL)
+}
+
 # ---- file: the table written by the tinytable engine ------------------------
 
 # The extensions `file` writes, and the tinytable format of each.
@@ -1369,6 +1403,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
       call = call
     )
   }
+  .check_file_writable(file, call = call)
   invisible(file)
 }
 
@@ -1376,9 +1411,10 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # returned invisibly, as `output = "word"` and `"excel"` return theirs. A
 # file already there is replaced, as those routes replace theirs, and one
 # that cannot be written is refused first (`.check_file_writable()`). The
-# `.html`, `.tex` and `.typ` files hold what `tinytable::save_tt()` writes
-# for `tt`; the `.md` file holds the markdown of a document
-# (`.spicy_md_for_pandoc()`), not the grid the console prints.
+# `.tex` and `.typ` files hold what `tinytable::save_tt()` writes for
+# `tt`, the `.html` file what it writes for the portable page
+# (`theme_html(portable = TRUE)`); the `.md` file holds the markdown of a
+# document (`.spicy_md_for_pandoc()`), not the grid the console prints.
 .spicy_tt_file <- function(tt, file = NULL, call = rlang::caller_env()) {
   if (is.null(file)) {
     return(tt)
@@ -1389,6 +1425,13 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     old <- .spicy_tt_state$md_document
     .spicy_tt_state$md_document <- TRUE
     on.exit(.spicy_tt_state$md_document <- old, add = TRUE)
+  }
+  if (identical(tolower(tools::file_ext(file)), "html")) {
+    # A page that opens offline: tinytable otherwise loads its script and
+    # style sheet from a CDN, at an address not tied to a version. The
+    # portable mode puts both in the file (base64enc is needed only for
+    # images, which these tables do not hold).
+    tt <- tinytable::theme_html(tt, portable = TRUE)
   }
   tinytable::save_tt(tt, output = file, overwrite = TRUE)
   invisible(file)

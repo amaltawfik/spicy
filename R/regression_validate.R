@@ -4998,7 +4998,8 @@ detect_ame_satterthwaite_path <- function(vcov, show_columns) {
 # Steps 27-29: file paths and package availability for the selected
 # output format. Fires only when the user picked the corresponding
 # output, so users with `output = "default"` pay nothing for
-# excel/word/clipboard validation.
+# excel/word/clipboard validation. The files are checked by
+# `.check_output_files()`.
 validate_output_resources <- function(
   output,
   excel_path,
@@ -5008,14 +5009,16 @@ validate_output_resources <- function(
   excel_append = FALSE,
   call = rlang::caller_env()
 ) {
+  .check_output_files(
+    output,
+    excel_path = excel_path,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append,
+    word_path = word_path,
+    word_append = word_append,
+    call = call
+  )
   if (identical(output, "excel")) {
-    .check_output_path(excel_path, output, call = call)
-    validate_logical_scalar(excel_append, "excel_append", call = call)
-    # A sheet name typed is checked before any model is read; `NULL`
-    # resolves later to the registry name, which is valid.
-    if (!is.null(excel_sheet)) {
-      .check_excel_sheet(excel_sheet, call = call)
-    }
     if (!spicy_pkg_available("openxlsx2")) {
       # nocov start
       spicy_abort(
@@ -5031,8 +5034,6 @@ validate_output_resources <- function(
   }
 
   if (identical(output, "word")) {
-    .check_output_path(word_path, output, call = call)
-    validate_logical_scalar(word_append, "word_append", call = call)
     if (!spicy_pkg_available("flextable")) {
       # nocov start
       spicy_abort(

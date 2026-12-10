@@ -19,13 +19,13 @@
   paste(as.character(knitr::knit_print(tt)), collapse = "\n")
 }
 
-test_that("file writes what save_tt() writes for .html, .tex and .typ", {
+test_that("file writes what save_tt() writes for .tex and .typ", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   dir <- withr::local_tempdir()
   m <- .tf_model()
   tt <- table_regression(m, output = "tinytable")
-  for (ext in c("html", "tex", "typ", "TeX")) {
+  for (ext in c("tex", "typ", "TeX")) {
     f <- file.path(dir, paste0("t.", ext))
     ref <- file.path(dir, paste0("ref.", tolower(ext)))
     res <- withVisible(table_regression(m, file = f))
@@ -42,6 +42,30 @@ test_that("file writes what save_tt() writes for .html, .tex and .typ", {
   g <- file.path(dir, "g.typ")
   expect_identical(table_regression(m, output = "tinytable", file = g), g)
   expect_identical(.tf_read(g), .tf_read(file.path(dir, "t.typ")))
+})
+
+test_that("a .html file is a page that loads nothing from the web", {
+  skip_on_cran()
+  skip_if_not_installed("tinytable")
+  dir <- withr::local_tempdir()
+  m <- .tf_model()
+  f <- file.path(dir, "t.HTML")
+  res <- withVisible(table_regression(m, file = f))
+  expect_false(res$visible)
+  expect_identical(res$value, f)
+  page <- .tf_read(f)
+  # No script or style sheet from a CDN: both are in the file.
+  expect_false(grepl("(src|href)=\"https?://", page))
+  expect_false(grepl("cdn.jsdelivr.net", page, fixed = TRUE))
+  expect_match(page, "createTableFunctions", fixed = TRUE)
+  # The table itself is the one save_tt() writes.
+  ref <- file.path(dir, "ref.html")
+  tinytable::save_tt(table_regression(m, output = "tinytable"), ref)
+  table_of <- function(x) {
+    sub("(?s).*?(<table.*</table>).*", "\\1", .tf_norm(x), perl = TRUE)
+  }
+  expect_identical(table_of(page), table_of(.tf_read(ref)))
+  expect_match(.tf_read(ref), "cdn.jsdelivr.net", fixed = TRUE)
 })
 
 test_that("a .md file holds the markdown of a document, not the console grid", {
@@ -149,8 +173,20 @@ test_that("file replaces a file there, and refuses one it cannot write", {
     table_regression(m, file = f),
     class = "spicy_file_locked"
   )
-  # The error names the function called, not the engine.
+  # The error names the function called, not the engine, and Excel is
+  # named for a workbook only.
   expect_identical(as.character(err$call[[1L]]), "table_regression")
+  expect_match(conditionMessage(err), "Close it in the program", fixed = TRUE)
+  expect_false(grepl("Excel", conditionMessage(err), fixed = TRUE))
+  # Refused before the table is built, by every family.
+  expect_error(
+    suppressMessages(table_continuous(
+      sochealth,
+      select = no_such_column,
+      file = f
+    )),
+    class = "spicy_file_locked"
+  )
 })
 
 test_that("file reaches every route of the regression tables", {

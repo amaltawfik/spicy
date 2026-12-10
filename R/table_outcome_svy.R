@@ -296,6 +296,14 @@ table_outcome_svy <- function(
   }
   output <- spicy_match_arg(output)
   output <- .output_for_file(file, output)
+  .check_output_files(
+    output,
+    excel_path = excel_path,
+    excel_sheet = excel_sheet,
+    excel_append = excel_append,
+    word_path = word_path,
+    word_append = word_append
+  )
   align <- spicy_match_arg(align)
   .warn_ignored_output_args(output, names(match.call()))
   test_explicit <- !missing(test)

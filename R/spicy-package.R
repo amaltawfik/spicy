@@ -309,8 +309,8 @@
 #'         character such as a tab, starting or ending with an
 #'         apostrophe, or `"History"`). Signaled together with
 #'         \code{spicy_invalid_input}.
-#'       \item \code{spicy_file_locked} -- the file at `excel_path` or
-#'         `file` cannot be written: it is open in Excel or another
+#'       \item \code{spicy_file_locked} -- the file at `excel_path`,
+#'         `word_path` or `file` cannot be written: it is open in another
 #'         program, or read-only.
 #'       \item \code{spicy_invalid_file} -- `file` is not a path the table
 #'         functions write (its extension is not `.html`, `.tex`, `.typ` or

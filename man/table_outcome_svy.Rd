@@ -304,10 +304,11 @@ Tables of different functions can share one workbook this way. If no
 file exists yet, it is created.
 
 The workbook is read and written back by openxlsx2. The sheets
-already there keep their cells, formulas, cell styles and column
-widths, and a pivot table keeps its definition: checked on such a
-workbook, the XML of each sheet already there comes back unchanged.
-A feature openxlsx2 does not read is not guaranteed to survive.
+already there keep their content: cells, formulas, styles, column
+widths, merged cells, data validation, conditional formatting,
+images, charts and pivot tables. The file itself is rewritten, as
+openxlsx2 writes it, and what openxlsx2 does not read is not
+guaranteed to survive.
 
 When the workbook already has a sheet of that name (compared without
 regard to case, as Excel does), the new sheet takes the suffix
@@ -358,11 +359,13 @@ unchanged, and the caption numbers run on. Tables of different
 functions can share one file this way. If no file exists yet, it
 is created. \code{word_template} is read only when the file is created:
 given with \code{word_append = TRUE} for an existing file, it is ignored
-with a warning.}
+with a warning. A file open in Word cannot be written: close it
+first.}
 
 \item{file}{Optional path of a file to write the table to, rendered by
 tinytable, as \code{output = "tinytable"} builds it. The extension, in any
-case, sets the format: \code{".html"} (a standalone web page), \code{".tex"}
+case, sets the format: \code{".html"} (a web page that holds the style
+sheet and the script of tinytable, so that it opens offline), \code{".tex"}
 (LaTeX), \code{".typ"} (Typst) or \code{".md"} (the Pandoc Markdown the table
 gives in a knitted document: characters escaped, the minus sign, the
 lead-in of the note in italics). A file already there is replaced.
