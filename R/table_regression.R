@@ -1233,7 +1233,8 @@
 #'   order of the model. A factor, a term of several columns and an
 #'   interaction with a factor move whole, header included, to the place
 #'   of the first pattern that selects one of their rows, and their rows
-#'   keep their order. `order` reorders within each block of
+#'   keep their order. [tidy.spicy_regression_table()] and
+#'   `output = "long"` follow the order of the table. `order` reorders within each block of
 #'   coefficients that `keep` filters (the coefficients, each component
 #'   block, the smooth terms, the error terms); the blocks stay in their
 #'   place. A multinomial model shown in rows groups the categories under

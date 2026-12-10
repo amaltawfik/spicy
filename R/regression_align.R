@@ -837,11 +837,6 @@ group_factor_terms <- function(term_order, coefs_long) {
   )])
   meta <- meta[!duplicated(meta$term), , drop = FALSE]
   rownames(meta) <- meta$term
-  top_pos <- vapply(
-    split(as.integer(coefs_long$factor_level_pos), coefs_long$term),
-    function(p) if (all(is.na(p))) NA_integer_ else max(p, na.rm = TRUE),
-    integer(1)
-  )
 
   out <- character(0)
   visited <- setNames(logical(length(term_order)), term_order)
@@ -876,18 +871,31 @@ group_factor_terms <- function(term_order, coefs_long) {
       # coding and after relevel(), second under
       # `contr.treatment(3, base = 2)`. A reference row breaks a tie (the
       # AME baseline of a polynomial factor shares position 1 with `.L`),
-      # and one without a position counts as first. A level's position is
-      # its highest over the models: a model that lost a level (droplevels())
-      # ranks the levels after it one place too early.
-      pos <- top_pos[group_meta$term]
-      pos[is.na(pos) & group_meta$is_reference %in% TRUE] <- 0L
+      # and one without a position counts as first. The positions are each
+      # model's own: a model that lost a level (droplevels()) ranks the
+      # levels after it one place lower. So each model's order is taken
+      # apart, and the orders are merged (`.reg_merge_level_orders()`).
+      rows <- coefs_long[
+        !is.na(coefs_long$factor_term) & coefs_long$factor_term == ft,
+        ,
+        drop = FALSE
+      ]
+      mid <- if ("model_id" %in% names(rows)) rows$model_id else 1L
+      seqs <- lapply(
+        split(rows, factor(mid, levels = unique(mid))),
+        function(r) {
+          pos <- r$factor_level_pos
+          pos[is.na(pos) & r$is_reference %in% TRUE] <- 0L
+          unique(r$term[order(
+            !r$is_intercept,
+            pos,
+            !r$is_reference,
+            na.last = TRUE
+          )])
+        }
+      )
       group_meta[
-        order(
-          !group_meta$is_intercept,
-          pos,
-          !group_meta$is_reference,
-          na.last = TRUE
-        ),
+        order(match(group_meta$term, .reg_merge_level_orders(seqs))),
         ,
         drop = FALSE
       ]
@@ -895,6 +903,39 @@ group_factor_terms <- function(term_order, coefs_long) {
     new <- intersect(group_meta$term, term_order) # preserve any drops
     out <- c(out, new)
     visited[new] <- TRUE
+  }
+  out
+}
+
+# One order of the rows of a factor (or of an interaction with one) from
+# the order each model gives them (`seqs`, a list of character vectors,
+# the models in table order). The first model's order holds. A row it
+# lacks is placed as its own model places it: right before the first row
+# already placed that follows it there, else right after the last row
+# already placed that precedes it there, else last. The follower comes
+# first because the reference row precedes every level: placed after it,
+# a level would go to the top. A model that lost a level (droplevels())
+# so never moves the levels around it, and two models that order the
+# same levels differently keep the first one's order.
+.reg_merge_level_orders <- function(seqs) {
+  out <- character(0)
+  for (s in seqs) {
+    for (k in seq_along(s)) {
+      t <- s[[k]]
+      if (t %in% out) {
+        next
+      }
+      after <- intersect(s[-seq_len(k)], out)
+      before <- intersect(rev(s[seq_len(k - 1L)]), out)
+      at <- if (length(after) > 0L) {
+        match(after[[1L]], out) - 1L
+      } else if (length(before) > 0L) {
+        match(before[[1L]], out)
+      } else {
+        length(out)
+      }
+      out <- append(out, t, after = at)
+    }
   }
   out
 }
