@@ -1096,7 +1096,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-39
+43
 model classes listed by \code{\link[=table_regression_models]{table_regression_models()}}. Several fits,
 of one class or of several, go side by side in one table. For \code{lm}
 and \code{glm}, it supports standardized coefficients
@@ -1137,6 +1137,41 @@ follow the rules of this page. GEE fits are described in
 \code{\link[=table_regression_models]{table_regression_models()}}, which lists every supported class. The
 tokens of \code{show_columns} and \code{show_fit_stats} are on
 \link{table_regression_tokens}.
+}
+
+\section{Firth and bias-reduced regression}{
+A \code{logistf::logistf()} fit, and its \code{flic()} and \code{flac()}
+corrections, shows the tests the fit computed: profile penalized
+likelihood p-values and intervals by default, Wald with \code{pl = FALSE},
+and no p or interval for the coefficients \code{plconf} left out. The
+statistic column is then \eqn{\chi^2}{chi-squared} on 1 df, \code{z} when
+every row is Wald. \code{ci_level} must equal the level of the fit
+(\code{1 - alpha}). The standard errors are those of the penalized
+information. The slopes of a \code{flic()} fit are those of the Firth fit,
+row for row. Its intercept has the standard error of the information
+at the corrected predictions (Puhr et al. 2017, section 2) and is
+tested by Wald on it: its standard error and p-value differ from those
+\code{summary()} of the fit prints. A \code{flic()} fit has no AME, since the
+covariance of its intercept with the slopes is not known (section 5).
+\code{"partial_chi2"}
+is the penalized likelihood-ratio test of each term
+(\code{logistf::logistftest()}, as \code{drop1()}): Type II tests a term in the
+model without its interactions, Type III with them kept, factors coded
+to sum to zero. Only \code{nobs} is shown among the fit
+statistics, since the penalized log-likelihood is not a
+log-likelihood. \code{nested}, \code{standardized = "refit"}, a robust \code{vcov}
+and \code{df} are refused.
+
+A \code{glm(method = brglm2::brglmFit)} fit is a glm whose title names the
+estimator of its \code{type} (Firth's mean bias reduction is \code{"AS_mean"}).
+Unless \code{type = "ML"}, the fit statistics and tests that rest on the
+likelihood are refused (AIC, BIC, McFadden's and Nagelkerke's
+\eqn{R^2}{R^2}, \code{nested}), Tjur's \eqn{R^2}{R^2} is given on request,
+and \code{"partial_chi2"} is a Wald test.
+
+Under Firth's penalty the predicted probabilities are biased toward
+0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
+Firth (1993) and Heinze & Schemper (2002) give the method.
 }
 
 \section{Classes without a table of their own}{
@@ -1460,6 +1495,10 @@ values each class accepts, the \code{vcov} column of
    Linear and generalized linear \tab \code{lm} \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
    Linear and generalized linear \tab \code{glm} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Linear and generalized linear \tab \code{negbin} \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
+   Linear and generalized linear \tab \code{brglmFit} \tab classical \cr
+   Linear and generalized linear \tab \code{logistf} \tab classical \cr
+   Linear and generalized linear \tab \code{flic} \tab classical \cr
+   Linear and generalized linear \tab \code{flac} \tab classical \cr
    Linear and generalized linear \tab \code{rlm} \tab classical \cr
    Linear and generalized linear \tab \code{nls} \tab classical \cr
    Robust, IV, quantile, panel \tab \code{lm_robust} \tab classical (the fit's own) \cr
@@ -2081,6 +2120,9 @@ Ferrari, S. & Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. \emph{Journal of Applied Statistics}, 31(7),
 799-815. \doi{10.1080/0266476042000214501}
 
+Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+\emph{Biometrika}, 80(1), 27-38. \doi{10.1093/biomet/80.1.27}
+
 Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). \emph{Applied
 longitudinal analysis} (2nd ed.). Wiley.
 
@@ -2109,6 +2151,10 @@ models with nonlinearity, interactions, and variance components.
 Greenland, S. (2017). For and against methodologies: Some perspectives
 on recent causal and statistical inference debates. \emph{European Journal
 of Epidemiology}, 32(1), 3-20. \doi{10.1007/s10654-017-0230-6}
+
+Heinze, G. & Schemper, M. (2002). A solution to the problem of
+separation in logistic regression. \emph{Statistics in Medicine}, 21(16),
+2409-2419. \doi{10.1002/sim.1047}
 
 Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 (2018). Log-likelihood-based pseudo-\eqn{R^2}{R^2} in logistic
@@ -2157,6 +2203,11 @@ estimating equations. \emph{Biometrics}, 57(1), 120-125.
 Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 survival data with application to breast cancer data. \emph{Biometrics},
 34(1), 57. \doi{10.2307/2529588}
+
+Puhr, R., Heinze, G., Nold, M., Lusa, L. & Geroldinger, A. (2017).
+Firth's logistic regression with rare events: Accurate effect estimates
+and predictions? \emph{Statistics in Medicine}, 36(14), 2302-2317.
+\doi{10.1002/sim.7273}
 
 Pustejovsky, J.E. & Tipton, E. (2018). Small-sample methods for
 cluster-robust variance estimation and hypothesis testing in

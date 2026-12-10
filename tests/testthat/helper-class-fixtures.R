@@ -12,6 +12,31 @@
 # A fit is built on first use and kept for the rest of the test session.
 # ---------------------------------------------------------------------------
 
+# logistf imports formula.tools (1.7.1), whose `as.character.formula`
+# returns one string where base R returns the three parts of a formula.
+# survival's anova.survreglist indexes those parts and fails once
+# formula.tools is loaded, so a survreg or tobit pair under
+# `nested = TRUE` is refused in a session that loaded logistf. Base
+# dispatch is restored as soon as formula.tools is loaded, so that the
+# tests do not depend on their order. A hook does it: loading logistf
+# here would bring its 43 namespaces into every test session, the ones
+# of R CMD check included.
+.restore_formula_as_character <- function(...) {
+  registerS3method(
+    "as.character",
+    "formula",
+    function(x, ...) as.character(unclass(x))
+  )
+}
+if (isNamespaceLoaded("formula.tools")) {
+  .restore_formula_as_character()
+} else {
+  setHook(
+    packageEvent("formula.tools", "onLoad"),
+    .restore_formula_as_character
+  )
+}
+
 .class_fixture_data <- function(n = 240, seed = 20261118) {
   set.seed(seed)
   d <- data.frame(
@@ -409,6 +434,40 @@
     "betareg",
     function(d) betareg::betareg(prop ~ x, data = d),
     "betareg"
+  ),
+  brglm_mean = .cf(
+    "brglmFit",
+    function(d) {
+      glm(yb ~ x, binomial, d, method = brglm2::brglmFit, type = "AS_mean")
+    },
+    "brglm2"
+  ),
+  brglm_ml = .cf(
+    "brglmFit",
+    function(d) {
+      glm(cnt ~ x, poisson, d, method = brglm2::brglmFit, type = "ML")
+    },
+    "brglm2"
+  ),
+  logistf = .cf("logistf", function(d) logistf::logistf(yb ~ x, d), "logistf"),
+  logistf_wald = .cf(
+    "logistf",
+    function(d) logistf::logistf(yb ~ x, d, pl = FALSE),
+    "logistf"
+  ),
+  # flic() and flac() refit from their call in their own frame (logistf
+  # 1.26.1), where a data frame local to a function is not found: the
+  # data go in the call by value. flac() fails on a single predictor
+  # ("LAPACK dpotrf failed").
+  flic = .cf(
+    "flic",
+    function(d) do.call(logistf::flic, list(yb ~ x, data = d)),
+    "logistf"
+  ),
+  flac = .cf(
+    "flac",
+    function(d) do.call(logistf::flac, list(yb ~ x + z, data = d)),
+    "logistf"
   ),
   selection = .cf(
     "selection",

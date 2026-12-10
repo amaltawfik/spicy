@@ -55,6 +55,8 @@ ag_conditional <- list(
 # AME cells with a classed warning. All refusals are errors today.
 ag_refusal <- c(
   nls = "error",
+  # The covariance of the corrected intercept with the slopes is unknown.
+  flic = "error",
   coxph = "error",
   coxph_strata = "error",
   # A robust variance does not lift the refusal of a Cox model.
@@ -79,6 +81,7 @@ ag_terms <- list(
   ivreg = "xen",
   lme_contrasts = c("x", "mnB", "mnC"),
   clm_scale = c("x", "z"),
+  flac = c("x", "z"),
   gam = c("x", "z"),
   gam_logit = c("x", "z"),
   bam = c("x", "z"),
@@ -122,6 +125,13 @@ ag_rn <- function(x) {
     names(x) <- nm
   }
   x
+}
+
+# The stored covariance matrix of a logistf or flac fit, named.
+ag_logistf_V <- function(fit) {
+  V <- fit$var
+  dimnames(V) <- list(names(stats::coef(fit)), names(stats::coef(fit)))
+  V
 }
 
 # A single-index fit through its inverse link, on a right-hand side.
@@ -300,6 +310,19 @@ ag_oracles <- list(
   glm_gamma = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
   glm_quasi = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
   glm.nb = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
+  brglm_mean = function(fit, d, v) ag_link(~x, stats::plogis)(fit, d, v),
+  brglm_ml = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
+  # A Firth fit: its covariance matrix is the inverse of the penalized
+  # information it stores (`var`).
+  logistf = function(fit, d, v) {
+    ag_link(~x, stats::plogis, V = ag_logistf_V(fit))(fit, d, v)
+  },
+  logistf_wald = function(fit, d, v) {
+    ag_link(~x, stats::plogis, V = ag_logistf_V(fit))(fit, d, v)
+  },
+  flac = function(fit, d, v) {
+    ag_link(~ x + z, stats::plogis, V = ag_logistf_V(fit))(fit, d, v)
+  },
   rlm = ag_identity(~x),
   lm_robust = ag_identity(~x),
   lm_robust_fe = ag_identity(~ x - 1),

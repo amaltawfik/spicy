@@ -71,6 +71,12 @@
         vcov = "CR0": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR0": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `clm` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
@@ -91,10 +97,22 @@
         vcov = "CR0": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR0": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "CR0": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR0": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `gam` models.
@@ -148,6 +166,12 @@
         i Refit with the standard errors you want: `estimatr::lm_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 2:
         vcov = "CR0": lm_robust, lm_robust_fe
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR0": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `mlogit` models.
@@ -287,6 +311,12 @@
         vcov = "CR1": rms_Glm, rms_Glm_logit
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR1": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `clmm` models.
         i This class supports: classical. See ?table_regression_ordinal.
       Received by 1:
@@ -321,10 +351,22 @@
         vcov = "CR1": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "CR1": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `gam` models.
@@ -364,6 +406,12 @@
         i Refit with the standard errors you want: `estimatr::lm_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 2:
         vcov = "CR1": lm_robust, lm_robust_fe
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR1": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `lrm` models.
@@ -478,9 +526,9 @@
         `vcov = "CR1S"` is available for `lm` fits only.
         i "CR1S" reproduces Stata's `regress, vce(cluster)` (CR1S scaling, t(G-1)). Stata's ML commands use a different convention (G/(G-1) scaling, z), so the label would not match Stata output for a glm.
         i Use `vcov = "CR2"` (Bell-McCaffrey with Satterthwaite df, the recommended default) or "CR0"-"CR3" with `cluster`.
-      Received by 7:
-        vcov = "CR1S": glm.nb, glm_gamma, glm_gaussian, glm_logit, glm_poisson,
-            glm_probit, glm_quasi
+      Received by 9:
+        vcov = "CR1S": brglm_mean, brglm_ml, glm.nb, glm_gamma, glm_gaussian,
+            glm_logit, glm_poisson, glm_probit, glm_quasi
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `Glm` models.
@@ -552,10 +600,22 @@
         vcov = "CR1S": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1S": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "CR1S": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1S": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `gam` models.
@@ -627,6 +687,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "CR1S": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR1S": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `lrm` models.
@@ -815,6 +881,12 @@
         vcov = "CR2": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR2": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `clm` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
@@ -856,10 +928,22 @@
         vcov = "CR2": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR2": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "CR2": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR2": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `gam` models.
@@ -913,6 +997,12 @@
         i Refit with the standard errors you want: `estimatr::lm_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 2:
         vcov = "CR2": lm_robust, lm_robust_fe
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR2": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `lrm` models.
@@ -1102,6 +1192,12 @@
         vcov = "CR3": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR3": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `clm` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
@@ -1143,10 +1239,22 @@
         vcov = "CR3": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR3": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "CR3": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR3": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `gam` models.
@@ -1200,6 +1308,12 @@
         i Refit with the standard errors you want: `estimatr::lm_robust(..., se_type = "HC3")`, or `se_type = "CR2"` with `clusters =`.
       Received by 2:
         vcov = "CR3": lm_robust, lm_robust_fe
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "CR3": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `lrm` models.
@@ -1385,6 +1499,12 @@
         vcov = "HC0": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC0": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -1422,10 +1542,22 @@
         vcov = "HC0": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC0": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "HC0": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC0": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `gam` models.
@@ -1495,6 +1627,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "HC0": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC0": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `lrm` models.
@@ -1672,6 +1810,12 @@
         vcov = "HC1": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC1": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -1709,10 +1853,22 @@
         vcov = "HC1": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC1": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "HC1": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC1": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `gam` models.
@@ -1782,6 +1938,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "HC1": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC1": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `lrm` models.
@@ -1959,6 +2121,12 @@
         vcov = "HC2": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC2": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -1996,10 +2164,22 @@
         vcov = "HC2": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC2": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "HC2": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC2": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `gam` models.
@@ -2076,6 +2256,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "HC2": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC2": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `lrm` models.
@@ -2253,6 +2439,12 @@
         vcov = "HC3": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC3": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -2290,10 +2482,22 @@
         vcov = "HC3": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC3": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "HC3": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC3": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `gam` models.
@@ -2370,6 +2574,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "HC3": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC3": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `lrm` models.
@@ -2547,6 +2757,12 @@
         vcov = "HC4": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC4": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -2584,10 +2800,22 @@
         vcov = "HC4": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC4": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "HC4": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC4": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `gam` models.
@@ -2664,6 +2892,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "HC4": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC4": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `lrm` models.
@@ -2841,6 +3075,12 @@
         vcov = "HC5": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC5": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -2878,10 +3118,22 @@
         vcov = "HC5": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC5": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "HC5": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC5": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `gam` models.
@@ -2958,6 +3210,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "HC5": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "HC5": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `lrm` models.
@@ -3135,6 +3393,12 @@
         vcov = "bootstrap": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "bootstrap": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -3173,10 +3437,22 @@
             fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "bootstrap": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "bootstrap": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "bootstrap": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `gam` models.
@@ -3259,6 +3535,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "bootstrap": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "bootstrap": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `lrm` models.
@@ -3418,6 +3700,12 @@
         vcov = "iid": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "iid": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -3455,10 +3743,22 @@
         vcov = "iid": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "iid": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "iid": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "iid": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `gam` models.
@@ -3553,6 +3853,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "iid": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "iid": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `lrm` models.
@@ -3717,6 +4023,12 @@
         vcov = "jackknife": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "jackknife": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -3755,10 +4067,22 @@
             fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "jackknife": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "jackknife": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "jackknife": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `gam` models.
@@ -3841,6 +4165,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "jackknife": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "jackknife": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `lrm` models.
@@ -4007,6 +4337,12 @@
         vcov = "ker": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "ker": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -4044,10 +4380,22 @@
         vcov = "ker": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "ker": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "ker": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "ker": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `gam` models.
@@ -4142,6 +4490,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "ker": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "ker": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `lrm` models.
@@ -4306,6 +4660,12 @@
         vcov = "nid": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "nid": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -4343,10 +4703,22 @@
         vcov = "nid": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "nid": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "nid": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "nid": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `gam` models.
@@ -4441,6 +4813,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "nid": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "nid": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `lrm` models.
@@ -4605,6 +4983,12 @@
         vcov = "rank": betareg
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `brglmFit` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "rank": brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `clm` models.
         i This class supports: classical, CR1. See ?table_regression_ordinal.
       Received by 1:
@@ -4642,10 +5026,22 @@
         vcov = "rank": fenegbin, feols, feols_iv, feols_nofe, fepois, fepois_nofe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `flac` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "rank": flac
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `flexsurvreg` models.
         i This class supports: classical. See ?table_regression_survival.
       Received by 1:
         vcov = "rank": flexsurvreg
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `flic` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "rank": flic
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `gam` models.
@@ -4740,6 +5136,12 @@
         i This class supports: classical, CR0, CR1, CR2, CR3. See ?table_regression_mixed.
       Received by 2:
         vcov = "rank": lmer, lmer_ml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `logistf` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 2:
+        vcov = "rank": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `lrm` models.
@@ -5162,6 +5564,12 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `brglmFit`: "classical".
+      Received by 2:
+        vcov = "HC9": brglm_mean, brglm_ml
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `clm`: "classical", "CR1".
       Received by 1:
         vcov = "HC9": clm
@@ -5204,9 +5612,21 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `flac`: "classical".
+      Received by 1:
+        vcov = "HC9": flac
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `flexsurvreg`: "classical".
       Received by 1:
         vcov = "HC9": flexsurvreg
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `flic`: "classical".
+      Received by 1:
+        vcov = "HC9": flic
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -5311,6 +5731,12 @@
         i Valid types for `lmerMod`: "classical", "CR0", "CR1", "CR2", "CR3".
       Received by 2:
         vcov = "HC9": lmer, lmer_ml
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `logistf`: "classical".
+      Received by 2:
+        vcov = "HC9": logistf, logistf_wald
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -5514,15 +5940,33 @@
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `brglmFit` models have no cluster-robust `vcov`.
+      Received by 2:
+        cluster with vcov = "classical": brglm_mean, brglm_ml
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i `clmm` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": clmm
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `flac` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": flac
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i `flexsurvreg` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": flexsurvreg
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `flic` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": flic
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -5535,6 +5979,12 @@
         i `gls` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": gls
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `logistf` models have no cluster-robust `vcov`.
+      Received by 2:
+        cluster with vcov = "classical": logistf, logistf_wald
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

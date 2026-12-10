@@ -1,0 +1,554 @@
+# as_regression_frame() methods for logistf::logistf(), flic() and flac():
+# Firth's penalized logistic regression, the tests the fit computed
+# (profile penalized likelihood by default, Wald with `pl = FALSE`), its
+# covariance matrix (that of FLIC recomputed) and its term tests.
+
+lf_data <- function() {
+  e <- new.env()
+  utils::data("sex2", package = "logistf", envir = e)
+  e$sex2
+}
+
+lf_coefs <- function(fit, ...) {
+  fr <- as_regression_frame(fit, ...)
+  b <- fr$coefs[fr$coefs$estimate_type == "B" & !fr$coefs$is_ref, ]
+  rownames(b) <- b$term
+  b
+}
+
+lf_note <- function(fit, ...) {
+  out <- suppressWarnings(table_regression(fit, ..., output = "data.frame"))
+  attr(out, "note")
+}
+
+lf_title <- function(fit, ...) {
+  out <- suppressWarnings(table_regression(fit, ...))
+  attr(out, "title")
+}
+
+# ---- logistf: the fit's own estimates and tests ----------------------------
+
+test_that("a Firth fit gives the estimates, p-values and profile CIs of the fit", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
+  b <- lf_coefs(fit)
+  nm <- names(stats::coef(fit))
+  expect_identical(b$term, nm)
+  expect_equal(b$estimate, unname(stats::coef(fit)), tolerance = 1e-12)
+  expect_equal(b$p_value, unname(fit$prob), tolerance = 1e-12)
+  expect_equal(b$ci_lower, unname(fit$ci.lower), tolerance = 1e-12)
+  expect_equal(b$ci_upper, unname(fit$ci.upper), tolerance = 1e-12)
+  expect_equal(b$std_error, unname(sqrt(diag(fit$var))), tolerance = 1e-12)
+  # Profile tests: the chi-square on 1 df of their p-value.
+  expect_true(all(b$test_type == "X2"))
+  expect_equal(b$df, rep(1, length(nm)))
+  expect_equal(
+    b$statistic,
+    stats::qchisq(unname(fit$prob), 1, lower.tail = FALSE),
+    tolerance = 1e-10
+  )
+})
+
+test_that("the standard errors are those of the penalized information", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
+  # The inverse of X' diag(p (1 - p) (1 + h)) X, h the leverages of the
+  # weighted design, at the estimates.
+  X <- stats::model.matrix(~ age + oc + vic + vicl + vis + dia, d)
+  p <- stats::plogis(drop(X %*% stats::coef(fit)))
+  w <- p * (1 - p)
+  H <- sqrt(w) * X %*% solve(crossprod(X, X * w), t(X * sqrt(w)))
+  V <- solve(crossprod(X, X * (w * (1 + diag(H)))))
+  expect_equal(
+    lf_coefs(fit)$std_error,
+    unname(sqrt(diag(V))),
+    tolerance = 1e-6
+  )
+  expect_match(
+    lf_note(fit),
+    "Std. errors: classical (penalized-likelihood information)",
+    fixed = TRUE
+  )
+})
+
+test_that("a Wald fit (pl = FALSE) is tested by z", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = d,
+    pl = FALSE
+  )
+  b <- lf_coefs(fit)
+  expect_true(all(b$test_type == "z"))
+  expect_true(all(is.infinite(b$df)))
+  expect_equal(b$statistic, b$estimate / b$std_error, tolerance = 1e-12)
+  expect_equal(b$p_value, unname(fit$prob), tolerance = 1e-8)
+  fr <- as_regression_frame(fit)
+  expect_identical(fr$info$ci_method, "wald")
+  # No profile sentence for an all-Wald fit.
+  expect_no_match(lf_note(fit), "profile", fixed = TRUE)
+})
+
+test_that("the note names the profile penalized likelihood and the Wald rows", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
+  expect_match(
+    lf_note(fit),
+    "P-values and 95% CIs: profile penalized likelihood.",
+    fixed = TRUE
+  )
+  fr <- as_regression_frame(fit)
+  expect_identical(fr$info$ci_method, "fit_profile")
+  expect_identical(fr$info$extras$logistf_inference$profile, "penalized")
+})
+
+test_that("coefficients left out of the profile (plconf) have no p or CI", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = d,
+    plconf = 2
+  )
+  b <- lf_coefs(fit)
+  out <- setdiff(b$term, c("(Intercept)", "age"))
+  expect_true(all(is.na(b[out, "p_value"])))
+  expect_true(all(is.na(b[out, "ci_lower"])))
+  expect_true(all(is.na(b[out, "statistic"])))
+  expect_false(is.na(b["age", "p_value"]))
+  expect_match(lf_note(fit), "P-values and CIs not computed for", fixed = TRUE)
+})
+
+test_that("the title names the estimator", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  expect_match(
+    lf_title(logistf::logistf(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = d
+    )),
+    "^Firth logistic regression"
+  )
+  expect_match(
+    lf_title(logistf::logistf(case ~ age + oc + vic, data = d, firth = FALSE)),
+    "^Logistic regression"
+  )
+  expect_match(
+    lf_title(logistf::flic(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = logistf::sex2
+    )),
+    "intercept correction (FLIC)",
+    fixed = TRUE
+  )
+  expect_match(
+    lf_title(logistf::flac(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = logistf::sex2
+    )),
+    "added covariate (FLAC)",
+    fixed = TRUE
+  )
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    lf_title(logistf::logistf(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = d
+    )),
+    "^Régression logistique de Firth"
+  )
+})
+
+test_that("a maximum-likelihood fit (firth = FALSE) names the likelihood", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic, data = d, firth = FALSE)
+  fr <- as_regression_frame(fit)
+  expect_identical(fr$info$extras$logistf_inference$profile, "likelihood")
+  expect_identical(fr$info$extras$partial_chi2_test, "lrt")
+  expect_false(fr$info$extras$firth_predictions)
+  expect_match(lf_note(fit), "profile likelihood.", fixed = TRUE)
+  expect_match(
+    lf_note(fit),
+    "Std. errors: classical (Fisher information)",
+    fixed = TRUE
+  )
+})
+
+test_that("exponentiate gives odds ratios and their profile bounds", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
+  lo <- as.data.frame(suppressWarnings(table_regression(
+    fit,
+    exponentiate = TRUE,
+    output = "long"
+  )))
+  b <- lo[lo$estimate_type == "B" & lo$term == "dia", ]
+  expect_equal(b$estimate, exp(stats::coef(fit)[["dia"]]), tolerance = 1e-10)
+  expect_equal(b$conf.low, exp(fit$ci.lower[["dia"]]), tolerance = 1e-10)
+  expect_equal(b$conf.high, exp(fit$ci.upper[["dia"]]), tolerance = 1e-10)
+})
+
+# ---- flic and flac -------------------------------------------------------
+
+test_that("FLIC: the slopes are those of the Firth fit, row for row", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  fit <- logistf::logistf(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = logistf::sex2
+  )
+  a <- lf_coefs(fit)
+  b <- lf_coefs(logistf::flic(fit))
+  s <- setdiff(a$term, "(Intercept)")
+  cols <- c(
+    "estimate",
+    "std_error",
+    "statistic",
+    "p_value",
+    "ci_lower",
+    "ci_upper",
+    "test_type"
+  )
+  expect_equal(b[s, cols], a[s, cols], tolerance = 1e-8, ignore_attr = TRUE)
+})
+
+test_that("FLIC: the intercept has the variance of Puhr et al. and a Wald test", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::flic(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = logistf::sex2
+  )
+  # The upper-left entry of (X' W X)^-1, W = diag(p (1 - p)) at the FLIC
+  # predictions (section 2).
+  X <- stats::model.matrix(~ age + oc + vic + vicl + vis + dia, d)
+  p <- stats::plogis(drop(X %*% stats::coef(fit)))
+  V <- solve(crossprod(X, X * (p * (1 - p))))
+  i <- lf_coefs(fit)["(Intercept)", ]
+  expect_equal(i$std_error, sqrt(V[1L, 1L]), tolerance = 1e-8)
+  # The stored `var` of logistf 1.26.1 weights by p, not p (1 - p).
+  expect_false(isTRUE(all.equal(sqrt(fit$var[1L, 1L]), sqrt(V[1L, 1L]))))
+  expect_equal(
+    i$p_value,
+    2 * stats::pnorm(-abs(i$estimate / i$std_error)),
+    tolerance = 1e-12
+  )
+  z <- stats::qnorm(0.975)
+  expect_equal(i$ci_lower, i$estimate - z * i$std_error, tolerance = 1e-12)
+  expect_equal(i$ci_upper, i$estimate + z * i$std_error, tolerance = 1e-12)
+  expect_equal(i$statistic, (i$estimate / i$std_error)^2, tolerance = 1e-12)
+  note <- lf_note(fit, show_columns = c("b", "se", "t", "p"))
+  expect_match(note, "Wald for (Intercept)", fixed = TRUE)
+  expect_match(note, "\u03C7\u00B2 of a Wald row = z\u00B2.", fixed = TRUE)
+  expect_match(note, "for the intercept)", fixed = TRUE)
+})
+
+test_that("FLIC and FLAC: no Firth predictions, no term tests", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  for (fit in list(
+    logistf::flic(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = logistf::sex2
+    ),
+    logistf::flac(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = logistf::sex2
+    )
+  )) {
+    fr <- as_regression_frame(fit)
+    expect_false(fr$info$extras$firth_predictions)
+    expect_false(fr$info$supports$partial_effect_size)
+  }
+  expect_match(
+    lf_note(logistf::flac(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = logistf::sex2
+    )),
+    "Std. errors: classical (Fisher information)",
+    fixed = TRUE
+  )
+})
+
+# ---- The AME ----------------------------------------------------------------
+
+test_that("the AME of a Firth fit is noted as biased toward 0.5", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
+  note <- lf_note(fit, show_columns = c("b", "p", "ame"))
+  expect_match(note, "biased toward 0.5", fixed = TRUE)
+  expect_match(note, "AME inference: Wald (delta method).", fixed = TRUE)
+  note <- lf_note(
+    logistf::flac(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = logistf::sex2
+    ),
+    show_columns = c("b", "p", "ame")
+  )
+  expect_no_match(note, "biased toward 0.5", fixed = TRUE)
+})
+
+test_that("the AME of a FLIC fit is refused with its reason", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  fit <- logistf::flic(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = logistf::sex2
+  )
+  expect_error(
+    table_regression(fit, show_columns = c("b", "ame")),
+    "Puhr et al. 2017, section 5",
+    class = "spicy_invalid_input"
+  )
+  # Beside a model with an AME, its column is empty.
+  out <- suppressWarnings(table_regression(
+    list(logistf::logistf(case ~ age + oc, data = logistf::sex2), fit),
+    show_columns = c("b", "ame"),
+    output = "data.frame"
+  ))
+  expect_true(all(is.na(out[["Model 2: AME"]])))
+})
+
+
+test_that("a fit with an offset refuses its AME with the reason", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  set.seed(1)
+  d <- data.frame(x = rnorm(80), off = runif(80, -1, 1))
+  d$y <- stats::rbinom(80, 1, stats::plogis(0.3 + d$x + d$off))
+  fit <- logistf::logistf(y ~ x + offset(off), data = d)
+  expect_warning(
+    table_regression(fit, show_columns = c("b", "ame")),
+    "leave the offset out",
+    class = "spicy_fallback"
+  )
+})
+
+# ---- partial_chi2: the penalized likelihood-ratio test of each term ---------
+
+test_that("partial_chi2 is the penalized likelihood-ratio test of drop1()", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  d$grp <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  fit <- logistf::logistf(case ~ age + oc + grp, data = d)
+  fr <- as_regression_frame(fit, show_columns = c("b", "partial_chi2"))
+  d1 <- stats::drop1(fit)
+  pc <- fr$coefs[fr$coefs$estimate_type == "partial_chi2", ]
+  for (t in c("age", "oc", "grp")) {
+    r <- pc[pc$parent_var == t, ]
+    expect_equal(r$estimate[1L], d1[t, "ChiSq"], tolerance = 1e-10)
+    expect_equal(r$df[1L], d1[t, "df"])
+    expect_equal(r$p_value[1L], d1[t, "P-value"], tolerance = 1e-10)
+  }
+  expect_match(
+    lf_note(fit, show_columns = c("b", "partial_chi2")),
+    "partial penalized likelihood-ratio chi-squared",
+    fixed = TRUE
+  )
+})
+
+# The chi-square of logistftest() on the columns `cols` of a fit.
+lf_plr <- function(obj, cols) {
+  t <- logistf::logistftest(obj, test = cols)
+  -2 * unname(t$loglik[["null"]] - t$loglik[["full"]])
+}
+
+test_that("partial_chi2 with an interaction: Type II tests a term without it", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  d$grp <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  fit <- logistf::logistf(case ~ age * grp + oc, data = d)
+  fr <- as_regression_frame(fit, show_columns = c("b", "partial_chi2"))
+  pc <- fr$coefs[fr$coefs$estimate_type == "partial_chi2", ]
+  got <- function(t) pc$estimate[pc$parent_var == t][1L]
+  # The main effects: logistftest() on the model without the interaction.
+  red <- logistf::logistf(case ~ age + grp + oc, data = d)
+  a <- attr(stats::model.matrix(~ age + grp + oc, d), "assign")
+  expect_equal(got("age"), lf_plr(red, which(a == 1L)), tolerance = 1e-6)
+  expect_equal(got("grp"), lf_plr(red, which(a == 2L)), tolerance = 1e-6)
+  # oc and the interaction: logistftest() on the model itself.
+  a <- attr(stats::model.matrix(~ age * grp + oc, d), "assign")
+  expect_equal(got("oc"), lf_plr(fit, which(a == 3L)), tolerance = 1e-6)
+  expect_equal(
+    pc$estimate[pc$term == "age:grpb"],
+    lf_plr(fit, which(a == 4L)),
+    tolerance = 1e-6
+  )
+})
+
+test_that("partial_chi2 with an interaction: Type III on the sum-to-zero coding", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  d$grp <- factor(rep(c("a", "b", "c"), length.out = nrow(d)))
+  fit <- logistf::logistf(case ~ age * grp + oc, data = d)
+  # The type table_regression(partial_type = "III") sets for its frames.
+  .partial_state$type <- "III"
+  withr::defer(.partial_state$type <- NULL)
+  fr <- as_regression_frame(fit, show_columns = c("b", "partial_chi2"))
+  pc <- fr$coefs[fr$coefs$estimate_type == "partial_chi2", ]
+  got <- function(t) pc$estimate[pc$parent_var == t][1L]
+  ds <- d
+  stats::contrasts(ds$grp) <- stats::contr.sum(3)
+  fs <- logistf::logistf(case ~ age * grp + oc, data = ds)
+  a <- attr(stats::model.matrix(~ age * grp + oc, ds), "assign")
+  expect_equal(got("age"), lf_plr(fs, which(a == 1L)), tolerance = 1e-6)
+  expect_equal(got("grp"), lf_plr(fs, which(a == 2L)), tolerance = 1e-6)
+  # Without interactions both types are drop1()'s test.
+  add <- logistf::logistf(case ~ age + grp + oc, data = d)
+  fr <- as_regression_frame(add, show_columns = c("b", "partial_chi2"))
+  pc <- fr$coefs[fr$coefs$estimate_type == "partial_chi2", ]
+  expect_equal(
+    pc$estimate[pc$parent_var == "grp"][1L],
+    stats::drop1(add)["grp", "ChiSq"],
+    tolerance = 1e-6
+  )
+})
+
+test_that("partial_chi2 needs no data: a fit made in a function, with weights and offset", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  make <- function() {
+    dl <- logistf::sex2
+    dl$w <- rep(1:2, length.out = nrow(dl))
+    dl$off <- seq(-0.2, 0.2, length.out = nrow(dl))
+    logistf::logistf(
+      case ~ age * oc + vic + offset(off),
+      data = dl,
+      weights = w
+    )
+  }
+  fit <- make()
+  fr <- expect_no_warning(
+    as_regression_frame(fit, show_columns = c("b", "partial_chi2"))
+  )
+  pc <- fr$coefs[fr$coefs$estimate_type == "partial_chi2", ]
+  dl <- logistf::sex2
+  dl$w <- rep(1:2, length.out = nrow(dl))
+  dl$off <- seq(-0.2, 0.2, length.out = nrow(dl))
+  red <- logistf::logistf(
+    case ~ age + oc + vic + offset(off),
+    data = dl,
+    weights = w
+  )
+  expect_equal(
+    pc$estimate[pc$parent_var == "age"][1L],
+    lf_plr(red, 2L),
+    tolerance = 1e-6
+  )
+})
+
+test_that("partial_chi2 is refused for FLIC and FLAC", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::flic(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = logistf::sex2
+  )
+  expect_error(
+    table_regression(fit, show_columns = c("b", "partial_chi2")),
+    class = "spicy_invalid_input"
+  )
+})
+
+# ---- What the fit does not support --------------------------------------------
+
+test_that("a level other than that of the fit, nested and refit are refused", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
+  fit0 <- logistf::logistf(case ~ age + oc + vic + vicl + vis, data = d)
+  expect_error(
+    table_regression(fit, ci_level = 0.9),
+    class = "spicy_invalid_input"
+  )
+  expect_no_error(suppressWarnings(table_regression(
+    logistf::logistf(
+      case ~ age + oc + vic + vicl + vis + dia,
+      data = d,
+      alpha = 0.1
+    ),
+    ci_level = 0.9
+  )))
+  expect_error(table_regression(list(fit0, fit), nested = TRUE))
+  expect_error(table_regression(fit, standardized = "refit"))
+  expect_error(
+    table_regression(fit, vcov = "HC1"),
+    class = "spicy_unsupported_vcov"
+  )
+  expect_error(table_regression(fit, df = 30))
+  expect_error(
+    table_regression(fit, show_fit_stats = "aic"),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("rows with missing values and weights are those of the fit", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  d$vic[c(3, 7)] <- NA
+  d$w <- rep(c(1, 2), length.out = nrow(d))
+  fit <- logistf::logistf(
+    case ~ age + oc + vic + vicl + vis + dia,
+    data = d,
+    weights = w
+  )
+  fr <- as_regression_frame(fit)
+  expect_identical(fr$info$n_obs, nrow(d) - 2L)
+  expect_identical(fr$info$weights_kind, "case")
+  expect_equal(
+    lf_coefs(fit)$estimate,
+    unname(stats::coef(fit)),
+    tolerance = 1e-12
+  )
+})
+
+test_that("Tjur's R-squared is given on request, on the predictions of the fit", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- lf_data()
+  for (fit in list(
+    logistf::logistf(case ~ age + oc + vic, data = d),
+    logistf::flic(case ~ age + oc + vic, data = logistf::sex2)
+  )) {
+    out <- suppressWarnings(table_regression(
+      fit,
+      show_fit_stats = c("nobs", "pseudo_r2_tjur"),
+      output = "data.frame"
+    ))
+    p <- fit$predict
+    y <- d$case
+    expect_equal(
+      out$B[out$variable == "pseudo_r2_tjur"],
+      mean(p[y == 1]) - mean(p[y == 0]),
+      tolerance = 1e-10
+    )
+    # Not shown by default.
+    out <- suppressWarnings(table_regression(fit, output = "data.frame"))
+    expect_false("pseudo_r2_tjur" %in% out$variable)
+  }
+})

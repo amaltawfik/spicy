@@ -51,6 +51,41 @@
 #' tokens of `show_columns` and `show_fit_stats` are on
 #' [table_regression_tokens].
 #'
+#' # Firth and bias-reduced regression
+#'
+#' A `logistf::logistf()` fit, and its `flic()` and `flac()`
+#' corrections, shows the tests the fit computed: profile penalized
+#' likelihood p-values and intervals by default, Wald with `pl = FALSE`,
+#' and no p or interval for the coefficients `plconf` left out. The
+#' statistic column is then \eqn{\chi^2}{chi-squared} on 1 df, `z` when
+#' every row is Wald. `ci_level` must equal the level of the fit
+#' (`1 - alpha`). The standard errors are those of the penalized
+#' information. The slopes of a `flic()` fit are those of the Firth fit,
+#' row for row. Its intercept has the standard error of the information
+#' at the corrected predictions (Puhr et al. 2017, section 2) and is
+#' tested by Wald on it: its standard error and p-value differ from those
+#' `summary()` of the fit prints. A `flic()` fit has no AME, since the
+#' covariance of its intercept with the slopes is not known (section 5).
+#' `"partial_chi2"`
+#' is the penalized likelihood-ratio test of each term
+#' (`logistf::logistftest()`, as `drop1()`): Type II tests a term in the
+#' model without its interactions, Type III with them kept, factors coded
+#' to sum to zero. Only `nobs` is shown among the fit
+#' statistics, since the penalized log-likelihood is not a
+#' log-likelihood. `nested`, `standardized = "refit"`, a robust `vcov`
+#' and `df` are refused.
+#'
+#' A `glm(method = brglm2::brglmFit)` fit is a glm whose title names the
+#' estimator of its `type` (Firth's mean bias reduction is `"AS_mean"`).
+#' Unless `type = "ML"`, the fit statistics and tests that rest on the
+#' likelihood are refused (AIC, BIC, McFadden's and Nagelkerke's
+#' \eqn{R^2}{R^2}, `nested`), Tjur's \eqn{R^2}{R^2} is given on request,
+#' and `"partial_chi2"` is a Wald test.
+#'
+#' Under Firth's penalty the predicted probabilities are biased toward
+#' 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
+#' Firth (1993) and Heinze & Schemper (2002) give the method.
+#'
 #' # Classes without a table of their own
 #'
 #' A class that is not in [table_regression_models()] is refused by
@@ -1821,6 +1856,9 @@
 #' rates and proportions. *Journal of Applied Statistics*, 31(7),
 #' 799-815. \doi{10.1080/0266476042000214501}
 #'
+#' Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+#' *Biometrika*, 80(1), 27-38. \doi{10.1093/biomet/80.1.27}
+#'
 #' Fitzmaurice, G.M., Laird, N.M. & Ware, J.H. (2011). *Applied
 #' longitudinal analysis* (2nd ed.). Wiley.
 #'
@@ -1849,6 +1887,10 @@
 #' Greenland, S. (2017). For and against methodologies: Some perspectives
 #' on recent causal and statistical inference debates. *European Journal
 #' of Epidemiology*, 32(1), 3-20. \doi{10.1007/s10654-017-0230-6}
+#'
+#' Heinze, G. & Schemper, M. (2002). A solution to the problem of
+#' separation in logistic regression. *Statistics in Medicine*, 21(16),
+#' 2409-2419. \doi{10.1002/sim.1047}
 #'
 #' Hemmert, G.A.J., Schons, L.M., Wieseke, J., & Schimmelpfennig, H.
 #' (2018). Log-likelihood-based pseudo-\eqn{R^2}{R^2} in logistic
@@ -1897,6 +1939,11 @@
 #' Prentice, R.L. & Gloeckler, L.A. (1978). Regression analysis of grouped
 #' survival data with application to breast cancer data. *Biometrics*,
 #' 34(1), 57. \doi{10.2307/2529588}
+#'
+#' Puhr, R., Heinze, G., Nold, M., Lusa, L. & Geroldinger, A. (2017).
+#' Firth's logistic regression with rare events: Accurate effect estimates
+#' and predictions? *Statistics in Medicine*, 36(14), 2302-2317.
+#' \doi{10.1002/sim.7273}
 #'
 #' Pustejovsky, J.E. & Tipton, E. (2018). Small-sample methods for
 #' cluster-robust variance estimation and hypothesis testing in
@@ -3856,6 +3903,18 @@ table_regression <- function(
             )
           }
         )
+      } else if (all(classes == "flic")) {
+        c(
+          paste0(
+            "The covariance of the corrected intercept of a FLIC fit with ",
+            "its slopes is not given by the fit (Puhr et al. 2017, ",
+            "section 5), and the standard error of the AME needs it."
+          ),
+          paste0(
+            "`logistf::flac()` also corrects the predicted probabilities, ",
+            "and its AME is available."
+          )
+        )
       } else {
         paste0(
           "No average-marginal-effects backend exists for this class ",
@@ -5311,9 +5370,40 @@ table_regression <- function(
 # NULL otherwise (a model of the domain without a value, or a token
 # whose domain is not one list of classes). `fixed_effects` is the one
 # token whose class gate runs before: its sentence is about the fit.
+# The fit statistics a Firth or bias-reduced fit leaves without a value
+# (R/regression_frame_logistf.R, R/regression_frame_brglm2.R).
+.FIRTH_REFUSED_STATS <- c(
+  "aic",
+  "aicc",
+  "bic",
+  "log_lik",
+  "deviance",
+  "pseudo_r2_mcfadden",
+  "pseudo_r2_nagelkerke",
+  "r2_deviance"
+)
+
 .reg_token_domain_reason <- function(tk, models) {
   any_of <- function(cls) any(vapply(models, inherits, logical(1), cls))
   mixed <- c("merMod", "glmmTMB", "lme")
+  # A Firth or bias-reduced fit does not maximize the likelihood, and its
+  # two packages give one fit two different AIC.
+  penalized <- any_of(c("logistf", "flic", "flac")) ||
+    any(vapply(models, .is_bias_reduced, logical(1)))
+  if (penalized && tk %in% .FIRTH_REFUSED_STATS) {
+    return(paste0(
+      "A Firth (logistf) or bias-reduced (brglmFit) fit does not maximize ",
+      "the likelihood, and no fit statistic of a likelihood is shown for it.",
+      if (tk %in% c("aic", "aicc", "bic")) {
+        paste0(
+          " Its packages give two different criteria: `extractAIC(fit)` of ",
+          "a logistf fit, its penalized likelihood-ratio statistic plus 2 ",
+          "df; `AIC(fit)` of a brglmFit fit, from the likelihood at its ",
+          "bias-reduced estimates."
+        )
+      }
+    ))
+  }
   switch(
     tk,
     log_lik = paste0(

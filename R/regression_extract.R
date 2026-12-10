@@ -198,8 +198,10 @@ extract_lm_phase1 <- function(
   }
 
   # ---- Partial effect-size rows (Step 6 + Phase 3 Step 3) ----------------
-  # Under a robust variance the term-level tests are its Wald tests.
-  partial_wald <- !.is_model_vcov(vcov_type)
+  # Under a robust variance the term-level tests are its Wald tests; so
+  # are they for a bias-reduced fit, which has no likelihood ratio
+  # (R/regression_frame_brglm2.R).
+  partial_wald <- !.is_model_vcov(vcov_type) || .is_bias_reduced(fit)
   # The term-level test the fit carries.
   partial_test <- if (!inherits(fit, "glm")) {
     "partial_f"

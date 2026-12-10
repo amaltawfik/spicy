@@ -1,0 +1,596 @@
+# ---------------------------------------------------------------------------
+# as_regression_frame() methods for logistf::logistf(), flic() and flac().
+#
+# Firth's penalized-likelihood logistic regression (Firth 1993; Heinze and
+# Schemper 2002) and its two corrections of the predicted probabilities,
+# FLIC (intercept correction) and FLAC (added covariate; Puhr et al. 2017).
+# The rows carry what the fit computed, never another inference:
+#   * B and its standard error, from the covariance matrix of the fit;
+#   * p and the interval as the fit gives them, row by row (`method.ci`):
+#     the profile penalized likelihood under `pl = TRUE` (the default of
+#     the package), Wald under `pl = FALSE`, nothing for a coefficient the
+#     fit did not profile (`plconf`);
+#   * the statistic of that p: z when every row is Wald, otherwise the
+#     chi-square on 1 df of each row (a Wald row as z^2), as summary() of
+#     the fit prints it.
+# The intervals are at the level of the fit (1 - `alpha`): a table at
+# another level is refused, since the profile cannot be recomputed here.
+#
+# flic() stores in `var` the inverse of X' diag(p) X where the information
+# is X' diag(p (1 - p)) X (logistf 1.26.1, flic.default(); the interval of
+# its own intercept uses the latter). The frame gives the slopes the
+# standard errors and tests of the Firth fit they come from, and the
+# intercept the variance of Puhr et al. (2017, section 2), on which it is
+# tested by Wald (.logistf_vcov()). A FLIC fit has no AME: its covariance
+# of the intercept with the slopes is unknown (section 5).
+# ---------------------------------------------------------------------------
+
+#' `as_regression_frame()` method for `logistf` fits (logistf::logistf()).
+#'
+#' @keywords internal
+#' @noRd
+#' @export
+as_regression_frame.logistf <- function(
+  fit,
+  ci_level = 0.95,
+  show_columns = character(0),
+  model_id = "M1",
+  ...
+) {
+  .logistf_frame(fit, ci_level, show_columns, model_id)
+}
+
+#' `as_regression_frame()` method for `flic` fits (logistf::flic()).
+#'
+#' @keywords internal
+#' @noRd
+#' @export
+as_regression_frame.flic <- function(
+  fit,
+  ci_level = 0.95,
+  show_columns = character(0),
+  model_id = "M1",
+  ...
+) {
+  .logistf_frame(fit, ci_level, show_columns, model_id)
+}
+
+#' `as_regression_frame()` method for `flac` fits (logistf::flac()).
+#'
+#' @keywords internal
+#' @noRd
+#' @export
+as_regression_frame.flac <- function(
+  fit,
+  ci_level = 0.95,
+  show_columns = character(0),
+  model_id = "M1",
+  ...
+) {
+  .logistf_frame(fit, ci_level, show_columns, model_id)
+}
+
+
+.check_logistf_available <- function() {
+  if (!spicy_pkg_available("logistf")) {
+    spicy_abort(
+      c(
+        "Cannot extract a regression frame from a logistf fit without `logistf`.",
+        "i" = "Install logistf: `install.packages(\"logistf\")`."
+      ),
+      class = "spicy_missing_pkg"
+    )
+  }
+}
+
+
+# The three classes of the package and the method each one names: the
+# English title prefix (the key of its translation), and the method of
+# its profile intervals in the note.
+.logistf_is_firth <- function(fit) {
+  inherits(fit, c("flic", "flac")) || !isFALSE(fit$firth)
+}
+
+.logistf_title_prefix <- function(fit) {
+  if (inherits(fit, "flic")) {
+    return("Firth logistic regression with intercept correction (FLIC)")
+  }
+  if (inherits(fit, "flac")) {
+    return("Firth logistic regression with added covariate (FLAC)")
+  }
+  if (.logistf_is_firth(fit)) {
+    "Firth logistic regression"
+  } else {
+    "Logistic regression"
+  }
+}
+
+
+# The inference of each coefficient, as `method.ci` names it: "profile",
+# "wald" or "none" (a coefficient `plconf` left out, whose p and bounds
+# the fit stores as 0).
+.logistf_row_methods <- function(fit) {
+  m <- as.character(fit$method.ci)
+  out <- ifelse(
+    grepl("^Profile", m),
+    "profile",
+    ifelse(m == "Wald", "wald", "none")
+  )
+  out[is.na(out)] <- "none"
+  out
+}
+
+
+# Whether the fit has an offset, in its formula or by its `offset`
+# argument.
+.logistf_has_offset <- function(fit) {
+  !is.null(fit[["call"]][["offset"]]) ||
+    !is.null(tryCatch(
+      attr(stats::terms(fit$formula), "offset"),
+      error = function(e) NULL
+    ))
+}
+
+
+# Tjur's R-squared of the predicted probabilities of the fit (those of
+# FLIC and FLAC are the corrected ones), each row counted by its case
+# weight. NA when the outcome is not stored (`model = FALSE` of a flic or
+# flac fit).
+.logistf_tjur <- function(fit, w) {
+  y <- fit$y %||%
+    (if (is.data.frame(fit$model)) stats::model.response(fit$model))
+  p <- as.numeric(fit$predict)
+  if (is.null(y) || length(y) != length(p)) {
+    return(NA_real_)
+  }
+  if (is.factor(y)) {
+    y <- y != levels(y)[1L]
+  }
+  .tjur_d(as.numeric(y), w %||% rep(1, length(p)), p)
+}
+
+
+# The model frame and design matrix of the fit. NULL when the fit was made
+# with `model = FALSE`.
+.logistf_design <- function(fit) {
+  mf <- fit$model
+  if (!is.data.frame(mf)) {
+    return(NULL)
+  }
+  X <- stats::model.matrix(attr(mf, "terms"), mf)
+  w <- mf[["(weights)"]]
+  list(mf = mf, X = X, w = if (is.null(w)) rep(1, nrow(X)) else w)
+}
+
+
+# The covariance matrix of the coefficients, named. A flic fit (Puhr et
+# al. 2017, section 2): its slopes are those of the Firth fit, with the
+# covariance of that fit, refitted on the stored design (same weights,
+# offset and control); its intercept has the variance of the upper-left
+# entry of (X' W X)^-1, W = w p (1 - p) at the FLIC predictions. The
+# covariance of the intercept with the slopes is not given by the fit
+# (section 5) and is NA.
+.logistf_vcov <- function(fit) {
+  nm <- names(stats::coef(fit))
+  if (inherits(fit, "flic")) {
+    d <- .logistf_design(fit)
+    if (is.null(d)) {
+      spicy_abort(
+        c(
+          "A `flic` fit made with `model = FALSE` cannot be tabulated.",
+          "i" = paste0(
+            "Its standard errors are computed from its model frame, ",
+            "which `model = FALSE` does not keep."
+          ),
+          "i" = "Refit with `model = TRUE` (the default)."
+        ),
+        class = "spicy_unsupported"
+      )
+    }
+    p <- as.numeric(fit$predict)
+    V0 <- solve(crossprod(d$X, d$X * (d$w * p * (1 - p))))
+    fl <- .logistf_design_fit(fit, d$X, firth = TRUE)
+    i0 <- match("(Intercept)", nm)
+    b_fl <- if (is.null(fl$reason)) unname(fl$fit$coefficients)
+    b <- unname(stats::coef(fit))
+    if (
+      is.null(b_fl) ||
+        is.na(i0) ||
+        max(0, abs(b_fl[-i0] - b[-i0])) > 1e-6 * max(1, abs(b[-i0]))
+    ) {
+      spicy_abort(
+        c(
+          "The standard errors of this `flic` fit cannot be computed.",
+          "i" = paste0(
+            "Its slopes are those of a Firth fit, refitted here on its ",
+            "design, which ",
+            if (is.null(b_fl)) {
+              sub("^its refit ", "", fl$reason)
+            } else {
+              "did not give them back"
+            },
+            "."
+          )
+        ),
+        class = "spicy_unsupported"
+      )
+    }
+    V <- as.matrix(fl$fit$var)
+    V[i0, ] <- NA_real_
+    V[, i0] <- NA_real_
+    V[i0, i0] <- V0[i0, i0]
+  } else {
+    V <- as.matrix(fit$var)
+  }
+  dimnames(V) <- list(nm, nm)
+  V
+}
+
+
+# The level of the intervals of the fit, and the refusal of another one.
+.logistf_check_level <- function(fit, ci_level) {
+  level <- 1 - (fit$alpha %||% 0.05)
+  if (abs(level - ci_level) > 1e-8) {
+    spicy_abort(
+      c(
+        sprintf(
+          "`ci_level = %s` differs from the level of this `%s` fit (%s).",
+          format(ci_level),
+          class(fit)[1L],
+          format(level)
+        ),
+        "i" = paste0(
+          "Its intervals are those the fit computed (profile penalized ",
+          "likelihood by default), which the table does not recompute."
+        ),
+        "i" = sprintf(
+          "Refit with `alpha = %s`, or leave `ci_level` at %s.",
+          format(1 - ci_level),
+          format(level)
+        )
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  invisible(level)
+}
+
+
+.logistf_frame <- function(fit, ci_level, show_columns, model_id) {
+  .check_logistf_available()
+  .logistf_check_level(fit, ci_level)
+  nm <- names(stats::coef(fit))
+  est <- unname(stats::coef(fit))
+  V <- .logistf_vcov(fit)
+  se <- sqrt(diag(V))
+  method <- .logistf_row_methods(fit)
+  p <- as.numeric(fit$prob)
+  lo <- as.numeric(fit$ci.lower)
+  hi <- as.numeric(fit$ci.upper)
+  # The flic intercept: Wald on its own standard error (the fit's interval;
+  # its stored p is that of the offset glm, on another standard error).
+  zc <- stats::qnorm(0.5 + ci_level / 2)
+  if (inherits(fit, "flic")) {
+    i0 <- which(nm == "(Intercept)" & method == "wald")
+    p[i0] <- 2 * stats::pnorm(-abs(est[i0] / se[i0]))
+    lo[i0] <- est[i0] - zc * se[i0]
+    hi[i0] <- est[i0] + zc * se[i0]
+  }
+  none <- method == "none"
+  p[none] <- NA_real_
+  lo[none] <- NA_real_
+  hi[none] <- NA_real_
+  # The statistic of the p shown: z when every row is Wald, the chi-square
+  # on 1 df otherwise, a Wald row giving z^2.
+  z <- est / se
+  all_wald <- all(method[!none] == "wald")
+  stat <- if (all_wald) {
+    z
+  } else {
+    ifelse(
+      method == "wald",
+      z^2,
+      stats::qchisq(p, 1, lower.tail = FALSE)
+    )
+  }
+  stat[none | !is.finite(stat)] <- NA_real_
+  test <- if (all_wald) "z" else "X2"
+
+  factor_meta <- detect_factor_term_meta(fit)
+  ft <- vapply(
+    nm,
+    function(n) factor_meta[[n]]$factor_term %||% NA_character_,
+    character(1)
+  )
+  lvl <- vapply(
+    nm,
+    function(n) factor_meta[[n]]$factor_level %||% NA_character_,
+    character(1)
+  )
+  pos <- vapply(
+    nm,
+    function(n) factor_meta[[n]]$factor_level_pos %||% NA_integer_,
+    integer(1)
+  )
+  coefs <- data.frame(
+    term = nm,
+    parent_var = ifelse(is.na(ft), nm, ft),
+    label = ifelse(is.na(lvl), nm, lvl),
+    factor_level_pos = as.integer(pos),
+    is_ref = rep(FALSE, length(nm)),
+    estimate_type = rep("B", length(nm)),
+    estimate = est,
+    std_error = unname(se),
+    df = rep(if (all_wald) Inf else 1, length(nm)),
+    statistic = unname(stat),
+    p_value = p,
+    ci_lower = lo,
+    ci_upper = hi,
+    test_type = ifelse(none, NA_character_, test),
+    stringsAsFactors = FALSE
+  )
+  ref_rows <- .betareg_reference_rows(fit)
+  if (nrow(ref_rows) > 0L) {
+    coefs <- rbind(coefs, ref_rows)
+  }
+  # The AME: marginaleffects on the predictions of the fit (those of FLAC
+  # are the corrected ones), Wald by the delta method on the covariance
+  # matrix above. None for FLIC, whose covariance of the intercept with
+  # the slopes is unknown (.logistf_vcov()).
+  if (!inherits(fit, "flic")) {
+    coefs <- .attach_ame_to_frame_coefs(
+      coefs,
+      fit,
+      ci_level,
+      show_columns,
+      vcov_type = "model",
+      vcov_matrix = V
+    )
+  }
+  # The term-level test: the penalized likelihood-ratio test of the fit
+  # (`drop1()`), for a logistf fit.
+  coefs <- .logistf_partial_chi2(coefs, fit, show_columns, model_id)
+
+  dv <- .fit_dv(fit)
+  w <- fit$model[["(weights)"]]
+  firth <- .logistf_is_firth(fit)
+  info <- list(
+    class = class(fit)[1L],
+    family = list(family = "binomial", link = "logit"),
+    dv = dv,
+    dv_label = .extract_dv_label(fit, dv),
+    n_obs = length(fit$linear.predictors),
+    n_groups = NULL,
+    weights_kind = if (.has_real_weights(w)) "case" else "none",
+    random_effects = empty_random_effects(),
+    # n by default. The penalized log-likelihood is not a log-likelihood,
+    # and no R-squared or information criterion rests on it. Tjur's
+    # R-squared, a difference of mean predicted probabilities, rests on
+    # none and is given on request, as for a bias-reduced glm.
+    fit_stats = list(
+      nobs = length(fit$linear.predictors),
+      pseudo_r2_tjur = .logistf_tjur(fit, w)
+    ),
+    vcov_kind = "model",
+    vcov_label = spicy_str(
+      if (inherits(fit, "flic")) {
+        "note_vcov_flic"
+      } else if (inherits(fit, "logistf") && firth) {
+        "note_vcov_penalized_information"
+      } else {
+        "note_vcov_classical_glm"
+      }
+    ),
+    ci_level = as.numeric(ci_level),
+    ci_method = if (all_wald) "wald" else "fit_profile",
+    supports = list(
+      ame = !inherits(fit, "flic"),
+      partial_effect_size = inherits(fit, "logistf"),
+      classical_r2 = FALSE,
+      nested_lrt = FALSE,
+      exponentiate = TRUE,
+      standardise_refit = FALSE
+    ),
+    extras = list(
+      title_prefix = .logistf_title_prefix(fit),
+      # What the inference note says of the rows (.logistf_inference_note()).
+      logistf_inference = list(
+        profile = if (firth && !inherits(fit, "flac")) {
+          "penalized"
+        } else {
+          "likelihood"
+        },
+        wald_terms = nm[method == "wald"],
+        none_terms = nm[none],
+        all_wald = all_wald
+      ),
+      # The predicted probabilities of a Firth fit are biased toward 0.5:
+      # said under its AME (.firth_ame_note()). FLIC and FLAC correct them.
+      firth_predictions = inherits(fit, "logistf") && firth,
+      partial_chi2_test = if (inherits(fit, "logistf")) {
+        if (firth) "plrt" else "lrt"
+      }
+    )
+  )
+  new_regression_frame(coefs, info, fit)
+}
+
+
+# The partial chi-square of each term of a logistf fit: the penalized
+# likelihood-ratio test of logistf::logistftest(), which maximizes the
+# penalized likelihood of the model under the constraint that the
+# coefficients of the term are 0, the penalty kept that of the model
+# (the test of anova(method = "nested") and drop1(); ?anova.logistf: the
+# difference of two penalized likelihoods each with its own penalty,
+# method = "PLR", "is considered less accurate").
+#   * Type II: the term is tested in the model without its higher-order
+#     relatives (`car::Anova(type = 2)`), the model of the columns of the
+#     design that are not theirs (type2_nested_column_masks()). For a term
+#     without relatives that model is the fit, and the test is drop1()'s.
+#   * Type III, in a model with interactions: the term is tested with its
+#     relatives kept, in the design whose unordered factors are coded to
+#     sum to zero (.type3_sum_design()). Without interactions both types
+#     are the test of the fit.
+# The models are refitted on the design matrix itself, from the model
+# frame the fit stores: no data are evaluated again. A refit that fails or
+# warns leaves the cell of its term empty, with a warning.
+.logistf_partial_chi2 <- function(coefs, fit, show_columns, model_id) {
+  if (!"partial_chi2" %in% show_columns || !inherits(fit, "logistf")) {
+    return(coefs)
+  }
+  tt <- stats::terms(fit$formula)
+  labs <- attr(tt, "term.labels")
+  if (length(labs) == 0L) {
+    return(coefs)
+  }
+  d <- .logistf_design(fit)
+  if (is.null(d)) {
+    .warn_ml_model_undefined(
+      model_id,
+      "the fit was made with `model = FALSE`, which keeps no model frame"
+    )
+    return(coefs)
+  }
+  asgn <- attr(d$X, "assign")
+  type <- .partial_type_in_force()
+  interactions <- any(attr(tt, "order") > 1L)
+  firth <- .logistf_is_firth(fit)
+  # The reference: the fit refitted on its own design, which must give its
+  # penalized log-likelihood back.
+  ref <- .logistf_design_fit(fit, d$X, firth)
+  ll_fit <- unname(fit$loglik[["full"]])
+  if (
+    !is.null(ref$reason) ||
+      abs(unname(ref$fit$loglik[["full"]]) - ll_fit) >
+        1e-6 * max(1, abs(ll_fit))
+  ) {
+    .warn_ml_model_undefined(
+      model_id,
+      ref$reason %||% "the refit of its design does not give the fit back"
+    )
+    return(coefs)
+  }
+  sum3 <- NULL
+  if (identical(type, "III") && interactions) {
+    Xs <- .type3_sum_design(tt, d$mf)
+    sum3 <- list(
+      fit = .logistf_design_fit(fit, Xs, firth),
+      asgn = attr(Xs, "assign")
+    )
+  }
+  tests <- list()
+  for (k in unique(asgn[asgn != 0L])) {
+    res <- if (!is.null(sum3)) {
+      if (!is.null(sum3$fit$reason)) {
+        sum3$fit
+      } else {
+        .logistf_term_test(sum3$fit$fit, which(sum3$asgn == k), firth)
+      }
+    } else {
+      masks <- type2_nested_column_masks(tt, asgn, labs[k])
+      if (!masks$has_relatives) {
+        .logistf_term_test(ref$fit, which(asgn == k), firth)
+      } else {
+        keep <- masks$keep_with
+        with <- .logistf_design_fit(fit, d$X[, keep, drop = FALSE], firth)
+        if (!is.null(with$reason)) {
+          with
+        } else {
+          .logistf_term_test(with$fit, which(asgn[keep] == k), firth)
+        }
+      }
+    }
+    if (!is.null(res$reason)) {
+      .warn_partial_undefined(
+        "partial chi-squared",
+        labs[k],
+        res$reason,
+        model_id
+      )
+      next
+    }
+    tests[[as.character(k)]] <- res
+  }
+  rows <- .partial_chi2_rows(
+    stats::coef(fit),
+    asgn,
+    tests,
+    labs,
+    detect_factor_term_meta(fit)
+  )
+  if (is.null(rows)) {
+    return(coefs)
+  }
+  .bind_partial_rows(coefs, rows)
+}
+
+# A logistf fit on the design matrix `X` (its columns as they are, the
+# intercept among them), with the response, weights and offset of `fit`.
+# list(fit) or list(reason): an error or a warning of the fit.
+.logistf_design_fit <- function(fit, X, firth) {
+  mf <- fit$model
+  Xd <- unclass(X)
+  attr(Xd, "assign") <- NULL
+  attr(Xd, "contrasts") <- NULL
+  colnames(Xd) <- paste0(".x", seq_len(ncol(Xd)))
+  dd <- data.frame(.y = stats::model.response(mf), Xd)
+  dd$.w <- stats::model.weights(mf) %||% rep(1, nrow(dd))
+  dd$.off <- stats::model.offset(mf) %||% rep(0, nrow(dd))
+  f <- stats::as.formula(paste(
+    ".y ~ 0 +",
+    paste(colnames(Xd), collapse = " + "),
+    "+ offset(.off)"
+  ))
+  environment(f) <- asNamespace("stats")
+  .logistf_quiet(logistf::logistf(
+    f,
+    data = dd,
+    weights = .w,
+    firth = firth,
+    pl = FALSE,
+    control = fit$control %||% logistf::logistf.control()
+  ))
+}
+
+# logistftest() of the columns `cols` of the design of `obj`: the
+# chi-square, its df and p, or list(reason).
+.logistf_term_test <- function(obj, cols, firth) {
+  if (length(cols) == 0L) {
+    return(list(reason = "the term has no column in the design")) # nocov
+  }
+  lt <- .logistf_quiet(logistf::logistftest(obj, test = cols, firth = firth))
+  if (!is.null(lt$reason)) {
+    return(lt)
+  }
+  lt <- lt$fit
+  chi2 <- max(0, -2 * unname(lt$loglik[["null"]] - lt$loglik[["full"]]))
+  list(
+    chi2 = chi2,
+    df = lt$df,
+    p_value = stats::pchisq(chi2, lt$df, lower.tail = FALSE)
+  )
+}
+
+# Evaluate `expr`: list(fit) or, on an error or a warning, list(reason).
+.logistf_quiet <- function(expr) {
+  warned <- NULL
+  out <- tryCatch(
+    withCallingHandlers(
+      expr,
+      warning = function(w) {
+        warned <<- c(warned, conditionMessage(w))
+        invokeRestart("muffleWarning")
+      }
+    ),
+    error = function(e) e
+  )
+  if (inherits(out, "error")) {
+    return(list(
+      reason = sprintf("its refit failed (%s)", conditionMessage(out))
+    ))
+  }
+  if (length(warned)) {
+    return(list(reason = sprintf("its refit warned (%s)", warned[1L])))
+  }
+  list(fit = out)
+}

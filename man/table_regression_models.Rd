@@ -50,6 +50,10 @@ response), \code{aov}, \code{nlme}, \code{gnls}, the \code{lme} and \code{gam} p
    Linear and generalized linear \tab \code{lm} \tab \code{stats::lm()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
    Linear and generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Linear and generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
+   Linear and generalized linear \tab \code{brglmFit} \tab \code{brglm2::brglmFit()} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
+   Linear and generalized linear \tab \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
+   Linear and generalized linear \tab \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
+   Linear and generalized linear \tab \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
    Linear and generalized linear \tab \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
    Linear and generalized linear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
    Robust, IV, quantile, panel \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr

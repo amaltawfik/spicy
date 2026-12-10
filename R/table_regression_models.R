@@ -36,6 +36,38 @@
       "IRR",
       "-"
     ),
+    c(
+      "Linear and generalized linear",
+      "brglmFit",
+      "brglm2::brglmFit()",
+      "yes",
+      "OR / IRR / RR / MR (link)",
+      "-"
+    ),
+    c(
+      "Linear and generalized linear",
+      "logistf",
+      "logistf::logistf()",
+      "yes",
+      "OR",
+      "-"
+    ),
+    c(
+      "Linear and generalized linear",
+      "flic",
+      "logistf::flic()",
+      "no",
+      "OR",
+      "-"
+    ),
+    c(
+      "Linear and generalized linear",
+      "flac",
+      "logistf::flac()",
+      "yes",
+      "OR",
+      "-"
+    ),
     c("Linear and generalized linear", "rlm", "MASS::rlm()", "yes", "-", "-"),
     c("Linear and generalized linear", "nls", "stats::nls()", "no", "-", "-"),
     c(
@@ -325,6 +357,10 @@
   lm = "classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife",
   glm = "classical, HC0-HC5, CR0-CR3, bootstrap, jackknife",
   negbin = "classical, HC0-HC5, CR0-CR3, bootstrap, jackknife",
+  brglmFit = "classical",
+  logistf = "classical",
+  flic = "classical",
+  flac = "classical",
   rlm = "classical",
   nls = "classical",
   lm_robust = "classical (the fit's own)",
@@ -411,6 +447,10 @@
   lm = .REG_DF_OPEN,
   glm = .REG_DF_OPEN,
   negbin = .REG_DF_OPEN,
+  brglmFit = "Inf, number, residual",
+  logistf = "none (the tests are those of the fit, profile tests without df)",
+  flic = "none (the tests are those of the fit, profile tests without df)",
+  flac = "none (the tests are those of the fit, profile tests without df)",
   rlm = .REG_DF_NUMBER,
   nls = "Inf, number, residual",
   lm_robust = .REG_DF_OWN,
@@ -458,9 +498,13 @@
 .REG_DF_WHY <- list(
   residual = "This class has no residual df to test on: give the df as a number.",
   clusters = "This class has no variance computed by clusters, so G is unknown: give the df as a number.",
-  survey = "The df of a survey design are those of the design, which the default already takes: give them as a number to set others."
+  survey = "The df of a survey design are those of the design, which the default already takes: give them as a number to set others.",
+  none = "This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df."
 )
 .reg_df_why <- function(class, token) {
+  if (!length(.reg_df_values(class))) {
+    return(.REG_DF_WHY$none)
+  }
   .REG_DF_WHY[[if (startsWith(class, "svy")) "survey" else token]]
 }
 
@@ -531,6 +575,10 @@
   lm = "-",
   glm = "-",
   negbin = "-",
+  brglmFit = "-",
+  logistf = "-",
+  flic = "-",
+  flac = "-",
   rlm = "-",
   nls = "-",
   lm_robust = "-",
@@ -624,6 +672,14 @@
     "aic (not quasi)"
   ),
   negbin = "nobs, theta, pseudo_r2_mcfadden, aic",
+  brglmFit = paste(
+    "nobs, pseudo_r2_tjur (binomial logit, binary outcome),",
+    "pseudo_r2_mcfadden (binomial or Poisson, maximum likelihood),",
+    "r2_deviance (Gaussian, Gamma), aic (maximum likelihood)"
+  ),
+  logistf = "nobs",
+  flic = "nobs",
+  flac = "nobs",
   rlm = "nobs",
   nls = "nobs, aic",
   lm_robust = "fixed_effects (with fixed_effects =), nobs, r2, adj_r2",
@@ -705,6 +761,18 @@
     "nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, r2_deviance, theta,",
     "alpha, rmse, aic, aicc, bic, deviance, log_lik"
   ),
+  brglmFit = paste(
+    "nobs, pseudo_r2_mcfadden (binomial or Poisson, maximum likelihood),",
+    "pseudo_r2_nagelkerke (binomial or Poisson, maximum likelihood),",
+    "pseudo_r2_tjur (binomial),",
+    "r2_deviance (not binomial, maximum likelihood), sigma, rmse,",
+    "aic (maximum likelihood), aicc (maximum likelihood),",
+    "bic (maximum likelihood), deviance (maximum likelihood),",
+    "log_lik (maximum likelihood)"
+  ),
+  logistf = "nobs, pseudo_r2_tjur",
+  flic = "nobs, pseudo_r2_tjur",
+  flac = "nobs, pseudo_r2_tjur",
   rlm = "nobs, sigma, aic, aicc, bic, log_lik",
   nls = "nobs, sigma, aic, aicc, bic, deviance, log_lik",
   lm_robust = paste(
@@ -835,6 +903,16 @@
     "r2_deviance" %in% .glm_default_r2_kind(fit)
   },
   "not binomial" = function(fit) .glm_carries_r2_deviance(fit),
+  # brglmFit: the statistics of a likelihood, for `type = "ML"` alone
+  # (R/regression_frame_brglm2.R).
+  "maximum likelihood" = function(fit) !.is_bias_reduced(fit),
+  "binomial or Poisson, maximum likelihood" = function(fit) {
+    !.is_bias_reduced(fit) &&
+      .glm_r2_kind(fit) %in% c("binomial", "count")
+  },
+  "not binomial, maximum likelihood" = function(fit) {
+    !.is_bias_reduced(fit) && .glm_carries_r2_deviance(fit)
+  },
   "nb() or tw() or a glm family other than binomial" = function(fit) {
     .glm_carries_r2_deviance(fit)
   },

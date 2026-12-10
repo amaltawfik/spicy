@@ -529,6 +529,13 @@ build_regression_footer_from_frames <- function(
         decimal_mark = decimal_mark
       ),
       if (coef_note) {
+        build_logistf_inference_footer_block_from_frames(
+          model_frames,
+          show_columns,
+          decimal_mark = decimal_mark
+        )
+      },
+      if (coef_note) {
         build_mixed_inference_footer_block_from_frames(
           frames,
           decimal_mark,
@@ -729,6 +736,19 @@ build_ame_quantity_footer_block_from_frames <- function(
         .note_lines_by_model(frames, idx, texts)
       }
     )
+  }
+  # The predicted probabilities of a Firth fit are pulled toward 0.5, and
+  # its AME with them; FLIC and FLAC correct them (Puhr et al. 2017).
+  firth <- any(vapply(
+    frames,
+    function(f) {
+      isTRUE(f$info$extras$firth_predictions) &&
+        any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))
+    },
+    logical(1)
+  ))
+  if (firth) {
+    out <- c(out, spicy_str("note_ame_firth"))
   }
   if (length(out) == 0L) {
     return(NULL)
@@ -1052,7 +1072,8 @@ lowercase_first <- function(s) {
     "Bell",
     "Royston",
     "Heckman",
-    "Tobit"
+    "Tobit",
+    "Firth"
   )
   first_word <- sub("[ -].*$", "", s)
   if (first_word %in% proper || grepl("^[A-Z]{2,}[0-9A-Z]*$", first_word)) {
@@ -1673,6 +1694,77 @@ build_ci_method_footer_block_from_frames <- function(
 }
 
 
+# The inference of the coefficient rows of a logistf, flic or flac fit
+# (R/regression_frame_logistf.R): its p-values and intervals are those of
+# the fit, the profile (penalized) likelihood unless every row is Wald;
+# the rows a profile left out say so; and its AME, Wald by the delta
+# method, differs from them. Silent for a fit whose rows are all Wald.
+build_logistf_inference_footer_block_from_frames <- function(
+  frames,
+  show_columns = character(0),
+  decimal_mark = "."
+) {
+  if (!is.list(frames) || length(frames) == 0L) {
+    return(NULL)
+  }
+  coef_shown <- any(c("p", "ci", "t") %in% show_columns)
+  texts <- vapply(
+    frames,
+    function(f) {
+      li <- f$info$extras$logistf_inference
+      if (is.null(li) || isTRUE(li$all_wald)) {
+        return(NA_character_)
+      }
+      pct <- .ci_pct_display(f$info$ci_level %||% 0.95, decimal_mark)
+      word <- spicy_str(
+        if (identical(li$profile, "penalized")) {
+          "note_method_profile_penalized"
+        } else {
+          "note_method_profile_likelihood"
+        }
+      )
+      out <- character(0)
+      if (coef_shown) {
+        out <- c(
+          out,
+          if (length(li$wald_terms)) {
+            spicy_fmt(
+              "note_logistf_inference_wald",
+              pct,
+              word,
+              .join_note_vars(li$wald_terms)
+            )
+          } else {
+            spicy_fmt("note_logistf_inference", pct, word)
+          },
+          if (length(li$none_terms)) {
+            spicy_fmt(
+              "note_logistf_not_computed",
+              .join_note_vars(li$none_terms)
+            )
+          },
+          # The statistic column is a chi-square on 1 df: the one of a
+          # Wald row is z^2.
+          if (length(li$wald_terms) && "t" %in% show_columns) {
+            spicy_str("note_logistf_wald_z2")
+          }
+        )
+      }
+      if (any(f$coefs$estimate_type == "ame" & !is.na(f$coefs$estimate))) {
+        out <- c(out, spicy_str("note_ame_delta_wald"))
+      }
+      if (length(out) == 0L) NA_character_ else paste(out, collapse = " ")
+    },
+    character(1)
+  )
+  idx <- which(!is.na(texts))
+  if (length(idx) == 0L) {
+    return(NULL)
+  }
+  .note_lines_by_model(frames, idx, texts[idx])
+}
+
+
 # The abbreviations a regression table displays, defined under the rule of
 # the style in force (`.note_abbreviations()`, R/table_helpers.R), in the
 # order a reader meets them: the headers of the columns -- the tokens of
@@ -1808,7 +1900,11 @@ build_abbreviations_footer_block_from_frames <- function(
   chi2 <- per_model(
     "chi2",
     chi2_kind,
-    c(lrt = "abbrev_chi2_lrt", wald = "abbrev_chi2_wald")
+    c(
+      lrt = "abbrev_chi2_lrt",
+      wald = "abbrev_chi2_wald",
+      plrt = "abbrev_chi2_plrt"
+    )
   )
   # The partial F cell carries both of its df, "3.45 (2, 28)": the note
   # defines the statistic only, the Wald F of a robust variance

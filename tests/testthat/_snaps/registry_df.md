@@ -26,6 +26,14 @@
         `df = "clusters"`: survreg_robust
       ----
       error: spicy_unsupported, spicy_error
+        `df = "clusters"` is not available for this model class (`brglmFit`).
+        i This class has no variance computed by clusters, so G is unknown: give the df as a number.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 2:
+        `df = "clusters"`: brglm_mean, brglm_ml
+      ----
+      error: spicy_unsupported, spicy_error
         `df = "clusters"` is not available for this model class (`clmm`).
         i This class has no variance computed by clusters, so G is unknown: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
@@ -42,12 +50,28 @@
             fepois_nofe
       ----
       error: spicy_unsupported, spicy_error
+        `df = "clusters"` is not available for this model class (`flac`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = "clusters"`: flac
+      ----
+      error: spicy_unsupported, spicy_error
         `df = "clusters"` is not available for this model class (`flexsurvreg`).
         i This class has no variance computed by clusters, so G is unknown: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
         i Leave `df` at NULL for this model (in a list, NULL in its place).
       Received by 1:
         `df = "clusters"`: flexsurvreg
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "clusters"` is not available for this model class (`flic`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = "clusters"`: flic
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` is not available for this model class (`glmerMod`).
@@ -78,6 +102,14 @@
         i Refit by clusters, or give the df as a number.
       Received by 2:
         `df = "clusters"`: lm_robust, lm_robust_fe
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "clusters"` is not available for this model class (`logistf`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 2:
+        `df = "clusters"`: logistf, logistf_wald
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` is not available for this model class (`nls`).
@@ -343,12 +375,28 @@
         `df = "residual"` with vcov = "CR0": cph_xy
       ----
       error: spicy_unsupported, spicy_error
+        `df = "residual"` is not available for this model class (`flac`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = "residual"`: flac
+      ----
+      error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`flexsurvreg`).
         i This class has no residual df to test on: give the df as a number.
         i `table_regression_models()` lists the values of `df` each class takes.
         i Leave `df` at NULL for this model (in a list, NULL in its place).
       Received by 1:
         `df = "residual"`: flexsurvreg
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "residual"` is not available for this model class (`flic`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = "residual"`: flic
       ----
       error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`geeglm`).
@@ -366,6 +414,14 @@
       Received by 3:
         `df = "residual"`: hurdle, hurdle_negbin
         `df = "residual"` with vcov = "CR1": hurdle
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "residual"` is not available for this model class (`logistf`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 2:
+        `df = "residual"`: logistf, logistf_wald
       ----
       error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`lrm`).
@@ -454,6 +510,54 @@
       Received by 3:
         `df = "residual"`: zeroinfl, zeroinfl_negbin
         `df = "residual"` with vcov = "CR1": zeroinfl
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = 30` is not available for this model class (`flac`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = 30`: flac
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = 30` is not available for this model class (`flic`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = 30`: flic
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = 30` is not available for this model class (`logistf`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 2:
+        `df = 30`: logistf, logistf_wald
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = Inf` is not available for this model class (`flac`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = Inf`: flac
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = Inf` is not available for this model class (`flic`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = Inf`: flic
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = Inf` is not available for this model class (`logistf`).
+        i This class takes no `df`: its tests are z tests or profile penalized-likelihood tests, which have no df.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 2:
+        `df = Inf`: logistf, logistf_wald
 
 # the refusals of the df sweep keep their text and class: Stan
 

@@ -1719,6 +1719,17 @@ extract_ame_glm <- function(
       hint = "Write the offset in the formula, `+ offset(...)`, and refit."
     ))
   }
+  # predict() of a logistf, flic or flac fit leaves the offset out of a
+  # prediction on data (logistf 1.26.1), and an AME taken on those
+  # predictions would be wrong.
+  if (
+    inherits(model, c("logistf", "flic", "flac")) && .logistf_has_offset(model)
+  ) {
+    return(structure(
+      "its predictions on data leave the offset out, which the AME needs.",
+      hint = "Fit the model without an offset to obtain its AME."
+    ))
+  }
   p1 <- .ame_data_predict(model, data)
   if (is.null(p1) || !identical(dim(p1), dim(p0))) {
     return(NULL)

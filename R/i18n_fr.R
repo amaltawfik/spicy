@@ -409,6 +409,7 @@
   abbrev_omega2_partial = "om\u00E9ga-carr\u00E9 partiel",
   abbrev_chi2_lrt = "khi-deux partiel du rapport de vraisemblance",
   abbrev_chi2_wald = "khi-deux partiel de Wald",
+  abbrev_chi2_plrt = "khi-deux partiel du rapport de vraisemblance p\u00E9nalis\u00E9e",
   abbrev_f_partial = "statistique F partielle",
   abbrev_f_partial_wald = "statistique F partielle de Wald",
   abbrev_f_partial_htz = "statistique F partielle, test du T\u00B2 de Hotelling approch\u00E9 avec degr\u00E9s de libert\u00E9 robustes aux grappes",
@@ -439,6 +440,8 @@
   note_ame_unit = "AME d'un pr\u00E9dicteur continu\u00A0: variation moyenne de la pr\u00E9diction pour une unit\u00E9 de plus.",
   note_ame_sd = "AME d'un pr\u00E9dicteur continu\u00A0: variation moyenne de la pr\u00E9diction pour un \u00E9cart-type de plus.",
   note_ame_tobit = "AME d'un mod\u00E8le tobit\u00A0: calcul\u00E9 sur la variable latente (non censur\u00E9e).",
+  note_ame_firth = "AME d'un mod\u00E8le de Firth\u00A0: ses probabilit\u00E9s pr\u00E9dites sont biais\u00E9es vers 0,5, ce que corrigent FLIC et FLAC.",
+  note_ame_delta_wald = "Inf\u00E9rence sur les AME\u00A0: Wald (m\u00E9thode delta).",
   note_ame_mixed = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets al\u00E9atoires estim\u00E9s, tenus pour fixes dans les erreurs standards.",
   note_ame_mixed_bayes = "AME d'un mod\u00E8le mixte\u00A0: conditionnel aux effets de groupe estim\u00E9s.",
   note_ame_mixed_marginal = "AME d'un mod\u00E8le mixte\u00A0: moyenn\u00E9 sur la loi normale des effets al\u00E9atoires (quadrature de Gauss-Hermite), param\u00E8tres de variance compris dans les erreurs standards (m\u00E9thode delta).",
@@ -659,6 +662,8 @@
   note_model_line = "%s\u00A0: %s",
   label_panel_name = "Panneau %d",
   note_vcov_classical_glm = "classiques (information de Fisher)",
+  note_vcov_penalized_information = "classiques (information de la vraisemblance p\u00E9nalis\u00E9e)",
+  note_vcov_flic = "classiques (information de la vraisemblance p\u00E9nalis\u00E9e, information de Fisher aux pr\u00E9dictions corrig\u00E9es pour la constante)",
   note_vcov_classical_lm = "classiques (MCO)",
   note_vcov_classical_wls = "classiques (MCP)",
   note_vcov_classical_2sls = "classiques (doubles moindres carr\u00E9s)",
@@ -729,6 +734,12 @@
   note_dist_df_t_residual = "loi t \u00E0 %s degr\u00E9s de libert\u00E9 r\u00E9siduels (fix\u00E9e par `df`)",
   note_dist_df_t_residual_each = "loi t aux degr\u00E9s de libert\u00E9 r\u00E9siduels de chaque mod\u00E8le (fix\u00E9e par `df`)",
   note_ci_profile = "IC \u00E0 %s\u00A0%%\u00A0: vraisemblance profil\u00E9e.",
+  note_logistf_inference = "Valeurs\u00A0p et IC \u00E0 %s\u00A0%%\u00A0: %s.",
+  note_logistf_inference_wald = "Valeurs\u00A0p et IC \u00E0 %s\u00A0%%\u00A0: %s, Wald pour %s.",
+  note_logistf_not_computed = "Valeurs\u00A0p et IC non calcul\u00E9s pour %s.",
+  note_logistf_wald_z2 = "\u03C7\u00B2 d'une ligne de Wald\u00A0=\u00A0z\u00B2.",
+  note_method_profile_penalized = "vraisemblance p\u00E9nalis\u00E9e profil\u00E9e",
+  note_method_profile_likelihood = "vraisemblance profil\u00E9e",
   note_ci_bootstrap_percentile = "IC \u00E0 %s\u00A0%%\u00A0: bootstrap percentile.",
   note_ci_posterior_mixed = "L'IC \u00E0 %s\u00A0%% est un intervalle de cr\u00E9dibilit\u00E9 a posteriori \u00E0 queues \u00E9gales.",
 
@@ -1083,6 +1094,11 @@
 # ou une loi continue sans zero (ziGamma, lognormal, beta_family), avec
 # une ziformula.
 .FR_HURDLE_HEADS <- c(.FR_COUNT_HEADS, "Gamma", "Log-normal", "Beta")
+# brglmFit refuse les familles quasi (?brglmFit).
+.FR_BRGLM_HEADS <- setdiff(
+  .FR_GLM_HEADS,
+  c("Quasi-binomial", "Quasi-Poisson", "Quasi-likelihood")
+)
 # geeglm refuse les familles quasi ("variance invalid").
 .FR_GEE_HEADS <- setdiff(
   .FR_GLM_HEADS,
@@ -1112,6 +1128,37 @@
     "R\u00E9gression %s (effets fixes)"
   ),
   "Regression (fixed effects)" = "R\u00E9gression (effets fixes)",
+  # Les estimateurs de brglm2::brglmFit(), nommes comme son aide les nomme.
+  .fr_title_set(
+    .FR_BRGLM_HEADS,
+    "%s regression (mean bias reduction)",
+    "R\u00E9gression %s (r\u00E9duction du biais moyen)"
+  ),
+  .fr_title_set(
+    .FR_BRGLM_HEADS,
+    "%s regression (median bias reduction)",
+    "R\u00E9gression %s (r\u00E9duction du biais m\u00E9dian)"
+  ),
+  .fr_title_set(
+    .FR_BRGLM_HEADS,
+    "%s regression (mixed bias reduction)",
+    "R\u00E9gression %s (r\u00E9duction mixte du biais)"
+  ),
+  .fr_title_set(
+    .FR_BRGLM_HEADS,
+    "%s regression (Jeffreys-prior penalty)",
+    "R\u00E9gression %s (p\u00E9nalit\u00E9 de la loi a priori de Jeffreys)"
+  ),
+  .fr_title_set(
+    .FR_BRGLM_HEADS,
+    "%s regression (bias correction)",
+    "R\u00E9gression %s (correction du biais)"
+  ),
+  # La regression logistique de Firth (logistf) et ses deux corrections des
+  # probabilites predites, FLIC et FLAC (Puhr et al. 2017).
+  "Firth logistic regression" = "R\u00E9gression logistique de Firth",
+  "Firth logistic regression with intercept correction (FLIC)" = "R\u00E9gression logistique de Firth avec correction de la constante (FLIC)",
+  "Firth logistic regression with added covariate (FLAC)" = "R\u00E9gression logistique de Firth avec covariable ajout\u00E9e (FLAC)",
   .fr_title_set(
     setdiff(.FR_GLM_HEADS, c("Quasi-binomial", "Quasi-Poisson")),
     "Survey-weighted %s regression",

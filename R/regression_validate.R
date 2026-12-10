@@ -502,6 +502,37 @@ validate_models_input <- function(
       )
     ))
   }
+  # brglm2::brmultinom() and bracl() fits carry the classes "brglmFit"
+  # and "glm", and hold one set of coefficients per category.
+  if (inherits(fit, c("brmultinom", "bracl"))) {
+    return(out(
+      class(fit)[1L],
+      paste0(
+        "A `brglm2::",
+        class(fit)[1L],
+        "()` fit is a bias-reduced ",
+        if (inherits(fit, "bracl")) "adjacent-category" else "multinomial",
+        " logistic regression, with one set of coefficients per category, ",
+        "not the glm its classes name."
+      )
+    ))
+  }
+  # A brglm2::brnb() fit carries the classes "negbin" and "glm". Fitted
+  # with a bias-reducing `type` (the default), its log-likelihood, AIC and
+  # tests of a likelihood are not those of maximum likelihood.
+  if (inherits(fit, "brnb") && !identical(fit$type %||% "AS_mixed", "ML")) {
+    return(out(
+      "brnb",
+      paste0(
+        "A `brglm2::brnb()` fit with `type = \"",
+        fit$type %||% "AS_mixed",
+        "\"` is a bias-reduced negative-binomial regression: the ",
+        "`MASS::glm.nb()` table would report its likelihood, AIC and tests ",
+        "as those of maximum likelihood."
+      ),
+      "Fit it with `type = \"ML\"`, or with `MASS::glm.nb()`."
+    ))
+  }
   if (inherits(fit, "svysurvreg")) {
     return(out(
       "svysurvreg",
@@ -2094,6 +2125,8 @@ absorbs_fixed_effects <- function(model) {
         glm_or_nb <- class(f)[1L] %in%
           c(
             "glm",
+            "brglmFit",
+            "logistf",
             "negbin",
             "coxph",
             "coxph.penal",
@@ -2157,8 +2190,9 @@ absorbs_fixed_effects <- function(model) {
         q("partial_chi2"),
         " is the likelihood-ratio chi-square of a `glm` whose dispersion ",
         "is fixed (binomial, Poisson, `MASS::glm.nb()`), of `coxph`, ",
-        "`survreg` and `polr`, and the Wald chi-square of a mixed-effects ",
-        "model or under a robust variance."
+        "`survreg` and `polr`, the penalized likelihood-ratio chi-square of ",
+        "`logistf`, and the Wald chi-square of a mixed-effects model, of a ",
+        "bias-reduced `brglmFit` fit or under a robust variance."
       )
     }
     if (!any(has) && any(has_other)) {
@@ -2496,12 +2530,16 @@ absorbs_fixed_effects <- function(model) {
 # chi-square, or the F test of the deviance change when the dispersion is
 # estimated; nothing for a table that mixes the two.
 .glm_nested_remedy <- function(models) {
-  # A design-based or a Bayesian glm has no nested test (the nested guard
-  # of table_regression()).
+  # A design-based, a Bayesian or a bias-reduced glm has no nested test
+  # (the nested guard of table_regression()).
   if (
     any(vapply(
       models,
-      function(m) .is_design_fit(m) || inherits(m, c("stanreg", "brmsfit")),
+      function(m) {
+        .is_design_fit(m) ||
+          inherits(m, c("stanreg", "brmsfit")) ||
+          .is_bias_reduced(m)
+      },
       logical(1)
     ))
   ) {
@@ -3792,7 +3830,15 @@ validate_class_appropriate_tokens <- function(
       function(m) inherits(m, "lrm") && length(.lrm_levels(m)) == 2L,
       logical(1)
     )
-    if (!any(is_binom_glm | is_binary_lrm)) {
+    # A logistf, flic or flac fit: a logistic regression of a binary
+    # outcome.
+    is_logistf <- vapply(
+      eff_models,
+      inherits,
+      logical(1),
+      c("logistf", "flic", "flac")
+    )
+    if (!any(is_binom_glm | is_binary_lrm | is_logistf)) {
       spicy_abort(
         c(
           paste0(
@@ -3900,6 +3946,7 @@ validate_class_appropriate_tokens <- function(
       function(m) {
         inherits(m, c("polr", "clm", "multinom", "lrm")) ||
           (inherits(m, "glm") &&
+            !.is_bias_reduced(m) &&
             identical(.glm_r2_kind(m), "binomial"))
       },
       logical(1)

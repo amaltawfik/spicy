@@ -320,6 +320,11 @@ spicy_glm_exp_header <- function(family_name, link_name) {
   if (inherits(fit, "Glm")) {
     fit <- .rms_as_glm(fit)
   }
+  # A bias-reduced fit maximizes no likelihood (R/regression_frame_brglm2.R):
+  # no R-squared row by default, Tjur's on request.
+  if (.is_bias_reduced(fit)) {
+    return(character(0))
+  }
   switch(
     .glm_r2_kind(fit),
     binomial = if (

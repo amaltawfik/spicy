@@ -57,6 +57,7 @@ render whichever defensible model you fit.
 | Continuous | the median or another quantile is the estimand | `quantreg::rq()` | one model per quantile; effects are quantile-specific |
 | Binary | independent observations | `glm(family = binomial())` | OR via `exponentiate`; add `"ame"` for probability effects |
 | Binary | overdispersed grouped binomial data | `glm(family = quasibinomial())` | |
+| Binary | separation, or few events | `logistf::logistf()` (or `flic()` / `flac()`), or `glm(method = brglm2::brglmFit)` | Firth's penalized likelihood; profile penalized-likelihood tests for `logistf` |
 | Ordered categories | a Likert scale, severity grades | `MASS::polr()` or `ordinal::clm()` | thresholds render as a labeled block; AME per category; `clm()` also fits partial proportional odds |
 | Ordered categories | clustered or repeated measures | `ordinal::clmm()` or `glmmTMB::glmmTMB(family = glmmTMB::ordinal())` | thresholds and random effects as labeled blocks; Wald only, no AME |
 | Unordered categories | 3+ nominal outcomes | `nnet::multinom()`; `mlogit::mlogit()` for alternative-specific predictors | outcome categories render as column groups |
@@ -247,7 +248,12 @@ Bayesian tables, which carry no p-values at all.
 
 **Linear and generalized linear.** The core engines: `lm`, `glm`
 (with profile CIs on request), `MASS::glm.nb` (with opt-in `theta` /
-`alpha` dispersion statistics), `MASS::rlm`, `stats::nls`. Start
+`alpha` dispersion statistics), `MASS::rlm`, `stats::nls`, and two
+engines of Firth's penalized logistic regression: `logistf::logistf()`
+with its `flic()` and `flac()` corrections, which keep the profile
+penalized-likelihood tests of the fit, and the bias-reduced glm of
+`brglm2::brglmFit`, titled by its `type`, without fit statistics of a
+likelihood it does not maximize. Start
 with [*Publication-ready regression tables*](table-regression.html) and
 [*Categorical predictors*](categorical-predictors.html).
 

@@ -19,18 +19,20 @@ test_that("every df cell parses to known tokens and conditions", {
     expect_true(all(toks %in% c(names(df_values), "none")), label = cell)
     expect_true(identical(toks, "none") || !"none" %in% toks, label = cell)
   }
+  # The parenthesis of a "none" cell is its reason, not a condition.
+  open <- !startsWith(reg$df, "none")
   conds <- regmatches(
-    reg$df,
-    gregexpr("(?<=\\()[^)]*(?=\\))", reg$df, perl = TRUE)
+    reg$df[open],
+    gregexpr("(?<=\\()[^)]*(?=\\))", reg$df[open], perl = TRUE)
   )
   conds <- unique(unlist(conds))
-  conds <- conds[!startsWith(conds, "a posterior")]
   expect_setequal(conds, names(.REG_DF_CONDITIONS))
   expect_setequal(names(.REG_DF), reg$class)
-  # Every class with a Wald test takes `df`; a posterior does not.
+  # Every class with a Wald test of its own takes `df`; a posterior does
+  # not, nor a Firth fit, whose tests are those it computed.
   expect_setequal(
     setdiff(reg$class, .reg_df_classes()),
-    c("stanreg", "brmsfit")
+    c("stanreg", "brmsfit", "logistf", "flic", "flac")
   )
   # "residual" where the class or its software tests on residual df
   # (decision of 2026-12-05); svyglm until its default df is checked.
@@ -45,6 +47,7 @@ test_that("every df cell parses to known tokens and conditions", {
       "lm",
       "glm",
       "negbin",
+      "brglmFit",
       "nls",
       "lm_robust",
       "iv_robust",
