@@ -769,7 +769,61 @@ resolve_cluster <- function(
     return(src$df[[cluster]])
   }
   # Treat as a vector (validation downstream checks length etc.).
-  cluster
+  .align_cluster_to_fit(cluster, fit)
+}
+
+
+# A cluster vector given on the rows of the data, before the fit dropped
+# the rows with missing values: keep the rows the fit used, which its
+# `na.action` lists, as the column name does (cluster_lookup_data()).
+# Only when the lengths say so exactly: one value per row kept plus one
+# per row dropped. A call with `subset` drops rows `na.action` does not
+# list, and any other length is left to the refusal of
+# .check_cluster_length(): a vector aligned by guess would be a wrong
+# variance.
+#
+# mlogit is left out: its `cluster` has one value per choice situation,
+# while its dropped rows are rows of the long format, one per
+# alternative. Their counts do not add up.
+.align_cluster_to_fit <- function(cluster, fit) {
+  if (!is.atomic(cluster) || is.null(cluster) || inherits(fit, "mlogit")) {
+    return(cluster)
+  }
+  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+  if (!is.null(cl$subset)) {
+    return(cluster)
+  }
+  na <- .fit_na_action(fit)
+  if (!length(na) || !is.numeric(na)) {
+    return(cluster)
+  }
+  n_exp <- .expected_cluster_length(fit)
+  if (
+    is.na(n_exp) ||
+      length(cluster) != n_exp + length(na) ||
+      any(na < 1L | na > length(cluster))
+  ) {
+    return(cluster)
+  }
+  cluster[-as.integer(na)]
+}
+
+# The rows a fit dropped for missing values, where the fit keeps them:
+# na.action() for most classes (merMod through its method), the attribute
+# of the model frame stored in the fit otherwise (`$model` of betareg,
+# zeroinfl and hurdle, `$frame` of glmmTMB). NULL when none is found.
+.fit_na_action <- function(fit) {
+  na <- tryCatch(stats::na.action(fit), error = function(e) NULL)
+  if (length(na) || isS4(fit) || !is.list(fit)) {
+    return(na)
+  }
+  for (slot in c("model", "frame")) {
+    mf <- fit[[slot]]
+    if (is.data.frame(mf) && length(attr(mf, "na.action"))) {
+      return(attr(mf, "na.action"))
+    }
+  }
+  NULL
 }
 
 
@@ -816,6 +870,10 @@ cluster_lookup_data <- function(fit, vars) {
     # row of the model data (.expected_cluster_length()).
     n_fit <- if (inherits(fit, "coxph") && !inherits(fit, "cph")) {
       .expected_cluster_length(fit)
+    } else if (inherits(fit, "polr")) {
+      # nobs() of a polr is the sum of its weights, a float that need not
+      # equal its rows: count the rows.
+      NROW(fit$fitted.values)
     } else {
       tryCatch(.spicy_nobs(fit), error = function(e) NA_integer_)
     }

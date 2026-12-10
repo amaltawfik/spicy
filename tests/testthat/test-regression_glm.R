@@ -1937,13 +1937,19 @@ test_that("AUDIT: cluster length mismatch -> clear actionable error", {
   d <- data.frame(y = rbinom(n, 1, 0.5), x = rnorm(n))
   d$x[1:5] <- NA # creates a 5-row mismatch
   fit <- glm(y ~ x, data = d, family = binomial)
-  cluster_full <- rep(letters[1:10], each = 10) # length 100, fit nobs = 95
-  err <- tryCatch(
+  # length 100 = 95 rows kept + 5 dropped: aligned on the rows kept.
+  cluster_full <- rep(letters[1:10], each = 10)
+  expect_s3_class(
     table_regression(fit, vcov = "CR2", cluster = cluster_full),
+    "spicy_regression_table"
+  )
+  # Any other length is refused.
+  err <- tryCatch(
+    table_regression(fit, vcov = "CR2", cluster = cluster_full[-1L]),
     spicy_invalid_input = function(e) e
   )
   expect_s3_class(err, "spicy_invalid_input")
-  expect_match(conditionMessage(err), "length 100", fixed = TRUE)
+  expect_match(conditionMessage(err), "length 99", fixed = TRUE)
   expect_match(conditionMessage(err), "requires length 95", fixed = TRUE)
 })
 

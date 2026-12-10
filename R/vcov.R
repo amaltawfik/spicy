@@ -1814,7 +1814,14 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
         length(cluster),
         n_exp
       ),
-      "i" = hint
+      "i" = hint,
+      "i" = if (length(cluster) > n_exp && !inherits(fit, "mlogit")) {
+        paste0(
+          "If the model dropped rows of its data (`subset`, missing ",
+          "values), give the column name instead (`cluster = \"id\"` or ",
+          "`cluster = ~id`): it is read on the rows the model used."
+        )
+      }
     ),
     class = "spicy_invalid_input",
     call = call

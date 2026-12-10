@@ -175,3 +175,150 @@ test_that("spicy_abort() signals a refined leaf class with its parent", {
   err <- expect_error(spicy:::spicy_abort("x", class = "spicy_invalid_input"))
   expect_identical(class(err)[1:2], c("spicy_invalid_input", "spicy_error"))
 })
+
+# ---- a cluster vector on the rows before the fit dropped some ----------------
+
+.align_data <- function() {
+  set.seed(11)
+  n <- 120L
+  d <- data.frame(
+    id = factor(rep(seq_len(30L), each = 4L)),
+    x = stats::rnorm(n),
+    g = factor(sample(c("a", "b"), n, TRUE)),
+    time = stats::rexp(n),
+    status = stats::rbinom(n, 1L, 0.7)
+  )
+  d$y <- 1 + d$x + stats::rnorm(n)
+  d$yb <- stats::rbinom(n, 1L, 0.5)
+  d$x[c(3L, 40L, 77L)] <- NA
+  tibble::as_tibble(d)
+}
+
+.align_se <- function(tbl) {
+  x <- broom::tidy(tbl)
+  x <- x[!is.na(x$std.error), ]
+  stats::setNames(x$std.error, paste(x$term, x$estimate_type))
+}
+
+test_that("a cluster vector of the data is aligned on the rows the fit kept", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("clubSandwich")
+  d <- .align_data()
+  fits <- list(
+    survival::coxph(survival::Surv(time, status) ~ x + g, data = d),
+    stats::lm(y ~ x + g, data = d),
+    stats::glm(yb ~ x + g, data = d, family = stats::binomial())
+  )
+  for (f in fits) {
+    by_vec <- .align_se(table_regression(f, vcov = "CR0", cluster = d$id))
+    by_name <- .align_se(table_regression(f, vcov = "CR0", cluster = "id"))
+    expect_gt(length(by_vec), 0L)
+    expect_equal(by_vec, by_name, tolerance = 1e-10)
+  }
+  # Fitted inside a function, on a data frame local to it.
+  local_fit <- (function() {
+    dl <- d
+    stats::lm(y ~ x + g, data = dl)
+  })()
+  expect_equal(
+    .align_se(table_regression(local_fit, vcov = "CR0", cluster = d$id)),
+    .align_se(table_regression(fits[[2L]], vcov = "CR0", cluster = "id")),
+    tolerance = 1e-10
+  )
+})
+
+test_that("the dropped rows are read where the fit keeps them", {
+  skip_on_cran()
+  skip_if_not_installed("betareg")
+  skip_if_not_installed("pscl")
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("sandwich")
+  d <- .align_data()
+  d$yp <- stats::plogis(d$y - 1)
+  d$cnt <- stats::rpois(nrow(d), 1)
+  fits <- list(
+    betareg::betareg(yp ~ x, data = d),
+    pscl::zeroinfl(cnt ~ x | 1, data = d),
+    glmmTMB::glmmTMB(y ~ x + (1 | id), data = d)
+  )
+  for (f in fits) {
+    expect_length(spicy:::.fit_na_action(f), 3L)
+    expect_equal(
+      .align_se(table_regression(f, vcov = "CR1", cluster = d$id)),
+      .align_se(table_regression(f, vcov = "CR1", cluster = "id")),
+      tolerance = 1e-10
+    )
+  }
+  # mlogit: a cluster per choice situation, rows dropped per alternative.
+  fake <- structure(list(), class = "mlogit")
+  expect_identical(spicy:::.align_cluster_to_fit(1:5, fake), 1:5)
+})
+
+test_that("a cluster column of a polr whose weights sum to its rows by rounding", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("sandwich")
+  d <- .align_data()
+  d$yo <- factor(rep(c("l", "m", "h"), length.out = nrow(d)), c("l", "m", "h"))
+  kept <- !is.na(d$x)
+  set.seed(5)
+  d$w <- stats::runif(nrow(d), 0.5, 1.5)
+  d$w <- d$w / mean(d$w[kept])
+  # nobs() is the sum of the weights: not the number of rows, to the bit.
+  expect_false(sum(d$w[kept]) == sum(kept))
+  # (Non-integer weights: the start of polr() warns through glm.)
+  f <- suppressWarnings(MASS::polr(yo ~ x, data = d, weights = w, Hess = TRUE))
+  expect_equal(
+    .align_se(table_regression(f, vcov = "CR1", cluster = "id")),
+    .align_se(table_regression(f, vcov = "CR1", cluster = d$id[kept])),
+    tolerance = 1e-10
+  )
+})
+
+test_that("a missing cluster id on a dropped row goes with it, on a kept row it is refused", {
+  skip_on_cran()
+  skip_if_not_installed("clubSandwich")
+  d <- .align_data()
+  f <- stats::lm(y ~ x + g, data = d)
+  id <- d$id
+  id[3L] <- NA
+  expect_equal(
+    .align_se(table_regression(f, vcov = "CR0", cluster = id)),
+    .align_se(table_regression(f, vcov = "CR0", cluster = "id")),
+    tolerance = 1e-10
+  )
+  id[4L] <- NA
+  expect_error(
+    table_regression(f, vcov = "CR0", cluster = id),
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("a cluster vector of another length, or under `subset`, is still refused", {
+  skip_on_cran()
+  d <- .align_data()
+  f <- stats::lm(y ~ x + g, data = d)
+  expect_identical(
+    spicy:::.align_cluster_to_fit(d$id[-1L], f),
+    d$id[-1L]
+  )
+  expect_identical(spicy:::.align_cluster_to_fit(NULL, f), NULL)
+  keep_g <- "a"
+  fs <- stats::lm(y ~ x, data = d, subset = g == keep_g)
+  expect_identical(spicy:::.align_cluster_to_fit(d$id, fs), d$id)
+  err <- expect_error(
+    table_regression(fs, vcov = "CR0", cluster = d$id),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "give the column name", fixed = TRUE)
+  # The column name reads the rows the model used.
+  expect_s3_class(
+    table_regression(fs, vcov = "CR0", cluster = "id"),
+    "spicy_regression_table"
+  )
+  # A fit that dropped nothing leaves the vector as it is.
+  f_all <- stats::lm(y ~ g, data = d)
+  expect_identical(spicy:::.align_cluster_to_fit(d$id, f_all), d$id)
+})
