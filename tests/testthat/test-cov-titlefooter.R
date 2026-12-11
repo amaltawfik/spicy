@@ -396,6 +396,50 @@ test_that("the notes keep a complete sentence and lower a fragment", {
   expect_match(note, "BMI: rows with missing values removed: 12.", fixed = TRUE)
 })
 
+test_that("the term-test p-value sentence opens on its header", {
+  skip_on_cran()
+  d <- as.data.frame(sochealth)
+  fit <- function(f, labels = NULL) {
+    suppressMessages(table_regression(
+      lm(f, data = d),
+      show_columns = c("b", "partial_f", "partial_p"),
+      p_adjust = "holm",
+      column_labels = labels
+    ))
+  }
+  withr::local_options(spicy.language = "en")
+  f1 <- bmi ~ age + sex + education
+  f2 <- bmi ~ age + education
+  expect_match(
+    attr(fit(f1), "note"),
+    "p (F): p-values adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+  expect_match(
+    attr(table_stack(A = fit(f1), B = fit(f2)), "note"),
+    paste(
+      "A: p (F): p-values adjusted for 3 tests (Holm method).",
+      "B: p (F): p-values adjusted for 2 tests (Holm method)."
+    ),
+    fixed = TRUE
+  )
+  # A header the user names keeps its case, alone and after a panel.
+  lab <- c(partial_p = "Global p")
+  expect_match(
+    attr(fit(f1, lab), "note"),
+    "Global p: p-values adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+  expect_match(
+    attr(table_stack(A = fit(f1, lab), B = fit(f2, lab)), "note"),
+    paste(
+      "A: Global p: p-values adjusted for 3 tests (Holm method).",
+      "B: Global p: p-values adjusted for 2 tests (Holm method)."
+    ),
+    fixed = TRUE
+  )
+})
+
 test_that("the head of each catalog sentence after a label", {
   skip_on_cran()
   heads <- function(catalog, names_of_models) {

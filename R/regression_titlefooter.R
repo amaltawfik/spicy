@@ -5510,7 +5510,7 @@ build_term_p_adjust_footer_block_from_frames <- function(
   spicy_fmt(
     "note_p_adj_column",
     .join_and(headers),
-    paste0(tolower(substr(sentence, 1L, 1L)), substring(sentence, 2L))
+    .case_after_label(sentence)
   )
 }
 
