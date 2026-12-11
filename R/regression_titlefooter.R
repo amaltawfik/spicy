@@ -415,6 +415,24 @@ build_regression_footer_from_frames <- function(
       }
     }
   }
+  # The labels of the columns and of the rows a sentence of the note may
+  # open with ("Model 1: Global p: ..."), stamped like the model label:
+  # `.note_label_heads()` reads them back, so the case after a label is
+  # the same in the table alone and in a stack.
+  heads <- unique(c(
+    unlist(column_labels, use.names = FALSE),
+    unlist(term_labels, use.names = FALSE)
+  ))
+  if (length(heads) && is.list(frames)) {
+    for (i in seq_along(frames)) {
+      frames[[i]]$info$note_heads <- heads
+    }
+    if (is.list(frames_display)) {
+      for (i in seq_along(frames_display)) {
+        frames_display[[i]]$info$note_heads <- heads
+      }
+    }
+  }
   # `frames_display`: the frames whose coefficient labels match the
   # DISPLAYED body. Only the multinomial columns layout passes a
   # different set (the exploded per-category pseudo-frames): the two
@@ -1476,11 +1494,17 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
 }
 
 # The labels a sentence of a note may open with in a table of `frames`:
-# the name of each model, the outcomes of a table of outcomes.
+# the name of each model, the outcomes of a table of outcomes, the labels
+# of its columns and rows (stamped by build_regression_footer_from_frames()).
 .note_label_heads <- function(frames) {
   unlist(lapply(seq_along(frames), function(i) {
     ob <- frames[[i]]$info$extras$outcome_blocks
-    c(.model_ref(frames, i), ob$display, ob$outcome)
+    c(
+      .model_ref(frames, i),
+      ob$display,
+      ob$outcome,
+      frames[[i]]$info$note_heads
+    )
   }))
 }
 
@@ -5287,12 +5311,31 @@ build_p_adjust_footer_block_from_frames <- function(
   out <- spicy_fmt(
     "note_p_adj_column",
     header("p_adj", "header_p_adj"),
-    paste0(tolower(substr(sentence, 1L, 1L)), substring(sentence, 2L))
+    lowercase_first(sentence)
   )
   if ("p" %in% show_columns) {
     out <- paste(out, spicy_fmt("note_p_raw_column", header("p", "header_p")))
   }
   out
+}
+
+# The sentence of a family other than the coefficients' (`kind`: "ame",
+# "rmst", "risk_diff"), named by the header `column_labels` gives its
+# estimand, and opened by the header of its p column when the user names
+# it ("AME p adj.: AME p-values adjusted ..."). The catalog sentence takes
+# its lower case after that label before the estimand's label replaces its
+# abbreviation, which the user's label keeps as typed.
+.p_adjust_own_column <- function(txt, kind, labels = NULL) {
+  col <- paste0(kind, "_p")
+  named <- col %in% names(labels)
+  if (named) {
+    txt <- lowercase_first(txt)
+  }
+  txt <- .p_adjust_estimand_label(txt, kind, labels)
+  if (named) {
+    txt <- spicy_fmt("note_p_adj_column", labels[[col]], txt)
+  }
+  txt
 }
 
 # The sentence of an estimand's p-values (`kind`, "rmst" or "risk_diff")
@@ -5568,12 +5611,7 @@ build_term_p_adjust_footer_block_from_frames <- function(
     } else {
       .p_adjust_sentence(p_adjust, sizes, kind = kind)
     }
-    txt <- .p_adjust_estimand_label(txt, kind, labels)
-    col <- paste0(kind, "_p")
-    if (col %in% names(labels)) {
-      txt <- spicy_fmt("note_p_adj_column", labels[[col]], txt)
-    }
-    txt
+    .p_adjust_own_column(txt, kind, labels)
   }
   # A table that shows the p-values of the estimands alone, neither the
   # coefficients' nor the AME's, words only their sentences. Whether the

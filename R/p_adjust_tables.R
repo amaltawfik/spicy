@@ -431,12 +431,10 @@ p_adjust_tables <- function(..., method = "holm") {
     if (!kind %in% shown || !kind %in% names(fam$families)) {
       next
     }
-    txt <- .p_adjust_estimand_label(sentence(kind), kind, labels)
-    col <- paste0(kind, "_p")
-    if (col %in% names(labels)) {
-      txt <- spicy_fmt("note_p_adj_column", labels[[col]], txt)
-    }
-    out <- paste(c(out, txt), collapse = " ")
+    out <- paste(
+      c(out, .p_adjust_own_column(sentence(kind), kind, labels)),
+      collapse = " "
+    )
   }
   out
 }

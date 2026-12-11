@@ -1177,8 +1177,8 @@ test_that("a stack of descriptive tables says their family, not one per panel", 
   expect_match(
     mixed,
     paste(
-      "A: P-values adjusted for 4 tests across 3 tables (Holm method).",
-      "B: P-values adjusted for 1 test (Holm method)."
+      "A: p-values adjusted for 4 tests across 3 tables (Holm method).",
+      "B: p-values adjusted for 1 test (Holm method)."
     ),
     fixed = TRUE
   )

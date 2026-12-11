@@ -262,6 +262,48 @@ test_that("the sites that join labels keep them and lower the sentence", {
   )
 })
 
+test_that("the labels of the columns and rows open a sentence as typed", {
+  skip_on_cran()
+  # The labels build_regression_footer_from_frames() stamps on the frames.
+  frames <- list(list(
+    info = list(
+      model_label = "Model 1",
+      note_heads = "Global p",
+      extras = list()
+    )
+  ))
+  expect_identical(
+    spicy:::.after_label_case(frames, "Global p: partial F test."),
+    "Global p: partial F test."
+  )
+  expect_identical(
+    spicy:::.after_label_case(frames, "Partial F test."),
+    "partial F test."
+  )
+  # The sentence of a family named by the header of its p column: the
+  # catalog lowers its head, the label of the estimand stays as typed.
+  own <- spicy:::.p_adjust_own_column
+  labels <- c(ame_p = "AME p adj.", rmst = "Mean diff", rmst_p = "Diff p")
+  expect_identical(
+    own("AME p-values adjusted for 3 tests (Holm method).", "ame", labels),
+    "AME p adj.: AME p-values adjusted for 3 tests (Holm method)."
+  )
+  expect_identical(
+    own("dRMST p-values adjusted for 2 tests (Holm method).", "rmst", labels),
+    "Diff p: Mean diff p-values adjusted for 2 tests (Holm method)."
+  )
+  expect_identical(
+    own("AME p-values adjusted.", "ame", NULL),
+    "AME p-values adjusted."
+  )
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_identical(
+      own("Valeurs\u00A0p des AME ajust\u00E9es.", "ame", labels),
+      "AME p adj.\u00A0: valeurs\u00A0p des AME ajust\u00E9es."
+    )
+  })
+})
+
 # The head of every sentence of the catalogs, of the names of the models
 # and of the measures, as it reads after a label. A sentence that opens on
 # a new name shows in the diff of this snapshot, to be classed there: a
