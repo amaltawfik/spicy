@@ -155,7 +155,9 @@ test; renamed by \code{column_labels}, its header is defined in the note
 as the p-value of that test, as a renamed \code{"partial_f"} or
 \code{"partial_chi2"} keeps its test there. No stars mark it. Under \code{p_adjust}, the term tests of each
 model are a family of their own, one test per term, and the note
-gives that adjustment under the header of the column.
+gives that adjustment under the header of the column. In
+\code{\link[=p_adjust_tables]{p_adjust_tables()}}, they form a family of their own over the
+regression tables that show the column.
 \item Variance explained per fit -- \code{lm} only: \code{"r2"},
 \code{"adj_r2"}. Like \code{"n"}, these are \emph{per-fit} columns: they are
 populated by \code{\link[=table_regression_uv]{table_regression_uv()}} screens, where each

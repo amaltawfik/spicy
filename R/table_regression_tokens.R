@@ -156,7 +156,9 @@
 #'     as the p-value of that test, as a renamed `"partial_f"` or
 #'     `"partial_chi2"` keeps its test there. No stars mark it. Under `p_adjust`, the term tests of each
 #'     model are a family of their own, one test per term, and the note
-#'     gives that adjustment under the header of the column.
+#'     gives that adjustment under the header of the column. In
+#'     [p_adjust_tables()], they form a family of their own over the
+#'     regression tables that show the column.
 #'   \item Variance explained per fit -- `lm` only: `"r2"`,
 #'     `"adj_r2"`. Like `"n"`, these are *per-fit* columns: they are
 #'     populated by [table_regression_uv()] screens, where each

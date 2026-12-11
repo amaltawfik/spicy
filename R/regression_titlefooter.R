@@ -5214,7 +5214,8 @@ build_p_adjust_footer_block_from_frames <- function(
 # The sentence of the adjustment of the term tests, when the table shows
 # their p-values (`partial_p`): a family of its own in each model, as in
 # tidy(), named by the header of its column ("p (F): p-values adjusted
-# for 3 tests (Holm method)."). Without the column, nothing is said of it.
+# for 3 tests (Holm method)."), or over the tables of `p_adjust_tables()`.
+# Without the column, nothing is said of it.
 build_term_p_adjust_footer_block_from_frames <- function(
   frames,
   p_adjust,
@@ -5234,10 +5235,20 @@ build_term_p_adjust_footer_block_from_frames <- function(
   if (all(m == 0L)) {
     return(NULL)
   }
+  # Inside `p_adjust_tables()`, the family spans the tables; one that
+  # only this table enters is worded as its own adjustment.
+  over <- .p_family_current()$families[[.TERM_TEST_FAMILY]]
   # A table of outcomes is one family across its outcomes, as the
   # coefficients' sentence says.
   blocks <- frames[[1L]]$info$extras$outcome_blocks
-  sentence <- if (length(frames) == 1L && is.data.frame(blocks) && m >= 2L) {
+  sentence <- if (!is.null(over)) {
+    method <- .p_family_current()$method
+    if (over$tables > 1L) {
+      .p_family_sentence("note_p_adjusted_family", over, method)
+    } else {
+      .p_adjust_sentence(method, over$m)
+    }
+  } else if (length(frames) == 1L && is.data.frame(blocks) && m >= 2L) {
     spicy_fmt(
       "note_p_adjusted_outcomes",
       nrow(blocks),

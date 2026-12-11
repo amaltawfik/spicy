@@ -55,14 +55,15 @@ columns) form the main family;
 own over the regression tables, since they test the hypotheses of
 the coefficients again on another scale; so do the p-values of
 the dRMST (\code{"rmst_p"}) and of the dRisk (\code{"risk_diff_p"}) of the
-survival models.
+survival models, and those of the term-level tests (\code{"partial_p"},
+the partial F and chi-square tests together, one test per term).
 }
 As within a table, a regression table's family holds every coefficient
 of its models before \code{keep} and \code{drop} choose the rows, the intercepts,
 the reference levels and the cut-points of an ordinal model left out.
 A p-value the table does not show (\code{"ame"} without \code{"ame_p"}, the test
-of a \code{"partial_f"} column) stays out of the family, and is adjusted
-within its table.
+of a \code{"partial_f"} column without \code{"partial_p"}) stays out of the
+family, and is adjusted within its table.
 
 Each note says the family of the p-values its table shows: the number
 of tests, the number of tables it spans and the method, "P-values
@@ -113,7 +114,8 @@ share one;
 to one of the functions above;
 \item \code{spicy_p_adjust_tables_has_p_adjust}: a call sets \code{p_adjust};
 \item \code{spicy_p_adjust_tables_no_p}: a table shows no p-value (no
-\code{by}, \code{p_value = FALSE}, no p column);
+\code{by}, \code{p_value = FALSE}, no p column; a \code{"partial_f"} column without
+\code{"partial_p"} shows none);
 \item \code{spicy_p_adjust_tables_failed}: a call failed; the error it
 raised is the parent;
 \item \code{spicy_p_adjust_tables_mismatch}: the raw p-values of a table

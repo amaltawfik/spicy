@@ -44,14 +44,15 @@
 #'     own over the regression tables, since they test the hypotheses of
 #'     the coefficients again on another scale; so do the p-values of
 #'     the dRMST (`"rmst_p"`) and of the dRisk (`"risk_diff_p"`) of the
-#'     survival models.
+#'     survival models, and those of the term-level tests (`"partial_p"`,
+#'     the partial F and chi-square tests together, one test per term).
 #' }
 #' As within a table, a regression table's family holds every coefficient
 #' of its models before `keep` and `drop` choose the rows, the intercepts,
 #' the reference levels and the cut-points of an ordinal model left out.
 #' A p-value the table does not show (`"ame"` without `"ame_p"`, the test
-#' of a `"partial_f"` column) stays out of the family, and is adjusted
-#' within its table.
+#' of a `"partial_f"` column without `"partial_p"`) stays out of the
+#' family, and is adjusted within its table.
 #'
 #' Each note says the family of the p-values its table shows: the number
 #' of tests, the number of tables it spans and the method, "P-values
@@ -99,7 +100,8 @@
 #'     to one of the functions above;
 #'   \item `spicy_p_adjust_tables_has_p_adjust`: a call sets `p_adjust`;
 #'   \item `spicy_p_adjust_tables_no_p`: a table shows no p-value (no
-#'     `by`, `p_value = FALSE`, no p column);
+#'     `by`, `p_value = FALSE`, no p column; a `"partial_f"` column without
+#'     `"partial_p"` shows none);
 #'   \item `spicy_p_adjust_tables_failed`: a call failed; the error it
 #'     raised is the parent;
 #'   \item `spicy_p_adjust_tables_mismatch`: the raw p-values of a table
@@ -361,9 +363,9 @@ p_adjust_tables <- function(..., method = "holm") {
 # The families of the p-values a regression table shows, the keys of
 # `.p_family_adjust()`: the coefficients' ("B") under `p` or `p_adj` or
 # stars, the AME's under `ame_p` or stars, each estimand's under its p
-# column. The p-value of
-# a term-level test (`partial_f`, `partial_chi2`) has no column: it stays
-# out.
+# column, the term tests' (`.TERM_TEST_FAMILY`) under `partial_p`. The
+# p-value of a term-level test that only `partial_f` or `partial_chi2`
+# prints stays out.
 #
 # The one predicate of "the table shows these p-values": the note of a
 # table alone words the families it names, and `p_adjust_tables()` takes
@@ -383,7 +385,8 @@ p_adjust_tables <- function(..., method = "holm") {
       "ame"
     },
     if ("rmst_p" %in% show_columns) "rmst",
-    if ("risk_diff_p" %in% show_columns) "risk_diff"
+    if ("risk_diff_p" %in% show_columns) "risk_diff",
+    if ("partial_p" %in% show_columns) .TERM_TEST_FAMILY
   )
 }
 

@@ -59,6 +59,8 @@ apply_p_adjust_to_frame_coefs <- function(
   # The test of a GAM's smooth term ("edf" row) is a hypothesis on the
   # model's mean, like a coefficient's: it joins the B family.
   fam_type <- ifelse(coefs$estimate_type == "edf", "B", coefs$estimate_type)
+  # The term tests, partial F or chi-square, are one family.
+  fam_type[coefs$estimate_type %in% .TERM_TEST_TYPES] <- .TERM_TEST_FAMILY
   # The lead writing enters the coefficients' family under its name.
   twinned <- "B" %in% families
   twin <- setdiff(c("B", "beta"), lead)
@@ -71,7 +73,7 @@ apply_p_adjust_to_frame_coefs <- function(
     # A term-level test repeats its value on every coefficient row of
     # its term: the family counts the term once, and the adjusted value
     # goes back to each of its rows.
-    grp <- if (et %in% .PARTIAL_ES_TOKENS) {
+    grp <- if (et %in% c(.PARTIAL_ES_TOKENS, .TERM_TEST_FAMILY)) {
       .reg_term_test_groups(coefs, rows)
     } else {
       seq_along(rows)

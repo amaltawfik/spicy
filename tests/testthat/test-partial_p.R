@@ -405,3 +405,165 @@ test_that("partial_p keeps its own column beside the composed cells", {
   expect_true("p (F)" %in% names(out))
   expect_false(any(grepl("p (F)", names(out)[-ncol(out)], fixed = TRUE)))
 })
+
+# The raw p-values of the term tests, from car::Anova() (lm) and drop1()
+# (glm), oracles independent of spicy.
+.pp_raw_lm <- function(fit, terms) {
+  car::Anova(fit, type = 2)[terms, "Pr(>F)"]
+}
+.pp_raw_glm <- function(fit, terms) {
+  stats::drop1(fit, test = "Chisq")[terms, "Pr(>Chi)"]
+}
+
+test_that("p_adjust_tables() adjusts the shown term tests as one family", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  skip_if_not_installed("broom")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  logit <- glm(am ~ cyl + wt, data = d, family = binomial)
+  raw_f <- .pp_raw_lm(fit, c("cyl", "wt", "gear"))
+  raw_c <- .pp_raw_glm(logit, c("cyl", "wt"))
+  adj <- stats::p.adjust(c(raw_f, raw_c), method = "holm")
+
+  # Two tables of term-level columns alone: they show p-values, so they
+  # are not refused, and their term tests are one family of 5.
+  res <- p_adjust_tables(
+    f = table_regression(
+      fit,
+      show_columns = c("partial_f", "partial_p"),
+      output = "data.frame"
+    ),
+    c = table_regression(
+      logit,
+      show_columns = c("partial_chi2", "partial_p"),
+      output = "data.frame"
+    )
+  )
+  got_f <- vapply(c("cyl", "wt", "gear"), .pp_at, numeric(1), df = res$f)
+  got_c <- vapply(c("cyl", "wt"), .pp_at, numeric(1), df = res$c)
+  expect_equal(unname(c(got_f, got_c)), adj, tolerance = 1e-10)
+
+  res <- p_adjust_tables(
+    f = table_regression(fit, show_columns = c("partial_f", "partial_p")),
+    c = table_regression(logit, show_columns = c("partial_chi2", "partial_p"))
+  )
+  expect_match(
+    attr(res$f, "note"),
+    "p (F): p-values adjusted for 5 tests across 2 tables (Holm method).",
+    fixed = TRUE
+  )
+  expect_match(
+    attr(res$c, "note"),
+    paste(
+      "p (\u03C7\u00B2): p-values adjusted for 5 tests across 2 tables",
+      "(Holm method)."
+    ),
+    fixed = TRUE
+  )
+  # No sentence of the coefficients, which the tables do not show.
+  expect_no_match(attr(res$f, "note"), "P-values adjusted", fixed = TRUE)
+
+  # tidy(): the adjusted value, and the raw one beside it.
+  td <- broom::tidy(res$f)
+  rows <- td$estimate_type == "partial_f" &
+    td$term %in% c("cyl6", "wt", "gear4")
+  expect_equal(td$p.value[rows], adj[1:3], tolerance = 1e-10)
+  expect_equal(td$p_unadjusted[rows], raw_f, tolerance = 1e-10)
+})
+
+test_that("a term-test family that one table enters is that table's own", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  skip_if_not_installed("broom")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  fit2 <- lm(mpg ~ cyl + hp, data = d)
+  raw_f <- .pp_raw_lm(fit, c("cyl", "wt", "gear"))
+  raw_2 <- .pp_raw_lm(fit2, c("cyl", "hp"))
+
+  # With a descriptive table: the term tests of the one regression.
+  res <- p_adjust_tables(
+    r = table_regression(fit, show_columns = c("b", "partial_f", "partial_p")),
+    t = table_continuous(d, c(hp, disp), by = vs)
+  )
+  td <- broom::tidy(res$r)
+  rows <- td$estimate_type == "partial_f" &
+    td$term %in% c("cyl6", "wt", "gear4")
+  expect_equal(
+    td$p.value[rows],
+    stats::p.adjust(raw_f, method = "holm"),
+    tolerance = 1e-10
+  )
+  expect_match(
+    attr(res$r, "note"),
+    "p (F): p-values adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+
+  # A table that prints the F without its p-value stays out of the
+  # family: its term tests are adjusted within it.
+  res <- p_adjust_tables(
+    a = table_regression(
+      fit,
+      show_columns = c("b", "p", "partial_f", "partial_p")
+    ),
+    b = table_regression(fit2, show_columns = c("b", "p", "partial_f"))
+  )
+  td_b <- broom::tidy(res$b)
+  rows_b <- td_b$estimate_type == "partial_f" & td_b$term %in% c("cyl6", "hp")
+  expect_equal(
+    td_b$p.value[rows_b],
+    stats::p.adjust(raw_2, method = "holm"),
+    tolerance = 1e-10
+  )
+  expect_no_match(attr(res$b, "note"), "(F):", fixed = TRUE)
+  td_a <- broom::tidy(res$a)
+  rows_a <- td_a$estimate_type == "partial_f" &
+    td_a$term %in% c("cyl6", "wt", "gear4")
+  expect_equal(
+    td_a$p.value[rows_a],
+    stats::p.adjust(raw_f, method = "holm"),
+    tolerance = 1e-10
+  )
+  expect_match(
+    attr(res$a, "note"),
+    "p (F): p-values adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+})
+
+test_that("beside p_adj, the term-test family heads its column p adj. (F)", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  fit2 <- lm(mpg ~ cyl + hp, data = d)
+  adj <- stats::p.adjust(
+    c(
+      .pp_raw_lm(fit, c("cyl", "wt", "gear")),
+      .pp_raw_lm(fit2, c("cyl", "hp"))
+    ),
+    method = "holm"
+  )
+  sc <- c("b", "p", "p_adj", "partial_f", "partial_p")
+  res <- p_adjust_tables(
+    a = table_regression(fit, show_columns = sc, output = "data.frame"),
+    b = table_regression(fit2, show_columns = sc, output = "data.frame")
+  )
+  expect_true("p adj. (F)" %in% names(res$a))
+  got <- c(
+    vapply(c("cyl", "wt", "gear"), .pp_at, numeric(1), df = res$a),
+    vapply(c("cyl", "hp"), .pp_at, numeric(1), df = res$b)
+  )
+  expect_equal(unname(got), adj, tolerance = 1e-10)
+  res <- p_adjust_tables(
+    a = table_regression(fit, show_columns = sc),
+    b = table_regression(fit2, show_columns = sc)
+  )
+  expect_match(
+    attr(res$a, "note"),
+    "p adj. (F): p-values adjusted for 5 tests across 2 tables (Holm method).",
+    fixed = TRUE
+  )
+})

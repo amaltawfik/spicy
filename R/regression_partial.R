@@ -49,6 +49,10 @@
 # coefficients' (apply_p_adjust_to_frame_coefs(), .p_adjust_families()):
 # this is its one definition.
 .TERM_TEST_TYPES <- c("partial_chi2", "partial_f")
+# The key of that family, whichever of the two tests a model carries: in
+# each model, and over the tables of `p_adjust_tables()` when `partial_p`
+# shows its p-values (`.reg_p_families_shown()`).
+.TERM_TEST_FAMILY <- "term_test"
 
 # The variance-explained half of the set: everything above except the
 # two term-level tests, which are tests rather than a partition of sums
