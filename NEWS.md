@@ -41,6 +41,10 @@ effects.
 * Every table with `by` refuses a level of `by` that is the empty
   string, and `cross_tab()` one of `y` too.
 
+* `tidy()` of `table_multiresponse()` has the `p_unadjusted` column only
+  when the p-values are adjusted, as in the other tables. Under
+  `p_adjust = "none"` or without `by`, the column was there and empty.
+
 ### Regression tables: tests and standard errors
 
 * A `glm()` whose dispersion is estimated (gaussian, Gamma, inverse
