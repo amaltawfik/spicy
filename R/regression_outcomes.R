@@ -1261,17 +1261,14 @@ as_regression_frame.spicy_outcomes_screen <- function(
   info$extras$outcomes_design <- if (fitted) {
     .outcomes_fitted_design(bundle, frames)
   } else {
-    paste(
-      c(
-        spicy_str("note_outcomes_separate"),
-        if (length(bundle$covariates) > 0L) {
-          spicy_fmt(
-            "note_outcomes_adjusted_for",
-            .join_and(bundle$covariates_note)
-          )
-        }
-      ),
-      collapse = " "
+    c(
+      spicy_str("note_outcomes_separate"),
+      if (length(bundle$covariates) > 0L) {
+        spicy_fmt(
+          "note_outcomes_adjusted_for",
+          .join_and(bundle$covariates_note)
+        )
+      }
     )
   }
   # Models the user fitted: the themes of the note read each model, and
@@ -1354,10 +1351,11 @@ as_regression_frame.spicy_outcomes_screen <- function(
 }
 
 # Footer theme: what the models of a table of outcomes are, read from
-# extras$outcomes_design ("One model per outcome, fitted separately.
-# Adjusted for age and sex.").
+# extras$outcomes_design, one sentence each ("One model per outcome,
+# fitted separately.", "Adjusted for age and sex.").
 build_outcomes_design_footer_block_from_frames <- function(frames) {
-  out <- unlist(lapply(frames, function(f) f$info$extras$outcomes_design))
+  out <- lapply(frames, function(f) f$info$extras$outcomes_design)
+  out <- out[lengths(out) > 0L]
   if (length(out) == 0L) {
     return(NULL)
   }

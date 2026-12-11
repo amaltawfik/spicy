@@ -279,6 +279,15 @@
 # them, the random-effect bars left out. NULL when the model has none
 # that can be read.
 .outcomes_fit_term_labels <- function(fit) {
+  labs <- attr(.outcomes_fit_terms(fit), "term.labels")
+  if (is.null(labs)) {
+    return(NULL)
+  }
+  labs[!grepl("|", labs, fixed = TRUE)]
+}
+
+# The terms object the term labels of a model are read from.
+.outcomes_fit_terms <- function(fit) {
   tt <- tryCatch(stats::terms(fit), error = function(e) NULL)
   # The terms of a GAM name the variables of its smooths (`age`); its
   # formula names the smooths (`s(age)`), as the user wrote them.
@@ -296,11 +305,48 @@
       tryCatch(stats::terms(f), error = function(e) NULL)
     }
   }
-  labs <- attr(tt, "term.labels")
-  if (is.null(labs)) {
-    return(NULL)
+  tt
+}
+
+# The variables of each interaction among the term labels `labs` of a
+# model (terms object `tt`), unticked, keyed by the unticked label: the
+# `order` of a term says whether it is an interaction, the `factors`
+# matrix gives its variables, so `factor(sex):dose` holds `factor(sex)`
+# and `dose`, and a variable named `a:b` is no interaction. A terms
+# object without them: the calls to `:` of the label, parsed.
+.outcomes_interactions <- function(tt, labs) {
+  ord <- attr(tt, "order")
+  fac <- attr(tt, "factors")
+  read <- !is.null(ord) && is.matrix(fac) && !is.null(colnames(fac))
+  out <- lapply(labs, function(l) {
+    parts <- if (read && l %in% colnames(fac)) {
+      if (ord[[match(l, attr(tt, "term.labels"))]] > 1L) {
+        rownames(fac)[fac[, l] > 0L]
+      }
+    } else {
+      .outcomes_colon_parts(l)
+    }
+    if (length(parts) > 1L) gsub("`", "", parts, fixed = TRUE)
+  })
+  names(out) <- gsub("`", "", labs, fixed = TRUE)
+  out[lengths(out) > 0L]
+}
+
+# The operands of the calls to `:` of a term label, as written; NULL for
+# a label that is no interaction.
+.outcomes_colon_parts <- function(label) {
+  walk <- function(x) {
+    if (is.call(x) && identical(x[[1L]], as.name(":"))) {
+      c(walk(x[[2L]]), walk(x[[3L]]))
+    } else {
+      deparse1(x, backtick = TRUE)
+    }
   }
-  labs[!grepl("|", labs, fixed = TRUE)]
+  e <- tryCatch(str2lang(label), error = function(e) NULL)
+  if (!is.null(e)) {
+    parts <- walk(e)
+    if (length(parts) > 1L) parts
+  }
 }
 
 # The exposure in each model: a term of its own, entered once, as it is.
@@ -318,6 +364,7 @@
   for (k in seq_along(fits)) {
     who <- names(fits)[k]
     labs <- .outcomes_fit_term_labels(fits[[k]])
+    inter <- .outcomes_interactions(.outcomes_fit_terms(fits[[k]]), labs)
     if (is.null(labs)) {
       spicy_abort(
         c(
@@ -339,13 +386,13 @@
     )
     other <- labs[uses & bare != exposure]
     if (!exposure %in% bare || length(other) > 0L) {
-      inter <- other[grepl(":", other, fixed = TRUE)]
-      msg <- if (length(inter) > 0L) {
+      in_inter <- other[gsub("`", "", other, fixed = TRUE) %in% names(inter)]
+      msg <- if (length(in_inter) > 0L) {
         sprintf(
           "The exposure `%s` is in an interaction in the model for `%s` (`%s`).",
           exposure,
           who,
-          inter[1L]
+          in_inter[1L]
         )
       } else if (length(other) > 0L) {
         sprintf(
@@ -402,7 +449,11 @@
     absorbed <- if (inherits(fits[[k]], "fixest")) {
       as.character(fits[[k]]$fixef_vars)
     }
-    out[[k]] <- c(bare[bare != exposure], absorbed)
+    # The interactions ride along, for the note.
+    out[[k]] <- structure(
+      c(bare[bare != exposure], absorbed),
+      interactions = inter
+    )
   }
   out
 }
@@ -607,7 +658,9 @@
   vars <- unique(c(
     exposure_name,
     unlist(covariates),
-    unlist(lapply(unlist(covariates), .outcomes_term_parts))
+    unlist(lapply(covariates, function(v) {
+      lapply(v, .outcomes_term_parts, inter = attr(v, "interactions"))
+    }))
   ))
   .warn_unknown_names("note_labels", names(note_labels), vars)
   noted <- .outcomes_fitted_labels(vars, fits, labels, note_labels)
@@ -844,12 +897,15 @@
   }
   # A term is named by its label, an interaction of covariates by the
   # labels of its variables, joined as the rows of an interaction are
-  # ("sex \u00D7 dose"), any other term as it is written (`s(age)`).
-  display <- function(t) {
+  # ("sex x dose"), any other term as it is written (`s(age)`).
+  display <- function(t, inter) {
     own <- unname(bundle$covariates_note[t])
-    if (identical(.outcomes_term_kind(t), "interaction") && identical(own, t)) {
+    if (
+      identical(.outcomes_term_kind(t, inter), "interaction") &&
+        identical(own, t)
+    ) {
       return(paste(
-        vapply(.outcomes_term_parts(t), lab, character(1)),
+        vapply(.outcomes_term_parts(t, inter), lab, character(1)),
         collapse = spicy_str("label_interaction_sep")
       ))
     }
@@ -860,11 +916,19 @@
   adjust <- vapply(
     bundle$covariates_by_fit,
     function(v) {
-      kind <- vapply(v, .outcomes_term_kind, character(1), USE.NAMES = FALSE)
+      inter <- attr(v, "interactions")
+      kind <- vapply(
+        v,
+        .outcomes_term_kind,
+        character(1),
+        inter = inter,
+        USE.NAMES = FALSE
+      )
       adj <- vapply(
         v[kind %in% c("term", "interaction")],
         display,
         character(1),
+        inter = inter,
         USE.NAMES = FALSE
       )
       strata <- unique(unlist(lapply(
@@ -918,27 +982,25 @@
     },
     character(1)
   )
-  paste(
-    c(
-      spicy_str("note_outcomes_separate"),
-      .outcomes_lines_by_outcome(adjust, bundle$outcomes),
-      .outcomes_lines_by_outcome(groups, bundle$outcomes)
-    ),
-    collapse = " "
+  # One sentence each, so that table_stack() prints a sentence its
+  # panels share once.
+  c(
+    spicy_str("note_outcomes_separate"),
+    .outcomes_lines_by_outcome(adjust, bundle$outcomes),
+    .outcomes_lines_by_outcome(groups, bundle$outcomes)
   )
 }
 
 # The kind of a covariate term of a fitted model: the stratum of a Cox
 # model (`strata(sex)`), a shared frailty (`frailty(site)`), an
-# interaction of covariates (`sex:dose`), or a term as it is written.
-.outcomes_term_kind <- function(term) {
+# interaction of covariates (`sex:dose`, a name of `inter`, read by
+# .outcomes_interactions()), or a term as it is written.
+.outcomes_term_kind <- function(term, inter = NULL) {
   if (grepl("^(survival::)?strata\\(", term)) {
     "strata"
   } else if (grepl("^(survival::)?frailty(\\.[A-Za-z]+)?\\(", term)) {
     "frailty"
-  } else if (
-    grepl(":", term, fixed = TRUE) && !grepl("(", term, fixed = TRUE)
-  ) {
+  } else if (term %in% names(inter)) {
     "interaction"
   } else {
     "term"
@@ -947,15 +1009,15 @@
 
 # The variables a stratum, a frailty or an interaction names; none for
 # any other term.
-.outcomes_term_parts <- function(term) {
+.outcomes_term_parts <- function(term, inter = NULL) {
   switch(
-    .outcomes_term_kind(term),
+    .outcomes_term_kind(term, inter),
     strata = ,
     frailty = tryCatch(
       all.vars(str2lang(term)),
       error = function(e) character(0)
     ),
-    interaction = strsplit(term, ":", fixed = TRUE)[[1L]],
+    interaction = inter[[term]],
     character(0)
   )
 }

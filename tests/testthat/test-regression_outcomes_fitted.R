@@ -1151,6 +1151,104 @@ test_that("the note names strata, smooths and interactions as the model has them
   )
 })
 
+test_that("the note reads an interaction off the terms of the model", {
+  skip_on_cran()
+  d <- .of_data()
+  d$dose <- stats::rnorm(nrow(d))
+  d[["a:b"]] <- stats::rnorm(nrow(d))
+  m <- list(
+    Fac = stats::lm(sbp ~ trt + factor(sex):dose, d),
+    Alone = stats::lm(sbp ~ trt + `a:b`, d),
+    Ticked = stats::lm(sbp ~ trt + `a:b`:dose, d),
+    Triple = stats::lm(sbp ~ trt + sex:dose:age, d)
+  )
+  note <- attr(
+    table_regression_outcomes(
+      outcomes = m,
+      exposure = trt,
+      labels = c(dose = "Dose (mg)", `a:b` = "AB")
+    ),
+    "note",
+    exact = TRUE
+  )
+  # A call among the variables of an interaction does not hide it.
+  expect_match(
+    note,
+    "Fac: adjusted for factor(sex) \u00D7 Dose (mg).",
+    fixed = TRUE
+  )
+  # A variable whose name holds a colon is one variable, alone or in an
+  # interaction; each part carries its label.
+  expect_match(note, "Alone: adjusted for AB.", fixed = TRUE)
+  expect_match(note, "Ticked: adjusted for AB \u00D7 Dose (mg).", fixed = TRUE)
+  expect_match(
+    note,
+    "Triple: adjusted for sex \u00D7 Dose (mg) \u00D7 age.",
+    fixed = TRUE
+  )
+  # A terms object without `order` or `factors`: the calls to `:`.
+  inter <- .outcomes_interactions(
+    NULL,
+    c("`a:b`", "`a:b`:c", "x:y:z", "log(x)", "factor(s):d")
+  )
+  expect_identical(
+    inter,
+    list(
+      `a:b:c` = c("a:b", "c"),
+      `x:y:z` = c("x", "y", "z"),
+      `factor(s):d` = c("factor(s)", "d")
+    )
+  )
+})
+
+test_that("a stack of tables of outcomes says a shared sentence once", {
+  skip_on_cran()
+  d <- .of_data()
+  crude <- list(
+    SBP = stats::lm(sbp ~ trt, d),
+    Death = stats::glm(death ~ trt, binomial, d)
+  )
+  adjusted <- list(
+    SBP = stats::lm(sbp ~ trt + age, d),
+    Death = stats::glm(death ~ trt + age, binomial, d)
+  )
+  for (lang in c("en", "fr")) {
+    withr::local_options(spicy.language = lang)
+    a <- table_regression_outcomes(outcomes = crude, exposure = trt)
+    b <- table_regression_outcomes(outcomes = adjusted, exposure = trt)
+    # The note of one table is composed of its parts, byte for byte.
+    for (t in list(a, b)) {
+      expect_identical(
+        .compose_note_parts(attr(t, "spicy_note_parts", exact = TRUE)),
+        attr(t, "note", exact = TRUE)
+      )
+    }
+    note <- attr(table_stack(Crude = a, Adjusted = b), "note", exact = TRUE)
+    separate <- spicy_str("note_outcomes_separate")
+    expect_identical(
+      lengths(regmatches(note, gregexpr(separate, note, fixed = TRUE))),
+      1L
+    )
+    expect_match(
+      note,
+      paste(
+        separate,
+        spicy_fmt(
+          "note_model_line",
+          "Adjusted",
+          spicy_fmt("note_outcomes_adjusted_for", "age")
+        )
+      ),
+      fixed = TRUE
+    )
+  }
+  expect_match(
+    note,
+    "Un mod\u00E8le par variable d\u00E9pendante, estim\u00E9 s\u00E9par\u00E9ment. Adjusted\u00A0: Ajust\u00E9 sur age.",
+    fixed = TRUE
+  )
+})
+
 test_that("the sentence of the one GEE of a mixed list names its outcome", {
   skip_on_cran()
   skip_if_not_installed("geepack")
