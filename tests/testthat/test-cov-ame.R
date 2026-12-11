@@ -269,11 +269,9 @@ test_that(".compute_ame_rows_for_frame resolves inline factor(x) for a glmer fit
     data = mt,
     family = binomial
   ))
-  # Nearly separated: its Hessian is singular, the marginal AME refused.
-  expect_error(
-    spicy:::.compute_ame_rows_for_frame(fit, ci_level = 0.95),
-    class = "spicy_invalid_input"
-  )
+  # Nearly separated: its Hessian is singular on some platforms, where the
+  # marginal AME is refused, and not on others. The conditional AME is
+  # computed on all of them.
   local_ame_re("conditional")
   rows <- suppressWarnings(spicy:::.compute_ame_rows_for_frame(
     fit,
