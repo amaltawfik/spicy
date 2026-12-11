@@ -226,6 +226,41 @@ test_that("a table's own default adjustment gives way to the family", {
   expect_equal(got, stats::p.adjust(raw, method = "BH"))
 })
 
+test_that("a table of fitted outcomes joins with its exposure rows", {
+  skip_on_cran()
+  d <- .pat_data()
+  m <- list(
+    MPG = lm(mpg ~ am + wt, data = d),
+    VS = glm(vs ~ am + wt, family = binomial, data = d)
+  )
+  raw <- c(
+    .pat_reg_p(table_regression_outcomes(
+      outcomes = m,
+      exposure = am,
+      p_adjust = "none",
+      output = "long"
+    )),
+    .pat_desc_p(table_continuous(d, hp, by = am, output = "long"))
+  )
+  expect_length(raw, 3L)
+  res <- p_adjust_tables(
+    oc = table_regression_outcomes(outcomes = m, exposure = am),
+    c = table_continuous(d, hp, by = am, output = "long")
+  )
+  long <- broom::tidy(res$oc)
+  got <- c(long$p.value[!is.na(long$p.value)], .pat_desc_p(res$c))
+  expect_equal(got, stats::p.adjust(raw, method = "holm"))
+  # The family's sentence replaces the table's own, beside the design's.
+  note <- attr(res$oc, "note")
+  expect_match(note, "Adjusted for wt.", fixed = TRUE)
+  expect_match(
+    note,
+    "P-values adjusted for 3 tests across 2 tables (Holm method).",
+    fixed = TRUE
+  )
+  expect_no_match(note, "across the 2 outcomes", fixed = TRUE)
+})
+
 test_that("survey tables join the family", {
   skip_on_cran()
   skip_if_not_installed("survey")
@@ -468,7 +503,10 @@ test_that("every table function sets its level first", {
   }
   for (f in spicy:::.P_FAMILY_FUNS) {
     for (e in on_exits(body(get(f, envir = ns)))) {
-      expect_true(isTRUE(match.call(on.exit, e)$add), info = f)
+      # on.exit() is primitive: `add` by name, or second by position.
+      args <- as.list(e)[-1L]
+      add <- if ("add" %in% names(args)) args$add else args[2L][[1L]]
+      expect_true(isTRUE(add), info = f)
     }
   }
 })
