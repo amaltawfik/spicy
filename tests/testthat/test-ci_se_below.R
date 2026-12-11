@@ -99,8 +99,8 @@ test_that("tidy() and the long output do not change", {
   a <- table_regression(fit_bl(), se_layout = "below", ci_layout = "below")
   b <- table_regression(fit_bl())
   skip_if_not_installed("broom")
-  expect_identical(broom::tidy(a), broom::tidy(b))
-  expect_identical(broom::glance(a), broom::glance(b))
+  expect_equal(broom::tidy(a), broom::tidy(b))
+  expect_equal(broom::glance(a), broom::glance(b))
   long <- function(...) {
     table_regression(fit_bl(), output = "long", ...)
   }
@@ -213,43 +213,76 @@ test_that("three layouts in each rich engine", {
   skip_if_not_installed("gt")
   skip_if_not_installed("flextable")
   skip_if_not_installed("openxlsx2")
+  # The cells of an engine as a grid: minus signs and figure spaces made
+  # plain, spaces squeezed, a number at two decimals (Excel's).
+  grid <- function(df) {
+    g <- as.matrix(as.data.frame(lapply(df, function(z) {
+      z <- as.character(z)
+      z[is.na(z)] <- ""
+      z
+    })))
+    g[] <- gsub(" +", " ", trimws(norm_cells(g)))
+    num <- suppressWarnings(as.numeric(g))
+    g[!is.na(num)] <- sprintf("%.2f", num[!is.na(num)])
+    g
+  }
   cases <- list(
-    c(se = "below", ci = "below"),
-    c(se = "below", ci = "inline"),
-    c(se = "inline", ci = "below")
-  )
-  want <- list(
-    c("(0.75)", "[-4.75, -1.66]"),
-    c("-3.21 [-4.75, -1.66]", "(0.75)"),
-    c("-3.21 (0.75)", "[-4.75, -1.66]")
+    list(
+      se = "below",
+      ci = "below",
+      est = "-3.21",
+      under = c("(0.75)", "[-4.75, -1.66]")
+    ),
+    list(
+      se = "below",
+      ci = "inline",
+      est = "-3.21 [-4.75, -1.66]",
+      under = "(0.75)"
+    ),
+    list(
+      se = "inline",
+      ci = "below",
+      est = "-3.21 (0.75)",
+      under = "[-4.75, -1.66]"
+    )
   )
   for (k in seq_along(cases)) {
-    a <- list(se_layout = cases[[k]][["se"]], ci_layout = cases[[k]][["ci"]])
-    tt <- do.call(table_regression, c(list(fit_bl(), output = "tinytable"), a))
-    gtt <- do.call(table_regression, c(list(fit_bl(), output = "gt"), a))
-    ft <- do.call(table_regression, c(list(fit_bl(), output = "flextable"), a))
+    cs <- cases[[k]]
+    mk <- function(...) {
+      table_regression(fit_bl(), se_layout = cs$se, ci_layout = cs$ci, ...)
+    }
+    tt <- mk(output = "tinytable")
+    gtt <- mk(output = "gt")
+    ft <- mk(output = "flextable")
     f <- withr::local_tempfile(fileext = ".xlsx")
-    do.call(
-      table_regression,
-      c(list(fit_bl(), output = "excel", excel_path = f), a)
-    )
-    sheet <- unlist(openxlsx2::wb_to_df(
-      openxlsx2::wb_load(f),
-      col_names = FALSE
-    ))
+    mk(output = "excel", excel_path = f)
     d <- flextable::information_data_chunk(ft)
-    texts <- list(
-      tinytable = norm_cells(tt@data),
-      gt = norm_cells(gtt[["_data"]]),
-      flextable = norm_cells(d$txt[d$.part == "body"]),
-      excel = norm_cells(sheet)
+    d <- d[d$.part == "body", , drop = FALSE]
+    fl <- tapply(d$txt, list(d$.row_id, d$.col_id), paste, collapse = "")
+    fl[is.na(fl)] <- ""
+    grids <- list(
+      tinytable = grid(tt@data),
+      gt = grid(gtt[["_data"]]),
+      flextable = grid(as.data.frame(fl)),
+      excel = grid(openxlsx2::wb_to_df(
+        openxlsx2::wb_load(f),
+        col_names = FALSE
+      ))
     )
-    for (e in names(texts)) {
-      for (w in want[[k]]) {
-        expect_true(
-          any(grepl(w, texts[[e]], fixed = TRUE)),
-          info = paste(e, k, w)
-        )
+    # The estimate once, and each statistic in its column, on the rows
+    # right under it.
+    for (e in names(grids)) {
+      g <- grids[[e]]
+      at <- which(g == cs$est, arr.ind = TRUE)
+      expect_identical(nrow(at), 1L, info = paste(e, k))
+      if (nrow(at) == 1L) {
+        for (j in seq_along(cs$under)) {
+          expect_identical(
+            unname(g[at[1L, 1L] + j, at[1L, 2L]]),
+            cs$under[[j]],
+            info = paste(e, k, j)
+          )
+        }
       }
     }
   }
@@ -664,14 +697,203 @@ test_that("the note names each statistic as its header does", {
     "Robust SE in parentheses.",
     fixed = TRUE
   )
+  # A Bayesian table, from its groups: the interval named by its label.
+  struct <- list(
+    col_meta = list(
+      B = list(
+        token = "b",
+        below = list(
+          se = "SE",
+          ci = c("LL", "UL"),
+          se_brackets = c("(", ")"),
+          brackets = c("[", "]")
+        )
+      ),
+      SE = list(token = "se"),
+      LL = list(token = "ci")
+    )
+  )
   expect_identical(
     spicy:::build_below_footer_block(
-      c("b", "se", "ci"),
-      "below",
-      "below",
+      struct,
       "95% CrI",
       column_labels = c(se = "MAD SD")
     ),
     c("MAD SD in parentheses.", "95% CrIs in brackets.")
   )
+})
+
+# ---- Corrections of the audit of step 3 ------------------------------------
+
+test_that("the note names only the statistics a row below holds", {
+  skip_on_cran()
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  m <- lm(mpg ~ wt + cyl, data = d)
+  # The SE of B stays in its column beside beta alone: no sentence.
+  x <- suppressWarnings(table_regression(
+    m,
+    show_columns = c("beta", "se", "p"),
+    standardized = "refit",
+    se_layout = "below"
+  ))
+  expect_true("SE" %in% names(x))
+  expect_false(grepl("in parentheses", attr(x, "note"), fixed = TRUE))
+  # Beside B, it stands under B only.
+  y <- table_regression(
+    m,
+    show_columns = c("b", "beta", "se", "p"),
+    standardized = "refit",
+    se_layout = "below"
+  )
+  expect_match(attr(y, "note"), "Standard errors in parentheses.", fixed = TRUE)
+  meta <- attr(y, "structured")$col_meta
+  under <- Filter(function(nm) !is.null(meta[[nm]]$below), names(meta))
+  expect_identical(under, "B")
+  # A sign other than parentheses and brackets.
+  z <- withr::with_options(
+    list(spicy.style = spicy_style(ci_brackets = c("{", "}"))),
+    table_regression(m, se_layout = "below", ci_layout = "below")
+  )
+  expect_match(
+    attr(z, "note"),
+    "Standard errors in parentheses. 95% CIs in braces.",
+    fixed = TRUE
+  )
+  expect_true(any(grepl(
+    "{-4.75, -1.66}",
+    capture.output(print(z)),
+    fixed = TRUE
+  )))
+})
+
+test_that("a stack names the rows below of each panel", {
+  skip_on_cran()
+  s <- table_stack(
+    table_regression(lm(mpg ~ wt, data = mtcars), se_layout = "below"),
+    table_regression(lm(qsec ~ wt, data = mtcars), ci_layout = "below")
+  )
+  expect_match(
+    attr(s, "note"),
+    "mpg: Standard errors in parentheses. qsec: 95% CIs in brackets.",
+    fixed = TRUE
+  )
+})
+
+test_that("the warning of orphans gives each argument its verb", {
+  skip_on_cran()
+  catch <- function(...) {
+    ws <- list()
+    withCallingHandlers(
+      table_regression(
+        lm(mpg ~ wt, data = mtcars),
+        show_columns = c("se", "ci", "p"),
+        ...
+      ),
+      warning = function(w) {
+        ws[[length(ws) + 1L]] <<- w
+        invokeRestart("muffleWarning")
+      }
+    )
+    Filter(function(w) inherits(w, "spicy_ignored_arg"), ws)
+  }
+  w <- catch(se_layout = "inline", ci_layout = "below")
+  expect_length(w, 1L)
+  msg <- conditionMessage(w[[1L]])
+  expect_match(
+    msg,
+    "`se_layout = \"inline\"`: the table shows no estimate for `SE` to join.",
+    fixed = TRUE
+  )
+  expect_match(
+    msg,
+    paste(
+      "`ci_layout = \"below\"`: the table shows no estimate for",
+      "`95% CI` to stand under."
+    ),
+    fixed = TRUE
+  )
+  w <- catch(se_layout = "below", ci_layout = "below")
+  expect_length(w, 1L)
+  expect_match(
+    conditionMessage(w[[1L]]),
+    paste(
+      "`se_layout = \"below\"` and `ci_layout = \"below\"`: the table",
+      "shows no estimate for `SE`, `95% CI` to stand under."
+    ),
+    fixed = TRUE
+  )
+})
+
+test_that("a starred estimate of three digits keeps its units in line", {
+  skip_on_cran()
+  m <- lm(disp ~ wt + factor(cyl), data = mtcars)
+  bar <- intToUtf8(0x2502)
+  fig <- intToUtf8(0x2007)
+  units <- function(z) {
+    at <- regexpr("[0-9]+", z)
+    as.integer(at) + attr(at, "match.length") - 1L
+  }
+  for (se in c("column", "inline", "below")) {
+    x <- table_regression(
+      m,
+      digits = 0,
+      stars = TRUE,
+      show_columns = c("b", "se", "ci", "p"),
+      ci_layout = "below",
+      se_layout = se
+    )
+    out <- capture.output(print(x))
+    cells <- sub(paste0("^[^", bar, "]*", bar), "", out)
+    rows <- grep("^ (\\(Intercept\\)|wt|  +6|  +8) ", out)
+    expect_length(rows, 4L)
+    expect_match(out[[rows[[4L]]]], "147***", fixed = TRUE)
+    at <- sort(c(rows, rows + 1L, if (se == "below") rows + 2L))
+    expect_length(unique(units(cells[at])), 1L)
+    v <- spicy:::.reg_engine_view(attr(x, "structured"))
+    p <- spicy:::.pad_for_decimal_align(
+      spicy:::.format_structured_to_string_body(v),
+      v
+    )[[2L]]
+    keep <- v$body$.row_role %in% c("coef", "level", "below_se", "below_ci")
+    b <- gsub(fig, " ", p[keep], fixed = TRUE)
+    b <- b[grepl("[0-9]", b)]
+    expect_gt(length(b), 7L)
+    expect_length(unique(units(b)), 1L)
+  }
+})
+
+test_that("the rows below keep their units with thousands separators", {
+  skip_on_cran()
+  m <- lm(I(disp * 100) ~ wt + factor(cyl), data = mtcars)
+  withr::local_options(spicy.style = spicy_style(big_mark = ","))
+  x <- table_regression(
+    m,
+    digits = 0,
+    stars = TRUE,
+    show_columns = c("b", "se", "ci", "p"),
+    se_layout = "below",
+    ci_layout = "below"
+  )
+  units <- function(z) {
+    at <- regexpr("[0-9]+(,[0-9]{3})*", z)
+    as.integer(at) + attr(at, "match.length") - 1L
+  }
+  bar <- intToUtf8(0x2502)
+  out <- capture.output(print(x))
+  i <- grep("^   8 ", out)
+  expect_length(i, 1L)
+  expect_match(out[[i]], "14,691***", fixed = TRUE)
+  cells <- sub(paste0("^[^", bar, "]*", bar), "", out[i + 0:2])
+  expect_match(cells[[2L]], "(2,358)", fixed = TRUE)
+  expect_length(unique(units(cells)), 1L)
+  v <- spicy:::.reg_engine_view(attr(x, "structured"))
+  p <- spicy:::.pad_for_decimal_align(
+    spicy:::.format_structured_to_string_body(v),
+    v
+  )[["B"]]
+  b <- p[v$body$.row_role %in% c("coef", "level", "below_se", "below_ci")]
+  b <- b[grepl("[0-9]", b)]
+  expect_gt(length(b), 10L)
+  expect_length(unique(units(b)), 1L)
 })

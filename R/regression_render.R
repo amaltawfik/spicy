@@ -826,35 +826,60 @@ render_regression_table <- function(
       if (identical(p$layout, "joined")) p$name
     }))
   }
-  cols <- unique(c(
-    vapply(se, function(nm) meta[[nm]]$display_label %||% nm, character(1)),
-    vapply(
-      struct$ci_pairs[vapply(
-        struct$ci_pairs,
-        function(p) {
-          isTRUE(p$name %in% ci)
-        },
-        logical(1)
-      )],
-      function(p) p$label %||% p$name,
-      character(1)
-    )
+  se_cols <- unique(vapply(
+    se,
+    function(nm) meta[[nm]]$display_label %||% nm,
+    character(1)
   ))
-  if (length(cols) == 0L) {
+  ci_cols <- unique(vapply(
+    struct$ci_pairs[vapply(
+      struct$ci_pairs,
+      function(p) {
+        isTRUE(p$name %in% ci)
+      },
+      logical(1)
+    )],
+    function(p) p$label %||% p$name,
+    character(1)
+  ))
+  if (length(se_cols) + length(ci_cols) == 0L) {
     return(invisible(NULL))
   }
-  args <- c(
-    if (length(se)) sprintf("`se_layout = \"%s\"`", se_layout),
-    if (length(ci)) sprintf("`ci_layout = \"%s\"`", ci_layout)
-  )
+  # One sentence per value of the arguments, with its verb: a statistic
+  # joins the cell of its estimate ("inline") or stands under it
+  # ("below").
+  say <- function(args, cols, layout) {
+    sprintf(
+      "%s: the table shows no estimate for %s to %s.",
+      paste(args, collapse = " and "),
+      paste0("`", cols, "`", collapse = ", "),
+      if (identical(layout, "inline")) "join" else "stand under"
+    )
+  }
+  said <- if (
+    length(se_cols) && length(ci_cols) && identical(se_layout, ci_layout)
+  ) {
+    say(
+      c(
+        sprintf("`se_layout = \"%s\"`", se_layout),
+        sprintf("`ci_layout = \"%s\"`", ci_layout)
+      ),
+      c(se_cols, ci_cols),
+      se_layout
+    )
+  } else {
+    c(
+      if (length(se_cols)) {
+        say(sprintf("`se_layout = \"%s\"`", se_layout), se_cols, se_layout)
+      },
+      if (length(ci_cols)) {
+        say(sprintf("`ci_layout = \"%s\"`", ci_layout), ci_cols, ci_layout)
+      }
+    )
+  }
   spicy_warn(
     c(
-      sprintf(
-        "%s: the table shows no estimate for %s to %s.",
-        paste(args, collapse = " and "),
-        paste0("`", cols, "`", collapse = ", "),
-        if ("inline" %in% c(se_layout, ci_layout)) "join" else "stand under"
-      ),
+      paste(said, collapse = " "),
       "i" = if (length(ci)) {
         paste(
           "Each keeps a column of its own; an interval prints in one cell,",
@@ -1122,20 +1147,6 @@ render_regression_table <- function(
   v
 }
 
-# The estimates whose SE and interval `se_layout` / `ci_layout = "below"`
-# set under them: the estimate tokens, then the SE, then the interval.
-.REG_BELOW_PAIRS <- list(
-  list(est = c("b", "beta"), se = "se", ci = "ci"),
-  list(est = "ame", se = "ame_se", ci = "ame_ci"),
-  list(est = "rmst", se = "rmst_se", ci = "rmst_ci"),
-  list(est = "risk_diff", se = "risk_diff_se", ci = "risk_diff_ci"),
-  list(
-    est = c("partial_f2", "partial_eta2", "partial_omega2"),
-    se = character(0),
-    ci = c("partial_f2_ci", "partial_eta2_ci", "partial_omega2_ci")
-  )
-)
-
 # The sign around a statistic, as the note words it, from its two
 # delimiters: parentheses, brackets, braces, else the two signs named.
 .reg_sign_phrase <- function(signs) {
@@ -1155,55 +1166,58 @@ render_regression_table <- function(
 
 # The sentence of `se_layout` / `ci_layout = "below"`: the statistics set
 # under their estimate, named as the table heads them, and the sign that
-# holds them, read from the style (the brackets of an interval): "Standard
-# errors in parentheses. 95% CIs in brackets." When both are in the same
-# sign, the sentence gives the order of their rows: "Standard errors,
-# then 95% CIs, in parentheses." Said only when the table shows an
-# estimate with that statistic (`show_columns`). An SE under its default
-# header is named "Standard errors", one the user relabeled (`column_labels
-# = c(se = "Robust SE")`) by its header as typed; an interval under its
+# holds them: "Standard errors in parentheses. 95% CIs in brackets." When
+# both are in the same sign, the sentence gives the order of their rows:
+# "Standard errors, then 95% CIs, in parentheses." Read from the groups
+# the table set (`col_meta$below` of the typed view `struct`), so a
+# statistic is named only when a row below holds it: an SE left in its
+# column, its estimate not shown, is not. An SE under its default header
+# is named "Standard errors", one the user relabeled (`column_labels =
+# c(se = "Robust SE")`) by its header as typed; an interval under its
 # default header (`ci_text`, "95% CI", "90% CrI") is named in the plural,
 # a relabeled one as typed.
-build_below_footer_block <- function(
-  show_columns,
-  se_layout,
-  ci_layout,
-  ci_text,
-  column_labels = NULL,
-  fit_only = FALSE
-) {
-  if (isTRUE(fit_only)) {
+build_below_footer_block <- function(struct, ci_text, column_labels = NULL) {
+  meta <- struct$col_meta
+  groups <- Filter(Negate(is.null), lapply(meta, `[[`, "below"))
+  if (length(groups) == 0L) {
     return(NULL)
   }
-  pairs <- Filter(
-    function(p) any(p$est %in% show_columns),
-    .REG_BELOW_PAIRS
-  )
-  # The names of the statistics `k` the shown pairs set under their
-  # estimates: the default one, or the headers the user gave.
-  named <- function(k, default) {
-    tk <- intersect(unlist(lapply(pairs, `[[`, k)), show_columns)
-    if (length(tk) == 0L) {
+  # The names of the statistics of the columns `cols`: the default one,
+  # or the headers the user gave to their tokens.
+  named <- function(cols, default) {
+    if (length(cols) == 0L) {
       return(NULL)
     }
+    tk <- unique(vapply(
+      cols,
+      function(nm) meta[[nm]]$token %||% NA_character_,
+      character(1)
+    ))
     lab <- vapply(
       tk,
       function(t) {
-        if (t %in% names(column_labels)) column_labels[[t]] else NA_character_
+        if (isTRUE(t %in% names(column_labels))) {
+          column_labels[[t]]
+        } else {
+          NA_character_
+        }
       },
       character(1)
     )
-    out <- unique(ifelse(is.na(lab), default, lab))
-    .join_note_vars(out)
+    .join_note_vars(unique(ifelse(is.na(lab), default, lab)))
   }
-  se_txt <- if (identical(se_layout, "below")) {
-    named("se", spicy_str("note_below_se_name"))
-  }
-  ci_txt <- if (identical(ci_layout, "below")) {
-    named("ci", spicy_fmt("note_below_ci_plural", ci_text))
-  }
-  se_signs <- c("(", ")")
-  ci_signs <- .style_ci_brackets()
+  with_se <- Filter(function(g) !is.null(g$se), groups)
+  with_ci <- Filter(function(g) !is.null(g$ci), groups)
+  se_txt <- named(
+    unlist(lapply(with_se, `[[`, "se")),
+    spicy_str("note_below_se_name")
+  )
+  ci_txt <- named(
+    unlist(lapply(with_ci, function(g) g$ci[[1L]])),
+    spicy_fmt("note_below_ci_plural", ci_text)
+  )
+  se_signs <- if (length(with_se)) with_se[[1L]]$se_brackets
+  ci_signs <- if (length(with_ci)) with_ci[[1L]]$brackets
   if (!is.null(se_txt) && !is.null(ci_txt) && identical(se_signs, ci_signs)) {
     return(spicy_fmt(
       "note_below_both",

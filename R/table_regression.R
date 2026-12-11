@@ -1421,19 +1421,25 @@
 #'       `"joined"`, with a warning.
 #'     \item `"below"`: on a row of its own under its estimate, in the
 #'       estimate's column, `[0.98, 1.54]`, the decimal mark of its lower
-#'       bound under the estimate's, in every output, the console included.
-#'       The note names the brackets that hold the intervals. The row has
-#'       no label; a model without the term leaves its cell blank, and a
-#'       reference level, a factor header, a row of `add_rows` and a fit
-#'       statistic take no such row. An interval whose estimate the table
-#'       does not show keeps a column, as under `"joined"`, with a warning.
+#'       bound under the estimate's, in the console and in `tinytable`,
+#'       `gt`, `flextable` and `word`, whose cells are centered and padded
+#'       with figure spaces. `excel` aligns the cells of the column to the
+#'       right, so there the mark of a row below does not fall under the
+#'       estimate's. The note names the brackets that hold the intervals.
+#'       The row has no label; a model without the term leaves its cell
+#'       blank, and a reference level, a factor header, a row of
+#'       `add_rows` and a fit statistic take no such row. An interval whose
+#'       estimate the table does not show keeps a column, as under
+#'       `"joined"`, with a warning.
 #'   }
 #'   The console prints the interval in one column under `"split"` and
-#'   `"joined"`. The cells of `"joined"`, `"inline"` and `"below"` are text
-#'   in every output: for numbers, keep `"split"` or use
-#'   [tidy()][tidy.spicy_regression_table]. `output = "long"`, `tidy()`
-#'   and [as_structured()] keep the two bounds as numbers. Set on a table
-#'   that shows no interval, it is ignored with a warning. In
+#'   `"joined"`. The cells of `"joined"` and `"inline"` are text in every
+#'   output. So are the rows of `"below"`, but `excel` keeps the estimate
+#'   above them a number when it carries no stars. For numbers, keep
+#'   `"split"` or use [tidy()][tidy.spicy_regression_table].
+#'   `output = "long"`, `tidy()` and [as_structured()] keep the two bounds
+#'   as numbers. Set on a table that shows no interval, it is ignored with
+#'   a warning. In
 #'   [table_stack()], a panel laid out otherwise than a `"split"` one
 #'   gets its own header row and its columns are matched by position, as
 #'   for any panels whose columns differ.
@@ -1451,7 +1457,9 @@
 #'       warning.
 #'     \item `"below"`: between parentheses on a row of its own under its
 #'       estimate, in the estimate's column, `(0.11)`, its decimal mark
-#'       under the estimate's, as `ci_layout = "below"` sets an interval;
+#'       under the estimate's, as `ci_layout = "below"` sets an interval
+#'       (except in `excel`, which aligns the column to the right, the
+#'       estimate a number when it has no stars and the row below text);
 #'       the note says so ("Standard errors in parentheses."). With
 #'       `ci_layout = "below"`, the interval takes the row under it.
 #'   }
@@ -1612,8 +1620,8 @@
 #'   in every output under `"decimal"`, in the rich outputs only under
 #'   `"center"` and `"right"`, where the console sets them one after the
 #'   other. So is a statistic on a row below its estimate (`"below"`):
-#'   aligned on the estimate's decimal mark in every output under
-#'   `"decimal"`, in the rich outputs only under the other two.
+#'   aligned on the estimate's decimal mark under `"decimal"` in every
+#'   output but `excel`, in the rich outputs only under the other two.
 #' @param padding Non-negative integer giving the extra characters
 #'   added to each data column's auto-computed width when the
 #'   default `print` method renders the table. Default `0L`
@@ -4830,24 +4838,6 @@ table_regression <- function(
   if (!identical(ci_layout, "split")) {
     footer_parts$abbreviation_items_bounds <- footer_parts$abbreviation_items
   }
-  # The statistics set under their estimates (`"below"`) are named with
-  # the sign that holds them, after the sentence of the standard errors.
-  footer_parts$inference <- c(
-    build_below_footer_block(
-      show_columns,
-      se_layout,
-      ci_layout,
-      spicy_fmt(
-        "header_ci_spanner",
-        .ci_pct_display(ci_level, decimal_mark),
-        spicy_str(.reg_ci_label_key(frames))
-      ),
-      column_labels = column_labels,
-      fit_only = fit_only
-    ),
-    footer_parts$inference
-  )
-  footer_main <- .compose_note_parts(footer_parts)
 
   # "none" + flat: silent information loss flag. Inform-level
   # message (not a warning), once per call. Reference convention
@@ -4887,29 +4877,6 @@ table_regression <- function(
       spicy_gather = .reg_gather(panel_req, "silent_reference")
     )
   }
-
-  # The note the family builds (`footer_main`, the sentences of
-  # `note_add` before its abbreviations), or the general note `note`
-  # types, under the lead-in, `note_add` after it and the legend of the
-  # stars below, or none.
-  full_footer_str <- .table_note(
-    footer_main,
-    note,
-    note_add,
-    note_source = note_source,
-    probability = build_stars_footer_block(stars, decimal_mark)
-  )
-  # The same note with the bounds "LL" and "UL" of the intervals defined,
-  # for the outputs that head them so (`.reg_bounds_note()`).
-  bounds_parts <- footer_parts
-  bounds_parts$abbreviation_items <- footer_parts$abbreviation_items_bounds
-  bounds_footer_str <- .table_note(
-    .compose_note_parts(bounds_parts),
-    note,
-    note_add,
-    note_source = note_source,
-    probability = build_stars_footer_block(stars, decimal_mark)
-  )
 
   # A table of models with different outcomes names them in its Outcome
   # row when its column headers are spicy's own: "Model 1", "Model 2", ...
@@ -5017,7 +4984,8 @@ table_regression <- function(
     labels = row_labs,
     outcome_labels = outcome_labels,
     title = title,
-    note = full_footer_str,
+    # The note is set once the table is laid out, below.
+    note = NA_character_,
     re_columns = re_columns_val,
     fit_only = fit_only,
     column_labels = column_labels,
@@ -5035,6 +5003,43 @@ table_regression <- function(
       digits = digits,
       decimal_mark = decimal_mark
     )
+  )
+  # The statistics set under their estimates (`"below"`) are named with
+  # the sign that holds them, after the sentence of the standard errors:
+  # read from the groups the table set (`col_meta$below`).
+  footer_parts$inference <- c(
+    build_below_footer_block(
+      attr(rendered, "structured"),
+      spicy_fmt(
+        "header_ci_spanner",
+        .ci_pct_display(ci_level, decimal_mark),
+        spicy_str(ci_label_key)
+      ),
+      column_labels = column_labels
+    ),
+    footer_parts$inference
+  )
+  # The note the family builds (the sentences of `note_add` before its
+  # abbreviations), or the general note `note` types, under the lead-in,
+  # `note_add` after it and the legend of the stars below, or none.
+  full_footer_str <- .table_note(
+    .compose_note_parts(footer_parts),
+    note,
+    note_add,
+    note_source = note_source,
+    probability = build_stars_footer_block(stars, decimal_mark)
+  )
+  attr(rendered, "note") <- full_footer_str
+  # The same note with the bounds "LL" and "UL" of the intervals defined,
+  # for the outputs that head them so (`.reg_bounds_note()`).
+  bounds_parts <- footer_parts
+  bounds_parts$abbreviation_items <- footer_parts$abbreviation_items_bounds
+  bounds_footer_str <- .table_note(
+    .compose_note_parts(bounds_parts),
+    note,
+    note_add,
+    note_source = note_source,
+    probability = build_stars_footer_block(stars, decimal_mark)
   )
   # The adjustment in the typed view, as the descriptive tables record it.
   # Inside `p_adjust_tables()`, the size of the family is that of the

@@ -2887,7 +2887,7 @@ build_structured_body <- function(
     core <- sub(" \\([^()]*\\)$", "", v)
     pos <- regexpr(decimal_mark, core, fixed = TRUE)
     if (pos < 0L && .pad_split_cell(v, split[i])) {
-      core <- regmatches(v, regexpr("^[^0-9]*[0-9]+", v))
+      core <- regmatches(v, regexpr(paste0("^[^0-9]*", .INT_RUN), v))
       lhs[i] <- core
       rhs[i] <- substring(v, nchar(core) + 2L)
     } else if (pos < 0L && .is_starred_int(core)) {

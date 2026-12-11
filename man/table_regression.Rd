@@ -717,19 +717,25 @@ whose estimate the table does not show keeps a column, as under
 \code{"joined"}, with a warning.
 \item \code{"below"}: on a row of its own under its estimate, in the
 estimate's column, \verb{[0.98, 1.54]}, the decimal mark of its lower
-bound under the estimate's, in every output, the console included.
-The note names the brackets that hold the intervals. The row has
-no label; a model without the term leaves its cell blank, and a
-reference level, a factor header, a row of \code{add_rows} and a fit
-statistic take no such row. An interval whose estimate the table
-does not show keeps a column, as under \code{"joined"}, with a warning.
+bound under the estimate's, in the console and in \code{tinytable},
+\code{gt}, \code{flextable} and \code{word}, whose cells are centered and padded
+with figure spaces. \code{excel} aligns the cells of the column to the
+right, so there the mark of a row below does not fall under the
+estimate's. The note names the brackets that hold the intervals.
+The row has no label; a model without the term leaves its cell
+blank, and a reference level, a factor header, a row of
+\code{add_rows} and a fit statistic take no such row. An interval whose
+estimate the table does not show keeps a column, as under
+\code{"joined"}, with a warning.
 }
 The console prints the interval in one column under \code{"split"} and
-\code{"joined"}. The cells of \code{"joined"}, \code{"inline"} and \code{"below"} are text
-in every output: for numbers, keep \code{"split"} or use
-\link[=tidy.spicy_regression_table]{tidy()}. \code{output = "long"}, \code{tidy()}
-and \code{\link[=as_structured]{as_structured()}} keep the two bounds as numbers. Set on a table
-that shows no interval, it is ignored with a warning. In
+\code{"joined"}. The cells of \code{"joined"} and \code{"inline"} are text in every
+output. So are the rows of \code{"below"}, but \code{excel} keeps the estimate
+above them a number when it carries no stars. For numbers, keep
+\code{"split"} or use \link[=tidy.spicy_regression_table]{tidy()}.
+\code{output = "long"}, \code{tidy()} and \code{\link[=as_structured]{as_structured()}} keep the two bounds
+as numbers. Set on a table that shows no interval, it is ignored with
+a warning. In
 \code{\link[=table_stack]{table_stack()}}, a panel laid out otherwise than a \code{"split"} one
 gets its own header row and its columns are matched by position, as
 for any panels whose columns differ.}
@@ -748,7 +754,9 @@ estimate the table does not show keeps its column, with a
 warning.
 \item \code{"below"}: between parentheses on a row of its own under its
 estimate, in the estimate's column, \code{(0.11)}, its decimal mark
-under the estimate's, as \code{ci_layout = "below"} sets an interval;
+under the estimate's, as \code{ci_layout = "below"} sets an interval
+(except in \code{excel}, which aligns the column to the right, the
+estimate a number when it has no stars and the row below text);
 the note says so ("Standard errors in parentheses."). With
 \code{ci_layout = "below"}, the interval takes the row under it.
 }
@@ -924,8 +932,8 @@ numeric column. A cell that holds its estimate's SE or interval
 in every output under \code{"decimal"}, in the rich outputs only under
 \code{"center"} and \code{"right"}, where the console sets them one after the
 other. So is a statistic on a row below its estimate (\code{"below"}):
-aligned on the estimate's decimal mark in every output under
-\code{"decimal"}, in the rich outputs only under the other two.}
+aligned on the estimate's decimal mark under \code{"decimal"} in every
+output but \code{excel}, in the rich outputs only under the other two.}
 
 \item{padding}{Non-negative integer giving the extra characters
 added to each data column's auto-computed width when the

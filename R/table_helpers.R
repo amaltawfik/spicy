@@ -897,7 +897,7 @@ decimal_align_strings <- function(
     split <- split_number &
       !grepl(decimal_mark, values, fixed = TRUE) &
       grepl("[0-9]", values)
-    m <- regexpr("^[^0-9]*[0-9]+", values[split])
+    m <- regexpr(paste0("^[^0-9]*", .INT_RUN), values[split])
     core[split] <- regmatches(values[split], m)
   }
   sfx <- nchar(values) - nchar(core)
