@@ -832,8 +832,14 @@ tidy.spicy_continuous_lm_table <- function(x, ...) {
     effect_df <- emmean_df[integer(0), , drop = FALSE]
   }
   # Under `p_adjust`, the raw p-value of each test after the adjusted one,
-  # as in the long output.
-  if ("p_unadjusted" %in% names(long)) {
+  # as in the long output, where a row carries the p-value of the test (a
+  # contrast of two levels, a slope). The global test of a `by` of three
+  # levels or more has no row here: its raw p-value is in `glance()`.
+  if (
+    "p_unadjusted" %in%
+      names(long) &&
+      any(!is.na(long$p_unadjusted[effect_idx]))
+  ) {
     emmean_df$p_unadjusted <- rep(NA_real_, nrow(emmean_df))
     effect_df$p_unadjusted <- long$p_unadjusted[effect_idx]
   }
@@ -907,5 +913,13 @@ glance.spicy_continuous_lm_table <- function(x, ...) {
     weighted_nobs = per_outcome$weighted_n,
     stringsAsFactors = FALSE
   )
+  # Under `p_adjust`, the raw p-value of the test beside the adjusted one.
+  if ("p_unadjusted" %in% names(tests)) {
+    result <- cbind(
+      result[seq_len(match("p.value", names(result)))],
+      p_unadjusted = tests$p_unadjusted,
+      result[-seq_len(match("p.value", names(result)))]
+    )
+  }
   .as_broom_tbl(.tclm_hide_test(result, x))
 }

@@ -7388,6 +7388,31 @@ test_that("p_adjust: the displayed p, the object, tidy() and the note agree", {
   )
 })
 
+test_that("p_adjust: glance() gives the raw p, tidy() only on a tested row", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  raw <- broom::glance(table_continuous_lm(d, c(mpg, hp), by = cyl))$p.value
+  expect_length(raw, 2L)
+  tbl <- table_continuous_lm(d, c(mpg, hp), by = cyl, p_adjust = "holm")
+  gl <- broom::glance(tbl)
+  expect_equal(gl$p_unadjusted, raw)
+  expect_equal(gl$p.value, stats::p.adjust(raw, method = "holm"))
+  expect_identical(
+    names(gl)[match("p.value", names(gl)) + 1L],
+    "p_unadjusted"
+  )
+  # A `by` of three levels: the global test has no row in tidy(), which
+  # gains no empty column.
+  expect_false("p_unadjusted" %in% names(broom::tidy(tbl)))
+  # Without p_adjust, glance() keeps its schema.
+  expect_false(
+    "p_unadjusted" %in%
+      names(broom::glance(table_continuous_lm(d, mpg, by = cyl)))
+  )
+})
+
 test_that("p_adjust needs the p-value column and a known method", {
   skip_on_cran()
   d <- mtcars
