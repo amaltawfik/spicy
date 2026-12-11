@@ -387,3 +387,281 @@ test_that("a descriptive stack carries no parts to align", {
   out <- capture.output(print(s))
   expect_true(any(grepl("17.15", out, fixed = TRUE)))
 })
+
+# ---- Corrections of the audit of steps 1 and 2 ------------------------------
+
+# The padded engine cells of column `col` of table `x`.
+eng_cells <- function(x, col) {
+  v <- spicy:::.reg_engine_view(attr(x, "structured"))
+  spicy:::.pad_for_decimal_align(
+    spicy:::.format_structured_to_string_body(v),
+    v
+  )[[col]]
+}
+
+n_dash <- function(z) lengths(regmatches(z, gregexpr("\u2013", z)))
+
+test_that("an aliased coefficient keeps one dash in every output", {
+  skip_on_cran()
+  m <- lm(mpg ~ factor(am):factor(vs) + wt, data = mtcars)
+  x <- table_regression(m, ci_layout = "inline", se_layout = "inline")
+  v <- spicy:::.reg_engine_view(attr(x, "structured"))
+  i <- which(spicy:::.struct_cell_status(v, "B") == "undefined")
+  expect_length(i, 1L)
+  expect_identical(v$col_meta[["B"]]$display_cells[[i]], NA_character_)
+  expect_identical(n_dash(eng_cells(x, "B")[[i]]), 1L)
+  out <- capture.output(print(x))
+  # The cell and the p-value.
+  expect_identical(n_dash(out[grepl("1 \u00d7 1", out)]), 2L)
+})
+
+test_that("an undefined SE or interval after a number leaves a blank", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  m <- suppressMessages(lme4::lmer(
+    Reaction ~ Days + (1 | Subject),
+    data = lme4::sleepstudy
+  ))
+  mk <- function(re) {
+    suppressMessages(table_regression(
+      m,
+      ci_layout = "inline",
+      se_layout = "inline",
+      re_columns = re
+    ))
+  }
+  x <- mk(c("est", "ci"))
+  out <- capture.output(print(x))
+  vc <- out[grepl("\u03c3 Subject", out)]
+  expect_match(vc, "37.12 +\\[ ?25.91, +53.19\\]")
+  # The dash left is the p-value's.
+  expect_identical(n_dash(vc), 1L)
+  role <- attr(x, "structured")$body$.row_role
+  cells <- eng_cells(x, "B")[role == "vc"]
+  expect_identical(sum(n_dash(cells)), 0L)
+  # The parts keep their place: the intervals open in one column.
+  coef <- eng_cells(x, "B")[role %in% c("coef", "vc")]
+  expect_length(unique(regexpr("[", coef, fixed = TRUE)), 1L)
+  y <- mk("est")
+  vc_y <- capture.output(print(y))
+  expect_identical(n_dash(vc_y[grepl("\u03c3 Subject", vc_y)]), 1L)
+})
+
+test_that("panels laid out differently keep their padding in the engines", {
+  skip_on_cran()
+  for (lay in list(
+    list(ci_layout = "inline", se_layout = "inline"),
+    list(ci_layout = "joined")
+  )) {
+    a <- do.call(table_regression, c(list(lm(mpg ~ wt, data = mtcars)), lay))
+    b <- do.call(
+      table_regression,
+      c(list(lm(disp ~ wt + factor(cyl), data = mtcars), digits = 3), lay)
+    )
+    s <- table_stack(a, b)
+    v <- attr(s, "structured")
+    p <- spicy:::.pad_for_decimal_align(
+      spicy:::.format_structured_to_string_body(v),
+      v
+    )
+    first <- attr(s, "panel_rows")[[1L]]
+    cells <- unlist(lapply(p[-1L], function(col) col[first]))
+    cells <- cells[grepl("[", cells, fixed = TRUE)]
+    expect_gt(length(cells), 0L)
+    # No blank inside a delimiter of the first panel, whose numbers are
+    # all as wide.
+    expect_false(any(grepl("[([]\u2007", cells)), info = names(lay)[[1L]])
+    expect_false(any(grepl("\u2007[])]", cells)), info = names(lay)[[1L]])
+  }
+})
+
+test_that("the padding of an SE goes after its parenthesis", {
+  skip_on_cran()
+  g <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  x <- table_regression(g, exponentiate = TRUE, se_layout = "inline")
+  out <- capture.output(print(x))
+  expect_true(any(grepl("0.00     (0.00) ", out, fixed = TRUE)))
+  expect_false(any(grepl("(0.00 ", out, fixed = TRUE)))
+  cells <- eng_cells(x, "OR")
+  expect_true(any(grepl("(0.00)\u2007", cells, fixed = TRUE)))
+  expect_false(any(grepl("(0.00\u2007", cells, fixed = TRUE)))
+})
+
+test_that("align = \"center\" and \"right\" set a cell as a joined interval", {
+  skip_on_cran()
+  m <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+  mk <- function(al, ...) table_regression(m, align = al, stars = TRUE, ...)
+  for (al in c("center", "right")) {
+    # The console sets the parts one after the other, as it leaves a
+    # joined interval and a number unpadded.
+    out <- capture.output(print(mk(
+      al,
+      ci_layout = "inline",
+      se_layout = "inline"
+    )))
+    expect_true(any(grepl("-4.26** (1.39) [-7.09, -1.42]", out, fixed = TRUE)))
+    joined <- capture.output(print(mk(al, ci_layout = "joined")))
+    expect_true(any(grepl(" -4.26** ", joined, fixed = TRUE)))
+    # The engines pad them under every `align`, the joined interval too.
+    inl <- "B (SE) [95% CI]"
+    expect_identical(
+      eng_cells(mk(al, ci_layout = "inline", se_layout = "inline"), inl),
+      eng_cells(mk("decimal", ci_layout = "inline", se_layout = "inline"), inl)
+    )
+    expect_identical(
+      eng_cells(mk(al, ci_layout = "joined"), "95% CI"),
+      eng_cells(mk("decimal", ci_layout = "joined"), "95% CI")
+    )
+  }
+})
+
+test_that("the warning of an SE alone says nothing of intervals", {
+  skip_on_cran()
+  w <- tryCatch(
+    table_regression(
+      fit_in(),
+      show_columns = c("se", "p"),
+      se_layout = "inline"
+    ),
+    warning = function(w) w
+  )
+  expect_s3_class(w, "spicy_ignored_arg")
+  expect_false(grepl("joined", conditionMessage(w), fixed = TRUE))
+  expect_match(conditionMessage(w), "keeps a column of its own", fixed = TRUE)
+})
+
+# The cells of `inl`, recomposed from the columns of `spl`, the same table
+# with each statistic in a column: the estimate, then its SE between
+# parentheses and its interval between the brackets of the style, a part
+# blank or reduced to a dash left out.
+recompose <- function(spl, inl) {
+  txt <- function(x) {
+    v <- spicy:::.reg_engine_view(attr(x, "structured"))
+    spicy:::.format_structured_to_string_body(v)
+  }
+  a <- txt(spl)
+  b <- txt(inl)
+  meta <- attr(inl, "structured")$col_meta
+  anchors <- Filter(function(nm) !is.null(meta[[nm]]$in_cell), names(meta))
+  expect_gt(length(anchors), 0L)
+  dash <- "\u2013"
+  for (nm in anchors) {
+    g <- meta[[nm]]$in_cell
+    exp <- a[[nm]]
+    num <- nzchar(exp) & exp != dash
+    if (!is.null(g$se)) {
+      s <- a[[g$se]]
+      add <- num & nzchar(s) & s != dash
+      exp[add] <- paste0(exp[add], " (", s[add], ")")
+    }
+    if (!is.null(g$ci)) {
+      lo <- a[[g$ci[[1L]]]]
+      hi <- a[[g$ci[[2L]]]]
+      add <- num & nzchar(lo) & nzchar(hi) & lo != dash
+      exp[add] <- paste0(
+        exp[add],
+        " ",
+        g$brackets[[1L]],
+        lo[add],
+        g$sep,
+        hi[add],
+        g$brackets[[2L]]
+      )
+    }
+    got <- trimws(gsub("\u2007", " ", b[[nm]], fixed = TRUE))
+    expect_identical(got, trimws(exp), info = nm)
+  }
+}
+
+test_that("each composed cell is its separate columns, set together", {
+  skip_on_cran()
+  both <- function(f) {
+    recompose(f(), f(ci_layout = "inline", se_layout = "inline"))
+  }
+  lm1 <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+  both(function(...) table_regression(lm1, stars = TRUE, ...))
+  g <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  both(function(...) table_regression(g, exponentiate = TRUE, ...))
+  if (requireNamespace("marginaleffects", quietly = TRUE)) {
+    cols <- c("b", "se", "ci", "p", "ame", "ame_se", "ame_ci", "ame_p")
+    both(function(...) table_regression(g, show_columns = cols, ...))
+  }
+  if (requireNamespace("survival", quietly = TRUE)) {
+    cox <- survival::coxph(
+      survival::Surv(time, status) ~ age + factor(sex),
+      data = survival::lung
+    )
+    both(function(...) table_regression(cox, ...))
+  }
+  if (requireNamespace("MASS", quietly = TRUE)) {
+    pol <- MASS::polr(factor(gear) ~ wt + hp, data = mtcars, Hess = TRUE)
+    both(function(...) table_regression(pol, ...))
+  }
+  if (requireNamespace("lme4", quietly = TRUE)) {
+    mm <- suppressMessages(lme4::lmer(
+      Reaction ~ Days + (1 | Subject),
+      data = lme4::sleepstudy
+    ))
+    both(function(...) suppressMessages(table_regression(mm, ...)))
+  }
+})
+
+test_that("Excel keeps the fit statistics as numbers beside the cells", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  f <- withr::local_tempfile(fileext = ".xlsx")
+  table_regression(
+    fit_in(),
+    ci_layout = "inline",
+    se_layout = "inline",
+    output = "excel",
+    excel_path = f
+  )
+  cc <- openxlsx2::wb_load(f)$worksheets[[1L]]$sheet_data$cc
+  num <- !cc$c_t %in% c("inlineStr", "str", "s", "e")
+  expect_true(any(num & cc$v %in% "32"))
+  expect_true(any(grepl("37.29 (1.88) [33.45, 41.12]", cc$is, fixed = TRUE)))
+})
+
+test_that("Word and the files carry the cell and its header", {
+  skip_on_cran()
+  skip_if_not_installed("officer")
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("tinytable")
+  mk <- function(...) {
+    table_regression(fit_in(), ci_layout = "inline", se_layout = "inline", ...)
+  }
+  d <- withr::local_tempfile(fileext = ".docx")
+  mk(output = "word", word_path = d)
+  s <- officer::docx_summary(officer::read_docx(d))
+  txt <- norm_cells(s$text[s$content_type == "table cell"])
+  expect_true(any(grepl("37.29 (1.88) [33.45, 41.12]", txt, fixed = TRUE)))
+  expect_true("B (SE) [95% CI]" %in% txt)
+  for (ext in c("html", "tex", "typ")) {
+    f <- withr::local_tempfile(fileext = paste0(".", ext))
+    mk(file = f)
+    txt <- norm_cells(readLines(f, encoding = "UTF-8", warn = FALSE))
+    expect_true(any(grepl("(1.88)", txt, fixed = TRUE)), info = ext)
+    expect_true(any(grepl("B (SE)", txt, fixed = TRUE)), info = ext)
+  }
+})
+
+test_that("align = \"right\" and the French header in the console", {
+  skip_on_cran()
+  out <- capture.output(print(table_regression(
+    fit_in(),
+    ci_layout = "inline",
+    se_layout = "inline",
+    align = "right"
+  )))
+  expect_true(any(grepl("37.29 (1.88) [33.45, 41.12]", out, fixed = TRUE)))
+  withr::local_options(spicy.language = "fr")
+  fr <- capture.output(print(table_regression(
+    fit_in(),
+    ci_layout = "inline",
+    se_layout = "inline",
+    decimal_mark = ","
+  )))
+  expect_true(any(grepl("B (ES) [IC \u00e0 95\u00a0%]", fr, fixed = TRUE)))
+  expect_true(any(grepl("37,29 (1,88) [33,45; 41,12]", fr, fixed = TRUE)))
+})

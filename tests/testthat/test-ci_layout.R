@@ -177,7 +177,8 @@ test_that("ci_layout is ignored with a warning when no interval is shown", {
   )
   expect_warning(
     table_regression(fit_ci(), show_columns = "none", ci_layout = "joined"),
-    "ci_layout"
+    "ci_layout",
+    class = "spicy_ignored_arg"
   )
 })
 
