@@ -6526,14 +6526,13 @@ test_that("every gt spanner id in the family comes from a key", {
       table_continuous_lm(d, select = y, by = g, ci_level = lv, output = "gt"),
       inline_css = FALSE
     ))
-    grep(
-      "^spn_|CI",
-      unique(unlist(regmatches(
-        h,
-        gregexpr('(?<=id=")[^"]*', h, perl = TRUE)
-      ))),
-      value = TRUE
-    )
+    ids <- unique(unlist(regmatches(
+      h,
+      gregexpr('(?<=id=")[^"]*', h, perl = TRUE)
+    )))
+    # The id of the table itself carries the name of the session's
+    # temporary folder ("spicy-gt-RtmpUrCIhz-12"), which can hold "CI".
+    grep("^spn_|CI", ids[!startsWith(ids, "spicy-gt-")], value = TRUE)
   }
   # The interval spanner used to be the one id gt derived from a LABEL,
   # so it read "95% CI" and moved with `ci_level`. Every id is `spn_<key>`
