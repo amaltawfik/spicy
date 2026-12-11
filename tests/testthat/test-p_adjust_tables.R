@@ -1156,6 +1156,23 @@ test_that("each refusal has its class", {
     )
     expect_s3_class(err, "spicy_invalid_input")
   }
+  # A wrapped call is told to write the table's own call.
+  fw <- function() table_continuous(d, hp, by = am)
+  wrapped <- list(
+    quote(fw()),
+    quote(do.call(table_regression, list(lm(mpg ~ wt, data = d))))
+  )
+  for (bad in wrapped) {
+    err <- expect_error(
+      p_adjust_tables(a = !!bad, b = !!ok),
+      class = "spicy_p_adjust_tables_not_table"
+    )
+    expect_match(
+      conditionMessage(err),
+      "Write the call of the table function itself",
+      fixed = TRUE
+    )
+  }
   expect_error(
     p_adjust_tables(
       a = table_continuous(d, mpg, by = am, p_adjust = "BH"),

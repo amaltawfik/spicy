@@ -559,6 +559,10 @@ p_adjust_tables <- function(..., method = "holm") {
           )
         } else {
           "Pass the call that builds the table, not a table built already."
+        },
+        # A function of the user, or `do.call()`, hides the call.
+        "i" = if (is.call(expr)) {
+          "Write the call of the table function itself in `p_adjust_tables()`, not a call that builds the table within it."
         }
       ),
       class = "spicy_p_adjust_tables_not_table",
