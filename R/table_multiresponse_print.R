@@ -229,7 +229,8 @@ as_tibble.spicy_multiresponse_table <- function(x, ...) {
 #' the item's test: `test_type` (`"chi_squared"`, `"n1_chi_squared"`,
 #' `"fisher_exact"`, `"fisher_midp"` or `"fisher_exact_mc"`), `statistic`
 #' (the chi-squared, Pearson's or the N-1, `NA` for an exact test), `df`,
-#' `p.value` (adjusted under `p_adjust`) and `p_unadjusted`.
+#' `p.value` (adjusted under `p_adjust`) and, under an adjustment only,
+#' `p_unadjusted`.
 #'
 #' `glance()` returns one row for the question. Columns: `n_items`,
 #' `n_items_tested` (the items the global test kept), `n_groups` (the
@@ -240,9 +241,9 @@ as_tibble.spicy_multiresponse_table <- function(x, ...) {
 #' [table_multiresponse()]), and `p_adjust`, the adjustment of the item
 #' p-values.
 #'
-#' Both column sets are FIXED: a column the table does not show (a test it
-#' did not run, an adjustment it did not make) is present and `NA`. Index
-#' by name rather than by position.
+#' Both column sets are FIXED, `p_unadjusted` aside: a column the table
+#' does not show (a test it did not run) is present and `NA`. Index by
+#' name rather than by position.
 #'
 #' @param x A `spicy_multiresponse_table` returned by
 #'   [table_multiresponse()].
@@ -294,7 +295,7 @@ tidy.spicy_multiresponse_table <- function(x, ...) {
     if (is.null(long[[nm]])) rep(na, nrow(long)) else long[[nm]]
   }
   total <- !is.na(group) & group %in% margin
-  .as_broom_tbl(data.frame(
+  out <- data.frame(
     variable = long$variable,
     label = long$label,
     group = group,
@@ -319,7 +320,13 @@ tidy.spicy_multiresponse_table <- function(x, ...) {
     p_unadjusted = field("p_unadjusted"),
     stringsAsFactors = FALSE,
     check.names = FALSE
-  ))
+  )
+  # The raw p-values travel only beside adjusted ones, as in the other
+  # tables.
+  if (is.null(long$p_unadjusted)) {
+    out$p_unadjusted <- NULL
+  }
+  .as_broom_tbl(out)
 }
 
 #' @rdname tidy.spicy_multiresponse_table

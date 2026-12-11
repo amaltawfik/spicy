@@ -2855,9 +2855,9 @@ test_that("tidy() reads one row per item and group, the margin flagged", {
   expect_equal(td$statistic[[1L]], .mrcv_x2_items[[1L]], tolerance = 1e-6)
   expect_type(td$df, "integer")
   # Without `by` and without a test, the same schema, NA where nothing
-  # applies.
+  # applies, and no adjustment, so no `p_unadjusted`.
   td0 <- broom::tidy(table_multiresponse(.mr_farmer(), A:E))
-  expect_identical(names(td0), names(td))
+  expect_identical(names(td0), setdiff(names(td), "p_unadjusted"))
   expect_true(all(is.na(td0$group)))
   expect_false(any(td0$total))
   expect_true(all(is.na(td0$p.value)))

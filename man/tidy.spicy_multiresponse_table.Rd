@@ -36,7 +36,8 @@ base; in the margin, those of the groups with data for the item),
 the item's test: \code{test_type} (\code{"chi_squared"}, \code{"n1_chi_squared"},
 \code{"fisher_exact"}, \code{"fisher_midp"} or \code{"fisher_exact_mc"}), \code{statistic}
 (the chi-squared, Pearson's or the N-1, \code{NA} for an exact test), \code{df},
-\code{p.value} (adjusted under \code{p_adjust}) and \code{p_unadjusted}.
+\code{p.value} (adjusted under \code{p_adjust}) and, under an adjustment only,
+\code{p_unadjusted}.
 
 \code{glance()} returns one row for the question. Columns: \code{n_items},
 \code{n_items_tested} (the items the global test kept), \code{n_groups} (the
@@ -47,8 +48,8 @@ groups of \code{by}, \code{NA} without it), \code{nobs} (the respondents of the 
 \code{\link[=table_multiresponse]{table_multiresponse()}}), and \code{p_adjust}, the adjustment of the item
 p-values.
 
-Both column sets are FIXED: a column the table does not show (a test it
-did not run, an adjustment it did not make) is present and \code{NA}. Index
-by name rather than by position.
+Both column sets are FIXED, \code{p_unadjusted} aside: a column the table
+does not show (a test it did not run) is present and \code{NA}. Index by
+name rather than by position.
 }
 \keyword{internal}

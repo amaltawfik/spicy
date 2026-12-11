@@ -884,6 +884,17 @@ test_that("p_unadjusted comes with an adjustment and only with one", {
   }
   check(function(m) table_battery(d, c(vs, am), by = cyl, p_adjust = m))
   check(function(m) table_continuous_lm(d, c(mpg, hp), by = am, p_adjust = m))
+  # The global test of glance() is not adjusted: tidy() only.
+  mr <- function(m) {
+    broom::tidy(table_multiresponse(
+      sochealth,
+      select = starts_with("info_"),
+      by = sex,
+      p_adjust = m
+    ))
+  }
+  expect_false("p_unadjusted" %in% names(mr("none")))
+  expect_equal(mr("holm")$p_unadjusted, mr("none")$p.value)
   skip_if_not_installed("survey")
   data(api, package = "survey", envir = environment())
   apiclus1$e1 <- factor(apiclus1$api00 > 650)
