@@ -544,6 +544,28 @@ test_that("the partial chi-square of a mixed model counts once per term", {
   )
 })
 
+test_that("the adjustment sentence follows the p-values the table shows", {
+  skip_on_cran()
+  fit <- lm(mpg ~ wt + qsec + factor(cyl), data = mtcars)
+  note <- function(...) {
+    attr(table_regression(fit, p_adjust = "holm", ...), "note")
+  }
+  said <- "P-values adjusted for 4 tests (Holm method)."
+  expect_match(note(), said, fixed = TRUE)
+  # Stars read the adjusted p-values: they show the family.
+  expect_match(
+    note(show_columns = c("b", "se"), stars = TRUE),
+    said,
+    fixed = TRUE
+  )
+  # Neither a p column nor stars: no sentence.
+  for (sc in list(c("b", "se"), c("b", "partial_f"))) {
+    txt <- note(show_columns = sc)
+    expect_true(nzchar(txt))
+    expect_no_match(txt, "adjusted", fixed = TRUE)
+  }
+})
+
 test_that("the stars legend sits under a column the stars mark", {
   skip_on_cran()
   fit <- lm(mpg ~ factor(cyl) + wt, data = mtcars)

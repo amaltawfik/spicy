@@ -604,7 +604,8 @@ build_regression_footer_from_frames <- function(
         frames,
         p_adjust,
         show_columns,
-        column_labels
+        column_labels,
+        starred = stars_on
       ),
       if (re_se_ci_shown) build_re_apvar_footer_block_from_frames(frames),
       if (re_se_ci_shown) {
@@ -698,7 +699,7 @@ build_regression_footer_from_frames <- function(
       p_adjust = if (!is.null(p_adjust) && !identical(p_adjust, "none")) {
         c(
           list(method = p_adjust),
-          .p_adjust_families(frames, show_columns),
+          .p_adjust_families(frames, show_columns, starred = stars_on),
           # The headers `column_labels` gives the p columns, which the
           # sentence names.
           list(
@@ -5040,7 +5041,8 @@ build_p_adjust_footer_block_from_frames <- function(
   frames,
   p_adjust,
   show_columns = NULL,
-  column_labels = NULL
+  column_labels = NULL,
+  starred = FALSE
 ) {
   if (
     identical(p_adjust, "none") ||
@@ -5053,9 +5055,9 @@ build_p_adjust_footer_block_from_frames <- function(
   # Inside `p_adjust_tables()`, the families span the tables.
   over <- .p_family_current()
   if (!is.null(over)) {
-    return(.p_family_reg_note(over, show_columns, column_labels))
+    return(.p_family_reg_note(over, show_columns, column_labels, starred))
   }
-  fam <- .p_adjust_families(frames, show_columns)
+  fam <- .p_adjust_families(frames, show_columns, starred)
   # A table of outcomes is one family: the exposure rows of every model.
   blocks <- frames[[1L]]$info$extras$outcome_blocks
   if (length(frames) == 1L && is.data.frame(blocks) && fam$m[[1L]] >= 2L) {
@@ -5134,7 +5136,16 @@ build_p_adjust_footer_block_from_frames <- function(
 # `m`, the family of the coefficients (or of the AME, when the table
 # shows only their p-values), and `ame`, the AME family of each model
 # that has one, when the table shows the AME p-values.
-.p_adjust_families <- function(frames, show_columns = NULL) {
+.p_adjust_families <- function(frames, show_columns = NULL, starred = FALSE) {
+  # The families the table shows, by the one predicate the family of
+  # `p_adjust_tables()` reads too (`.reg_p_families_shown()`): a p column,
+  # or stars on an estimate. A family the table does not show has nothing
+  # for the note to say.
+  shown <- if (is.null(show_columns)) {
+    c("B", "ame", "rmst", "risk_diff")
+  } else {
+    .reg_p_families_shown(show_columns, starred)
+  }
   # The size of one family of a model: the rows of one estimate type that
   # apply_p_adjust_to_frame_coefs() adjusts together.
   family_size <- function(f, type) {
@@ -5164,17 +5175,15 @@ build_p_adjust_footer_block_from_frames <- function(
         !is.na(cf$p_value)
     )
   }
-  sizes <- vapply(frames, family_size, integer(1), type = "B")
-  # A table of term-level columns alone (a partial F or chi-square, an
-  # effect size) shows no p-value, and no star: whatever it adjusts, the
-  # note has nothing to say of it.
-  if (length(show_columns) > 0L && all(show_columns %in% .PARTIAL_ES_TOKENS)) {
-    sizes <- integer(length(frames))
+  sizes <- if ("B" %in% shown) {
+    vapply(frames, family_size, integer(1), type = "B")
+  } else {
+    integer(length(frames))
   }
   # The AME p-values are a family of their own, which the note counts when
   # the table shows them: as large as the coefficients' for a single
   # outcome, k times larger for the AME on k outcome categories.
-  ame <- if ("ame_p" %in% show_columns) {
+  ame <- if ("ame" %in% shown) {
     vapply(frames, family_size, integer(1), type = "ame")
   } else {
     integer(length(frames))
@@ -5185,7 +5194,7 @@ build_p_adjust_footer_block_from_frames <- function(
   est <- lapply(
     c(rmst = "rmst", risk_diff = "risk_diff"),
     function(type) {
-      if (paste0(type, "_p") %in% show_columns) {
+      if (type %in% shown) {
         vapply(frames, family_size, integer(1), type = type)
       } else {
         integer(length(frames))
@@ -5198,7 +5207,7 @@ build_p_adjust_footer_block_from_frames <- function(
     character(1)
   )
   c(
-    .p_adjust_combine(sizes, ame, any(c("p", "p_adj") %in% show_columns), refs),
+    .p_adjust_combine(sizes, ame, "B" %in% shown, refs),
     list(estimands = .p_adjust_estimands(est, refs)),
     # Each model's own counts, which a stacked table combines over its
     # panels as this function combines them over the models.
@@ -5206,7 +5215,7 @@ build_p_adjust_footer_block_from_frames <- function(
       b_raw = sizes,
       ame_raw = ame,
       estimands_raw = est,
-      show_p = any(c("p", "p_adj") %in% show_columns),
+      show_p = "B" %in% shown,
       show_columns = intersect(c("p", "p_adj"), show_columns)
     )
   )
