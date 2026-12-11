@@ -202,7 +202,8 @@ Une image regardée : un `lm` en `se_layout = "below"` avec `"partial_f"`
 et `"partial_p"`, rendu par tinytable. L'erreur standard est sous B, le
 test reste sur la ligne du terme.
 
-Limites laissées, hors du réglage par défaut. Des étoiles en lettres
+Limites laissées à ce stade, hors du réglage par défaut, puis levées
+(voir la suite en fin de document). Des étoiles en lettres
 choisies par l'utilisateur ne sont pas lues comme des étoiles pour
 l'alignement. Un `ci_sep` fait d'une virgule sans espace peut se lire
 comme un séparateur de milliers dans une ligne du dessous.
@@ -218,5 +219,86 @@ Commits de l'étape 3 sur le main : `d9117ea4`, `7e147290`, `7a3142a5`,
 
 Barrière du 2026-12-11 sur `1c9abc78`, arbre inchangé du début à la fin :
 suite de 354 fichiers sans échec ni erreur (62 157 attentes), check
+fidèle à 0 erreur, 0 avertissement et 0 NOTE, fichiers Stan, balayages
+et fichiers de rendu hors CI sans échec.
+
+## Suite du 2026-12-11 : les limites levées
+
+Amal a demandé d'expliquer les limites laissées, puis de tout corriger.
+Chacune a d'abord été rejouée sur le main (`6a09bb46`).
+
+Les deux limites d'alignement avaient la même cause : l'aligneur
+devinait, d'après les caractères de la cellule finie, ce que le tableau
+sait déjà.
+
+1. **Le marqueur vient du tableau.** `.STAR_SUFFIX` et
+   `.is_starred_int()` reconnaissaient une étoile à sa forme, un signe
+   qui n'est ni chiffre ni lettre. Sous `digits = 0`, « -130a » était lu
+   comme un mot et centré, dans la console comme dans les moteurs. La
+   0.14.1 a le même défaut (reproduit sur le tag). Les deux sont
+   remplacés par `.star_marked()`, qui reçoit le marqueur de chaque
+   cellule (`struct$stars$markers`) et retire ce suffixe tel quel :
+   lettres, lettres en exposant, chiffre, « + » et « † » s'alignent
+   comme les étoiles. La console construit la vue typée avant d'aligner,
+   pour en lire les marqueurs.
+2. **Le séparateur de milliers est celui du style.** `.INT_RUN`
+   acceptait six séparateurs, quel que soit le style. Sous `ci_sep =
+   ","`, « [58,106] » était lu comme l'entier 58 106 et la ligne du
+   dessous partait quatre caractères à gauche. `.int_run()` ne connaît
+   que le séparateur du style en vigueur (`.style_big_mark()`), aucun
+   par défaut. Un `big_mark` égal au caractère de `ci_sep` reste ambigu
+   pour tout lecteur : laissé, sans avertissement.
+3. **Excel ne signale plus le texte écrit exprès.** Vérifié dans
+   Excel 16, piloté par COM : une cellule de texte qu'Excel sait lire
+   comme un nombre porte l'indicateur « nombre stocké sous forme de
+   texte ». `VALUE("(29.19)")` y vaut -29,19 : la conversion proposée
+   change donc le signe d'une erreur type. Étaient touchés les erreurs
+   types du dessous, les valeurs en notation scientifique, un modèle
+   nommé « (1) », un niveau « 2020 » en en-tête et les en-têtes « 1 » à
+   « 5 » de `table_battery()`. Les en-têtes sont déjà signalés dans la
+   0.14.1 (reproduit sur le tag). Chaque écrivain Excel appelle
+   `.xl_ignore_text_numbers()` une fois par feuille, juste avant
+   d'enregistrer, sur la plage des cellules écrites. Les cellules
+   restent du texte. La fonction d'openxlsx2 est exportée depuis sa
+   version 1.5. Une version plus ancienne écrit le classeur comme avant,
+   sans version minimale dans `DESCRIPTION` : masquer un triangle ne
+   justifie pas d'imposer une mise à jour.
+
+Un cas voisin est corrigé du même coup. Dans une colonne sans aucune
+décimale, un marqueur d'un seul signe se plaçait dans la colonne des
+unités des autres cellules.
+
+Écarté : écrire l'erreur type du dessous comme un nombre qu'un format
+affiche entre parenthèses. C'est un comportement nouveau, qui touche les
+formats de toute la colonne et demande la valeur typée de la ligne du
+dessous. Qui veut des nombres a `se_layout = "column"`. À proposer si un
+utilisateur le demande.
+
+L'effet de la règle de casse sur un libellé de bloc (« Logit: zero
+hurdle, … ») reste tel quel, voir l'ADR de la casse. La question a été
+posée à Amal avec celle du format de nombre. Sans réponse de sa part,
+les deux recommandations sont gardées.
+
+Taille : `R/` +254/−100 dans dix fichiers, dont une quarantaine de
+lignes déplacées dans `render_regression_table()`. Tests : +393/−12.
+
+Vérification, par exécution. Le main contre l'arbre du lot, cellule par
+cellule, sur 44 cas : identique sous `stars = TRUE` pour dix-huit types
+de tableaux, identique sous `big_mark` dans la console, tinytable, gt,
+flextable et une pile. Les deux seules différences sont celles du cas
+voisin. Un test épingle l'invariant dont dépend la lecture des
+marqueurs, un marqueur par ligne du corps aligné, pour ces dix-huit
+types. Scan de 31 classeurs dans Excel, toutes familles comprises :
+aucune cellule signalée sans être ignorée. Lire la plage écrite coûte
+0,6 s pour une feuille de 30 000 lignes.
+
+Vu au passage et corrigé : un test de `table_continuous_lm` échouait au
+hasard quand le nom du dossier temporaire de R contenait « CI ».
+
+Commits : `f09f4609` (alignement), `fa7a60f7` (Excel), `ba961f40` (test
+instable), `9c370977` (NEWS).
+
+Barrière du 2026-12-11 sur `9c370977`, arbres inchangés du début à la
+fin : suite de 354 fichiers sans échec ni erreur (62 353 attentes), check
 fidèle à 0 erreur, 0 avertissement et 0 NOTE, fichiers Stan, balayages
 et fichiers de rendu hors CI sans échec.
