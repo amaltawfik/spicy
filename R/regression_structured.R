@@ -2886,10 +2886,14 @@ build_structured_body <- function(
     # part, their space in the place of the mark.
     core <- sub(" \\([^()]*\\)$", "", v)
     pos <- regexpr(decimal_mark, core, fixed = TRUE)
-    if (pos < 0L && isTRUE(split[i]) && grepl("[0-9]", v)) {
+    if (pos < 0L && .pad_split_cell(v, split[i])) {
       core <- regmatches(v, regexpr("^[^0-9]*[0-9]+", v))
       lhs[i] <- core
       rhs[i] <- substring(v, nchar(core) + 2L)
+    } else if (pos < 0L && .is_starred_int(core)) {
+      # An integer with its stars: the stars after the units.
+      lhs[i] <- sub(.STAR_SUFFIX, "", core)
+      rhs[i] <- substring(v, nchar(lhs[i]) + 2L)
     } else if (pos < 0L) {
       # No decimal mark -- integer-only or special token.
       lhs[i] <- core
@@ -2947,9 +2951,13 @@ build_structured_body <- function(
       pad_marks(i)
     )
     pad_rhs <- strrep(fig_space, max_rhs - nchar(rhs[i]))
-    if (pos < 0L && isTRUE(split[i]) && grepl("[0-9]", v)) {
-      # A split cell: the sign after its first number in the place of
-      # the mark.
+    if (
+      pos < 0L &&
+        (.pad_split_cell(v, split[i]) ||
+          .is_starred_int(sub(" \\([^()]*\\)$", "", v)))
+    ) {
+      # A split cell, or an integer with its stars: the sign after its
+      # first number in the place of the mark.
       slot <- substr(v, nchar(lhs[i]) + 1L, nchar(lhs[i]) + 1L)
       col_vals[i] <- paste0(pad_lhs, lhs[i], slot, rhs[i], pad_rhs)
     } else if (pos < 0L) {
@@ -2963,6 +2971,9 @@ build_structured_body <- function(
   }
   col_vals
 }
+
+# A statistic below its estimate (`split`) with a number in it.
+.pad_split_cell <- function(v, split) isTRUE(split) && grepl("[0-9]", v)
 
 # Derive a fully-formatted CHAR body (data.frame) from the structured
 # typed body. Used by engines (flextable) whose native APIs are too

@@ -817,6 +817,23 @@ safe_glyph_width <- function(x) {
 }
 
 
+# The units of an integer: its digits, with the thousands separators of
+# the style between groups of three ("14,691", "14 691").
+.INT_RUN <- "[0-9]+([,. \u00A0\u202F\u2009'][0-9]{3})*"
+
+# The stars after a number: signs that are neither a digit, a letter, a
+# space nor a percent sign.
+.STAR_SUFFIX <- "[^0-9%[:alnum:][:space:]]+$"
+
+# An integer with its stars, "147***" or "14,691***" (`digits = 0` with
+# `stars`), a minus sign before it (ASCII or U+2212). The console
+# (`decimal_align_strings()`) and the engines (`.pad_decimal_cells()`)
+# read it alike: the stars count after the units, as the decimals of a
+# number, so that its units fall under those of the other cells.
+.is_starred_int <- function(x) {
+  grepl(paste0("^[-\u2212]?", .INT_RUN, .STAR_SUFFIX), x)
+}
+
 # so it is robust to formats like "<.001", "f^2 = 0.18 [0.07, 0.30]",
 # and any decimal_mark.
 #
@@ -862,6 +879,14 @@ decimal_align_strings <- function(
   # the number, "12 (1, 29)". The mark is looked for before them, and
   # they count on the right, their space in the place of the mark.
   core <- if (isTRUE(df_suffix)) sub(" \\([^()]*\\)$", "", values) else values
+  # An integer with its stars in a regression table ("147***", `digits =
+  # 0`, `.is_starred_int()`): the stars count after the units, as the
+  # decimals of a number do. Only the regression tables (`df_suffix`): the
+  # descriptive tables keep their cells as they are.
+  starred <- isTRUE(df_suffix) &
+    .is_starred_int(core) &
+    !grepl(decimal_mark, core, fixed = TRUE)
+  core[starred] <- sub(.STAR_SUFFIX, "", core[starred])
   # `split_number` (the statistics set under their estimate, `se_layout` /
   # `ci_layout = "below"`): a marked cell with no decimal mark, "(36)" or
   # "[-204, -58]", ends its integer part with its first number, and the
@@ -930,7 +955,7 @@ decimal_align_strings <- function(
           return(paste0(
             pad_left(i),
             v,
-            strrep(pad_char, max(sfx[split]) - sfx[i])
+            strrep(pad_char, max(0L, max(sfx[split]) - sfx[i]))
           ))
         }
         return(paste0(pad_left(i), v))
