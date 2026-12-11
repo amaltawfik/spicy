@@ -731,19 +731,19 @@ effects are those of the mean submodel.</p>
 who is observed. The second is the regression of interest, estimated on
 those who are. The two error terms may be correlated, and the model
 estimates that correlation. The example is the one of the help of
-<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection()</a></code>: the wage of 753 married women
+<code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection()</a></code>: the wage of 753 married women
 (<code>Mroz87</code>), of whom 428 were in the labor force and have a
 wage.</p>
-<p><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection()</a></code> estimates the model by maximum likelihood,
-<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit()</a></code> by the two-step method. Family income is counted
+<p><code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection()</a></code> estimates the model by maximum likelihood,
+<code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">heckit()</a></code> by the two-step method. Family income is counted
 in thousands of dollars here, and the tables show three decimals.</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"Mroz87"</span>, package <span class="op">=</span> <span class="st">"sampleSelection"</span><span class="op">)</span></span>
 <span><span class="va">Mroz87</span><span class="op">$</span><span class="va">kids</span> <span class="op">&lt;-</span> <span class="va">Mroz87</span><span class="op">$</span><span class="va">kids5</span> <span class="op">+</span> <span class="va">Mroz87</span><span class="op">$</span><span class="va">kids618</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
 <span><span class="va">Mroz87</span><span class="op">$</span><span class="va">faminc</span> <span class="op">&lt;-</span> <span class="va">Mroz87</span><span class="op">$</span><span class="va">faminc</span> <span class="op">/</span> <span class="fl">1000</span></span>
-<span><span class="va">fit_ml</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">faminc</span> <span class="op">+</span> <span class="va">kids</span> <span class="op">+</span> <span class="va">educ</span>,</span>
+<span><span class="va">fit_ml</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">faminc</span> <span class="op">+</span> <span class="va">kids</span> <span class="op">+</span> <span class="va">educ</span>,</span>
 <span>                    <span class="va">wage</span> <span class="op">~</span> <span class="va">exper</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">exper</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">city</span>, data <span class="op">=</span> <span class="va">Mroz87</span><span class="op">)</span></span>
-<span><span class="va">fit_2s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">faminc</span> <span class="op">+</span> <span class="va">kids</span> <span class="op">+</span> <span class="va">educ</span>,</span>
+<span><span class="va">fit_2s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">heckit</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">faminc</span> <span class="op">+</span> <span class="va">kids</span> <span class="op">+</span> <span class="va">educ</span>,</span>
 <span>                 <span class="va">wage</span> <span class="op">~</span> <span class="va">exper</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">exper</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">city</span>, data <span class="op">=</span> <span class="va">Mroz87</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_ml</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Heckman selection model: wage</span></span></span>
@@ -849,7 +849,7 @@ values.</p>
 <span><span class="co">#&gt; invMillsRatio -1.09761942 1.26598561 -0.8670078 3.862188e-01</span></span>
 <span><span class="co">#&gt; sigma          3.20006428         NA         NA           NA</span></span>
 <span><span class="co">#&gt; rho           -0.34299918         NA         NA           NA</span></span></code></pre></div>
-<p>The help of <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection()</a></code> states what these models assume:
+<p>The help of <code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection()</a></code> states what these models assume:
 “a known (multivariate normal) distribution of error terms”. It adds
 that “standard errors tend to be large without a strong exclusion
 restriction”, that is, without a variable that enters the selection
@@ -902,7 +902,7 @@ here, as ρ suggested.</p>
 <p>Two models estimated by maximum likelihood are compared by a
 likelihood-ratio test.</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_ml0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">faminc</span> <span class="op">+</span> <span class="va">kids</span> <span class="op">+</span> <span class="va">educ</span>,</span>
+<code class="sourceCode R"><span><span class="va">fit_ml0</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">age</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">faminc</span> <span class="op">+</span> <span class="va">kids</span> <span class="op">+</span> <span class="va">educ</span>,</span>
 <span>                     <span class="va">wage</span> <span class="op">~</span> <span class="va">exper</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">exper</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">+</span> <span class="va">educ</span>, data <span class="op">=</span> <span class="va">Mroz87</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="st">"Without city"</span> <span class="op">=</span> <span class="va">fit_ml0</span>, <span class="st">"With city"</span> <span class="op">=</span> <span class="va">fit_ml</span><span class="op">)</span>,</span>
 <span>                 nested <span class="op">=</span> <span class="cn">TRUE</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span>, <span class="st">"p"</span><span class="op">)</span>, digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
@@ -954,7 +954,7 @@ which has no likelihood.</p>
 <p>When the outcome is binary, its equation is a probit too, which the
 title and the note state, and the model has no σ.</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">fit_bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">kids5</span> <span class="op">+</span> <span class="va">kids618</span> <span class="op">+</span> <span class="va">nwifeinc</span>,</span>
+<code class="sourceCode R"><span><span class="va">fit_bin</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">lfp</span> <span class="op">~</span> <span class="va">educ</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">kids5</span> <span class="op">+</span> <span class="va">kids618</span> <span class="op">+</span> <span class="va">nwifeinc</span>,</span>
 <span>                     <span class="va">wage</span> <span class="op">&gt;=</span> <span class="fl">5</span> <span class="op">~</span> <span class="va">educ</span>, data <span class="op">=</span> <span class="va">Mroz87</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_bin</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Heckman selection model (binary outcome): wage &gt;= 5</span></span></span>
@@ -981,14 +981,14 @@ title and the note state, and the model has no σ.</p>
 <div class="section level3">
 <h3 id="treatment-effects-models">Treatment-effects models<a class="anchor" aria-label="anchor" href="#treatment-effects-models"></a>
 </h3>
-<p><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">treatReg()</a></code> estimates the effect of a binary treatment
+<p><code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">treatReg()</a></code> estimates the effect of a binary treatment
 that the units choose. The outcome is observed for everyone, and the
 equation under <code>Selection</code> is that of the treatment. The
 example takes the college attendance of the wife and the logarithm of
 the family income.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Mroz87</span><span class="op">$</span><span class="va">college</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/trimws.html" class="external-link">trimws</a></span><span class="op">(</span><span class="va">Mroz87</span><span class="op">$</span><span class="va">wifecoll</span><span class="op">)</span> <span class="op">==</span> <span class="st">"TRUE"</span></span>
-<span><span class="va">fit_tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">treatReg</a></span><span class="op">(</span><span class="va">college</span> <span class="op">~</span> <span class="va">motheduc</span> <span class="op">+</span> <span class="va">fatheduc</span> <span class="op">+</span> <span class="va">age</span>,</span>
+<span><span class="va">fit_tr</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">treatReg</a></span><span class="op">(</span><span class="va">college</span> <span class="op">~</span> <span class="va">motheduc</span> <span class="op">+</span> <span class="va">fatheduc</span> <span class="op">+</span> <span class="va">age</span>,</span>
 <span>                   <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">faminc</span><span class="op">)</span> <span class="op">~</span> <span class="va">college</span> <span class="op">+</span> <span class="va">huseduc</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">city</span>,</span>
 <span>                   data <span class="op">=</span> <span class="va">Mroz87</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_tr</span><span class="op">)</span></span>
@@ -1067,7 +1067,7 @@ table of one outcome cannot show it, and it is refused.</p>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">s</span>  <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">z</span> <span class="op">+</span> <span class="va">e</span><span class="op">[</span>, <span class="fl">1</span><span class="op">]</span> <span class="op">&gt;</span> <span class="fl">0</span></span>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">y1</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">x1</span> <span class="op">+</span> <span class="va">e</span><span class="op">[</span>, <span class="fl">2</span><span class="op">]</span></span>
 <span><span class="va">sim</span><span class="op">$</span><span class="va">y2</span> <span class="op">&lt;-</span> <span class="va">sim</span><span class="op">$</span><span class="va">x2</span> <span class="op">+</span> <span class="va">e</span><span class="op">[</span>, <span class="fl">3</span><span class="op">]</span></span>
-<span><span class="va">fit_t5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">s</span> <span class="op">~</span> <span class="va">z</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">sim</span><span class="op">)</span></span>
+<span><span class="va">fit_t5</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">selection</a></span><span class="op">(</span><span class="va">s</span> <span class="op">~</span> <span class="va">z</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">y1</span> <span class="op">~</span> <span class="va">x1</span>, <span class="va">y2</span> <span class="op">~</span> <span class="va">x2</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">sim</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_t5</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> A tobit-5 `selection` fit is not supported by `table_regression()`.</span></span>
@@ -1116,23 +1116,23 @@ first table as a gt object, with odds ratios.</p>
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Linear <span class="op">=</span> <span class="va">fit_glm</span>, GAM <span class="op">=</span> <span class="va">fit_gam</span><span class="op">)</span>,</span>
 <span>                                 exponentiate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>                                 show_intercept <span class="op">=</span> <span class="cn">FALSE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpKJGQag-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpKJGQag-1 table {
+<div id="spicy-gt-RtmpTCENYk-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpTCENYk-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpKJGQag-1 thead, #spicy-gt-RtmpKJGQag-1 tbody, #spicy-gt-RtmpKJGQag-1 tfoot, #spicy-gt-RtmpKJGQag-1 tr, #spicy-gt-RtmpKJGQag-1 td, #spicy-gt-RtmpKJGQag-1 th {
+#spicy-gt-RtmpTCENYk-1 thead, #spicy-gt-RtmpTCENYk-1 tbody, #spicy-gt-RtmpTCENYk-1 tfoot, #spicy-gt-RtmpTCENYk-1 tr, #spicy-gt-RtmpTCENYk-1 td, #spicy-gt-RtmpTCENYk-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpKJGQag-1 p {
+#spicy-gt-RtmpTCENYk-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_table {
+#spicy-gt-RtmpTCENYk-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1158,12 +1158,12 @@ first table as a gt object, with odds ratios.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_caption {
+#spicy-gt-RtmpTCENYk-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_title {
+#spicy-gt-RtmpTCENYk-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1175,7 +1175,7 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_subtitle {
+#spicy-gt-RtmpTCENYk-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1187,7 +1187,7 @@ first table as a gt object, with odds ratios.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_heading {
+#spicy-gt-RtmpTCENYk-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1199,13 +1199,13 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_bottom_border {
+#spicy-gt-RtmpTCENYk-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_col_headings {
+#spicy-gt-RtmpTCENYk-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1220,7 +1220,7 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_col_heading {
+#spicy-gt-RtmpTCENYk-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1240,7 +1240,7 @@ first table as a gt object, with odds ratios.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpTCENYk-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1252,15 +1252,15 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpTCENYk-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpTCENYk-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_column_spanner {
+#spicy-gt-RtmpTCENYk-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1272,11 +1272,11 @@ first table as a gt object, with odds ratios.</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_spanner_row {
+#spicy-gt-RtmpTCENYk-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_group_heading {
+#spicy-gt-RtmpTCENYk-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1302,7 +1302,7 @@ first table as a gt object, with odds ratios.</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_empty_group_heading {
+#spicy-gt-RtmpTCENYk-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1317,15 +1317,15 @@ first table as a gt object, with odds ratios.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpTCENYk-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpTCENYk-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_row {
+#spicy-gt-RtmpTCENYk-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1344,7 +1344,7 @@ first table as a gt object, with odds ratios.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_stub {
+#spicy-gt-RtmpTCENYk-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1357,7 +1357,7 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_stub_row_group {
+#spicy-gt-RtmpTCENYk-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1371,15 +1371,15 @@ first table as a gt object, with odds ratios.</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_row_group_first td {
+#spicy-gt-RtmpTCENYk-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_row_group_first th {
+#spicy-gt-RtmpTCENYk-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_summary_row {
+#spicy-gt-RtmpTCENYk-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1389,16 +1389,16 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_first_summary_row {
+#spicy-gt-RtmpTCENYk-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpTCENYk-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_last_summary_row {
+#spicy-gt-RtmpTCENYk-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1408,7 +1408,7 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_grand_summary_row {
+#spicy-gt-RtmpTCENYk-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1418,7 +1418,7 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpTCENYk-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1428,7 +1428,7 @@ first table as a gt object, with odds ratios.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpTCENYk-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1438,11 +1438,11 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_striped {
+#spicy-gt-RtmpTCENYk-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_table_body {
+#spicy-gt-RtmpTCENYk-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1451,7 +1451,7 @@ first table as a gt object, with odds ratios.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_footnotes {
+#spicy-gt-RtmpTCENYk-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1465,7 +1465,7 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_footnote {
+#spicy-gt-RtmpTCENYk-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1474,7 +1474,7 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_sourcenotes {
+#spicy-gt-RtmpTCENYk-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1488,7 +1488,7 @@ first table as a gt object, with odds ratios.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_sourcenote {
+#spicy-gt-RtmpTCENYk-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1496,112 +1496,112 @@ first table as a gt object, with odds ratios.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_left {
+#spicy-gt-RtmpTCENYk-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_center {
+#spicy-gt-RtmpTCENYk-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_right {
+#spicy-gt-RtmpTCENYk-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_font_normal {
+#spicy-gt-RtmpTCENYk-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_font_bold {
+#spicy-gt-RtmpTCENYk-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_font_italic {
+#spicy-gt-RtmpTCENYk-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_super {
+#spicy-gt-RtmpTCENYk-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_footnote_marks {
+#spicy-gt-RtmpTCENYk-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_asterisk {
+#spicy-gt-RtmpTCENYk-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_indent_1 {
+#spicy-gt-RtmpTCENYk-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_indent_2 {
+#spicy-gt-RtmpTCENYk-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_indent_3 {
+#spicy-gt-RtmpTCENYk-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_indent_4 {
+#spicy-gt-RtmpTCENYk-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_indent_5 {
+#spicy-gt-RtmpTCENYk-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .katex-display {
+#spicy-gt-RtmpTCENYk-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpTCENYk-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_sourcenote {
+#spicy-gt-RtmpTCENYk-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_sourcenote {
+#spicy-gt-RtmpTCENYk-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpTCENYk-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpTCENYk-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpKJGQag-1 .gt_spanner_row {
+#spicy-gt-RtmpTCENYk-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpTCENYk-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_col_heading {
+#spicy-gt-RtmpTCENYk-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpTCENYk-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_column_spanner {
+#spicy-gt-RtmpTCENYk-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpTCENYk-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1610,12 +1610,12 @@ first table as a gt object, with odds ratios.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpKJGQag-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpTCENYk-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpKJGQag-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpTCENYk-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

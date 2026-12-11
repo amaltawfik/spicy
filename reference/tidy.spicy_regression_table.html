@@ -140,9 +140,11 @@ hypothesis of the partial rows' test, <code>"II"</code> or <code>"III"</code> (t
 single-outcome models. <code>exponentiated</code> is <code>TRUE</code> on the rows whose
 <code>estimate</code>, <code>std.error</code> and interval are exponentiated (<code>exponentiate = TRUE</code> on a model with a log or logit link: odds, rate, hazard ratios),
 <code>FALSE</code> on every other row, so that a table mixing scales says which is
-which. Reference-row placeholders (factor reference
+which. Under <code>p_adjust</code>, <code>p.value</code> is adjusted and <code>p_unadjusted</code>,
+after it, holds the p-value before the adjustment; without
+<code>p_adjust</code> the column is absent. Reference-row placeholders (factor reference
 levels) and singular coefficients (NA estimates) are dropped. Columns:
-<code>model_id, outcome, outcome_level, term, estimate_type, estimate, std.error, conf.low, conf.high, statistic, df, df.residual, p.value, test_type, is_intercept, factor_term, factor_level, partial_type, exponentiated</code>.</p>
+<code>model_id, outcome, outcome_level, term, estimate_type, estimate, std.error, conf.low, conf.high, statistic, df, df.residual, p.value, p_unadjusted (under </code>p_adjust<code>), test_type, is_intercept, factor_term, factor_level, partial_type, exponentiated</code>.</p>
 <p><code>glance()</code> returns one row per <code>(model_id, outcome)</code> with
 model-level statistics. Columns: <code>model_id, outcome, nobs, weighted_nobs, r.squared, adj.r.squared, omega2, sigma, rmse, f2, AIC, AICc, BIC, deviance, df.residual</code> (numeric –
 Satterthwaite-safe), <code>logLik, concordance, std.error.concordance</code>.

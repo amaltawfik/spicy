@@ -37,6 +37,7 @@ whichever defensible model you fit.
 | Continuous | the median or another quantile is the estimand | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | one model per quantile; effects are quantile-specific |
 | Binary | independent observations | `glm(family = binomial())` | OR via `exponentiate`; add `"ame"` for probability effects |
 | Binary | overdispersed grouped binomial data | `glm(family = quasibinomial())` |  |
+| Binary | separation, or few events | [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html) (or `flic()` / `flac()`), or `glm(method = brglm2::brglmFit)` | Firth’s penalized likelihood; profile penalized-likelihood tests for `logistf` |
 | Ordered categories | a Likert scale, severity grades | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) or [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | thresholds render as a labeled block; AME per category; `clm()` also fits partial proportional odds |
 | Ordered categories | clustered or repeated measures | [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) or `glmmTMB::glmmTMB(family = glmmTMB::ordinal())` | thresholds and random effects as labeled blocks; Wald only, no AME |
 | Unordered categories | 3+ nominal outcomes | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html); [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) for alternative-specific predictors | outcome categories render as column groups |
@@ -110,6 +111,10 @@ to get it as a data frame.
 | Linear and generalized linear | `lm` | [`stats::lm()`](https://rdrr.io/r/stats/lm.html) | yes | \- | \- | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
 |  | `glm` | [`stats::glm()`](https://rdrr.io/r/stats/glm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 |  | `negbin` | [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) | yes | IRR | \- | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
+|  | `brglmFit` | [`brglm2::brglmFit()`](https://rdrr.io/pkg/brglm2/man/brglmFit.html) | yes | OR / IRR / RR / MR (link) | \- | classical |
+|  | `logistf` | [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html) | yes | OR | \- | classical |
+|  | `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | no | OR | \- | classical |
+|  | `flac` | [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) | yes | OR | \- | classical |
 |  | `rlm` | [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) | yes | \- | \- | classical |
 |  | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
 | Robust, IV, quantile, panel | `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- | classical (the fit’s own) |
@@ -140,7 +145,7 @@ to get it as a data frame.
 | Population-averaged (GEE) | `geeglm` | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical (the fit’s own) |
 | Additive, proportions, selection | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
 |  | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
-|  | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
+|  | `selection` | [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html) | no | \- | Error terms | classical |
 | rms | `ols` | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) | yes | \- | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `lrm` | [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) | yes (per category for an ordinal outcome) | OR | Thresholds (ordinal outcome) | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `Glm` | [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) | yes | link-dependent | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
@@ -193,6 +198,10 @@ values of `vcov` each class accepts come from the same registry:
 | Linear and generalized linear | `lm` | classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife |
 |  | `glm` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
 |  | `negbin` | classical, HC0-HC5, CR0-CR3, bootstrap, jackknife |
+|  | `brglmFit` | classical |
+|  | `logistf` | classical |
+|  | `flic` | classical |
+|  | `flac` | classical |
 |  | `rlm` | classical |
 |  | `nls` | classical |
 | Robust, IV, quantile, panel | `lm_robust` | classical (the fit’s own) |
@@ -293,8 +302,14 @@ profile CIs on request),
 [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html) (with opt-in
 `theta` / `alpha` dispersion statistics),
 [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html),
-[`stats::nls`](https://rdrr.io/r/stats/nls.html). Start with
-[*Publication-ready regression
+[`stats::nls`](https://rdrr.io/r/stats/nls.html), and two engines of
+Firth’s penalized logistic regression:
+[`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html)
+with its `flic()` and `flac()` corrections, which keep the profile
+penalized-likelihood tests of the fit, and the bias-reduced glm of
+[`brglm2::brglmFit`](https://rdrr.io/pkg/brglm2/man/brglmFit.html),
+titled by its `type`, without fit statistics of a likelihood it does not
+maximize. Start with [*Publication-ready regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md)
 and [*Categorical
 predictors*](https://amaltawfik.github.io/spicy/articles/categorical-predictors.md).
@@ -405,9 +420,10 @@ freedom and the p-value of the approximate test of each term),
 (odds ratios on the logit mean link under `exponentiate`; a precision
 submodel as a `Precision` block, a constant precision as the opt-in
 `phi` fit statistic), and
-[`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
-[`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) and
-[`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+[`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+[`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+and
+[`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
 (a row per equation under each variable, and σ, ρ and the inverse Mills
 ratio in an `Error terms` block). See [*Additive, beta and selection
 regression
@@ -439,7 +455,7 @@ table_regression(fit)
 #> Error in `table_regression()`:
 #> ! Some `models` are not supported by `table_regression()`.
 #> Position 1: `loess` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues
-#> ℹ Supported model classes: lm, glm, negbin, rlm, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, lmerMod, glmerMod, glmmTMB, lme, gls, polr, clm, clmm, multinom, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
+#> ℹ Supported model classes: lm, glm, negbin, brglmFit, logistf, flic, flac, rlm, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, lmerMod, glmerMod, glmmTMB, lme, gls, polr, clm, clmm, multinom, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
 #> ℹ `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.
 ```
 
@@ -487,25 +503,25 @@ or cite:
 
 subset(table_regression_models(), family == "Survival")
 #>      family       class                  engine                    ame                 exponentiate
-#> 24 Survival       coxph       survival::coxph()       RMST / risk diff                           HR
-#> 25 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)
-#> 26 Survival         cph              rms::cph()                     no                           HR
-#> 27 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)
+#> 28 Survival       coxph       survival::coxph()       RMST / risk diff                           HR
+#> 29 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)
+#> 30 Survival         cph              rms::cph()                     no                           HR
+#> 31 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)
 #>                     blocks                                                       vcov
-#> 24                       -                                             classical, CR0
-#> 25                       -                                             classical, CR1
-#> 26                       - classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 27 distribution parameters                                                  classical
-#>                                          df   fit_stats_default
-#> 24 Inf, number, clusters (vcov by clusters) nobs, n_events, aic
-#> 25 Inf, number, clusters (vcov by clusters)           nobs, aic
-#> 26 Inf, number, clusters (vcov by clusters) nobs, n_events, aic
-#> 27                              Inf, number           nobs, aic
+#> 28                       -                                             classical, CR0
+#> 29                       -                                             classical, CR1
+#> 30                       - classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 31 distribution parameters                                                  classical
+#>                                          df ame_re   fit_stats_default
+#> 28 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic
+#> 29 Inf, number, clusters (vcov by clusters)      -           nobs, aic
+#> 30 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic
+#> 31                              Inf, number      -           nobs, aic
 #>                                               fit_stats
-#> 24 nobs, n_events, aic, aicc, bic, log_lik, concordance
-#> 25     nobs, sigma (no strata), aic, aicc, bic, log_lik
-#> 26              nobs, n_events, aic, aicc, bic, log_lik
-#> 27                        nobs, aic, aicc, bic, log_lik
+#> 28 nobs, n_events, aic, aicc, bic, log_lik, concordance
+#> 29     nobs, sigma (no strata), aic, aicc, bic, log_lik
+#> 30              nobs, n_events, aic, aicc, bic, log_lik
+#> 31                        nobs, aic, aicc, bic, log_lik
 ```
 
 Each family has a help page of its own, listed on

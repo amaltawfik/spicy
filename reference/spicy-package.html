@@ -165,6 +165,8 @@ Excel workbook, and its PDF), since 0.14.0</p></li>
 <code>table_regression(layout = "stacked")</code>, since 0.15.0</p></li>
 <li><p>One exposure across several outcomes:
 <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>, since 0.15.0</p></li>
+<li><p>One family of p-values over several tables:
+<code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>, since 0.15.0</p></li>
 </ul><p><strong>Internal API</strong> (not part of the public surface; can change
 without notice – avoid calling directly from downstream code):</p><ul><li><p>ASCII rendering primitive: <code><a href="spicy_print_table.html">spicy_print_table()</a></code>
 (<code><a href="build_ascii_table.html">build_ascii_table()</a></code> is no longer exported)</p></li>
@@ -307,6 +309,9 @@ frame handed to a survey twin. The message names the function
 to use instead, or says how to work on the data of the design.</p></li>
 <li><p><code>spicy_missing_pkg</code> – a Suggests dependency
 is required by the requested operation but not installed.</p></li>
+<li><p><code>spicy_outdated_pkg</code> – that dependency is installed
+in a version older than the one spicy requires; the message
+names both. Signaled together with <code>spicy_missing_pkg</code>.</p></li>
 <li><p><code>spicy_missing_quarto</code> – <code><a href="code_book.html">code_book()</a></code> was asked
 for a PDF, and Quarto 1.7 or later, which compiles it, was
 not found.</p></li>
@@ -334,6 +339,24 @@ tables built in different languages, with different decimal
 marks or alignments, or under styles that format a cell
 differently. Signaled together with
 <code>spicy_invalid_input</code>.</p></li>
+<li><p><code>spicy_p_adjust_tables_method</code>,
+<code>spicy_p_adjust_tables_names</code>,
+<code>spicy_p_adjust_tables_too_few</code>,
+<code>spicy_p_adjust_tables_not_table</code>,
+<code>spicy_p_adjust_tables_has_p_adjust</code>,
+<code>spicy_p_adjust_tables_no_p</code> – <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>
+received a <code>method</code> that adjusts nothing, an unnamed or
+twice-named table, a single table, an argument that is no call
+to a table function of spicy, a call that sets <code>p_adjust</code>, or
+a table that shows no p-value. Signaled together with
+<code>spicy_invalid_input</code>.</p></li>
+<li><p><code>spicy_p_adjust_tables_failed</code> – a call of
+<code><a href="p_adjust_tables.html">p_adjust_tables()</a></code> failed; its error is the parent.</p></li>
+<li><p><code>spicy_p_adjust_tables_mismatch</code> – the raw p-values
+of a table of <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code> differ between the two
+evaluations of its call.</p></li>
+<li><p><code>spicy_p_adjust_tables_nested</code> – <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>
+was called while another call of it was building its tables.</p></li>
 <li><p><code>spicy_unsupported_class</code> – the model class has
 no regression-frame method, so <code><a href="table_regression.html">table_regression()</a></code>
 cannot render it.</p></li>
@@ -357,6 +380,33 @@ replacement. Signaled together with <code>spicy_invalid_input</code>
 so generic input handlers still catch it.</p></li>
 <li><p><code>spicy_bad_authors</code> – the <code>authors</code> argument of
 <code><a href="code_book.html">code_book()</a></code> has none of its accepted shapes. Signaled
+together with <code>spicy_invalid_input</code>.</p></li>
+<li><p><code>spicy_bad_groups</code> – the <code>groups</code> argument of
+<code><a href="code_book.html">code_book()</a></code> is not a named list, names a group twice, with an
+empty name or with the name of the heading of the variables in no
+group, holds a group that selects no variable, or places a
+variable in two groups. Signaled together with
+<code>spicy_invalid_input</code>.</p></li>
+<li><p><code>spicy_id_missing</code> – a column of the <code>id</code> of
+<code><a href="code_book.html">code_book()</a></code> is missing, or declared missing, on some rows; the
+message names them. Signaled together with
+<code>spicy_invalid_data</code>.</p></li>
+<li><p><code>spicy_id_duplicated</code> – two rows share the value of
+the <code>id</code> of <code><a href="code_book.html">code_book()</a></code>; the message gives the first values
+repeated. Signaled together with <code>spicy_invalid_data</code>.</p></li>
+<li><p><code>spicy_invalid_sheet_name</code> – <code>excel_sheet</code> is not a
+sheet name Excel accepts (empty, longer than 31 characters,
+holding one of <code>[ ] : * ? /</code>, a backslash or a control
+character such as a tab, starting or ending with an
+apostrophe, or <code>"History"</code>). Signaled together with
+<code>spicy_invalid_input</code>.</p></li>
+<li><p><code>spicy_file_locked</code> – the file at <code>excel_path</code>,
+<code>word_path</code> or <code>file</code> cannot be written: it is open in another
+program, or read-only.</p></li>
+<li><p><code>spicy_invalid_file</code> – <code>file</code> is not a path the table
+functions write (its extension is not <code>.html</code>, <code>.tex</code>, <code>.typ</code> or
+<code>.md</code>, its directory does not exist), or it is given with an
+<code>output</code> other than <code>"default"</code> or <code>"tinytable"</code>. Signaled
 together with <code>spicy_invalid_input</code>.</p></li>
 <li><p><code>spicy_label_collision</code> – a label a summary table
 adds (the row or column of missing values, the margin, a base
@@ -437,6 +487,10 @@ predictive-accuracy diagnostics miss their targets
 its optimizer did not converge. The table still shows the
 numbers the model object holds, and a footer note says
 what they are worth.</p></li>
+<li><p><code>spicy_ame_re_precision</code> – the marginal AME of a
+mixed model (<code>ame_re</code> of <code><a href="table_regression.html">table_regression()</a></code>) reached its
+largest number of quadrature nodes short of the precision
+sought: random effects too dispersed on the link scale.</p></li>
 <li><p><code>spicy_model_choice</code> – a defaulted modeling
 choice was made on the user's behalf and is disclosed
 (e.g., the linear probability model
@@ -449,8 +503,19 @@ and re-emitted under the spicy taxonomy.</p></li>
 compiling the PDF of <code><a href="code_book.html">code_book()</a></code>, which it still wrote;
 the condition carries its messages in <code>stderr</code>. Signaled
 together with <code>spicy_passthrough</code>.</p></li>
+<li><p><code>spicy_fit_warning</code> – a warning of the fitting
+function (<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code>coxph()</code>) raised while
+<code><a href="table_regression_uv.html">table_regression_uv()</a></code> or <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code> fitted
+its models, said once per table with the models that raised
+it; its message starts with the fitting function's own.
+Signaled together with <code>spicy_passthrough</code>.</p></li>
 <li><p><code>spicy_summary_failed</code> – <code><a href="varlist.html">varlist()</a></code> could not
 summarize one column; the rest of the table is fine.</p></li>
+<li><p><code>spicy_renamed_sheet</code> – <code>excel_append = TRUE</code> added
+the table to a workbook that already has a sheet of the
+<code>excel_sheet</code> typed, and wrote it on a sheet of that name
+followed by <code>" (2)"</code>, <code>" (3)"</code>, ...; the condition carries the
+name written in <code>sheet</code>.</p></li>
 <li><p><code>spicy_renamed_column</code> – a user data column or
 factor level collided with a spicy-internal name and was
 auto-renamed to preserve the data (emitted by

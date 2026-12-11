@@ -58,6 +58,17 @@ of the same call.
 
 ## Details
 
+`level` holds the level as the model names it, never the text the row
+displays. An interaction that a factor enters, or that has several rows
+(`poly(hp, 2):wt`), has the term as `variable` (`"hp:cyl"`) and the
+coefficient name as `level` (`"hp:cyl8"`), under
+`factor_layout = "flat"` too, where it has no header row; an interaction
+of numeric variables (`"hp:wt"`) has the coefficient name as `variable`
+and no `level`. The coefficient name of a row is so its `level` in an
+interaction, its `variable` on a coefficient row, and its `variable`
+followed by its `level` (`"cyl8"`) on a level row of a factor under the
+default contrasts.
+
 For one row per coefficient with the broom names, use `output = "long"`
 or
 [`tidy.spicy_regression_table()`](https://amaltawfik.github.io/spicy/reference/tidy.spicy_regression_table.md).

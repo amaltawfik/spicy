@@ -219,7 +219,7 @@ table_regression(
 #>  Adj. R²     │    0.71                    –                 
 #>  AIC         │ 2002.9                 2004.7                
 #> 
-#> Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. lm(weights = pw): Weights: pw. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 The two columns of coefficients are identical. The standard error of the

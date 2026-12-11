@@ -101,6 +101,9 @@ atomic tokens; see <code>show_columns</code> below.</p>
     <p>Each token = one displayed column.</p>
 <ul><li><p>Coefficient family: <code>"b"</code>, <code>"beta"</code> (standardized),
 <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code>.</p></li>
+<li><p>Adjusted p-value: <code>"p_adj"</code>, the p-value adjusted by
+<code>p_adjust</code>, beside the unadjusted one in <code>"p"</code>. It needs a
+<code>p_adjust</code> method.</p></li>
 <li><p>Degrees of freedom: <code>"df"</code>, those of each coefficient's t
 test, the <code>df</code> of <code>tidy()</code>. They can differ from row to row: the
 Satterthwaite df of a cluster-robust <code>vcov = "CR2"</code> or of an
@@ -163,66 +166,63 @@ reads the data the model's call names: if that data has changed
 since the fit, every cell of the model is left empty, with one
 warning. The degrees of freedom count the coefficients the term
 adds, so a term that adds none (an aliased term) has an empty
-cell.</p>
-<p></p><div class="sourceCode"><pre><code><span id="cb1-1"><a href="#cb1-1" tabindex="-1"></a>The test each model shows, by class, <span class="st">`</span><span class="at">partial_type</span><span class="st">`</span> and variance</span>
-<span id="cb1-2"><a href="#cb1-2" tabindex="-1"></a>(the note names it)<span class="sc">:</span></span>
-<span id="cb1-3"><a href="#cb1-3" tabindex="-1"></a>\itemize{</span>
-<span id="cb1-4"><a href="#cb1-4" tabindex="-1"></a>  \item <span class="st">`</span><span class="at">lm</span><span class="st">`</span>, <span class="st">`</span><span class="at">"partial_f"</span><span class="st">`</span><span class="sc">:</span> the classical F, from refits under</span>
-<span id="cb1-5"><a href="#cb1-5" tabindex="-1"></a>    Type II, from the sum<span class="sc">-</span>to<span class="sc">-</span>zero coefficients under Type III.</span>
-<span id="cb1-6"><a href="#cb1-6" tabindex="-1"></a>  \item <span class="st">`</span><span class="at">glm</span><span class="st">`</span> whose dispersion is fixed, <span class="st">`</span><span class="at">"partial_chi2"</span><span class="st">`</span><span class="sc">:</span> the</span>
-<span id="cb1-7"><a href="#cb1-7" tabindex="-1"></a>    likelihood ratio, from refits under Type II, from a refit on the</span>
-<span id="cb1-8"><a href="#cb1-8" tabindex="-1"></a>    sum<span class="sc">-</span>to<span class="sc">-</span>zero design under Type III.</span>
-<span id="cb1-9"><a href="#cb1-9" tabindex="-1"></a>  \item <span class="st">`</span><span class="at">glm</span><span class="st">`</span> whose dispersion is estimated, <span class="st">`</span><span class="at">"partial_f"</span><span class="st">`</span><span class="sc">:</span> the F</span>
-<span id="cb1-10"><a href="#cb1-10" tabindex="-1"></a>    of the deviance change over the dispersion, from the same</span>
-<span id="cb1-11"><a href="#cb1-11" tabindex="-1"></a>    refits under both types.</span>
-<span id="cb1-12"><a href="#cb1-12" tabindex="-1"></a>  \item <span class="st">`</span><span class="at">coxph</span><span class="st">`</span>, <span class="st">`</span><span class="at">survreg</span><span class="st">`</span>, <span class="st">`</span><span class="at">polr</span><span class="st">`</span>, <span class="st">`</span><span class="at">"partial_chi2"</span><span class="st">`</span><span class="sc">:</span> the</span>
-<span id="cb1-13"><a href="#cb1-13" tabindex="-1"></a>    likelihood ratio under Type II, the Wald chi<span class="sc">-</span>square with the</span>
-<span id="cb1-14"><a href="#cb1-14" tabindex="-1"></a>    model<span class="st">'s variance under Type III.</span></span>
-<span id="cb1-15"><a href="#cb1-15" tabindex="-1"></a><span class="st">  \item Mixed-effects models, `"partial_chi2"`: the Wald</span></span>
-<span id="cb1-16"><a href="#cb1-16" tabindex="-1"></a><span class="st">    chi-square under both types.</span></span>
-<span id="cb1-17"><a href="#cb1-17" tabindex="-1"></a><span class="st">  \item Every class, under a robust or cluster-robust variance (the</span></span>
-<span id="cb1-18"><a href="#cb1-18" tabindex="-1"></a><span class="st">    `vcov` argument, or a `coxph` or `survreg` fit with `cluster`</span></span>
-<span id="cb1-19"><a href="#cb1-19" tabindex="-1"></a><span class="st">    or `robust = TRUE`): the Wald test with that variance under</span></span>
-<span id="cb1-20"><a href="#cb1-20" tabindex="-1"></a><span class="st">    both types, the chi-square </span><span class="sc">\e</span><span class="st">qn{W} for `"partial_chi2"` and</span></span>
-<span id="cb1-21"><a href="#cb1-21" tabindex="-1"></a><span class="st">    the F </span><span class="sc">\e</span><span class="st">qn{W / q} for `"partial_f"`. The Wald F is tested on</span></span>
-<span id="cb1-22"><a href="#cb1-22" tabindex="-1"></a><span class="st">    the distribution of the coefficient tests of the same model:</span></span>
-<span id="cb1-23"><a href="#cb1-23" tabindex="-1"></a><span class="st">    on </span><span class="sc">\e</span><span class="st">qn{(q, d)} when they are t tests on </span><span class="sc">\e</span><span class="st">qn{d} df (the</span></span>
-<span id="cb1-24"><a href="#cb1-24" tabindex="-1"></a><span class="st">    residual df, </span><span class="sc">\e</span><span class="st">qn{G - 1}, or the value of `df`), on</span></span>
-<span id="cb1-25"><a href="#cb1-25" tabindex="-1"></a><span class="st">    </span><span class="sc">\e</span><span class="st">qn{(q, \infty)}{(q, Inf)} when they are z tests. The Wald</span></span>
-<span id="cb1-26"><a href="#cb1-26" tabindex="-1"></a><span class="st">    chi-square keeps its </span><span class="sc">\e</span><span class="st">qn{\chi^2(q)}{chi-square(q)}</span></span>
-<span id="cb1-27"><a href="#cb1-27" tabindex="-1"></a><span class="st">    distribution, whatever `df`.</span></span>
-<span id="cb1-28"><a href="#cb1-28" tabindex="-1"></a><span class="st">  \item `lm`, and `glm` whose dispersion is estimated, under</span></span>
-<span id="cb1-29"><a href="#cb1-29" tabindex="-1"></a><span class="st">    `vcov = "CR0"` to `"CR3"` without `df`: the</span></span>
-<span id="cb1-30"><a href="#cb1-30" tabindex="-1"></a><span class="st">    coefficients are t tests on df of their own, and</span></span>
-<span id="cb1-31"><a href="#cb1-31" tabindex="-1"></a><span class="st">    `"partial_f"` is the approximate Hotelling'</span>s T<span class="sc">-</span><span class="fu">squared</span> (HTZ)</span>
-<span id="cb1-32"><a href="#cb1-32" tabindex="-1"></a>    test with cluster<span class="sc">-</span>robust df, equal to the t test of the</span>
-<span id="cb1-33"><a href="#cb1-33" tabindex="-1"></a>    coefficient when the term has one df. With <span class="st">`</span><span class="at">df</span><span class="st">`</span>, it is the</span>
-<span id="cb1-34"><a href="#cb1-34" tabindex="-1"></a>    Wald F on \eqn{(q, df)}.</span>
-<span id="cb1-35"><a href="#cb1-35" tabindex="-1"></a>}</span>
-<span id="cb1-36"><a href="#cb1-36" tabindex="-1"></a>The variance<span class="sc">-</span>explained partials of an <span class="st">`</span><span class="at">lm</span><span class="st">`</span> keep the classical F</span>
-<span id="cb1-37"><a href="#cb1-37" tabindex="-1"></a>under a robust variance<span class="sc">:</span> they are functions of the sums of</span>
-<span id="cb1-38"><a href="#cb1-38" tabindex="-1"></a>squares, which the variance estimator does not change.</span>
-<span id="cb1-39"><a href="#cb1-39" tabindex="-1"></a>For the mixed models, <span class="st">`</span><span class="at">"partial_chi2"</span><span class="st">`</span> is the Wald chi<span class="sc">-</span>square</span>
-<span id="cb1-40"><a href="#cb1-40" tabindex="-1"></a>of the same hypothesis; see [table_regression_mixed]. Rendered as <span class="st">`</span><span class="at">value (df)</span><span class="st">`</span> to</span>
-<span id="cb1-41"><a href="#cb1-41" tabindex="-1"></a>disambiguate factor <span class="fu">terms</span> (k<span class="dv">-1</span> df) from numeric <span class="fu">terms</span> (<span class="dv">1</span> df),</span>
-<span id="cb1-42"><a href="#cb1-42" tabindex="-1"></a>and the partial F as <span class="st">`</span><span class="at">F (q, df)</span><span class="st">`</span> with both of its degrees of</span>
-<span id="cb1-43"><a href="#cb1-43" tabindex="-1"></a>freedom, <span class="st">`</span><span class="at">3.45 (2, 28)</span><span class="st">`</span>, as Stata and SAS report them<span class="sc">:</span> each cell</span>
-<span id="cb1-44"><a href="#cb1-44" tabindex="-1"></a>carries the residual df of its own model, and the note defines</span>
-<span id="cb1-45"><a href="#cb1-45" tabindex="-1"></a>the statistic only. The console and the rich <span class="fu">outputs</span> (tinytable,</span>
-<span id="cb1-46"><a href="#cb1-46" tabindex="-1"></a>gt, flextable, Word, the clipboard) print the test <span class="cf">in</span> one column</span>
-<span id="cb1-47"><a href="#cb1-47" tabindex="-1"></a>under the statistic<span class="st">'s header, and Excel writes the statistic as a</span></span>
-<span id="cb1-48"><a href="#cb1-48" tabindex="-1"></a><span class="st">number with its df in the number format (`0.00" (2, 28)"`).</span></span>
-<span id="cb1-49"><a href="#cb1-49" tabindex="-1"></a><span class="st">`output = "data.frame"` and [as_structured()] keep the statistic</span></span>
-<span id="cb1-50"><a href="#cb1-50" tabindex="-1"></a><span class="st">and its df as numbers, in the statistic'</span>s column, then</span>
-<span id="cb1-51"><a href="#cb1-51" tabindex="-1"></a><span class="st">`</span><span class="at">"&lt;column&gt;: df"</span><span class="st">`</span> and, <span class="cf">for</span> the F, <span class="st">`</span><span class="at">"&lt;column&gt;: residual df"</span><span class="st">`</span>.</span>
-<span id="cb1-52"><a href="#cb1-52" tabindex="-1"></a><span class="st">`</span><span class="at">tidy()</span><span class="st">`</span> has them <span class="cf">in</span> <span class="st">`</span><span class="at">df</span><span class="st">`</span> and <span class="st">`</span><span class="at">df.residual</span><span class="st">`</span>, and <span class="st">`</span><span class="at">inline()</span><span class="st">`</span> cites</span>
-<span id="cb1-53"><a href="#cb1-53" tabindex="-1"></a>the statistic alone. The test and the partial effect sizes belong</span>
-<span id="cb1-54"><a href="#cb1-54" tabindex="-1"></a>to the whole term<span class="sc">:</span> under the header row of a <span class="fu">factor</span> (the grouped</span>
-<span id="cb1-55"><a href="#cb1-55" tabindex="-1"></a><span class="st">`</span><span class="at">factor_layout</span><span class="st">`</span>) they are shown once, on that row, and the level</span>
-<span id="cb1-56"><a href="#cb1-56" tabindex="-1"></a>rows leave the cell empty. In the flat layout each level row</span>
-<span id="cb1-57"><a href="#cb1-57" tabindex="-1"></a>carries them. <span class="st">`</span><span class="at">tidy()</span><span class="st">`</span> and the long output keep them</span>
-<span id="cb1-58"><a href="#cb1-58" tabindex="-1"></a>on every level row, and <span class="st">`</span><span class="at">inline()</span><span class="st">`</span> reads them by the variable, or</span>
-<span id="cb1-59"><a href="#cb1-59" tabindex="-1"></a>by the variable and any of its levels.</span></code></pre><p></p></div></li>
+cell.
+The test each model shows, by class, <code>partial_type</code> and variance
+(the note names it):</p><ul><li><p><code>lm</code>, <code>"partial_f"</code>: the classical F, from refits under
+Type II, from the sum-to-zero coefficients under Type III.</p></li>
+<li><p><code>glm</code> whose dispersion is fixed, <code>"partial_chi2"</code>: the
+likelihood ratio, from refits under Type II, from a refit on the
+sum-to-zero design under Type III.</p></li>
+<li><p><code>glm</code> whose dispersion is estimated, <code>"partial_f"</code>: the F
+of the deviance change over the dispersion, from the same
+refits under both types.</p></li>
+<li><p><code>coxph</code>, <code>survreg</code>, <code>polr</code>, <code>"partial_chi2"</code>: the
+likelihood ratio under Type II, the Wald chi-square with the
+model's variance under Type III.</p></li>
+<li><p>Mixed-effects models, <code>"partial_chi2"</code>: the Wald
+chi-square under both types.</p></li>
+<li><p>Every class, under a robust or cluster-robust variance (the
+<code>vcov</code> argument, or a <code>coxph</code> or <code>survreg</code> fit with <code>cluster</code>
+or <code>robust = TRUE</code>): the Wald test with that variance under
+both types, the chi-square \(W\) for <code>"partial_chi2"</code> and
+the F \(W / q\) for <code>"partial_f"</code>. The Wald F is tested on
+the distribution of the coefficient tests of the same model:
+on \((q, d)\) when they are t tests on \(d\) df (the
+residual df, \(G - 1\), or the value of <code>df</code>), on
+\((q, \infty)\) when they are z tests. The Wald
+chi-square keeps its \(\chi^2(q)\)
+distribution, whatever <code>df</code>.</p></li>
+<li><p><code>lm</code>, and <code>glm</code> whose dispersion is estimated, under
+<code>vcov = "CR0"</code> to <code>"CR3"</code> without <code>df</code>: the
+coefficients are t tests on df of their own, and
+<code>"partial_f"</code> is the approximate Hotelling's T-squared (HTZ)
+test with cluster-robust df, equal to the t test of the
+coefficient when the term has one df. With <code>df</code>, it is the
+Wald F on \((q, df)\).</p></li>
+</ul><p>The variance-explained partials of an <code>lm</code> keep the classical F
+under a robust variance: they are functions of the sums of
+squares, which the variance estimator does not change.
+For the mixed models, <code>"partial_chi2"</code> is the Wald chi-square
+of the same hypothesis; see <a href="table_regression_mixed.html">table_regression_mixed</a>. Rendered as <code>value (df)</code> to
+disambiguate factor terms (k-1 df) from numeric terms (1 df),
+and the partial F as <code>F (q, df)</code> with both of its degrees of
+freedom, <code>3.45 (2, 28)</code>, as Stata and SAS report them: each cell
+carries the residual df of its own model, and the note defines
+the statistic only. The console and the rich outputs (tinytable,
+gt, flextable, Word, the clipboard) print the test in one column
+under the statistic's header, and Excel writes the statistic as a
+number with its df in the number format (<code>0.00" (2, 28)"</code>).
+<code>output = "data.frame"</code> and <code><a href="as_structured.html">as_structured()</a></code> keep the statistic
+and its df as numbers, in the statistic's column, then
+<code>"&lt;column&gt;: df"</code> and, for the F, <code>"&lt;column&gt;: residual df"</code>.
+<code>tidy()</code> has them in <code>df</code> and <code>df.residual</code>, and <code><a href="inline.html">inline()</a></code> cites
+the statistic alone. The test and the partial effect sizes belong
+to the whole term: under the header row of a factor (the grouped
+<code>factor_layout</code>) they are shown once, on that row, and the level
+rows leave the cell empty. In the flat layout each level row
+carries them. <code>tidy()</code> and the long output keep them
+on every level row, and <code><a href="inline.html">inline()</a></code> reads them by the variable, or
+by the variable and any of its levels.</p></li>
 <li><p>Variance explained per fit – <code>lm</code> only: <code>"r2"</code>,
 <code>"adj_r2"</code>. Like <code>"n"</code>, these are <em>per-fit</em> columns: they are
 populated by <code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens, where each
@@ -299,8 +299,8 @@ set to other than their default: <code>ci_level</code>, <code>ci_method</code>, 
 <code>at_time</code>, <code>standardized</code>, <code>exponentiate</code>, <code>ame_type</code>, <code>p_adjust</code>,
 <code>keep</code>, <code>drop</code>, <code>show_intercept</code>, <code>show_thresholds</code>,
 <code>show_components</code>, <code>intercept_position</code>, <code>factor_layout</code>,
-<code>reference_style</code>, <code>reference_label</code>, <code>fit_stats_layout</code>, <code>show_re</code>,
-<code>re_scale</code>, <code>re_columns</code>, <code>re_test</code>, <code>re_ci</code>, <code>stars</code>,
+<code>reference_style</code>, <code>reference_label</code>, <code>fit_stats_layout</code>, <code>ci_layout</code>,
+<code>se_layout</code>, <code>show_re</code>, <code>re_scale</code>, <code>re_columns</code>, <code>re_test</code>, <code>re_ci</code>, <code>stars</code>,
 <code>effect_size_digits</code>, and <code>vcov</code>, <code>cluster</code> and <code>boot_n</code> unless
 <code>nested = TRUE</code> (where a robust <code>vcov</code> gives the Wald change rows).
 An information criterion (AIC, BIC, deviance, ...) shown for models
@@ -532,6 +532,10 @@ tokens need
 <p><strong>Linear and generalized linear</strong></p><ul><li><p><code>lm</code>. Default: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"weighted_nobs"</code> (weighted fit), <code>"r2"</code>, <code>"adj_r2"</code>, <code>"omega2"</code>, <code>"sigma"</code>, <code>"rmse"</code>, <code>"f2"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>glm</code>. Default: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not quasi). Available: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson), <code>"pseudo_r2_nagelkerke"</code> (binomial, Poisson), <code>"pseudo_r2_tjur"</code> (binomial), <code>"r2_deviance"</code> (not binomial), <code>"sigma"</code>, <code>"rmse"</code>, <code>"aic"</code> (not quasi), <code>"aicc"</code> (not quasi), <code>"bic"</code> (not quasi), <code>"deviance"</code>, <code>"log_lik"</code> (not quasi).</p></li>
 <li><p><code>negbin</code>. Default: <code>"nobs"</code>, <code>"theta"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code>, <code>"pseudo_r2_nagelkerke"</code>, <code>"r2_deviance"</code>, <code>"theta"</code>, <code>"alpha"</code>, <code>"rmse"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
+<li><p><code>brglmFit</code>. Default: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code> (binomial logit, binary outcome, maximum likelihood), <code>"pseudo_r2_mcfadden"</code> (binomial or Poisson, maximum likelihood), <code>"r2_deviance"</code> (Gaussian, Gamma, maximum likelihood), <code>"aic"</code> (maximum likelihood). Available: <code>"nobs"</code>, <code>"pseudo_r2_mcfadden"</code> (binomial or Poisson, maximum likelihood), <code>"pseudo_r2_nagelkerke"</code> (binomial or Poisson, maximum likelihood), <code>"pseudo_r2_tjur"</code> (binomial), <code>"r2_deviance"</code> (not binomial, maximum likelihood), <code>"sigma"</code>, <code>"rmse"</code>, <code>"aic"</code> (maximum likelihood), <code>"aicc"</code> (maximum likelihood), <code>"bic"</code> (maximum likelihood), <code>"deviance"</code> (maximum likelihood), <code>"log_lik"</code> (maximum likelihood).</p></li>
+<li><p><code>logistf</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code>.</p></li>
+<li><p><code>flic</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code>.</p></li>
+<li><p><code>flac</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code>.</p></li>
 <li><p><code>rlm</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>nls</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 </ul><p><strong>Robust, IV, quantile, panel</strong></p><ul><li><p><code>lm_robust</code>. Default: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"fixed_effects"</code> (with fixed_effects =), <code>"within_r2"</code> (with fixed_effects =), <code>"n_groups"</code> (with fixed_effects =).</p></li>

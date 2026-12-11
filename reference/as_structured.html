@@ -158,16 +158,22 @@ association measure of <code><a href="table_categorical.html">table_categorical(
 no value (reference level, term absent from a model, factor
 header) is <code>NA</code>.</p></li>
 <li><p><code>body$.variable</code> – source variable of the row: the factor name on
-a factor header / level / reference row, the term otherwise, and
-the fit-statistic token (<code>"nobs"</code>, <code>"r2"</code>, <code>"fixed_effects"</code>,
-...) on a fit-statistic row.</p></li>
-<li><p><code>body$.level</code> – the factor level (or the absorbed factor of a
-fixed-effects block, or the grouping factor of a <code>"Groups (...)"</code>
-row, or the outcome category of a multinomial model's row under the
-header of its term); <code>NA</code> outside a factor.</p></li>
+a factor header / level / reference row, the interaction term
+(<code>"hp:cyl"</code>) on the header and rows of an interaction a factor
+enters or of several rows (an interaction block), the term
+otherwise, and the fit-statistic token (<code>"nobs"</code>, <code>"r2"</code>,
+<code>"fixed_effects"</code>, ...) on a fit-statistic row.</p></li>
+<li><p><code>body$.level</code> – the factor level as the model names it (or the
+coefficient name, <code>"hp:cyl8"</code>, on a row of an interaction block,
+or the absorbed factor of a fixed-effects block, or the grouping
+factor of a <code>"Groups (...)"</code> row, or the outcome category of a
+multinomial model's row under the header of its term); <code>NA</code>
+outside a factor.</p></li>
 <li><p><code>body$.row_role</code> – what the row <em>is</em>: <code>"coef"</code>,
 <code>"factor_header"</code>, <code>"level"</code>, <code>"reference"</code>, <code>"fit_stat"</code>,
-<code>"outcome"</code>, <code>"vc"</code> (variance component) in a regression table,
+<code>"outcome"</code>, <code>"vc"</code> (variance component), <code>"added"</code> (a row of
+<code>add_rows</code>, whose cells are text, in <code>display_cells</code>) in a
+regression table,
 plus <code>"summary"</code> (a row summarizing one variable), <code>"group"</code> (a
 row keyed by one level of <code>by</code>), <code>"missing"</code> (a row keyed by
 the <em>missing</em> value), <code>"none"</code> (the respondents who chose no
@@ -209,7 +215,13 @@ character vector as long as <code>body</code> holding the display string
 of each cell (<code>NA</code> where the number formats normally). A
 renderer must prefer it over the numeric value. The df columns of
 a term-level test carry <code>is_df = TRUE</code> in <code>col_meta</code>, so a renderer
-that prints <code>display_cells</code> can leave them out.</p></li>
+that prints <code>display_cells</code> can leave them out. Under <code>se_layout = "inline"</code> or <code>ci_layout = "inline"</code> in <code><a href="table_regression.html">table_regression()</a></code>, the
+column of an estimate whose cell holds its SE or interval carries
+<code>in_cell</code>: <code>label</code> (the header of the cell, <code>"B (SE) [95% CI]"</code>),
+<code>name</code> (its column name in <code>data.frame</code>), <code>se</code> and <code>ci</code> (the column
+of the SE and the two bound columns, <code>NULL</code> when the cell takes
+none), <code>se_brackets</code>, <code>brackets</code> and <code>sep</code> (the delimiters). Those
+columns stay numbers in <code>body</code>.</p></li>
 <li><p><code>stars</code> – <code>NULL</code> unless <code>stars</code> was requested, otherwise a list
 with <code>thresholds</code> (symbol to p cutoff) and <code>markers</code> (per-cell
 marker strings, keyed by column name, <code>""</code> where a cell takes
@@ -219,7 +231,14 @@ indices in <code>body</code>: the model labels of a multi-model regression
 table, the <code>by</code> levels of a categorical one (each spanning its
 <code>n</code> / <code>%</code> pair).</p></li>
 <li><p><code>ci_pairs</code> – list of <code>(label, cols)</code> entries describing each
-CI pair in <code>body</code>.</p></li>
+CI pair in <code>body</code>. Under <code>ci_layout = "joined"</code> in
+<code><a href="table_regression.html">table_regression()</a></code>, an entry also carries <code>layout</code> (<code>"joined"</code>),
+<code>name</code> (the one column the rendered outputs print, <code>"95% CI"</code>),
+<code>brackets</code> and <code>sep</code> (the delimiters of the style); its two bounds
+stay numbers in <code>body</code>. Under <code>ci_layout = "inline"</code>, <code>layout</code> is
+<code>"inline"</code> and <code>anchor</code> names the column of the estimate whose cell
+holds the interval (its <code>in_cell</code> in <code>col_meta</code>); an interval whose
+estimate the table does not show is <code>"joined"</code>.</p></li>
 <li><p><code>format_spec</code> – global format defaults (decimal mark, digits,
 p-style, CI level, etc.).</p></li>
 </ul></div>
@@ -290,7 +309,10 @@ descriptive tables carry no significance markers.</p>
 <p>Under <code>p_adjust</code>, the p-value column holds the adjusted values and its
 <code>col_meta</code> adds <code>p_adjust</code> (the method), <code>p_adjust_m</code> (the number of
 tests adjusted together) and <code>p_unadjusted</code> (the raw p-value of each
-cell, as long as <code>body</code>). In <code><a href="table_categorical.html">table_categorical()</a></code>,
+cell, as long as <code>body</code>). In <code><a href="table_regression.html">table_regression()</a></code> that column is the
+<code>"p"</code> of each model, or its <code>"p_adj"</code> when the table shows it beside
+the raw <code>"p"</code>, and <code>p_adjust_m</code> counts the tests of that model. In
+<code><a href="table_categorical.html">table_categorical()</a></code>,
 <code><a href="table_multiresponse.html">table_multiresponse()</a></code> and <code><a href="table_battery.html">table_battery()</a></code>, the p-value column's
 <code>col_meta</code> also carries
 <code>test_type</code>, the test of each cell, as long as <code>body</code>
@@ -328,6 +350,10 @@ changes meaning.</p>
 measure and the SMD is <code>effect_size_digits</code>, the key of the other
 tables, where it was <code>v_digits</code> (the argument was renamed alike). An
 object carrying version <code>3</code> is refused as an older contract.</p>
+<p>Version <code>5</code> adds the role <code>"added"</code>, the rows <code>add_rows</code> gives
+<code><a href="table_regression.html">table_regression()</a></code>: their cells hold <code>NA</code>, and their text in
+<code>display_cells</code>. A reader of version <code>4</code> would take them for absent
+cells, so an object carrying version <code>4</code> is refused.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

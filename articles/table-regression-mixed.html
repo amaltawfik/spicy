@@ -542,7 +542,8 @@ school sector:</p>
 <span><span class="co">#&gt;    Public (ref.)                <span style="color: #9E9E9E;">│</span>      –     –     –    </span></span>
 <span><span class="co">#&gt;    Catholic                     <span style="color: #9E9E9E;">│</span>     1.25  0.31  &lt;.001 </span></span>
 <span><span class="co">#&gt;  meanses                        <span style="color: #9E9E9E;">│</span>     5.25  0.37  &lt;.001 </span></span>
-<span><span class="co">#&gt;  cses:SectorCatholic            <span style="color: #9E9E9E;">│</span>    -1.35  0.23  &lt;.001 </span></span>
+<span><span class="co">#&gt;  cses × Sector:                 <span style="color: #9E9E9E;">│</span>                       </span></span>
+<span><span class="co">#&gt;    cses × Catholic              <span style="color: #9E9E9E;">│</span>    -1.35  0.23  &lt;.001 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  Random effects:                <span style="color: #9E9E9E;">│</span>                       </span></span>
 <span><span class="co">#&gt;    σ School (Intercept)         <span style="color: #9E9E9E;">│</span>     1.54  0.12   –    </span></span>
@@ -1160,11 +1161,11 @@ derivative and the two differ.</li>
 <span><span class="co">#&gt;  Variable          <span style="color: #9E9E9E;">│</span>   B      SE     p     AME     p   </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">───────────────────┼───────────────────────────────────</span></span></span>
 <span><span class="co">#&gt;  (Intercept)       <span style="color: #9E9E9E;">│</span>   0.25  0.34   .471               </span></span>
-<span><span class="co">#&gt;  x                 <span style="color: #9E9E9E;">│</span>   0.85  0.13  &lt;.001   0.15  &lt;.001 </span></span>
+<span><span class="co">#&gt;  x                 <span style="color: #9E9E9E;">│</span>   0.85  0.13  &lt;.001   0.14  &lt;.001 </span></span>
 <span><span class="co">#&gt;  cat:              <span style="color: #9E9E9E;">│</span>                                   </span></span>
 <span><span class="co">#&gt;    A (ref.)        <span style="color: #9E9E9E;">│</span>    –     –     –       –     –    </span></span>
-<span><span class="co">#&gt;    B               <span style="color: #9E9E9E;">│</span>   0.46  0.29   .109   0.08   .109 </span></span>
-<span><span class="co">#&gt;    C               <span style="color: #9E9E9E;">│</span>  -0.30  0.27   .267  -0.05   .266 </span></span>
+<span><span class="co">#&gt;    B               <span style="color: #9E9E9E;">│</span>   0.46  0.29   .109   0.08   .108 </span></span>
+<span><span class="co">#&gt;    C               <span style="color: #9E9E9E;">│</span>  -0.30  0.27   .267  -0.05   .268 </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  Random effects:   <span style="color: #9E9E9E;">│</span>                                   </span></span>
 <span><span class="co">#&gt;    σ g (Intercept) <span style="color: #9E9E9E;">│</span>   1.40  0.27   –                  </span></span>
@@ -1177,7 +1178,7 @@ derivative and the two differ.</li>
 <span><span class="co">#&gt;  AIC               <span style="color: #9E9E9E;">│</span> 562.4                             </span></span>
 <span><span class="co">#&gt;  BIC               <span style="color: #9E9E9E;">│</span> 583.5                             </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p &lt; .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p &lt; .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: averaged over the normal distribution of the random effects (Gauss-Hermite quadrature), with the variance parameters in the delta-method standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>For a mixed model with a non-identity link, the AME averages the
 slopes of the conditional predictions: each observation is predicted
 with the estimated random effects of its groups. It is neither the
@@ -1483,23 +1484,23 @@ the random-effects block carries through to every format.</p>
 <span><span class="co">#&gt; 8          NA          NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpmaicZY-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpmaicZY-1 table {
+<div id="spicy-gt-RtmpeVRWfm-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpeVRWfm-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpmaicZY-1 thead, #spicy-gt-RtmpmaicZY-1 tbody, #spicy-gt-RtmpmaicZY-1 tfoot, #spicy-gt-RtmpmaicZY-1 tr, #spicy-gt-RtmpmaicZY-1 td, #spicy-gt-RtmpmaicZY-1 th {
+#spicy-gt-RtmpeVRWfm-1 thead, #spicy-gt-RtmpeVRWfm-1 tbody, #spicy-gt-RtmpeVRWfm-1 tfoot, #spicy-gt-RtmpeVRWfm-1 tr, #spicy-gt-RtmpeVRWfm-1 td, #spicy-gt-RtmpeVRWfm-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpmaicZY-1 p {
+#spicy-gt-RtmpeVRWfm-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_table {
+#spicy-gt-RtmpeVRWfm-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1525,12 +1526,12 @@ the random-effects block carries through to every format.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_caption {
+#spicy-gt-RtmpeVRWfm-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_title {
+#spicy-gt-RtmpeVRWfm-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1542,7 +1543,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_subtitle {
+#spicy-gt-RtmpeVRWfm-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1554,7 +1555,7 @@ the random-effects block carries through to every format.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_heading {
+#spicy-gt-RtmpeVRWfm-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1566,13 +1567,13 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_bottom_border {
+#spicy-gt-RtmpeVRWfm-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_col_headings {
+#spicy-gt-RtmpeVRWfm-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1587,7 +1588,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_col_heading {
+#spicy-gt-RtmpeVRWfm-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1607,7 +1608,7 @@ the random-effects block carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpeVRWfm-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1619,15 +1620,15 @@ the random-effects block carries through to every format.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpeVRWfm-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpeVRWfm-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_column_spanner {
+#spicy-gt-RtmpeVRWfm-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1639,11 +1640,11 @@ the random-effects block carries through to every format.</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_spanner_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_group_heading {
+#spicy-gt-RtmpeVRWfm-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1669,7 +1670,7 @@ the random-effects block carries through to every format.</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_empty_group_heading {
+#spicy-gt-RtmpeVRWfm-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1684,15 +1685,15 @@ the random-effects block carries through to every format.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpeVRWfm-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpeVRWfm-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1711,7 +1712,7 @@ the random-effects block carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_stub {
+#spicy-gt-RtmpeVRWfm-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1724,7 +1725,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_stub_row_group {
+#spicy-gt-RtmpeVRWfm-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1738,15 +1739,15 @@ the random-effects block carries through to every format.</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_row_group_first td {
+#spicy-gt-RtmpeVRWfm-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_row_group_first th {
+#spicy-gt-RtmpeVRWfm-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_summary_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1756,16 +1757,16 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_first_summary_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpeVRWfm-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_last_summary_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1775,7 +1776,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_grand_summary_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1785,7 +1786,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1795,7 +1796,7 @@ the random-effects block carries through to every format.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpeVRWfm-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1805,11 +1806,11 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_striped {
+#spicy-gt-RtmpeVRWfm-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_table_body {
+#spicy-gt-RtmpeVRWfm-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1818,7 +1819,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_footnotes {
+#spicy-gt-RtmpeVRWfm-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1832,7 +1833,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_footnote {
+#spicy-gt-RtmpeVRWfm-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1841,7 +1842,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_sourcenotes {
+#spicy-gt-RtmpeVRWfm-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1855,7 +1856,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_sourcenote {
+#spicy-gt-RtmpeVRWfm-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1863,112 +1864,112 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_left {
+#spicy-gt-RtmpeVRWfm-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_center {
+#spicy-gt-RtmpeVRWfm-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_right {
+#spicy-gt-RtmpeVRWfm-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_font_normal {
+#spicy-gt-RtmpeVRWfm-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_font_bold {
+#spicy-gt-RtmpeVRWfm-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_font_italic {
+#spicy-gt-RtmpeVRWfm-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_super {
+#spicy-gt-RtmpeVRWfm-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_footnote_marks {
+#spicy-gt-RtmpeVRWfm-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_asterisk {
+#spicy-gt-RtmpeVRWfm-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_indent_1 {
+#spicy-gt-RtmpeVRWfm-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_indent_2 {
+#spicy-gt-RtmpeVRWfm-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_indent_3 {
+#spicy-gt-RtmpeVRWfm-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_indent_4 {
+#spicy-gt-RtmpeVRWfm-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_indent_5 {
+#spicy-gt-RtmpeVRWfm-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .katex-display {
+#spicy-gt-RtmpeVRWfm-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpeVRWfm-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_sourcenote {
+#spicy-gt-RtmpeVRWfm-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_sourcenote {
+#spicy-gt-RtmpeVRWfm-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpeVRWfm-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpeVRWfm-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpmaicZY-1 .gt_spanner_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpeVRWfm-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_col_heading {
+#spicy-gt-RtmpeVRWfm-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpeVRWfm-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_column_spanner {
+#spicy-gt-RtmpeVRWfm-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpeVRWfm-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1977,12 +1978,12 @@ the random-effects block carries through to every format.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpmaicZY-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpeVRWfm-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpmaicZY-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpeVRWfm-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

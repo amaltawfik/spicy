@@ -72,7 +72,7 @@ and Quarto 1.7 or later).
 code_book(sochealth, sex, age, smoking, bmi)
 #> Codebook
 #> 
-#> Generated on: 2026-12-10
+#> Generated on: 2026-12-11
 #> Observations: 1200
 #> Variables: 4
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -481,7 +481,7 @@ table_multiresponse(
 ## Regression tables
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-reports the full coefficient table for one or several fitted models — 39
+reports the full coefficient table for one or several fitted models — 43
 classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) /
 [`glm()`](https://rdrr.io/r/stats/glm.html) to mixed-effects, ordinal,
 survival and Bayesian engines (the full map is the [Supported
@@ -626,7 +626,7 @@ kept alongside the reference pages and rebuilt with each release.
   ([`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)).
 - [Supported
   models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
-  — the class-by-class capability map (39 model classes).
+  — the class-by-class capability map (43 model classes).
 - [The structured
   view](https://amaltawfik.github.io/spicy/articles/as-structured.html)
   — the typed view behind every regression table: filter, aggregate, or

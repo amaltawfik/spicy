@@ -32,7 +32,7 @@ used in empirical articles:
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   builds **Table 3** (the coefficient table) from one or several fitted
   models — [`lm()`](https://rdrr.io/r/stats/lm.html) /
-  [`glm()`](https://rdrr.io/r/stats/glm.html) through the 39 supported
+  [`glm()`](https://rdrr.io/r/stats/glm.html) through the 43 supported
   classes listed by
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 
@@ -59,7 +59,7 @@ Use the function that matches the unit you want to report:
 | [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md) (experimental) | A “check all that apply” question, one row per item | `select` (the items), `by` | Chi-squared or Fisher’s exact test per item with a Holm adjustment, a global test that allows for several answers per respondent |
 | [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md) (experimental) | Several items rated on one scale, one row per item and one column per level | `select` (the items), `by` | Row percentages and their base, a summary column of the top of the scale, a chi-squared or Fisher’s exact test per item with a Holm adjustment |
 | [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md), [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md) | The same descriptive tables from a [`survey::svydesign`](https://rdrr.io/pkg/survey/man/svydesign.html) (stratified, clustered, replicate-weight samples) | design-first: `design`, then `select`, `by` | Design-based SE and CI, design df, Rao–Scott and design *t*/*F* tests, design effects, observed and weighted counts |
-| [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md) | One or several fitted models — 39 classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) / [`glm()`](https://rdrr.io/r/stats/glm.html) to mixed, ordinal, survival and Bayesian engines (see [*Supported models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md)) | Fit-first: pass the model object(s) directly, no `select` / `by` | APA-aligned coefficient table with `B`, `β`, `95% CI`, `p`, AME, robust variance, side-by-side and hierarchical layouts |
+| [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md) | One or several fitted models — 43 classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) / [`glm()`](https://rdrr.io/r/stats/glm.html) to mixed, ordinal, survival and Bayesian engines (see [*Supported models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md)) | Fit-first: pass the model object(s) directly, no `select` / `by` | APA-aligned coefficient table with `B`, `β`, `95% CI`, `p`, AME, robust variance, side-by-side and hierarchical layouts |
 
 In practice, follow the APA sequence:
 
@@ -1044,7 +1044,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_20vc9bg8uqs96mppr1jx .table
+Categorical table by education {#tinytable_bhgad1qpgp668lcaeofo .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -1096,7 +1096,7 @@ The dedicated articles go deeper into each function:
   design degrees of freedom, quantile rules, and the weights-vs-design
   estimand boundary.
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-  covers single- and multi-model regression tables across 39 model
+  covers single- and multi-model regression tables across 43 model
   classes (the map is [*Supported
   models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md)),
   five standardization methods (four for linear models, plus the

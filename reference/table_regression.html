@@ -11,7 +11,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-39
+43
 model classes listed by table_regression_models(). Several fits,
 of one class or of several, go side by side in one table. For lm
 and glm, it supports standardized coefficients
@@ -29,7 +29,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-39
+43
 model classes listed by table_regression_models(). Several fits,
 of one class or of several, go side by side in one table. For lm
 and glm, it supports standardized coefficients
@@ -119,7 +119,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-39
+43
 model classes listed by <code><a href="table_regression_models.html">table_regression_models()</a></code>. Several fits,
 of one class or of several, go side by side in one table. For <code>lm</code>
 and <code>glm</code>, it supports standardized coefficients
@@ -149,11 +149,14 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <span>  standardized <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"refit"</span>, <span class="st">"posthoc"</span>, <span class="st">"basic"</span>, <span class="st">"smart"</span>, <span class="st">"pseudo"</span><span class="op">)</span>,</span>
 <span>  exponentiate <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  ame_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"slope"</span>, <span class="st">"unit"</span>, <span class="st">"sd"</span><span class="op">)</span>,</span>
+<span>  ame_re <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  partial_type <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"II"</span>, <span class="st">"III"</span><span class="op">)</span>,</span>
 <span>  p_adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  show_columns <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  column_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  keep <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  drop <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  order <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_intercept <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_thresholds <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_components <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -162,7 +165,10 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <span>  reference_style <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"row"</span>, <span class="st">"annotation"</span>, <span class="st">"footer"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  reference_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  fit_stats_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_col"</span>, <span class="st">"merged"</span><span class="op">)</span>,</span>
+<span>  fit_stats_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_col"</span>, <span class="st">"merged"</span>, <span class="st">"note"</span><span class="op">)</span>,</span>
+<span>  ci_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"split"</span>, <span class="st">"joined"</span>, <span class="st">"inline"</span><span class="op">)</span>,</span>
+<span>  se_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"column"</span>, <span class="st">"inline"</span><span class="op">)</span>,</span>
+<span>  add_rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"stacked"</span><span class="op">)</span>,</span>
 <span>  show_re <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  re_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"variance"</span><span class="op">)</span>,</span>
@@ -191,10 +197,12 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <span>    <span class="st">"clipboard"</span>, <span class="st">"word"</span><span class="op">)</span>,</span>
 <span>  excel_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  excel_sheet <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  excel_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  clipboard_delim <span class="op">=</span> <span class="st">"\t"</span>,</span>
 <span>  word_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_template <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fallback <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
@@ -251,9 +259,11 @@ effects under a clustered variance</em> in the article
 cluster-jackknife). Three accepted forms (see <em>How to specify
 <code>cluster</code></em> in the details):</p><ul><li><p>Formula: <code>~region</code>, <code>~region:year</code> (recommended).</p></li>
 <li><p>String column name: <code>"region"</code>.</p></li>
-<li><p>Atomic vector of length <code>nobs(fit)</code>: <code>df$region</code>,
-<code>interaction(df$region, df$year)</code>, ... (for keys derived
-on the fly).</p></li>
+<li><p>Atomic vector with one value per row the model used:
+<code>df$region</code>, <code>interaction(df$region, df$year)</code>, ... (for keys
+derived on the fly). When the model dropped rows with missing
+values, a vector with one value per row of its data is matched
+to the rows it kept.</p></li>
 </ul><p>For multi-model use, pass a list of one form per model
 (mix-and-match allowed). A bare unquoted name
 (<code>cluster = region</code>) is not column selection: it is evaluated
@@ -431,7 +441,15 @@ The footer states the SE scale and the CI asymmetry whenever an
 SE column is displayed. It also names what a displayed intercept
 estimates once exponentiated, which is no ratio: the baseline odds
 (logit), risk (binomial log), rate (count families, log) or mean
-(other log-link families) at the reference profile. Default <code>FALSE</code>.</p></dd>
+(other log-link families) at the reference profile. Default <code>FALSE</code>.
+One value per model, in the order of the models, sets it model by
+model: <code>exponentiate = c(FALSE, TRUE)</code> shows the coefficients of the
+first model and the odds ratios of the second. Named, the values go
+to the models by name: <code>list(a = m1, b = m2)</code> with <code>exponentiate = c(b = TRUE, a = FALSE)</code>; the names must be those of the models, each
+once. A model given <code>TRUE</code>
+that has no ratio scale is then named in a <code>spicy_ignored_arg</code>
+warning. <code><a href="table_regression_uv.html">table_regression_uv()</a></code> and <code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>
+take a single value.</p></dd>
 
 
 <dt id="arg-ame-type">ame_type<a class="anchor" aria-label="anchor" href="#arg-ame-type"></a></dt>
@@ -474,6 +492,44 @@ again from the environment of the fit when the table is built: when
 they have changed since (rows dropped, values recoded), the AME
 cells of that model stay empty, with a warning.
 Ignored, with a warning, when no AME column is shown.</p></dd>
+
+
+<dt id="arg-ame-re">ame_re<a class="anchor" aria-label="anchor" href="#arg-ame-re"></a></dt>
+<dd><p>What the AME of a mixed model does with the random
+effects. <code>"marginal"</code>: each prediction is averaged over the normal
+distribution of the random effects, which gives the
+population-averaged effect (Zeger, Liang and Albert, 1988, p. 1051),
+the quantity Stata's <code>margins</code> reports after <code>melogit</code>. For each
+observation the integral has one dimension, whatever the random
+slopes and grouping factors, and is computed by Gauss-Hermite
+quadrature; the delta-method standard errors carry the uncertainty of
+the variance parameters as well as that of the fixed effects.
+<code>"conditional"</code>: each observation takes the estimated random effects
+of its groups, held fixed in the standard errors. <code>"zero"</code>: every
+random effect is set to zero, a typical group. <code>NULL</code> (default):
+<code>"marginal"</code> for the classes that compute it (<code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code>,
+<code><a href="https://rdrr.io/pkg/lme4/man/glmer.nb.html" class="external-link">glmer.nb()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer()</a></code>, <code>lme()</code>, and <code>glmmTMB()</code> without
+zero-inflation, hurdle, truncated or ordered family), the conditional
+AME otherwise, as before (<code>glmmTMB()</code> with a zero-inflation part, a
+hurdle, truncated or ordered family, multilevel <code>stanreg</code> and
+<code>brmsfit</code> fits, whose AME is computed on the posterior draws). Column <code>ame_re</code> of <code><a href="table_regression_models.html">table_regression_models()</a></code> gives
+the values of each class; a value a model cannot take is an error.
+Under an identity link the marginal AME is the AME at zero, computed
+as such; with random intercepts only, the three coincide. The
+marginal AME suits questions about a population, such as the
+difference between groups in the share with an outcome (Agresti,
+2019, pp. 283-284); the conditional AME and the AME at zero describe
+the change within a group, the subject-specific effect (Zeger, Liang
+and Albert, 1988, p. 1051). Both can be reported (Fitzmaurice, Laird
+and Ware, 2011, p. 485). The marginal AME depends on the assumption
+that the random effects are normal (Zeger, Liang and Albert, 1988,
+p. 1054, give its closed forms under the log and probit links). Its
+standard errors need the Hessian of a <code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> fit, which <code>lme4</code>
+stores only below 10,000 observations: beyond, it is computed again,
+at about the cost of a second fit, unless the model is fitted with
+<code>control = glmerControl(calc.derivs = TRUE)</code>. The table note names
+the quantity. Ignored, with a warning, when no AME
+column is shown or no model has random effects.</p></dd>
 
 
 <dt id="arg-partial-type">partial_type<a class="anchor" aria-label="anchor" href="#arg-partial-type"></a></dt>
@@ -524,18 +580,29 @@ model (intercept and reference rows excluded). One of
 <code>"none"</code> (default), <code>"holm"</code>, <code>"hochberg"</code>, <code>"hommel"</code>,
 <code>"bonferroni"</code>, <code>"BH"</code> / <code>"fdr"</code>, or <code>"BY"</code>. Delegated to
 <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>; applied per-model and per <code>estimate_type</code>
-(B and AME p-values are adjusted independently within their
-own families). The tests of the smooth terms of a GAM join the
-B family. A term-level test (<code>"partial_f"</code>, <code>"partial_chi2"</code>)
+(B, AME, dRMST and dRisk p-values are adjusted independently
+within their own families). The tests of the smooth terms of a
+GAM join the B family. A term-level test (<code>"partial_f"</code>, <code>"partial_chi2"</code>)
 counts once per term in its own family, a factor's included. Active adjustments are documented in the
 footer (method + family size). See the <em>Multiple-comparison
-adjustment</em> section for when this is and is not appropriate.</p></dd>
+adjustment</em> section for when this is and is not appropriate.
+The adjusted value replaces the p-value of each column; the
+<code>"p_adj"</code> column of <code>show_columns</code> shows it beside the unadjusted
+one instead (<code>show_columns = c("b", "ci", "p", "p_adj")</code>): <code>p</code>
+is then unadjusted, <code>p adj.</code> adjusted, and the stars follow the
+adjusted value. <code>output = "long"</code> and <code>tidy()</code> keep the unadjusted
+value in <code>p_unadjusted</code>, after <code>p.value</code>, and the typed view of
+<code><a href="as_structured.html">as_structured()</a></code> in the <code>col_meta</code> of the adjusted p column, whether
+<code>p_adj</code> is shown or not. A family that spans several tables is
+adjusted by <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>.</p></dd>
 
 
 <dt id="arg-show-columns">show_columns<a class="anchor" aria-label="anchor" href="#arg-show-columns"></a></dt>
 <dd><p>Character vector of tokens selecting the
 per-coefficient columns and their display order. Accepts
-<strong>atomic tokens</strong> (<code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code>, <code>"df"</code>
+<strong>atomic tokens</strong> (<code>"b"</code>, <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code>, <code>"p_adj"</code>
+(the p-value adjusted by <code>p_adjust</code>, beside the unadjusted <code>"p"</code>),
+<code>"df"</code>
 (the degrees of freedom of each coefficient's t test, blank under
 a z test; refused when every test of the table is z),
 <code>"beta"</code>,<code>"n"</code>, <code>"n_events"</code>, <code>"pd"</code> (probability of
@@ -565,6 +632,19 @@ token is always the B / beta p-value; for the AME-specific
 p-value use <code>"ame_p"</code>. <code>"none"</code> shows the fit statistics alone,
 one column per model (see <em>Fit statistics alone</em> in
 <a href="table_regression_tokens.html">table_regression_tokens</a>).</p></dd>
+
+
+<dt id="arg-column-labels">column_labels<a class="anchor" aria-label="anchor" href="#arg-column-labels"></a></dt>
+<dd><p>Named character vector, the headers of columns
+named by their token of <code>show_columns</code>:
+<code>c(b = "OR", ci = "95% CI")</code>. Each text replaces the header of its
+column as typed, in every model of the table, and in the column
+names of <code>output = "data.frame"</code>; <code>output = "long"</code> and <code>tidy()</code>
+keep their names. The label of <code>ci</code> heads the interval, whose bounds
+keep "LL" and "UL" in the outputs that head them. The note no longer
+defines an abbreviation that only a relabeled header used. A token
+the table does not show, and two columns of one model under the same
+header, are errors. Default <code>NULL</code> (spicy's headers).</p></dd>
 
 
 <dt id="arg-keep">keep<a class="anchor" aria-label="anchor" href="#arg-keep"></a></dt>
@@ -597,6 +677,27 @@ before filtering. Default <code>NULL</code> (no filter).</p></dd>
 <dd><p>Character vector of regexes. Coefficient rows
 matching any pattern are removed, with the exemptions of <code>keep</code>.
 Mutually exclusive with <code>keep</code>. Default <code>NULL</code>.</p></dd>
+
+
+<dt id="arg-order">order<a class="anchor" aria-label="anchor" href="#arg-order"></a></dt>
+<dd><p>Character vector of term names or regexes, matched as
+in <code>keep</code>, that sets the order of the rows: the terms a pattern
+selects come first, in the order of the patterns (a term selected by
+several takes the place of the first), then the other terms, in the
+order of the model. A factor, a term of several columns and an
+interaction with a factor move whole, header included, to the place
+of the first pattern that selects one of their rows, and their rows
+keep their order. <code><a href="tidy.spicy_regression_table.html">tidy.spicy_regression_table()</a></code> and
+<code>output = "long"</code> follow the order of the table. <code>order</code> reorders within each block of
+coefficients that <code>keep</code> filters (the coefficients, each component
+block, the smooth terms, the error terms); the blocks stay in their
+place. A multinomial model shown in rows groups the categories under
+each term: the term moves with all of them. The intercept, the thresholds and the random effects are
+exempt, as from <code>keep</code>: <code>intercept_position</code> places the intercept,
+and a pattern that selects the intercept and nothing else is an
+error. <code>order</code> runs after <code>keep</code> and <code>drop</code> and changes neither. A
+pattern that selects no term is told as under <code>keep</code>. Default
+<code>NULL</code> (the order of the model).</p></dd>
 
 
 <dt id="arg-show-intercept">show_intercept<a class="anchor" aria-label="anchor" href="#arg-show-intercept"></a></dt>
@@ -731,7 +832,7 @@ that no model has is left out.</p></dd>
 
 <dt id="arg-fit-stats-layout">fit_stats_layout<a class="anchor" aria-label="anchor" href="#arg-fit-stats-layout"></a></dt>
 <dd><p>Layout of the fit-stat values (<code>n</code>, <code>R^2</code>,
-<code>AIC</code>, ...) within each model's column group. Two options:</p><ul><li><p><code>"first_col"</code> (default): the value is placed in the
+<code>AIC</code>, ...) within each model's column group. Three options:</p><ul><li><p><code>"first_col"</code> (default): the value is placed in the
 FIRST numeric sub-column of each model (typically <code>B</code>);
 the model's remaining sub-columns (<code>SE</code>, <code>LL</code>, <code>UL</code>, <code>p</code>,
 ...) are left empty for that row. The APA Manual 7
@@ -743,6 +844,13 @@ layout / <em>Econometrica</em> and <em>AER</em> journal convention.
 Resolves the mixed-precision look of <code>"first_col"</code> (an
 integer <code>n</code> row sharing the B column with two-decimal
 coefficients).</p></li>
+<li><p><code>"note"</code>: no fit-statistic row in the body; the values of
+each model open the second paragraph of the note as one
+sentence, "N = 32, R^2 = 0.83, AIC = 156.7.", named by its model
+when the table has several. The items of every model take a
+semicolon as soon as one item holds a comma (a decimal comma, the
+df of a change test). Refused under <code>show_columns = "none"</code>,
+whose body is the fit statistics. <code>glance()</code> keeps them.</p></li>
 </ul><p><code>excel</code>, <code>flextable</code>, <code>word</code> and <code>tinytable</code> (in HTML, LaTeX
 and Typst) merge the cells. The markdown output of <code>tinytable</code>,
 <code>gt</code> (with a warning), <code>clipboard</code> and <code>default</code> (console) keep
@@ -757,6 +865,72 @@ Under <code>nested = TRUE</code> the change rows carry their degrees of
 freedom (<code>F-change</code> prints <code>7.29 (2, 28)</code>), which widens the <code>B</code>
 column in the <code>"first_col"</code> layout; <code>"merged"</code> spans them over
 the model's columns in the engines that merge.</p></dd>
+
+
+<dt id="arg-ci-layout">ci_layout<a class="anchor" aria-label="anchor" href="#arg-ci-layout"></a></dt>
+<dd><p>How a confidence (or credible) interval is set out, for
+every interval of the table (<code>ci</code>, <code>ame_ci</code>, <code>rmst_ci</code>,
+<code>risk_diff_ci</code>, and those of the partial effect sizes):</p><ul><li><p><code>"split"</code> (default): two columns, <code>LL</code> and <code>UL</code>, under the
+label of the interval, in <code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>,
+<code>excel</code>, <code>clipboard</code> and <code>data.frame</code>.</p></li>
+<li><p><code>"joined"</code>: one column, the cell the console prints,
+<code>[0.98, 1.54]</code>, its brackets and separator those of the style
+(<code>spicy_style(ci_brackets = , ci_sep = )</code>). The cell is text in
+<code>excel</code> and in <code>data.frame</code>, whose column is named after the
+interval (<code>"95% CI"</code>).</p></li>
+<li><p><code>"inline"</code>: in the cell of its estimate, after it,
+<code>1.23 [0.98, 1.54]</code>, under a header made of both, <code>"B [95% CI]"</code>
+(<code>"OR (95% CI)"</code> under a style with parentheses), in every
+output, the console included. The cell is text in <code>excel</code> and in
+<code>data.frame</code>, whose column is named after its header. An interval
+whose estimate the table does not show keeps a column, as under
+<code>"joined"</code>, with a warning.</p></li>
+</ul><p>The console prints the interval in one column under <code>"split"</code> and
+<code>"joined"</code>. The cells of <code>"joined"</code> and <code>"inline"</code> are text in every
+output: for numbers, keep <code>"split"</code> or use
+<a href="tidy.spicy_regression_table.html">tidy()</a>. <code>output = "long"</code>, <code>tidy()</code>
+and <code><a href="as_structured.html">as_structured()</a></code> keep the two bounds as numbers. Set on a table
+that shows no interval, it is ignored with a warning. In
+<code><a href="table_stack.html">table_stack()</a></code>, a <code>"joined"</code> or <code>"inline"</code> panel under a <code>"split"</code>
+one gets its own header row and its columns are matched by position,
+as for any panels whose columns differ.</p></dd>
+
+
+<dt id="arg-se-layout">se_layout<a class="anchor" aria-label="anchor" href="#arg-se-layout"></a></dt>
+<dd><p>How a standard error is set out (<code>se</code>, <code>ame_se</code>,
+<code>rmst_se</code>, <code>risk_diff_se</code>):</p><ul><li><p><code>"column"</code> (default): a column of its own.</p></li>
+<li><p><code>"inline"</code>: between parentheses in the cell of its estimate,
+<code>0.52 (0.11)</code>, under <code>"B (SE)"</code>, in every output, the console
+included. With <code>ci_layout = "inline"</code>, the interval follows,
+<code>0.52 (0.11) [0.30, 0.74]</code>. The cell is text in every output, as
+in <code>excel</code> and <code>data.frame</code>: for numbers, keep <code>"column"</code> or use
+<a href="tidy.spicy_regression_table.html">tidy()</a>. A standard error whose
+estimate the table does not show keeps its column, with a
+warning.</p></li>
+</ul><p>The stars of <code>stars</code> follow the estimate. A reference level or an
+aliased coefficient keeps its dash alone, and an undefined SE or
+interval after a number leaves its place blank. Set on a table that
+shows no standard error, it is ignored with a warning.</p></dd>
+
+
+<dt id="arg-add-rows">add_rows<a class="anchor" aria-label="anchor" href="#arg-add-rows"></a></dt>
+<dd><p><code>NULL</code> (default) or a data frame of rows to add at the
+bottom of the table, above the fit statistics (alone in that block
+when they go to the note): the first column holds the label of each
+row, as text, then one column per model, in the order of the models.
+A cell is text, printed as typed ("Yes", "Clustered by school"), or
+a number. The numbers of a row print alike: as counts, with the
+thousands separator of the style, when all of them are whole, else
+with <code>digits</code> decimals; for another format, give the number as text
+("2.00"). <code>Inf</code>, <code>-Inf</code> and <code>NaN</code> are refused. <code>NA</code> or blank text
+leaves the cell empty; a row with no cell is a subheading ("Fixed
+effects" above "Region" and "Year") and stays. Each value sits where
+a fit statistic of its model sits, and follows <code>fit_stats_layout = "merged"</code>. The rows describe the table, not the models: <code>output = "long"</code>, <code>tidy()</code> and <code>glance()</code> leave them out. In <code>output = "data.frame"</code> and <code><a href="as_structured.html">as_structured()</a></code> they have the role <code>"added"</code>,
+their numbers as values and their text as <code>NA</code>; the data frame keeps
+<code>add_rows</code> as given in <code>attr(, "add_rows")</code>, and the typed view the
+text in <code>display_cells</code>. Excel writes the numbers as numbers. Under <code>layout = "stacked"</code>, each panel takes its
+model's column and keeps the subheadings; a row filled for other
+models only is left out of the panel.</p></dd>
 
 
 <dt id="arg-layout">layout<a class="anchor" aria-label="anchor" href="#arg-layout"></a></dt>
@@ -930,7 +1104,12 @@ the left bracket, the LL decimal point, the comma separator,
 the UL decimal point, and the right bracket are independently
 aligned across rows.
 <code>"center"</code> and <code>"right"</code> apply the same alignment to every
-numeric column.</p></dd>
+numeric column. A cell that holds its estimate's SE or interval
+(<code>se_layout</code> / <code>ci_layout = "inline"</code>) is set as the interval of
+<code>ci_layout = "joined"</code> is under the same <code>align</code>: its parts aligned
+in every output under <code>"decimal"</code>, in the rich outputs only under
+<code>"center"</code> and <code>"right"</code>, where the console sets them one after the
+other.</p></dd>
 
 
 <dt id="arg-padding">padding<a class="anchor" aria-label="anchor" href="#arg-padding"></a></dt>
@@ -954,10 +1133,9 @@ Four forms:</p><ul><li><p><code>labels = FALSE</code> shows the names the model 
 not <code>NA</code>, and not empty, and the name otherwise: "Linear
 regression: Body mass index", "Age (years)", "Sex:". The attribute
 is read off the model frame, or off the data the model was fit on
-where the model frame lost it. Factor levels, interactions, and
-transformed terms (<code>log(income)</code>, <code>poly(age, 2)</code>) are not variables
-and keep their names, as do the coefficient rows of
-<code>factor_layout = "flat"</code>.</p></li>
+where the model frame lost it. Factor levels and transformed terms
+(<code>log(income)</code>, <code>poly(age, 2)</code>) are not variables and keep their
+names, as do the coefficient rows of <code>factor_layout = "flat"</code>.</p></li>
 <li><p><code>labels = c(age = "Age (years)", sexMale = "Men")</code>, a named
 character vector, gives the variables and rows it names these
 labels. Every other variable follows <code>options(spicy.var_labels)</code>:
@@ -969,8 +1147,9 @@ and rows it names these labels, and every other variable its
 is <code>labels = TRUE</code>.</p></li>
 </ul><p>The names are model identifiers, not display text: the outcome, the
 term labels of <code><a href="https://rdrr.io/r/stats/terms.html" class="external-link">stats::terms()</a></code> (<code>"age"</code>, <code>"sex"</code>, <code>"age:sex"</code>, a
-factor's term naming its header, an interaction's term its row when
-it has one row), and the coefficient names
+factor's term naming its header, an interaction's term its header
+when a factor enters it and its row otherwise), and the
+coefficient names
 (<code>"(Intercept)"</code>, <code>"sexMale"</code>; those of an <code>rms</code> fit in the spelling
 of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code>"sexMale"</code> for rms's <code>"sex=Male"</code> and <code>"age:sexMale"</code>
 for <code>"age * sex=Male"</code>), each naming one
@@ -997,6 +1176,33 @@ headers of the
 subordinate blocks (<code>Random effects</code>, <code>Thresholds</code>,
 <code>Zero-inflation</code>, ...) are set by the package and cannot be
 relabeled here.</p>
+<p>An interaction row is named from its parts, joined by the
+multiplication sign: each variable by its label under
+<code>labels = TRUE</code> and by its name otherwise, each factor level as on
+its own row. An interaction a factor (or a logical or character
+variable) enters is grouped as a factor is, even with one row: a
+header names the term ("age", sign, "sex:") and carries the values
+of the whole term (a partial F or chi-square test, a partial effect
+size), and each coefficient is a row under it ("age", sign, "Male").
+An interaction of numeric variables is one row ("age", sign,
+"income"). Under <code>factor_layout = "flat"</code> there is no header, and
+each row is named from the coefficient names of its parts
+(from <code>age</code> and <code>sexMale</code>). A label given to the term names the
+header (the row of an interaction of numeric variables, or of a
+single row under <code>"flat"</code>), and a label given to the row wins for
+that row. The sign is the label <code>label_interaction_sep</code> of
+<code><a href="spicy_labels.html">spicy_labels()</a></code>, which <code>options(spicy.labels)</code> replaces (<code>" x "</code>
+where the sign cannot be shown). The separator is free text, its
+spaces included: the default has ordinary spaces, so the row is
+searched and copied without an invisible character, and a no-break
+space (<code>"\u00A0"</code>) on either side keeps a line from breaking there.
+Only the display changes: <code>keep</code>,
+<code>drop</code>, <code>order</code>,
+<code><a href="inline.html">inline()</a></code>, <code><a href="tidy.spicy_regression_table.html">tidy.spicy_regression_table()</a></code> and
+<code>output = "long"</code> read the coefficient names (<code>"age:sexMale"</code>). The
+interactions of a <code>brms</code> fit, of an <code>i()</code> term of <code>fixest</code>, of a
+spline of rms (<code>rcs()</code>) and of a sample-selection model keep their
+coefficient names.</p>
 <p>The default reads <code>options(spicy.var_labels)</code>, and a <code>TRUE</code> or
 <code>FALSE</code> typed in the call wins over it. Any other value, <code>NULL</code>
 included, is an error. A variable label documents the data file; a
@@ -1097,15 +1303,37 @@ tables); <code>"excel"</code> (writes to <code>excel_path</code>); <code>"clipbo
 <dt id="arg-excel-path">excel_path<a class="anchor" aria-label="anchor" href="#arg-excel-path"></a></dt>
 <dd><p>File path for <code>output = "excel"</code>, ending in
 <code>".xlsx"</code>, in a directory that exists. Default <code>NULL</code> (required when
-<code>output = "excel"</code>). A file already at that path is replaced: each
-call writes a new workbook.</p></dd>
+<code>output = "excel"</code>). A file already at that path is replaced, unless
+<code>excel_append = TRUE</code>.</p></dd>
 
 
 <dt id="arg-excel-sheet">excel_sheet<a class="anchor" aria-label="anchor" href="#arg-excel-sheet"></a></dt>
 <dd><p>Sheet name when writing to Excel. <code>NULL</code> (the
-default) uses <code>"Regression"</code>. The workbook holds this one sheet: a
-second call with the same <code>excel_path</code> replaces the file and does
-not add a sheet.</p></dd>
+default) uses <code>"Regression"</code>. A name Excel does not accept is an
+error, and <code>excel_append = TRUE</code> adds the sheet to an existing
+workbook (see <code><a href="table_categorical.html">table_categorical()</a></code>).</p></dd>
+
+
+<dt id="arg-excel-append">excel_append<a class="anchor" aria-label="anchor" href="#arg-excel-append"></a></dt>
+<dd><p>Logical. <code>FALSE</code> (the default) writes a new
+workbook, replacing any file at <code>excel_path</code>. <code>TRUE</code> adds the table
+to the workbook at <code>excel_path</code>, on a new sheet after the others.
+Tables of different functions can share one workbook this way. If no
+file exists yet, it is created.</p>
+<p>The workbook is read and written back by openxlsx2. The sheets
+already there keep their content: cells, formulas, styles, column
+widths, merged cells, data validation, conditional formatting,
+images, charts and pivot tables. The file itself is rewritten, as
+openxlsx2 writes it, and what openxlsx2 does not read is not
+guaranteed to survive.</p>
+<p>When the workbook already has a sheet of that name (compared without
+regard to case, as Excel does), the new sheet takes the suffix
+<code>" (2)"</code>, <code>" (3)"</code>, and so on, as Excel names a copied sheet; the
+name is shortened first so that it stays within 31 characters. For
+the default name this is silent; a name given in <code>excel_sheet</code> is
+renamed with a warning (class <code>spicy_renamed_sheet</code>) that names the
+sheet written. A file open in Excel cannot be written: close it
+first.</p></dd>
 
 
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
@@ -1188,7 +1416,24 @@ unchanged, and the caption numbers run on. Tables of different
 functions can share one file this way. If no file exists yet, it
 is created. <code>word_template</code> is read only when the file is created:
 given with <code>word_append = TRUE</code> for an existing file, it is ignored
-with a warning.</p></dd>
+with a warning. A file open in Word cannot be written: close it
+first. Adding to an existing file needs officer 0.7.7 or later:
+earlier versions drop headers and footers of a document they reopen.</p></dd>
+
+
+<dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
+<dd><p>Optional path of a file to write the table to, rendered by
+tinytable, as <code>output = "tinytable"</code> builds it. The extension, in any
+case, sets the format: <code>".html"</code> (a web page that holds the style
+sheet and the script of tinytable, so that it opens offline), <code>".tex"</code>
+(LaTeX), <code>".typ"</code> (Typst) or <code>".md"</code> (the Pandoc Markdown the table
+gives in a knitted document: characters escaped, the minus sign, the
+lead-in of the note in italics). A file already there is replaced.
+The function then returns the path invisibly. <code>file</code> goes with
+<code>output = "default"</code> or <code>"tinytable"</code>; a <code>.docx</code> or <code>.xlsx</code> file is
+written by <code>output = "word"</code> or <code>"excel"</code>. For another format of
+tinytable, build the table with <code>output = "tinytable"</code> and pass it to
+<code><a href="https://vincentarelbundock.github.io/tinytable/man/save_tt.html" class="external-link">tinytable::save_tt()</a></code>. Default <code>NULL</code> (no file).</p></dd>
 
 
 <dt id="arg-style">style<a class="anchor" aria-label="anchor" href="#arg-style"></a></dt>
@@ -1257,6 +1502,47 @@ follow the rules of this page. GEE fits are described in
 <code><a href="table_regression_models.html">table_regression_models()</a></code>, which lists every supported class. The
 tokens of <code>show_columns</code> and <code>show_fit_stats</code> are on
 <a href="table_regression_tokens.html">table_regression_tokens</a>.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="firth-and-bias-reduced-regression">Firth and bias-reduced regression<a class="anchor" aria-label="anchor" href="#firth-and-bias-reduced-regression"></a></h2>
+    <p>A <code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code> fit, and its <code>flic()</code> and <code>flac()</code>
+corrections, shows the tests the fit computed: profile penalized
+likelihood p-values and intervals by default, Wald with <code>pl = FALSE</code>,
+and no p or interval for the coefficients <code>plconf</code> left out. The
+statistic column is then the likelihood-ratio \(\chi^2\)
+of each row on 1 df, headed "LR \(\chi^2\)", and <code>z</code>
+when every row is Wald. <code>ci_level</code> must equal the level of the fit
+(<code>1 - alpha</code>). The standard errors are those of the fit: the inverse
+Fisher information of the data augmented by Firth's pseudo-observations
+(Puhr et al. 2017, section 2), and of the augmented data of a <code>flac()</code>
+fit. The slopes of a <code>flic()</code> fit are those of the Firth fit,
+row for row. Its intercept has the standard error of the information
+at the corrected predictions (Puhr et al. 2017, section 2) and is
+tested by Wald on it: its standard error and p-value differ from those
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of the fit prints. A <code>flic()</code> fit has no AME, since the
+covariance of its intercept with the slopes is not known (section 5).
+<code>"partial_chi2"</code>
+is the penalized likelihood-ratio test of each term
+(<code><a href="https://rdrr.io/pkg/logistf/man/logistftest.html" class="external-link">logistf::logistftest()</a></code>, as <code><a href="https://rdrr.io/r/stats/add1.html" class="external-link">drop1()</a></code>): Type II tests a term in the
+model without its interactions, Type III with them kept, factors coded
+to sum to zero. A <code>flic()</code> or <code>flac()</code> fit has no <code>"partial_chi2"</code>.
+By default the fit statistics are <code>nobs</code> alone, since the penalized
+log-likelihood is not a log-likelihood; Tjur's \(R^2\) is given
+on request. <code>nested</code>, <code>standardized = "refit"</code>, a robust <code>vcov</code> and
+<code>df</code> are refused.</p>
+<p>A <code>glm(method = brglm2::brglmFit)</code> fit is a glm whose title names the
+estimator of its <code>type</code> (Firth's mean bias reduction is <code>"AS_mean"</code>).
+The default <code>"AS_mixed"</code> is named mean bias reduction for a binomial
+or Poisson family, whose dispersion is fixed: its estimates are those
+of <code>"AS_mean"</code>. Unless <code>type = "ML"</code>, the fit statistics and tests that
+rest on the likelihood are refused (AIC, BIC, McFadden's and
+Nagelkerke's \(R^2\), the deviance \(R^2\), <code>nested</code>,
+<code>"partial_f"</code>), Tjur's \(R^2\) is given on request, and
+<code>"partial_chi2"</code> is a Wald test. Every coefficient is tested by <code>z</code>.
+<code>standardized = "refit"</code> refits with the same <code>type</code>.</p>
+<p>Under Firth's penalty the predicted probabilities are biased toward
+0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
+Firth (1993) and Heinze &amp; Schemper (2002) give the method.</p>
     </div>
     <div class="section level2">
     <h2 id="classes-without-a-table-of-their-own">Classes without a table of their own<a class="anchor" aria-label="anchor" href="#classes-without-a-table-of-their-own"></a></h2>
@@ -1536,7 +1822,7 @@ reference distribution (e.g. <code>glmmTMB</code>, survival, ordinal,
 <code>betareg</code>, <code>mlogit</code> use z; <code>lm</code>, <code>lme</code>, <code>lmer</code>, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols</a></code> use t).</p>
 <p>A single <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> model sets its outcome categories as column
 groups; see <a href="table_regression_categorical.html">table_regression_categorical</a>. A single sample-selection
-model (<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code>heckit()</code>, <code>treatReg()</code>) sets
+model (<code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code>heckit()</code>, <code>treatReg()</code>) sets
 its two equations as column groups, "Outcome" then "Selection", in the
 language of the table, with its <code>Error terms</code>, n and AIC under the
 first. Beside a model of another class, each selection model keeps its
@@ -1551,7 +1837,7 @@ row; see <a href="table_regression_models.html">table_regression_models</a>.</p>
 the class cannot honor is refused with <code>spicy_unsupported_vcov</code>,
 instead of a model-based result under a robust label. The
 values each class accepts, the <code>vcov</code> column of
-<code><a href="table_regression_models.html">table_regression_models()</a></code>:</p><table class="table table"><tr><td>Family</td><td>Class</td><td>vcov</td></tr><tr><td>Linear and generalized linear</td><td><code>lm</code></td><td>classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>glm</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>negbin</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>rlm</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>nls</code></td><td>classical</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>lm_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>iv_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>ivreg</code></td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>tobit</code></td><td>classical, CR1</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>rq</code></td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>fixest</code></td><td>classical (the fit's own)</td></tr><tr><td>Mixed effects</td><td><code>lmerMod</code></td><td>classical, CR0-CR3</td></tr><tr><td>Mixed effects</td><td><code>glmerMod</code></td><td>classical</td></tr><tr><td>Mixed effects</td><td><code>glmmTMB</code></td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td>Mixed effects</td><td><code>lme</code></td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td>Mixed effects</td><td><code>gls</code></td><td>classical</td></tr><tr><td>Ordinal</td><td><code>polr</code></td><td>classical, CR1</td></tr><tr><td>Ordinal</td><td><code>clm</code></td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td>Ordinal</td><td><code>clmm</code></td><td>classical</td></tr><tr><td>Categorical</td><td><code>multinom</code></td><td>classical, CR1</td></tr><tr><td>Categorical</td><td><code>mlogit</code></td><td>classical, CR1</td></tr><tr><td>Counts, two-part</td><td><code>zeroinfl</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Counts, two-part</td><td><code>hurdle</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Survival</td><td><code>coxph</code></td><td>classical, CR0</td></tr><tr><td>Survival</td><td><code>survreg</code></td><td>classical, CR1</td></tr><tr><td>Survival</td><td><code>cph</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Survival</td><td><code>flexsurvreg</code></td><td>classical</td></tr><tr><td>Survey-weighted</td><td><code>svyglm</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svyolr</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svycoxph</code></td><td>classical (design-based)</td></tr><tr><td>Population-averaged (GEE)</td><td><code>geeglm</code></td><td>classical (the fit's own)</td></tr><tr><td>Additive, proportions, selection</td><td><code>gam</code></td><td>classical, CR1 (classical only for an mgcv extended family other than nb)</td></tr><tr><td>Additive, proportions, selection</td><td><code>betareg</code></td><td>classical, CR1</td></tr><tr><td>Additive, proportions, selection</td><td><code>selection</code></td><td>classical</td></tr><tr><td>rms</td><td><code>ols</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>lrm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>Glm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Bayesian</td><td><code>stanreg</code></td><td>classical (the posterior)</td></tr><tr><td>Bayesian</td><td><code>brmsfit</code></td><td>classical (the posterior)</td></tr></table><p><code>"classical"</code> is the model-based variance, or the variance the fit
+<code><a href="table_regression_models.html">table_regression_models()</a></code>:</p><table class="table table"><tr><td>Family</td><td>Class</td><td>vcov</td></tr><tr><td>Linear and generalized linear</td><td><code>lm</code></td><td>classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>glm</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>negbin</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>brglmFit</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>logistf</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>flic</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>flac</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>rlm</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>nls</code></td><td>classical</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>lm_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>iv_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>ivreg</code></td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>tobit</code></td><td>classical, CR1</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>rq</code></td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>fixest</code></td><td>classical (the fit's own)</td></tr><tr><td>Mixed effects</td><td><code>lmerMod</code></td><td>classical, CR0-CR3</td></tr><tr><td>Mixed effects</td><td><code>glmerMod</code></td><td>classical</td></tr><tr><td>Mixed effects</td><td><code>glmmTMB</code></td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td>Mixed effects</td><td><code>lme</code></td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td>Mixed effects</td><td><code>gls</code></td><td>classical</td></tr><tr><td>Ordinal</td><td><code>polr</code></td><td>classical, CR1</td></tr><tr><td>Ordinal</td><td><code>clm</code></td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td>Ordinal</td><td><code>clmm</code></td><td>classical</td></tr><tr><td>Categorical</td><td><code>multinom</code></td><td>classical, CR1</td></tr><tr><td>Categorical</td><td><code>mlogit</code></td><td>classical, CR1</td></tr><tr><td>Counts, two-part</td><td><code>zeroinfl</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Counts, two-part</td><td><code>hurdle</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Survival</td><td><code>coxph</code></td><td>classical, CR0</td></tr><tr><td>Survival</td><td><code>survreg</code></td><td>classical, CR1</td></tr><tr><td>Survival</td><td><code>cph</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Survival</td><td><code>flexsurvreg</code></td><td>classical</td></tr><tr><td>Survey-weighted</td><td><code>svyglm</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svyolr</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svycoxph</code></td><td>classical (design-based)</td></tr><tr><td>Population-averaged (GEE)</td><td><code>geeglm</code></td><td>classical (the fit's own)</td></tr><tr><td>Additive, proportions, selection</td><td><code>gam</code></td><td>classical, CR1 (classical only for an mgcv extended family other than nb)</td></tr><tr><td>Additive, proportions, selection</td><td><code>betareg</code></td><td>classical, CR1</td></tr><tr><td>Additive, proportions, selection</td><td><code>selection</code></td><td>classical</td></tr><tr><td>rms</td><td><code>ols</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>lrm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>Glm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Bayesian</td><td><code>stanreg</code></td><td>classical (the posterior)</td></tr><tr><td>Bayesian</td><td><code>brmsfit</code></td><td>classical (the posterior)</td></tr></table><p><code>"classical"</code> is the model-based variance, or the variance the fit
 carries for the classes marked so: <code>estimatr</code> and <code>fixest</code> fits keep
 the estimator they were computed with, a GEE fit its own sandwich, a
 survey fit its design-based variance, a Bayesian fit its posterior.
@@ -1620,8 +1906,11 @@ consistent with <code><a href="https://zeileis.codeberg.page/sandwich/reference/
 <li><p><strong>String</strong> – <code>cluster = "region"</code>. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.</p></li>
-<li><p><strong>Vector</strong> – <code>cluster = df$region</code>. An atomic vector of
-length <code>nobs(fit)</code>. Use this when the cluster key is
+<li><p><strong>Vector</strong> – <code>cluster = df$region</code>. An atomic vector with
+one value per row the model used. When the model dropped rows
+with missing values, a vector with one value per row of its data
+is matched to the rows it kept. A model fitted with <code>subset</code>
+needs the formula or the string. Use this when the cluster key is
 <strong>derived on the fly</strong> (<code>cluster = interaction(df$region, df$year)</code>,
 <code>cluster = as.integer(format(df$date, "%Y"))</code>), comes from
 a <strong>different dataset</strong> with matching row order, or is
@@ -1936,7 +2225,9 @@ rule.</p>
     </div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>
-    <p>American Psychological Association (2020). <em>Publication manual of the
+    <p>Agresti, A. (2019). <em>An introduction to categorical data analysis</em>
+(3rd ed.). Wiley.</p>
+<p>American Psychological Association (2020). <em>Publication manual of the
 American Psychological Association</em> (7th ed.). American Psychological
 Association. <a href="https://doi.org/10.1037/0000165-000" class="external-link">doi:10.1037/0000165-000</a></p>
 <p>Aiken, L.S. &amp; West, S.G. (1991). <em>Multiple regression: Testing
@@ -1958,6 +2249,10 @@ their application</em>. Cambridge University Press.</p>
 <p>Ferrari, S. &amp; Cribari-Neto, F. (2004). Beta regression for modelling
 rates and proportions. <em>Journal of Applied Statistics</em>, 31(7),
 799-815. <a href="https://doi.org/10.1080/0266476042000214501" class="external-link">doi:10.1080/0266476042000214501</a></p>
+<p>Firth, D. (1993). Bias reduction of maximum likelihood estimates.
+<em>Biometrika</em>, 80(1), 27-38. <a href="https://doi.org/10.1093/biomet/80.1.27" class="external-link">doi:10.1093/biomet/80.1.27</a></p>
+<p>Fitzmaurice, G.M., Laird, N.M. &amp; Ware, J.H. (2011). <em>Applied
+longitudinal analysis</em> (2nd ed.). Wiley.</p>
 <p>Friedrich, R.J. (1982). In defense of multiplicative terms in
 multiple regression equations. <em>American Journal of Political
 Science</em>, 26(4), 797-833.</p>
@@ -1978,6 +2273,9 @@ models with nonlinearity, interactions, and variance components.
 <p>Greenland, S. (2017). For and against methodologies: Some perspectives
 on recent causal and statistical inference debates. <em>European Journal
 of Epidemiology</em>, 32(1), 3-20. <a href="https://doi.org/10.1007/s10654-017-0230-6" class="external-link">doi:10.1007/s10654-017-0230-6</a></p>
+<p>Heinze, G. &amp; Schemper, M. (2002). A solution to the problem of
+separation in logistic regression. <em>Statistics in Medicine</em>, 21(16),
+2409-2419. <a href="https://doi.org/10.1002/sim.1047" class="external-link">doi:10.1002/sim.1047</a></p>
 <p>Hemmert, G.A.J., Schons, L.M., Wieseke, J., &amp; Schimmelpfennig, H.
 (2018). Log-likelihood-based pseudo-\(R^2\) in logistic
 regression: Deriving sample-sensitive benchmarks. <em>Sociological
@@ -2014,6 +2312,10 @@ estimating equations. <em>Biometrics</em>, 57(1), 120-125.
 <p>Prentice, R.L. &amp; Gloeckler, L.A. (1978). Regression analysis of grouped
 survival data with application to breast cancer data. <em>Biometrics</em>,
 34(1), 57. <a href="https://doi.org/10.2307/2529588" class="external-link">doi:10.2307/2529588</a></p>
+<p>Puhr, R., Heinze, G., Nold, M., Lusa, L. &amp; Geroldinger, A. (2017).
+Firth's logistic regression with rare events: Accurate effect estimates
+and predictions? <em>Statistics in Medicine</em>, 36(14), 2302-2317.
+<a href="https://doi.org/10.1002/sim.7273" class="external-link">doi:10.1002/sim.7273</a></p>
 <p>Pustejovsky, J.E. &amp; Tipton, E. (2018). Small-sample methods for
 cluster-robust variance estimation and hypothesis testing in
 fixed effects models. <em>Journal of Business &amp; Economic
@@ -2035,6 +2337,9 @@ evaluation using leave-one-out cross-validation and WAIC. <em>Statistics
 and Computing</em>, 27(5), 1413-1432. <a href="https://doi.org/10.1007/s11222-016-9696-4" class="external-link">doi:10.1007/s11222-016-9696-4</a></p>
 <p>Venables, W.N. &amp; Ripley, B.D. (2002). <em>Modern applied statistics with
 S</em> (4th ed.). Springer. <a href="https://doi.org/10.1007/978-0-387-21706-2" class="external-link">doi:10.1007/978-0-387-21706-2</a></p>
+<p>Zeger, S.L., Liang, K.-Y. &amp; Albert, P.S. (1988). Models for
+longitudinal data: A generalized estimating equation approach.
+<em>Biometrics</em>, 44(4), 1049-1060.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -2082,6 +2387,27 @@ broom integration:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smoking:        <span style="color: #9E9E9E;">│</span>                                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    No (ref.)     <span style="color: #9E9E9E;">│</span>     –     –          –          –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Yes           <span style="color: #9E9E9E;">│</span>   -1.72  1.11  [-3.89,  0.45]   .121 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n               <span style="color: #9E9E9E;">│</span> 1175                                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  R²              <span style="color: #9E9E9E;">│</span>    0.02                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                              </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># The SE and the interval in the cell of the estimate.</span></span></span>
+<span class="r-in"><span><span class="fu">table_regression</span><span class="op">(</span><span class="va">fit</span>, se_layout <span class="op">=</span> <span class="st">"inline"</span>, ci_layout <span class="op">=</span> <span class="st">"inline"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>        B (SE) [95% CI]           p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼──────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)     <span style="color: #9E9E9E;">│</span>   65.20 (1.66) [61.95, 68.45]  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age             <span style="color: #9E9E9E;">│</span>    0.05 (0.03) [-0.01,  0.11]   .130 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sex:            <span style="color: #9E9E9E;">│</span>                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Female (ref.) <span style="color: #9E9E9E;">│</span>     –                           –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Male          <span style="color: #9E9E9E;">│</span>    3.86 (0.91) [ 2.08,  5.63]  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  smoking:        <span style="color: #9E9E9E;">│</span>                                      </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    No (ref.)     <span style="color: #9E9E9E;">│</span>     –                           –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Yes           <span style="color: #9E9E9E;">│</span>   -1.72 (1.11) [-3.89,  0.45]   .121 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  n               <span style="color: #9E9E9E;">│</span> 1175                                 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R²              <span style="color: #9E9E9E;">│</span>    0.02                              </span>
@@ -2446,6 +2772,7 @@ broom integration:
 <span class="r-in"><span>                 excel_path <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".xlsx"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="fu">table_regression</span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"word"</span>,</span></span>
 <span class="r-in"><span>                 word_path  <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".docx"</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">table_regression</span><span class="op">(</span><span class="va">fit</span>, file <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".tex"</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># ---- System clipboard (interactive use) --------------------------</span></span></span>
 <span class="r-in"><span><span class="fu">table_regression</span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"clipboard"</span><span class="op">)</span></span></span>

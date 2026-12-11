@@ -47,10 +47,12 @@ table_outcome(
   indent_text_excel_clipboard = strrep(" ", 6),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL,
   by
@@ -403,14 +405,37 @@ table_outcome(
 - excel_path:
 
   File path for `output = "excel"`, ending in `".xlsx"`, in a directory
-  that exists. A file already at that path is replaced: each call writes
-  a new workbook.
+  that exists. A file already at that path is replaced, unless
+  `excel_append = TRUE`.
 
 - excel_sheet:
 
   Sheet name for `output = "excel"`. `NULL` (the default) uses
-  `"Outcome"`. The workbook holds this one sheet: a second call with the
-  same `excel_path` replaces the file and does not add a sheet.
+  `"Outcome"`. A name Excel does not accept is an error, and
+  `excel_append = TRUE` adds the sheet to an existing workbook (see
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)).
+
+- excel_append:
+
+  Logical. `FALSE` (the default) writes a new workbook, replacing any
+  file at `excel_path`. `TRUE` adds the table to the workbook at
+  `excel_path`, on a new sheet after the others. Tables of different
+  functions can share one workbook this way. If no file exists yet, it
+  is created.
+
+  The workbook is read and written back by openxlsx2. The sheets already
+  there keep their content: cells, formulas, styles, column widths,
+  merged cells, data validation, conditional formatting, images, charts
+  and pivot tables. The file itself is rewritten, as openxlsx2 writes
+  it, and what openxlsx2 does not read is not guaranteed to survive.
+
+  When the workbook already has a sheet of that name (compared without
+  regard to case, as Excel does), the new sheet takes the suffix
+  `" (2)"`, `" (3)"`, and so on, as Excel names a copied sheet; the name
+  is shortened first so that it stays within 31 characters. For the
+  default name this is silent; a name given in `excel_sheet` is renamed
+  with a warning (class `spicy_renamed_sheet`) that names the sheet
+  written. A file open in Excel cannot be written: close it first.
 
 - clipboard_delim:
 
@@ -456,7 +481,26 @@ table_outcome(
   run on. Tables of different functions can share one file this way. If
   no file exists yet, it is created. `word_template` is read only when
   the file is created: given with `word_append = TRUE` for an existing
-  file, it is ignored with a warning.
+  file, it is ignored with a warning. A file open in Word cannot be
+  written: close it first. Adding to an existing file needs officer
+  0.7.7 or later: earlier versions drop headers and footers of a
+  document they reopen.
+
+- file:
+
+  Optional path of a file to write the table to, rendered by tinytable,
+  as `output = "tinytable"` builds it. The extension, in any case, sets
+  the format: `".html"` (a web page that holds the style sheet and the
+  script of tinytable, so that it opens offline), `".tex"` (LaTeX),
+  `".typ"` (Typst) or `".md"` (the Pandoc Markdown the table gives in a
+  knitted document: characters escaped, the minus sign, the lead-in of
+  the note in italics). A file already there is replaced. The function
+  then returns the path invisibly. `file` goes with `output = "default"`
+  or `"tinytable"`; a `.docx` or `.xlsx` file is written by
+  `output = "word"` or `"excel"`. For another format of tinytable, build
+  the table with `output = "tinytable"` and pass it to
+  [`tinytable::save_tt()`](https://vincentarelbundock.github.io/tinytable/man/save_tt.html).
+  Default `NULL` (no file).
 
 - user_na:
 
@@ -685,7 +729,9 @@ frames, and `col_meta$p$p_unadjusted` (with the method in `p_adjust` and
 the family size in `p_adjust_m`) in
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 Without `by`, or with `p_value = FALSE`, the table shows no p-value to
-adjust, and a `p_adjust` other than `"none"` is an error.
+adjust, and a `p_adjust` other than `"none"` is an error. A family that
+spans several tables is adjusted by
+[`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md).
 
 ## Rounding
 
@@ -742,6 +788,24 @@ table_outcome(sochealth, bmi, select = c(sex, smoking))
 #> 
 #> Note. N = 1200. Missing values removed: 12 for bmi. P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
 table_outcome(sochealth, wellbeing_score, select = where(is.factor))
+#> Warning: The group-comparison test failed for `age_group` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `education` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `social_class` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `region` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `employment_status` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `income_group` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `self_rated_health` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `bmi_category` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `institutional_trust` (a two-sided formula is required); its test columns are NA.
+#> ℹ The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
 #> Descriptive statistics of wellbeing_score
 #> 
 #>                                                        95% CI                 
@@ -754,25 +818,25 @@ table_outcome(sochealth, wellbeing_score, select = where(is.factor))
 #>    Female            │ 67.16  14.80  19.60  100.00  65.99  68.33   620        
 #>    Male              │ 71.05  16.23  18.70  100.00  69.73  72.37   580        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  age_group           │                                                   .372 
+#>  age_group           │                                                   –    
 #>    25-34             │ 67.55  15.36  24.60  100.00  65.60  69.49   242        
 #>    35-49             │ 69.48  15.36  19.60  100.00  67.94  71.03   383        
 #>    50-64             │ 69.06  15.94  18.70  100.00  67.33  70.80   327        
 #>    65-75             │ 69.78  15.84  26.60  100.00  67.80  71.76   248        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  education           │                                                  <.001 
+#>  education           │                                                   –    
 #>    Lower secondary   │ 57.22  15.44  18.70   97.90  55.33  59.10   261        
 #>    Upper secondary   │ 68.97  13.62  26.70  100.00  67.82  70.12   539        
 #>    Tertiary          │ 76.85  13.23  40.40  100.00  75.55  78.15   400        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  social_class        │                                                  <.001 
+#>  social_class        │                                                   –    
 #>    Lower             │ 64.26  14.61  21.10  100.00  61.85  66.66   144        
 #>    Working           │ 65.24  15.39  19.60  100.00  63.43  67.06   278        
 #>    Lower middle      │ 69.17  16.58  23.70  100.00  67.37  70.98   326        
 #>    Middle            │ 72.82  14.13  32.10  100.00  71.23  74.41   306        
 #>    Upper middle      │ 72.78  14.95  18.70  100.00  70.33  75.22   146        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  region              │                                                   .461 
+#>  region              │                                                   –    
 #>    Central           │ 68.59  15.64  23.70  100.00  66.62  70.56   245        
 #>    East              │ 69.69  16.00  30.40  100.00  67.07  72.32   145        
 #>    North             │ 69.70  16.04  21.10  100.00  67.48  71.92   203        
@@ -780,13 +844,13 @@ table_outcome(sochealth, wellbeing_score, select = where(is.factor))
 #>    South             │ 67.57  15.70  18.70  100.00  65.38  69.75   201        
 #>    West              │ 68.51  15.36  29.00  100.00  66.41  70.61   208        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  employment_status   │                                                   .049 
+#>  employment_status   │                                                   –    
 #>    Employed          │ 69.42  15.07  19.60  100.00  68.35  70.49   762        
 #>    Student           │ 70.42  16.16  18.70  100.00  67.75  73.09   143        
 #>    Unemployed        │ 65.78  17.17  23.20  100.00  63.21  68.35   174        
 #>    Inactive          │ 69.72  15.64  21.10  100.00  66.90  72.54   121        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  income_group        │                                                   .149 
+#>  income_group        │                                                   –    
 #>    Low               │ 67.66  15.78  21.10  100.00  65.68  69.64   247        
 #>    Lower middle      │ 68.78  15.21  23.70  100.00  67.26  70.29   388        
 #>    Upper middle      │ 69.18  16.16  19.60  100.00  67.42  70.93   328        
@@ -806,24 +870,24 @@ table_outcome(sochealth, wellbeing_score, select = where(is.factor))
 #>    No                │ 66.15  14.79  19.60  100.00  64.61  67.70   354        
 #>    Yes               │ 70.25  15.81  18.70  100.00  69.18  71.32   846        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  self_rated_health   │                                                  <.001 
+#>  self_rated_health   │                                                   –    
 #>    Poor              │ 43.60  11.15  19.60   70.70  40.74  46.45    61        
 #>    Fair              │ 58.54  13.49  18.70   94.30  56.92  60.17   266        
 #>    Good              │ 71.58  12.58  26.60  100.00  70.53  72.62   558        
 #>    Very good         │ 78.67  12.54  44.20  100.00  77.24  80.11   295        
 #>    (Missing)         │ 73.42  11.32  56.30  100.00  68.13  78.72    20        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  bmi_category        │                                                   .002 
+#>  bmi_category        │                                                   –    
 #>    Normal weight     │ 70.47  15.36  18.70  100.00  69.07  71.87   465        
 #>    Overweight        │ 68.78  15.65  19.60  100.00  67.49  70.06   569        
 #>    Obesity           │ 65.43  15.84  29.00  100.00  62.91  67.95   154        
 #>    (Missing)         │ 72.61  14.84  50.70   97.60  63.18  82.04    12        
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  institutional_trust │                                                   .366 
+#>  institutional_trust │                                                   –    
 #>    Very low          │ 69.84  15.35  23.20  100.00  68.26  71.42   366        
 #>    Low               │ 69.35  15.40  24.60  100.00  67.95  70.74   472        
 #>    High              │ 67.92  16.17  19.60  100.00  65.83  70.00   234        
 #>    Very high         │ 67.69  16.15  18.70  100.00  64.87  70.51   128        
 #> 
-#> Note. N = 1200. P-values: Welch t-test (sex, smoking, physical_activity, dentist_12m); Welch one-way ANOVA (age_group, education, social_class, region, employment_status, income_group, self_rated_health, bmi_category, institutional_trust). Each block compares wellbeing_score across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
+#> Note. N = 1200. P-values: Welch t-test. Each block compares wellbeing_score across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.
 ```

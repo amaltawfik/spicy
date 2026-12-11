@@ -201,6 +201,18 @@ probability effects</td>
 <td></td>
 </tr>
 <tr class="even">
+<td>Binary</td>
+<td>separation, or few events</td>
+<td>
+<code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code> (or <code>flic()</code> /
+<code>flac()</code>), or
+<code>glm(method = brglm2::brglmFit)</code>
+</td>
+<td>Firth’s penalized likelihood; profile penalized-likelihood tests for
+<code>logistf</code>
+</td>
+</tr>
+<tr class="odd">
 <td>Ordered categories</td>
 <td>a Likert scale, severity grades</td>
 <td>
@@ -209,7 +221,7 @@ probability effects</td>
 <td>thresholds render as a labeled block; AME per category;
 <code>clm()</code> also fits partial proportional odds</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Ordered categories</td>
 <td>clustered or repeated measures</td>
 <td>
@@ -219,7 +231,7 @@ probability effects</td>
 <td>thresholds and random effects as labeled blocks; Wald only, no
 AME</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Unordered categories</td>
 <td>3+ nominal outcomes</td>
 <td>
@@ -227,7 +239,7 @@ AME</td>
 alternative-specific predictors</td>
 <td>outcome categories render as column groups</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Count</td>
 <td>mean roughly equal to variance</td>
 <td><code>glm(family = poisson())</code></td>
@@ -235,14 +247,14 @@ alternative-specific predictors</td>
 <code><a href="https://rdrr.io/r/stats/offset.html" class="external-link">offset()</a></code>
 </td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Count</td>
 <td>variance well above the mean</td>
 <td><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></td>
 <td>models the overdispersion; <code>quasipoisson</code> merely widens
 the SEs</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Count</td>
 <td>more zeros than the count part explains</td>
 <td>
@@ -250,26 +262,26 @@ the SEs</td>
 </td>
 <td>both components render as labeled blocks</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Proportion in (0, 1)</td>
 <td>rates, indices, shares</td>
 <td><code><a href="https://rdrr.io/pkg/betareg/man/betareg.html" class="external-link">betareg::betareg()</a></code></td>
 <td></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Time-to-event</td>
 <td>independent observations</td>
 <td><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></td>
 <td>HR – and adjusted RMST / risk-difference columns beyond it</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Time-to-event</td>
 <td>a parametric survival-time model</td>
 <td><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></td>
 <td>time ratios (TR) via <code>exponentiate</code>
 </td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Any of the above</td>
 <td>clustered or repeated measures</td>
 <td>
@@ -278,7 +290,7 @@ the SEs</td>
 </td>
 <td><em>the distinction below matters</em></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Any of the above</td>
 <td>many absorbed fixed effects (panel)</td>
 <td>
@@ -286,13 +298,13 @@ the SEs</td>
 </td>
 <td>the absorbed factors render as a Yes/No block</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Any of the above</td>
 <td>a complex survey design</td>
 <td><code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code></td>
 <td>design-based SEs are the inference</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Any of the above</td>
 <td>smooth non-linear terms</td>
 <td>
@@ -300,7 +312,7 @@ the SEs</td>
 </td>
 <td>smooth terms render as a labeled block (edf and test)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td>Any of the above</td>
 <td>a Bayesian analysis</td>
 <td>
@@ -308,7 +320,7 @@ the SEs</td>
 </td>
 <td>posterior medians, MAD SD, credible intervals – no p-values</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td>Any of the above</td>
 <td>an endogenous predictor, an instrument</td>
 <td>
@@ -413,6 +425,42 @@ jackknife</td>
 <td align="left">IRR</td>
 <td align="left">-</td>
 <td align="left">classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>brglmFit</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/brglm2/man/brglmFit.html" class="external-link">brglm2::brglmFit()</a></code></td>
+<td align="left">yes</td>
+<td align="left">OR / IRR / RR / MR (link)</td>
+<td align="left">-</td>
+<td align="left">classical</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>logistf</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code></td>
+<td align="left">yes</td>
+<td align="left">OR</td>
+<td align="left">-</td>
+<td align="left">classical</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>flic</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/logistf/man/flic.html" class="external-link">logistf::flic()</a></code></td>
+<td align="left">no</td>
+<td align="left">OR</td>
+<td align="left">-</td>
+<td align="left">classical</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>flac</code></td>
+<td align="left"><code><a href="https://rdrr.io/pkg/logistf/man/flac.html" class="external-link">logistf::flac()</a></code></td>
+<td align="left">yes</td>
+<td align="left">OR</td>
+<td align="left">-</td>
+<td align="left">classical</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -706,7 +754,7 @@ family other than nb)</td>
 <tr class="even">
 <td align="left"></td>
 <td align="left"><code>selection</code></td>
-<td align="left"><code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code></td>
+<td align="left"><code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">sampleSelection::selection()</a></code></td>
 <td align="left">no</td>
 <td align="left">-</td>
 <td align="left">Error terms</td>
@@ -839,6 +887,26 @@ jackknife</td>
 <td align="left"></td>
 <td align="left"><code>negbin</code></td>
 <td align="left">classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>brglmFit</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>logistf</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="even">
+<td align="left"></td>
+<td align="left"><code>flic</code></td>
+<td align="left">classical</td>
+</tr>
+<tr class="odd">
+<td align="left"></td>
+<td align="left"><code>flac</code></td>
+<td align="left">classical</td>
 </tr>
 <tr class="even">
 <td align="left"></td>
@@ -1093,7 +1161,12 @@ all.</p>
 <code>lm</code>, <code>glm</code> (with profile CIs on request),
 <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code> (with opt-in <code>theta</code> /
 <code>alpha</code> dispersion statistics), <code><a href="https://rdrr.io/pkg/MASS/man/rlm.html" class="external-link">MASS::rlm</a></code>,
-<code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>. Start with <a href="table-regression.html"><em>Publication-ready regression
+<code><a href="https://rdrr.io/r/stats/nls.html" class="external-link">stats::nls</a></code>, and two engines of Firth’s penalized logistic
+regression: <code><a href="https://rdrr.io/pkg/logistf/man/logistf.html" class="external-link">logistf::logistf()</a></code> with its <code>flic()</code>
+and <code>flac()</code> corrections, which keep the profile
+penalized-likelihood tests of the fit, and the bias-reduced glm of
+<code><a href="https://rdrr.io/pkg/brglm2/man/brglmFit.html" class="external-link">brglm2::brglmFit</a></code>, titled by its <code>type</code>, without
+fit statistics of a likelihood it does not maximize. Start with <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a> and <a href="categorical-predictors.html"><em>Categorical
 predictors</em></a>.</p>
 <p><strong>Robust, IV, quantile, panel.</strong>
@@ -1179,8 +1252,8 @@ approximate test of each term), <code><a href="https://rdrr.io/pkg/betareg/man/b
 ratios on the logit mean link under <code>exponentiate</code>; a
 precision submodel as a <code>Precision</code> block, a constant
 precision as the opt-in <code>phi</code> fit statistic), and
-<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">heckit()</a></code> and
-<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">treatReg()</a></code> (a row per equation under each variable, and σ,
+<code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">heckit()</a></code> and
+<code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">treatReg()</a></code> (a row per equation under each variable, and σ,
 ρ and the inverse Mills ratio in an <code>Error terms</code> block). See
 <a href="table-regression-additive.html"><em>Additive, beta and
 selection regression tables</em></a>.</p>
@@ -1209,7 +1282,7 @@ regression tables</em></a>.</p>
 <span><span class="co">#&gt; <span style="color: #BBBB00; font-weight: bold;">Error</span><span style="font-weight: bold;"> in `table_regression()`:</span></span></span>
 <span><span class="co">#&gt; <span style="color: #BBBB00;">!</span> Some `models` are not supported by `table_regression()`.</span></span>
 <span><span class="co">#&gt; Position 1: `loess` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Supported model classes: lm, glm, negbin, rlm, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, lmerMod, glmerMod, glmmTMB, lme, gls, polr, clm, clmm, multinom, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.</span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> Supported model classes: lm, glm, negbin, brglmFit, logistf, flic, flac, rlm, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, lmerMod, glmerMod, glmmTMB, lme, gls, polr, clm, clmm, multinom, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.</span></span>
 <span><span class="co">#&gt; <span style="color: #0000BB;">ℹ</span> `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.</span></span></code></pre></div>
 <p>The last line of the error gives the way out.
 <code>fallback = "broom"</code> or <code>fallback = "parameters"</code>
@@ -1249,25 +1322,25 @@ plain data frame – convenient to filter, join, or cite:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="fu"><a href="../reference/table_regression_models.html">table_regression_models</a></span><span class="op">(</span><span class="op">)</span>, <span class="va">family</span> <span class="op">==</span> <span class="st">"Survival"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;      family       class                  engine                    ame                 exponentiate</span></span>
-<span><span class="co">#&gt; 24 Survival       coxph       survival::coxph()       RMST / risk diff                           HR</span></span>
-<span><span class="co">#&gt; 25 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)</span></span>
-<span><span class="co">#&gt; 26 Survival         cph              rms::cph()                     no                           HR</span></span>
-<span><span class="co">#&gt; 27 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)</span></span>
+<span><span class="co">#&gt; 28 Survival       coxph       survival::coxph()       RMST / risk diff                           HR</span></span>
+<span><span class="co">#&gt; 29 Survival     survreg     survival::survreg() yes + RMST / risk diff TR (log-scale distributions)</span></span>
+<span><span class="co">#&gt; 30 Survival         cph              rms::cph()                     no                           HR</span></span>
+<span><span class="co">#&gt; 31 Survival flexsurvreg flexsurv::flexsurvreg()                     no               TR / HR (dist)</span></span>
 <span><span class="co">#&gt;                     blocks                                                       vcov</span></span>
-<span><span class="co">#&gt; 24                       -                                             classical, CR0</span></span>
-<span><span class="co">#&gt; 25                       -                                             classical, CR1</span></span>
-<span><span class="co">#&gt; 26                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
-<span><span class="co">#&gt; 27 distribution parameters                                                  classical</span></span>
-<span><span class="co">#&gt;                                          df   fit_stats_default</span></span>
-<span><span class="co">#&gt; 24 Inf, number, clusters (vcov by clusters) nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 25 Inf, number, clusters (vcov by clusters)           nobs, aic</span></span>
-<span><span class="co">#&gt; 26 Inf, number, clusters (vcov by clusters) nobs, n_events, aic</span></span>
-<span><span class="co">#&gt; 27                              Inf, number           nobs, aic</span></span>
+<span><span class="co">#&gt; 28                       -                                             classical, CR0</span></span>
+<span><span class="co">#&gt; 29                       -                                             classical, CR1</span></span>
+<span><span class="co">#&gt; 30                       - classical, CR0 (classical only without x = TRUE, y = TRUE)</span></span>
+<span><span class="co">#&gt; 31 distribution parameters                                                  classical</span></span>
+<span><span class="co">#&gt;                                          df ame_re   fit_stats_default</span></span>
+<span><span class="co">#&gt; 28 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 29 Inf, number, clusters (vcov by clusters)      -           nobs, aic</span></span>
+<span><span class="co">#&gt; 30 Inf, number, clusters (vcov by clusters)      - nobs, n_events, aic</span></span>
+<span><span class="co">#&gt; 31                              Inf, number      -           nobs, aic</span></span>
 <span><span class="co">#&gt;                                               fit_stats</span></span>
-<span><span class="co">#&gt; 24 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
-<span><span class="co">#&gt; 25     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 26              nobs, n_events, aic, aicc, bic, log_lik</span></span>
-<span><span class="co">#&gt; 27                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
+<span><span class="co">#&gt; 28 nobs, n_events, aic, aicc, bic, log_lik, concordance</span></span>
+<span><span class="co">#&gt; 29     nobs, sigma (no strata), aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 30              nobs, n_events, aic, aicc, bic, log_lik</span></span>
+<span><span class="co">#&gt; 31                        nobs, aic, aicc, bic, log_lik</span></span></code></pre></div>
 <p>Each family has a help page of its own, listed on
 <code><a href="../reference/table_regression_models.html">?table_regression_models</a></code>:
 <code><a href="../reference/table_regression_mixed.html">?table_regression_mixed</a></code>,

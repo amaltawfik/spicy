@@ -169,7 +169,17 @@ the same table as a tibble.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>For one row per coefficient with the broom names, use
+    <p><code>level</code> holds the level as the model names it, never the text the row
+displays. An interaction that a factor enters, or that has several
+rows (<code>poly(hp, 2):wt</code>), has the term as <code>variable</code> (<code>"hp:cyl"</code>) and
+the coefficient name as <code>level</code> (<code>"hp:cyl8"</code>), under
+<code>factor_layout = "flat"</code> too, where it has no header row; an
+interaction of numeric variables (<code>"hp:wt"</code>) has the coefficient name
+as <code>variable</code> and no <code>level</code>. The coefficient name of a row is so its
+<code>level</code> in an interaction, its <code>variable</code> on a coefficient row, and its
+<code>variable</code> followed by its <code>level</code> (<code>"cyl8"</code>) on a level row of a
+factor under the default contrasts.</p>
+<p>For one row per coefficient with the broom names, use
 <code>output = "long"</code> or <code><a href="tidy.spicy_regression_table.html">tidy.spicy_regression_table()</a></code>.</p>
     </div>
     <div class="section level2">

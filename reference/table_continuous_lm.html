@@ -164,6 +164,7 @@ covariate adjustment (see <code>effect_size</code>).</p>
 <span>  contrast <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"auto"</span>, <span class="st">"none"</span><span class="op">)</span>,</span>
 <span>  statistic <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  p_value <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  p_adjust <span class="op">=</span> <span class="st">"none"</span>,</span>
 <span>  show_n <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  show_weighted_n <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  effect_size <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"none"</span>, <span class="st">"f2"</span>, <span class="st">"cohens_d"</span>, <span class="st">"hedges_g"</span>, <span class="st">"omega2"</span><span class="op">)</span>,</span>
@@ -186,10 +187,12 @@ covariate adjustment (see <code>effect_size</code>).</p>
 <span>    <span class="st">"clipboard"</span>, <span class="st">"word"</span><span class="op">)</span>,</span>
 <span>  excel_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  excel_sheet <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  excel_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  clipboard_delim <span class="op">=</span> <span class="st">"\t"</span>,</span>
 <span>  word_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_template <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  verbose <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  user_na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  style <span class="op">=</span> <span class="cn">NULL</span></span>
@@ -483,6 +486,17 @@ here, so <code>NULL</code> means <code>TRUE</code>. Pass <code>p_value = FALSE</
 <code>tidy()</code> and <code>glance()</code> keep theirs, <code>NA</code>.</p></dd>
 
 
+<dt id="arg-p-adjust">p_adjust<a class="anchor" aria-label="anchor" href="#arg-p-adjust"></a></dt>
+<dd><p>Multiple-comparison adjustment of the <em>p</em>-value
+column, applied to the family of every test in the table: one
+<em>p</em>-value per outcome, the test of <code>by</code> in its model (the global
+test of a factor of three levels or more). One of <code>"none"</code>
+(default), <code>"holm"</code>, <code>"hochberg"</code>, <code>"hommel"</code>, <code>"bonferroni"</code>,
+<code>"BH"</code> / <code>"fdr"</code>, or <code>"BY"</code>, as in <code><a href="table_regression.html">table_regression()</a></code>; delegated
+to <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code>. Needs the <em>p</em>-value column. See
+<em>Multiple-comparison adjustment</em>.</p></dd>
+
+
 <dt id="arg-show-n">show_n<a class="anchor" aria-label="anchor" href="#arg-show-n"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, includes an unweighted <code>n</code> column in the
 wide and rendered outputs. Defaults to <code>TRUE</code>.</p></dd>
@@ -756,14 +770,36 @@ outcome with a numeric <code>by</code>), with every estimate</p></li>
 <dt id="arg-excel-path">excel_path<a class="anchor" aria-label="anchor" href="#arg-excel-path"></a></dt>
 <dd><p>File path for <code>output = "excel"</code>, ending in
 <code>".xlsx"</code>, in a directory that exists. A file already at that path
-is replaced: each call writes a new workbook.</p></dd>
+is replaced, unless <code>excel_append = TRUE</code>.</p></dd>
 
 
 <dt id="arg-excel-sheet">excel_sheet<a class="anchor" aria-label="anchor" href="#arg-excel-sheet"></a></dt>
 <dd><p>Sheet name for <code>output = "excel"</code>. <code>NULL</code> (the
-default) uses <code>"Linear models"</code>. The workbook holds this one sheet: a
-second call with the same <code>excel_path</code> replaces the file and does
-not add a sheet.</p></dd>
+default) uses <code>"Linear models"</code>. A name Excel does not accept is an
+error, and <code>excel_append = TRUE</code> adds the sheet to an existing
+workbook (see <code><a href="table_categorical.html">table_categorical()</a></code>).</p></dd>
+
+
+<dt id="arg-excel-append">excel_append<a class="anchor" aria-label="anchor" href="#arg-excel-append"></a></dt>
+<dd><p>Logical. <code>FALSE</code> (the default) writes a new
+workbook, replacing any file at <code>excel_path</code>. <code>TRUE</code> adds the table
+to the workbook at <code>excel_path</code>, on a new sheet after the others.
+Tables of different functions can share one workbook this way. If no
+file exists yet, it is created.</p>
+<p>The workbook is read and written back by openxlsx2. The sheets
+already there keep their content: cells, formulas, styles, column
+widths, merged cells, data validation, conditional formatting,
+images, charts and pivot tables. The file itself is rewritten, as
+openxlsx2 writes it, and what openxlsx2 does not read is not
+guaranteed to survive.</p>
+<p>When the workbook already has a sheet of that name (compared without
+regard to case, as Excel does), the new sheet takes the suffix
+<code>" (2)"</code>, <code>" (3)"</code>, and so on, as Excel names a copied sheet; the
+name is shortened first so that it stays within 31 characters. For
+the default name this is silent; a name given in <code>excel_sheet</code> is
+renamed with a warning (class <code>spicy_renamed_sheet</code>) that names the
+sheet written. A file open in Excel cannot be written: close it
+first.</p></dd>
 
 
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
@@ -812,7 +848,24 @@ unchanged, and the caption numbers run on. Tables of different
 functions can share one file this way. If no file exists yet, it
 is created. <code>word_template</code> is read only when the file is created:
 given with <code>word_append = TRUE</code> for an existing file, it is ignored
-with a warning.</p></dd>
+with a warning. A file open in Word cannot be written: close it
+first. Adding to an existing file needs officer 0.7.7 or later:
+earlier versions drop headers and footers of a document they reopen.</p></dd>
+
+
+<dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
+<dd><p>Optional path of a file to write the table to, rendered by
+tinytable, as <code>output = "tinytable"</code> builds it. The extension, in any
+case, sets the format: <code>".html"</code> (a web page that holds the style
+sheet and the script of tinytable, so that it opens offline), <code>".tex"</code>
+(LaTeX), <code>".typ"</code> (Typst) or <code>".md"</code> (the Pandoc Markdown the table
+gives in a knitted document: characters escaped, the minus sign, the
+lead-in of the note in italics). A file already there is replaced.
+The function then returns the path invisibly. <code>file</code> goes with
+<code>output = "default"</code> or <code>"tinytable"</code>; a <code>.docx</code> or <code>.xlsx</code> file is
+written by <code>output = "word"</code> or <code>"excel"</code>. For another format of
+tinytable, build the table with <code>output = "tinytable"</code> and pass it to
+<code><a href="https://vincentarelbundock.github.io/tinytable/man/save_tt.html" class="external-link">tinytable::save_tt()</a></code>. Default <code>NULL</code> (no file).</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>
@@ -1174,6 +1227,30 @@ codes as valid values (the behavior of spicy before 0.13.0).
 Tagged missing values are genuine <code>NA</code>s either way; for them,
 <code>user_na = FALSE</code> only collapses the per-tag breakdown back into
 the regular <code>NA</code> count.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="multiple-comparison-adjustment">Multiple-comparison adjustment<a class="anchor" aria-label="anchor" href="#multiple-comparison-adjustment"></a></h2>
+    <p>The p-values of a descriptive table describe: they test no
+prespecified hypothesis. STROBE (explanation of item 14) advises
+against significance tests in descriptive tables, hence the default
+<code>p_adjust = "none"</code>.</p>
+<p>When a journal or a protocol asks for adjusted p-values anyway,
+<code>p_adjust</code> applies <code><a href="https://rdrr.io/r/stats/p.adjust.html" class="external-link">stats::p.adjust()</a></code> to the family of every test in
+the table: one p-value per variable (one per block in
+<code><a href="table_outcome.html">table_outcome()</a></code>), never the rows of one variable, which share one
+test. <code>"holm"</code> suits a confirmatory set of comparisons, <code>"BH"</code> a
+screening one; <code><a href="table_regression.html">table_regression()</a></code> lists the methods. A test that
+returned no p-value stays out of the family.</p>
+<p>The adjustment runs before any formatting, so the <code>p</code> column and its
+<code>&lt;.001</code> threshold show the adjusted values, and the table note gives
+the number of tests and the method. The raw p-values stay in the
+object: a <code>p_unadjusted</code> column next to the p-value column of the
+returned data frames, and <code>col_meta$p$p_unadjusted</code> (with the method
+in <code>p_adjust</code> and the family size in <code>p_adjust_m</code>) in
+<code><a href="as_structured.html">as_structured()</a></code>. Without <code>by</code>, or with <code>p_value = FALSE</code>, the table
+shows no p-value to adjust, and a <code>p_adjust</code> other than <code>"none"</code> is an
+error. A family that spans several tables is adjusted by
+<code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="rounding">Rounding<a class="anchor" aria-label="anchor" href="#rounding"></a></h2>

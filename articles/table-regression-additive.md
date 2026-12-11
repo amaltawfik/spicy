@@ -668,14 +668,14 @@ A sample-selection model has two equations. The first, a probit, says
 who is observed. The second is the regression of interest, estimated on
 those who are. The two error terms may be correlated, and the model
 estimates that correlation. The example is the one of the help of
-[`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html):
+[`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html):
 the wage of 753 married women (`Mroz87`), of whom 428 were in the labor
 force and have a wage.
 
-[`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+[`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
 estimates the model by maximum likelihood,
-[`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) by
-the two-step method. Family income is counted in thousands of dollars
+[`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+by the two-step method. Family income is counted in thousands of dollars
 here, and the tables show three decimals.
 
 ``` r
@@ -805,7 +805,7 @@ summary(fit_2s)$estimate[c("educ", "invMillsRatio", "sigma", "rho"), ]
 ```
 
 The help of
-[`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+[`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
 states what these models assume: “a known (multivariate normal)
 distribution of error terms”. It adds that “standard errors tend to be
 large without a strong exclusion restriction”, that is, without a
@@ -946,7 +946,7 @@ table_regression(fit_bin)
 
 ### Treatment-effects models
 
-[`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+[`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
 estimates the effect of a binary treatment that the units choose. The
 outcome is observed for everyone, and the equation under `Selection` is
 that of the treatment. The example takes the college attendance of the

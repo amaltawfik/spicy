@@ -22,6 +22,7 @@ rows; their other rules are those of the ordinal models, in
 
     table_regression(
       models,
+      ame_re = NULL,
       show_re = TRUE,
       re_scale = c("sd", "variance"),
       re_columns = c("est", "se", "ci"),
@@ -305,14 +306,17 @@ model-based or robust, and are tested by Wald z. Beside the t rows of an
 can therefore carry another p-value than the B of the same row; read it
 as a large-sample approximation.
 
-For a mixed model with a non-identity link, the AME averages the slopes
-of the conditional predictions: each observation is predicted with the
-estimated random effects of its groups. It is neither the effect for a
-typical group (random effects at zero) nor the population-averaged
-effect, which integrates over the distribution of the random effects. In
-a linear mixed model with random intercepts only, the three are equal.
-Otherwise the note of the table says that the AME is conditional on the
-estimated random effects, which its standard errors hold fixed.
+For a mixed model with a non-identity link, the AME is by default the
+population-averaged effect: each prediction is integrated over the
+distribution of the random effects, and the standard errors carry the
+uncertainty of the variance parameters. `ame_re` of
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+gives instead the AME conditional on the estimated random effects of
+each group (`"conditional"`, the default before spicy 0.15.0) or the AME
+of a typical group, with the random effects at zero (`"zero"`). In a
+linear mixed model the population-averaged AME is the AME at zero; with
+random intercepts only, the three are equal. The note of the table names
+the quantity.
 
 Cluster-robust variance. `lmer` and `lme` fits take `"CR0"` to `"CR3"`
 from
@@ -372,9 +376,12 @@ the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
   the distribution variance of the link scale (the adjusted ICC of
   Nakagawa, Johnson & Schielzeth 2017): \\\pi^2/3\\ for the logit, 1 for
   the probit, \\\pi^2/6\\ for the cloglog, and \\\log(1 + 1/\lambda)\\
-  for a Poisson log fit. The latent variance does not depend on the
-  trials of a row: a binomial
-  [`cbind()`](https://rdrr.io/r/base/cbind.html) response, or
+  for a Poisson log fit. \\\lambda\\ is the mean count of the
+  intercept-only model, fitted without the offset of the model: the ICC
+  of a model with an exposure does not depend on its unit, nor on
+  whether the offset is written in the formula or given as the `offset`
+  argument. The latent variance does not depend on the trials of a row:
+  a binomial [`cbind()`](https://rdrr.io/r/base/cbind.html) response, or
   proportions with the trials as `weights`, has the ICC of the same
   model fitted to its expanded 0/1 rows. For `glmmTMB` the ICC is
   computed for the Gaussian identity family only. A model with random
@@ -383,7 +390,13 @@ the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
 
 - `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
   Schielzeth (2013), the variance explained by the fixed effects alone
-  and by the fixed and random effects together; the values match
+  and by the fixed and random effects together. Without an offset, the
+  values match
+  [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html).
+  The variance of the fixed effects is that of \\X\beta\\, without the
+  offset, which has no coefficient. With an offset, the mean of a count
+  family comes from the intercept-only model fitted without it, as for
+  the ICC above, and the values can then differ from those of
   [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html).
   A binomial model is measured on its trials, as the pseudo-\\R^2\\ of a
   [`glm()`](https://rdrr.io/r/stats/glm.html): a

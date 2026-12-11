@@ -82,20 +82,24 @@ This is the right entry point for users who want to:
   factor header) is `NA`.
 
 - `body$.variable` – source variable of the row: the factor name on a
-  factor header / level / reference row, the term otherwise, and the
+  factor header / level / reference row, the interaction term
+  (`"hp:cyl"`) on the header and rows of an interaction a factor enters
+  or of several rows (an interaction block), the term otherwise, and the
   fit-statistic token (`"nobs"`, `"r2"`, `"fixed_effects"`, ...) on a
   fit-statistic row.
 
-- `body$.level` – the factor level (or the absorbed factor of a
-  fixed-effects block, or the grouping factor of a `"Groups (...)"` row,
-  or the outcome category of a multinomial model's row under the header
-  of its term); `NA` outside a factor.
+- `body$.level` – the factor level as the model names it (or the
+  coefficient name, `"hp:cyl8"`, on a row of an interaction block, or
+  the absorbed factor of a fixed-effects block, or the grouping factor
+  of a `"Groups (...)"` row, or the outcome category of a multinomial
+  model's row under the header of its term); `NA` outside a factor.
 
 - `body$.row_role` – what the row *is*: `"coef"`, `"factor_header"`,
   `"level"`, `"reference"`, `"fit_stat"`, `"outcome"`, `"vc"` (variance
-  component) in a regression table, plus `"summary"` (a row summarizing
-  one variable), `"group"` (a row keyed by one level of `by`),
-  `"missing"` (a row keyed by the *missing* value), `"none"` (the
+  component), `"added"` (a row of `add_rows`, whose cells are text, in
+  `display_cells`) in a regression table, plus `"summary"` (a row
+  summarizing one variable), `"group"` (a row keyed by one level of
+  `by`), `"missing"` (a row keyed by the *missing* value), `"none"` (the
   respondents who chose no item of a multiple-response question) and
   `"total"` (the Total row of
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
@@ -137,7 +141,15 @@ This is the right entry point for users who want to:
   cell (`NA` where the number formats normally). A renderer must prefer
   it over the numeric value. The df columns of a term-level test carry
   `is_df = TRUE` in `col_meta`, so a renderer that prints
-  `display_cells` can leave them out.
+  `display_cells` can leave them out. Under `se_layout = "inline"` or
+  `ci_layout = "inline"` in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
+  the column of an estimate whose cell holds its SE or interval carries
+  `in_cell`: `label` (the header of the cell, `"B (SE) [95% CI]"`),
+  `name` (its column name in `data.frame`), `se` and `ci` (the column of
+  the SE and the two bound columns, `NULL` when the cell takes none),
+  `se_brackets`, `brackets` and `sep` (the delimiters). Those columns
+  stay numbers in `body`.
 
 - `stars` – `NULL` unless `stars` was requested, otherwise a list with
   `thresholds` (symbol to p cutoff) and `markers` (per-cell marker
@@ -148,7 +160,15 @@ This is the right entry point for users who want to:
   `by` levels of a categorical one (each spanning its `n` / `%` pair).
 
 - `ci_pairs` – list of `(label, cols)` entries describing each CI pair
-  in `body`.
+  in `body`. Under `ci_layout = "joined"` in
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
+  an entry also carries `layout` (`"joined"`), `name` (the one column
+  the rendered outputs print, `"95% CI"`), `brackets` and `sep` (the
+  delimiters of the style); its two bounds stay numbers in `body`. Under
+  `ci_layout = "inline"`, `layout` is `"inline"` and `anchor` names the
+  column of the estimate whose cell holds the interval (its `in_cell` in
+  `col_meta`); an interval whose estimate the table does not show is
+  `"joined"`.
 
 - `format_spec` – global format defaults (decimal mark, digits, p-style,
   CI level, etc.).
@@ -232,6 +252,10 @@ Under `p_adjust`, the p-value column holds the adjusted values and its
 `col_meta` adds `p_adjust` (the method), `p_adjust_m` (the number of
 tests adjusted together) and `p_unadjusted` (the raw p-value of each
 cell, as long as `body`). In
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+that column is the `"p"` of each model, or its `"p_adj"` when the table
+shows it beside the raw `"p"`, and `p_adjust_m` counts the tests of that
+model. In
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
 [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)
 and
@@ -281,6 +305,12 @@ the number of decimals of the association measure and the SMD is
 `effect_size_digits`, the key of the other tables, where it was
 `v_digits` (the argument was renamed alike). An object carrying version
 `3` is refused as an older contract.
+
+Version `5` adds the role `"added"`, the rows `add_rows` gives
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md):
+their cells hold `NA`, and their text in `display_cells`. A reader of
+version `4` would take them for absent cells, so an object carrying
+version `4` is refused.
 
 ## See also
 

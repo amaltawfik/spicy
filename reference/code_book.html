@@ -109,6 +109,8 @@ are not estimates for a population. The codebook says so unless
     <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">code_book</span><span class="op">(</span></span>
 <span>  <span class="va">x</span>,</span>
 <span>  <span class="va">...</span>,</span>
+<span>  id <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  groups <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  title <span class="op">=</span> <span class="st">"Codebook"</span>,</span>
 <span>  subtitle <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  authors <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -146,6 +148,36 @@ are not estimates for a population. The codebook says so unless
 reordered, but renaming selections is not supported.</p></dd>
 
 
+<dt id="arg-id">id<a class="anchor" aria-label="anchor" href="#arg-id"></a></dt>
+<dd><p>The column that identifies a row of <code>x</code>, or the columns that
+do it together, a composite key: a tidyselect selection, such as
+<code>id = pid</code> or <code>id = c(hhid, pid)</code>. The codebook checks it on every row
+of <code>x</code> and stops with an error naming the rows at fault when a value
+is missing, or declared missing (<code>na_values</code>, <code>na_range</code>) whatever
+<code>user_na</code>, or when two rows share one. The facts of the codebook name
+it, its columns joined by "+" (<code>hhid + pid</code>); the PDF marks the sheet
+of each of its columns with a row "Identifier", and the console and
+the Excel file set their names in bold in the list of variables. Its
+columns need not be among the ones the codebook describes. <code>NULL</code>
+(the default) declares no identifier.</p></dd>
+
+
+<dt id="arg-groups">groups<a class="anchor" aria-label="anchor" href="#arg-groups"></a></dt>
+<dd><p>A named list of tidyselect selections, one per group of
+variables, read on the variables the codebook describes:
+<code>groups = list("Health" = c(bmi, starts_with("h_")), "Work" = job:income)</code>.
+The codebook lists each group in turn, its variables in the order the
+selection gives, then the variables in no group, in their order,
+under "Other variables", a name no group may take. The list of
+variables of the console and of the PDF heads each group with its
+name, a heading the PDF adds to its bookmarks, where the sheets of the
+variables come under their group too; its index gives the
+group of each variable, and the Excel file has a "Group" column. A
+group needs a name of its own and at least one variable, and a
+variable belongs to one group at most. <code>NULL</code> (the default) keeps the
+order of the selection, without groups.</p></dd>
+
+
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>Title of the codebook, such as the name of the study. The
 PDF adds the word "Codebook" above it on the cover and before it in
@@ -175,7 +207,13 @@ the PDF, an element that starts with <code>"- "</code> or <code>"* "</code> is a
 consecutive items making one list, and any other element is a
 paragraph:
 <code>notes = c("Wave 3 only.", "- Weight: design weight.", "- BMI: kg/m2.")</code>.
-A note may carry <code>*italics*</code>, <code>**bold**</code>, and <code>`code`</code> (not
+An element that starts with <code>"### "</code>, three hashes and a space, is a
+heading over the notes that follow it (<code>"### Sampling"</code>): a heading
+of the PDF, outside its outline and bookmarks, and the words in bold
+in the Excel file and in the console, where they stay plain if the
+console shows no colors. <code>"###"</code> without the space and <code>"#### "</code>
+start a paragraph; a heading without words is an error. A note, or a
+heading, may carry <code>*italics*</code>, <code>**bold**</code>, and <code>`code`</code> (not
 nested), and a web address or a <code>doi:</code> becomes a link. The PDF
 renders these and turns straight apostrophes into typographic ones.
 In French, it also sets the spaces of French typography: a
@@ -326,7 +364,8 @@ that exists.</p></dd>
 given: a list with</p><dl><dt><code>header</code></dt>
 <dd><p>A list: <code>title</code>, <code>subtitle</code>, <code>authors</code> (a tibble with
 <code>name</code>, <code>affiliation</code>, and <code>orcid</code>), <code>date</code> (of the call to
-<code>code_book()</code>), <code>n_obs</code>, <code>n_vars</code>, <code>notes</code> (blank notes dropped),
+<code>code_book()</code>), <code>n_obs</code>, <code>n_vars</code>, <code>id</code> (the names of the columns
+of <code>id</code>, <code>character(0)</code> without one), <code>notes</code> (blank notes dropped),
 <code>unweighted_note</code> (the sentence on the unweighted counts, <code>NA</code>
 under <code>unweighted_note = FALSE</code>), <code>data_files</code>, a tibble of the
 files of <code>data_files</code> (<code>name</code>, <code>format</code>, <code>NA</code> for an extension it
@@ -340,7 +379,8 @@ carries, sorted by code then label (<code>code</code>, <code>label</code>, <code
 
 <dt><code>variables</code></dt>
 <dd><p>A tibble, one row per variable: <code>position</code> (the
-column's position in <code>x</code>), <code>name</code>, <code>label</code>, <code>type</code>, <code>class</code>,
+column's position in <code>x</code>), <code>name</code>, <code>label</code>, <code>group</code> (of <code>groups</code>,
+<code>NA</code> for a variable in no group), <code>type</code>, <code>class</code>,
 <code>source</code>, <code>n_valid</code>, <code>n_missing</code>, <code>n_declared_missing</code>,
 <code>declared_codes</code> (the <code>na_values</code> and <code>na_range</code> of a
 <code>haven_labelled_spss</code> vector, as text, the two parts separated by a
@@ -410,7 +450,7 @@ makes the list fit the console; the object keeps the labels whole.</p>
 <p>The workbook has three worksheets, named in the language of the
 codebook. The first, <code>codebook</code>, holds the header as field-value pairs:
 title, subtitle, one row per author, the date the codebook was
-generated on, numbers of observations and variables, the data files
+generated on, numbers of observations and variables, the identifier, the data files
 and their checksums, declared missing values, notes, and the versions
 of spicy and R that wrote it, with the date and time of writing. Its
 title, in the properties of the file, is the one of the PDF. The other
@@ -437,16 +477,18 @@ width of the page, its header row on every page.</p>
 the title already contains it), the subtitle, the authors with their
 affiliations and ORCID addresses, the date, and at the foot the
 versions of spicy and R that made it. A page about the data follows
-(numbers of observations and variables, the data files and their
-checksums, the date the codebook was generated on, then the notes and
+(numbers of observations and variables, the identifier, the data files
+and their checksums, the date the codebook was generated on, then the notes and
 the declared missing values), then the list of variables with the page
-of each. The title of the document, which a PDF reader shows in its
+of each, under the heading of its group when <code>groups</code> sets groups. The
+title of the document, which a PDF reader shows in its
 tab and in the properties of the file, is "Codebook", the title, and
 the subtitle.</p>
 <p>One sheet per variable comes next, under the heading "Variable sheets":
 a dark band with the position, name, and type (a name over 45
-characters takes a row of its own), rows for the label, the declared
-missing codes, and the source code, then the counts (valid, missing,
+characters takes a row of its own), rows for the label, the identifier
+the variable belongs to, the declared missing codes, and the source
+code, then the counts (valid, missing,
 and distinct values), the statistics, and the table of the values. The
 number of categories is not among the counts: the table of values
 shows them, one row each, and a row "Other categories (n)" the rest
@@ -462,7 +504,8 @@ back into a filter; <code>spicy_style(minus_sign = "ascii")</code>, set through
 breaks across pages only when it does not fit on one; its table of
 values then repeats its header under "name (continued)". An index of
 the variables closes the document, sorted by name in byte order, where
-uppercase letters come before lowercase ones.</p>
+uppercase letters come before lowercase ones, with the group of each
+variable when <code>groups</code> sets groups.</p>
 <p><code>code_book()</code> writes the Typst source and compiles it with the Typst
 that Quarto bundles; Typst warnings, such as a character missing from
 the fonts, arrive as one R warning of class <code>spicy_typst_warning</code>.
@@ -518,7 +561,7 @@ frequency table of one variable; the article
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">code_book</span><span class="op">(</span><span class="va">sochealth</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Codebook</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Generated on: 2026-12-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generated on: 2026-12-11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 1200</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Variables: 29</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.</span>
@@ -568,7 +611,7 @@ frequency table of one variable; the article
 <span class="r-out co"><span class="r-pr">#&gt;</span> Body mass index</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Jane Doe – University of Somewhere</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> Generated on: 2026-12-10</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> Generated on: 2026-12-11</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Observations: 1200</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Variables: 2</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.</span>
@@ -579,14 +622,14 @@ frequency table of one variable; the article
 <span class="r-out co"><span class="r-pr">#&gt;</span>      20 <span style="color: #9E9E9E;">│</span> bmi             Body mass index    numeric                     1188         12 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>      21 <span style="color: #9E9E9E;">│</span> bmi_category    BMI category       categorical (ordinal)       1188         12 </span>
 <span class="r-in"><span><span class="va">cb</span><span class="op">$</span><span class="va">variables</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 19</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   position name    label type  class source n_valid n_missing n_declared_missing</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>              <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>       20 bmi     Body… nume… nume… <span style="color: #BB0000;">NA</span>        <span style="text-decoration: underline;">1</span>188        12                  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>       21 bmi_ca… BMI … cate… orde… <span style="color: #BB0000;">NA</span>        <span style="text-decoration: underline;">1</span>188        12                  0</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 10 more variables: declared_codes &lt;chr&gt;, n_distinct &lt;int&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   n_categories &lt;int&gt;, min &lt;dbl&gt;, max &lt;dbl&gt;, mean &lt;dbl&gt;, sd &lt;dbl&gt;,</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   median &lt;dbl&gt;, earliest &lt;chr&gt;, latest &lt;chr&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 2 × 20</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   position name         label         group type  class source n_valid n_missing</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>      <span style="color: #949494; font-style: italic;">&lt;int&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>        <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>         <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span> <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>    <span style="color: #949494; font-style: italic;">&lt;int&gt;</span>     <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">1</span>       20 bmi          Body mass in… <span style="color: #BB0000;">NA</span>    nume… nume… <span style="color: #BB0000;">NA</span>        <span style="text-decoration: underline;">1</span>188        12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #BCBCBC;">2</span>       21 bmi_category BMI category  <span style="color: #BB0000;">NA</span>    cate… orde… <span style="color: #BB0000;">NA</span>        <span style="text-decoration: underline;">1</span>188        12</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># ℹ 11 more variables: n_declared_missing &lt;int&gt;, declared_codes &lt;chr&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   n_distinct &lt;int&gt;, n_categories &lt;int&gt;, min &lt;dbl&gt;, max &lt;dbl&gt;, mean &lt;dbl&gt;,</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;">#   sd &lt;dbl&gt;, median &lt;dbl&gt;, earliest &lt;chr&gt;, latest &lt;chr&gt;</span></span>
 <span class="r-in"><span><span class="va">cb</span><span class="op">$</span><span class="va">values</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #949494;"># A tibble: 4 × 8</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   position variable     code    label declared_missing     n pct_total pct_valid</span>

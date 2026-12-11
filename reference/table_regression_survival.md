@@ -72,8 +72,20 @@ curve of every subject is predicted under each level of the predictor,
 the other covariates kept as observed, the curves are averaged, and the
 two standardized curves are integrated up to `tau` (RMST) or read at
 `at_time` and complemented (risk). Their standard errors and intervals
-come from a nonparametric bootstrap of `boot_n` replicates. For `coxph`,
-the columns are defined for right-censored single-record fits.
+come from a nonparametric bootstrap of `boot_n` replicates, and a
+weighted fit averages the curves with its weights. What a replicate
+draws follows the inference of the table. When it is grouped (a
+`cluster` with a robust `vcov`, or the fit's own `cluster`), whole
+clusters are drawn with all their rows. Otherwise, integer weights under
+the model variance count subjects, and the subjects the rows stand for
+are drawn, as if the rows were replicated. In every other case rows are
+drawn, each with its weight: so for a
+[`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) fit with
+non-integer weights, the standard errors of the coefficients stay those
+of the model while the bootstrap draws rows. Weights are never estimated
+again, so the uncertainty of weights estimated beforehand (propensity
+scores) is not counted. For `coxph`, the columns are defined for
+right-censored single-record fits.
 [`strata()`](https://rdrr.io/pkg/survival/man/strata.html) is supported:
 standardization keeps each subject's own stratum baseline, and the note
 says so. For `survreg`, the closed-form curves of the AFT model are

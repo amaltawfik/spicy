@@ -9,13 +9,19 @@
 covariates, and shows the exposure's coefficients in one table: one
 row per outcome for a numeric exposure, one block of rows per outcome
 for a factor. The covariates enter every model and are named in the
-note, not shown in the table. Each outcome is fitted by stats::lm()
-or stats::glm(), as method and family say."><meta property="og:description" content="Fits one model per outcome, each with the same exposure and the same
+note, not shown in the table. Each outcome is fitted by stats::lm(),
+stats::glm() or survival::coxph(), as method and family say.
+Models fitted beforehand, of any class table_regression() supports,
+are passed as a named list in outcomes: see Models fitted
+beforehand."><meta property="og:description" content="Fits one model per outcome, each with the same exposure and the same
 covariates, and shows the exposure's coefficients in one table: one
 row per outcome for a numeric exposure, one block of rows per outcome
 for a factor. The covariates enter every model and are named in the
-note, not shown in the table. Each outcome is fitted by stats::lm()
-or stats::glm(), as method and family say."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+note, not shown in the table. Each outcome is fitted by stats::lm(),
+stats::glm() or survival::coxph(), as method and family say.
+Models fitted beforehand, of any class table_regression() supports,
+are passed as a named list in outcomes: see Models fitted
+beforehand."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -91,8 +97,11 @@ or stats::glm(), as method and family say."><meta property="og:image" content="h
 covariates, and shows the exposure's coefficients in one table: one
 row per outcome for a numeric exposure, one block of rows per outcome
 for a factor. The covariates enter every model and are named in the
-note, not shown in the table. Each outcome is fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>
-or <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code>, as <code>method</code> and <code>family</code> say.</p>
+note, not shown in the table. Each outcome is fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">stats::lm()</a></code>,
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> or <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code>, as <code>method</code> and <code>family</code> say.
+Models fitted beforehand, of any class <code><a href="table_regression.html">table_regression()</a></code> supports,
+are passed as a named list in <code>outcomes</code>: see <em>Models fitted
+beforehand</em>.</p>
     </div>
 
     <div class="section level2">
@@ -102,7 +111,7 @@ or <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats:
 <span>  <span class="va">outcomes</span>,</span>
 <span>  <span class="va">exposure</span>,</span>
 <span>  covariates <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lm"</span>, <span class="st">"glm"</span><span class="op">)</span>,</span>
+<span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"lm"</span>, <span class="st">"glm"</span>, <span class="st">"coxph"</span><span class="op">)</span>,</span>
 <span>  family <span class="op">=</span> <span class="fu">stats</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>  complete_cases <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  p_adjust <span class="op">=</span> <span class="st">"holm"</span>,</span>
@@ -111,6 +120,7 @@ or <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats:
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"spicy.var_labels"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note_add <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -124,19 +134,23 @@ or <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats:
 
 <dl><dt id="arg-data">data<a class="anchor" aria-label="anchor" href="#arg-data"></a></dt>
 <dd><p>A data frame. A survey design is refused with a pointer to
-the design-based route (class <code>spicy_wrong_regime</code>).</p></dd>
+the design-based route (class <code>spicy_wrong_regime</code>). Left out when
+<code>outcomes</code> is a list of fitted models.</p></dd>
 
 
 <dt id="arg-outcomes">outcomes<a class="anchor" aria-label="anchor" href="#arg-outcomes"></a></dt>
 <dd><p>The outcome columns, two at least (tidyselect, e.g.
 <code>c(bmi, wellbeing_score)</code> or <code>starts_with("life_sat")</code>). The exposure
 is not part of the selection: <code><a href="https://tidyselect.r-lib.org/reference/everything.html" class="external-link">everything()</a></code> and the other helpers
-skip it, and naming it is an error.</p></dd>
+skip it, and naming it is an error. For <code>method = "coxph"</code>, a named
+list of <code>Surv()</code> expressions: see <em>Survival outcomes</em>. Or a named
+list of fitted models: see <em>Models fitted beforehand</em>.</p></dd>
 
 
 <dt id="arg-exposure">exposure<a class="anchor" aria-label="anchor" href="#arg-exposure"></a></dt>
 <dd><p>The exposure column (unquoted name, tidyselect): numeric,
-logical, a factor or a character column.</p></dd>
+logical, a factor or a character column. With fitted models, the
+name of a term of every model, unquoted or as a string.</p></dd>
 
 
 <dt id="arg-covariates">covariates<a class="anchor" aria-label="anchor" href="#arg-covariates"></a></dt>
@@ -146,9 +160,10 @@ outcomes are not part of the selection.</p></dd>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p>The model fitted for every outcome: <code>"lm"</code> (default) or
-<code>"glm"</code>. Not combined with a list of families. See <em>Which model for
-which outcome</em>.</p></dd>
+<dd><p>The model fitted for every outcome: <code>"lm"</code> (default),
+<code>"glm"</code> or <code>"coxph"</code> (requires the <code>survival</code> package, and outcomes
+given as a named list of <code>Surv()</code>). Not combined with a list of
+families. See <em>Which model for which outcome</em>.</p></dd>
 
 
 <dt id="arg-family">family<a class="anchor" aria-label="anchor" href="#arg-family"></a></dt>
@@ -197,20 +212,35 @@ the row of one level, in every block). The default reads
 
 <dt id="arg-title">title<a class="anchor" aria-label="anchor" href="#arg-title"></a></dt>
 <dd><p>Table title; <code>NULL</code> (default) names the model when every
-outcome has the same (<code>"Linear regression of each outcome on &lt;exposure&gt;"</code>, <code>"Logistic regression of each outcome on &lt;exposure&gt;"</code>),
-else <code>"Regression of each outcome on &lt;exposure&gt;"</code>.</p></dd>
+outcome has the same (<code>"Linear regression of each outcome on &lt;exposure&gt;"</code>, <code>"Logistic regression of each outcome on &lt;exposure&gt;"</code>,
+<code>"Cox proportional hazards regression of each outcome on &lt;exposure&gt;"</code>), else <code>"Regression of each outcome on &lt;exposure&gt;"</code>.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
 <dd><p>Passed to <code><a href="table_regression.html">table_regression()</a></code> (<code>exponentiate</code>, <code>vcov</code>,
 <code>cluster</code>, <code>ci_level</code>, <code>digits</code>, <code>output</code>, ...), each by its full
 name: an unknown or abbreviated name is an error. <code>nested</code>, <code>layout</code>,
-<code>keep</code>, <code>drop</code>, <code>factor_layout = "flat"</code>, <code>outcome_labels</code> and
+<code>keep</code>, <code>drop</code>, <code>order</code>, <code>factor_layout = "flat"</code>,
+<code>fit_stats_layout = "note"</code>, <code>add_rows</code>, <code>model_labels</code>,
+<code>outcome_labels</code> and
 <code>standardized</code> do not apply to a table of outcomes and are refused.
 <code>df</code> sets the distribution of the tests of every model;
 <code>df = "residual"</code> takes the residual df of each fit.
 <code>cluster</code> must be a single vector with one value per row of <code>data</code>;
-it is aligned to each model's own estimation sample.</p></dd>
+it is aligned to each model's own estimation sample. With a list of
+fitted models, it is a formula or a column name, read in each model's
+data.</p></dd>
+
+
+<dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
+<dd><p>Optional weights: one numeric column of <code>data</code>,
+unquoted, as a string, or as a string held in an object
+(<code>weights = w</code>, <code>weights = "w"</code>, <code>weights = all_of(wcol)</code>), given to
+every
+model. The column is not part of the <code>outcomes</code>, <code>exposure</code> or
+<code>covariates</code>. A vector that is no column of <code>data</code> is an error: add
+it to <code>data</code> first, since each model's call names the column. See
+<em>Weights</em>.</p></dd>
 
 
 <dt id="arg-note-labels">note_labels<a class="anchor" aria-label="anchor" href="#arg-note-labels"></a></dt>
@@ -277,15 +307,55 @@ estimate is exponentiated in <code>exponentiated</code>. <code>glance()</code> g
 per outcome, the fit statistics of its model.</p>
     </div>
     <div class="section level2">
+    <h2 id="models-fitted-beforehand">Models fitted beforehand<a class="anchor" aria-label="anchor" href="#models-fitted-beforehand"></a></h2>
+    <p><code>outcomes</code> also takes a named list of fitted models, one per outcome,
+with <code>data</code> left out: <code>table_regression_outcomes(outcomes = list(Death = m1, "Systolic BP" = m2), exposure = treatment)</code>. The names label the
+rows. The models may mix classes (a linear model, a logistic model, a
+Cox model, a mixed model, a survey-weighted model) and be fitted on
+different data or subsets: the <code>n</code> column gives each model's own.
+Each row is the exposure row of the <code><a href="table_regression.html">table_regression()</a></code> of its
+model, with the p-values adjusted across the outcomes.</p>
+<p><code>exposure</code> names a term of every model, a main effect entered as it
+is, coded alike (the same levels and reference level): a model without
+it, or with it transformed or in an interaction, is an error that
+names the model. The other terms of each model are its covariates,
+named in the note; models adjusted differently each say what they are
+adjusted for. The note names the weights of each model, and a
+<code>cluster</code> formula (<code>cluster = ~site</code>) is read in each model's data.
+<code>covariates</code>, <code>method</code>, <code>family</code>, <code>weights</code> and <code>complete_cases</code> are
+refused, as each model already carries them, and so are a model that
+gives the exposure one row per level of its outcome (a multinomial
+model), random-effect rows (<code>show_re = TRUE</code>) and Bayesian models
+beside frequentist ones. A Bayesian table leaves out the p-value
+column by default.</p>
+    </div>
+    <div class="section level2">
     <h2 id="which-model-for-which-outcome">Which model for which outcome<a class="anchor" aria-label="anchor" href="#which-model-for-which-outcome"></a></h2>
     <p>The function does not guess a model from the type of an outcome: it
-fits what <code>method</code> and <code>family</code> say.</p><table class="table table"><tr><td>You type</td><td>Models</td></tr><tr><td>neither <code>method</code> nor <code>family</code></td><td>every outcome by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code></td></tr><tr><td><code>method = "glm"</code></td><td>every outcome by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code>family = binomial()</code></td></tr><tr><td><code>family = poisson()</code> (one family)</td><td>every outcome by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> with that family</td></tr><tr><td><code>family = list(smoking = binomial(), visits = poisson())</code></td><td>the named outcomes by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, the others by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code></td></tr><tr><td>a list and <code>method</code></td><td>an error: the list already says which outcomes are glm</td></tr></table><p>A family is given in any form <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> takes: the object, its
+fits what <code>method</code> and <code>family</code> say.</p><table class="table table"><tr><td>You type</td><td>Models</td></tr><tr><td>neither <code>method</code> nor <code>family</code></td><td>every outcome by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code></td></tr><tr><td><code>method = "glm"</code></td><td>every outcome by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code>family = binomial()</code></td></tr><tr><td><code>family = poisson()</code> (one family)</td><td>every outcome by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> with that family</td></tr><tr><td><code>family = list(smoking = binomial(), visits = poisson())</code></td><td>the named outcomes by <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, the others by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code></td></tr><tr><td>a list and <code>method</code></td><td>an error: the list already says which outcomes are glm</td></tr><tr><td><code>method = "coxph"</code>, <code>outcomes</code> a named list of <code>Surv()</code></td><td>every outcome by <code>coxph()</code></td></tr></table><p>A family is given in any form <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">stats::glm()</a></code> takes: the object, its
 name or its constructor, in a list as alone. A name of the list that is
 not an outcome is an error, and so is <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">gaussian()</a></code> with the identity
 link (leave that outcome out of the list: it is then fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>).
 A two-level outcome (a factor, a logical, or 0/1) fitted by <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> is a
 linear probability model of its second level, and a warning says so
 unless <code>method = "lm"</code> was typed.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="survival-outcomes">Survival outcomes<a class="anchor" aria-label="anchor" href="#survival-outcomes"></a></h2>
+    <p>With <code>method = "coxph"</code>, <code>outcomes</code> is a named list of <code>Surv()</code>
+expressions, read as written and evaluated in <code>data</code> by each model:
+<code>outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime, rstatus))</code>. The name of each element labels its rows, and each name is
+required, once. Inside a function, build the list with
+<code><a href="https://rlang.r-lib.org/reference/defusing-advanced.html" class="external-link">rlang::exprs()</a></code> and inject it: <code>outcomes = !!outs</code>. An element is
+checked as in the Cox screen of <code><a href="table_regression_uv.html">table_regression_uv()</a></code>: it must be a
+<code>Surv()</code> call that reads a column of <code>data</code>, and <code>family</code> is refused.
+<code>n</code> is the number of rows each model uses: its subjects, or its
+intervals for a <code>Surv(start, stop, event)</code> outcome, never a sum of
+weights. An outcome without an event in those rows is an error, as is
+a name of the list that is also the exposure or a covariate. <code>"n_events"</code> adds the events
+per level of a factor exposure, and the RMST and risk-difference
+columns work with a numeric <code>tau</code> or <code>at_time</code>, as in the Cox screen.
+The Cox model gives hazard ratios with <code>exponentiate = TRUE</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="scales">Scales<a class="anchor" aria-label="anchor" href="#scales"></a></h2>
@@ -296,6 +366,8 @@ headed by it ("B", "OR", "IRR"). When the measures differ, the column
 is headed "Estimate" and each outcome names its own ("smoking (OR)",
 "bmi (B)"); the note says which models are exponentiated. <code>tidy()</code> and
 <code>output = "long"</code> say it row by row in their <code>exponentiated</code> column.
+<code>exponentiate</code> also takes one value per outcome, in the order of
+<code>outcomes</code> or named after them: <code>exponentiate = c(bmi = FALSE, smoking = TRUE)</code>.
 The <code>"t"</code> column is refused when linear models and glm mix: it would
 hold a t for some rows and a z for others.</p>
     </div>
@@ -310,6 +382,31 @@ range whenever the sample sizes differ. The R-squared columns are placed the sam
 way. Pass <code>complete_cases = TRUE</code> to fit every model on the rows
 complete on all the outcomes, the exposure and the covariates; the
 note then gives that common N.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
+    <p><code>weights</code> names a numeric column of <code>data</code>, given to every model as
+its <code>weights</code> argument, and the note names it ("Weights: w."). Each
+fitting function reads the weights its own way:</p><ul><li><p><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fits weighted least squares and reads them as precision
+weights: a row of weight 2 has half the residual variance.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> reads them as prior weights: the number of trials of a
+binomial outcome given as a proportion, otherwise frequency weights
+in the likelihood.</p></li>
+<li><p><code>coxph()</code> reads integer weights as frequencies, and gives a robust
+(sandwich) variance as soon as one weight is not an integer.</p></li>
+</ul><p>None of these standard errors accounts for a sampling design. For
+survey data, fit each model on the design (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>,
+<code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code>) and pass the models to <code><a href="table_regression.html">table_regression()</a></code>; the
+<code>_svy</code> tables, such as <code><a href="table_continuous_svy.html">table_continuous_svy()</a></code>, describe a design.</p>
+<p><code>n</code>, and the events and totals of <code>"n_events"</code>, count the rows a model
+uses, never the sum of the weights. A missing weight takes its row out
+of the models, and out of the common sample under
+<code>complete_cases = TRUE</code>. A row of zero weight stays in the fit of
+<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> and <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> but is not counted in <code>n</code>, as <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">stats::nobs()</a></code> does,
+nor in the common N of the note. Under <code>method = "coxph"</code> a weight of 0
+is an error before any model is fitted, since <code>coxph()</code> refuses it:
+drop those rows from <code>data</code> or give them a positive weight. A negative
+or infinite weight is an error.</p>
     </div>
     <div class="section level2">
     <h2 id="multiplicity">Multiplicity<a class="anchor" aria-label="anchor" href="#multiplicity"></a></h2>
@@ -336,8 +433,9 @@ outcome, opening with its model's <code>(Intercept)</code> row.</p>
     </div>
     <div class="section level2">
     <h2 id="refused">Refused<a class="anchor" aria-label="anchor" href="#refused"></a></h2>
-    <p><code>nested</code>, <code>layout</code>, <code>keep</code>, <code>drop</code>, <code>factor_layout = "flat"</code>,
-<code>outcome_labels</code>, <code>standardized</code>, the AME columns,
+    <p><code>nested</code>, <code>layout</code>, <code>keep</code>, <code>drop</code>, <code>order</code>, <code>factor_layout = "flat"</code>,
+<code>fit_stats_layout = "note"</code>, <code>add_rows</code>, <code>model_labels</code>, <code>outcome_labels</code>,
+<code>standardized</code>, the AME columns,
 <code>show_columns = "none"</code> and a survey design are refused, each with
 what to do instead; so are an exposure that is also an outcome or a
 covariate, and a single outcome (use <code><a href="table_regression.html">table_regression()</a></code>).</p>
@@ -411,6 +509,48 @@ predictors, <code><a href="table_regression.html">table_regression()</a></code> 
 <span class="r-out co"><span class="r-pr">#&gt;</span>  smoking (OR)        <span style="color: #9E9E9E;">│</span> 1175      1.01  [ 1.00, 1.01]   .327 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. wellbeing_score, bmi: linear regression; smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; n varies by outcome (1175–1200). Std. errors: wellbeing_score, bmi: classical (OLS); smoking: classical (Fisher information). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Models fitted beforehand, one per outcome.</span></span></span>
+<span class="r-in"><span><span class="va">fit_bmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">bmi</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">fit_smk</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, family <span class="op">=</span> <span class="va">binomial</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="fu">table_regression_outcomes</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  outcomes     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>BMI <span class="op">=</span> <span class="va">fit_bmi</span>, Smoking <span class="op">=</span> <span class="va">fit_smk</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  exposure     <span class="op">=</span> <span class="va">age</span>,</span></span>
+<span class="r-in"><span>  exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Regression of each outcome on age</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome      <span style="color: #9E9E9E;">│</span>  n    Estimate     95% CI       p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">──────────────┼─────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  BMI (B)      <span style="color: #9E9E9E;">│</span> 1188      0.04  [0.02, 0.05]  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Smoking (OR) <span style="color: #9E9E9E;">│</span> 1175      1.01  [1.00, 1.01]   .294 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. BMI: linear regression; Smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. Smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own sample; n varies by outcome (1175–1188). Std. errors: BMI: classical (OLS), Smoking: classical (Fisher information). P-values adjusted across the 2 outcomes for 2 tests (Holm method). CI = confidence interval.</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Two survival outcomes, named by the list: hazard ratios.</span></span></span>
+<span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"survival"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
+<span class="r-in"><span>  <span class="fu">table_regression_outcomes</span><span class="op">(</span></span></span>
+<span class="r-in"><span>    <span class="fu">survival</span><span class="fu">::</span><span class="va"><a href="https://rdrr.io/pkg/survival/man/mgus2.html" class="external-link">mgus2</a></span>,</span></span>
+<span class="r-in"><span>    outcomes     <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Death <span class="op">=</span> <span class="fu">Surv</span><span class="op">(</span><span class="va">futime</span>, <span class="va">death</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>                        Progression <span class="op">=</span> <span class="fu">Surv</span><span class="op">(</span><span class="va">ptime</span>, <span class="va">pstat</span><span class="op">)</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>    exposure     <span class="op">=</span> <span class="va">sex</span>,</span></span>
+<span class="r-in"><span>    covariates   <span class="op">=</span> <span class="va">age</span>,</span></span>
+<span class="r-in"><span>    method       <span class="op">=</span> <span class="st">"coxph"</span>,</span></span>
+<span class="r-in"><span>    exponentiate <span class="op">=</span> <span class="cn">TRUE</span></span></span>
+<span class="r-in"><span>  <span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">}</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Cox proportional hazards regression of each outcome on sex</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Outcome      <span style="color: #9E9E9E;">│</span>  n     HR      95% CI       p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">──────────────┼─────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Death:       <span style="color: #9E9E9E;">│</span> 1384                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    F (ref.)   <span style="color: #9E9E9E;">│</span>        –         –         –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    M          <span style="color: #9E9E9E;">│</span>       1.43  [1.26, 1.63]  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Progression: <span style="color: #9E9E9E;">│</span> 1384                            </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    F (ref.)   <span style="color: #9E9E9E;">│</span>        –         –         –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    M          <span style="color: #9E9E9E;">│</span>       0.98  [0.67, 1.41]   .894 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. One model per outcome, fitted separately. Adjusted for age. Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). P-values adjusted across the 2 outcomes for 2 tests (Holm method). HR = hazard ratio; CI = confidence interval.</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

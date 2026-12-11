@@ -113,6 +113,7 @@ presentation of applied epidemiology (the
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"spicy.var_labels"</span>, <span class="cn">FALSE</span><span class="op">)</span>,</span>
 <span>  title <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">...</span>,</span>
+<span>  weights <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note_labels <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  note_add <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -251,6 +252,16 @@ single vector with one value per row of <code>data</code>; it is aligned to
 each fit's own estimation sample automatically.</p></dd>
 
 
+<dt id="arg-weights">weights<a class="anchor" aria-label="anchor" href="#arg-weights"></a></dt>
+<dd><p>Optional weights: one numeric column of <code>data</code>,
+unquoted, as a string, or as a string held in an object
+(<code>weights = w</code>, <code>weights = "w"</code>, <code>weights = all_of(wcol)</code>), given to
+every
+model. The column is not part of the <code>predictors</code> selection. A
+vector that is no column of <code>data</code> is an error: add it to <code>data</code>
+first, since each model's call names the column. See <em>Weights</em>.</p></dd>
+
+
 <dt id="arg-note-labels">note_labels<a class="anchor" aria-label="anchor" href="#arg-note-labels"></a></dt>
 <dd><p>The label a variable takes where the table names it
 in a sentence, in the title and in the notes, in place of the one
@@ -331,6 +342,31 @@ model is fit on the complete cases of <strong>all</strong> its variables (its
 <code>n</code> appears in the fit-statistics rows). Pass
 <code>complete_cases = TRUE</code> to restrict every model – univariable and
 multivariable – to the common complete-case sample.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
+    <p><code>weights</code> names a numeric column of <code>data</code>, given to every model as
+its <code>weights</code> argument, and the note names it ("Weights: w."). Each
+fitting function reads the weights its own way:</p><ul><li><p><code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> fits weighted least squares and reads them as precision
+weights: a row of weight 2 has half the residual variance.</p></li>
+<li><p><code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> reads them as prior weights: the number of trials of a
+binomial outcome given as a proportion, otherwise frequency weights
+in the likelihood.</p></li>
+<li><p><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> reads integer weights as frequencies, and gives a robust
+(sandwich) variance as soon as one weight is not an integer.</p></li>
+</ul><p>None of these standard errors accounts for a sampling design. For
+survey data, fit each model on the design (<code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code>,
+<code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code>) and pass the models to <code><a href="table_regression.html">table_regression()</a></code>; the
+<code>_svy</code> tables, such as <code><a href="table_continuous_svy.html">table_continuous_svy()</a></code>, describe a design.</p>
+<p><code>n</code>, and the events and totals of <code>"n_events"</code>, count the rows a model
+uses, never the sum of the weights. A missing weight takes its row out
+of the models, and out of the common sample under
+<code>complete_cases = TRUE</code>. A row of zero weight stays in the fit of
+<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> and <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> but is not counted in <code>n</code>, as <code><a href="https://rdrr.io/r/stats/nobs.html" class="external-link">stats::nobs()</a></code> does,
+nor in the common N of the note. Under <code>method = "coxph"</code> a weight of 0
+is an error before any model is fitted, since <code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">coxph()</a></code> refuses it:
+drop those rows from <code>data</code> or give them a positive weight. A negative
+or infinite weight is an error.</p>
     </div>
     <div class="section level2">
     <h2 id="variance-explained">Variance explained<a class="anchor" aria-label="anchor" href="#variance-explained"></a></h2>

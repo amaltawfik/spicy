@@ -5,29 +5,33 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Stack tables one under the other — table_stack"><meta name="description" content="table_stack() sets regression tables one under the other. Each table
-becomes a panel, opened by a row with its label, and keeps its own
-columns, rows, fit statistics and number formats: the cells of a panel
-have the content of the table passed, in every engine, under the
-&quot;Outcome&quot; row that Panels describes when the stack adds one. The
-panels share one column header when they have the same columns, and
-each opens with its own header otherwise. Their notes are merged into
-one.
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Stack tables one under the other — table_stack"><meta name="description" content="table_stack() sets tables one under the other: regression tables, or
+descriptive tables. Each table becomes a panel, opened by a row
+with its label, and keeps its own columns, rows, fit statistics and
+number formats: the cells of a panel have the content of the table
+passed, in every engine, under the &quot;Outcome&quot; row that Panels
+describes when the stack adds one. The panels share one column header
+when they have the same columns, and each opens with its own header
+otherwise. Their notes are merged into one.
 Build each table with its own arguments (vcov, cluster,
 exponentiate, p_adjust, show_columns, ...), then stack them: a
 grid of models is table_stack(table_regression(list(m1, m2)), table_regression(list(m3, m4))). For one panel per model of a list,
-table_regression(models, layout = &quot;stacked&quot;) is the shortcut."><meta property="og:description" content="table_stack() sets regression tables one under the other. Each table
-becomes a panel, opened by a row with its label, and keeps its own
-columns, rows, fit statistics and number formats: the cells of a panel
-have the content of the table passed, in every engine, under the
-&quot;Outcome&quot; row that Panels describes when the stack adds one. The
-panels share one column header when they have the same columns, and
-each opens with its own header otherwise. Their notes are merged into
-one.
+table_regression(models, layout = &quot;stacked&quot;) is the shortcut. A
+descriptive &quot;Table 1&quot; is a table_categorical() and a
+table_continuous() on the same by, stacked."><meta property="og:description" content="table_stack() sets tables one under the other: regression tables, or
+descriptive tables. Each table becomes a panel, opened by a row
+with its label, and keeps its own columns, rows, fit statistics and
+number formats: the cells of a panel have the content of the table
+passed, in every engine, under the &quot;Outcome&quot; row that Panels
+describes when the stack adds one. The panels share one column header
+when they have the same columns, and each opens with its own header
+otherwise. Their notes are merged into one.
 Build each table with its own arguments (vcov, cluster,
 exponentiate, p_adjust, show_columns, ...), then stack them: a
 grid of models is table_stack(table_regression(list(m1, m2)), table_regression(list(m3, m4))). For one panel per model of a list,
-table_regression(models, layout = &quot;stacked&quot;) is the shortcut."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+table_regression(models, layout = &quot;stacked&quot;) is the shortcut. A
+descriptive &quot;Table 1&quot; is a table_categorical() and a
+table_continuous() on the same by, stacked."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -99,18 +103,20 @@ table_regression(models, layout = &quot;stacked&quot;) is the shortcut."><meta p
     </div>
 
     <div class="ref-description section level2">
-    <p><code>table_stack()</code> sets regression tables one under the other. Each table
-becomes a <strong>panel</strong>, opened by a row with its label, and keeps its own
-columns, rows, fit statistics and number formats: the cells of a panel
-have the content of the table passed, in every engine, under the
-"Outcome" row that <em>Panels</em> describes when the stack adds one. The
-panels share one column header when they have the same columns, and
-each opens with its own header otherwise. Their notes are merged into
-one.</p>
+    <p><code>table_stack()</code> sets tables one under the other: regression tables, or
+descriptive tables. Each table becomes a <strong>panel</strong>, opened by a row
+with its label, and keeps its own columns, rows, fit statistics and
+number formats: the cells of a panel have the content of the table
+passed, in every engine, under the "Outcome" row that <em>Panels</em>
+describes when the stack adds one. The panels share one column header
+when they have the same columns, and each opens with its own header
+otherwise. Their notes are merged into one.</p>
 <p>Build each table with its own arguments (<code>vcov</code>, <code>cluster</code>,
 <code>exponentiate</code>, <code>p_adjust</code>, <code>show_columns</code>, ...), then stack them: a
 grid of models is <code>table_stack(table_regression(list(m1, m2)), table_regression(list(m3, m4)))</code>. For one panel per model of a list,
-<code>table_regression(models, layout = "stacked")</code> is the shortcut.</p>
+<code>table_regression(models, layout = "stacked")</code> is the shortcut. A
+descriptive "Table 1" is a <code><a href="table_categorical.html">table_categorical()</a></code> and a
+<code><a href="table_continuous.html">table_continuous()</a></code> on the same <code>by</code>, stacked.</p>
     </div>
 
     <div class="section level2">
@@ -126,10 +132,12 @@ grid of models is <code>table_stack(table_regression(list(m1, m2)), table_regres
 <span>    <span class="st">"clipboard"</span>, <span class="st">"word"</span><span class="op">)</span>,</span>
 <span>  excel_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  excel_sheet <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  excel_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  clipboard_delim <span class="op">=</span> <span class="st">"\t"</span>,</span>
 <span>  word_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_template <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  word_append <span class="op">=</span> <span class="cn">FALSE</span></span>
+<span>  word_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -138,9 +146,12 @@ grid of models is <code>table_stack(table_regression(list(m1, m2)), table_regres
 
 
 <dl><dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Tables returned by <code><a href="table_regression.html">table_regression()</a></code> or
-<code><a href="table_regression_uv.html">table_regression_uv()</a></code> with <code>output = "default"</code>, one per panel, in
-the order of the panels. A name given here labels its panel:
+<dd><p>Tables built with <code>output = "default"</code>, one per panel, in
+the order of the panels: tables of <code><a href="table_regression.html">table_regression()</a></code> or
+<code><a href="table_regression_uv.html">table_regression_uv()</a></code>, or tables of <code><a href="table_categorical.html">table_categorical()</a></code>,
+<code><a href="table_continuous.html">table_continuous()</a></code>, <code><a href="table_categorical_svy.html">table_categorical_svy()</a></code> and
+<code><a href="table_continuous_svy.html">table_continuous_svy()</a></code>, not both kinds in one stack. A name given
+here labels its panel:
 <code>table_stack(Women = t1, Men = t2)</code>. A list of tables is spliced with
 <code>!!!</code>: <code>table_stack(!!!tables)</code>.</p></dd>
 
@@ -187,15 +198,38 @@ general note, after the sources of the panels. <code><a href="https://rdrr.io/r/
 <dt id="arg-excel-path">excel_path<a class="anchor" aria-label="anchor" href="#arg-excel-path"></a></dt>
 <dd><p>File path for <code>output = "excel"</code>, ending in
 <code>".xlsx"</code>, in a directory that exists. Default <code>NULL</code> (required when
-<code>output = "excel"</code>). A file already at that path is replaced: each
-call writes a new workbook.</p></dd>
+<code>output = "excel"</code>). A file already at that path is replaced, unless
+<code>excel_append = TRUE</code>.</p></dd>
 
 
 <dt id="arg-excel-sheet">excel_sheet<a class="anchor" aria-label="anchor" href="#arg-excel-sheet"></a></dt>
 <dd><p>Sheet name when writing to Excel. <code>NULL</code> (the
-default) uses <code>"Regression"</code>. The workbook holds this one sheet: a
-second call with the same <code>excel_path</code> replaces the file and does
-not add a sheet.</p></dd>
+default) uses <code>"Regression"</code> for a stack of regression tables and
+<code>"Descriptives"</code> for a stack of descriptive tables. A name Excel does
+not accept is an error, and <code>excel_append = TRUE</code> adds the sheet to
+an existing workbook (see <code><a href="table_categorical.html">table_categorical()</a></code>).</p></dd>
+
+
+<dt id="arg-excel-append">excel_append<a class="anchor" aria-label="anchor" href="#arg-excel-append"></a></dt>
+<dd><p>Logical. <code>FALSE</code> (the default) writes a new
+workbook, replacing any file at <code>excel_path</code>. <code>TRUE</code> adds the table
+to the workbook at <code>excel_path</code>, on a new sheet after the others.
+Tables of different functions can share one workbook this way. If no
+file exists yet, it is created.</p>
+<p>The workbook is read and written back by openxlsx2. The sheets
+already there keep their content: cells, formulas, styles, column
+widths, merged cells, data validation, conditional formatting,
+images, charts and pivot tables. The file itself is rewritten, as
+openxlsx2 writes it, and what openxlsx2 does not read is not
+guaranteed to survive.</p>
+<p>When the workbook already has a sheet of that name (compared without
+regard to case, as Excel does), the new sheet takes the suffix
+<code>" (2)"</code>, <code>" (3)"</code>, and so on, as Excel names a copied sheet; the
+name is shortened first so that it stays within 31 characters. For
+the default name this is silent; a name given in <code>excel_sheet</code> is
+renamed with a warning (class <code>spicy_renamed_sheet</code>) that names the
+sheet written. A file open in Excel cannot be written: close it
+first.</p></dd>
 
 
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
@@ -278,7 +312,24 @@ unchanged, and the caption numbers run on. Tables of different
 functions can share one file this way. If no file exists yet, it
 is created. <code>word_template</code> is read only when the file is created:
 given with <code>word_append = TRUE</code> for an existing file, it is ignored
-with a warning.</p></dd>
+with a warning. A file open in Word cannot be written: close it
+first. Adding to an existing file needs officer 0.7.7 or later:
+earlier versions drop headers and footers of a document they reopen.</p></dd>
+
+
+<dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
+<dd><p>Optional path of a file to write the table to, rendered by
+tinytable, as <code>output = "tinytable"</code> builds it. The extension, in any
+case, sets the format: <code>".html"</code> (a web page that holds the style
+sheet and the script of tinytable, so that it opens offline), <code>".tex"</code>
+(LaTeX), <code>".typ"</code> (Typst) or <code>".md"</code> (the Pandoc Markdown the table
+gives in a knitted document: characters escaped, the minus sign, the
+lead-in of the note in italics). A file already there is replaced.
+The function then returns the path invisibly. <code>file</code> goes with
+<code>output = "default"</code> or <code>"tinytable"</code>; a <code>.docx</code> or <code>.xlsx</code> file is
+written by <code>output = "word"</code> or <code>"excel"</code>. For another format of
+tinytable, build the table with <code>output = "tinytable"</code> and pass it to
+<code><a href="https://vincentarelbundock.github.io/tinytable/man/save_tt.html" class="external-link">tinytable::save_tt()</a></code>. Default <code>NULL</code> (no file).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -293,12 +344,17 @@ documented; the others are internal. <code><a href="as_structured.html">as_struc
 typed views of the panels, as a named list.</p>
 <p>With <code>output = "data.frame"</code> (and from <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code>), the data
 frames of the panels bound by rows; with <code>output = "long"</code> (and from
-<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">broom::glance()</a></code>), the outputs of their models.
-Each opens with a <code>panel</code> column holding the label of the panel; the
-columns are the union of the panels' and the note, as printed, is the
-<code>note</code> attribute. In the output of <code>table_stack()</code>, a row is keyed by
-<code>panel</code>, <code>model_id</code> (the model inside its panel), <code>term</code> and
-<code>estimate_type</code>. With <code>table_regression(layout = "stacked")</code>, these
+<code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> and <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">broom::glance()</a></code>), the same outputs of each
+panel's table, bound by rows. Each opens with a <code>panel</code> column holding
+the label of the panel; the columns are the union of the panels' and
+the note, as printed, is the <code>note</code> attribute. In a stack of
+regression tables, a row is keyed by <code>panel</code>, <code>model_id</code> (the model
+inside its panel), <code>term</code> and <code>estimate_type</code>. In a stack of
+descriptive tables, the rows are those each table gives: its long
+output and <code>tidy()</code> hold one row per variable, level and group (per
+variable and group for a continuous table, its statistics in
+columns), <code>glance()</code> one row per variable with its test and effect
+size, each under its <code>panel</code>. With <code>table_regression(layout = "stacked")</code>, these
 three outputs are those of the same models side by side, <code>panel</code>
 aside: one row per <code>(model_id, term, estimate_type)</code>, <code>model_id</code>
 being the identifier of the model in the list. With <code>"tinytable"</code>,
@@ -365,6 +421,14 @@ abbreviations are defined once. The legend of the stars is printed
 once, and when panels have different legends, each opens with the
 labels of its panels. A panel built with <code>note = FALSE</code> contributes no
 sentence, and one built with a typed <code>note</code> contributes that note.</p>
+<p>The notes of descriptive panels merge the same way: a sentence every
+panel carries ("N = 1200.") is printed once, the others open with the
+labels of their panels. Each table adjusts its p-values within its own
+family of tests, and the stack says so: when every panel with p-values
+adjusted them by one method, one sentence gives the method and the
+number of tests in each panel ("P-values adjusted within each panel for
+2 tests (Holm method)."); otherwise each panel keeps its own sentence.
+No adjustment spans the panels.</p>
     </div>
     <div class="section level2">
     <h2 id="compatibility">Compatibility<a class="anchor" aria-label="anchor" href="#compatibility"></a></h2>
@@ -377,21 +441,27 @@ the separator or brackets of an interval, the minus sign, the lead-in
 of the note, the abbreviations) is not, nor is <code>p_digits</code> typed for one
 table of a theme that sets its own p-values. Otherwise <code>table_stack()</code>
 stops with <code>spicy_stack_mismatch</code>, naming what differs.</p>
-<p>Only the tables of <code><a href="table_regression.html">table_regression()</a></code> and <code><a href="table_regression_uv.html">table_regression_uv()</a></code>
-can be panels for now; the descriptive tables will follow.</p>
+<p>A stack holds tables of one kind: regression tables, or descriptive
+tables of <code><a href="table_categorical.html">table_categorical()</a></code>, <code><a href="table_continuous.html">table_continuous()</a></code> and their survey
+twins, which can be mixed. Descriptive panels whose <code>by</code> has other
+levels, or the same levels in another order, open with their own
+header. The other descriptive tables (<code><a href="table_outcome.html">table_outcome()</a></code>,
+<code><a href="table_battery.html">table_battery()</a></code>, <code><a href="table_multiresponse.html">table_multiresponse()</a></code>, ...) cannot be panels yet.</p>
     </div>
     <div class="section level2">
     <h2 id="classed-conditions">Classed conditions<a class="anchor" aria-label="anchor" href="#classed-conditions"></a></h2>
 
 
-<p>Errors carry <code>spicy_invalid_input</code> (no table, an object that is not a
-table built with <code>output = "default"</code>, a stack passed as a panel, a
-table whose rows were changed after it was built, invalid or
-duplicated labels), <code>spicy_empty_table</code> (a table without rows),
-<code>spicy_not_implemented</code> with <code>spicy_unsupported</code> (a descriptive table)
-and <code>spicy_stack_mismatch</code> with <code>spicy_invalid_input</code> (panels built in
-different languages, with different decimal marks or alignments, or
-under styles that format a cell differently). Warnings carry
+<p>Errors carry <code>spicy_invalid_input</code> (no table, a <code>NULL</code> panel, an object
+that is not a table built with <code>output = "default"</code>, a spicy object
+that is not a table, such as a <code><a href="freq.html">freq()</a></code> or <code><a href="cross_tab.html">cross_tab()</a></code> result, a
+stack passed as a panel, a regression or descriptive table whose rows
+were changed after it was built, invalid or duplicated labels), <code>spicy_empty_table</code> (a table without rows),
+<code>spicy_not_implemented</code> with <code>spicy_unsupported</code> (a table of a family
+that cannot be a panel yet) and <code>spicy_stack_mismatch</code> with
+<code>spicy_invalid_input</code> (panels of both kinds, or built in different
+languages, with different decimal marks or alignments, or under styles
+that format a cell differently). Warnings carry
 <code>spicy_ignored_arg</code> (an entry of <code>panel_labels</code> overridden by a name in
 <code>...</code>).</p>
     </div>
@@ -511,6 +581,47 @@ panel per model; <code><a href="as_structured.html">as_structured()</a></code>.<
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 1457.7                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. BMI: linear regression; Dentist: logistic regression. BMI: Rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># A descriptive "Table 1": categorical and continuous variables by sex.</span></span></span>
+<span class="r-in"><span><span class="fu">table_stack</span><span class="op">(</span></span></span>
+<span class="r-in"><span>  Categorical <span class="op">=</span> <span class="fu"><a href="table_categorical.html">table_categorical</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">smoking</span>, by <span class="op">=</span> <span class="va">sex</span><span class="op">)</span>,</span></span>
+<span class="r-in"><span>  Continuous <span class="op">=</span> <span class="fu"><a href="table_continuous.html">table_continuous</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">age</span>, by <span class="op">=</span> <span class="va">sex</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                      Female          Male           Total               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">                  ─────────────  ─────────────  ─────────────           </span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable       <span style="color: #9E9E9E;">│</span>    n      %       n      %       n      %             </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">────────────────┼───────────────────────────────────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Categorical:   <span style="color: #9E9E9E;">│</span>                                                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  smoking        <span style="color: #9E9E9E;">│</span>                                                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    No           <span style="color: #9E9E9E;">│</span>   475    78.4    451    79.3    926    78.8           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Yes          <span style="color: #9E9E9E;">│</span>   131    21.6    118    20.7    249    21.2           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    (Missing)    <span style="color: #9E9E9E;">│</span>    14             11             25                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuous:    <span style="color: #9E9E9E;">│</span>                                                       </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>                                               95% CI  </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>                                               <span style="color: #9E9E9E;">───────</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>   Group       M       SD       Min      Max      LL   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age            <span style="color: #9E9E9E;">│</span>   Female    49.38    14.91    25.00    75.00    48.20 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>   Male      49.14    14.50    25.00    75.00    47.96 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable       <span style="color: #9E9E9E;">│</span>    p       φ           </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">────────────────┼────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Categorical:   <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  smoking        <span style="color: #9E9E9E;">│</span>   .713    .01          </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    No           <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Yes          <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    (Missing)    <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Continuous:    <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span> 95% CI                 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span> <span style="color: #9E9E9E;">───────</span>                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>    UL       n      p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age            <span style="color: #9E9E9E;">│</span>   50.55    620    .780 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>   50.32    580         </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: P-value: Pearson chi-squared test. Continuous: P-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

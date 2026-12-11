@@ -121,6 +121,10 @@ clock rather than the parent family's):
   [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md),
   since 0.15.0
 
+- One family of p-values over several tables:
+  [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md),
+  since 0.15.0
+
 **Internal API** (not part of the public surface; can change without
 notice – avoid calling directly from downstream code):
 
@@ -321,6 +325,10 @@ parent class plus a leaf class describing the specific cause:
   - `spicy_missing_pkg` – a Suggests dependency is required by the
     requested operation but not installed.
 
+  - `spicy_outdated_pkg` – that dependency is installed in a version
+    older than the one spicy requires; the message names both. Signaled
+    together with `spicy_missing_pkg`.
+
   - `spicy_missing_quarto` –
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
     was asked for a PDF, and Quarto 1.7 or later, which compiles it, was
@@ -358,6 +366,27 @@ parent class plus a leaf class describing the specific cause:
     marks or alignments, or under styles that format a cell differently.
     Signaled together with `spicy_invalid_input`.
 
+  - `spicy_p_adjust_tables_method`, `spicy_p_adjust_tables_names`,
+    `spicy_p_adjust_tables_too_few`, `spicy_p_adjust_tables_not_table`,
+    `spicy_p_adjust_tables_has_p_adjust`, `spicy_p_adjust_tables_no_p` –
+    [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
+    received a `method` that adjusts nothing, an unnamed or twice-named
+    table, a single table, an argument that is no call to a table
+    function of spicy, a call that sets `p_adjust`, or a table that
+    shows no p-value. Signaled together with `spicy_invalid_input`.
+
+  - `spicy_p_adjust_tables_failed` – a call of
+    [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
+    failed; its error is the parent.
+
+  - `spicy_p_adjust_tables_mismatch` – the raw p-values of a table of
+    [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
+    differ between the two evaluations of its call.
+
+  - `spicy_p_adjust_tables_nested` –
+    [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
+    was called while another call of it was building its tables.
+
   - `spicy_unsupported_class` – the model class has no regression-frame
     method, so
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
@@ -391,6 +420,39 @@ parent class plus a leaf class describing the specific cause:
   - `spicy_bad_authors` – the `authors` argument of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
     has none of its accepted shapes. Signaled together with
+    `spicy_invalid_input`.
+
+  - `spicy_bad_groups` – the `groups` argument of
+    [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
+    is not a named list, names a group twice, with an empty name or with
+    the name of the heading of the variables in no group, holds a group
+    that selects no variable, or places a variable in two groups.
+    Signaled together with `spicy_invalid_input`.
+
+  - `spicy_id_missing` – a column of the `id` of
+    [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
+    is missing, or declared missing, on some rows; the message names
+    them. Signaled together with `spicy_invalid_data`.
+
+  - `spicy_id_duplicated` – two rows share the value of the `id` of
+    [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md);
+    the message gives the first values repeated. Signaled together with
+    `spicy_invalid_data`.
+
+  - `spicy_invalid_sheet_name` – `excel_sheet` is not a sheet name Excel
+    accepts (empty, longer than 31 characters, holding one of
+    `[ ] : * ? /`, a backslash or a control character such as a tab,
+    starting or ending with an apostrophe, or `"History"`). Signaled
+    together with `spicy_invalid_input`.
+
+  - `spicy_file_locked` – the file at `excel_path`, `word_path` or
+    `file` cannot be written: it is open in another program, or
+    read-only.
+
+  - `spicy_invalid_file` – `file` is not a path the table functions
+    write (its extension is not `.html`, `.tex`, `.typ` or `.md`, its
+    directory does not exist), or it is given with an `output` other
+    than `"default"` or `"tinytable"`. Signaled together with
     `spicy_invalid_input`.
 
   - `spicy_label_collision` – a label a summary table adds (the row or
@@ -491,6 +553,12 @@ parent class plus a leaf class describing the specific cause:
     table still shows the numbers the model object holds, and a footer
     note says what they are worth.
 
+  - `spicy_ame_re_precision` – the marginal AME of a mixed model
+    (`ame_re` of
+    [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md))
+    reached its largest number of quadrature nodes short of the
+    precision sought: random effects too dispersed on the link scale.
+
   - `spicy_model_choice` – a defaulted modeling choice was made on the
     user's behalf and is disclosed (e.g., the linear probability model
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
@@ -505,9 +573,24 @@ parent class plus a leaf class describing the specific cause:
     which it still wrote; the condition carries its messages in
     `stderr`. Signaled together with `spicy_passthrough`.
 
+  - `spicy_fit_warning` – a warning of the fitting function
+    ([`lm()`](https://rdrr.io/r/stats/lm.html),
+    [`glm()`](https://rdrr.io/r/stats/glm.html), `coxph()`) raised while
+    [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
+    or
+    [`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)
+    fitted its models, said once per table with the models that raised
+    it; its message starts with the fitting function's own. Signaled
+    together with `spicy_passthrough`.
+
   - `spicy_summary_failed` –
     [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
     could not summarize one column; the rest of the table is fine.
+
+  - `spicy_renamed_sheet` – `excel_append = TRUE` added the table to a
+    workbook that already has a sheet of the `excel_sheet` typed, and
+    wrote it on a sheet of that name followed by `" (2)"`, `" (3)"`,
+    ...; the condition carries the name written in `sheet`.
 
   - `spicy_renamed_column` – a user data column or factor level collided
     with a spicy-internal name and was auto-renamed to preserve the data

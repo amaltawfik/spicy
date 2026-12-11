@@ -59,10 +59,12 @@ table_continuous_svy(
     "clipboard", "word"),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -434,14 +436,37 @@ table_continuous_svy(
 - excel_path:
 
   File path for `output = "excel"`, ending in `".xlsx"`, in a directory
-  that exists. A file already at that path is replaced: each call writes
-  a new workbook.
+  that exists. A file already at that path is replaced, unless
+  `excel_append = TRUE`.
 
 - excel_sheet:
 
   Sheet name for `output = "excel"`. `NULL` (the default) uses
-  `"Descriptives"`. The workbook holds this one sheet: a second call
-  with the same `excel_path` replaces the file and does not add a sheet.
+  `"Descriptives"`. A name Excel does not accept is an error, and
+  `excel_append = TRUE` adds the sheet to an existing workbook (see
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)).
+
+- excel_append:
+
+  Logical. `FALSE` (the default) writes a new workbook, replacing any
+  file at `excel_path`. `TRUE` adds the table to the workbook at
+  `excel_path`, on a new sheet after the others. Tables of different
+  functions can share one workbook this way. If no file exists yet, it
+  is created.
+
+  The workbook is read and written back by openxlsx2. The sheets already
+  there keep their content: cells, formulas, styles, column widths,
+  merged cells, data validation, conditional formatting, images, charts
+  and pivot tables. The file itself is rewritten, as openxlsx2 writes
+  it, and what openxlsx2 does not read is not guaranteed to survive.
+
+  When the workbook already has a sheet of that name (compared without
+  regard to case, as Excel does), the new sheet takes the suffix
+  `" (2)"`, `" (3)"`, and so on, as Excel names a copied sheet; the name
+  is shortened first so that it stays within 31 characters. For the
+  default name this is silent; a name given in `excel_sheet` is renamed
+  with a warning (class `spicy_renamed_sheet`) that names the sheet
+  written. A file open in Excel cannot be written: close it first.
 
 - clipboard_delim:
 
@@ -487,7 +512,26 @@ table_continuous_svy(
   run on. Tables of different functions can share one file this way. If
   no file exists yet, it is created. `word_template` is read only when
   the file is created: given with `word_append = TRUE` for an existing
-  file, it is ignored with a warning.
+  file, it is ignored with a warning. A file open in Word cannot be
+  written: close it first. Adding to an existing file needs officer
+  0.7.7 or later: earlier versions drop headers and footers of a
+  document they reopen.
+
+- file:
+
+  Optional path of a file to write the table to, rendered by tinytable,
+  as `output = "tinytable"` builds it. The extension, in any case, sets
+  the format: `".html"` (a web page that holds the style sheet and the
+  script of tinytable, so that it opens offline), `".tex"` (LaTeX),
+  `".typ"` (Typst) or `".md"` (the Pandoc Markdown the table gives in a
+  knitted document: characters escaped, the minus sign, the lead-in of
+  the note in italics). A file already there is replaced. The function
+  then returns the path invisibly. `file` goes with `output = "default"`
+  or `"tinytable"`; a `.docx` or `.xlsx` file is written by
+  `output = "word"` or `"excel"`. For another format of tinytable, build
+  the table with `output = "tinytable"` and pass it to
+  [`tinytable::save_tt()`](https://vincentarelbundock.github.io/tinytable/man/save_tt.html).
+  Default `NULL` (no file).
 
 - verbose:
 
@@ -751,7 +795,9 @@ frames, and `col_meta$p$p_unadjusted` (with the method in `p_adjust` and
 the family size in `p_adjust_m`) in
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 Without `by`, or with `p_value = FALSE`, the table shows no p-value to
-adjust, and a `p_adjust` other than `"none"` is an error.
+adjust, and a `p_adjust` other than `"none"` is an error. A family that
+spans several tables is adjusted by
+[`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md).
 
 ## Rounding
 

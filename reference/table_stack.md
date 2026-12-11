@@ -1,19 +1,25 @@
 # Stack tables one under the other
 
-`table_stack()` sets regression tables one under the other. Each table
-becomes a **panel**, opened by a row with its label, and keeps its own
-columns, rows, fit statistics and number formats: the cells of a panel
-have the content of the table passed, in every engine, under the
-"Outcome" row that *Panels* describes when the stack adds one. The
-panels share one column header when they have the same columns, and each
-opens with its own header otherwise. Their notes are merged into one.
+`table_stack()` sets tables one under the other: regression tables, or
+descriptive tables. Each table becomes a **panel**, opened by a row with
+its label, and keeps its own columns, rows, fit statistics and number
+formats: the cells of a panel have the content of the table passed, in
+every engine, under the "Outcome" row that *Panels* describes when the
+stack adds one. The panels share one column header when they have the
+same columns, and each opens with its own header otherwise. Their notes
+are merged into one.
 
 Build each table with its own arguments (`vcov`, `cluster`,
 `exponentiate`, `p_adjust`, `show_columns`, ...), then stack them: a
 grid of models is
 `table_stack(table_regression(list(m1, m2)), table_regression(list(m3, m4)))`.
 For one panel per model of a list,
-`table_regression(models, layout = "stacked")` is the shortcut.
+`table_regression(models, layout = "stacked")` is the shortcut. A
+descriptive "Table 1" is a
+[`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
+and a
+[`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
+on the same `by`, stacked.
 
 ## Usage
 
@@ -29,10 +35,12 @@ table_stack(
     "clipboard", "word"),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
-  word_append = FALSE
+  word_append = FALSE,
+  file = NULL
 )
 ```
 
@@ -40,12 +48,18 @@ table_stack(
 
 - ...:
 
-  Tables returned by
+  Tables built with `output = "default"`, one per panel, in the order of
+  the panels: tables of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   or
-  [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
-  with `output = "default"`, one per panel, in the order of the panels.
-  A name given here labels its panel:
+  [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md),
+  or tables of
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
+  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
+  [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
+  and
+  [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
+  not both kinds in one stack. A name given here labels its panel:
   `table_stack(Women = t1, Men = t2)`. A list of tables is spliced with
   `!!!`: `table_stack(!!!tables)`.
 
@@ -97,13 +111,38 @@ table_stack(
 
   File path for `output = "excel"`, ending in `".xlsx"`, in a directory
   that exists. Default `NULL` (required when `output = "excel"`). A file
-  already at that path is replaced: each call writes a new workbook.
+  already at that path is replaced, unless `excel_append = TRUE`.
 
 - excel_sheet:
 
   Sheet name when writing to Excel. `NULL` (the default) uses
-  `"Regression"`. The workbook holds this one sheet: a second call with
-  the same `excel_path` replaces the file and does not add a sheet.
+  `"Regression"` for a stack of regression tables and `"Descriptives"`
+  for a stack of descriptive tables. A name Excel does not accept is an
+  error, and `excel_append = TRUE` adds the sheet to an existing
+  workbook (see
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)).
+
+- excel_append:
+
+  Logical. `FALSE` (the default) writes a new workbook, replacing any
+  file at `excel_path`. `TRUE` adds the table to the workbook at
+  `excel_path`, on a new sheet after the others. Tables of different
+  functions can share one workbook this way. If no file exists yet, it
+  is created.
+
+  The workbook is read and written back by openxlsx2. The sheets already
+  there keep their content: cells, formulas, styles, column widths,
+  merged cells, data validation, conditional formatting, images, charts
+  and pivot tables. The file itself is rewritten, as openxlsx2 writes
+  it, and what openxlsx2 does not read is not guaranteed to survive.
+
+  When the workbook already has a sheet of that name (compared without
+  regard to case, as Excel does), the new sheet takes the suffix
+  `" (2)"`, `" (3)"`, and so on, as Excel names a copied sheet; the name
+  is shortened first so that it stays within 31 characters. For the
+  default name this is silent; a name given in `excel_sheet` is renamed
+  with a warning (class `spicy_renamed_sheet`) that names the sheet
+  written. A file open in Excel cannot be written: close it first.
 
 - clipboard_delim:
 
@@ -183,7 +222,26 @@ table_stack(
   run on. Tables of different functions can share one file this way. If
   no file exists yet, it is created. `word_template` is read only when
   the file is created: given with `word_append = TRUE` for an existing
-  file, it is ignored with a warning.
+  file, it is ignored with a warning. A file open in Word cannot be
+  written: close it first. Adding to an existing file needs officer
+  0.7.7 or later: earlier versions drop headers and footers of a
+  document they reopen.
+
+- file:
+
+  Optional path of a file to write the table to, rendered by tinytable,
+  as `output = "tinytable"` builds it. The extension, in any case, sets
+  the format: `".html"` (a web page that holds the style sheet and the
+  script of tinytable, so that it opens offline), `".tex"` (LaTeX),
+  `".typ"` (Typst) or `".md"` (the Pandoc Markdown the table gives in a
+  knitted document: characters escaped, the minus sign, the lead-in of
+  the note in italics). A file already there is replaced. The function
+  then returns the path invisibly. `file` goes with `output = "default"`
+  or `"tinytable"`; a `.docx` or `.xlsx` file is written by
+  `output = "word"` or `"excel"`. For another format of tinytable, build
+  the table with `output = "tinytable"` and pass it to
+  [`tinytable::save_tt()`](https://vincentarelbundock.github.io/tinytable/man/save_tt.html).
+  Default `NULL` (no file).
 
 ## Value
 
@@ -203,17 +261,22 @@ data frames of the panels bound by rows; with `output = "long"` (and
 from [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html)
 and
 [`broom::glance()`](https://generics.r-lib.org/reference/glance.html)),
-the outputs of their models. Each opens with a `panel` column holding
-the label of the panel; the columns are the union of the panels' and the
-note, as printed, is the `note` attribute. In the output of
-`table_stack()`, a row is keyed by `panel`, `model_id` (the model inside
-its panel), `term` and `estimate_type`. With
-`table_regression(layout = "stacked")`, these three outputs are those of
-the same models side by side, `panel` aside: one row per
-`(model_id, term, estimate_type)`, `model_id` being the identifier of
-the model in the list. With `"tinytable"`, `"gt"` or `"flextable"`, the
-object of that package; with `"excel"` or `"word"`, the path of the
-file, invisibly; with `"clipboard"`, the stacked table, invisibly.
+the same outputs of each panel's table, bound by rows. Each opens with a
+`panel` column holding the label of the panel; the columns are the union
+of the panels' and the note, as printed, is the `note` attribute. In a
+stack of regression tables, a row is keyed by `panel`, `model_id` (the
+model inside its panel), `term` and `estimate_type`. In a stack of
+descriptive tables, the rows are those each table gives: its long output
+and `tidy()` hold one row per variable, level and group (per variable
+and group for a continuous table, its statistics in columns), `glance()`
+one row per variable with its test and effect size, each under its
+`panel`. With `table_regression(layout = "stacked")`, these three
+outputs are those of the same models side by side, `panel` aside: one
+row per `(model_id, term, estimate_type)`, `model_id` being the
+identifier of the model in the list. With `"tinytable"`, `"gt"` or
+`"flextable"`, the object of that package; with `"excel"` or `"word"`,
+the path of the file, invisibly; with `"clipboard"`, the stacked table,
+invisibly.
 
 ## Panels
 
@@ -280,6 +343,15 @@ is printed once, and when panels have different legends, each opens with
 the labels of its panels. A panel built with `note = FALSE` contributes
 no sentence, and one built with a typed `note` contributes that note.
 
+The notes of descriptive panels merge the same way: a sentence every
+panel carries ("N = 1200.") is printed once, the others open with the
+labels of their panels. Each table adjusts its p-values within its own
+family of tests, and the stack says so: when every panel with p-values
+adjusted them by one method, one sentence gives the method and the
+number of tests in each panel ("P-values adjusted within each panel for
+2 tests (Holm method)."); otherwise each panel keeps its own sentence.
+No adjustment spans the panels.
+
 ## Compatibility
 
 The panels must be built in the same language
@@ -292,24 +364,34 @@ note, the abbreviations) is not, nor is `p_digits` typed for one table
 of a theme that sets its own p-values. Otherwise `table_stack()` stops
 with `spicy_stack_mismatch`, naming what differs.
 
-Only the tables of
-[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-and
-[`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
-can be panels for now; the descriptive tables will follow.
+A stack holds tables of one kind: regression tables, or descriptive
+tables of
+[`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
+[`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
+and their survey twins, which can be mixed. Descriptive panels whose
+`by` has other levels, or the same levels in another order, open with
+their own header. The other descriptive tables
+([`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
+[`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md),
+[`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md),
+...) cannot be panels yet.
 
 ## Classed conditions
 
-Errors carry `spicy_invalid_input` (no table, an object that is not a
-table built with `output = "default"`, a stack passed as a panel, a
-table whose rows were changed after it was built, invalid or duplicated
+Errors carry `spicy_invalid_input` (no table, a `NULL` panel, an object
+that is not a table built with `output = "default"`, a spicy object that
+is not a table, such as a
+[`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) or
+[`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+result, a stack passed as a panel, a regression or descriptive table
+whose rows were changed after it was built, invalid or duplicated
 labels), `spicy_empty_table` (a table without rows),
-`spicy_not_implemented` with `spicy_unsupported` (a descriptive table)
-and `spicy_stack_mismatch` with `spicy_invalid_input` (panels built in
-different languages, with different decimal marks or alignments, or
-under styles that format a cell differently). Warnings carry
-`spicy_ignored_arg` (an entry of `panel_labels` overridden by a name in
-`...`).
+`spicy_not_implemented` with `spicy_unsupported` (a table of a family
+that cannot be a panel yet) and `spicy_stack_mismatch` with
+`spicy_invalid_input` (panels of both kinds, or built in different
+languages, with different decimal marks or alignments, or under styles
+that format a cell differently). Warnings carry `spicy_ignored_arg` (an
+entry of `panel_labels` overridden by a name in `...`).
 
 ## References
 
@@ -428,4 +510,45 @@ table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
 #>  AIC             │ 1457.7                               
 #> 
 #> Note. BMI: linear regression; Dentist: logistic regression. BMI: Rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+
+# A descriptive "Table 1": categorical and continuous variables by sex.
+table_stack(
+  Categorical = table_categorical(sochealth, smoking, by = sex),
+  Continuous = table_continuous(sochealth, age, by = sex)
+)
+#>                      Female          Male           Total               
+#>                   ─────────────  ─────────────  ─────────────           
+#>  Variable       │    n      %       n      %       n      %             
+#> ────────────────┼───────────────────────────────────────────────────────
+#>  Categorical:   │                                                       
+#>  smoking        │                                                       
+#>    No           │   475    78.4    451    79.3    926    78.8           
+#>    Yes          │   131    21.6    118    20.7    249    21.2           
+#>    (Missing)    │    14             11             25                   
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Continuous:    │                                                       
+#>                 │                                               95% CI  
+#>                 │                                               ─────── 
+#>                 │   Group       M       SD       Min      Max      LL   
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  age            │   Female    49.38    14.91    25.00    75.00    48.20 
+#>                 │   Male      49.14    14.50    25.00    75.00    47.96 
+#> 
+#>  Variable       │    p       φ           
+#> ────────────────┼────────────────────────
+#>  Categorical:   │                        
+#>  smoking        │   .713    .01          
+#>    No           │                        
+#>    Yes          │                        
+#>    (Missing)    │                        
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Continuous:    │                        
+#>                 │ 95% CI                 
+#>                 │ ───────                
+#>                 │    UL       n      p   
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  age            │   50.55    620    .780 
+#>                 │   50.32    580         
+#> 
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: P-value: Pearson chi-squared test. Continuous: P-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```

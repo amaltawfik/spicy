@@ -134,10 +134,12 @@ gives the marginal summary of the whole analytic sample.</p>
 <span>  indent_text_excel_clipboard <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/strrep.html" class="external-link">strrep</a></span><span class="op">(</span><span class="st">" "</span>, <span class="fl">6</span><span class="op">)</span>,</span>
 <span>  excel_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  excel_sheet <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  excel_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
 <span>  clipboard_delim <span class="op">=</span> <span class="st">"\t"</span>,</span>
 <span>  word_path <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_template <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  word_append <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  file <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  user_na <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  style <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  <span class="va">by</span></span>
@@ -468,14 +470,36 @@ clipboard exports. Defaults to six non-breaking spaces.</p></dd>
 <dt id="arg-excel-path">excel_path<a class="anchor" aria-label="anchor" href="#arg-excel-path"></a></dt>
 <dd><p>File path for <code>output = "excel"</code>, ending in
 <code>".xlsx"</code>, in a directory that exists. A file already at that path
-is replaced: each call writes a new workbook.</p></dd>
+is replaced, unless <code>excel_append = TRUE</code>.</p></dd>
 
 
 <dt id="arg-excel-sheet">excel_sheet<a class="anchor" aria-label="anchor" href="#arg-excel-sheet"></a></dt>
 <dd><p>Sheet name for <code>output = "excel"</code>. <code>NULL</code> (the
-default) uses <code>"Outcome"</code>. The workbook holds this one sheet: a
-second call with the same <code>excel_path</code> replaces the file and does
-not add a sheet.</p></dd>
+default) uses <code>"Outcome"</code>. A name Excel does not accept is an error,
+and <code>excel_append = TRUE</code> adds the sheet to an existing workbook (see
+<code><a href="table_categorical.html">table_categorical()</a></code>).</p></dd>
+
+
+<dt id="arg-excel-append">excel_append<a class="anchor" aria-label="anchor" href="#arg-excel-append"></a></dt>
+<dd><p>Logical. <code>FALSE</code> (the default) writes a new
+workbook, replacing any file at <code>excel_path</code>. <code>TRUE</code> adds the table
+to the workbook at <code>excel_path</code>, on a new sheet after the others.
+Tables of different functions can share one workbook this way. If no
+file exists yet, it is created.</p>
+<p>The workbook is read and written back by openxlsx2. The sheets
+already there keep their content: cells, formulas, styles, column
+widths, merged cells, data validation, conditional formatting,
+images, charts and pivot tables. The file itself is rewritten, as
+openxlsx2 writes it, and what openxlsx2 does not read is not
+guaranteed to survive.</p>
+<p>When the workbook already has a sheet of that name (compared without
+regard to case, as Excel does), the new sheet takes the suffix
+<code>" (2)"</code>, <code>" (3)"</code>, and so on, as Excel names a copied sheet; the
+name is shortened first so that it stays within 31 characters. For
+the default name this is silent; a name given in <code>excel_sheet</code> is
+renamed with a warning (class <code>spicy_renamed_sheet</code>) that names the
+sheet written. A file open in Excel cannot be written: close it
+first.</p></dd>
 
 
 <dt id="arg-clipboard-delim">clipboard_delim<a class="anchor" aria-label="anchor" href="#arg-clipboard-delim"></a></dt>
@@ -524,7 +548,24 @@ unchanged, and the caption numbers run on. Tables of different
 functions can share one file this way. If no file exists yet, it
 is created. <code>word_template</code> is read only when the file is created:
 given with <code>word_append = TRUE</code> for an existing file, it is ignored
-with a warning.</p></dd>
+with a warning. A file open in Word cannot be written: close it
+first. Adding to an existing file needs officer 0.7.7 or later:
+earlier versions drop headers and footers of a document they reopen.</p></dd>
+
+
+<dt id="arg-file">file<a class="anchor" aria-label="anchor" href="#arg-file"></a></dt>
+<dd><p>Optional path of a file to write the table to, rendered by
+tinytable, as <code>output = "tinytable"</code> builds it. The extension, in any
+case, sets the format: <code>".html"</code> (a web page that holds the style
+sheet and the script of tinytable, so that it opens offline), <code>".tex"</code>
+(LaTeX), <code>".typ"</code> (Typst) or <code>".md"</code> (the Pandoc Markdown the table
+gives in a knitted document: characters escaped, the minus sign, the
+lead-in of the note in italics). A file already there is replaced.
+The function then returns the path invisibly. <code>file</code> goes with
+<code>output = "default"</code> or <code>"tinytable"</code>; a <code>.docx</code> or <code>.xlsx</code> file is
+written by <code>output = "word"</code> or <code>"excel"</code>. For another format of
+tinytable, build the table with <code>output = "tinytable"</code> and pass it to
+<code><a href="https://vincentarelbundock.github.io/tinytable/man/save_tt.html" class="external-link">tinytable::save_tt()</a></code>. Default <code>NULL</code> (no file).</p></dd>
 
 
 <dt id="arg-user-na">user_na<a class="anchor" aria-label="anchor" href="#arg-user-na"></a></dt>
@@ -721,7 +762,8 @@ returned data frames, and <code>col_meta$p$p_unadjusted</code> (with the method
 in <code>p_adjust</code> and the family size in <code>p_adjust_m</code>) in
 <code><a href="as_structured.html">as_structured()</a></code>. Without <code>by</code>, or with <code>p_value = FALSE</code>, the table
 shows no p-value to adjust, and a <code>p_adjust</code> other than <code>"none"</code> is an
-error.</p>
+error. A family that spans several tables is adjusted by
+<code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="rounding">Rounding<a class="anchor" aria-label="anchor" href="#rounding"></a></h2>
@@ -776,6 +818,24 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 1200. Missing values removed: 12 for bmi. P-values: Welch t-test. Each block compares bmi across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span><span class="fu">table_outcome</span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">wellbeing_score</span>, select <span class="op">=</span> <span class="fu"><a href="https://tidyselect.r-lib.org/reference/where.html" class="external-link">where</a></span><span class="op">(</span><span class="va">is.factor</span><span class="op">)</span><span class="op">)</span></span></span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `age_group` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `education` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `social_class` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `region` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `employment_status` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `income_group` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `self_rated_health` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `bmi_category` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span class="warning">Warning: </span>The group-comparison test failed for `institutional_trust` (a two-sided formula is required); its test columns are NA.</span>
+<span class="r-wrn co"><span class="r-pr">#&gt;</span> <span style="color: #0000BB;">ℹ</span> The other blocks are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Descriptive statistics of wellbeing_score</span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                                                        95% CI                 </span>
@@ -788,25 +848,25 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Female            <span style="color: #9E9E9E;">│</span> 67.16  14.80  19.60  100.00  65.99  68.33   620        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Male              <span style="color: #9E9E9E;">│</span> 71.05  16.23  18.70  100.00  69.73  72.37   580        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  age_group           <span style="color: #9E9E9E;">│</span>                                                   .372 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age_group           <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    25-34             <span style="color: #9E9E9E;">│</span> 67.55  15.36  24.60  100.00  65.60  69.49   242        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    35-49             <span style="color: #9E9E9E;">│</span> 69.48  15.36  19.60  100.00  67.94  71.03   383        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    50-64             <span style="color: #9E9E9E;">│</span> 69.06  15.94  18.70  100.00  67.33  70.80   327        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    65-75             <span style="color: #9E9E9E;">│</span> 69.78  15.84  26.60  100.00  67.80  71.76   248        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  education           <span style="color: #9E9E9E;">│</span>                                                  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  education           <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Lower secondary   <span style="color: #9E9E9E;">│</span> 57.22  15.44  18.70   97.90  55.33  59.10   261        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Upper secondary   <span style="color: #9E9E9E;">│</span> 68.97  13.62  26.70  100.00  67.82  70.12   539        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Tertiary          <span style="color: #9E9E9E;">│</span> 76.85  13.23  40.40  100.00  75.55  78.15   400        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  social_class        <span style="color: #9E9E9E;">│</span>                                                  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  social_class        <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Lower             <span style="color: #9E9E9E;">│</span> 64.26  14.61  21.10  100.00  61.85  66.66   144        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Working           <span style="color: #9E9E9E;">│</span> 65.24  15.39  19.60  100.00  63.43  67.06   278        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Lower middle      <span style="color: #9E9E9E;">│</span> 69.17  16.58  23.70  100.00  67.37  70.98   326        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Middle            <span style="color: #9E9E9E;">│</span> 72.82  14.13  32.10  100.00  71.23  74.41   306        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Upper middle      <span style="color: #9E9E9E;">│</span> 72.78  14.95  18.70  100.00  70.33  75.22   146        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  region              <span style="color: #9E9E9E;">│</span>                                                   .461 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  region              <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Central           <span style="color: #9E9E9E;">│</span> 68.59  15.64  23.70  100.00  66.62  70.56   245        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    East              <span style="color: #9E9E9E;">│</span> 69.69  16.00  30.40  100.00  67.07  72.32   145        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    North             <span style="color: #9E9E9E;">│</span> 69.70  16.04  21.10  100.00  67.48  71.92   203        </span>
@@ -814,13 +874,13 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span>    South             <span style="color: #9E9E9E;">│</span> 67.57  15.70  18.70  100.00  65.38  69.75   201        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    West              <span style="color: #9E9E9E;">│</span> 68.51  15.36  29.00  100.00  66.41  70.61   208        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  employment_status   <span style="color: #9E9E9E;">│</span>                                                   .049 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  employment_status   <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Employed          <span style="color: #9E9E9E;">│</span> 69.42  15.07  19.60  100.00  68.35  70.49   762        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Student           <span style="color: #9E9E9E;">│</span> 70.42  16.16  18.70  100.00  67.75  73.09   143        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Unemployed        <span style="color: #9E9E9E;">│</span> 65.78  17.17  23.20  100.00  63.21  68.35   174        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Inactive          <span style="color: #9E9E9E;">│</span> 69.72  15.64  21.10  100.00  66.90  72.54   121        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  income_group        <span style="color: #9E9E9E;">│</span>                                                   .149 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  income_group        <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Low               <span style="color: #9E9E9E;">│</span> 67.66  15.78  21.10  100.00  65.68  69.64   247        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Lower middle      <span style="color: #9E9E9E;">│</span> 68.78  15.21  23.70  100.00  67.26  70.29   388        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Upper middle      <span style="color: #9E9E9E;">│</span> 69.18  16.16  19.60  100.00  67.42  70.93   328        </span>
@@ -840,26 +900,26 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
 <span class="r-out co"><span class="r-pr">#&gt;</span>    No                <span style="color: #9E9E9E;">│</span> 66.15  14.79  19.60  100.00  64.61  67.70   354        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Yes               <span style="color: #9E9E9E;">│</span> 70.25  15.81  18.70  100.00  69.18  71.32   846        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  self_rated_health   <span style="color: #9E9E9E;">│</span>                                                  &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  self_rated_health   <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Poor              <span style="color: #9E9E9E;">│</span> 43.60  11.15  19.60   70.70  40.74  46.45    61        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Fair              <span style="color: #9E9E9E;">│</span> 58.54  13.49  18.70   94.30  56.92  60.17   266        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Good              <span style="color: #9E9E9E;">│</span> 71.58  12.58  26.60  100.00  70.53  72.62   558        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Very good         <span style="color: #9E9E9E;">│</span> 78.67  12.54  44.20  100.00  77.24  80.11   295        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    (Missing)         <span style="color: #9E9E9E;">│</span> 73.42  11.32  56.30  100.00  68.13  78.72    20        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi_category        <span style="color: #9E9E9E;">│</span>                                                   .002 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  bmi_category        <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Normal weight     <span style="color: #9E9E9E;">│</span> 70.47  15.36  18.70  100.00  69.07  71.87   465        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Overweight        <span style="color: #9E9E9E;">│</span> 68.78  15.65  19.60  100.00  67.49  70.06   569        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Obesity           <span style="color: #9E9E9E;">│</span> 65.43  15.84  29.00  100.00  62.91  67.95   154        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    (Missing)         <span style="color: #9E9E9E;">│</span> 72.61  14.84  50.70   97.60  63.18  82.04    12        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>  institutional_trust <span style="color: #9E9E9E;">│</span>                                                   .366 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  institutional_trust <span style="color: #9E9E9E;">│</span>                                                   –    </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Very low          <span style="color: #9E9E9E;">│</span> 69.84  15.35  23.20  100.00  68.26  71.42   366        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Low               <span style="color: #9E9E9E;">│</span> 69.35  15.40  24.60  100.00  67.95  70.74   472        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    High              <span style="color: #9E9E9E;">│</span> 67.92  16.17  19.60  100.00  65.83  70.00   234        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>    Very high         <span style="color: #9E9E9E;">│</span> 67.69  16.15  18.70  100.00  64.87  70.51   128        </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 1200. P-values: Welch t-test (sex, smoking, physical_activity, dentist_12m); Welch one-way ANOVA (age_group, education, social_class, region, employment_status, income_group, self_rated_health, bmi_category, institutional_trust). Each block compares wellbeing_score across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 1200. P-values: Welch t-test. Each block compares wellbeing_score across the levels of one variable, without controlling for the other variables. Overall = the whole analytic sample. CI = confidence interval; LL = lower limit; UL = upper limit.</span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

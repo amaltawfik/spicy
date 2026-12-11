@@ -437,7 +437,8 @@ table_regression(m_cl, show_columns = c("b", "se", "p"))
 #>    Public (ref.)                │      –     –     –    
 #>    Catholic                     │     1.25  0.31  <.001 
 #>  meanses                        │     5.25  0.37  <.001 
-#>  cses:SectorCatholic            │    -1.35  0.23  <.001 
+#>  cses × Sector:                 │                       
+#>    cses × Catholic              │    -1.35  0.23  <.001 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Random effects:                │                       
 #>    σ School (Intercept)         │     1.54  0.12   –    
@@ -1090,11 +1091,11 @@ table_regression(afit, show_columns = c("b", "se", "p", "ame", "ame_p"))
 #>  Variable          │   B      SE     p     AME     p   
 #> ───────────────────┼───────────────────────────────────
 #>  (Intercept)       │   0.25  0.34   .471               
-#>  x                 │   0.85  0.13  <.001   0.15  <.001 
+#>  x                 │   0.85  0.13  <.001   0.14  <.001 
 #>  cat:              │                                   
 #>    A (ref.)        │    –     –     –       –     –    
-#>    B               │   0.46  0.29   .109   0.08   .109 
-#>    C               │  -0.30  0.27   .267  -0.05   .266 
+#>    B               │   0.46  0.29   .109   0.08   .108 
+#>    C               │  -0.30  0.27   .267  -0.05   .268 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  Random effects:   │                                   
 #>    σ g (Intercept) │   1.40  0.27   –                  
@@ -1107,7 +1108,7 @@ table_regression(afit, show_columns = c("b", "se", "p", "ame", "ame_p"))
 #>  AIC               │ 562.4                             
 #>  BIC               │ 583.5                             
 #> 
-#> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: conditional on the estimated random effects, held fixed in the standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Logistic mixed-effects regression. Std. errors: classical (Fisher information). P-values: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 84.11, p < .001. AME of a continuous predictor: average slope (dY/dX). AME of a mixed model: averaged over the normal distribution of the random effects (Gauss-Hermite quadrature), with the variance parameters in the delta-method standard errors. AME = average marginal effect; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 For a mixed model with a non-identity link, the AME averages the slopes

@@ -61,10 +61,12 @@ effects) and is `NA` for single-outcome models. `exponentiated` is
 `TRUE` on the rows whose `estimate`, `std.error` and interval are
 exponentiated (`exponentiate = TRUE` on a model with a log or logit
 link: odds, rate, hazard ratios), `FALSE` on every other row, so that a
-table mixing scales says which is which. Reference-row placeholders
-(factor reference levels) and singular coefficients (NA estimates) are
-dropped. Columns:
-`model_id, outcome, outcome_level, term, estimate_type, estimate, std.error, conf.low, conf.high, statistic, df, df.residual, p.value, test_type, is_intercept, factor_term, factor_level, partial_type, exponentiated`.
+table mixing scales says which is which. Under `p_adjust`, `p.value` is
+adjusted and `p_unadjusted`, after it, holds the p-value before the
+adjustment; without `p_adjust` the column is absent. Reference-row
+placeholders (factor reference levels) and singular coefficients (NA
+estimates) are dropped. Columns:
+`model_id, outcome, outcome_level, term, estimate_type, estimate, std.error, conf.low, conf.high, statistic, df, df.residual, p.value, p_unadjusted (under `p_adjust`), test_type, is_intercept, factor_term, factor_level, partial_type, exponentiated`.
 
 `glance()` returns one row per `(model_id, outcome)` with model-level
 statistics. Columns:

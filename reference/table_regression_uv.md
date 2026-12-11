@@ -24,6 +24,7 @@ table_regression_uv(
   labels = getOption("spicy.var_labels", FALSE),
   title = NULL,
   ...,
+  weights = NULL,
   note_labels = NULL,
   note = NULL,
   note_add = NULL,
@@ -168,6 +169,15 @@ table_regression_uv(
   must be a single vector with one value per row of `data`; it is
   aligned to each fit's own estimation sample automatically.
 
+- weights:
+
+  Optional weights: one numeric column of `data`, unquoted, as a string,
+  or as a string held in an object (`weights = w`, `weights = "w"`,
+  `weights = all_of(wcol)`), given to every model. The column is not
+  part of the `predictors` selection. A vector that is no column of
+  `data` is an error: add it to `data` first, since each model's call
+  names the column. See *Weights*.
+
 - note_labels:
 
   The label a variable takes where the table names it in a sentence, in
@@ -254,6 +264,47 @@ multivariable model is fit on the complete cases of **all** its
 variables (its `n` appears in the fit-statistics rows). Pass
 `complete_cases = TRUE` to restrict every model – univariable and
 multivariable – to the common complete-case sample.
+
+## Weights
+
+`weights` names a numeric column of `data`, given to every model as its
+`weights` argument, and the note names it ("Weights: w."). Each fitting
+function reads the weights its own way:
+
+- [`lm()`](https://rdrr.io/r/stats/lm.html) fits weighted least squares
+  and reads them as precision weights: a row of weight 2 has half the
+  residual variance.
+
+- [`glm()`](https://rdrr.io/r/stats/glm.html) reads them as prior
+  weights: the number of trials of a binomial outcome given as a
+  proportion, otherwise frequency weights in the likelihood.
+
+- [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) reads integer
+  weights as frequencies, and gives a robust (sandwich) variance as soon
+  as one weight is not an integer.
+
+None of these standard errors accounts for a sampling design. For survey
+data, fit each model on the design
+([`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
+[`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html))
+and pass the models to
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
+the `_svy` tables, such as
+[`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
+describe a design.
+
+`n`, and the events and totals of `"n_events"`, count the rows a model
+uses, never the sum of the weights. A missing weight takes its row out
+of the models, and out of the common sample under
+`complete_cases = TRUE`. A row of zero weight stays in the fit of
+[`lm()`](https://rdrr.io/r/stats/lm.html) and
+[`glm()`](https://rdrr.io/r/stats/glm.html) but is not counted in `n`,
+as [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) does, nor in the
+common N of the note. Under `method = "coxph"` a weight of 0 is an error
+before any model is fitted, since
+[`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) refuses it:
+drop those rows from `data` or give them a positive weight. A negative
+or infinite weight is an error.
 
 ## Variance explained
 

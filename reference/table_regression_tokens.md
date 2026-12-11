@@ -13,6 +13,9 @@ Each token = one displayed column.
 - Coefficient family: `"b"`, `"beta"` (standardized), `"se"`, `"ci"`,
   `"t"`, `"p"`.
 
+- Adjusted p-value: `"p_adj"`, the p-value adjusted by `p_adjust`,
+  beside the unadjusted one in `"p"`. It needs a `p_adjust` method.
+
 - Degrees of freedom: `"df"`, those of each coefficient's t test, the
   `df` of `tidy()`. They can differ from row to row: the Satterthwaite
   df of a cluster-robust `vcov = "CR2"` or of an `lmerTest` fit, the
@@ -78,67 +81,71 @@ Each token = one displayed column.
   data the model's call names: if that data has changed since the fit,
   every cell of the model is left empty, with one warning. The degrees
   of freedom count the coefficients the term adds, so a term that adds
-  none (an aliased term) has an empty cell.
+  none (an aliased term) has an empty cell. The test each model shows,
+  by class, `partial_type` and variance (the note names it):
 
-      The test each model shows, by class, `partial_type` and variance
-      (the note names it):
-      \itemize{
-        \item `lm`, `"partial_f"`: the classical F, from refits under
-          Type II, from the sum-to-zero coefficients under Type III.
-        \item `glm` whose dispersion is fixed, `"partial_chi2"`: the
-          likelihood ratio, from refits under Type II, from a refit on the
-          sum-to-zero design under Type III.
-        \item `glm` whose dispersion is estimated, `"partial_f"`: the F
-          of the deviance change over the dispersion, from the same
-          refits under both types.
-        \item `coxph`, `survreg`, `polr`, `"partial_chi2"`: the
-          likelihood ratio under Type II, the Wald chi-square with the
-          model's variance under Type III.
-        \item Mixed-effects models, `"partial_chi2"`: the Wald
-          chi-square under both types.
-        \item Every class, under a robust or cluster-robust variance (the
-          `vcov` argument, or a `coxph` or `survreg` fit with `cluster`
-          or `robust = TRUE`): the Wald test with that variance under
-          both types, the chi-square \eqn{W} for `"partial_chi2"` and
-          the F \eqn{W / q} for `"partial_f"`. The Wald F is tested on
-          the distribution of the coefficient tests of the same model:
-          on \eqn{(q, d)} when they are t tests on \eqn{d} df (the
-          residual df, \eqn{G - 1}, or the value of `df`), on
-          \eqn{(q, \infty)}{(q, Inf)} when they are z tests. The Wald
-          chi-square keeps its \eqn{\chi^2(q)}{chi-square(q)}
-          distribution, whatever `df`.
-        \item `lm`, and `glm` whose dispersion is estimated, under
-          `vcov = "CR0"` to `"CR3"` without `df`: the
-          coefficients are t tests on df of their own, and
-          `"partial_f"` is the approximate Hotelling's T-squared (HTZ)
-          test with cluster-robust df, equal to the t test of the
-          coefficient when the term has one df. With `df`, it is the
-          Wald F on \eqn{(q, df)}.
-      }
-      The variance-explained partials of an `lm` keep the classical F
-      under a robust variance: they are functions of the sums of
-      squares, which the variance estimator does not change.
-      For the mixed models, `"partial_chi2"` is the Wald chi-square
-      of the same hypothesis; see [table_regression_mixed]. Rendered as `value (df)` to
-      disambiguate factor terms (k-1 df) from numeric terms (1 df),
-      and the partial F as `F (q, df)` with both of its degrees of
-      freedom, `3.45 (2, 28)`, as Stata and SAS report them: each cell
-      carries the residual df of its own model, and the note defines
-      the statistic only. The console and the rich outputs (tinytable,
-      gt, flextable, Word, the clipboard) print the test in one column
-      under the statistic's header, and Excel writes the statistic as a
-      number with its df in the number format (`0.00" (2, 28)"`).
-      `output = "data.frame"` and [as_structured()] keep the statistic
-      and its df as numbers, in the statistic's column, then
-      `"<column>: df"` and, for the F, `"<column>: residual df"`.
-      `tidy()` has them in `df` and `df.residual`, and `inline()` cites
-      the statistic alone. The test and the partial effect sizes belong
-      to the whole term: under the header row of a factor (the grouped
-      `factor_layout`) they are shown once, on that row, and the level
-      rows leave the cell empty. In the flat layout each level row
-      carries them. `tidy()` and the long output keep them
-      on every level row, and `inline()` reads them by the variable, or
-      by the variable and any of its levels.
+  - `lm`, `"partial_f"`: the classical F, from refits under Type II,
+    from the sum-to-zero coefficients under Type III.
+
+  - `glm` whose dispersion is fixed, `"partial_chi2"`: the likelihood
+    ratio, from refits under Type II, from a refit on the sum-to-zero
+    design under Type III.
+
+  - `glm` whose dispersion is estimated, `"partial_f"`: the F of the
+    deviance change over the dispersion, from the same refits under both
+    types.
+
+  - `coxph`, `survreg`, `polr`, `"partial_chi2"`: the likelihood ratio
+    under Type II, the Wald chi-square with the model's variance under
+    Type III.
+
+  - Mixed-effects models, `"partial_chi2"`: the Wald chi-square under
+    both types.
+
+  - Every class, under a robust or cluster-robust variance (the `vcov`
+    argument, or a `coxph` or `survreg` fit with `cluster` or
+    `robust = TRUE`): the Wald test with that variance under both types,
+    the chi-square \\W\\ for `"partial_chi2"` and the F \\W / q\\ for
+    `"partial_f"`. The Wald F is tested on the distribution of the
+    coefficient tests of the same model: on \\(q, d)\\ when they are t
+    tests on \\d\\ df (the residual df, \\G - 1\\, or the value of
+    `df`), on \\(q, \infty)\\ when they are z tests. The Wald chi-square
+    keeps its \\\chi^2(q)\\ distribution, whatever `df`.
+
+  - `lm`, and `glm` whose dispersion is estimated, under `vcov = "CR0"`
+    to `"CR3"` without `df`: the coefficients are t tests on df of their
+    own, and `"partial_f"` is the approximate Hotelling's T-squared
+    (HTZ) test with cluster-robust df, equal to the t test of the
+    coefficient when the term has one df. With `df`, it is the Wald F on
+    \\(q, df)\\.
+
+  The variance-explained partials of an `lm` keep the classical F under
+  a robust variance: they are functions of the sums of squares, which
+  the variance estimator does not change. For the mixed models,
+  `"partial_chi2"` is the Wald chi-square of the same hypothesis; see
+  [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
+  Rendered as `value (df)` to disambiguate factor terms (k-1 df) from
+  numeric terms (1 df), and the partial F as `F (q, df)` with both of
+  its degrees of freedom, `3.45 (2, 28)`, as Stata and SAS report them:
+  each cell carries the residual df of its own model, and the note
+  defines the statistic only. The console and the rich outputs
+  (tinytable, gt, flextable, Word, the clipboard) print the test in one
+  column under the statistic's header, and Excel writes the statistic as
+  a number with its df in the number format (`0.00" (2, 28)"`).
+  `output = "data.frame"` and
+  [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
+  keep the statistic and its df as numbers, in the statistic's column,
+  then `"<column>: df"` and, for the F, `"<column>: residual df"`.
+  `tidy()` has them in `df` and `df.residual`, and
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
+  cites the statistic alone. The test and the partial effect sizes
+  belong to the whole term: under the header row of a factor (the
+  grouped `factor_layout`) they are shown once, on that row, and the
+  level rows leave the cell empty. In the flat layout each level row
+  carries them. `tidy()` and the long output keep them on every level
+  row, and
+  [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
+  reads them by the variable, or by the variable and any of its levels.
 
 - Variance explained per fit – `lm` only: `"r2"`, `"adj_r2"`. Like
   `"n"`, these are *per-fit* columns: they are populated by
@@ -230,14 +237,14 @@ than their default: `ci_level`, `ci_method`, `tau`, `at_time`,
 `standardized`, `exponentiate`, `ame_type`, `p_adjust`, `keep`, `drop`,
 `show_intercept`, `show_thresholds`, `show_components`,
 `intercept_position`, `factor_layout`, `reference_style`,
-`reference_label`, `fit_stats_layout`, `show_re`, `re_scale`,
-`re_columns`, `re_test`, `re_ci`, `stars`, `effect_size_digits`, and
-`vcov`, `cluster` and `boot_n` unless `nested = TRUE` (where a robust
-`vcov` gives the Wald change rows). An information criterion (AIC, BIC,
-deviance, ...) shown for models fitted to different numbers of
-observations or to different outcomes raises a `spicy_caveat` warning:
-its differences compare nothing. `tidy()` returns no row, `glance()` one
-row per model, and
+`reference_label`, `fit_stats_layout`, `ci_layout`, `se_layout`,
+`show_re`, `re_scale`, `re_columns`, `re_test`, `re_ci`, `stars`,
+`effect_size_digits`, and `vcov`, `cluster` and `boot_n` unless
+`nested = TRUE` (where a robust `vcov` gives the Wald change rows). An
+information criterion (AIC, BIC, deviance, ...) shown for models fitted
+to different numbers of observations or to different outcomes raises a
+`spicy_caveat` warning: its differences compare nothing. `tidy()`
+returns no row, `glance()` one row per model, and
 [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
 cites a statistic of a model: `inline(tbl, "aic", model = 2)`.
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
@@ -511,6 +518,24 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   `"aic"`. Available: `"nobs"`, `"pseudo_r2_mcfadden"`,
   `"pseudo_r2_nagelkerke"`, `"r2_deviance"`, `"theta"`, `"alpha"`,
   `"rmse"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+
+- `brglmFit`. Default: `"nobs"`, `"pseudo_r2_tjur"` (binomial logit,
+  binary outcome, maximum likelihood), `"pseudo_r2_mcfadden"` (binomial
+  or Poisson, maximum likelihood), `"r2_deviance"` (Gaussian, Gamma,
+  maximum likelihood), `"aic"` (maximum likelihood). Available:
+  `"nobs"`, `"pseudo_r2_mcfadden"` (binomial or Poisson, maximum
+  likelihood), `"pseudo_r2_nagelkerke"` (binomial or Poisson, maximum
+  likelihood), `"pseudo_r2_tjur"` (binomial), `"r2_deviance"` (not
+  binomial, maximum likelihood), `"sigma"`, `"rmse"`, `"aic"` (maximum
+  likelihood), `"aicc"` (maximum likelihood), `"bic"` (maximum
+  likelihood), `"deviance"` (maximum likelihood), `"log_lik"` (maximum
+  likelihood).
+
+- `logistf`. Default: `"nobs"`. Available: `"nobs"`, `"pseudo_r2_tjur"`.
+
+- `flic`. Default: `"nobs"`. Available: `"nobs"`, `"pseudo_r2_tjur"`.
+
+- `flac`. Default: `"nobs"`. Available: `"nobs"`, `"pseudo_r2_tjur"`.
 
 - `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`, `"aic"`,
   `"aicc"`, `"bic"`, `"log_lik"`.

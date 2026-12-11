@@ -61,13 +61,15 @@ them out of the base), and the test of the item: `test_type`,
 `statistic` and `df` (`NA` for an exact test, and in
 [`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md),
 whose long output does not carry them), `p.value` (adjusted under
-`p_adjust`) and `p_unadjusted`. The summary column of `top` has no row
-of its own: its proportion is the sum of those of the levels it names.
+`p_adjust`) and, under an adjustment only, `p_unadjusted`. The summary
+column of `top` has no row of its own: its proportion is the sum of
+those of the levels it names.
 
 `glance()` returns one row per item: `variable`, `label`, `test_type`,
-`statistic`, `df`, `p.value`, `p_unadjusted`, `nobs`, `nobs_valid`,
-`weighted_nobs` and `weighted_nobs_valid`. The counts are rows, never
-weights, a row of zero weight left out, summed over the groups:
+`statistic`, `df`, `p.value`, `p_unadjusted` (under an adjustment only),
+`nobs`, `nobs_valid`, `weighted_nobs` and `weighted_nobs_valid`. The
+counts are rows, never weights, a row of zero weight left out, summed
+over the groups:
 
 - `nobs` counts the rows of the item in the table, the base under
   `percent_base = "total"`: its answers on the levels shown, and its

@@ -58,10 +58,12 @@ table_categorical(
   blank_na_wide = FALSE,
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   user_na = TRUE,
   style = NULL,
   v_digits
@@ -618,14 +620,38 @@ table_categorical(
 - excel_path:
 
   Path for `output = "excel"`, ending in `".xlsx"`, in a directory that
-  exists. Defaults to `NULL`. A file already at that path is replaced:
-  each call writes a new workbook.
+  exists. Defaults to `NULL`. A file already at that path is replaced,
+  unless `excel_append = TRUE`.
 
 - excel_sheet:
 
   Sheet name for Excel export. `NULL` (the default) uses
-  `"Categorical"`. The workbook holds this one sheet: a second call with
-  the same `excel_path` replaces the file and does not add a sheet.
+  `"Categorical"`. A name Excel does not accept (empty, longer than 31
+  characters, holding one of `[ ] : * ? /`, a backslash or a control
+  character such as a tab, starting or ending with an apostrophe, or
+  `"History"`) is an error.
+
+- excel_append:
+
+  Logical. `FALSE` (the default) writes a new workbook, replacing any
+  file at `excel_path`. `TRUE` adds the table to the workbook at
+  `excel_path`, on a new sheet after the others. Tables of different
+  functions can share one workbook this way. If no file exists yet, it
+  is created.
+
+  The workbook is read and written back by openxlsx2. The sheets already
+  there keep their content: cells, formulas, styles, column widths,
+  merged cells, data validation, conditional formatting, images, charts
+  and pivot tables. The file itself is rewritten, as openxlsx2 writes
+  it, and what openxlsx2 does not read is not guaranteed to survive.
+
+  When the workbook already has a sheet of that name (compared without
+  regard to case, as Excel does), the new sheet takes the suffix
+  `" (2)"`, `" (3)"`, and so on, as Excel names a copied sheet; the name
+  is shortened first so that it stays within 31 characters. For the
+  default name this is silent; a name given in `excel_sheet` is renamed
+  with a warning (class `spicy_renamed_sheet`) that names the sheet
+  written. A file open in Excel cannot be written: close it first.
 
 - clipboard_delim:
 
@@ -675,7 +701,26 @@ table_categorical(
   run on. Tables of different functions can share one file this way. If
   no file exists yet, it is created. `word_template` is read only when
   the file is created: given with `word_append = TRUE` for an existing
-  file, it is ignored with a warning.
+  file, it is ignored with a warning. A file open in Word cannot be
+  written: close it first. Adding to an existing file needs officer
+  0.7.7 or later: earlier versions drop headers and footers of a
+  document they reopen.
+
+- file:
+
+  Optional path of a file to write the table to, rendered by tinytable,
+  as `output = "tinytable"` builds it. The extension, in any case, sets
+  the format: `".html"` (a web page that holds the style sheet and the
+  script of tinytable, so that it opens offline), `".tex"` (LaTeX),
+  `".typ"` (Typst) or `".md"` (the Pandoc Markdown the table gives in a
+  knitted document: characters escaped, the minus sign, the lead-in of
+  the note in italics). A file already there is replaced. The function
+  then returns the path invisibly. `file` goes with `output = "default"`
+  or `"tinytable"`; a `.docx` or `.xlsx` file is written by
+  `output = "word"` or `"excel"`. For another format of tinytable, build
+  the table with `output = "tinytable"` and pass it to
+  [`tinytable::save_tt()`](https://vincentarelbundock.github.io/tinytable/man/save_tt.html).
+  Default `NULL` (no file).
 
 - user_na:
 
@@ -963,7 +1008,9 @@ frames, and `col_meta$p$p_unadjusted` (with the method in `p_adjust` and
 the family size in `p_adjust_m`) in
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 Without `by`, or with `p_value = FALSE`, the table shows no p-value to
-adjust, and a `p_adjust` other than `"none"` is an error.
+adjust, and a `p_adjust` other than `"none"` is an error. A family that
+spans several tables is adjusted by
+[`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md).
 
 ## Standardized mean difference
 

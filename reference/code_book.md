@@ -17,6 +17,8 @@ are not estimates for a population. The codebook says so unless
 code_book(
   x,
   ...,
+  id = NULL,
+  groups = NULL,
   title = "Codebook",
   subtitle = NULL,
   authors = NULL,
@@ -52,6 +54,36 @@ code_book(
   `where(is.numeric)`). Columns can be selected or reordered, but
   renaming selections is not supported.
 
+- id:
+
+  The column that identifies a row of `x`, or the columns that do it
+  together, a composite key: a tidyselect selection, such as `id = pid`
+  or `id = c(hhid, pid)`. The codebook checks it on every row of `x` and
+  stops with an error naming the rows at fault when a value is missing,
+  or declared missing (`na_values`, `na_range`) whatever `user_na`, or
+  when two rows share one. The facts of the codebook name it, its
+  columns joined by "+" (`hhid + pid`); the PDF marks the sheet of each
+  of its columns with a row "Identifier", and the console and the Excel
+  file set their names in bold in the list of variables. Its columns
+  need not be among the ones the codebook describes. `NULL` (the
+  default) declares no identifier.
+
+- groups:
+
+  A named list of tidyselect selections, one per group of variables,
+  read on the variables the codebook describes:
+  `groups = list("Health" = c(bmi, starts_with("h_")), "Work" = job:income)`.
+  The codebook lists each group in turn, its variables in the order the
+  selection gives, then the variables in no group, in their order, under
+  "Other variables", a name no group may take. The list of variables of
+  the console and of the PDF heads each group with its name, a heading
+  the PDF adds to its bookmarks, where the sheets of the variables come
+  under their group too; its index gives the group of each variable, and
+  the Excel file has a "Group" column. A group needs a name of its own
+  and at least one variable, and a variable belongs to one group at
+  most. `NULL` (the default) keeps the order of the selection, without
+  groups.
+
 - title:
 
   Title of the codebook, such as the name of the study. The PDF adds the
@@ -82,7 +114,13 @@ code_book(
   consecutive items making one list, and any other element is a
   paragraph:
   `notes = c("Wave 3 only.", "- Weight: design weight.", "- BMI: kg/m2.")`.
-  A note may carry `*italics*`, `**bold**`, and `` `code` `` (not
+  An element that starts with `"### "`, three hashes and a space, is a
+  heading over the notes that follow it (`"### Sampling"`): a heading of
+  the PDF, outside its outline and bookmarks, and the words in bold in
+  the Excel file and in the console, where they stay plain if the
+  console shows no colors. `"###"` without the space and `"#### "` start
+  a paragraph; a heading without words is an error. A note, or a
+  heading, may carry `*italics*`, `**bold**`, and `` `code` `` (not
   nested), and a web address or a `doi:` becomes a link. The PDF renders
   these and turns straight apostrophes into typographic ones. In French,
   it also sets the spaces of French typography: a non-breaking space
@@ -235,8 +273,9 @@ list with
 
   A list: `title`, `subtitle`, `authors` (a tibble with `name`,
   `affiliation`, and `orcid`), `date` (of the call to `code_book()`),
-  `n_obs`, `n_vars`, `notes` (blank notes dropped), `unweighted_note`
-  (the sentence on the unweighted counts, `NA` under
+  `n_obs`, `n_vars`, `id` (the names of the columns of `id`,
+  `character(0)` without one), `notes` (blank notes dropped),
+  `unweighted_note` (the sentence on the unweighted counts, `NA` under
   `unweighted_note = FALSE`), `data_files`, a tibble of the files of
   `data_files` (`name`, `format`, `NA` for an extension it does not
   know, `size` in bytes, and `algorithm` and `checksum`, `NA` under
@@ -248,19 +287,20 @@ list with
 - `variables`:
 
   A tibble, one row per variable: `position` (the column's position in
-  `x`), `name`, `label`, `type`, `class`, `source`, `n_valid`,
-  `n_missing`, `n_declared_missing`, `declared_codes` (the `na_values`
-  and `na_range` of a `haven_labelled_spss` vector, as text, the two
-  parts separated by a semicolon; `NA` without them or under
-  `user_na = FALSE`), `n_distinct` (the distinct values observed, of any
-  variable), `n_categories` (the categories a categorical or logical
-  variable declares, its levels, codes, or `TRUE` and `FALSE`, whether
-  `values` lists them all or not; `NA` for a numeric, text, or date
-  variable; it exceeds `n_distinct` when a category has no observation,
-  and the Excel workbook shows it as "Categories" next to "Distinct
-  values"), then `min`, `max`, `mean`, `sd`, and `median` for numeric
-  variables and `earliest` and `latest` for dates and times.
-  `range = FALSE` drops `min`, `max`, `earliest`, and `latest`.
+  `x`), `name`, `label`, `group` (of `groups`, `NA` for a variable in no
+  group), `type`, `class`, `source`, `n_valid`, `n_missing`,
+  `n_declared_missing`, `declared_codes` (the `na_values` and `na_range`
+  of a `haven_labelled_spss` vector, as text, the two parts separated by
+  a semicolon; `NA` without them or under `user_na = FALSE`),
+  `n_distinct` (the distinct values observed, of any variable),
+  `n_categories` (the categories a categorical or logical variable
+  declares, its levels, codes, or `TRUE` and `FALSE`, whether `values`
+  lists them all or not; `NA` for a numeric, text, or date variable; it
+  exceeds `n_distinct` when a category has no observation, and the Excel
+  workbook shows it as "Categories" next to "Distinct values"), then
+  `min`, `max`, `mean`, `sd`, and `median` for numeric variables and
+  `earliest` and `latest` for dates and times. `range = FALSE` drops
+  `min`, `max`, `earliest`, and `latest`.
 
 - `values`:
 
@@ -319,23 +359,23 @@ keeps the labels whole.
 The workbook has three worksheets, named in the language of the
 codebook. The first, `codebook`, holds the header as field-value pairs:
 title, subtitle, one row per author, the date the codebook was generated
-on, numbers of observations and variables, the data files and their
-checksums, declared missing values, notes, and the versions of spicy and
-R that wrote it, with the date and time of writing. Its title, in the
-properties of the file, is the one of the PDF. The other two,
-`variables` and `values`, hold the two tables of the object from the
-first row, under the column headers the console and the PDF show (`code`
-is "Value", `n_valid` "Valid"), with a frozen header and filters; in
-`variables`, the position, name, and label stay in view while the
-statistics scroll. The workbook always has the same columns, in the same
-order: a column that does not apply to a variable, or to any variable of
-the file, is empty, never left out. Numbers stay numeric cells at their
-full precision, shown as the PDF shows them: the percentages to one
-decimal, the mean, SD, and median of a variable to three significant
-digits of its SD; a statistic that is not finite (of a column holding
-`Inf`) is an empty cell, and dates stay text, written as above. Each
-worksheet prints in landscape, fitted to the width of the page, its
-header row on every page.
+on, numbers of observations and variables, the identifier, the data
+files and their checksums, declared missing values, notes, and the
+versions of spicy and R that wrote it, with the date and time of
+writing. Its title, in the properties of the file, is the one of the
+PDF. The other two, `variables` and `values`, hold the two tables of the
+object from the first row, under the column headers the console and the
+PDF show (`code` is "Value", `n_valid` "Valid"), with a frozen header
+and filters; in `variables`, the position, name, and label stay in view
+while the statistics scroll. The workbook always has the same columns,
+in the same order: a column that does not apply to a variable, or to any
+variable of the file, is empty, never left out. Numbers stay numeric
+cells at their full precision, shown as the PDF shows them: the
+percentages to one decimal, the mean, SD, and median of a variable to
+three significant digits of its SD; a statistic that is not finite (of a
+column holding `Inf`) is an empty cell, and dates stay text, written as
+above. Each worksheet prints in landscape, fitted to the width of the
+page, its header row on every page.
 
 ## PDF output
 
@@ -343,32 +383,35 @@ The PDF opens on a cover: the word "Codebook" above the title (unless
 the title already contains it), the subtitle, the authors with their
 affiliations and ORCID addresses, the date, and at the foot the versions
 of spicy and R that made it. A page about the data follows (numbers of
-observations and variables, the data files and their checksums, the date
-the codebook was generated on, then the notes and the declared missing
-values), then the list of variables with the page of each. The title of
-the document, which a PDF reader shows in its tab and in the properties
-of the file, is "Codebook", the title, and the subtitle.
+observations and variables, the identifier, the data files and their
+checksums, the date the codebook was generated on, then the notes and
+the declared missing values), then the list of variables with the page
+of each, under the heading of its group when `groups` sets groups. The
+title of the document, which a PDF reader shows in its tab and in the
+properties of the file, is "Codebook", the title, and the subtitle.
 
 One sheet per variable comes next, under the heading "Variable sheets":
 a dark band with the position, name, and type (a name over 45 characters
-takes a row of its own), rows for the label, the declared missing codes,
-and the source code, then the counts (valid, missing, and distinct
-values), the statistics, and the table of the values. The number of
-categories is not among the counts: the table of values shows them, one
-row each, and a row "Other categories (n)" the rest when `values` caps
-the list; `n_categories` is a column of the object and of the Excel
-workbook only. On a sheet that lists declared missing codes, a Missing
-column marks them with `M`; the row of the system missing values reads
-"System missing". Minimum and maximum are written at the precision of
-the data; mean, SD, and median at three significant digits of the SD. A
-negative statistic takes the minus sign of a printed table, and a code
-keeps the hyphen the data has, since a reader types it back into a
-filter; `spicy_style(minus_sign = "ascii")`, set through
-`options(spicy.style)`, keeps the hyphen on the statistics too. A sheet
-breaks across pages only when it does not fit on one; its table of
-values then repeats its header under "name (continued)". An index of the
-variables closes the document, sorted by name in byte order, where
-uppercase letters come before lowercase ones.
+takes a row of its own), rows for the label, the identifier the variable
+belongs to, the declared missing codes, and the source code, then the
+counts (valid, missing, and distinct values), the statistics, and the
+table of the values. The number of categories is not among the counts:
+the table of values shows them, one row each, and a row "Other
+categories (n)" the rest when `values` caps the list; `n_categories` is
+a column of the object and of the Excel workbook only. On a sheet that
+lists declared missing codes, a Missing column marks them with `M`; the
+row of the system missing values reads "System missing". Minimum and
+maximum are written at the precision of the data; mean, SD, and median
+at three significant digits of the SD. A negative statistic takes the
+minus sign of a printed table, and a code keeps the hyphen the data has,
+since a reader types it back into a filter;
+`spicy_style(minus_sign = "ascii")`, set through `options(spicy.style)`,
+keeps the hyphen on the statistics too. A sheet breaks across pages only
+when it does not fit on one; its table of values then repeats its header
+under "name (continued)". An index of the variables closes the document,
+sorted by name in byte order, where uppercase letters come before
+lowercase ones, with the group of each variable when `groups` sets
+groups.
 
 `code_book()` writes the Typst source and compiles it with the Typst
 that Quarto bundles; Typst warnings, such as a character missing from
@@ -436,7 +479,7 @@ Other variable inspection:
 code_book(sochealth)
 #> Codebook
 #> 
-#> Generated on: 2026-12-10
+#> Generated on: 2026-12-11
 #> Observations: 1200
 #> Variables: 29
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -486,7 +529,7 @@ cb
 #> Body mass index
 #> Jane Doe – University of Somewhere
 #> 
-#> Generated on: 2026-12-10
+#> Generated on: 2026-12-11
 #> Observations: 1200
 #> Variables: 2
 #> Note: Counts and percentages are unweighted: they describe the data file and are not estimates for a population.
@@ -497,14 +540,14 @@ cb
 #>      20 │ bmi             Body mass index    numeric                     1188         12 
 #>      21 │ bmi_category    BMI category       categorical (ordinal)       1188         12 
 cb$variables
-#> # A tibble: 2 × 19
-#>   position name    label type  class source n_valid n_missing n_declared_missing
-#>      <int> <chr>   <chr> <chr> <chr> <chr>    <int>     <int>              <int>
-#> 1       20 bmi     Body… nume… nume… NA        1188        12                  0
-#> 2       21 bmi_ca… BMI … cate… orde… NA        1188        12                  0
-#> # ℹ 10 more variables: declared_codes <chr>, n_distinct <int>,
-#> #   n_categories <int>, min <dbl>, max <dbl>, mean <dbl>, sd <dbl>,
-#> #   median <dbl>, earliest <chr>, latest <chr>
+#> # A tibble: 2 × 20
+#>   position name         label         group type  class source n_valid n_missing
+#>      <int> <chr>        <chr>         <chr> <chr> <chr> <chr>    <int>     <int>
+#> 1       20 bmi          Body mass in… NA    nume… nume… NA        1188        12
+#> 2       21 bmi_category BMI category  NA    cate… orde… NA        1188        12
+#> # ℹ 11 more variables: n_declared_missing <int>, declared_codes <chr>,
+#> #   n_distinct <int>, n_categories <int>, min <dbl>, max <dbl>, mean <dbl>,
+#> #   sd <dbl>, median <dbl>, earliest <chr>, latest <chr>
 cb$values
 #> # A tibble: 4 × 8
 #>   position variable     code    label declared_missing     n pct_total pct_valid

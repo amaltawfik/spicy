@@ -5,9 +5,13 @@ covariates, and shows the exposure's coefficients in one table: one row
 per outcome for a numeric exposure, one block of rows per outcome for a
 factor. The covariates enter every model and are named in the note, not
 shown in the table. Each outcome is fitted by
-[`stats::lm()`](https://rdrr.io/r/stats/lm.html) or
-[`stats::glm()`](https://rdrr.io/r/stats/glm.html), as `method` and
-`family` say.
+[`stats::lm()`](https://rdrr.io/r/stats/lm.html),
+[`stats::glm()`](https://rdrr.io/r/stats/glm.html) or
+[`survival::coxph()`](https://rdrr.io/pkg/survival/man/coxph.html), as
+`method` and `family` say. Models fitted beforehand, of any class
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+supports, are passed as a named list in `outcomes`: see *Models fitted
+beforehand*.
 
 ## Usage
 
@@ -17,7 +21,7 @@ table_regression_outcomes(
   outcomes,
   exposure,
   covariates = NULL,
-  method = c("lm", "glm"),
+  method = c("lm", "glm", "coxph"),
   family = stats::binomial(),
   complete_cases = FALSE,
   p_adjust = "holm",
@@ -26,6 +30,7 @@ table_regression_outcomes(
   labels = getOption("spicy.var_labels", FALSE),
   title = NULL,
   ...,
+  weights = NULL,
   note_labels = NULL,
   note = NULL,
   note_add = NULL,
@@ -38,7 +43,8 @@ table_regression_outcomes(
 - data:
 
   A data frame. A survey design is refused with a pointer to the
-  design-based route (class `spicy_wrong_regime`).
+  design-based route (class `spicy_wrong_regime`). Left out when
+  `outcomes` is a list of fitted models.
 
 - outcomes:
 
@@ -46,12 +52,16 @@ table_regression_outcomes(
   `c(bmi, wellbeing_score)` or `starts_with("life_sat")`). The exposure
   is not part of the selection:
   [`everything()`](https://tidyselect.r-lib.org/reference/everything.html)
-  and the other helpers skip it, and naming it is an error.
+  and the other helpers skip it, and naming it is an error. For
+  `method = "coxph"`, a named list of `Surv()` expressions: see
+  *Survival outcomes*. Or a named list of fitted models: see *Models
+  fitted beforehand*.
 
 - exposure:
 
   The exposure column (unquoted name, tidyselect): numeric, logical, a
-  factor or a character column.
+  factor or a character column. With fitted models, the name of a term
+  of every model, unquoted or as a string.
 
 - covariates:
 
@@ -61,8 +71,10 @@ table_regression_outcomes(
 
 - method:
 
-  The model fitted for every outcome: `"lm"` (default) or `"glm"`. Not
-  combined with a list of families. See *Which model for which outcome*.
+  The model fitted for every outcome: `"lm"` (default), `"glm"` or
+  `"coxph"` (requires the `survival` package, and outcomes given as a
+  named list of `Surv()`). Not combined with a list of families. See
+  *Which model for which outcome*.
 
 - family:
 
@@ -119,8 +131,9 @@ table_regression_outcomes(
 
   Table title; `NULL` (default) names the model when every outcome has
   the same (`"Linear regression of each outcome on <exposure>"`,
-  `"Logistic regression of each outcome on <exposure>"`), else
-  `"Regression of each outcome on <exposure>"`.
+  `"Logistic regression of each outcome on <exposure>"`,
+  `"Cox proportional hazards regression of each outcome on <exposure>"`),
+  else `"Regression of each outcome on <exposure>"`.
 
 - ...:
 
@@ -128,12 +141,24 @@ table_regression_outcomes(
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   (`exponentiate`, `vcov`, `cluster`, `ci_level`, `digits`, `output`,
   ...), each by its full name: an unknown or abbreviated name is an
-  error. `nested`, `layout`, `keep`, `drop`, `factor_layout = "flat"`,
-  `outcome_labels` and `standardized` do not apply to a table of
-  outcomes and are refused. `df` sets the distribution of the tests of
-  every model; `df = "residual"` takes the residual df of each fit.
-  `cluster` must be a single vector with one value per row of `data`; it
-  is aligned to each model's own estimation sample.
+  error. `nested`, `layout`, `keep`, `drop`, `order`,
+  `factor_layout = "flat"`, `fit_stats_layout = "note"`, `add_rows`,
+  `model_labels`, `outcome_labels` and `standardized` do not apply to a
+  table of outcomes and are refused. `df` sets the distribution of the
+  tests of every model; `df = "residual"` takes the residual df of each
+  fit. `cluster` must be a single vector with one value per row of
+  `data`; it is aligned to each model's own estimation sample. With a
+  list of fitted models, it is a formula or a column name, read in each
+  model's data.
+
+- weights:
+
+  Optional weights: one numeric column of `data`, unquoted, as a string,
+  or as a string held in an object (`weights = w`, `weights = "w"`,
+  `weights = all_of(wcol)`), given to every model. The column is not
+  part of the `outcomes`, `exposure` or `covariates`. A vector that is
+  no column of `data` is an error: add it to `data` first, since each
+  model's call names the column. See *Weights*.
 
 - note_labels:
 
@@ -206,6 +231,31 @@ exposure, named as R names the coefficient, with the outcome in the
 `exponentiated`. `glance()` gives one row per outcome, the fit
 statistics of its model.
 
+## Models fitted beforehand
+
+`outcomes` also takes a named list of fitted models, one per outcome,
+with `data` left out:
+`table_regression_outcomes(outcomes = list(Death = m1, "Systolic BP" = m2), exposure = treatment)`.
+The names label the rows. The models may mix classes (a linear model, a
+logistic model, a Cox model, a mixed model, a survey-weighted model) and
+be fitted on different data or subsets: the `n` column gives each
+model's own. Each row is the exposure row of the
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+of its model, with the p-values adjusted across the outcomes.
+
+`exposure` names a term of every model, a main effect entered as it is,
+coded alike (the same levels and reference level): a model without it,
+or with it transformed or in an interaction, is an error that names the
+model. The other terms of each model are its covariates, named in the
+note; models adjusted differently each say what they are adjusted for.
+The note names the weights of each model, and a `cluster` formula
+(`cluster = ~site`) is read in each model's data. `covariates`,
+`method`, `family`, `weights` and `complete_cases` are refused, as each
+model already carries them, and so are a model that gives the exposure
+one row per level of its outcome (a multinomial model), random-effect
+rows (`show_re = TRUE`) and Bayesian models beside frequentist ones. A
+Bayesian table leaves out the p-value column by default.
+
 ## Which model for which outcome
 
 The function does not guess a model from the type of an outcome: it fits
@@ -219,6 +269,7 @@ what `method` and `family` say.
 | `family = poisson()` (one family) | every outcome by [`glm()`](https://rdrr.io/r/stats/glm.html) with that family |
 | `family = list(smoking = binomial(), visits = poisson())` | the named outcomes by [`glm()`](https://rdrr.io/r/stats/glm.html), the others by [`lm()`](https://rdrr.io/r/stats/lm.html) |
 | a list and `method` | an error: the list already says which outcomes are glm |
+| `method = "coxph"`, `outcomes` a named list of `Surv()` | every outcome by `coxph()` |
 
 A family is given in any form
 [`stats::glm()`](https://rdrr.io/r/stats/glm.html) takes: the object,
@@ -232,6 +283,27 @@ factor, a logical, or 0/1) fitted by
 of its second level, and a warning says so unless `method = "lm"` was
 typed.
 
+## Survival outcomes
+
+With `method = "coxph"`, `outcomes` is a named list of `Surv()`
+expressions, read as written and evaluated in `data` by each model:
+`outcomes = list(Death = Surv(time, status), Relapse = Surv(rtime, rstatus))`.
+The name of each element labels its rows, and each name is required,
+once. Inside a function, build the list with
+[`rlang::exprs()`](https://rlang.r-lib.org/reference/defusing-advanced.html)
+and inject it: `outcomes = !!outs`. An element is checked as in the Cox
+screen of
+[`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md):
+it must be a `Surv()` call that reads a column of `data`, and `family`
+is refused. `n` is the number of rows each model uses: its subjects, or
+its intervals for a `Surv(start, stop, event)` outcome, never a sum of
+weights. An outcome without an event in those rows is an error, as is a
+name of the list that is also the exposure or a covariate. `"n_events"`
+adds the events per level of a factor exposure, and the RMST and
+risk-difference columns work with a numeric `tau` or `at_time`, as in
+the Cox screen. The Cox model gives hazard ratios with
+`exponentiate = TRUE`.
+
 ## Scales
 
 `exponentiate = TRUE` exponentiates the blocks of the glm with a log or
@@ -240,9 +312,12 @@ their scale. When every block has the same measure, the column is headed
 by it ("B", "OR", "IRR"). When the measures differ, the column is headed
 "Estimate" and each outcome names its own ("smoking (OR)", "bmi (B)");
 the note says which models are exponentiated. `tidy()` and
-`output = "long"` say it row by row in their `exponentiated` column. The
-`"t"` column is refused when linear models and glm mix: it would hold a
-t for some rows and a z for others.
+`output = "long"` say it row by row in their `exponentiated` column.
+`exponentiate` also takes one value per outcome, in the order of
+`outcomes` or named after them:
+`exponentiate = c(bmi = FALSE, smoking = TRUE)`. The `"t"` column is
+refused when linear models and glm mix: it would hold a t for some rows
+and a z for others.
 
 ## Sample sizes
 
@@ -255,6 +330,45 @@ differ. The R-squared columns are placed the same way. Pass
 `complete_cases = TRUE` to fit every model on the rows complete on all
 the outcomes, the exposure and the covariates; the note then gives that
 common N.
+
+## Weights
+
+`weights` names a numeric column of `data`, given to every model as its
+`weights` argument, and the note names it ("Weights: w."). Each fitting
+function reads the weights its own way:
+
+- [`lm()`](https://rdrr.io/r/stats/lm.html) fits weighted least squares
+  and reads them as precision weights: a row of weight 2 has half the
+  residual variance.
+
+- [`glm()`](https://rdrr.io/r/stats/glm.html) reads them as prior
+  weights: the number of trials of a binomial outcome given as a
+  proportion, otherwise frequency weights in the likelihood.
+
+- `coxph()` reads integer weights as frequencies, and gives a robust
+  (sandwich) variance as soon as one weight is not an integer.
+
+None of these standard errors accounts for a sampling design. For survey
+data, fit each model on the design
+([`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html),
+[`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html))
+and pass the models to
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md);
+the `_svy` tables, such as
+[`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
+describe a design.
+
+`n`, and the events and totals of `"n_events"`, count the rows a model
+uses, never the sum of the weights. A missing weight takes its row out
+of the models, and out of the common sample under
+`complete_cases = TRUE`. A row of zero weight stays in the fit of
+[`lm()`](https://rdrr.io/r/stats/lm.html) and
+[`glm()`](https://rdrr.io/r/stats/glm.html) but is not counted in `n`,
+as [`stats::nobs()`](https://rdrr.io/r/stats/nobs.html) does, nor in the
+common N of the note. Under `method = "coxph"` a weight of 0 is an error
+before any model is fitted, since `coxph()` refuses it: drop those rows
+from `data` or give them a positive weight. A negative or infinite
+weight is an error.
 
 ## Multiplicity
 
@@ -284,7 +398,8 @@ with its model's `(Intercept)` row.
 
 ## Refused
 
-`nested`, `layout`, `keep`, `drop`, `factor_layout = "flat"`,
+`nested`, `layout`, `keep`, `drop`, `order`, `factor_layout = "flat"`,
+`fit_stats_layout = "note"`, `add_rows`, `model_labels`,
 `outcome_labels`, `standardized`, the AME columns,
 `show_columns = "none"` and a survey design are refused, each with what
 to do instead; so are an exposure that is also an outcome or a
@@ -362,4 +477,46 @@ table_regression_outcomes(
 #>  smoking (OR)        │ 1175      1.01  [ 1.00, 1.01]   .327 
 #> 
 #> Note. wellbeing_score, bmi: linear regression; smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own complete cases; n varies by outcome (1175–1200). Std. errors: wellbeing_score, bmi: classical (OLS); smoking: classical (Fisher information). P-values adjusted across the 3 outcomes for 3 tests (Holm method). CI = confidence interval.
+
+# Models fitted beforehand, one per outcome.
+fit_bmi <- lm(bmi ~ age + sex, data = sochealth)
+fit_smk <- glm(smoking ~ age + sex, family = binomial, data = sochealth)
+table_regression_outcomes(
+  outcomes     = list(BMI = fit_bmi, Smoking = fit_smk),
+  exposure     = age,
+  exponentiate = TRUE
+)
+#> Regression of each outcome on age
+#> 
+#>  Outcome      │  n    Estimate     95% CI       p   
+#> ──────────────┼─────────────────────────────────────
+#>  BMI (B)      │ 1188      0.04  [0.02, 0.05]  <.001 
+#>  Smoking (OR) │ 1175      1.01  [1.00, 1.01]   .294 
+#> 
+#> Note. BMI: linear regression; Smoking: logistic regression. One model per outcome, fitted separately. Adjusted for sex. Smoking: coefficients exponentiated and displayed as OR; CI bounds exponentiated. Each model is fit on its own sample; n varies by outcome (1175–1188). Std. errors: BMI: classical (OLS), Smoking: classical (Fisher information). P-values adjusted across the 2 outcomes for 2 tests (Holm method). CI = confidence interval.
+
+# Two survival outcomes, named by the list: hazard ratios.
+if (requireNamespace("survival", quietly = TRUE)) {
+  table_regression_outcomes(
+    survival::mgus2,
+    outcomes     = list(Death = Surv(futime, death),
+                        Progression = Surv(ptime, pstat)),
+    exposure     = sex,
+    covariates   = age,
+    method       = "coxph",
+    exponentiate = TRUE
+  )
+}
+#> Cox proportional hazards regression of each outcome on sex
+#> 
+#>  Outcome      │  n     HR      95% CI       p   
+#> ──────────────┼─────────────────────────────────
+#>  Death:       │ 1384                            
+#>    F (ref.)   │        –         –         –    
+#>    M          │       1.43  [1.26, 1.63]  <.001 
+#>  Progression: │ 1384                            
+#>    F (ref.)   │        –         –         –    
+#>    M          │       0.98  [0.67, 1.41]   .894 
+#> 
+#> Note. Cox proportional hazards regression models. One model per outcome, fitted separately. Adjusted for age. Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). P-values adjusted across the 2 outcomes for 2 tests (Holm method). HR = hazard ratio; CI = confidence interval.
 ```

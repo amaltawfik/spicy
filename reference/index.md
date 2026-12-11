@@ -104,6 +104,8 @@ returns the supported model classes.
   : One exposure across several outcomes
 - [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
   : Stack tables one under the other
+- [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
+  : Adjust p-values across several tables
 - [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
   : Supported models of table_regression()
 - [`table_regression_tokens`](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)

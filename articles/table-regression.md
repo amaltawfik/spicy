@@ -1010,8 +1010,10 @@ accepted:
   for multi-way clustering (`cluster = ~region:year`).
 - **String** — `cluster = "region"`. Single column name resolved the
   same way. Convenient but cannot express interactions.
-- **Vector** — `cluster = df$region`. Atomic vector of length
-  `nobs(fit)`. Use this when the cluster key is derived on the fly
+- **Vector** — `cluster = df$region`. Atomic vector with one value per
+  row the model used. When the model dropped rows with missing values, a
+  vector with one value per row of its data is matched to the rows it
+  kept. Use this when the cluster key is derived on the fly
   (`cluster = interaction(df$region, df$year)`) or pulled from a
   different dataset with matching row order.
 

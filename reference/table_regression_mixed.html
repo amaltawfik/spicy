@@ -118,6 +118,7 @@ of rows; their other rules are those of the ordinal models, in
 
 <p></p><div class="sourceCode r"><pre><code><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">models</span>,</span>
+<span>  ame_re <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_re <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  re_scale <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"sd"</span>, <span class="st">"variance"</span><span class="op">)</span>,</span>
 <span>  re_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"est"</span>, <span class="st">"se"</span>, <span class="st">"ci"</span><span class="op">)</span>,</span>
@@ -372,14 +373,16 @@ model-based or robust, and are tested by Wald z. Beside the t rows of
 an <code>lmerTest</code> or <code>lme</code> fit, or of a <code>CR*</code> variance, an identity-link
 AME can therefore carry another p-value than the B of the same row;
 read it as a large-sample approximation.</p>
-<p>For a mixed model with a non-identity link, the AME averages the slopes
-of the conditional predictions: each observation is predicted with the
-estimated random effects of its groups. It is neither the effect for a
-typical group (random effects at zero) nor the population-averaged
-effect, which integrates over the distribution of the random effects.
-In a linear mixed model with random intercepts only, the three are
-equal. Otherwise the note of the table says that the AME is conditional
-on the estimated random effects, which its standard errors hold fixed.</p>
+<p>For a mixed model with a non-identity link, the AME is by default the
+population-averaged effect: each prediction is integrated over the
+distribution of the random effects, and the standard errors carry the
+uncertainty of the variance parameters. <code>ame_re</code> of
+<code><a href="table_regression.html">table_regression()</a></code> gives instead the AME conditional on the
+estimated random effects of each group (<code>"conditional"</code>, the default
+before spicy 0.15.0) or the AME of a typical group, with the random
+effects at zero (<code>"zero"</code>). In a linear mixed model the population-averaged AME
+is the AME at zero; with random intercepts only, the three are equal.
+The note of the table names the quantity.</p>
 <p>Cluster-robust variance. <code>lmer</code> and <code>lme</code> fits take <code>"CR0"</code> to <code>"CR3"</code>
 from <code><a href="http://jepusto.github.io/clubSandwich/reference/vcovCR.html" class="external-link">clubSandwich::vcovCR()</a></code>, with Satterthwaite degrees of freedom
 computed from the robust matrix. An <code>lme</code> fitted with other contrasts
@@ -434,6 +437,10 @@ distribution variance of the link scale (the adjusted ICC of
 Nakagawa, Johnson &amp; Schielzeth 2017): \(\pi^2/3\) for the
 logit, 1 for the probit, \(\pi^2/6\) for the cloglog, and
 \(\log(1 + 1/\lambda)\) for a Poisson log fit.
+\(\lambda\) is the mean count of the intercept-only model,
+fitted without the offset of the model: the ICC of a model with an
+exposure does not depend on its unit, nor on whether the offset is
+written in the formula or given as the <code>offset</code> argument.
 The latent variance does not depend on the trials of a row: a
 binomial <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind()</a></code> response, or proportions with the trials as
 <code>weights</code>, has the ICC of the same model fitted to its expanded 0/1
@@ -443,8 +450,13 @@ empty. With several
 grouping factors there is no single ICC, and the note says so.</p></li>
 <li><p><code>"r2_marginal"</code>, <code>"r2_conditional"</code>: the R-squared of Nakagawa &amp;
 Schielzeth (2013), the variance explained by the fixed effects
-alone and by the fixed and random effects together; the values
-match <code><a href="https://easystats.github.io/performance/reference/r2_nakagawa.html" class="external-link">performance::r2_nakagawa()</a></code>. A binomial model is measured on
+alone and by the fixed and random effects together. Without an
+offset, the values match <code><a href="https://easystats.github.io/performance/reference/r2_nakagawa.html" class="external-link">performance::r2_nakagawa()</a></code>. The variance
+of the fixed effects is that of \(X\beta\), without the
+offset, which has no coefficient. With an offset, the mean of a
+count family comes from the intercept-only model fitted without it,
+as for the ICC above, and the values can then differ from those of
+<code><a href="https://easystats.github.io/performance/reference/r2_nakagawa.html" class="external-link">performance::r2_nakagawa()</a></code>. A binomial model is measured on
 its trials, as the pseudo-\(R^2\) of a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>: a <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind()</a></code>
 response, proportions with the trials as <code>weights</code>, and weighted
 0/1 rows give the values of the expanded 0/1 rows, with the latent

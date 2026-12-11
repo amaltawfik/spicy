@@ -64,10 +64,12 @@ table_continuous(
     "clipboard", "word"),
   excel_path = NULL,
   excel_sheet = NULL,
+  excel_append = FALSE,
   clipboard_delim = "\t",
   word_path = NULL,
   word_template = NULL,
   word_append = FALSE,
+  file = NULL,
   verbose = FALSE,
   user_na = TRUE,
   style = NULL
@@ -537,14 +539,37 @@ table_continuous(
 - excel_path:
 
   File path for `output = "excel"`, ending in `".xlsx"`, in a directory
-  that exists. A file already at that path is replaced: each call writes
-  a new workbook.
+  that exists. A file already at that path is replaced, unless
+  `excel_append = TRUE`.
 
 - excel_sheet:
 
   Sheet name for `output = "excel"`. `NULL` (the default) uses
-  `"Descriptives"`. The workbook holds this one sheet: a second call
-  with the same `excel_path` replaces the file and does not add a sheet.
+  `"Descriptives"`. A name Excel does not accept is an error, and
+  `excel_append = TRUE` adds the sheet to an existing workbook (see
+  [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)).
+
+- excel_append:
+
+  Logical. `FALSE` (the default) writes a new workbook, replacing any
+  file at `excel_path`. `TRUE` adds the table to the workbook at
+  `excel_path`, on a new sheet after the others. Tables of different
+  functions can share one workbook this way. If no file exists yet, it
+  is created.
+
+  The workbook is read and written back by openxlsx2. The sheets already
+  there keep their content: cells, formulas, styles, column widths,
+  merged cells, data validation, conditional formatting, images, charts
+  and pivot tables. The file itself is rewritten, as openxlsx2 writes
+  it, and what openxlsx2 does not read is not guaranteed to survive.
+
+  When the workbook already has a sheet of that name (compared without
+  regard to case, as Excel does), the new sheet takes the suffix
+  `" (2)"`, `" (3)"`, and so on, as Excel names a copied sheet; the name
+  is shortened first so that it stays within 31 characters. For the
+  default name this is silent; a name given in `excel_sheet` is renamed
+  with a warning (class `spicy_renamed_sheet`) that names the sheet
+  written. A file open in Excel cannot be written: close it first.
 
 - clipboard_delim:
 
@@ -590,7 +615,26 @@ table_continuous(
   run on. Tables of different functions can share one file this way. If
   no file exists yet, it is created. `word_template` is read only when
   the file is created: given with `word_append = TRUE` for an existing
-  file, it is ignored with a warning.
+  file, it is ignored with a warning. A file open in Word cannot be
+  written: close it first. Adding to an existing file needs officer
+  0.7.7 or later: earlier versions drop headers and footers of a
+  document they reopen.
+
+- file:
+
+  Optional path of a file to write the table to, rendered by tinytable,
+  as `output = "tinytable"` builds it. The extension, in any case, sets
+  the format: `".html"` (a web page that holds the style sheet and the
+  script of tinytable, so that it opens offline), `".tex"` (LaTeX),
+  `".typ"` (Typst) or `".md"` (the Pandoc Markdown the table gives in a
+  knitted document: characters escaped, the minus sign, the lead-in of
+  the note in italics). A file already there is replaced. The function
+  then returns the path invisibly. `file` goes with `output = "default"`
+  or `"tinytable"`; a `.docx` or `.xlsx` file is written by
+  `output = "word"` or `"excel"`. For another format of tinytable, build
+  the table with `output = "tinytable"` and pass it to
+  [`tinytable::save_tt()`](https://vincentarelbundock.github.io/tinytable/man/save_tt.html).
+  Default `NULL` (no file).
 
 - verbose:
 
@@ -1071,7 +1115,9 @@ frames, and `col_meta$p$p_unadjusted` (with the method in `p_adjust` and
 the family size in `p_adjust_m`) in
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 Without `by`, or with `p_value = FALSE`, the table shows no p-value to
-adjust, and a `p_adjust` other than `"none"` is an error.
+adjust, and a `p_adjust` other than `"none"` is an error. A family that
+spans several tables is adjusted by
+[`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md).
 
 ## Rounding
 
@@ -1154,6 +1200,10 @@ table_continuous(
   select = c(bmi, wellbeing_score),
   by = education
 )
+#> Warning: The group-comparison test failed for `bmi` (a two-sided formula is required); its test columns are NA.
+#> ℹ Other selected variables are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `wellbeing_score` (a two-sided formula is required); its test columns are NA.
+#> ℹ Other selected variables are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
 #> Descriptive statistics by education
 #> 
 #>                                                                     95% CI    
@@ -1168,17 +1218,17 @@ table_continuous(
 #>                  │ Upper secondary  68.97  13.62  26.70  100.00  67.82  70.12 
 #>                  │ Tertiary         76.85  13.23  40.40  100.00  75.55  78.15 
 #> 
-#>  Variable        │ Group             n     p   
-#> ─────────────────┼─────────────────────────────
-#>  bmi             │ Lower secondary  260  <.001 
-#>                  │ Upper secondary  534        
-#>                  │ Tertiary         394        
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  wellbeing_score │ Lower secondary  261  <.001 
-#>                  │ Upper secondary  539        
-#>                  │ Tertiary         400        
+#>  Variable        │ Group             n   p 
+#> ─────────────────┼─────────────────────────
+#>  bmi             │ Lower secondary  260  – 
+#>                  │ Upper secondary  534    
+#>                  │ Tertiary         394    
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  wellbeing_score │ Lower secondary  261  – 
+#>                  │ Upper secondary  539    
+#>                  │ Tertiary         400    
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # Test statistic alongside the p-value.
 table_continuous(
@@ -1187,6 +1237,10 @@ table_continuous(
   by = education,
   statistic = TRUE
 )
+#> Warning: The group-comparison test failed for `bmi` (a two-sided formula is required); its test columns are NA.
+#> ℹ Other selected variables are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
+#> Warning: The group-comparison test failed for `wellbeing_score` (a two-sided formula is required); its test columns are NA.
+#> ℹ Other selected variables are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
 #> Descriptive statistics by education
 #> 
 #>                                                                     95% CI    
@@ -1201,17 +1255,17 @@ table_continuous(
 #>                  │ Upper secondary  68.97  13.62  26.70  100.00  67.82  70.12 
 #>                  │ Tertiary         76.85  13.23  40.40  100.00  75.55  78.15 
 #> 
-#>  Variable        │ Group             n           Test             p   
-#> ─────────────────┼────────────────────────────────────────────────────
-#>  bmi             │ Lower secondary  260  F(2, 654.48) = 87.96   <.001 
-#>                  │ Upper secondary  534                               
-#>                  │ Tertiary         394                               
-#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-#>  wellbeing_score │ Lower secondary  261  F(2, 638.59) = 144.35  <.001 
-#>                  │ Upper secondary  539                               
-#>                  │ Tertiary         400                               
+#>  Variable        │ Group             n   Test  p 
+#> ─────────────────┼───────────────────────────────
+#>  bmi             │ Lower secondary  260   –    – 
+#>                  │ Upper secondary  534          
+#>                  │ Tertiary         394          
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  wellbeing_score │ Lower secondary  261   –    – 
+#>                  │ Upper secondary  539          
+#>                  │ Tertiary         400          
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. P-values: Welch one-way ANOVA. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Missing values removed: 12 for bmi. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 
 # --- Choosing the statistics --------------------------------------------
 
@@ -1310,6 +1364,8 @@ table_continuous(
   effect_size_ci = TRUE,
   effect_size_digits = 3
 )
+#> Warning: The group-comparison test failed for `wellbeing_score` (a two-sided formula is required); its test columns are NA.
+#> ℹ Other selected variables are unaffected. For near-constant data, `test = "nonparametric"` may still be defined, or set `p_value = FALSE`.
 #> Descriptive statistics by education
 #> 
 #>                                                                     95% CI    
@@ -1320,13 +1376,13 @@ table_continuous(
 #>                  │ Upper secondary  68.97  13.62  26.70  100.00  67.82  70.12 
 #>                  │ Tertiary         76.85  13.23  40.40  100.00  75.55  78.15 
 #> 
-#>  Variable        │ Group             n     p           ES [95% CI]        
-#> ─────────────────┼────────────────────────────────────────────────────────
-#>  wellbeing_score │ Lower secondary  261  <.001  η² = 0.208 [0.169, 0.246] 
-#>                  │ Upper secondary  539                                   
-#>                  │ Tertiary         400                                   
+#>  Variable        │ Group             n   p         ES [95% CI]        
+#> ─────────────────┼────────────────────────────────────────────────────
+#>  wellbeing_score │ Lower secondary  261  –  η² = 0.208 [0.169, 0.246] 
+#>                  │ Upper secondary  539                               
+#>                  │ Tertiary         400                               
 #> 
-#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). P-value: Welch one-way ANOVA. CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
+#> Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). CI = confidence interval; LL = lower limit; UL = upper limit; ES = effect size.
 
 # --- Selection helpers --------------------------------------------------
 
