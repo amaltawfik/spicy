@@ -1038,7 +1038,8 @@ table_stack <- function(
             if (lower) {
               .case_after_label(
                 s[[i]],
-                unlist(lapply(parts[has[[i]]], `[[`, "heads"))
+                unlist(lapply(parts[has[[i]]], `[[`, "heads")),
+                headers = unlist(lapply(parts[has[[i]]], `[[`, "headers"))
               )
             } else {
               s[[i]]

@@ -433,6 +433,19 @@ build_regression_footer_from_frames <- function(
       }
     }
   }
+  # The headers the user typed (`column_labels`) open a sentence even when
+  # a space follows them (`.note_label_headers()`).
+  headers <- unique(unlist(column_labels, use.names = FALSE))
+  if (length(headers) && is.list(frames)) {
+    for (i in seq_along(frames)) {
+      frames[[i]]$info$note_headers <- headers
+    }
+    if (is.list(frames_display)) {
+      for (i in seq_along(frames_display)) {
+        frames_display[[i]]$info$note_headers <- headers
+      }
+    }
+  }
   # `frames_display`: the frames whose coefficient labels match the
   # DISPLAYED body. Only the multinomial columns layout passes a
   # different set (the exploded per-category pseudo-frames): the two
@@ -1011,7 +1024,11 @@ capitalize_first <- function(s) {
 # p-values ...", "Death: adjusted for age.", takes a lower-case initial
 # (`.case_after_label()`), unless it opens with a label of the table.
 .after_label_case <- function(frames, text) {
-  .case_after_label(text, .note_label_heads(frames))
+  .case_after_label(
+    text,
+    .note_label_heads(frames),
+    headers = .note_label_headers(frames)
+  )
 }
 
 # A sentence of the inference or of the description of the models, said by
@@ -1459,13 +1476,22 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
 # headers and the labels the table shows), which keeps the case it was
 # given ("Panel 1: Death: logistic regression"). A label opens the sentence
 # when a punctuation mark follows it, or nothing, or the word that joins
-# two labels and another label ("Death and Stroke: ..."). The labels are
-# compared as text, never read as patterns.
-.case_after_label <- function(text, heads = character(0)) {
+# two labels and another label ("Death and Stroke: ..."). A header the
+# user typed (`headers`, from `column_labels`) also opens it when a space
+# follows ("Robust SE in parentheses."); a model name followed by a space
+# does not ("Adjusted: adjusted for age."). The labels are compared as
+# text, never read as patterns.
+.case_after_label <- function(
+  text,
+  heads = character(0),
+  headers = character(0)
+) {
   if (!length(text) || is.na(text) || !nzchar(text)) {
     return(text)
   }
-  heads <- as.character(heads)
+  headers <- as.character(headers)
+  headers <- unique(headers[!is.na(headers) & nzchar(headers)])
+  heads <- as.character(c(heads, headers))
   heads <- unique(heads[!is.na(heads) & nzchar(heads)])
   joins <- unique(vapply(
     c(
@@ -1480,6 +1506,9 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
     for (h in heads[startsWith(x, heads)]) {
       rest <- substr(x, nchar(h) + 1L, nchar(x))
       if (!nzchar(rest) || grepl("^[[:space:]\u00A0]*[:;,.=(]", rest)) {
+        return(TRUE)
+      }
+      if (h %in% headers && grepl("^[[:space:]\u00A0]", rest)) {
         return(TRUE)
       }
       for (j in joins[startsWith(rest, joins)]) {
@@ -1549,12 +1578,16 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
   if (!identical(lang, "en") || is.na(text)) {
     return(FALSE)
   }
-  hole <- "%[0-9]*\\$?[-+ 0#]*[0-9]*(\\.[0-9]+)?[sdfi]"
   for (key in .COMPLETE_SENTENCE_KEYS) {
-    tpl <- gsub(hole, "\001", spicy_str(key))
-    tpl <- gsub("%%", "%", tpl, fixed = TRUE)
-    rx <- gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", tpl)
-    rx <- paste0("^", gsub("\001", ".*?", rx, fixed = TRUE))
+    # The text between the holes of the template, in order.
+    tpl <- strsplit(spicy_str(key), .SPICY_FORMAT_SPEC_RX, perl = TRUE)
+    rx <- paste0(
+      "^",
+      paste(
+        .escape_regex(gsub("%%", "%", tpl[[1L]], fixed = TRUE)),
+        collapse = ".*?"
+      )
+    )
     if (grepl(rx, text, perl = TRUE)) {
       return(TRUE)
     }
@@ -1575,6 +1608,13 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
       frames[[i]]$info$note_heads
     )
   }))
+}
+
+# The headers the user typed (`column_labels`), stamped on `frames` by
+# build_regression_footer_from_frames(): a sentence that opens with one
+# keeps its case even when a space follows it (`.case_after_label()`).
+.note_label_headers <- function(frames) {
+  unlist(lapply(frames, function(f) f$info$note_headers))
 }
 
 

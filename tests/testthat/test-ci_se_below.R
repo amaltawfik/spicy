@@ -775,7 +775,7 @@ test_that("a stack names the rows below of each panel", {
   )
   expect_match(
     attr(s, "note"),
-    "mpg: Standard errors in parentheses. qsec: 95% CIs in brackets.",
+    "mpg: standard errors in parentheses. qsec: 95% CIs in brackets.",
     fixed = TRUE
   )
 })
@@ -896,4 +896,99 @@ test_that("the rows below keep their units with thousands separators", {
   b <- b[grepl("[0-9]", b)]
   expect_gt(length(b), 10L)
   expect_length(unique(units(b)), 1L)
+})
+
+test_that("the sentence of the rows below takes its case after a label", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+  m2 <- lm(qsec ~ hp + factor(gear), data = mtcars)
+  bl <- function(m) {
+    table_regression(m, se_layout = "below", ci_layout = "below")
+  }
+  stack_note <- function(both) {
+    attr(
+      table_stack(
+        bl(m1),
+        if (both) bl(m2) else table_regression(m2),
+        panel_labels = c("A", "B")
+      ),
+      "note"
+    )
+  }
+  withr::with_options(list(spicy.language = "en"), {
+    # A fragment after the label of its panel: lower case.
+    expect_match(
+      stack_note(FALSE),
+      "A: standard errors in parentheses. A: 95% CIs in brackets.",
+      fixed = TRUE
+    )
+    # Shared by the panels: once, without a label, with its capital.
+    both <- stack_note(TRUE)
+    expect_match(
+      both,
+      "(OLS). Standard errors in parentheses. 95% CIs in brackets.",
+      fixed = TRUE
+    )
+    expect_false(grepl("A: ", both, fixed = TRUE))
+    # Side by side, one sentence for the models, after no label.
+    side <- attr(
+      table_regression(
+        list(m1, m2),
+        show_columns = c("b", "se", "ci", "p"),
+        se_layout = "below",
+        ci_layout = "below"
+      ),
+      "note"
+    )
+    expect_match(
+      side,
+      "(OLS). Standard errors in parentheses. 95% CIs in brackets.",
+      fixed = TRUE
+    )
+    expect_false(grepl("Model 1: ", side, fixed = TRUE))
+  })
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      stack_note(FALSE),
+      paste0(
+        "A[\u00A0\u202F ]: erreurs standards entre parenth\u00E8ses\\. ",
+        "A[\u00A0\u202F ]: IC \u00E0 95.% entre crochets\\."
+      )
+    )
+    both <- stack_note(TRUE)
+    expect_match(
+      both,
+      "Erreurs standards entre parenth\u00E8ses\\. IC \u00E0 95.% entre crochets\\."
+    )
+    expect_false(grepl("A[\u00A0\u202F ]: ", both))
+  })
+})
+
+test_that("a typed header keeps its case after the label of a panel", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+  m2 <- lm(qsec ~ hp + factor(gear), data = mtcars)
+  stack_note <- function() {
+    attr(
+      table_stack(
+        table_regression(
+          m1,
+          se_layout = "below",
+          column_labels = c(se = "Std. Error")
+        ),
+        table_regression(m2),
+        panel_labels = c("A", "B")
+      ),
+      "note"
+    )
+  }
+  withr::with_options(list(spicy.language = "en"), {
+    expect_match(stack_note(), "A: Std. Error in parentheses.", fixed = TRUE)
+  })
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      stack_note(),
+      "A[\u00A0\u202F ]: Std\\. Error entre parenth\u00E8ses\\."
+    )
+  })
 })

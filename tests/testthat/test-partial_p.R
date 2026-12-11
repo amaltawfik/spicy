@@ -576,3 +576,145 @@ test_that("the Excel p cells of the survival estimands are not grouped", {
   expect_false(.excel_regression_group("risk_diff_p"))
   expect_false(.excel_regression_group("partial_p"))
 })
+
+test_that("a term test stays on its row when statistics go below", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .pp_data()
+  lung <- survival::lung
+  lung <- lung[stats::complete.cases(lung[, c("age", "ph.ecog")]), ]
+  lung$ecog <- factor(lung$ph.ecog)
+  fits <- list(
+    list(lm(mpg ~ wt + cyl, data = d), "partial_f", "partial F statistic"),
+    list(
+      glm(I(status == 2) ~ age + ecog, data = lung, family = binomial),
+      "partial_chi2",
+      "partial likelihood-ratio chi-squared"
+    ),
+    list(
+      survival::coxph(survival::Surv(time, status) ~ age + ecog, data = lung),
+      "partial_chi2",
+      "partial likelihood-ratio chi-squared"
+    )
+  )
+  layouts <- list(
+    c("below", "split"),
+    c("below", "joined"),
+    c("below", "inline"),
+    c("below", "below"),
+    c("column", "below"),
+    c("inline", "below")
+  )
+  below_roles <- c("below_se", "below_ci")
+  for (f in fits) {
+    cols <- c("b", "se", "ci", "p", f[[2L]], "partial_p")
+    df0 <- table_regression(f[[1L]], show_columns = cols, output = "data.frame")
+    # The columns of the test: its statistic, its df and its p-value.
+    tcols <- names(df0)[seq(match("p", names(df0)) + 1L, ncol(df0))]
+    for (lay in layouts) {
+      info <- paste(f[[2L]], lay[[1L]], lay[[2L]])
+      x <- table_regression(
+        f[[1L]],
+        show_columns = cols,
+        se_layout = lay[[1L]],
+        ci_layout = lay[[2L]]
+      )
+      df <- as.data.frame(x)
+      bl <- df$.row_role %in% below_roles
+      expect_true(any(bl), info = info)
+      expect_identical(
+        utils::tail(names(df), length(tcols)),
+        tcols,
+        info = info
+      )
+      # Nothing on a row below; the rows above as without the layout.
+      expect_true(all(is.na(unlist(df[bl, tcols]))), info = info)
+      expect_equal(
+        df[!bl, tcols, drop = FALSE],
+        df0[, tcols, drop = FALSE],
+        ignore_attr = TRUE,
+        info = info
+      )
+      # A row below sits under an estimate, never under a factor header.
+      parent <- vapply(which(bl), function(i) max(which(!bl[seq_len(i)])), 1L)
+      expect_true(
+        all(df$.row_role[parent] %in% c("coef", "level")),
+        info = info
+      )
+      note <- attr(x, "note")
+      expect_match(note, f[[3L]], fixed = TRUE, info = info)
+      expect_identical(
+        grepl("Standard errors in parentheses.", note, fixed = TRUE),
+        lay[[1L]] == "below",
+        info = info
+      )
+      expect_identical(
+        grepl("95% CIs in brackets.", note, fixed = TRUE),
+        lay[[2L]] == "below",
+        info = info
+      )
+    }
+  }
+  # The screening table of outcomes.
+  oc <- function(...) {
+    table_regression_outcomes(
+      d,
+      outcomes = c(mpg, qsec),
+      exposure = cyl,
+      covariates = wt,
+      method = "lm",
+      show_columns = c("n", "b", "se", "ci", "p", "partial_f", "partial_p"),
+      output = "data.frame",
+      ...
+    )
+  }
+  o0 <- oc()
+  o <- oc(se_layout = "below", ci_layout = "below")
+  bl <- o$.row_role %in% below_roles
+  expect_true(any(bl))
+  expect_true(all(is.na(unlist(o[bl, c("F", "p (F)")]))))
+  expect_equal(
+    o[!bl, c("F", "p (F)")],
+    o0[, c("F", "p (F)")],
+    ignore_attr = TRUE
+  )
+})
+
+test_that("a term test stays on its row below in tinytable and Excel", {
+  skip_on_cran()
+  skip_if_not_installed("tinytable")
+  skip_if_not_installed("openxlsx2")
+  fit <- lm(mpg ~ wt + cyl, data = .pp_data())
+  mk <- function(...) {
+    table_regression(
+      fit,
+      show_columns = c("b", "se", "ci", "p", "partial_f", "partial_p"),
+      se_layout = "below",
+      ci_layout = "below",
+      ...
+    )
+  }
+  role <- attr(mk(), "structured")$body$.row_role
+  bl <- role %in% c("below_se", "below_ci")
+  tt <- mk(output = "tinytable")@data
+  cell <- function(z) trimws(gsub("\u2007", " ", z, fixed = TRUE))
+  expect_identical(nrow(tt), length(role))
+  expect_true(all(cell(tt[["F"]][bl]) == ""))
+  expect_true(all(cell(tt[["p (F)"]][bl]) == ""))
+  expect_identical(cell(tt[["p (F)"]][role == "factor_header"]), ".003")
+  f <- withr::local_tempfile(fileext = ".xlsx")
+  mk(output = "excel", excel_path = f)
+  g <- as.matrix(openxlsx2::wb_to_df(openxlsx2::wb_load(f), col_names = FALSE))
+  g[is.na(g)] <- ""
+  head <- which(g == "p (F)", arr.ind = TRUE)
+  expect_identical(nrow(head), 1L)
+  se_row <- which(trimws(g) == "(0.75)", arr.ind = TRUE)
+  expect_identical(nrow(se_row), 1L)
+  # The row of wt carries the test, the two rows under it nothing.
+  expect_true(nzchar(g[se_row[1L, 1L] - 1L, head[1L, 2L]]))
+  expect_identical(unname(g[se_row[1L, 1L] + 0:1, head[1L, 2L]]), c("", ""))
+  expect_identical(
+    unname(g[se_row[1L, 1L] + 0:1, head[1L, 2L] - 1L]),
+    c("", "")
+  )
+})

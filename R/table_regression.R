@@ -4797,6 +4797,8 @@ table_regression <- function(
     unlist(column_labels, use.names = FALSE),
     unlist(var_labs$terms, use.names = FALSE)
   ))
+  # The headers the user typed open a sentence even before a space.
+  footer_parts$headers <- unique(unlist(column_labels, use.names = FALSE))
   # `fit_stats_layout = "note"`: the fit statistics leave the body for the
   # head of the paragraph of the sample.
   if (identical(fit_stats_layout, "note")) {

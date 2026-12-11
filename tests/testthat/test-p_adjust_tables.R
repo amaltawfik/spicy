@@ -1583,3 +1583,88 @@ test_that("every file the tables write waits for the second evaluation", {
   }
   expect_gt(n, 10L)
 })
+
+test_that("a table with rows below enters the family, its rows intact", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt + factor(cyl), data = mtcars)
+  m2 <- lm(qsec ~ hp + factor(gear), data = mtcars)
+  sc <- c("b", "se", "ci", "p", "partial_f", "partial_p")
+  below_roles <- c("below_se", "below_ci")
+  coef_p <- function(df) {
+    df$p[df$.row_role %in% c("coef", "level") & df$variable != "(Intercept)"]
+  }
+  term_p <- function(df) {
+    v <- df[["p (F)"]]
+    v[!is.na(v)]
+  }
+  under <- function(df) df$B[df$.row_role %in% below_roles]
+  df_of <- function(...) as.data.frame(table_regression(...))
+  alone <- under(df_of(m1, se_layout = "below", ci_layout = "below"))
+  raw1 <- df_of(m1, show_columns = sc)
+  raw2 <- df_of(m2, show_columns = sc)
+  expect_length(alone, 8L)
+  for (tests in c(FALSE, TRUE)) {
+    cols <- if (tests) sc else c("b", "se", "ci", "p")
+    res <- p_adjust_tables(
+      a = table_regression(
+        m1,
+        show_columns = cols,
+        se_layout = "below",
+        ci_layout = "below"
+      ),
+      b = table_regression(m2, show_columns = cols),
+      method = "holm"
+    )
+    a <- as.data.frame(res$a)
+    b <- as.data.frame(res$b)
+    expect_equal(
+      c(coef_p(a), coef_p(b)),
+      stats::p.adjust(c(coef_p(raw1), coef_p(raw2)), method = "holm")
+    )
+    expect_identical(under(a), alone)
+    expect_true(all(is.na(a$p[a$.row_role %in% below_roles])))
+    note <- attr(res$a, "note")
+    expect_match(
+      note,
+      "Standard errors in parentheses. 95% CIs in brackets.",
+      fixed = TRUE
+    )
+    expect_match(
+      note,
+      "P-values adjusted for 6 tests across 2 tables (Holm method).",
+      fixed = TRUE
+    )
+    if (tests) {
+      expect_equal(
+        c(term_p(a), term_p(b)),
+        stats::p.adjust(c(term_p(raw1), term_p(raw2)), method = "holm")
+      )
+      expect_match(
+        note,
+        "p (F): p-values adjusted for 4 tests across 2 tables (Holm method).",
+        fixed = TRUE
+      )
+    }
+  }
+  # `p_adjust` of the table alone.
+  x <- table_regression(
+    m1,
+    show_columns = sc,
+    se_layout = "below",
+    ci_layout = "below",
+    p_adjust = "holm"
+  )
+  df <- as.data.frame(x)
+  expect_equal(coef_p(df), stats::p.adjust(coef_p(raw1), method = "holm"))
+  expect_equal(term_p(df), stats::p.adjust(term_p(raw1), method = "holm"))
+  expect_identical(under(df), alone)
+  expect_match(
+    attr(x, "note"),
+    paste(
+      "Standard errors in parentheses. 95% CIs in brackets.",
+      "P-values adjusted for 3 tests (Holm method).",
+      "p (F): p-values adjusted for 2 tests (Holm method)."
+    ),
+    fixed = TRUE
+  )
+})

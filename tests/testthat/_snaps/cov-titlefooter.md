@@ -151,6 +151,7 @@
       en | Slope | slope
       en | Smooth | smooth
       en | Somers' | Somers'
+      en | Standard | standard
       en | Standardized | standardized
       en | Statistics | statistics
       en | Stats | stats

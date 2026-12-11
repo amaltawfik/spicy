@@ -229,6 +229,33 @@ test_that(".case_after_label keeps a label that opens the sentence", {
   expect_identical(cal("Rows removed: 2.", c("", NA)), "rows removed: 2.")
 })
 
+test_that(".case_after_label keeps a typed header before a space", {
+  skip_on_cran()
+  cal <- spicy:::.case_after_label
+  # A header of `column_labels` opens the sentence before a space.
+  expect_identical(
+    cal("Robust SE in parentheses.", headers = "Robust SE"),
+    "Robust SE in parentheses."
+  )
+  expect_identical(
+    cal("Std. Error in parentheses.", headers = "Std. Error"),
+    "Std. Error in parentheses."
+  )
+  expect_identical(
+    cal("Robust SE in parentheses."),
+    "robust SE in parentheses."
+  )
+  # A model name before a space does not.
+  expect_identical(
+    cal("Adjusted for age and sex.", heads = "Adjusted"),
+    "adjusted for age and sex."
+  )
+  expect_identical(
+    cal("Global p: partial F test.", heads = "Global p"),
+    "Global p: partial F test."
+  )
+})
+
 test_that("the sites that join labels keep them and lower the sentence", {
   skip_on_cran()
   # The outcomes that share a sentence.
