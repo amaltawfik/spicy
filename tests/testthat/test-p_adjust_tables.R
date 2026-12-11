@@ -557,6 +557,9 @@ test_that("a file an inner table writes is written once, with its own note", {
 
 test_that("every table function sets its level first", {
   skip_on_cran()
+  # covr wraps each statement of a body in a counter: the guard reads the
+  # functions as they are written.
+  skip_on_covr()
   ns <- asNamespace("spicy")
   for (f in spicy:::.P_FAMILY_FUNS) {
     expect_identical(
