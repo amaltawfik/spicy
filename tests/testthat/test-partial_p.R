@@ -567,3 +567,12 @@ test_that("beside p_adj, the term-test family heads its column p adj. (F)", {
     fixed = TRUE
   )
 })
+
+test_that("the Excel p cells of the survival estimands are not grouped", {
+  skip_on_cran()
+  withr::local_options(spicy.style = spicy_style(big_mark = " "))
+  expect_true(.excel_regression_group("b"))
+  expect_false(.excel_regression_group("rmst_p"))
+  expect_false(.excel_regression_group("risk_diff_p"))
+  expect_false(.excel_regression_group("partial_p"))
+})
