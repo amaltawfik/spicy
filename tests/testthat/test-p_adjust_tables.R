@@ -814,6 +814,60 @@ test_that("glance() gives the raw p beside the adjusted one", {
   )
 })
 
+test_that("the dRisk p-values alone make a family", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lu <- survival::lung
+  lu <- lu[stats::complete.cases(lu[, c("time", "status", "age", "sex")]), ]
+  lu$sex <- factor(lu$sex)
+  f1 <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = lu)
+  f2 <- survival::coxph(survival::Surv(time, status) ~ sex, data = lu)
+  sc <- c("b", "risk_diff", "risk_diff_p")
+  pick <- function(x) {
+    x$p.value[
+      x$estimate_type == "risk_diff" & !x$is_intercept & !is.na(x$p.value)
+    ]
+  }
+  set.seed(4)
+  raw <- c(
+    pick(table_regression(
+      f1,
+      show_columns = sc,
+      at_time = 365,
+      boot_n = 20L,
+      p_adjust = "none",
+      output = "long"
+    )),
+    pick(table_regression(
+      f2,
+      show_columns = sc,
+      at_time = 365,
+      boot_n = 20L,
+      p_adjust = "none",
+      output = "long"
+    ))
+  )
+  expect_true(length(raw) >= 2L)
+  set.seed(4)
+  res <- p_adjust_tables(
+    one = table_regression(
+      f1,
+      show_columns = sc,
+      at_time = 365,
+      boot_n = 20L,
+      output = "long"
+    ),
+    two = table_regression(
+      f2,
+      show_columns = sc,
+      at_time = 365,
+      boot_n = 20L,
+      output = "long"
+    )
+  )
+  expect_equal(c(pick(res$one), pick(res$two)), stats::p.adjust(raw, "holm"))
+})
+
 test_that("a survey table and a regression table share the family", {
   skip_on_cran()
   skip_if_not_installed("survey")
