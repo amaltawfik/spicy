@@ -419,6 +419,7 @@
   abbrev_f_partial_wald = "statistique F partielle de Wald",
   abbrev_f_partial_htz = "statistique F partielle, test du T\u00B2 de Hotelling approch\u00E9 avec degr\u00E9s de libert\u00E9 robustes aux grappes",
   abbrev_partial_type = "%s (type %s)",
+  abbrev_p_of_test = "valeur\u00A0p du test, %s",
   abbrev_symbol_models = "%s (%s)",
   abbrev_ame_category = "effet marginal moyen sur la probabilit\u00E9 d'une modalit\u00E9 de r\u00E9ponse",
   abbrev_pd = "probabilit\u00E9 de direction",

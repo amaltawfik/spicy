@@ -143,6 +143,20 @@
 #'     carries them. `tidy()` and the long output keep them
 #'     on every level row, and `inline()` reads them by the variable, or
 #'     by the variable and any of its levels.
+#'   \item The p-value of the term-level test: `"partial_p"`, on the rows
+#'     of `"partial_f"` and `"partial_chi2"`, for the same classes. It is
+#'     the p-value of the test those columns print, with the same
+#'     `partial_type`, variance and degrees of freedom, formatted as the
+#'     `"p"` column. Its header names the test, p (F) or
+#'     p (\eqn{\chi^2}{chi2}), model by model, so that it never reads as
+#'     the p-value of a coefficient:
+#'     `"p"` keeps the p-values of the coefficients. The column can be
+#'     shown without the statistic, and the note then still defines the
+#'     test; renamed by `column_labels`, its header is defined in the note
+#'     as the p-value of that test, as a renamed `"partial_f"` or
+#'     `"partial_chi2"` keeps its test there. No stars mark it. Under `p_adjust`, the term tests of each
+#'     model are a family of their own, one test per term, and the note
+#'     gives that adjustment under the header of the column.
 #'   \item Variance explained per fit -- `lm` only: `"r2"`,
 #'     `"adj_r2"`. Like `"n"`, these are *per-fit* columns: they are
 #'     populated by [table_regression_uv()] screens, where each

@@ -459,7 +459,8 @@ median, all-Bayesian tables only), \code{"ame"}, \code{"ame_se"}, \code{"ame_ci"
 \code{"partial_f2"} + \code{"partial_f2_ci"}, \code{"partial_eta2"} +
 \code{"partial_eta2_ci"}, \code{"partial_omega2"} +
 \code{"partial_omega2_ci"}, \code{"partial_chi2"}, \code{"partial_f"} (\code{lm}, and
-\code{glm} whose dispersion is estimated), \code{"r2"} / \code{"adj_r2"}
+\code{glm} whose dispersion is estimated), \code{"partial_p"} (the p-value of
+the test \code{"partial_f"} or \code{"partial_chi2"} prints), \code{"r2"} / \code{"adj_r2"}
 (per-fit variance explained, \code{lm} screens)) and \strong{group tokens}
 (\code{"all_b"}, \code{"all_b_compact"}, \code{"all_b_full"}, \code{"all_beta"},
 \code{"all_ame"}, \code{"all_ame_compact"}, \code{"all_f2"}, \code{"all_eta2"},
@@ -472,7 +473,8 @@ atomic tokens, e.g. \code{c("b", "se", "ci", "p")}). Under the
 default, a \code{"se"}, \code{"ci"} or \code{"p"} column that no model of the
 table fills is left out; asked for by name, it is shown. The \code{"p"}
 token is always the B / beta p-value; for the AME-specific
-p-value use \code{"ame_p"}. \code{"none"} shows the fit statistics alone,
+p-value use \code{"ame_p"}, for the p-value of a term's test
+\code{"partial_p"}. \code{"none"} shows the fit statistics alone,
 one column per model (see \emph{Fit statistics alone} in
 \link{table_regression_tokens}).}
 

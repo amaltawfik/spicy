@@ -273,7 +273,8 @@ render_regression_table <- function(
       models_with_r2 = models_with_r2,
       estimand_horizons = aligned$estimand_horizons,
       decimal_mark = decimal_mark,
-      column_labels = column_labels
+      column_labels = column_labels,
+      model_term_tests = .reg_model_term_tests(coefs, model_ids)
     )
   }
   .reg_check_column_label_clash(col_spec, call = call)
@@ -1151,6 +1152,19 @@ build_model_spanners <- function(body, col_spec, label_map) {
 }
 
 
+# The term-level test each model carries, by model id: "partial_f",
+# "partial_chi2", or NA for a model with no term-test row.
+.reg_model_term_tests <- function(coefs, model_ids) {
+  vapply(
+    model_ids,
+    function(m) {
+      et <- unique(coefs$estimate_type[coefs$model_id == m])
+      c(intersect(.TERM_TEST_TYPES, et), NA_character_)[[1L]]
+    },
+    character(1)
+  )
+}
+
 # ---- Column spec ---------------------------------------------------------
 
 # For each requested token build a column descriptor:
@@ -1238,6 +1252,7 @@ build_column_spec <- function(
   estimand_horizons = NULL,
   decimal_mark = ".",
   column_labels = NULL,
+  model_term_tests = NULL,
   lab,
   lab_fmt
 ) {
@@ -1251,6 +1266,14 @@ build_column_spec <- function(
   if (is.null(estimand_horizons)) {
     estimand_horizons <- list()
   }
+  # The term-level test of each model, "partial_f" or "partial_chi2"
+  # (`.reg_model_term_tests()`). A model without one heads its empty
+  # `partial_p` column as the first model that has one does.
+  term_tests <- setNames(
+    as.character(model_term_tests[model_ids] %||% rep(NA, length(model_ids))),
+    model_ids
+  )
+  term_tests[is.na(term_tests)] <- c(stats::na.omit(term_tests), NA)[[1L]]
   # The coverage percentage follows `decimal_mark` (decision 27) in the
   # header; build_column_spec() runs the name pass with the point.
   ci_pct <- .ci_pct_display(ci_level, decimal_mark)
@@ -1532,6 +1555,15 @@ build_column_spec <- function(
       estimate_type = "partial_f",
       fields = c("estimate", "df", "df_residual"),
       header_short = lab("symbol_f")
+    ),
+    # The p-value of the term-level test, on the rows of whichever test
+    # the fit carries. Its header names that test, per model
+    # (`model_term_tests`, below), so that it never reads as the p of a
+    # coefficient.
+    partial_p = list(
+      estimate_type = .TERM_TEST_TYPES,
+      fields = "p_value",
+      header_short = lab("header_p")
     )
   )
 
@@ -1569,6 +1601,19 @@ build_column_spec <- function(
           nzchar(stat_hdr)
       ) {
         stat_hdr
+      } else if (identical(tk, "partial_p")) {
+        # "p (F)" or "p (chi2)"; "p adj. (F)" beside `p_adj`, as below.
+        lab_fmt(
+          "header_partial_p",
+          lab(if ("p_adj" %in% show_columns) "header_p_adj" else "header_p"),
+          lab(
+            if (identical(term_tests[[m_id]], "partial_chi2")) {
+              "symbol_chi_sq"
+            } else {
+              "symbol_f"
+            }
+          )
+        )
       } else if (
         tk %in% c("ame_p", "rmst_p", "risk_diff_p") && "p_adj" %in% show_columns
       ) {

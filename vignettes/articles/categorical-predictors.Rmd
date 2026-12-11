@@ -147,7 +147,16 @@ estimated (gaussian, Gamma, quasi families) ask it with `partial_f`,
 the F test that `anova(reduced, full, test = "F")` reports, the value
 `car::Anova(type = 2, test.statistic = "F", error.estimate =
 "dispersion")` gives, printed with both of its degrees of freedom,
-`F (q, df)`.
+`F (q, df)`. Its p-value has a column of its own, `partial_p`, headed
+by its test so that it is not read as the p-value of a coefficient:
+
+```{r joint-partial-p}
+table_regression(m1, show_columns = c("b", "p", "partial_f", "partial_p"))
+```
+
+The header row of `employment_status` carries the test of the whole
+factor, F = 3.13 on 3 and 1195 df, p = .025: the change test above,
+without the second model.
 
 The rule cuts the other way too:
 

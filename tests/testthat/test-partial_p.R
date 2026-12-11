@@ -1,0 +1,328 @@
+# The p-value of the term-level test (`show_columns = "partial_p"`): the p
+# of the test `partial_f` or `partial_chi2` prints, on the same rows, in a
+# column headed by its test ("p (F)", "p (chi2)"). Oracles independent of
+# spicy: car::Anova(type = 2) and type = 3, drop1(test = "Chisq").
+
+.pp_data <- function() {
+  d <- mtcars
+  d$cyl <- factor(d$cyl)
+  d$gear <- factor(d$gear)
+  d$am <- factor(d$am)
+  d
+}
+
+# The term-test p column of a data.frame output, by the row of each term:
+# the factor header of a factor, the row of a term of one row.
+.pp_col <- function(df) {
+  nm <- grep("^p( adj[.])? [(]", names(df), value = TRUE)
+  expect_length(nm, 1L)
+  df[[nm]]
+}
+
+.pp_at <- function(df, variable) {
+  row <- df$variable == variable & df$.row_role %in% c("factor_header", "coef")
+  expect_identical(sum(row), 1L)
+  .pp_col(df)[row]
+}
+
+test_that("partial_p is the p-value of car::Anova() for an lm, Type II and III", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  df <- table_regression(
+    fit,
+    show_columns = c("b", "partial_p"),
+    output = "data.frame"
+  )
+  a <- car::Anova(fit, type = 2)
+  for (v in c("cyl", "wt", "gear")) {
+    expect_equal(.pp_at(df, v), a[v, "Pr(>F)"], tolerance = 1e-10)
+  }
+  # The cells of the levels, the reference and the intercept are empty.
+  pc <- .pp_col(df)
+  expect_true(all(is.na(pc[df$.row_role %in% c("level", "reference")])))
+  expect_true(is.na(pc[df$variable == "(Intercept)"]))
+
+  fi <- lm(mpg ~ cyl * am, data = d)
+  df3 <- table_regression(
+    fi,
+    show_columns = c("b", "partial_p"),
+    partial_type = "III",
+    output = "data.frame"
+  )
+  fs <- lm(
+    mpg ~ cyl * am,
+    data = d,
+    contrasts = list(cyl = "contr.sum", am = "contr.sum")
+  )
+  a3 <- car::Anova(fs, type = 3)
+  expect_equal(.pp_at(df3, "cyl"), a3["cyl", "Pr(>F)"], tolerance = 1e-10)
+  expect_equal(.pp_at(df3, "am"), a3["am", "Pr(>F)"], tolerance = 1e-10)
+})
+
+test_that("partial_p is the p-value of the likelihood-ratio test of a glm", {
+  skip_on_cran()
+  d <- .pp_data()
+  g <- glm(am ~ cyl + wt, data = d, family = binomial)
+  df <- table_regression(
+    g,
+    show_columns = c("b", "partial_chi2", "partial_p"),
+    output = "data.frame"
+  )
+  expect_true("p (\u03C7\u00B2)" %in% names(df))
+  dr <- drop1(g, test = "Chisq")
+  for (v in c("cyl", "wt")) {
+    expect_equal(.pp_at(df, v), dr[v, "Pr(>Chi)"], tolerance = 1e-10)
+  }
+})
+
+test_that("partial_p is the p-value of the term tests of coxph, polr and lmer", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  skip_if_not_installed("survival")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("lme4")
+  d <- .pp_data()
+  lung <- stats::na.omit(survival::lung[, c(
+    "time",
+    "status",
+    "age",
+    "ph.ecog"
+  )])
+  lung$ph.ecog <- factor(lung$ph.ecog)
+  cx <- survival::coxph(
+    survival::Surv(time, status) ~ age + ph.ecog,
+    data = lung
+  )
+  df <- table_regression(cx, show_columns = "partial_p", output = "data.frame")
+  dr <- drop1(cx, test = "Chisq")
+  for (v in c("age", "ph.ecog")) {
+    expect_equal(.pp_at(df, v), dr[v, "Pr(>Chi)"], tolerance = 1e-10)
+  }
+
+  po <- MASS::polr(gear ~ cyl + wt, data = d, Hess = TRUE)
+  df <- table_regression(po, show_columns = "partial_p", output = "data.frame")
+  a <- car::Anova(po, type = 2)
+  for (v in c("cyl", "wt")) {
+    expect_equal(.pp_at(df, v), a[v, "Pr(>Chisq)"], tolerance = 1e-10)
+  }
+
+  ss <- lme4::sleepstudy
+  ss$late <- factor(ss$Days > 4)
+  mm <- lme4::lmer(Reaction ~ Days + late + (1 | Subject), data = ss)
+  df <- table_regression(mm, show_columns = "partial_p", output = "data.frame")
+  a <- car::Anova(mm, type = 2)
+  for (v in c("Days", "late")) {
+    expect_equal(.pp_at(df, v), a[v, "Pr(>Chisq)"], tolerance = 1e-10)
+  }
+})
+
+test_that("the header of partial_p names its test, model by model", {
+  skip_on_cran()
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt, data = d)
+  g <- glm(am ~ cyl + wt, data = d, family = binomial)
+  df <- table_regression(
+    list(fit, g),
+    show_columns = c("b", "p", "partial_p"),
+    output = "data.frame"
+  )
+  expect_true(all(
+    c("mpg: p (F)", "am: p (\u03C7\u00B2)") %in% names(df)
+  ))
+  # Shown without its statistic, the column still has its test defined.
+  out <- capture.output(print(table_regression(
+    list(fit, g),
+    show_columns = c("b", "partial_p")
+  )))
+  expect_true(any(grepl(
+    nb("F = partial F statistic (Type II)"),
+    out,
+    fixed = TRUE
+  )))
+  expect_true(any(grepl(
+    nb("\u03C7\u00B2 = partial likelihood-ratio chi-squared (Type II)"),
+    out,
+    fixed = TRUE
+  )))
+})
+
+test_that("the partial_p cell is the same in every output", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  skip_if_not_installed("gt")
+  skip_if_not_installed("tinytable")
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("openxlsx2")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  build <- function(output, ...) {
+    table_regression(
+      fit,
+      show_columns = c("b", "p", "partial_p"),
+      output = output,
+      ...
+    )
+  }
+  raw <- stats::pf(
+    car::Anova(fit, type = 2)["cyl", "F value"],
+    2,
+    fit$df.residual,
+    lower.tail = FALSE
+  )
+  con <- structure(build("default"), class = "data.frame")
+  hdr <- which(trimws(con$Variable) == "cyl:")
+  cell <- trimws(con[["p (F)"]][hdr])
+  expect_identical(cell, sub("^0", "", sprintf("%.3f", raw)))
+  df <- build("data.frame")
+  expect_equal(.pp_at(df, "cyl"), raw, tolerance = 1e-10)
+
+  norm <- function(x) trimws(gsub("\u2007", " ", as.character(x)))
+  g <- as.data.frame(build("gt")[["_data"]], stringsAsFactors = FALSE)
+  expect_identical(norm(g[hdr, ncol(g)]), cell)
+  tt <- as.data.frame(build("tinytable")@data, stringsAsFactors = FALSE)
+  expect_identical(norm(tt[hdr, ncol(tt)]), cell)
+  ft <- build("flextable")$body$dataset
+  expect_identical(norm(ft[hdr, ncol(ft)]), cell)
+
+  path <- tempfile(fileext = ".xlsx")
+  on.exit(unlink(path), add = TRUE)
+  suppressMessages(build("excel", excel_path = path))
+  cc <- openxlsx2::wb_load(path)$worksheets[[1L]]$sheet_data$cc
+  num <- suppressWarnings(as.numeric(cc$v))
+  hit <- which(abs(num - raw) < 1e-10)
+  expect_length(hit, 1L)
+  # A number cell, not the text of one.
+  expect_true(cc$c_t[hit] %in% c("", "n"))
+})
+
+test_that("p_adjust adjusts the term tests as their own family, and says so", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  tbl <- table_regression(
+    fit,
+    show_columns = c("b", "p", "partial_p"),
+    p_adjust = "holm"
+  )
+  df <- table_regression(
+    fit,
+    show_columns = c("b", "p", "partial_p"),
+    p_adjust = "holm",
+    output = "data.frame"
+  )
+  raw <- car::Anova(fit, type = 2)[c("cyl", "wt", "gear"), "Pr(>F)"]
+  shown <- vapply(c("cyl", "wt", "gear"), .pp_at, numeric(1), df = df)
+  expect_equal(unname(shown), stats::p.adjust(raw, "holm"), tolerance = 1e-10)
+  note <- paste(capture.output(print(tbl)), collapse = " ")
+  expect_match(
+    note,
+    "p (F): p-values adjusted for 3 tests (Holm method).",
+    fixed = TRUE
+  )
+  # The coefficients keep their own family.
+  expect_match(
+    note,
+    "P-values adjusted for 5 tests (Holm method).",
+    fixed = TRUE
+  )
+
+  # Without the column, nothing is said of the term tests.
+  out <- paste(
+    capture.output(print(table_regression(
+      fit,
+      show_columns = c("b", "p"),
+      p_adjust = "holm"
+    ))),
+    collapse = " "
+  )
+  expect_false(grepl("(F):", out, fixed = TRUE))
+})
+
+test_that("beside p_adj, the term tests show their adjusted p-value so headed", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  df <- table_regression(
+    fit,
+    show_columns = c("b", "p", "p_adj", "partial_f", "partial_p"),
+    p_adjust = "holm",
+    output = "data.frame"
+  )
+  expect_true("p adj. (F)" %in% names(df))
+  raw <- car::Anova(fit, type = 2)[c("cyl", "wt", "gear"), "Pr(>F)"]
+  shown <- vapply(c("cyl", "wt", "gear"), .pp_at, numeric(1), df = df)
+  expect_equal(unname(shown), stats::p.adjust(raw, "holm"), tolerance = 1e-10)
+})
+
+test_that("a renamed term-test column keeps its test in the note", {
+  skip_on_cran()
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt, data = d)
+  note_of <- function(...) {
+    paste(capture.output(print(table_regression(fit, ...))), collapse = " ")
+  }
+  expect_match(
+    note_of(
+      show_columns = c("b", "partial_p"),
+      column_labels = c(partial_p = "Global p")
+    ),
+    nb("Global p = p-value of the partial F statistic (Type II)"),
+    fixed = TRUE
+  )
+  expect_match(
+    note_of(
+      show_columns = c("b", "partial_f"),
+      column_labels = c(partial_f = "F test")
+    ),
+    nb("F test = partial F statistic (Type II)"),
+    fixed = TRUE
+  )
+})
+
+test_that("a table of outcomes adjusts the term tests across its outcomes", {
+  skip_on_cran()
+  tbl <- table_regression_outcomes(
+    spicy::sochealth,
+    outcomes = c(wellbeing_score, bmi),
+    exposure = employment_status,
+    show_columns = c("b", "p", "partial_p")
+  )
+  out <- paste(capture.output(print(tbl)), collapse = " ")
+  expect_match(
+    out,
+    "p (F): p-values adjusted across the 2 outcomes for 2 tests (Holm method).",
+    fixed = TRUE
+  )
+})
+
+test_that("inline() cites the p-value of a term's test", {
+  skip_on_cran()
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  tbl <- table_regression(fit, show_columns = c("b", "partial_f", "partial_p"))
+  # p = .0204 (car::Anova(fit, type = 2)); asked of a level, the header's.
+  expect_identical(inline(tbl, cyl, column = "partial_p"), ".020")
+  expect_identical(inline(tbl, wt, column = "partial_p"), "<.001")
+  expect_identical(
+    inline(
+      tbl,
+      cyl,
+      column = "F({partial_f_df_num}, {partial_f_df_den}) = {partial_f}, p = {partial_p}"
+    ),
+    "F(2, 26) = 4.54, p = .020"
+  )
+})
+
+test_that("partial_p is refused for a class without a term-level test", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  fit <- MASS::rlm(mpg ~ wt + hp, data = mtcars)
+  expect_error(
+    table_regression(fit, show_columns = c("b", "partial_p")),
+    class = "spicy_invalid_input"
+  )
+})

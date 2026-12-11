@@ -1175,7 +1175,8 @@
 #'   `"partial_f2"` + `"partial_f2_ci"`, `"partial_eta2"` +
 #'   `"partial_eta2_ci"`, `"partial_omega2"` +
 #'   `"partial_omega2_ci"`, `"partial_chi2"`, `"partial_f"` (`lm`, and
-#'   `glm` whose dispersion is estimated), `"r2"` / `"adj_r2"`
+#'   `glm` whose dispersion is estimated), `"partial_p"` (the p-value of
+#'   the test `"partial_f"` or `"partial_chi2"` prints), `"r2"` / `"adj_r2"`
 #'   (per-fit variance explained, `lm` screens)) and **group tokens**
 #'   (`"all_b"`, `"all_b_compact"`, `"all_b_full"`, `"all_beta"`,
 #'   `"all_ame"`, `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`,
@@ -1188,7 +1189,8 @@
 #'   default, a `"se"`, `"ci"` or `"p"` column that no model of the
 #'   table fills is left out; asked for by name, it is shown. The `"p"`
 #'   token is always the B / beta p-value; for the AME-specific
-#'   p-value use `"ame_p"`. `"none"` shows the fit statistics alone,
+#'   p-value use `"ame_p"`, for the p-value of a term's test
+#'   `"partial_p"`. `"none"` shows the fit statistics alone,
 #'   one column per model (see *Fit statistics alone* in
 #'   [table_regression_tokens]).
 #' @param column_labels Named character vector, the headers of columns

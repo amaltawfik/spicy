@@ -38,22 +38,36 @@
   "partial_omega2",
   "partial_omega2_ci",
   "partial_chi2",
-  "partial_f"
+  "partial_f",
+  "partial_p"
 )
 
+# The rows of the term-level tests, by their `estimate_type`: the
+# chi-square of a glm and the F of an lm or of a glm whose dispersion is
+# estimated. A fit carries one of the two. Their p-values are a family of
+# their own under `p_adjust`, one test per term, apart from the
+# coefficients' (apply_p_adjust_to_frame_coefs(), .p_adjust_families()):
+# this is its one definition.
+.TERM_TEST_TYPES <- c("partial_chi2", "partial_f")
+
 # The variance-explained half of the set: everything above except the
-# two term-level tests, the chi-square of a glm and the F of an lm or of
-# a glm whose dispersion is estimated, which are tests rather than a
-# partition of sums of squares. This is the subset the class refusals
-# name -- glm, GEE and mixed fits each reject exactly these, for the same
-# reason -- and, with the partial F, the subset the lm extractor
-# computes. Derived, not
-# re-spelled, so adding an estimand upstream cannot leave one of the four
-# readers behind.
+# two term-level tests, which are tests rather than a partition of sums
+# of squares, and the p-value of either (`partial_p`). This is the
+# subset the class refusals name -- glm, GEE and mixed fits each reject
+# exactly these, for the same reason -- and, with the partial F, the
+# subset the lm extractor computes. Derived, not re-spelled, so adding an
+# estimand upstream cannot leave one of the four readers behind.
 .PARTIAL_VARIANCE_ES_TOKENS <- setdiff(
   .PARTIAL_ES_TOKENS,
-  c("partial_chi2", "partial_f")
+  c(.TERM_TEST_TYPES, "partial_p")
 )
+
+# Whether a table asks for the term-level test `token` ("partial_chi2",
+# "partial_f") of a fit that carries it: its own column, or `partial_p`,
+# the column of the p-value of whichever test the fit carries.
+.wants_term_test <- function(show_columns, token) {
+  any(c(token, "partial_p") %in% show_columns)
+}
 
 # ---- The hypothesis of the term-level tests (`partial_type`) --------------
 
@@ -420,7 +434,7 @@ extract_partial_effect_rows <- function(
   if (inherits(fit, "glm")) {
     disp <- suppressWarnings(has_estimated_dispersion(fit))
     token <- if (disp) "partial_f" else "partial_chi2"
-    if (!token %in% show_columns) {
+    if (!.wants_term_test(show_columns, token)) {
       return(empty_coefs_long())
     }
     return(extract_partial_test_rows_glm(
@@ -443,6 +457,9 @@ extract_partial_effect_rows <- function(
     show_columns,
     c(.PARTIAL_VARIANCE_ES_TOKENS, "partial_f")
   )
+  if (.wants_term_test(show_columns, "partial_f")) {
+    active <- union(active, "partial_f")
+  }
   if (length(active) == 0L) {
     return(empty_coefs_long())
   }
@@ -1176,7 +1193,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 
 
 # Append Wald chi^2 partial-effect rows to a frame's coefs when
-# `partial_chi2` is in show_columns. No-op otherwise. Mirrors the
+# `partial_chi2` or `partial_p` is in show_columns. No-op otherwise. Mirrors the
 # AME-attach helper in regression_ame.R. `vcov_matrix` is the robust
 # matrix of the coefficient rows (NULL under the model-based default).
 .attach_partial_chi2_to_frame_coefs <- function(
@@ -1185,7 +1202,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   show_columns,
   vcov_matrix = NULL
 ) {
-  if (!"partial_chi2" %in% show_columns) {
+  if (!.wants_term_test(show_columns, "partial_chi2")) {
     return(coefs)
   }
   rows <- .compute_partial_chi2_rows_for_mixed(fit, vcov_matrix)
@@ -1217,10 +1234,10 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 # test stands in for it.
 
 # The robust matrix of `vcov` for a frame whose term tests read it, NULL
-# under the model's own variance or when `partial_chi2` is not shown (the
+# under the model's own variance or when no term test is shown (the
 # coefficient rows then compute it themselves).
 .partial_chi2_vcov <- function(fit, vcov, cluster, show_columns) {
-  if (!"partial_chi2" %in% show_columns || .is_model_vcov(vcov)) {
+  if (!.wants_term_test(show_columns, "partial_chi2") || .is_model_vcov(vcov)) {
     return(NULL)
   }
   compute_model_vcov(fit, type = vcov, cluster = cluster)
@@ -1237,7 +1254,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
   vcov_matrix = NULL,
   model_id = "M1"
 ) {
-  if (!"partial_chi2" %in% show_columns) {
+  if (!.wants_term_test(show_columns, "partial_chi2")) {
     return(list(coefs = coefs, test = NULL))
   }
   type <- .partial_type_in_force()

@@ -430,7 +430,10 @@ as_regression_frame.flac <- function(
 # frame the fit stores: no data are evaluated again. A refit that fails or
 # warns leaves the cell of its term empty, with a warning.
 .logistf_partial_chi2 <- function(coefs, fit, show_columns, model_id) {
-  if (!"partial_chi2" %in% show_columns || !inherits(fit, "logistf")) {
+  if (
+    !.wants_term_test(show_columns, "partial_chi2") ||
+      !inherits(fit, "logistf")
+  ) {
     return(coefs)
   }
   tt <- stats::terms(fit$formula)

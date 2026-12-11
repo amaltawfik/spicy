@@ -298,6 +298,10 @@
   # the brackets those of the style (holes 2 and 4).
   header_inline_se = "%s (%s)",
   header_inline_ci = "%s %s%s%s",
+  # The p-value of the test of a term (`partial_p`), qualified by the
+  # symbol of its test so that it never reads as a coefficient's p: the p
+  # header, then "F" or the chi-square ("p (F)", "p adj. (F)").
+  header_partial_p = "%s (%s)",
   # Exponentiated-coefficient headers, per family / link.
   header_exp_or = "OR",
   header_exp_irr = "IRR",
@@ -897,6 +901,9 @@
   # A partial statistic and the hypothesis of its test, `partial_type` of
   # table_regression(): "partial eta squared (Type II)".
   abbrev_partial_type = "%s (Type %s)",
+  # The definition of a renamed `partial_p` column: the test it is the
+  # p-value of, its term above ("partial F statistic (Type II)").
+  abbrev_p_of_test = "p-value of the %s",
   # A symbol defined for some models of the table only, when the models
   # run different tests: "F (Model 2, Model 3)".
   abbrev_symbol_models = "%s (%s)",

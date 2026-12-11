@@ -607,6 +607,12 @@ build_regression_footer_from_frames <- function(
         column_labels,
         starred = stars_on
       ),
+      build_term_p_adjust_footer_block_from_frames(
+        frames,
+        p_adjust,
+        show_columns,
+        column_labels
+      ),
       if (re_se_ci_shown) build_re_apvar_footer_block_from_frames(frames),
       if (re_se_ci_shown) {
         build_re_se_unavailable_footer_block_from_frames(frames)
@@ -649,7 +655,8 @@ build_regression_footer_from_frames <- function(
       show_fit_stats = show_fit_stats,
       re_scale = re_scale,
       as_items = TRUE,
-      relabeled = names(column_labels)
+      relabeled = names(column_labels),
+      labels = column_labels
     ),
     # The same, with the bounds "LL" and "UL" of the intervals: the note
     # of the outputs that head them so (`.reg_bounds_note()`).
@@ -661,7 +668,8 @@ build_regression_footer_from_frames <- function(
       re_scale = re_scale,
       as_items = TRUE,
       bounds = TRUE,
-      relabeled = names(column_labels)
+      relabeled = names(column_labels),
+      labels = column_labels
     ),
     # The legend of the stars, under a table that shows a column they mark
     # (B, beta, AME: `format_cell_value()`, regression_render.R).
@@ -743,7 +751,13 @@ build_regression_footer_from_frames <- function(
         show_fit_stats = show_fit_stats,
         re_scale = re_scale,
         as_items = TRUE,
-        bounds = identical(nm, "abbreviation_items_bounds")
+        bounds = identical(nm, "abbreviation_items_bounds"),
+        # A renamed term test is defined under its label in its place.
+        relabeled = intersect(
+          names(column_labels),
+          c(.TERM_TEST_TYPES, "partial_p")
+        ),
+        labels = column_labels
       )
       p[[nm]] <- .reg_abbrevs_in_use(full, p[[nm]], text)
     }
@@ -2067,7 +2081,8 @@ build_abbreviations_footer_block_from_frames <- function(
   re_scale = "sd",
   as_items = FALSE,
   bounds = FALSE,
-  relabeled = character(0)
+  relabeled = character(0),
+  labels = NULL
 ) {
   if (!is.list(frames)) {
     frames <- list() # nocov -- every caller passes the list of frames
@@ -2239,6 +2254,44 @@ build_abbreviations_footer_block_from_frames <- function(
       term = spicy_str
     )
   }
+  # Whether a model of the table carries rows of the term test `type`.
+  has_rows <- function(type) {
+    any(vapply(
+      frames,
+      function(f) any(f$coefs$estimate_type %in% type),
+      logical(1)
+    ))
+  }
+  # The definitions of a term-test column renamed `label`: each test it
+  # shows, its symbol replaced by the label ("F (Model 2)" becomes
+  # "My F (Model 2)"), the p-value of the test for `partial_p`.
+  relabel_test <- function(tk, label) {
+    its <- switch(
+      tk,
+      partial_f = partial_f,
+      partial_chi2 = chi2,
+      c(
+        if (has_rows("partial_f")) partial_f,
+        if (has_rows("partial_chi2")) chi2
+      )
+    )
+    lapply(its, function(it) {
+      sym <- .style_header(.abbrev_registry()[[it$id]]$symbol)
+      .abbr(
+        it$id,
+        term = if (tk == "partial_p") {
+          spicy_fmt("abbrev_p_of_test", it$term)
+        } else {
+          it$term
+        },
+        symbol = if (is.null(it$symbol)) {
+          label
+        } else {
+          sub(sym, label, it$symbol, fixed = TRUE)
+        }
+      )
+    })
+  }
   f2 <- .abbr("f2", term = typed("abbrev_f2_partial"))
   eta2 <- .abbr("eta2", term = typed("abbrev_eta2_partial"))
   omega2 <- .abbr("omega2", term = typed("abbrev_omega2_partial"))
@@ -2251,6 +2304,12 @@ build_abbreviations_footer_block_from_frames <- function(
       if (tk %in% relabeled) {
         if (isTRUE(bounds) && (tk == "ci" || endsWith(tk, "_ci"))) {
           items <- c(items, ci_items[-1L])
+        }
+        # A renamed term test keeps its test and type in the note, under
+        # the user's header ("Global p = p-value of the partial F
+        # statistic (Type II)").
+        if (tk %in% c(.TERM_TEST_TYPES, "partial_p") && tk %in% names(labels)) {
+          items <- c(items, relabel_test(tk, labels[[tk]]))
         }
         next
       }
@@ -2292,6 +2351,13 @@ build_abbreviations_footer_block_from_frames <- function(
           partial_omega2_ci = c(list(omega2), ci_items),
           partial_chi2 = chi2,
           partial_f = partial_f,
+          # Its header names the test, "p (F)", "p (chi2)": the note defines
+          # the statistic of each test the table carries, its column shown
+          # or not.
+          partial_p = c(
+            if (has_rows("partial_f")) partial_f,
+            if (has_rows("partial_chi2")) chi2
+          ),
           t = chi2_lr,
           # n, n_events, p, the t or z statistic and the survival
           # estimands: N, n, p and the test statistics are never defined,
@@ -5130,6 +5196,78 @@ build_p_adjust_footer_block_from_frames <- function(
     substr(txt, 1L, at - 1L),
     labels[[kind]],
     substring(txt, at + nchar(abbr))
+  )
+}
+
+# The size of the family of term tests of a frame (`.TERM_TEST_TYPES`):
+# one test per term, however many coefficient rows repeat it.
+.term_test_family_size <- function(f) {
+  cf <- f$coefs
+  if (is.null(cf) || nrow(cf) == 0L) {
+    return(0L)
+  }
+  rows <- which(cf$estimate_type %in% .TERM_TEST_TYPES & !is.na(cf$p_value))
+  rows <- rows[!(cf$is_ref[rows] %in% TRUE)]
+  length(unique(.reg_term_test_groups(cf, rows)))
+}
+
+# The sentence of the adjustment of the term tests, when the table shows
+# their p-values (`partial_p`): a family of its own in each model, as in
+# tidy(), named by the header of its column ("p (F): p-values adjusted
+# for 3 tests (Holm method)."). Without the column, nothing is said of it.
+build_term_p_adjust_footer_block_from_frames <- function(
+  frames,
+  p_adjust,
+  show_columns = NULL,
+  column_labels = NULL
+) {
+  if (
+    identical(p_adjust, "none") ||
+      is.null(p_adjust) ||
+      !"partial_p" %in% show_columns ||
+      !is.list(frames) ||
+      length(frames) == 0L
+  ) {
+    return(NULL)
+  }
+  m <- vapply(frames, .term_test_family_size, integer(1))
+  if (all(m == 0L)) {
+    return(NULL)
+  }
+  # A table of outcomes is one family across its outcomes, as the
+  # coefficients' sentence says.
+  blocks <- frames[[1L]]$info$extras$outcome_blocks
+  sentence <- if (length(frames) == 1L && is.data.frame(blocks) && m >= 2L) {
+    spicy_fmt(
+      "note_p_adjusted_outcomes",
+      nrow(blocks),
+      m,
+      .p_adjust_method_name(p_adjust)
+    )
+  } else {
+    .p_adjust_sentence(p_adjust, m[m > 0L])
+  }
+  headers <- if ("partial_p" %in% names(column_labels)) {
+    column_labels[["partial_p"]]
+  } else {
+    p_key <- if ("p_adj" %in% show_columns) "header_p_adj" else "header_p"
+    types <- unlist(lapply(frames, function(f) f$coefs$estimate_type))
+    vapply(
+      intersect(types, .TERM_TEST_TYPES),
+      function(tt) {
+        spicy_fmt(
+          "header_partial_p",
+          spicy_str(p_key),
+          spicy_str(if (tt == "partial_chi2") "symbol_chi_sq" else "symbol_f")
+        )
+      },
+      character(1)
+    )
+  }
+  spicy_fmt(
+    "note_p_adj_column",
+    .join_and(headers),
+    paste0(tolower(substr(sentence, 1L, 1L)), substring(sentence, 2L))
   )
 }
 
