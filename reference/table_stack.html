@@ -511,7 +511,7 @@ panel per model; <code><a href="as_structured.html">as_structured()</a></code>.<
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R²          <span style="color: #9E9E9E;">│</span>   0.02                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²     <span style="color: #9E9E9E;">│</span>   0.02                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. Women: Rows with missing values removed: 18. Men: Rows with missing values removed: 19. Std. errors: classical (OLS). CI = confidence interval.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. Women: rows with missing values removed: 18. Men: rows with missing values removed: 19. Std. errors: classical (OLS). CI = confidence interval.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Panels with their own columns: the second opens with its header.</span></span></span>
 <span class="r-in"><span><span class="va">fit_bmi</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">bmi</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span></span>
@@ -548,7 +548,7 @@ panel per model; <code><a href="as_structured.html">as_structured()</a></code>.<
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (McFadden)   <span style="color: #9E9E9E;">│</span>    0.00                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 1457.7                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: the (Intercept) row estimates the baseline odds. BMI: Rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: The (Intercept) row estimates the baseline odds. BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># One panel per model.</span></span></span>
 <span class="r-in"><span><span class="fu"><a href="table_regression.html">table_regression</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>BMI <span class="op">=</span> <span class="va">fit_bmi</span>, Dentist <span class="op">=</span> <span class="va">fit_dentist</span><span class="op">)</span>,</span></span>
@@ -580,7 +580,7 @@ panel per model; <code><a href="as_structured.html">as_structured()</a></code>.<
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (McFadden)   <span style="color: #9E9E9E;">│</span>    0.00                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 1457.7                               </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. BMI: linear regression; Dentist: logistic regression. BMI: Rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. BMI: linear regression; Dentist: logistic regression. BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># A descriptive "Table 1": categorical and continuous variables by sex.</span></span></span>
 <span class="r-in"><span><span class="fu">table_stack</span><span class="op">(</span></span></span>
@@ -621,7 +621,7 @@ panel per model; <code><a href="as_structured.html">as_structured()</a></code>.<
 <span class="r-out co"><span class="r-pr">#&gt;</span>  age            <span style="color: #9E9E9E;">│</span>   50.55    620    .780 </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>                 <span style="color: #9E9E9E;">│</span>   50.32    580         </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: P-value: Pearson chi-squared test. Continuous: P-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: p-value: Pearson chi-squared test. Continuous: p-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.</span></span>
 <span class="r-in"><span></span></span>
 </code></pre></div>
     </div>

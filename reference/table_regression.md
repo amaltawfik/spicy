@@ -51,8 +51,8 @@ table_regression(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
-  ci_layout = c("split", "joined", "inline"),
-  se_layout = c("column", "inline"),
+  ci_layout = c("split", "joined", "inline", "below"),
+  se_layout = c("column", "inline", "below"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -831,18 +831,32 @@ table_regression(
     whose estimate the table does not show keeps a column, as under
     `"joined"`, with a warning.
 
+  - `"below"`: on a row of its own under its estimate, in the estimate's
+    column, `[0.98, 1.54]`, the decimal mark of its lower bound under
+    the estimate's, in the console and in `tinytable`, `gt`, `flextable`
+    and `word`, whose cells are centered and padded with figure spaces.
+    `excel` aligns the cells of the column to the right, so there the
+    mark of a row below does not fall under the estimate's. The note
+    names the brackets that hold the intervals. The row has no label; a
+    model without the term leaves its cell blank, and a reference level,
+    a factor header, a row of `add_rows` and a fit statistic take no
+    such row. An interval whose estimate the table does not show keeps a
+    column, as under `"joined"`, with a warning.
+
   The console prints the interval in one column under `"split"` and
   `"joined"`. The cells of `"joined"` and `"inline"` are text in every
-  output: for numbers, keep `"split"` or use
+  output. So are the rows of `"below"`, but `excel` keeps the estimate
+  above them a number when it carries no stars. For numbers, keep
+  `"split"` or use
   [tidy()](https://amaltawfik.github.io/spicy/reference/tidy.spicy_regression_table.md).
   `output = "long"`, `tidy()` and
   [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
   keep the two bounds as numbers. Set on a table that shows no interval,
   it is ignored with a warning. In
   [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md),
-  a `"joined"` or `"inline"` panel under a `"split"` one gets its own
-  header row and its columns are matched by position, as for any panels
-  whose columns differ.
+  a panel laid out otherwise than a `"split"` one gets its own header
+  row and its columns are matched by position, as for any panels whose
+  columns differ.
 
 - se_layout:
 
@@ -860,10 +874,23 @@ table_regression(
     A standard error whose estimate the table does not show keeps its
     column, with a warning.
 
-  The stars of `stars` follow the estimate. A reference level or an
-  aliased coefficient keeps its dash alone, and an undefined SE or
-  interval after a number leaves its place blank. Set on a table that
-  shows no standard error, it is ignored with a warning.
+  - `"below"`: between parentheses on a row of its own under its
+    estimate, in the estimate's column, `(0.11)`, its decimal mark under
+    the estimate's, as `ci_layout = "below"` sets an interval (except in
+    `excel`, which aligns the column to the right, the estimate a number
+    when it has no stars and the row below text); the note says so
+    ("Standard errors in parentheses."). With `ci_layout = "below"`, the
+    interval takes the row under it.
+
+  `se_layout` and `ci_layout` are independent: the cell of the estimate
+  takes what is `"inline"`, and each statistic `"below"` adds its row,
+  the standard error before the interval. The stars of `stars` follow
+  the estimate, never a row below it. A reference level or an aliased
+  coefficient keeps its dash alone, and an undefined SE or interval
+  leaves its place blank. In `data.frame`, the rows below an estimate
+  keep its `variable` and `level`, with an empty `label`, and their
+  `.row_role` is `"below_se"` or `"below_ci"`. Set on a table that shows
+  no standard error, it is ignored with a warning.
 
 - add_rows:
 
@@ -1061,7 +1088,10 @@ table_regression(
   set as the interval of `ci_layout = "joined"` is under the same
   `align`: its parts aligned in every output under `"decimal"`, in the
   rich outputs only under `"center"` and `"right"`, where the console
-  sets them one after the other.
+  sets them one after the other. So is a statistic on a row below its
+  estimate (`"below"`): aligned on the estimate's decimal mark under
+  `"decimal"` in every output but `excel`, in the rich outputs only
+  under the other two.
 
 - padding:
 
@@ -2606,6 +2636,33 @@ table_regression(fit, se_layout = "inline", ci_layout = "inline")
 #>  Adj. R²         │    0.02                              
 #> 
 #> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
+table_regression(fit, se_layout = "below", ci_layout = "below")
+#> Linear regression: wellbeing_score
+#> 
+#>  Variable        │        B           p   
+#> ─────────────────┼────────────────────────
+#>  (Intercept)     │   65.20          <.001 
+#>                  │   (1.66)               
+#>                  │  [61.95, 68.45]        
+#>  age             │    0.05           .130 
+#>                  │   (0.03)               
+#>                  │  [-0.01,  0.11]        
+#>  sex:            │                        
+#>    Female (ref.) │     –             –    
+#>    Male          │    3.86          <.001 
+#>                  │   (0.91)               
+#>                  │  [ 2.08,  5.63]        
+#>  smoking:        │                        
+#>    No (ref.)     │     –             –    
+#>    Yes           │   -1.72           .121 
+#>                  │   (1.11)               
+#>                  │  [-3.89,  0.45]        
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n               │ 1175                   
+#>  R²              │    0.02                
+#>  Adj. R²         │    0.02                
+#> 
+#> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). Standard errors in parentheses. 95% CIs in brackets. CI = confidence interval.
 
 # \donttest{
 # Standardized coefficients (beta) injected next to B. "refit"
@@ -2934,7 +2991,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R²              │    0.02              
 #>  Adj. R²         │    0.02              
 #> 
-#> Note. Linear regression models. Rows with missing values removed: 25. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: t distribution with cluster-robust Satterthwaite df.
+#> Note. Linear regression models. Rows with missing values removed: 25. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: p-values: t distribution with cluster-robust Satterthwaite df.
 # }
 
 # ---- Tidy long format for downstream pipelines -------------------

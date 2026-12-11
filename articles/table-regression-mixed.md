@@ -287,7 +287,7 @@ table_regression(list(OLS = ols, Multilevel = m_ri),
 #>  AIC                    │ 47103.9                46653.2               
 #>  BIC                    │ 47124.6                46680.7               
 #> 
-#> Note. OLS: linear regression; Multilevel: linear mixed-effects regression. Std. errors: OLS: classical (OLS), Multilevel: classical (model-based). Multilevel: P-values: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 458.92, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. OLS: linear regression; Multilevel: linear mixed-effects regression. Std. errors: OLS: classical (OLS), Multilevel: classical (model-based). Multilevel: p-values: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 458.92, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the two columns against each other, five things change:
@@ -766,7 +766,7 @@ table_regression(
 #>  AIC                             │ 1794.5                1755.6               
 #>  BIC                             │ 1807.2                1774.8               
 #> 
-#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Intercept only: Random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. + random slope: Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Intercept only: random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p < .001. + random slope: random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 **What is — and is not — being tested here.** Each footer’s
@@ -920,7 +920,7 @@ table_regression(
 #>  AIC                    │ 9890.8                9884.6                
 #>  BIC                    │ 9916.2                9915.1                
 #> 
-#> Note. Linear mixed-effects regression models. Within-between: Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Within-between: singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Rows with missing values removed: 12. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Naive: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.03, p = .431. Within-between: random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 Reading the table:
@@ -1295,7 +1295,7 @@ table_regression(
 #>  BIC                     │    –                          464.1                        
 #>  Max cluster size        │   4                              –                         
 #> 
-#> Note. Population-averaged: population-averaged logistic regression (GEE); Subject-specific: logistic mixed-effects regression. GEE working correlation: exchangeable (alpha = 0.36). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: Population-averaged: robust sandwich (GEE), clusters by subject; Subject-specific: classical (Fisher information). Subject-specific: P-values and CIs: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 58.15, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Population-averaged: population-averaged logistic regression (GEE); Subject-specific: logistic mixed-effects regression. GEE working correlation: exchangeable (alpha = 0.36). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: Population-averaged: robust sandwich (GEE), clusters by subject; Subject-specific: classical (Fisher information). Subject-specific: p-values and CIs: normal distribution, large-sample approximation. Random effects (ML): LR test vs logistic regression, χ̄²(1) = 58.15, p < .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 ```
 
 The active-treatment odds ratio is the same effect asked two ways: the

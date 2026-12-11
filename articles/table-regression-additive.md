@@ -850,7 +850,7 @@ table_regression(list(OLS = fit_ols, Heckman = fit_ml),
 #>  R²                      │   0.12             –                               
 #>  Adj. R²                 │   0.12             –                               
 #> 
-#> Note. OLS: linear regression; Heckman: Heckman selection model. Heckman: Outcome observed for 428 of 753. Std. errors: OLS: classical (OLS), Heckman: classical (Fisher information). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors.
+#> Note. OLS: linear regression; Heckman: Heckman selection model. Heckman: outcome observed for 428 of 753. Std. errors: OLS: classical (OLS), Heckman: classical (Fisher information). Error terms: σ, standard deviation of the outcome error; ρ, correlation of the selection and outcome errors.
 ```
 
 A year of education is worth 0.48 by least squares on the women who work

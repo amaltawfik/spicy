@@ -219,7 +219,7 @@ table_regression(
 #>  Adj. R²     │    0.71                    –                 
 #>  AIC         │ 2002.9                 2004.7                
 #> 
-#> Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. lm(weights = pw): Weights: pw. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. lm(weights = pw): linear regression; svyglm(design): survey-weighted linear regression. svyglm(design): design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. lm(weights = pw): weights: pw. AIC of a design-based fit: design-based AIC (dAIC), not comparable with the likelihood AIC of the other models. Std. errors: lm(weights = pw): classical (OLS), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 The two columns of coefficients are identical. The standard error of the
@@ -280,7 +280,7 @@ table_regression(
 #>  Weighted n        │ 7846                  255345910                 
 #>  AIC               │     –                      5166.0               
 #> 
-#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): Design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. glm(weights = ): Weights: w. AIC of a design-based fit: design-based AIC (dAIC). svyglm(design): Rows with missing values removed: 745. Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
+#> Note. glm(weights = ): quasi-binomial regression; svyglm(design): survey-weighted logistic regression. svyglm(design): design: stratified (SDMVSTRA), cluster (SDMVPSU), 31 PSUs; 9 residual degrees of freedom. glm(weights = ): weights: w. AIC of a design-based fit: design-based AIC (dAIC). svyglm(design): rows with missing values removed: 745. Std. errors: glm(weights = ): classical (Fisher information), svyglm(design): design-based (Taylor linearization). AIC = Akaike information criterion.
 ```
 
 ``` r
@@ -756,7 +756,7 @@ table_regression(
 #>  Weighted n  │ 6194                             
 #>  AIC         │ 2007.1                           
 #> 
-#> Note. Survey-weighted linear regression models. Linearization: Design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): Design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Survey-weighted linear regression models. Linearization: design: cluster (dnum), 15 PSUs, with finite population correction; 11 residual degrees of freedom. Jackknife (JK1): design: replicate weights (JK1), 15 replicates; 11 residual degrees of freedom. AIC of a design-based fit: design-based AIC (dAIC). Std. errors: Linearization: design-based (Taylor linearization); Jackknife (JK1): design-based (replicate weights, JK1). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The note names the design of each model: the PSUs of the linearization,

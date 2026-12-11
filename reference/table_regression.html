@@ -166,8 +166,8 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <span>  reference_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  show_fit_stats <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  fit_stats_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"first_col"</span>, <span class="st">"merged"</span>, <span class="st">"note"</span><span class="op">)</span>,</span>
-<span>  ci_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"split"</span>, <span class="st">"joined"</span>, <span class="st">"inline"</span><span class="op">)</span>,</span>
-<span>  se_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"column"</span>, <span class="st">"inline"</span><span class="op">)</span>,</span>
+<span>  ci_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"split"</span>, <span class="st">"joined"</span>, <span class="st">"inline"</span>, <span class="st">"below"</span><span class="op">)</span>,</span>
+<span>  se_layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"column"</span>, <span class="st">"inline"</span>, <span class="st">"below"</span><span class="op">)</span>,</span>
 <span>  add_rows <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  layout <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"columns"</span>, <span class="st">"stacked"</span><span class="op">)</span>,</span>
 <span>  show_re <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -887,15 +887,29 @@ output, the console included. The cell is text in <code>excel</code> and in
 <code>data.frame</code>, whose column is named after its header. An interval
 whose estimate the table does not show keeps a column, as under
 <code>"joined"</code>, with a warning.</p></li>
+<li><p><code>"below"</code>: on a row of its own under its estimate, in the
+estimate's column, <code>[0.98, 1.54]</code>, the decimal mark of its lower
+bound under the estimate's, in the console and in <code>tinytable</code>,
+<code>gt</code>, <code>flextable</code> and <code>word</code>, whose cells are centered and padded
+with figure spaces. <code>excel</code> aligns the cells of the column to the
+right, so there the mark of a row below does not fall under the
+estimate's. The note names the brackets that hold the intervals.
+The row has no label; a model without the term leaves its cell
+blank, and a reference level, a factor header, a row of
+<code>add_rows</code> and a fit statistic take no such row. An interval whose
+estimate the table does not show keeps a column, as under
+<code>"joined"</code>, with a warning.</p></li>
 </ul><p>The console prints the interval in one column under <code>"split"</code> and
 <code>"joined"</code>. The cells of <code>"joined"</code> and <code>"inline"</code> are text in every
-output: for numbers, keep <code>"split"</code> or use
-<a href="tidy.spicy_regression_table.html">tidy()</a>. <code>output = "long"</code>, <code>tidy()</code>
-and <code><a href="as_structured.html">as_structured()</a></code> keep the two bounds as numbers. Set on a table
-that shows no interval, it is ignored with a warning. In
-<code><a href="table_stack.html">table_stack()</a></code>, a <code>"joined"</code> or <code>"inline"</code> panel under a <code>"split"</code>
-one gets its own header row and its columns are matched by position,
-as for any panels whose columns differ.</p></dd>
+output. So are the rows of <code>"below"</code>, but <code>excel</code> keeps the estimate
+above them a number when it carries no stars. For numbers, keep
+<code>"split"</code> or use <a href="tidy.spicy_regression_table.html">tidy()</a>.
+<code>output = "long"</code>, <code>tidy()</code> and <code><a href="as_structured.html">as_structured()</a></code> keep the two bounds
+as numbers. Set on a table that shows no interval, it is ignored with
+a warning. In
+<code><a href="table_stack.html">table_stack()</a></code>, a panel laid out otherwise than a <code>"split"</code> one
+gets its own header row and its columns are matched by position, as
+for any panels whose columns differ.</p></dd>
 
 
 <dt id="arg-se-layout">se_layout<a class="anchor" aria-label="anchor" href="#arg-se-layout"></a></dt>
@@ -909,10 +923,22 @@ in <code>excel</code> and <code>data.frame</code>: for numbers, keep <code>"colu
 <a href="tidy.spicy_regression_table.html">tidy()</a>. A standard error whose
 estimate the table does not show keeps its column, with a
 warning.</p></li>
-</ul><p>The stars of <code>stars</code> follow the estimate. A reference level or an
-aliased coefficient keeps its dash alone, and an undefined SE or
-interval after a number leaves its place blank. Set on a table that
-shows no standard error, it is ignored with a warning.</p></dd>
+<li><p><code>"below"</code>: between parentheses on a row of its own under its
+estimate, in the estimate's column, <code>(0.11)</code>, its decimal mark
+under the estimate's, as <code>ci_layout = "below"</code> sets an interval
+(except in <code>excel</code>, which aligns the column to the right, the
+estimate a number when it has no stars and the row below text);
+the note says so ("Standard errors in parentheses."). With
+<code>ci_layout = "below"</code>, the interval takes the row under it.</p></li>
+</ul><p><code>se_layout</code> and <code>ci_layout</code> are independent: the cell of the estimate
+takes what is <code>"inline"</code>, and each statistic <code>"below"</code> adds its row,
+the standard error before the interval. The stars of <code>stars</code> follow
+the estimate, never a row below it. A reference level or an aliased
+coefficient keeps its dash alone, and an undefined SE or interval
+leaves its place blank. In <code>data.frame</code>, the rows below an estimate
+keep its <code>variable</code> and <code>level</code>, with an empty <code>label</code>, and their
+<code>.row_role</code> is <code>"below_se"</code> or <code>"below_ci"</code>. Set on a table that shows
+no standard error, it is ignored with a warning.</p></dd>
 
 
 <dt id="arg-add-rows">add_rows<a class="anchor" aria-label="anchor" href="#arg-add-rows"></a></dt>
@@ -1111,7 +1137,9 @@ numeric column. A cell that holds its estimate's SE or interval
 <code>ci_layout = "joined"</code> is under the same <code>align</code>: its parts aligned
 in every output under <code>"decimal"</code>, in the rich outputs only under
 <code>"center"</code> and <code>"right"</code>, where the console sets them one after the
-other.</p></dd>
+other. So is a statistic on a row below its estimate (<code>"below"</code>):
+aligned on the estimate's decimal mark under <code>"decimal"</code> in every
+output but <code>excel</code>, in the rich outputs only under the other two.</p></dd>
 
 
 <dt id="arg-padding">padding<a class="anchor" aria-label="anchor" href="#arg-padding"></a></dt>
@@ -2416,6 +2444,33 @@ broom integration:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.</span></span>
+<span class="r-in"><span><span class="fu">table_regression</span><span class="op">(</span><span class="va">fit</span>, se_layout <span class="op">=</span> <span class="st">"below"</span>, ci_layout <span class="op">=</span> <span class="st">"below"</span><span class="op">)</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Variable        <span style="color: #9E9E9E;">│</span>        B           p   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">─────────────────┼────────────────────────</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  (Intercept)     <span style="color: #9E9E9E;">│</span>   65.20          &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>   (1.66)               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>  [61.95, 68.45]        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  age             <span style="color: #9E9E9E;">│</span>    0.05           .130 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>   (0.03)               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>  [-0.01,  0.11]        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  sex:            <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Female (ref.) <span style="color: #9E9E9E;">│</span>     –             –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Male          <span style="color: #9E9E9E;">│</span>    3.86          &lt;.001 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>   (0.91)               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>  [ 2.08,  5.63]        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  smoking:        <span style="color: #9E9E9E;">│</span>                        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    No (ref.)     <span style="color: #9E9E9E;">│</span>     –             –    </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    Yes           <span style="color: #9E9E9E;">│</span>   -1.72           .121 </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>   (1.11)               </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                  <span style="color: #9E9E9E;">│</span>  [-3.89,  0.45]        </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  n               <span style="color: #9E9E9E;">│</span> 1175                   </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  R²              <span style="color: #9E9E9E;">│</span>    0.02                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> </span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). Standard errors in parentheses. 95% CIs in brackets. CI = confidence interval.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="co"># Standardized coefficients (beta) injected next to B. "refit"</span></span></span>
@@ -2744,7 +2799,7 @@ broom integration:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R²              <span style="color: #9E9E9E;">│</span>    0.02              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02              </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. Rows with missing values removed: 25. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: P-values: t distribution with cluster-robust Satterthwaite df.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Linear regression models. Rows with missing values removed: 25. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR2: cluster-robust (CR2), clusters by region. CR2: p-values: t distribution with cluster-robust Satterthwaite df.</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># ---- Tidy long format for downstream pipelines -------------------</span></span></span>

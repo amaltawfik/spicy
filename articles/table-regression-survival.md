@@ -381,7 +381,7 @@ table_regression(list(cx0, cx), nested = TRUE, exponentiate = TRUE,
 #>  Δχ²           │     –             16.78 (1)        
 #>  p (change)    │     –              <.001           
 #> 
-#> Note. Cox proportional hazards regression models. Model 1: Concordance C = 0.60 (SE = 0.03). Model 2: Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.
+#> Note. Cox proportional hazards regression models. Model 1: concordance C = 0.60 (SE = 0.03). Model 2: concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.
 ```
 
 Adding `ph.ecog` buys a chi-squared change of 16.78 on one degree of

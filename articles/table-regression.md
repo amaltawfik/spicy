@@ -474,7 +474,7 @@ table_regression(list(m_wellbeing, m_bmi))
 #>  R²              │    0.02                  0.02              
 #>  Adj. R²         │    0.02                  0.02              
 #> 
-#> Note. Linear regression models. Model 1: Rows with missing values removed: 25. Model 2: Rows with missing values removed: 37. Std. errors: classical (OLS).
+#> Note. Linear regression models. Model 1: rows with missing values removed: 25. Model 2: rows with missing values removed: 37. Std. errors: classical (OLS).
 ```
 
 When all models share the same DV, the DV appears in the title. Use a
@@ -534,7 +534,7 @@ table_regression(
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression models. Wellbeing: Rows with missing values removed: 25. BMI: Rows with missing values removed: 37. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Wellbeing: rows with missing values removed: 25. BMI: rows with missing values removed: 37. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
@@ -583,7 +583,7 @@ table_stack(
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1421.8                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: the (Intercept) row estimates the baseline odds. BMI: Rows with missing values removed: 37. Dentist: Rows with missing values removed: 25. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: The (Intercept) row estimates the baseline odds. BMI: rows with missing values removed: 37. Dentist: rows with missing values removed: 25. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The notes of the panels are merged as the note of the same models side
@@ -650,7 +650,7 @@ table_regression_uv(sh, outcome = smoking,
 #>  R² (McFadden)            │    0.02                      
 #>  AIC                      │ 1200.9                       
 #> 
-#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: Rows with missing values removed: 25. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: rows with missing values removed: 25. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 Reading it: each *Univariable* row is its own simple logistic regression

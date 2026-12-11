@@ -357,8 +357,9 @@ averaged over its random effects.
   `-0.00`. The bound of an interval keeps its sign.
 
 - [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
-  reads contract version 5, which adds the row role `"added"`, and
-  refuses a view built by an older spicy.
+  reads contract version 5, which adds the row roles `"added"`,
+  `"below_se"`, and `"below_ci"`, and refuses a view built by an older
+  spicy.
 
 #### Titles, notes, and headers
 
@@ -393,6 +394,10 @@ averaged over its random effects.
 - “Missing values removed” gives each count before its label, “22 for
   Height (cm), 3 for Sex.”, and no longer counts rows already out of the
   table (a missing `by`, a missing or zero weight).
+
+- After the name of a model, a sentence of the note starts in lower
+  case: “Crude: concordance C = 0.55 (SE = 0.03).” A proper name and an
+  acronym keep their capital, as does a complete sentence in English.
 
 - Notes, titles, and headers set a no-break space around “=”, “\<”, and
   “\>” (“N = 159”, “p \< .05”). Code that searches a note for `"N = "`
@@ -506,7 +511,9 @@ output may still change.
   interval in one cell, “\[0.98, 1.54\]”, in every output. `"inline"`
   puts it in the cell of its estimate, and `se_layout = "inline"` the
   standard error: “0.52 (0.11) \[0.30, 0.74\]” under “B (SE) \[95%
-  CI\]”. These cells are text.
+  CI\]”. `"below"` sets each on a row of its own under the estimate,
+  “(0.11)” then “\[0.30, 0.74\]”, and the note names what the
+  parentheses and the brackets hold. These cells are text.
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html),
   `output = "long"`, and
   [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
@@ -791,6 +798,9 @@ output may still change.
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   uses a fixed layout, so that LibreOffice places “95% CI” over its two
   columns.
+
+- Under `digits = 0`, an estimate with its stars stays aligned with the
+  others in the rich outputs.
 
 - In the rich outputs of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),

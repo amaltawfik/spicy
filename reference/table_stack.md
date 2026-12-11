@@ -440,7 +440,7 @@ table_stack(
 #>  R²          │   0.02                              
 #>  Adj. R²     │   0.02                              
 #> 
-#> Note. Linear regression models. Women: Rows with missing values removed: 18. Men: Rows with missing values removed: 19. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Women: rows with missing values removed: 18. Men: rows with missing values removed: 19. Std. errors: classical (OLS). CI = confidence interval.
 
 # Panels with their own columns: the second opens with its header.
 fit_bmi <- lm(bmi ~ age + sex, data = sochealth)
@@ -477,7 +477,7 @@ table_stack(
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1457.7                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: the (Intercept) row estimates the baseline odds. BMI: Rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: The (Intercept) row estimates the baseline odds. BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 
 # One panel per model.
 table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
@@ -509,7 +509,7 @@ table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1457.7                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. BMI: Rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. BMI: linear regression; Dentist: logistic regression. BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
 
 # A descriptive "Table 1": categorical and continuous variables by sex.
 table_stack(
@@ -550,5 +550,5 @@ table_stack(
 #>  age            │   50.55    620    .780 
 #>                 │   50.32    580         
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: P-value: Pearson chi-squared test. Continuous: P-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: p-value: Pearson chi-squared test. Continuous: p-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
 ```

@@ -680,7 +680,7 @@ table_regression(
 #>  R² (Nagelkerke) │   0.45                 0.44              
 #>  AIC             │ 480.7                479.6               
 #> 
-#> Note. Logistic regression models. PMLE: Penalized estimates (penalty: 2). Fit statistics of the penalized model: log-likelihood without the penalty term, effective degrees of freedom. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
+#> Note. Logistic regression models. PMLE: penalized estimates (penalty: 2). Fit statistics of the penalized model: log-likelihood without the penalty term, effective degrees of freedom. Std. errors: classical (Fisher information). AIC = Akaike information criterion.
 ```
 
 The penalty chosen is 2. The second column holds the penalized maximum

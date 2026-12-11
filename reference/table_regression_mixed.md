@@ -603,6 +603,6 @@ if (requireNamespace("lme4", quietly = TRUE)) {
 #>  Δχ²                     │     –                  116.46 (1)              
 #>  p (change)              │     –                    <.001                 
 #> 
-#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: normal distribution, large-sample approximation. Model 1: Random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p < .001. Model 2: Random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
+#> Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: normal distribution, large-sample approximation. Model 1: random effects (ML): LR test vs linear regression, χ̄²(1) = 50.51, p < .001. Model 2: random effects (ML): LR test vs linear regression, χ̄²(1) = 106.21, p < .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.
 # }
 ```

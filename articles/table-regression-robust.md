@@ -233,7 +233,7 @@ table_regression(
 #>  R²          │   0.09                               0.09                            
 #>  Adj. R²     │   0.09                               0.09                            
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR1: cluster-robust (CR1), clusters by state; CR2: cluster-robust (CR2), clusters by state. CR1, CR2: P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS); HC3: heteroskedasticity-robust (HC3); CR1: cluster-robust (CR1), clusters by state; CR2: cluster-robust (CR2), clusters by state. CR1, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 ```
 
 The coefficient of the beer tax keeps its value, and its p-value moves
@@ -345,7 +345,7 @@ table_regression(
 #>  R²            │    0.30                                      0.30                                 
 #>  Adj. R²       │    0.30                                      0.30                                 
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 ```
 
 For the wage gap of African-American men, the three clustered columns
@@ -394,7 +394,7 @@ table_regression(
 #>  R² (McFadden) │     0.23                         0.23                         0.23                    
 #>  AIC           │ 17931.8                      17931.8                      17931.8                     
 #> 
-#> Note. Poisson regression models. Offset: log(pop). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust (CR1), clusters by state. Satterthwaite: P-values: t distribution with cluster-robust Satterthwaite df. Normal: P-values: normal distribution (set in `df`). t(G - 1): P-values: t distribution with G − 1 = 47 df (set in `df`). IRR = incidence rate ratio; AIC = Akaike information criterion.
+#> Note. Poisson regression models. Offset: log(pop). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust (CR1), clusters by state. Satterthwaite: p-values: t distribution with cluster-robust Satterthwaite df. Normal: p-values: normal distribution (set in `df`). t(G - 1): p-values: t distribution with G − 1 = 47 df (set in `df`). IRR = incidence rate ratio; AIC = Akaike information criterion.
 ```
 
 The three columns share the rate ratio and its standard error. The
@@ -545,7 +545,7 @@ table_regression(
 #>  R² (McFadden) │    0.32                                    0.32                                
 #>  AIC           │ 1541.0                                  1541.0                                 
 #> 
-#> Note. Logistic regression models. Std. errors: cluster-robust (CR1), clusters by school_id. Normal: P-values and CIs: normal distribution (set in `df`). Satterthwaite: AME inference: t distribution with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: cluster-robust (CR1), clusters by school_id. Normal: p-values and CIs: normal distribution (set in `df`). Satterthwaite: AME inference: t distribution with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The estimate and the standard error are those of the first table. The
@@ -757,7 +757,7 @@ table_regression(
 #>  R² (within)    │     –                                       0.04                                
 #>  AIC            │ -118.1                                   -118.1                                 
 #> 
-#> Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: P-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 fixest counts fewer parameters than Stata’s formula applied to the
