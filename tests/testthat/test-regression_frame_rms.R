@@ -1636,13 +1636,17 @@ test_that("an rms interaction takes lm's spelling and its twin's row", {
     x <- x[x$term %in% ia, ]
     expect_identical(nrow(x), 2L * length(ia), info = nm)
     expect_false(anyNA(x$estimate), info = nm)
-    # labels takes lm's name.
+    # labels takes lm's name. The row of an interaction a factor enters
+    # is a level row under the header of its term: its label is display
+    # text, read off the printed table.
     lab <- table_regression(
       f,
-      labels = stats::setNames("Interaction", ia[[1L]]),
-      output = "data.frame"
+      labels = stats::setNames("Interaction", ia[[1L]])
     )
-    expect_true("Interaction" %in% unlist(lab), info = nm)
+    expect_true(
+      any(grepl("^ +Interaction ", capture.output(print(lab)))),
+      info = nm
+    )
     if (nm %in% c("factor_factor", "numeric_factor")) {
       # The robust SE of those rows are robcov's, looked up by rms's name.
       fr <- as_regression_frame(f, vcov = "CR0", cluster = d$id)$coefs
