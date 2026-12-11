@@ -262,9 +262,11 @@ test_that("log(), sqrt() and I() terms of rms fits take the name of their lm twi
   skip_if_not_installed("survival")
   d <- rmsfx_data()
   d$a <- runif(nrow(d), 20, 70)
+  # The rows that carry an estimate: a coefficient, or a level under the
+  # header of its factor or of its interaction.
   rows <- function(models, ...) {
     tbl <- table_regression(models, ..., output = "data.frame")
-    tbl[tbl$.row_role == "coef", ]
+    tbl[tbl$.row_role %in% c("coef", "level"), ]
   }
   f <- yb ~ log(w) * sex + x1 + I(a^2)
   tbl <- rows(
@@ -277,8 +279,10 @@ test_that("log(), sqrt() and I() terms of rms fits take the name of their lm twi
   )
   expect_identical(
     tbl$variable[tbl$level %in% NA],
-    c("(Intercept)", "log(w)", "x1", "I(a^2)", "log(w):sexm", "a")
+    c("(Intercept)", "log(w)", "x1", "I(a^2)", "a")
   )
+  # The interaction with a factor is a level row under its own header.
+  expect_identical(tbl$level[tbl$variable %in% "log(w):sex"], "log(w):sexm")
   # The three columns fill the same rows, the AME of w on the log(w) row.
   for (col in c("lrm: B", "Glm: B", "lrm: AME", "Glm: AME")) {
     expect_equal(tbl[[col]], tbl[[sub("^[^:]+", "glm", col)]], tolerance = 1e-6)
@@ -319,10 +323,8 @@ test_that("log(), sqrt() and I() terms of rms fits take the name of their lm twi
     exponentiate = TRUE,
     show_columns = "b"
   )
-  expect_identical(
-    tbl$variable[tbl$level %in% NA],
-    c("log(w)", "log(w):sexm")
-  )
+  expect_identical(tbl$variable[tbl$level %in% NA], "log(w)")
+  expect_identical(tbl$level[tbl$variable %in% "log(w):sex"], "log(w):sexm")
   expect_equal(tbl[["cph: HR"]], tbl[["coxph: HR"]], tolerance = 1e-4)
 })
 
@@ -330,10 +332,16 @@ test_that("keep, drop and labels take the formula's spelling of a transformed rm
   skip_if_not_installed("rms")
   d <- rmsfx_data()
   m <- rms::lrm(yb ~ log(w) * sex + x1, data = d)
+  # The names of the rows that carry an estimate: a coefficient by its
+  # variable, a level (of a factor, of an interaction) by its level.
   kept <- function(...) {
     tbl <- table_regression(m, ..., show_columns = "b", output = "data.frame")
-    tbl$variable[tbl$.row_role == "coef"]
+    c(
+      tbl$variable[tbl$.row_role == "coef"],
+      tbl$level[tbl$.row_role == "level"]
+    )
   }
+  expect_true("log(w):sexm" %in% kept())
   expect_identical(
     setdiff(kept(keep = "^log\\(w\\)$"), "(Intercept)"),
     "log(w)"
