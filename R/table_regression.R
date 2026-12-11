@@ -1419,16 +1419,24 @@
 #'       `data.frame`, whose column is named after its header. An interval
 #'       whose estimate the table does not show keeps a column, as under
 #'       `"joined"`, with a warning.
+#'     \item `"below"`: on a row of its own under its estimate, in the
+#'       estimate's column, `[0.98, 1.54]`, the decimal mark of its lower
+#'       bound under the estimate's, in every output, the console included.
+#'       The note names the brackets that hold the intervals. The row has
+#'       no label; a model without the term leaves its cell blank, and a
+#'       reference level, a factor header, a row of `add_rows` and a fit
+#'       statistic take no such row. An interval whose estimate the table
+#'       does not show keeps a column, as under `"joined"`, with a warning.
 #'   }
 #'   The console prints the interval in one column under `"split"` and
-#'   `"joined"`. The cells of `"joined"` and `"inline"` are text in every
-#'   output: for numbers, keep `"split"` or use
+#'   `"joined"`. The cells of `"joined"`, `"inline"` and `"below"` are text
+#'   in every output: for numbers, keep `"split"` or use
 #'   [tidy()][tidy.spicy_regression_table]. `output = "long"`, `tidy()`
 #'   and [as_structured()] keep the two bounds as numbers. Set on a table
 #'   that shows no interval, it is ignored with a warning. In
-#'   [table_stack()], a `"joined"` or `"inline"` panel under a `"split"`
-#'   one gets its own header row and its columns are matched by position,
-#'   as for any panels whose columns differ.
+#'   [table_stack()], a panel laid out otherwise than a `"split"` one
+#'   gets its own header row and its columns are matched by position, as
+#'   for any panels whose columns differ.
 #' @param se_layout How a standard error is set out (`se`, `ame_se`,
 #'   `rmst_se`, `risk_diff_se`):
 #'   \itemize{
@@ -1441,11 +1449,21 @@
 #'       [tidy()][tidy.spicy_regression_table]. A standard error whose
 #'       estimate the table does not show keeps its column, with a
 #'       warning.
+#'     \item `"below"`: between parentheses on a row of its own under its
+#'       estimate, in the estimate's column, `(0.11)`, its decimal mark
+#'       under the estimate's, as `ci_layout = "below"` sets an interval;
+#'       the note says so ("Standard errors in parentheses."). With
+#'       `ci_layout = "below"`, the interval takes the row under it.
 #'   }
-#'   The stars of `stars` follow the estimate. A reference level or an
-#'   aliased coefficient keeps its dash alone, and an undefined SE or
-#'   interval after a number leaves its place blank. Set on a table that
-#'   shows no standard error, it is ignored with a warning.
+#'   `se_layout` and `ci_layout` are independent: the cell of the estimate
+#'   takes what is `"inline"`, and each statistic `"below"` adds its row,
+#'   the standard error before the interval. The stars of `stars` follow
+#'   the estimate, never a row below it. A reference level or an aliased
+#'   coefficient keeps its dash alone, and an undefined SE or interval
+#'   leaves its place blank. In `data.frame`, the rows below an estimate
+#'   keep its `variable` and `level`, with an empty `label`, and their
+#'   `.row_role` is `"below_se"` or `"below_ci"`. Set on a table that shows
+#'   no standard error, it is ignored with a warning.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block
 #'   when they go to the note): the first column holds the label of each
@@ -1593,7 +1611,9 @@
 #'   `ci_layout = "joined"` is under the same `align`: its parts aligned
 #'   in every output under `"decimal"`, in the rich outputs only under
 #'   `"center"` and `"right"`, where the console sets them one after the
-#'   other.
+#'   other. So is a statistic on a row below its estimate (`"below"`):
+#'   aligned on the estimate's decimal mark in every output under
+#'   `"decimal"`, in the rich outputs only under the other two.
 #' @param padding Non-negative integer giving the extra characters
 #'   added to each data column's auto-computed width when the
 #'   default `print` method renders the table. Default `0L`
@@ -1868,6 +1888,7 @@
 #'
 #' # The SE and the interval in the cell of the estimate.
 #' table_regression(fit, se_layout = "inline", ci_layout = "inline")
+#' table_regression(fit, se_layout = "below", ci_layout = "below")
 #'
 #' \donttest{
 #' # Standardized coefficients (beta) injected next to B. "refit"
@@ -2180,8 +2201,8 @@ table_regression <- function(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
-  ci_layout = c("split", "joined", "inline"),
-  se_layout = c("column", "inline"),
+  ci_layout = c("split", "joined", "inline", "below"),
+  se_layout = c("column", "inline", "below"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -4809,6 +4830,22 @@ table_regression <- function(
   if (!identical(ci_layout, "split")) {
     footer_parts$abbreviation_items_bounds <- footer_parts$abbreviation_items
   }
+  # The statistics set under their estimates (`"below"`) are named with
+  # the sign that holds them, after the sentence of the standard errors.
+  footer_parts$inference <- c(
+    build_below_footer_block(
+      show_columns,
+      se_layout,
+      ci_layout,
+      spicy_fmt(
+        "header_ci_spanner",
+        .ci_pct_display(ci_level, decimal_mark),
+        spicy_str(.reg_ci_label_key(frames))
+      ),
+      fit_only = fit_only
+    ),
+    footer_parts$inference
+  )
   footer_main <- .compose_note_parts(footer_parts)
 
   # "none" + flat: silent information loss flag. Inform-level

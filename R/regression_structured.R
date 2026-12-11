@@ -40,6 +40,10 @@
 #                                   #                "outcome" | "vc" |
 #                                   #                "added" (a row of
 #                                   #                `add_rows`, v5) |
+#                                   #                "below_se" |
+#                                   #                "below_ci" (the SE
+#                                   #                or interval under
+#                                   #                an estimate, v5) |
 #                                   #                "summary" | "group" |
 #                                   #                "missing" | "none" |
 #                                   #                "total" (the last
@@ -147,6 +151,12 @@
 #           se_brackets, brackets,  # the cell, the columns it takes
 #           sep                     # (which stay numbers here) and the
 #         )                         # delimiters of the style.
+#         below = NULL | list(      # regression, an estimate whose SE or
+#           se = NULL | chr,        # interval the rows below it print
+#           ci = NULL | chr(2),     # (`se_layout`, `ci_layout =
+#           se_brackets, brackets,  # "below"`): the columns (numbers
+#           sep                     # here) and the delimiters.
+#         )
 #       ),
 #       ...
 #     ),
@@ -176,6 +186,9 @@
 #                                   # layout = "inline" and anchor = the
 #                                   # estimate's column, whose cell
 #                                   # holds the interval (its `in_cell`).
+#                                   # Under "below", layout = "below"
+#                                   # and anchor = the estimate's column
+#                                   # (its `below`).
 #     ),
 #
 #     format_spec = list(           # global format defaults
@@ -216,7 +229,9 @@
 #   5: the row role "added", the rows `add_rows` gives a regression
 #      table: their cells hold NA and their text in `display_cells`. A
 #      reader of v4 would take those cells for absent: a v4 object is
-#      refused.
+#      refused. The roles "below_se" and "below_ci" (`se_layout` /
+#      `ci_layout = "below"`) enter the same version: rows whose cells
+#      hold NA, the statistics printed from the row above.
 .spicy_structured_version <- function() 5L
 
 # The dot-prefixed identity columns of the v3 body, in emission order.
@@ -310,6 +325,11 @@
 #            the view of a table, which `as_structured()` returns.
 #   added    a row `add_rows` gives a regression table, above its fit
 #            statistics: its cells are text, in `display_cells` (v5).
+#   below_se, below_ci
+#            a row under an estimate, for its SE or its interval
+#            (`se_layout` / `ci_layout = "below"`): the identity of the
+#            estimate's row, an empty label, NA cells; the estimate's
+#            `col_meta` names the columns it prints (`below`, v5).
 .STRUCT_ROW_ROLES <- c(
   "coef",
   "factor_header",
@@ -324,7 +344,9 @@
   "none",
   "total",
   "header",
-  "added"
+  "added",
+  "below_se",
+  "below_ci"
 )
 
 # Value (displayable) columns of a structured body: everything but the
@@ -497,6 +519,126 @@
   structured
 }
 
+# The rows of `se_layout` / `ci_layout = "below"` in a typed view under
+# construction (`body`, `cell_status`, `stars`, `col_meta`): under each
+# row that shows an estimate of `groups` with its SE or interval
+# (`.reg_below_kinds()`, the console's rule), a row of role "below_se",
+# then one of role "below_ci", with the identity and the indent of the
+# row above, so that a filter on the term keeps them, an empty label and
+# NA cells: the numbers stay on the row of the estimate, and the engines
+# print them below it (`.reg_engine_view()`). The per-row components
+# follow: the statuses and stars of the new rows are empty, their display
+# cells NA, and the fit-statistic overrides point at their rows' new
+# index.
+.struct_insert_below <- function(struct, groups) {
+  body <- struct$body
+  n <- nrow(body)
+  role <- body[[".row_role"]]
+  status_of <- function(col) struct$cell_status[[col]] %||% rep("", n)
+  has <- function(col, i) {
+    cols <- if (col %in% names(body)) {
+      col
+    } else {
+      .reg_ci_sub_name(col, c(.REG_CI_ROLE_LL, .REG_CI_ROLE_UL))
+    }
+    all(vapply(
+      cols,
+      function(k) {
+        k %in% names(body) && !is.na(body[[k]][[i]]) && !nzchar(status_of(k)[[i]])
+      },
+      logical(1)
+    ))
+  }
+  kinds <- lapply(seq_len(n), function(i) {
+    if (role[[i]] %in% c("fit_stat", "added", "outcome", "header")) {
+      return(character(0))
+    }
+    .reg_below_kinds(groups, function(col) has(col, i))
+  })
+  n_below <- lengths(kinds)
+  if (!any(n_below > 0L)) {
+    return(struct)
+  }
+  src <- rep(seq_len(n), 1L + n_below)
+  kind <- unlist(lapply(kinds, function(k) c("", k)))
+  below <- nzchar(kind)
+  at <- which(!below)
+  out <- body[src, , drop = FALSE]
+  rownames(out) <- NULL
+  for (nm in .struct_value_cols(out)) {
+    out[[nm]][below] <- NA
+  }
+  out[[.REG_KEY_VARIABLE]][below] <- ""
+  out[[".row_role"]][below] <- paste0("below_", kind[below])
+  expand <- function(v, fill) {
+    v <- v[src]
+    v[below] <- fill
+    v
+  }
+  struct$body <- out
+  struct$cell_status <- lapply(struct$cell_status, expand, fill = "")
+  if (!is.null(struct$stars)) {
+    struct$stars$markers <- lapply(struct$stars$markers, expand, fill = "")
+  }
+  for (nm in names(struct$col_meta)) {
+    m <- struct$col_meta[[nm]]
+    if (!is.null(m$display_cells)) {
+      m$display_cells <- expand(m$display_cells, NA_character_)
+    }
+    if (!is.null(m$row_fmt)) {
+      m$row_fmt <- expand(m$row_fmt, list(NULL))
+    }
+    if (length(m$fit_stat_overrides)) {
+      m$fit_stat_overrides <- lapply(m$fit_stat_overrides, function(ov) {
+        ov$row <- at[[ov$row]]
+        ov
+      })
+    }
+    struct$col_meta[[nm]] <- m
+  }
+  struct
+}
+
+# The typed view `struct` without the rows of `se_layout` / `ci_layout =
+# "below"`, its per-row components cut alike (the cell statuses, the
+# stars, and in each column's meta its display cells, row formats, raw
+# p-values, tests and the rows of its fit-statistic overrides): one row
+# per term again, for the readers that address a row by its term
+# (`inline()`).
+.struct_drop_below <- function(struct) {
+  role <- struct$body[[".row_role"]]
+  drop <- role %in% .REG_BELOW_ROLES
+  if (!any(drop)) {
+    return(struct)
+  }
+  keep <- which(!drop)
+  new_at <- cumsum(!drop)
+  struct$body <- struct$body[keep, , drop = FALSE]
+  rownames(struct$body) <- NULL
+  cut <- function(v) if (length(v) == length(role)) v[keep] else v
+  struct$cell_status <- lapply(struct$cell_status, cut)
+  if (!is.null(struct$stars)) {
+    struct$stars$markers <- lapply(struct$stars$markers, cut)
+  }
+  for (nm in names(struct$col_meta)) {
+    m <- struct$col_meta[[nm]]
+    for (f in c("display_cells", "row_fmt", "p_unadjusted", "test_type")) {
+      if (!is.null(m[[f]])) {
+        m[[f]] <- cut(m[[f]])
+      }
+    }
+    if (length(m$fit_stat_overrides)) {
+      m$fit_stat_overrides <- lapply(m$fit_stat_overrides, function(ov) {
+        ov$row <- new_at[[ov$row]]
+        ov
+      })
+    }
+    m$below <- NULL
+    struct$col_meta[[nm]] <- m
+  }
+  struct
+}
+
 build_structured_body <- function(
   aligned,
   show_columns,
@@ -525,7 +667,8 @@ build_structured_body <- function(
   fit_only = FALSE,
   add_rows = NULL,
   ci_layout = "split",
-  inline_groups = list()
+  inline_groups = list(),
+  below_groups = list()
 ) {
   group_factor_levels <- identical(factor_layout, "grouped")
   coefs <- aligned$coefs_aligned
@@ -1192,6 +1335,25 @@ build_structured_body <- function(
     }
   }
 
+  # ---- Rows below the estimates ------------------------------------------
+  # `ci_layout` / `se_layout = "below"`: the console's rows, by the same
+  # rule (`.reg_below_kinds()`), read off the numbers and their statuses.
+  if (length(below_groups)) {
+    ins <- .struct_insert_below(
+      list(
+        body = body_df,
+        cell_status = cell_status,
+        stars = stars,
+        col_meta = col_meta
+      ),
+      below_groups
+    )
+    body_df <- ins$body
+    cell_status <- ins$cell_status
+    stars <- ins$stars
+    col_meta <- ins$col_meta
+  }
+
   # ---- Spanners on structured columns -----------------------------------
   # The char body's spanners map "label -> integer body col indices
   # (excluding Variable)". For the structured body we map the same
@@ -1210,9 +1372,15 @@ build_structured_body <- function(
   # Under "inline", a pair in the cell of its estimate says so
   # (`layout = "inline"`, the estimate's column in `anchor`); one whose
   # estimate the table does not show is joined.
+  # Under "below", `layout = "below"`, the estimate's column in `anchor`,
+  # whose rows below hold the interval (its `below`).
   in_cell_ci <- stats::setNames(
     vapply(inline_groups, function(g) g$anchor, character(1)),
     vapply(inline_groups, function(g) g$ci %||% "", character(1))
+  )
+  below_ci <- stats::setNames(
+    vapply(below_groups, function(g) g$anchor, character(1)),
+    vapply(below_groups, function(g) g$ci %||% "", character(1))
   )
   ci_pairs <- list()
   for (e in expanded) {
@@ -1226,6 +1394,10 @@ build_structured_body <- function(
       if (!identical(ci_layout, "split")) {
         anchor <- in_cell_ci[e$cs$col_name]
         pair$layout <- if (is.na(anchor)) "joined" else "inline"
+        if (is.na(anchor)) {
+          anchor <- below_ci[e$cs$col_name]
+          if (!is.na(anchor)) pair$layout <- "below"
+        }
         pair$name <- e$cs$col_name
         pair$brackets <- .style_ci_brackets()
         pair$sep <- ci_bracket_separator(decimal_mark)
@@ -1249,6 +1421,27 @@ build_structured_body <- function(
     col_meta[[g$anchor]]$in_cell <- list(
       label = g$label,
       name = g$name,
+      se = g$se,
+      ci = if (!is.null(g$ci)) {
+        c(
+          .reg_ci_sub_name(g$ci, .REG_CI_ROLE_LL),
+          .reg_ci_sub_name(g$ci, .REG_CI_ROLE_UL)
+        )
+      },
+      se_brackets = c("(", ")"),
+      brackets = .style_ci_brackets(),
+      sep = ci_bracket_separator(decimal_mark)
+    )
+  }
+  # `ci_layout` / `se_layout = "below"`: the estimate's meta says which
+  # columns its rows below print (`below`: `se`, the two bounds `ci`), with
+  # the delimiters of the style in force. The columns stay numbers here,
+  # and the rows below hold NA.
+  for (g in below_groups) {
+    if (!g$anchor %in% names(col_meta)) {
+      next # nocov
+    }
+    col_meta[[g$anchor]]$below <- list(
       se = g$se,
       ci = if (!is.null(g$ci)) {
         c(
@@ -2503,6 +2696,33 @@ build_structured_body <- function(
     # together, the parts of the narrower panel would take blanks inside
     # their delimiters.
     groups <- struct$pad_groups %||% list(seq_len(nrow(body)))
+    # The interval on a row below its estimate (`below` of its format,
+    # `ci_layout = "below"`) is first aligned on its brackets among the
+    # intervals of its column; then it pads with the column's numbers, on
+    # the decimal mark of its lower bound, its bracket outside. An SE below
+    # pads alike, its parenthesis outside.
+    below_ci <- vapply(
+      fmts,
+      function(f) identical(f$below$kind, "ci"),
+      logical(1)
+    ) &
+      !ignore &
+      !is.na(body[[j]]) &
+      nzchar(body[[j]])
+    for (g in groups) {
+      at <- g[below_ci[g]]
+      if (length(at) == 0L) {
+        next
+      }
+      d <- fmts[[at[[1L]]]]$below
+      body[[j]][at] <- align_ci_strings(
+        body[[j]][at],
+        decimal_mark = decimal_mark,
+        pad_char = intToUtf8(0x2007L),
+        brackets = d$brackets,
+        sep = d$sep
+      )
+    }
     parts <- lapply(fmts, function(f) f$parts)
     inl <- !vapply(parts, is.null, logical(1)) & !ignore
     if (any(inl)) {
@@ -2777,8 +2997,12 @@ build_structured_body <- function(
   stat_cols <- .reg_test_stat_cols(meta)
   joined <- Filter(function(p) identical(p$layout, "joined"), struct$ci_pairs)
   in_cell <- Filter(function(nm) !is.null(meta[[nm]]$in_cell), names(meta))
+  below <- Filter(function(nm) !is.null(meta[[nm]]$below), names(meta))
   if (
-    length(stat_cols) == 0L && length(joined) == 0L && length(in_cell) == 0L
+    length(stat_cols) == 0L &&
+      length(joined) == 0L &&
+      length(in_cell) == 0L &&
+      length(below) == 0L
   ) {
     return(struct)
   }
@@ -2807,6 +3031,71 @@ build_structured_body <- function(
       struct$cell_status[[p$name]] <- status
     }
     drop <- c(drop, ul)
+  }
+  # The statistics set on rows of their own below their estimate (`below`
+  # of the estimate's meta, `ci_layout` / `se_layout = "below"`): on each
+  # row of role "below_se" or "below_ci", the cell of the estimate's column
+  # prints the SE between parentheses or the interval of the row above it,
+  # in `display_cells`, blank where that model has none or no number
+  # expresses it. Its format records its kind and delimiters (`below` of
+  # `row_fmt`), on which the padding aligns. The SE and the bounds leave
+  # the view.
+  role <- body[[".row_role"]]
+  parent <- .reg_below_parent(role)
+  for (nm in below) {
+    g <- meta[[nm]]$below
+    m <- meta[[nm]]
+    m$below <- NULL
+    n <- nrow(body)
+    disp <- m$display_cells %||% rep(NA_character_, n)
+    m$row_fmt <- lapply(seq_len(n), function(i) .resolve_cell_fmt(m, i))
+    if (!is.null(g$se)) {
+      st <- .struct_cell_status(struct, g$se)
+      for (i in which(role == "below_se")) {
+        p <- parent[[i]]
+        v <- body[[g$se]][[p]]
+        if (!is.na(v) && !nzchar(st[[p]]) && !is.na(body[[nm]][[p]])) {
+          disp[[i]] <- paste0(
+            g$se_brackets[[1L]],
+            .cell_to_string(v, p, meta[[g$se]], decimal_mark = decimal_mark),
+            g$se_brackets[[2L]]
+          )
+        }
+        m$row_fmt[[i]]$below <- list(kind = "se")
+      }
+      drop <- c(drop, g$se)
+    }
+    if (!is.null(g$ci)) {
+      st_lo <- .struct_cell_status(struct, g$ci[[1L]])
+      st_ci <- ifelse(
+        nzchar(st_lo),
+        st_lo,
+        .struct_cell_status(struct, g$ci[[2L]])
+      )
+      cells <- .reg_ci_joined_cells(
+        body,
+        g$ci[[1L]],
+        g$ci[[2L]],
+        meta,
+        st_ci,
+        g,
+        decimal_mark
+      )
+      for (i in which(role == "below_ci")) {
+        p <- parent[[i]]
+        if (!is.na(body[[nm]][[p]])) {
+          disp[[i]] <- cells[[p]]
+        }
+        m$row_fmt[[i]]$below <- list(
+          kind = "ci",
+          brackets = g$brackets,
+          sep = g$sep
+        )
+      }
+      drop <- c(drop, g$ci)
+    }
+    m$display_cells <- if (any(!is.na(disp))) disp
+    meta[[nm]] <- m
   }
   # The statistics set in the cell of their estimate (`in_cell` of the
   # estimate's meta, `ci_layout` / `se_layout = "inline"`): the cell
@@ -2888,7 +3177,7 @@ build_structured_body <- function(
     meta[[nm]] <- m
   }
   struct$ci_pairs <- Filter(
-    function(p) !isTRUE(p$layout %in% c("joined", "inline")),
+    function(p) !isTRUE(p$layout %in% c("joined", "inline", "below")),
     struct$ci_pairs
   )
   for (nm in stat_cols) {

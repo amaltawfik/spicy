@@ -1682,6 +1682,19 @@
   note_adjustment_proportional = "proportional",
   note_adjustment_balanced = "balanced",
   note_std_errors_single = "Std. errors: %s.",
+  # The statistics set on rows of their own under their estimate
+  # (`se_layout` / `ci_layout = "below"`), named with the sign that holds
+  # them, the style's: "Standard errors in parentheses.", "95% CIs in
+  # brackets." (the interval as the headers name it). When both share one
+  # sign, the sentence gives the order of their rows. `note_sign_other`
+  # names two delimiters that are none of the three.
+  note_below_se = "Standard errors %s.",
+  note_below_ci = "%ss %s.",
+  note_below_both = "Standard errors, then %ss, %s.",
+  note_sign_parentheses = "in parentheses",
+  note_sign_brackets = "in brackets",
+  note_sign_braces = "in braces",
+  note_sign_other = "between %s and %s",
   # A model read by its tidier (`fallback`): the tidier, in place of the
   # standard errors, and the random-effect rows it does not show.
   note_fallback_source = "Estimates, standard errors, tests and intervals as returned by %s.",

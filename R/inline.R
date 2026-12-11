@@ -271,7 +271,9 @@ inline <- function(
   .style_pushed <- .style_restore(x)
   on.exit(.style_end(.style_pushed), add = TRUE)
 
-  s <- as_structured(x)
+  # One row per term: the rows of `se_layout` / `ci_layout = "below"` are
+  # left out, their numbers being on the row of their estimate.
+  s <- .struct_drop_below(as_structured(x))
   formatted <- .format_structured_to_string_body(.inline_bare_change_tests(s))
   df_view <- .inline_df_tokens(s, formatted)
   s <- df_view$s

@@ -430,8 +430,19 @@
     in_cells <- .stack_inline_cells(tables, dcols, dkeys, panel_rows, n_rows)
     kept <- union(as.integer(stub), which(names(dbody) %in% names(in_cells)))
     labels_kept <- dbody[kept]
+    # The intervals on rows below their estimates (`ci_layout = "below"`)
+    # are aligned again on their brackets, across the panels.
+    is_ci <- body_df[[".row_role"]] == "below_ci"
     for (dk in dkeys) {
       dbody[[dk]][rows] <- trimws(dbody[[dk]][rows])
+      dbody[[dk]] <- .reg_below_ci_realign(dbody[[dk]], is_ci, decimal_mark)
+    }
+    for (dk in names(in_cells)) {
+      in_cells[[dk]]$est <- .reg_below_ci_realign(
+        in_cells[[dk]]$est,
+        is_ci,
+        decimal_mark
+      )
     }
     dbody <- .reg_align_char_body(
       dbody,

@@ -3382,7 +3382,10 @@ output_word <- function(
 #' * `body$.row_role` -- what the row *is*: `"coef"`,
 #'   `"factor_header"`, `"level"`, `"reference"`, `"fit_stat"`,
 #'   `"outcome"`, `"vc"` (variance component), `"added"` (a row of
-#'   `add_rows`, whose cells are text, in `display_cells`) in a
+#'   `add_rows`, whose cells are text, in `display_cells`), `"below_se"`
+#'   and `"below_ci"` (the row under an estimate that prints its SE or
+#'   interval, under `se_layout` / `ci_layout = "below"`: the identity of
+#'   the estimate's row, an empty label, `NA` cells) in a
 #'   regression table,
 #'   plus `"summary"` (a row summarizing one variable), `"group"` (a
 #'   row keyed by one level of `by`), `"missing"` (a row keyed by
@@ -3432,7 +3435,10 @@ output_word <- function(
 #'   `name` (its column name in `data.frame`), `se` and `ci` (the column
 #'   of the SE and the two bound columns, `NULL` when the cell takes
 #'   none), `se_brackets`, `brackets` and `sep` (the delimiters). Those
-#'   columns stay numbers in `body`.
+#'   columns stay numbers in `body`. Under `se_layout = "below"` or
+#'   `ci_layout = "below"`, the column of an estimate whose rows below
+#'   print its SE or interval carries `below`: `se`, `ci`, `se_brackets`,
+#'   `brackets` and `sep`, as in `in_cell`; the rows below hold `NA`.
 #' * `stars` -- `NULL` unless `stars` was requested, otherwise a list
 #'   with `thresholds` (symbol to p cutoff) and `markers` (per-cell
 #'   marker strings, keyed by column name, `""` where a cell takes
@@ -3449,7 +3455,9 @@ output_word <- function(
 #'   stay numbers in `body`. Under `ci_layout = "inline"`, `layout` is
 #'   `"inline"` and `anchor` names the column of the estimate whose cell
 #'   holds the interval (its `in_cell` in `col_meta`); an interval whose
-#'   estimate the table does not show is `"joined"`.
+#'   estimate the table does not show is `"joined"`. Under `ci_layout =
+#'   "below"`, `layout` is `"below"` and `anchor` names the estimate's
+#'   column (its `below` in `col_meta`).
 #' * `format_spec` -- global format defaults (decimal mark, digits,
 #'   p-style, CI level, etc.).
 #'
@@ -3568,7 +3576,10 @@ output_word <- function(
 #' Version `5` adds the role `"added"`, the rows `add_rows` gives
 #' [table_regression()]: their cells hold `NA`, and their text in
 #' `display_cells`. A reader of version `4` would take them for absent
-#' cells, so an object carrying version `4` is refused.
+#' cells, so an object carrying version `4` is refused. The same version
+#' adds the roles `"below_se"` and `"below_ci"` (`se_layout` /
+#' `ci_layout = "below"`): their cells hold `NA`, the statistics being
+#' printed from the row above, as `col_meta$below` says.
 #'
 #' @seealso [table_regression()], [table_categorical()],
 #'   [table_continuous()], [table_continuous_lm()] for the

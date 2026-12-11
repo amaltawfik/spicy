@@ -476,6 +476,20 @@ render_regression_table <- function(
     is_empty = function(v) is.na(v) | !nzchar(trimws(v))
   )
 
+  # `ci_layout` / `se_layout = "below"`: under a row that shows an
+  # estimate with its SE or interval, a row for the SE, then one for the
+  # interval, in the estimate's column (`.reg_below_char_insert()`). Read
+  # once the term-level cells sit on their header, so that the rows follow
+  # the cells.
+  below_groups <- if (!fit_only) {
+    .reg_inline_groups(col_spec, ci_layout, se_layout, layout = "below")
+  }
+  if (length(below_groups)) {
+    ins <- .reg_below_char_insert(body, below_groups, decimal_mark, align)
+    body <- ins$body
+    thr_sep <- ins$at[thr_sep]
+  }
+
   # Prepend outcome row when applicable (Q11b \u2013 multi-DV display).
   # The row prints the explicit `outcome_labels` only.
   #
@@ -573,6 +587,8 @@ render_regression_table <- function(
     text_rows = bottom_rows,
     align = align
   )
+  # The SE and interval columns of "below" leave the body likewise.
+  shown <- .reg_below_drop_cols(shown$body, shown$col_spec, below_groups)
   body <- shown$body
 
   attr(body, "title") <- title
@@ -623,7 +639,8 @@ render_regression_table <- function(
     fit_only = fit_only,
     add_rows = add_rows,
     ci_layout = ci_layout,
-    inline_groups = inline_groups
+    inline_groups = inline_groups,
+    below_groups = below_groups
   )
 
   body
@@ -688,10 +705,17 @@ render_regression_table <- function(
 # the brackets of the style, "B (SE) [95% CI]", each as the table heads it
 # (`column_labels` included), the category of a per-category column
 # after them; and its column name (`name`), composed alike from the
-# English headers, the model's label before it.
-.reg_inline_groups <- function(col_spec, ci_layout, se_layout) {
-  se_on <- identical(se_layout, "inline")
-  ci_on <- identical(ci_layout, "inline")
+# English headers, the model's label before it. With `layout = "below"`,
+# the statistics set on rows of their own under their estimate, by the
+# same rule (the header and the name are then not used).
+.reg_inline_groups <- function(
+  col_spec,
+  ci_layout,
+  se_layout,
+  layout = "inline"
+) {
+  se_on <- identical(se_layout, layout)
+  ci_on <- identical(ci_layout, layout)
   if ((!se_on && !ci_on) || length(col_spec) == 0L) {
     return(list())
   }
@@ -773,14 +797,16 @@ render_regression_table <- function(
 }
 
 # A statistic that `ci_layout` / `se_layout = "inline"` would set in the
-# cell of its estimate, in a table that does not show that estimate,
+# cell of its estimate, or `"below"` under it, in a table that does not
+# show that estimate,
 # keeps a column of its own, an interval joined: said once per table,
 # naming the columns. `struct` is the typed view of the table.
 .reg_warn_inline_orphans <- function(struct, ci_layout, se_layout, panel) {
   meta <- struct$col_meta
-  taken <- unlist(lapply(meta, function(m) m$in_cell$se))
+  taken <- unlist(lapply(meta, function(m) c(m$in_cell$se, m$below$se)))
+  set_out <- c("inline", "below")
   se <- character(0)
-  if (identical(se_layout, "inline")) {
+  if (se_layout %in% set_out) {
     se <- names(Filter(
       function(m) isTRUE(m$token %in% .REG_SE_TOKENS),
       meta
@@ -788,7 +814,7 @@ render_regression_table <- function(
     se <- setdiff(se, taken)
   }
   ci <- character(0)
-  if (identical(ci_layout, "inline")) {
+  if (ci_layout %in% set_out) {
     ci <- unlist(lapply(struct$ci_pairs, function(p) {
       if (identical(p$layout, "joined")) p$name
     }))
@@ -811,15 +837,16 @@ render_regression_table <- function(
     return(invisible(NULL))
   }
   args <- c(
-    if (length(se)) "`se_layout = \"inline\"`",
-    if (length(ci)) "`ci_layout = \"inline\"`"
+    if (length(se)) sprintf("`se_layout = \"%s\"`", se_layout),
+    if (length(ci)) sprintf("`ci_layout = \"%s\"`", ci_layout)
   )
   spicy_warn(
     c(
       sprintf(
-        "%s: the table shows no estimate for %s to join.",
+        "%s: the table shows no estimate for %s to %s.",
         paste(args, collapse = " and "),
-        paste0("`", cols, "`", collapse = ", ")
+        paste0("`", cols, "`", collapse = ", "),
+        if ("inline" %in% c(se_layout, ci_layout)) "join" else "stand under"
       ),
       "i" = if (length(ci)) {
         paste(
@@ -959,6 +986,190 @@ render_regression_table <- function(
     est[on] <- paste0(est[on], tail[on])
   }
   if (dec) pad_right(est) else est
+}
+
+# ---- ci_layout / se_layout = "below" ---------------------------------------
+
+# The roles of the rows `se_layout` / `ci_layout = "below"` set under an
+# estimate, its SE then its interval.
+.REG_BELOW_ROLES <- c("below_se", "below_ci")
+
+# The statistics a row sets on rows of their own below it: "se" when one
+# of the estimates of `groups` (`.reg_inline_groups(layout = "below")`)
+# shows its SE on the row, then "ci" when one shows its interval. A cell
+# blank or holding a dash (a reference level, an undefined statistic)
+# shows none: a factor header, a reference level and a row of a model
+# without the term open no row. `has(col)` says whether the cell of column
+# `col` (a column of the `col_spec`) holds a number.
+.reg_below_kinds <- function(groups, has) {
+  out <- character(0)
+  for (k in c("se", "ci")) {
+    on <- vapply(
+      groups,
+      function(g) !is.null(g[[k]]) && has(g$anchor) && has(g[[k]]),
+      logical(1)
+    )
+    if (any(on)) {
+      out <- c(out, k)
+    }
+  }
+  out
+}
+
+# The rows of `.reg_below_kinds()` in the console's character body, the
+# rows of the terms (before the Outcome row and the fit statistics): each
+# row below an estimate holds in the estimate's column its SE between
+# parentheses or its interval, blank where that model shows none, and
+# nothing else. Under `align = "decimal"` the intervals are aligned among
+# themselves on their brackets; the column is aligned afterwards as one
+# column of numbers, so that the decimal mark of a statistic falls under
+# that of its estimate, its parenthesis or bracket outside. `at` is the
+# new index of each row of `body`.
+.reg_below_char_insert <- function(body, groups, decimal_mark, align) {
+  dash <- spicy_str("cell_undefined")
+  num_at <- function(v) {
+    v <- trimws(as.character(v))
+    !is.na(v) & nzchar(v) & v != dash
+  }
+  kinds <- lapply(seq_len(nrow(body)), function(i) {
+    .reg_below_kinds(groups, function(col) num_at(body[[col]][[i]]))
+  })
+  n_below <- lengths(kinds)
+  if (!any(n_below > 0L)) {
+    return(list(body = body, at = seq_len(nrow(body))))
+  }
+  src <- rep(seq_len(nrow(body)), 1L + n_below)
+  kind <- unlist(lapply(kinds, function(k) c("", k)))
+  out <- body[src, , drop = FALSE]
+  rownames(out) <- NULL
+  below <- nzchar(kind)
+  for (nm in names(out)) {
+    out[[nm]][below] <- ""
+  }
+  for (g in groups) {
+    for (k in c("se", "ci")) {
+      col <- g[[k]]
+      rows <- which(kind == k)
+      if (is.null(col) || length(rows) == 0L) {
+        next
+      }
+      v <- trimws(as.character(body[[col]][src[rows]]))
+      num <- num_at(v)
+      v[!num] <- ""
+      if (identical(k, "se")) {
+        v[num] <- paste0("(", v[num], ")")
+      } else if (any(num) && identical(align, "decimal")) {
+        v[num] <- trimws(align_ci_strings(v[num], decimal_mark = decimal_mark))
+      }
+      out[[g$anchor]][rows] <- v
+    }
+  }
+  list(body = out, at = which(!below))
+}
+
+# The display body and its `col_spec` without the SE and interval columns
+# of `groups` (`.reg_inline_groups(layout = "below")`), set under their
+# estimates; the parts of the composed cells stay on the body.
+.reg_below_drop_cols <- function(body, col_spec, groups) {
+  drop <- unlist(lapply(groups, function(g) c(g$se, g$ci)))
+  if (length(drop) == 0L) {
+    return(list(body = body, col_spec = col_spec))
+  }
+  parts <- attr(body, "spicy_inline_parts", exact = TRUE)
+  names_cs <- vapply(col_spec, `[[`, character(1), "col_name")
+  body <- body[, !names(body) %in% drop, drop = FALSE]
+  attr(body, "spicy_inline_parts") <- parts
+  list(body = body, col_spec = col_spec[!names_cs %in% drop])
+}
+
+# The intervals of the rows below their estimates in a column of a
+# stacked console body, aligned again among themselves on their brackets
+# across the panels (`is_ci`: the rows of role "below_ci"), before the
+# column is aligned as one.
+.reg_below_ci_realign <- function(v, is_ci, decimal_mark) {
+  at <- which(is_ci & !is.na(v) & nzchar(trimws(v)))
+  if (length(at)) {
+    v[at] <- trimws(align_ci_strings(trimws(v[at]), decimal_mark = decimal_mark))
+  }
+  v
+}
+
+# The estimates whose SE and interval `se_layout` / `ci_layout = "below"`
+# set under them: the estimate tokens, then the SE, then the interval.
+.REG_BELOW_PAIRS <- list(
+  list(est = c("b", "beta"), se = "se", ci = "ci"),
+  list(est = "ame", se = "ame_se", ci = "ame_ci"),
+  list(est = "rmst", se = "rmst_se", ci = "rmst_ci"),
+  list(est = "risk_diff", se = "risk_diff_se", ci = "risk_diff_ci"),
+  list(
+    est = c("partial_f2", "partial_eta2", "partial_omega2"),
+    se = character(0),
+    ci = c("partial_f2_ci", "partial_eta2_ci", "partial_omega2_ci")
+  )
+)
+
+# The sign around a statistic, as the note words it, from its two
+# delimiters: parentheses, brackets, braces, else the two signs named.
+.reg_sign_phrase <- function(signs) {
+  key <- switch(
+    paste(signs, collapse = ""),
+    "()" = "note_sign_parentheses",
+    "[]" = "note_sign_brackets",
+    "{}" = "note_sign_braces",
+    NA_character_
+  )
+  if (is.na(key)) {
+    spicy_fmt("note_sign_other", signs[[1L]], signs[[2L]])
+  } else {
+    spicy_str(key)
+  }
+}
+
+# The sentence of `se_layout` / `ci_layout = "below"`: the sign that holds
+# the statistics set under their estimate, read from the style (the
+# brackets of an interval): "Standard errors in parentheses. 95% CIs in
+# brackets." When both are in the same sign, the sentence gives the order
+# of their rows: "Standard errors, then 95% CIs, in parentheses." Said
+# only when the table shows an estimate with that statistic
+# (`show_columns`). `ci_text` is the interval as the headers name it
+# ("95% CI").
+build_below_footer_block <- function(
+  show_columns,
+  se_layout,
+  ci_layout,
+  ci_text,
+  fit_only = FALSE
+) {
+  if (isTRUE(fit_only)) {
+    return(NULL)
+  }
+  shown <- function(k) {
+    any(vapply(
+      .REG_BELOW_PAIRS,
+      function(p) any(p$est %in% show_columns) && any(p[[k]] %in% show_columns),
+      logical(1)
+    ))
+  }
+  se_on <- identical(se_layout, "below") && shown("se")
+  ci_on <- identical(ci_layout, "below") && shown("ci")
+  se_signs <- c("(", ")")
+  ci_signs <- .style_ci_brackets()
+  if (se_on && ci_on && identical(se_signs, ci_signs)) {
+    return(spicy_fmt("note_below_both", ci_text, .reg_sign_phrase(se_signs)))
+  }
+  c(
+    if (se_on) spicy_fmt("note_below_se", .reg_sign_phrase(se_signs)),
+    if (ci_on) spicy_fmt("note_below_ci", ci_text, .reg_sign_phrase(ci_signs))
+  )
+}
+
+# For each row of a typed body whose roles are `role`, the row its
+# statistics belong to: itself, or for a row of `.REG_BELOW_ROLES` the
+# last row above it that is not one.
+.reg_below_parent <- function(role) {
+  idx <- seq_along(role)
+  idx[role %in% .REG_BELOW_ROLES] <- 0L
+  as.integer(cummax(idx))
 }
 
 # Decimal alignment of the value cells of a display body, column by

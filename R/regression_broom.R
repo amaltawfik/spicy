@@ -380,10 +380,19 @@ as_tibble.spicy_regression_table <- function(x, ...) {
 # `st` of table `x`: the estimate's column becomes text, the cells the
 # engines print ("0.52 (0.11) [0.30, 0.74]", a fit statistic's number),
 # NA where they print none or a dash, and takes the name of the cell; its
-# SE and bounds leave the frame.
+# SE and bounds leave the frame. Under "below", the estimate's column keeps
+# its name and becomes text likewise, its rows below holding the SE
+# between parentheses and the interval.
 .regression_df_inline <- function(df, st, x) {
+  # The rows below an estimate (`se_layout` / `ci_layout = "below"`) keep
+  # its variable and level, with no label; their `.row_role` tells them
+  # from the rows of the estimates.
+  below_rows <- st$body[[".row_role"]] %in% .REG_BELOW_ROLES
+  df$label[below_rows] <- ""
   anchors <- Filter(
-    function(nm) !is.null(st$col_meta[[nm]]$in_cell),
+    function(nm) {
+      !is.null(st$col_meta[[nm]]$in_cell) || !is.null(st$col_meta[[nm]]$below)
+    },
     intersect(names(st$col_meta), names(df))
   )
   if (length(anchors) == 0L) {
@@ -394,12 +403,14 @@ as_tibble.spicy_regression_table <- function(x, ...) {
   v <- .reg_engine_view(st)
   txt <- .format_structured_to_string_body(v)
   for (nm in anchors) {
-    g <- st$col_meta[[nm]]$in_cell
+    m <- st$col_meta[[nm]]
     cells <- txt[[nm]]
     cells[!nzchar(cells) | nzchar(.struct_cell_status(v, nm))] <- NA_character_
     df[[nm]] <- cells
-    names(df)[names(df) == nm] <- g$name
-    df[intersect(c(g$se, g$ci), names(df))] <- NULL
+    if (!is.null(m$in_cell)) {
+      names(df)[names(df) == nm] <- m$in_cell$name
+    }
+    df[intersect(c(m$in_cell$se, m$in_cell$ci, m$below$se, m$below$ci), names(df))] <- NULL
   }
   df
 }
