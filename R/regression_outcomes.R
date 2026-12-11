@@ -323,6 +323,7 @@ table_regression_outcomes <- function(
   note_add = NULL,
   note_source = NULL
 ) {
+  .p_family_enter(parent.frame())
   oc_env <- rlang::current_env()
   oc_call <- sys.call()
   .screen_check_dots(

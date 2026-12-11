@@ -2227,6 +2227,7 @@ table_regression <- function(
   style = NULL,
   fallback = NULL
 ) {
+  .p_family_enter(parent.frame())
   # A panel of `layout = "stacked"` (R/regression_stacked.R) is told so by
   # the request its driver set for this call; NULL for any other call.
   panel_req <- .reg_panel_take()
@@ -3708,7 +3709,10 @@ table_regression <- function(
       frames[[i]]$coefs <- apply_p_adjust_to_frame_coefs(
         frames[[i]]$coefs,
         p_adjust,
-        families = .reg_p_families_shown(show_columns)
+        families = .reg_p_families_shown(
+          show_columns,
+          !is.null(resolve_stars_thresholds(stars))
+        )
       )
     }
 
@@ -4990,7 +4994,11 @@ table_regression <- function(
       p_adjust,
       stats::setNames(
         if (is.null(fam_b)) {
-          .p_adjust_families(frames, show_columns)$b_raw
+          .p_adjust_families(
+            frames,
+            show_columns,
+            !is.null(resolve_stars_thresholds(stars))
+          )$b_raw
         } else {
           rep(fam_b, length(model_ids))
         },

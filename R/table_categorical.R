@@ -2205,6 +2205,7 @@ table_categorical <- function(
   style = NULL,
   v_digits
 ) {
+  .p_family_enter(parent.frame())
   # Migration guard first, so an old `v_digits =` call gets the new name
   # before any other validation can fire.
   if (!missing(v_digits)) {

@@ -888,6 +888,7 @@ table_outcome <- function(
   style = NULL,
   by
 ) {
+  .p_family_enter(parent.frame())
   # Migration guard first, so old `by =` calls get the actionable
   # replacement message before any other validation can fire.
   if (!missing(by)) {

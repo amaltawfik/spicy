@@ -13,7 +13,7 @@
 
 # The one p-value of each test of a descriptive table's long output.
 .pat_desc_p <- function(x, col = "p.value") {
-  unname(tapply(x[[col]], x$variable, function(p) p[!is.na(p)][1])[
+  as.vector(tapply(x[[col]], x$variable, function(p) p[!is.na(p)][1])[
     unique(x$variable)
   ])
 }
@@ -287,6 +287,479 @@ test_that("a stack of the tables says the family once", {
   expect_false(grepl("within each model", note, fixed = TRUE))
 })
 
+# The user's code runs where the user's code runs: in an environment of
+# the global workspace, not in the package's namespace as a test does.
+.pat_user_env <- function() {
+  env <- new.env(parent = globalenv())
+  env$d <- .pat_data()
+  env$keep <- new.env()
+  env
+}
+
+test_that("a table the user's code builds within a call keeps its own adjustment", {
+  skip_on_cran()
+  user <- .pat_user_env()
+  d <- user$d
+  inner_raw <- .pat_desc_p(table_continuous(
+    d,
+    c(qsec, drat),
+    by = am,
+    output = "long"
+  ))
+  family_raw <- c(
+    .pat_desc_p(table_continuous(d, mpg, by = am, output = "long")),
+    .pat_desc_p(table_continuous(d, hp, by = am, output = "long"))
+  )
+  expect_length(inner_raw, 2L)
+  check <- function(res, inner, inner_note = TRUE) {
+    # The family counts the two tables of the call, one test each.
+    expect_match(
+      attr(res$a, "note"),
+      "Adjusted for 2 tests across 2 tables (Holm method).",
+      fixed = TRUE
+    )
+    got <- c(
+      .pat_desc_p(as.data.frame(broom::glance(res$a))),
+      .pat_desc_p(as.data.frame(broom::glance(res$b)))
+    )
+    expect_equal(got, stats::p.adjust(family_raw, method = "holm"))
+    # The inner table keeps its own family of two, and says it.
+    expect_equal(
+      .pat_desc_p(as.data.frame(broom::glance(inner))),
+      if (inner_note) {
+        stats::p.adjust(inner_raw, method = "holm")
+      } else {
+        inner_raw
+      }
+    )
+    if (inner_note) {
+      expect_match(
+        attr(inner, "note"),
+        "Adjusted for 2 tests (Holm method).",
+        fixed = TRUE
+      )
+    }
+    expect_no_match(attr(inner, "note"), "across", fixed = TRUE)
+  }
+
+  # Built in an argument of the call.
+  res <- evalq(
+    p_adjust_tables(
+      a = table_continuous(
+        d,
+        mpg,
+        by = am,
+        note_add = {
+          keep$t <- table_continuous(
+            d,
+            c(qsec, drat),
+            by = am,
+            p_adjust = "holm"
+          )
+          "x"
+        }
+      ),
+      b = table_continuous(d, hp, by = am)
+    ),
+    user
+  )
+  check(res, user$keep$t)
+
+  # Built by a function of the user, called in an argument while the
+  # model is fitted.
+  evalq(
+    helper <- function(dat) {
+      keep$t <- table_continuous(dat, c(qsec, drat), by = am, p_adjust = "holm")
+      lm(mpg ~ wt, data = dat)
+    },
+    user
+  )
+  res <- evalq(
+    p_adjust_tables(
+      a = table_continuous(d, mpg, by = am),
+      b = table_continuous(d, hp, by = am),
+      r = table_regression(helper(d), show_columns = c("b", "p"))
+    ),
+    user
+  )
+  expect_match(
+    attr(res$r, "note"),
+    "P-values adjusted for 3 tests across 3 tables (Holm method).",
+    fixed = TRUE
+  )
+  expect_equal(
+    .pat_desc_p(as.data.frame(broom::glance(user$keep$t))),
+    stats::p.adjust(inner_raw, method = "holm")
+  )
+  expect_no_match(attr(user$keep$t, "note"), "across", fixed = TRUE)
+
+  # Without `p_adjust`, the inner table shows its raw p-values.
+  res <- evalq(
+    p_adjust_tables(
+      a = table_continuous(
+        d,
+        mpg,
+        by = am,
+        note_add = {
+          keep$t <- table_continuous(d, c(qsec, drat), by = am)
+          "x"
+        }
+      ),
+      b = table_continuous(d, hp, by = am)
+    ),
+    user
+  )
+  check(res, user$keep$t, inner_note = FALSE)
+})
+
+test_that("a file an inner table writes is written once, with its own note", {
+  skip_on_cran()
+  user <- .pat_user_env()
+  user$ht <- withr::local_tempfile(fileext = ".html")
+  user$keep$n <- 0L
+  res <- evalq(
+    p_adjust_tables(
+      a = table_continuous(
+        d,
+        mpg,
+        by = am,
+        note_add = {
+          keep$n <- keep$n + 1L
+          table_continuous(
+            d,
+            c(qsec, drat),
+            by = am,
+            p_adjust = "holm",
+            file = ht
+          )
+          "x"
+        }
+      ),
+      b = table_continuous(d, hp, by = am)
+    ),
+    user
+  )
+  # The argument is evaluated at both evaluations; the file is written at
+  # the second only.
+  expect_identical(user$keep$n, 2L)
+  html <- paste(readLines(user$ht, warn = FALSE), collapse = " ")
+  expect_match(html, "Adjusted for 2 tests (Holm method).", fixed = TRUE)
+  expect_no_match(html, "across", fixed = TRUE)
+})
+
+test_that("every table function sets its level first", {
+  skip_on_cran()
+  ns <- asNamespace("spicy")
+  for (f in spicy:::.P_FAMILY_FUNS) {
+    expect_identical(
+      body(get(f, envir = ns))[[2L]],
+      quote(.p_family_enter(parent.frame())),
+      info = f
+    )
+  }
+})
+
+# The coefficient rows of a regression table's long output that enter
+# the family, keyed by table, category and term: the cut-points of an
+# ordinal model (`a|b`) keep their p-value and stay out.
+.pat_coef_p <- function(x, k) {
+  keep <- x$estimate_type == "B" &
+    !x$is_intercept &
+    !is.na(x$p.value) &
+    !grepl("|", x$term, fixed = TRUE)
+  stats::setNames(
+    x$p.value[keep],
+    paste(k, x$outcome_level[keep], x$term[keep])
+  )
+}
+
+test_that("models of every family join it with their coefficients", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("survival")
+  d <- .pat_data()
+  d$gear_o <- factor(d$gear, ordered = TRUE)
+  fits <- list(
+    ord = MASS::polr(gear_o ~ wt + am, data = d, Hess = TRUE),
+    mn = nnet::multinom(gear ~ wt, data = d, trace = FALSE),
+    mx = lme4::lmer(mpg ~ wt + (1 | cyl), data = d),
+    lm = lm(mpg ~ wt + qsec, data = d)
+  )
+  raw <- unlist(lapply(names(fits), function(k) {
+    .pat_coef_p(table_regression(fits[[k]], output = "long"), k)
+  }))
+  # polr: 2 coefficients, its cut-points out; multinom: 1 per category
+  # (2); lmer: 1; lm: 2.
+  expect_length(raw, 7L)
+  res <- p_adjust_tables(
+    ord = table_regression(fits$ord, output = "long"),
+    mn = table_regression(fits$mn, output = "long"),
+    mx = table_regression(fits$mx, output = "long"),
+    lm = table_regression(fits$lm, output = "long", drop = "qsec"),
+    lm2 = table_regression(fits$lm, output = "long", keep = "qsec"),
+    method = "BY"
+  )
+  raw <- c(raw, .pat_coef_p(table_regression(fits$lm, output = "long"), "lm2"))
+  adj <- stats::p.adjust(raw, method = "BY")
+  got <- unlist(lapply(names(res), function(k) .pat_coef_p(res[[k]], k)))
+  # `keep` and `drop` hide rows of the family, they do not take them out.
+  expect_length(got, 7L)
+  expect_equal(got, adj[names(got)])
+  # The cut-points keep their own p-value.
+  cut <- grepl("|", res$ord$term, fixed = TRUE)
+  expect_true(any(cut))
+  expect_equal(
+    res$ord$p.value[cut],
+    table_regression(fits$ord, output = "long")$p.value[cut]
+  )
+})
+
+test_that("the survival estimands join their own families", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lu <- survival::lung
+  lu <- lu[stats::complete.cases(lu[, c("time", "status", "age", "sex")]), ]
+  lu$sex <- factor(lu$sex)
+  f1 <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = lu)
+  f2 <- survival::coxph(survival::Surv(time, status) ~ sex, data = lu)
+  sc <- c("b", "p", "rmst", "rmst_p", "risk_diff", "risk_diff_p")
+  # The estimands' standard errors draw at random: the same seed before
+  # the tables alone and before the family.
+  set.seed(3)
+  a1 <- table_regression(
+    f1,
+    show_columns = sc,
+    tau = 365,
+    at_time = 365,
+    output = "long"
+  )
+  a2 <- table_regression(
+    f2,
+    show_columns = sc,
+    tau = 365,
+    at_time = 365,
+    output = "long"
+  )
+  set.seed(3)
+  res <- p_adjust_tables(
+    one = table_regression(
+      f1,
+      show_columns = sc,
+      tau = 365,
+      at_time = 365,
+      output = "long"
+    ),
+    two = table_regression(
+      f2,
+      show_columns = sc,
+      tau = 365,
+      at_time = 365,
+      output = "long"
+    )
+  )
+  for (type in c("B", "rmst", "risk_diff")) {
+    pick <- function(x) {
+      x$p.value[x$estimate_type == type & !x$is_intercept & !is.na(x$p.value)]
+    }
+    raw <- c(pick(a1), pick(a2))
+    expect_true(length(raw) >= 2L, info = type)
+    expect_equal(
+      c(pick(res$one), pick(res$two)),
+      stats::p.adjust(raw, method = "holm"),
+      info = type
+    )
+  }
+})
+
+test_that("a survey table and a regression table share the family", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  data(api, package = "survey", envir = environment())
+  des <- survey::svydesign(
+    id = ~dnum,
+    weights = ~pw,
+    data = apiclus1,
+    fpc = ~fpc
+  )
+  fit <- lm(api00 ~ ell + meals, data = apiclus1)
+  raw <- c(
+    .pat_desc_p(table_categorical_svy(
+      des,
+      stype,
+      by = sch.wide,
+      output = "long"
+    )),
+    .pat_reg_p(table_regression(fit, output = "long"))
+  )
+  expect_length(raw, 3L)
+  res <- p_adjust_tables(
+    s = table_categorical_svy(des, stype, by = sch.wide, output = "long"),
+    r = table_regression(fit, output = "long")
+  )
+  expect_equal(
+    c(.pat_desc_p(res$s), .pat_reg_p(res$r)),
+    stats::p.adjust(raw, method = "holm")
+  )
+})
+
+test_that("stars follow the family's p-values, a table of stars joins it", {
+  skip_on_cran()
+  skip_if_not_installed("tinytable")
+  d <- .pat_data()
+  fit <- lm(mpg ~ wt + qsec + am + drat, data = d)
+  raw <- c(
+    .pat_reg_p(table_regression(fit, output = "long")),
+    .pat_desc_p(table_continuous(
+      d,
+      c(hp, disp, drat),
+      by = vs,
+      output = "long"
+    ))
+  )
+  res <- p_adjust_tables(
+    r = table_regression(
+      fit,
+      show_columns = c("b", "se"),
+      stars = TRUE,
+      output = "tinytable"
+    ),
+    c = table_continuous(d, c(hp, disp, drat), by = vs),
+    method = "bonferroni"
+  )
+  adj <- stats::p.adjust(raw, method = "bonferroni")[1:4]
+  stars <- ifelse(
+    adj < .001,
+    "***",
+    ifelse(adj < .01, "**", ifelse(adj < .05, "*", ""))
+  )
+  cells <- res$r@data[[2L]]
+  coef_cells <- cells[c(2L, 3L, 6L, 7L)]
+  expect_identical(gsub("[^*]", "", coef_cells), stars)
+  # A table that shows its p-values by stars alone is refused no more;
+  # one that shows neither p nor stars is.
+  expect_error(
+    p_adjust_tables(
+      a = table_regression(fit, show_columns = c("b", "partial_f")),
+      b = table_continuous(d, hp, by = vs)
+    ),
+    class = "spicy_p_adjust_tables_no_p"
+  )
+})
+
+test_that("the p cells of a family table agree across the engines", {
+  skip_on_cran()
+  skip_if_not_installed("gt")
+  skip_if_not_installed("tinytable")
+  skip_if_not_installed("flextable")
+  d <- .pat_data()
+  fit <- lm(mpg ~ wt + qsec, data = d)
+  # The p column, the last one, its spaces taken out.
+  p_cells <- function(x) {
+    v <- gsub("[[:space:]   ]", "", as.character(x[[ncol(x)]]))
+    v[nzchar(v)]
+  }
+  built <- lapply(c("tinytable", "gt", "flextable"), function(eng) {
+    res <- p_adjust_tables(
+      r = table_regression(fit, output = eng),
+      c = table_continuous(d, hp, by = am)
+    )
+    switch(
+      eng,
+      tinytable = p_cells(res$r@data),
+      gt = p_cells(res$r[["_data"]]),
+      flextable = p_cells(res$r$body$dataset)
+    )
+  })
+  expect_length(built[[1L]], 3L)
+  expect_identical(built[[2L]], built[[1L]])
+  expect_identical(built[[3L]], built[[1L]])
+})
+
+test_that("conditions: warn = 2, a message once, an error at the second evaluation", {
+  skip_on_cran()
+  d <- .pat_data()
+  ok <- quote(table_continuous(d, hp, by = am))
+  # A warning made an error is an error of the table.
+  withr::local_options(warn = 2)
+  expect_error(
+    p_adjust_tables(
+      a = table_continuous(d, mpg, by = am, digits = {
+        warning("careful")
+        1
+      }),
+      b = !!ok
+    ),
+    class = "spicy_p_adjust_tables_failed"
+  )
+  withr::local_options(warn = 0)
+  expect_null(spicy:::.p_family$state)
+  # A message is given once.
+  n <- 0L
+  withCallingHandlers(
+    p_adjust_tables(
+      a = table_continuous(d, mpg, by = am, digits = {
+        message("hello")
+        1
+      }),
+      b = !!ok
+    ),
+    message = function(m) {
+      if (grepl("hello", conditionMessage(m), fixed = TRUE)) {
+        n <<- n + 1L
+      }
+      invokeRestart("muffleMessage")
+    }
+  )
+  expect_identical(n, 1L)
+  # An error at the second evaluation only.
+  k <- 0L
+  second <- function() {
+    k <<- k + 1L
+    if (k == 2L) {
+      stop("second time")
+    }
+    1
+  }
+  expect_error(
+    p_adjust_tables(
+      a = table_continuous(d, mpg, by = am, digits = second()),
+      b = !!ok
+    ),
+    class = "spicy_p_adjust_tables_failed"
+  )
+  expect_identical(k, 2L)
+  expect_null(spicy:::.p_family$state)
+})
+
+test_that("a p-value that is NA stays out of the family", {
+  skip_on_cran()
+  d <- .pat_data()
+  # A variable with no variance in one group: its test returns no p-value.
+  d$flat <- ifelse(d$am == "0", 1, d$mpg)
+  d$flat[d$am == "1"][1] <- NA
+  alone <- table_continuous(d, c(mpg, hp), by = am, output = "long")
+  raw <- .pat_desc_p(alone)
+  res <- p_adjust_tables(
+    a = table_continuous(d, c(mpg, hp), by = am, output = "long"),
+    b = table_regression(
+      lm(mpg ~ wt + I(wt * 0), data = d),
+      output = "long"
+    )
+  )
+  rb <- .pat_reg_p(table_regression(
+    lm(mpg ~ wt + I(wt * 0), data = d),
+    output = "long"
+  ))
+  # The aliased term has no p-value: one coefficient enters.
+  expect_length(rb, 1L)
+  expect_equal(
+    c(.pat_desc_p(res$a), .pat_reg_p(res$b)),
+    stats::p.adjust(c(raw, rb), method = "holm")
+  )
+})
+
 test_that("a joined interval and an interaction header leave the family intact", {
   skip_on_cran()
   d <- .pat_data()
@@ -421,6 +894,19 @@ test_that("each refusal has its class", {
     p_adjust_tables(a = table_continuous(d, mpg, by = am), a = !!ok),
     class = "spicy_p_adjust_tables_names"
   )
+  # An unnamed method is told to be named.
+  err <- expect_error(
+    p_adjust_tables(a = table_continuous(d, mpg, by = am), b = !!ok, "BH"),
+    class = "spicy_p_adjust_tables_names"
+  )
+  expect_match(conditionMessage(err), "method = \"BH\"", fixed = TRUE)
+  # The pipe of magrittr hides the call: refused with the reason.
+  pipe <- rlang::expr(d %>% table_continuous(hp, by = am))
+  err <- expect_error(
+    p_adjust_tables(a = !!pipe, b = !!ok),
+    class = "spicy_p_adjust_tables_not_table"
+  )
+  expect_match(conditionMessage(err), "native pipe", fixed = TRUE)
   built <- table_continuous(d, mpg, by = am)
   for (bad in list(quote(built), quote(print(built)), quote(freq(d$cyl)))) {
     err <- expect_error(

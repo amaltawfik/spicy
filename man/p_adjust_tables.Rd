@@ -20,7 +20,10 @@ that sets \code{p_adjust} itself is refused: its own adjustment and the
 family's would contradict each other. The functions whose default
 adjusts (\code{p_adjust = "holm"}) take the family's instead. The calls
 can be prefixed (\code{spicy::table_categorical()}), written with the
-pipe, or injected with \verb{!!!}.}
+native pipe \verb{|>}, or injected with \verb{!!!}. The pipe \verb{\%>\%} hides
+the call and is refused. A table that the code of a
+call builds within it (in an argument, in a function of the user)
+keeps its own adjustment and stays out of the family.}
 
 \item{method}{The adjustment: one of \code{"holm"} (default), \code{"hochberg"},
 \code{"hommel"}, \code{"bonferroni"}, \code{"BH"} / \code{"fdr"} or \code{"BY"}, delegated to
@@ -113,7 +116,7 @@ to one of the functions above;
 \item \code{spicy_p_adjust_tables_failed}: a call failed; the error it
 raised is the parent;
 \item \code{spicy_p_adjust_tables_mismatch}: the raw p-values of a table
-differ between the two evaluations.
+differ between the two evaluations;
 \item \code{spicy_p_adjust_tables_nested}: \code{p_adjust_tables()} was called
 while another call of it was building its tables.
 }

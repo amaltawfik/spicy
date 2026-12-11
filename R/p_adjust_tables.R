@@ -18,7 +18,10 @@
 #'   family's would contradict each other. The functions whose default
 #'   adjusts (`p_adjust = "holm"`) take the family's instead. The calls
 #'   can be prefixed (`spicy::table_categorical()`), written with the
-#'   pipe, or injected with `!!!`.
+#'   native pipe `|>`, or injected with `!!!`. The pipe `%>%` hides
+#'   the call and is refused. A table that the code of a
+#'   call builds within it (in an argument, in a function of the user)
+#'   keeps its own adjustment and stays out of the family.
 #' @param method The adjustment: one of `"holm"` (default), `"hochberg"`,
 #'   `"hommel"`, `"bonferroni"`, `"BH"` / `"fdr"` or `"BY"`, delegated to
 #'   [stats::p.adjust()].
@@ -99,7 +102,7 @@
 #'   \item `spicy_p_adjust_tables_failed`: a call failed; the error it
 #'     raised is the parent;
 #'   \item `spicy_p_adjust_tables_mismatch`: the raw p-values of a table
-#'     differ between the two evaluations.
+#'     differ between the two evaluations;
 #'   \item `spicy_p_adjust_tables_nested`: `p_adjust_tables()` was called
 #'     while another call of it was building its tables.
 #' }
@@ -129,7 +132,7 @@ p_adjust_tables <- function(..., method = "holm") {
   .p_family_check_method(method)
   quos <- rlang::enquos(..., .ignore_empty = "all")
   nms <- names(quos) %||% rep("", length(quos))
-  .p_family_check_names(nms)
+  .p_family_check_names(nms, lapply(quos, rlang::quo_get_expr))
   if (length(quos) < 2L) {
     spicy_abort(
       c(
@@ -156,6 +159,7 @@ p_adjust_tables <- function(..., method = "holm") {
   seen <- list()
   for (nm in nms) {
     .p_family$state$table <- nm
+    .p_family$state$depth <- 0L
     seen[[nm]] <- .p_family_eval(calls[[nm]], nm, collect = TRUE)
   }
   state <- .p_family_families(.p_family$state$records, nms, method)
@@ -168,6 +172,7 @@ p_adjust_tables <- function(..., method = "holm") {
   for (nm in nms) {
     .p_family$state$table <- nm
     .p_family$state$cursor <- 0L
+    .p_family$state$depth <- 0L
     value <- .p_family_eval(calls[[nm]], nm, collect = FALSE, seen = seen[[nm]])
     if (.p_family$state$cursor != length(state$by_table[[nm]])) {
       .p_family_abort_mismatch(nm)
@@ -208,6 +213,48 @@ p_adjust_tables <- function(..., method = "holm") {
   "table_regression_outcomes"
 )
 
+# The level of the table being built, called first by each function of
+# `.P_FAMILY_FUNS` with the frame its call came from (`parent.frame()`).
+# Inside `p_adjust_tables()`, the table of the call is level 1, and only
+# it joins the family. A table that spicy's code builds for it
+# (`table_regression()` inside `table_regression_uv()`) is part of it and
+# stays at its level. A table that the user's code builds meanwhile, in an
+# argument or in a function the user wrote, is one level down: it keeps
+# its own adjustment and its own note. Who wrote the call decides: the
+# promise of an argument is forced with the user's frame as the caller
+# of the table, and a call written in spicy has spicy's namespace as
+# `topenv()`. The level goes back up when the table function returns.
+.p_family_enter <- function(caller) {
+  st <- .p_family$state
+  if (is.null(st)) {
+    return(invisible(NULL))
+  }
+  depth <- st$depth %||% 0L
+  if (depth >= 1L && identical(topenv(caller), topenv())) {
+    return(invisible(NULL))
+  }
+  .p_family$state$depth <- depth + 1L
+  do.call(
+    on.exit,
+    list(quote(.p_family_leave()), add = TRUE),
+    envir = parent.frame()
+  )
+  invisible(NULL)
+}
+
+.p_family_leave <- function() {
+  if (!is.null(.p_family$state$depth)) {
+    .p_family$state$depth <- .p_family$state$depth - 1L
+  }
+  invisible(NULL)
+}
+
+# Whether the table being built is the one of the call, the only one the
+# family serves.
+.p_family_served <- function() {
+  identical(.p_family$state$depth, 1L)
+}
+
 # Whether a table may write its file or the clipboard: not during the
 # first evaluation of `p_adjust_tables()`, whose tables are thrown away.
 # Every writer of the table functions asks before writing.
@@ -227,7 +274,7 @@ p_adjust_tables <- function(..., method = "holm") {
 # `p`, and its values adjusted over the whole family are returned.
 .p_family_adjust <- function(p, family, method) {
   st <- .p_family$state
-  if (is.null(st)) {
+  if (is.null(st) || !.p_family_served()) {
     return(stats::p.adjust(p, method = method))
   }
   if (identical(st$mode, "collect")) {
@@ -259,10 +306,10 @@ p_adjust_tables <- function(..., method = "holm") {
 # The families of the table being built in the second evaluation, for
 # its note: the method and, for each family the table enters with one
 # test at least, its size `m` and the number of tables it spans. NULL
-# outside it.
+# outside it, and for a table the user's code builds within a call.
 .p_family_current <- function() {
   st <- .p_family$state
-  if (!identical(st$mode, "apply")) {
+  if (!identical(st$mode, "apply") || !.p_family_served()) {
     return(NULL)
   }
   fams <- unique(vapply(
@@ -290,14 +337,29 @@ p_adjust_tables <- function(..., method = "holm") {
 }
 
 # The families of the p-values a regression table shows, the keys of
-# `.p_family_adjust()`: the coefficients' ("B") under `p` or `p_adj`, the
-# AME's under `ame_p`, each estimand's under its p column. The p-value of
+# `.p_family_adjust()`: the coefficients' ("B") under `p` or `p_adj` or
+# stars, the AME's under `ame_p` or stars, each estimand's under its p
+# column. The p-value of
 # a term-level test (`partial_f`, `partial_chi2`) has no column: it stays
 # out.
-.reg_p_families_shown <- function(show_columns) {
+#
+# The one predicate of "the table shows these p-values": the note of a
+# table alone words the families it names, and `p_adjust_tables()` takes
+# them into its families. Stars on a shown estimate are a reading of its
+# adjusted p-value (`starred`, the stars of `format_cell_value()`: on B,
+# on beta, on the AME), so they show the family as a p column does.
+.reg_p_families_shown <- function(show_columns, starred = FALSE) {
+  starred <- isTRUE(starred)
   c(
-    if (any(c("p", "p_adj") %in% show_columns)) "B",
-    if ("ame_p" %in% show_columns) "ame",
+    if (
+      any(c("p", "p_adj") %in% show_columns) ||
+        (starred && any(c("b", "beta") %in% show_columns))
+    ) {
+      "B"
+    },
+    if ("ame_p" %in% show_columns || (starred && "ame" %in% show_columns)) {
+      "ame"
+    },
     if ("rmst_p" %in% show_columns) "rmst",
     if ("risk_diff_p" %in% show_columns) "risk_diff"
   )
@@ -308,8 +370,13 @@ p_adjust_tables <- function(..., method = "holm") {
 # family, opened by the header of `p_adj` when the table shows it, then
 # one sentence for each other family it shows, opened by the header
 # `column_labels` gives its p column.
-.p_family_reg_note <- function(fam, show_columns, labels = NULL) {
-  shown <- .reg_p_families_shown(show_columns)
+.p_family_reg_note <- function(
+  fam,
+  show_columns,
+  labels = NULL,
+  starred = FALSE
+) {
+  shown <- .reg_p_families_shown(show_columns, starred)
   sentence <- function(kind) {
     f <- fam$families[[if (kind == "coef") "B" else kind]]
     if (f$tables > 1L) {
@@ -367,16 +434,33 @@ p_adjust_tables <- function(..., method = "holm") {
 
 # Every table named, each name once: the names index the result, and the
 # errors name the table they are about.
-.p_family_check_names <- function(nms, call = rlang::caller_env()) {
+.p_family_check_names <- function(
+  nms,
+  exprs = list(),
+  call = rlang::caller_env()
+) {
   empty <- which(!nzchar(nms))
   if (length(empty) > 0L) {
+    # An unnamed method ("BH") is read as a table: say where it goes.
+    method <- Filter(
+      function(e) {
+        is.character(e) && length(e) == 1L && e %in% stats::p.adjust.methods
+      },
+      exprs[empty]
+    )
     spicy_abort(
       c(
         sprintf(
           "Every table needs a name: argument %s has none.",
           .join_and(as.character(empty))
         ),
-        "i" = "Name each call: `p_adjust_tables(t1 = table_categorical(...), t2 = ...)`."
+        "i" = "Name each call: `p_adjust_tables(t1 = table_categorical(...), t2 = ...)`.",
+        "i" = if (length(method)) {
+          sprintf(
+            "To set the method, name it: `method = \"%s\"`.",
+            method[[1L]]
+          )
+        }
       ),
       class = "spicy_p_adjust_tables_names",
       call = call
@@ -407,6 +491,21 @@ p_adjust_tables <- function(..., method = "holm") {
 .p_family_prepare <- function(q, nm, method, call = rlang::caller_env()) {
   expr <- rlang::quo_get_expr(q)
   env <- rlang::quo_get_env(q)
+  # The pipe of magrittr hides the call of the table in its right-hand
+  # side; R rewrites the native pipe `|>` when it reads the code.
+  if (is.call(expr) && identical(expr[[1L]], as.name("%>%"))) {
+    spicy_abort(
+      c(
+        sprintf(
+          "Table %s is written with the pipe `%%>%%`, which hides the call of the table function.",
+          .quote_val(nm)
+        ),
+        "i" = "Write it with the native pipe `|>`, or pass the data as the first argument."
+      ),
+      class = "spicy_p_adjust_tables_not_table",
+      call = call
+    )
+  }
   fn <- if (is.call(expr)) {
     tryCatch(eval(expr[[1L]], env), error = function(e) NULL)
   }

@@ -273,6 +273,7 @@ table_regression_uv <- function(
   note_add = NULL,
   note_source = NULL
 ) {
+  .p_family_enter(parent.frame())
   # The frame and the call every error of the screen names, the errors
   # of the `table_regression()` it calls included.
   uv_env <- rlang::current_env()

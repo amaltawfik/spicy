@@ -229,6 +229,7 @@ table_outcome_svy <- function(
   user_na = TRUE,
   style = NULL
 ) {
+  .p_family_enter(parent.frame())
   .style_pushed <- .style_begin(style, match.call(), environment())
   on.exit(.style_end(.style_pushed), add = TRUE)
 

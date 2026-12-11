@@ -429,6 +429,7 @@ table_battery <- function(
   file = NULL,
   style = NULL
 ) {
+  .p_family_enter(parent.frame())
   # `select` has no default: the items ARE the battery.
   if (missing(select)) {
     spicy_abort(

@@ -1261,6 +1261,7 @@ table_continuous_lm <- function(
   user_na = TRUE,
   style = NULL
 ) {
+  .p_family_enter(parent.frame())
   # A journal / locale style only moves DEFAULTS (see `?spicy_style`).
   .style_pushed <- .style_begin(style, match.call(), environment())
   on.exit(.style_end(.style_pushed), add = TRUE)

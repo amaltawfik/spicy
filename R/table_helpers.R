@@ -1164,7 +1164,7 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   # Inside `p_adjust_tables()`, which wrote `p_adjust`, the refusal says
   # that the table shows no p-value (`.p_family_eval()`).
   class <- c(
-    if (!is.null(.p_family$state)) "spicy_p_adjust_tables_no_p",
+    if (.p_family_served()) "spicy_p_adjust_tables_no_p",
     "spicy_invalid_input"
   )
   if (!has_group) {

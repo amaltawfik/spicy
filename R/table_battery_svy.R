@@ -246,6 +246,7 @@ table_battery_svy <- function(
   file = NULL,
   style = NULL
 ) {
+  .p_family_enter(parent.frame())
   .style_pushed <- .style_begin(style, match.call(), environment())
   on.exit(.style_end(.style_pushed), add = TRUE)
 

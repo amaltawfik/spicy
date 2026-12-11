@@ -590,6 +590,7 @@ table_multiresponse <- function(
   file = NULL,
   style = NULL
 ) {
+  .p_family_enter(parent.frame())
   # `select` has no default: the indicator columns ARE the question, and a
   # lazy missing argument would surface far downstream as a base-R error.
   if (missing(select)) {
