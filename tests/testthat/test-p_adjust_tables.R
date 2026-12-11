@@ -226,6 +226,79 @@ test_that("a table's own default adjustment gives way to the family", {
   expect_equal(got, stats::p.adjust(raw, method = "BH"))
 })
 
+test_that("a coefficient and its beta enter the family once, each adjusted", {
+  skip_on_cran()
+  d <- .pat_data()
+  raw_c <- .pat_desc_p(table_continuous(
+    d,
+    c(mpg, hp),
+    by = am,
+    output = "long"
+  ))
+  coef_p <- function(x, type) {
+    t <- broom::tidy(x)
+    t <- t[t$estimate_type == type & !t$is_intercept & !is.na(t$p.value), ]
+    stats::setNames(t$p.value, t$term)
+  }
+  check <- function(fit, sc, lead) {
+    alone <- suppressWarnings(table_regression(
+      fit,
+      show_columns = sc,
+      standardized = "refit",
+      stars = TRUE,
+      p_adjust = "none"
+    ))
+    raw <- list(B = coef_p(alone, "B"), beta = coef_p(alone, "beta"))
+    expect_true(length(raw$B) >= 3L)
+    res <- suppressWarnings(p_adjust_tables(
+      c = table_continuous(d, c(mpg, hp), by = am),
+      r = table_regression(
+        fit,
+        show_columns = sc,
+        standardized = "refit",
+        stars = TRUE
+      )
+    ))
+    n <- length(raw_c)
+    # The oracle: the family with the lead's raw p-values, each writing
+    # substituted in turn and read at its positions.
+    oracle <- function(type) {
+      stats::p.adjust(c(raw_c, raw[[type]][names(raw$B)]), "holm")[-seq_len(n)]
+    }
+    for (type in c("B", "beta")) {
+      expect_equal(
+        unname(coef_p(res$r, type)[names(raw$B)]),
+        unname(oracle(type)),
+        info = paste(type, paste(sc, collapse = ","))
+      )
+    }
+    # The descriptive table reads the family that the lead entered.
+    expect_equal(
+      broom::glance(res$c)$p.value,
+      unname(stats::p.adjust(c(raw_c, raw[[lead]][names(raw$B)]), "holm"))[
+        seq_len(n)
+      ]
+    )
+    expect_match(
+      attr(res$r, "note"),
+      sprintf("adjusted for %d tests across 2 tables", n + length(raw$B)),
+      fixed = TRUE
+    )
+    res
+  }
+  fit <- lm(mpg ~ wt + qsec + cyl, data = d)
+  # Stars on beta alone: the beta writing enters; it equals B's here.
+  res <- check(fit, c("beta", "ci"), "beta")
+  wt <- grep("^ wt ", capture.output(print(res$r)), value = TRUE)
+  expect_match(wt, "-0.63**", fixed = TRUE)
+  expect_no_match(wt, "***", fixed = TRUE)
+  # b, beta and p: B enters, and beta reads the same adjusted values.
+  check(fit, c("b", "beta", "p"), "B")
+  # An interaction under "refit": the two writings test differently, each
+  # adjusted for the same multiplicity.
+  check(lm(mpg ~ wt * qsec, data = d), c("beta", "ci"), "beta")
+})
+
 test_that("a table of fitted outcomes joins with its exposure rows", {
   skip_on_cran()
   d <- .pat_data()

@@ -303,6 +303,27 @@ p_adjust_tables <- function(..., method = "holm") {
   rec$adjusted
 }
 
+# The record `.p_family_adjust()` has just served in the second
+# evaluation, NULL elsewhere: the family of a lead writing, whose twin
+# `.p_family_twin()` adjusts in its place.
+.p_family_record <- function() {
+  st <- .p_family$state
+  if (!identical(st$mode, "apply") || !.p_family_served() || st$cursor < 1L) {
+    return(NULL)
+  }
+  st$by_table[[st$table]][[st$cursor]]
+}
+
+# The twin writing of a lead's tests (`at`, positions within the lead's
+# record), adjusted in the lead's place: the family's raw p-values, the
+# twin's `p` substituted for the lead's, adjusted together, read at the
+# lead's positions. Equal raw p-values give the lead's adjusted values.
+.p_family_twin <- function(rec, at, p, method) {
+  raw <- rec$family_raw
+  raw[rec$pos[at]] <- p
+  stats::p.adjust(raw, method = method)[rec$pos[at]]
+}
+
 # The families of the table being built in the second evaluation, for
 # its note: the method and, for each family the table enters with one
 # test at least, its size `m` and the number of tables it spans. NULL
@@ -363,6 +384,15 @@ p_adjust_tables <- function(..., method = "holm") {
     if ("rmst_p" %in% show_columns) "rmst",
     if ("risk_diff_p" %in% show_columns) "risk_diff"
   )
+}
+
+# The writing of the coefficients' tests that enters the family: "beta"
+# when the table shows their p-values only by stars on beta, else "B".
+.reg_p_lead <- function(show_columns, starred = FALSE) {
+  only_beta <- isTRUE(starred) &&
+    "beta" %in% show_columns &&
+    !any(c("p", "p_adj", "b") %in% show_columns)
+  if (only_beta) "beta" else "B"
 }
 
 # The note of a regression table built by `p_adjust_tables()`, from its
@@ -632,15 +662,16 @@ p_adjust_tables <- function(..., method = "holm") {
   families <- list()
   for (f in unique(fam[n > 0L])) {
     idx <- which(fam == f)
-    adjusted <- stats::p.adjust(
-      unlist(lapply(records[idx], `[[`, "p")),
-      method = method
-    )
+    raw <- unlist(lapply(records[idx], `[[`, "p"))
+    adjusted <- stats::p.adjust(raw, method = method)
     ends <- cumsum(n[idx])
     for (j in seq_along(idx)) {
-      records[[idx[j]]]$adjusted <- adjusted[
-        seq_len(n[idx[j]]) + ends[j] - n[idx[j]]
-      ]
+      pos <- seq_len(n[idx[j]]) + ends[j] - n[idx[j]]
+      records[[idx[j]]]$adjusted <- adjusted[pos]
+      # The family's raw p-values and the record's place among them, for
+      # a twin writing (`.p_family_twin()`).
+      records[[idx[j]]]$family_raw <- raw
+      records[[idx[j]]]$pos <- pos
     }
     families[[f]] <- list(
       m = length(adjusted),

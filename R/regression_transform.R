@@ -13,7 +13,18 @@
 # `families` names the families the table shows (`.reg_p_families_shown()`):
 # inside `p_adjust_tables()` they join the families of the other tables
 # (`.p_family_adjust()`), the others stay adjusted within the model.
-apply_p_adjust_to_frame_coefs <- function(coefs, method, families = NULL) {
+#
+# A coefficient and its standardized twin ("beta") are two writings of
+# one test, which enters a family of `p_adjust_tables()` once: `lead`,
+# the writing the table shows (`.reg_p_lead()`), enters; the other is
+# adjusted in its place, its raw p-values substituted for the lead's
+# within the family (`.p_family_twin()`).
+apply_p_adjust_to_frame_coefs <- function(
+  coefs,
+  method,
+  families = NULL,
+  lead = "B"
+) {
   if (identical(method, "none") || is.null(method)) {
     return(coefs)
   }
@@ -48,6 +59,10 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method, families = NULL) {
   # The test of a GAM's smooth term ("edf" row) is a hypothesis on the
   # model's mean, like a coefficient's: it joins the B family.
   fam_type <- ifelse(coefs$estimate_type == "edf", "B", coefs$estimate_type)
+  # The lead writing enters the coefficients' family under its name.
+  twinned <- "B" %in% families
+  twin <- setdiff(c("B", "beta"), lead)
+  lead_rows <- lead_rec <- NULL
   for (et in unique(fam_type[family_mask])) {
     rows <- which(family_mask & fam_type == et)
     if (length(rows) == 0L) {
@@ -62,12 +77,42 @@ apply_p_adjust_to_frame_coefs <- function(coefs, method, families = NULL) {
       seq_along(rows)
     }
     p <- coefs$p_value[rows][!duplicated(grp)]
-    adj <- if (et %in% families) {
-      .p_family_adjust(p, et, method)
+    fam <- if (twinned && et == lead) {
+      "B"
+    } else if (twinned && et == twin) {
+      NA
+    } else {
+      et
+    }
+    adj <- if (fam %in% families) {
+      .p_family_adjust(p, fam, method)
     } else {
       stats::p.adjust(p, method = method)
     }
+    if (twinned && et == lead) {
+      lead_rows <- rows
+      lead_rec <- .p_family_record()
+    }
     coefs$p_value[rows] <- adj[grp]
+  }
+  # The twin rows of the lead's terms, adjusted in their place.
+  rows <- which(family_mask & fam_type %in% twin)
+  if (!is.null(lead_rec) && length(rows) > 0L) {
+    key <- function(r) {
+      paste(
+        coefs$outcome[r] %||% "",
+        coefs$outcome_level[r] %||% "",
+        coefs$term[r]
+      )
+    }
+    at <- match(key(rows), key(lead_rows))
+    ok <- !is.na(at)
+    coefs$p_value[rows[ok]] <- .p_family_twin(
+      lead_rec,
+      at[ok],
+      coefs$p_unadjusted[rows[ok]],
+      method
+    )
   }
   coefs
 }

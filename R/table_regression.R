@@ -3712,6 +3712,10 @@ table_regression <- function(
         families = .reg_p_families_shown(
           show_columns,
           !is.null(resolve_stars_thresholds(stars))
+        ),
+        lead = .reg_p_lead(
+          show_columns,
+          !is.null(resolve_stars_thresholds(stars))
         )
       )
     }
