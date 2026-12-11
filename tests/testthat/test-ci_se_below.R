@@ -898,6 +898,45 @@ test_that("the rows below keep their units with thousands separators", {
   expect_length(unique(units(b)), 1L)
 })
 
+test_that("a separator without a space keeps the interval under its estimate", {
+  skip_on_cran()
+  m <- lm(disp ~ wt + hp, data = mtcars)
+  # The column of the units of the first number of each integer cell.
+  units <- function(z) {
+    at <- regexpr("[0-9]+", z)
+    ifelse(
+      grepl("[0-9]", z) & !grepl(".", z, fixed = TRUE),
+      as.integer(at) + attr(at, "match.length") - 1L,
+      NA
+    )
+  }
+  build <- function(sep) {
+    table_regression(
+      m,
+      digits = 0,
+      ci_layout = "below",
+      style = spicy_style(ci_sep = sep)
+    )
+  }
+  engine <- function(x) {
+    v <- spicy:::.reg_engine_view(attr(x, "structured"))
+    spicy:::.pad_for_decimal_align(
+      spicy:::.format_structured_to_string_body(v),
+      v
+    )[["B"]]
+  }
+  spaced <- build(", ")
+  tight <- build(",")
+  expect_match(tight[["B"]], "[  58,106]", fixed = TRUE, all = FALSE)
+  expect_length(unique(stats::na.omit(units(tight[["B"]]))), 1L)
+  expect_identical(units(tight[["B"]]), units(spaced[["B"]]))
+  # The column is no wider than the interval it holds.
+  expect_identical(max(nchar(tight[["B"]])), nchar("[-190,-70]"))
+  e <- engine(tight)
+  expect_length(unique(stats::na.omit(units(e))), 1L)
+  expect_identical(units(e), units(engine(spaced)))
+})
+
 test_that("the sentence of the rows below takes its case after a label", {
   skip_on_cran()
   m1 <- lm(mpg ~ wt + factor(cyl), data = mtcars)

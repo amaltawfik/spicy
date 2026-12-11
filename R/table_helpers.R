@@ -817,21 +817,37 @@ safe_glyph_width <- function(x) {
 }
 
 
-# The units of an integer: its digits, with the thousands separators of
-# the style between groups of three ("14,691", "14 691").
-.INT_RUN <- "[0-9]+([,. \u00A0\u202F\u2009'][0-9]{3})*"
+# The units of an integer, as a regular expression: its digits, with the
+# thousands separator of the style in force between groups of three
+# ("14,691", "14 691"; `.style_big_mark()`), and no separator without
+# one, so that "[58,106]" is two numbers.
+.int_run <- function() {
+  bm <- .style_big_mark()
+  if (is.null(bm) || !nzchar(bm)) {
+    return("[0-9]+")
+  }
+  paste0("[0-9]+(", .escape_regex(bm), "[0-9]{3})*")
+}
 
-# The stars after a number: signs that are neither a digit, a letter, a
-# space nor a percent sign.
-.STAR_SUFFIX <- "[^0-9%[:alnum:][:space:]]+$"
-
-# An integer with its stars, "147***" or "14,691***" (`digits = 0` with
-# `stars`), a minus sign before it (ASCII or U+2212). The console
+# The cells that end with their significance marker and hold no decimal
+# mark: an integer with its stars, "147***" or "-130a" (`digits = 0` with
+# `stars`). `stars` is the marker of each cell (`struct$stars$markers`,
+# "" for none), NULL when the table has none. The console
 # (`decimal_align_strings()`) and the engines (`.pad_decimal_cells()`)
-# read it alike: the stars count after the units, as the decimals of a
-# number, so that its units fall under those of the other cells.
-.is_starred_int <- function(x) {
-  grepl(paste0("^[-\u2212]?", .INT_RUN, .STAR_SUFFIX), x)
+# read these cells alike: the marker counts after the units, as the
+# decimals of a number, so that its units fall under those of the other
+# cells, whatever the marker (signs, letters, a digit).
+.star_marked <- function(x, stars, decimal_mark = ".") {
+  if (is.null(stars)) {
+    return(logical(length(x)))
+  }
+  stars[is.na(stars)] <- ""
+  out <- !is.na(x) &
+    nzchar(stars) &
+    endsWith(x, stars) &
+    nchar(x) > nchar(stars) &
+    !grepl(decimal_mark, x, fixed = TRUE)
+  out & !is.na(out)
 }
 
 # so it is robust to formats like "<.001", "f^2 = 0.18 [0.07, 0.30]",
@@ -850,7 +866,8 @@ decimal_align_strings <- function(
   decimal_mark = ".",
   pad_char = " ",
   df_suffix = FALSE,
-  split_number = NULL
+  split_number = NULL,
+  stars = NULL
 ) {
   if (length(values) == 0L) {
     return(character(0))
@@ -880,13 +897,15 @@ decimal_align_strings <- function(
   # they count on the right, their space in the place of the mark.
   core <- if (isTRUE(df_suffix)) sub(" \\([^()]*\\)$", "", values) else values
   # An integer with its stars in a regression table ("147***", `digits =
-  # 0`, `.is_starred_int()`): the stars count after the units, as the
-  # decimals of a number do. Only the regression tables (`df_suffix`): the
-  # descriptive tables keep their cells as they are.
-  starred <- isTRUE(df_suffix) &
-    .is_starred_int(core) &
-    !grepl(decimal_mark, core, fixed = TRUE)
-  core[starred] <- sub(.STAR_SUFFIX, "", core[starred])
+  # 0`): the stars count after the units, as the decimals of a number do.
+  # `stars` (the regression tables) gives the marker of each cell, which
+  # comes off as it is (`.star_marked()`); without it no cell is starred.
+  starred <- .star_marked(core, stars, decimal_mark)
+  core[starred] <- substr(
+    core[starred],
+    1L,
+    nchar(core[starred]) - nchar(stars[starred])
+  )
   # `split_number` (the statistics set under their estimate, `se_layout` /
   # `ci_layout = "below"`): a marked cell with no decimal mark, "(36)" or
   # "[-204, -58]", ends its integer part with its first number, and the
@@ -897,7 +916,7 @@ decimal_align_strings <- function(
     split <- split_number &
       !grepl(decimal_mark, values, fixed = TRUE) &
       grepl("[0-9]", values)
-    m <- regexpr(paste0("^[^0-9]*", .INT_RUN), values[split])
+    m <- regexpr(paste0("^[^0-9]*", .int_run()), values[split])
     core[split] <- regmatches(values[split], m)
   }
   sfx <- nchar(values) - nchar(core)
@@ -949,13 +968,14 @@ decimal_align_strings <- function(
       if (max_after == 0L) {
         # Pure integer column (no decimals anywhere) -- left-pad to
         # right-align the value, no decimal mark to align against. A split
-        # cell ("(36)") puts its last sign past the units; the others take
-        # a space there.
-        if (any(split)) {
+        # cell ("(36)") or a one-sign marker ("82a") puts its last sign
+        # past the units; the others take a space there.
+        past <- split | starred
+        if (any(past)) {
           return(paste0(
             pad_left(i),
             v,
-            strrep(pad_char, max(0L, max(sfx[split]) - sfx[i]))
+            strrep(pad_char, max(0L, max(sfx[past]) - sfx[i]))
           ))
         }
         return(paste0(pad_left(i), v))
@@ -971,7 +991,9 @@ decimal_align_strings <- function(
       #       position so it visually replaces the `.` of the
       #       absent value. Stata esttab / modelsummary convention
       #       (APA Manual 7 Section 7.13 gives the dash itself).
-      if (grepl("^-?[0-9]+$", core[i]) || marks[i] > 0L || split[i]) {
+      if (
+        grepl("^-?[0-9]+$", core[i]) || marks[i] > 0L || split[i] || starred[i]
+      ) {
         pad_r <- strrep(pad_char, 1L + max_after - sfx[i])
         return(paste0(pad_left(i), v, pad_r))
       }

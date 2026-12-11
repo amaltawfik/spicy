@@ -444,13 +444,27 @@
         decimal_mark
       )
     }
+    # The significance marker of each cell, by display column: each
+    # panel's, from its view, on its rows.
+    dstars <- list()
+    for (j in seq_along(dkeys)) {
+      mk <- rep("", n_rows)
+      for (k in owner_of(dcols, j)) {
+        s <- views[[k]]$stars$markers[[dcols[[k]][[j]]]]
+        if (length(s) == length(panel_rows[[k]])) {
+          mk[panel_rows[[k]]] <- s
+        }
+      }
+      dstars[[dkeys[[j]]]] <- mk
+    }
     dbody <- .reg_align_char_body(
       dbody,
       .reg_ci_col_names(attr(tables[[1L]], "col_spec", exact = TRUE)),
       decimal_mark,
       rows = rows,
       text_rows = text_rows,
-      split_rows = which(body_df[[".row_role"]] %in% .REG_BELOW_ROLES)
+      split_rows = which(body_df[[".row_role"]] %in% .REG_BELOW_ROLES),
+      stars = dstars
     )
     dbody[kept] <- labels_kept
     for (dk in names(in_cells)) {
@@ -462,7 +476,8 @@
         decimal_mark,
         text = rows %in% text_rows & .reg_is_text_cell(p$est[rows]),
         align = align,
-        split = body_df[[".row_role"]][rows] %in% .REG_BELOW_ROLES
+        split = body_df[[".row_role"]][rows] %in% .REG_BELOW_ROLES,
+        stars = dstars[[dk]][rows]
       )
     }
   }

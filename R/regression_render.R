@@ -557,57 +557,11 @@ render_regression_table <- function(
     body <- rbind(body, do.call(rbind, fit_rows))
   }
 
-  # Apply decimal alignment to numeric cells (default). CI-bracket
-  # cells (`"[LL, UL]"`) get the dedicated `align_ci_strings()`
-  # helper, which decimal-aligns LL and UL independently inside
-  # the brackets, so `[`, the LL `.`, the separator, the UL `.`,
-  # and `]` all sit in fixed horizontal positions across rows.
-  # Single-value numeric cells use the standard
-  # `decimal_align_strings()`. Other modes are passed through to
-  # the print engine via the `align` attribute and applied at
-  # output-dispatch time.
-  # The Outcome row is text that the console prints across the columns of
-  # each model: it takes no part in the alignment of the numbers.
-  if (identical(align, "decimal")) {
-    body <- .reg_align_char_body(
-      body,
-      .reg_ci_col_names(col_spec),
-      decimal_mark,
-      rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
-      text_rows = bottom_rows,
-      split_rows = below_rows
-    )
-  }
   # `ci_layout` / `se_layout = "inline"`: the SE and the interval join the
   # cell of their estimate. The typed view keeps their columns
   # (`col_spec`, unchanged), the console body and its spec lose them.
   inline_groups <- if (!fit_only) {
     .reg_inline_groups(col_spec, ci_layout, se_layout)
-  }
-  shown <- .reg_inline_char_body(
-    body,
-    col_spec,
-    inline_groups,
-    decimal_mark,
-    rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
-    text_rows = bottom_rows,
-    align = align,
-    split_rows = below_rows
-  )
-  # The SE and interval columns of "below" leave the body likewise.
-  shown <- .reg_below_drop_cols(shown$body, shown$col_spec, below_groups)
-  body <- shown$body
-
-  attr(body, "title") <- title
-  attr(body, "note") <- note
-  attr(body, "col_spec") <- shown$col_spec
-  attr(body, "group_sep_rows") <- group_sep
-  attr(body, "section_sep_rows") <- thr_sep
-  attr(body, "align") <- align
-  attr(body, "decimal_mark") <- decimal_mark
-  # A fit-only table heads each column with its model: no group to span.
-  attr(body, "spanners") <- if (!fit_only) {
-    build_model_spanners(body, shown$col_spec, label_map)
   }
 
   # ---- Structured (typed) view -------------------------------------------
@@ -618,7 +572,7 @@ render_regression_table <- function(
   # APA-padded p-values). Programmatic access to raw numerics + per-cell
   # markers is via `attr(body, "structured")` (or the user-facing
   # accessor `as_structured()`, exported separately).
-  attr(body, "structured") <- build_structured_body(
+  structured <- build_structured_body(
     aligned = aligned,
     show_columns = show_columns,
     show_fit_stats = show_fit_stats,
@@ -649,6 +603,59 @@ render_regression_table <- function(
     inline_groups = inline_groups,
     below_groups = below_groups
   )
+  # The aligners take the significance marker of each cell from it: the
+  # typed view holds the rows of the console body, one for one.
+  star_markers <- structured$stars$markers %||% list()
+
+  # Apply decimal alignment to numeric cells (default). CI-bracket
+  # cells (`"[LL, UL]"`) get the dedicated `align_ci_strings()`
+  # helper, which decimal-aligns LL and UL independently inside
+  # the brackets, so `[`, the LL `.`, the separator, the UL `.`,
+  # and `]` all sit in fixed horizontal positions across rows.
+  # Single-value numeric cells use the standard
+  # `decimal_align_strings()`. Other modes are passed through to
+  # the print engine via the `align` attribute and applied at
+  # output-dispatch time.
+  # The Outcome row is text that the console prints across the columns of
+  # each model: it takes no part in the alignment of the numbers.
+  if (identical(align, "decimal")) {
+    body <- .reg_align_char_body(
+      body,
+      .reg_ci_col_names(col_spec),
+      decimal_mark,
+      rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
+      text_rows = bottom_rows,
+      split_rows = below_rows,
+      stars = star_markers
+    )
+  }
+  shown <- .reg_inline_char_body(
+    body,
+    col_spec,
+    inline_groups,
+    decimal_mark,
+    rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
+    text_rows = bottom_rows,
+    align = align,
+    split_rows = below_rows,
+    stars = star_markers
+  )
+  # The SE and interval columns of "below" leave the body likewise.
+  shown <- .reg_below_drop_cols(shown$body, shown$col_spec, below_groups)
+  body <- shown$body
+
+  attr(body, "title") <- title
+  attr(body, "note") <- note
+  attr(body, "col_spec") <- shown$col_spec
+  attr(body, "group_sep_rows") <- group_sep
+  attr(body, "section_sep_rows") <- thr_sep
+  attr(body, "align") <- align
+  attr(body, "decimal_mark") <- decimal_mark
+  # A fit-only table heads each column with its model: no group to span.
+  attr(body, "spanners") <- if (!fit_only) {
+    build_model_spanners(body, shown$col_spec, label_map)
+  }
+  attr(body, "structured") <- structured
 
   body
 }
@@ -901,7 +908,7 @@ render_regression_table <- function(
 # numbers. The SE and interval columns leave the body and `col_spec`,
 # whose estimate takes the header of the cell. The parts of each cell,
 # unaligned, stay on the body (`spicy_inline_parts`), for a stacked table
-# to align them across its panels.
+# to align them across its panels. `stars` as in `.reg_align_char_body()`.
 .reg_inline_char_body <- function(
   body,
   col_spec,
@@ -910,7 +917,8 @@ render_regression_table <- function(
   rows,
   text_rows = integer(0),
   align = "decimal",
-  split_rows = integer(0)
+  split_rows = integer(0),
+  stars = list()
 ) {
   if (length(groups) == 0L) {
     return(list(body = body, col_spec = col_spec))
@@ -929,14 +937,23 @@ render_regression_table <- function(
       p$ci <- trimws(body[[g$ci]])
       drop <- c(drop, g$ci)
     }
+    text <- rows %in% text_rows & .reg_is_text_cell(p$est[rows])
+    mk <- .reg_star_rows(
+      stars,
+      g$anchor,
+      nrow(body),
+      rows,
+      logical(length(rows))
+    )
     body[[g$anchor]][rows] <- .reg_inline_compose(
       p$est[rows],
       p$se[rows],
       p$ci[rows],
       decimal_mark,
-      text = rows %in% text_rows & .reg_is_text_cell(p$est[rows]),
+      text = text,
       align = align,
-      split = rows %in% split_rows
+      split = rows %in% split_rows,
+      stars = mk
     )
     parts[[g$anchor]] <- p
     at <- match(g$anchor, names_cs)
@@ -969,7 +986,8 @@ render_regression_table <- function(
   decimal_mark,
   text,
   align,
-  split = NULL
+  split = NULL,
+  stars = NULL
 ) {
   dash <- spicy_str("cell_undefined")
   ref <- est == dash
@@ -981,8 +999,10 @@ render_regression_table <- function(
   }
   if (dec) {
     # The statistics below their estimate (`split`) set their units
-    # under the estimate's when they have no decimal mark.
+    # under the estimate's when they have no decimal mark; `stars`, the
+    # marker of each estimate, counts after its units.
     split <- if (any(split)) split[!text]
+    stars <- if (!is.null(stars)) stars[!text]
     est <- .reg_align_with_text(
       est,
       text,
@@ -991,7 +1011,8 @@ render_regression_table <- function(
           v,
           decimal_mark = decimal_mark,
           df_suffix = TRUE,
-          split_number = split
+          split_number = split,
+          stars = stars
         )
       },
       decimal_mark = decimal_mark
@@ -1250,14 +1271,17 @@ build_below_footer_block <- function(struct, ci_text, column_labels = NULL) {
 # (`ci_col_names`), which aligns the two bounds inside the brackets,
 # `decimal_align_strings()` for the others. `rows` are the rows aligned
 # together: every row of a table; the rows of a stacked table but its
-# header rows, so that its panels align as one column.
+# header rows, so that its panels align as one column. `stars` holds the
+# significance markers of the typed view (`struct$stars$markers`), by
+# column, one per row of the body.
 .reg_align_char_body <- function(
   body,
   ci_col_names,
   decimal_mark,
   rows = seq_len(nrow(body)),
   text_rows = integer(0),
-  split_rows = integer(0)
+  split_rows = integer(0),
+  stars = list()
 ) {
   for (col in setdiff(names(body), .REG_KEY_VARIABLE)) {
     vals <- body[[col]][rows]
@@ -1266,6 +1290,9 @@ build_below_footer_block <- function(struct, ci_text, column_labels = NULL) {
     # under the estimate's when they have no decimal mark.
     split <- rows %in% split_rows
     split <- if (any(split)) split[!text]
+    # The significance marker of each cell (`stars`, by column, one per
+    # row of the body).
+    mk <- .reg_star_rows(stars, col, nrow(body), rows, text)
     body[[col]][rows] <- .reg_align_with_text(
       vals,
       text,
@@ -1277,7 +1304,8 @@ build_below_footer_block <- function(struct, ci_text, column_labels = NULL) {
             v,
             decimal_mark = decimal_mark,
             df_suffix = TRUE,
-            split_number = split
+            split_number = split,
+            stars = mk
           )
         }
       },
@@ -1285,6 +1313,17 @@ build_below_footer_block <- function(struct, ci_text, column_labels = NULL) {
     )
   }
   body
+}
+
+# The markers of column `col` in `stars` (by column, one per row of a body
+# of `n` rows), for the cells aligned: those of `rows` but the text cells
+# (`text`). NULL when the column has none.
+.reg_star_rows <- function(stars, col, n, rows, text) {
+  mk <- stars[[col]]
+  if (length(mk) != n) {
+    return(NULL)
+  }
+  mk[rows][!text]
 }
 
 # The text of the rows below the coefficients -- a row of `add_rows`, the

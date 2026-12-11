@@ -2730,6 +2730,12 @@ build_structured_body <- function(
     # sets its units under the estimate's (`split`).
     below <- vapply(fmts, function(f) !is.null(f$below), logical(1))
     split <- if (any(below)) below
+    # The significance marker of each cell, which the padding takes off
+    # an integer as it is (`.star_marked()`).
+    stars <- struct$stars$markers[[names(body)[[j]]]]
+    if (length(stars) != nrow(body)) {
+      stars <- NULL
+    }
     parts <- lapply(fmts, function(f) f$parts)
     inl <- !vapply(parts, is.null, logical(1)) & !ignore
     if (any(inl)) {
@@ -2740,7 +2746,8 @@ build_structured_body <- function(
           inl[g],
           ignore[g],
           decimal_mark,
-          split = split[g]
+          split = split[g],
+          stars = stars[g]
         )
       }
       next
@@ -2768,7 +2775,8 @@ build_structured_body <- function(
       body[[j]],
       ignore | joined,
       decimal_mark,
-      split = split
+      split = split,
+      stars = stars
     )
   }
 
@@ -2802,13 +2810,20 @@ build_structured_body <- function(
   inl,
   ignore,
   decimal_mark,
-  split = NULL
+  split = NULL,
+  stars = NULL
 ) {
   fig <- "\u2007"
   n <- length(col_vals)
   est <- col_vals
   est[inl] <- vapply(parts[inl], `[[`, character(1), "est")
-  est <- .pad_decimal_cells(est, ignore, decimal_mark, split = split)
+  est <- .pad_decimal_cells(
+    est,
+    ignore,
+    decimal_mark,
+    split = split,
+    stars = stars
+  )
   # The parts follow the estimates, not the widest cell of the column (a
   # change test with its df): the room the cells with parts share on the
   # right of their estimates is taken off.
@@ -2866,13 +2881,27 @@ build_structured_body <- function(
 # = "below"`): one with no decimal mark, "(36)" or "[-204, -58]", ends its
 # integer part with its first number, and the sign after it takes the
 # place of the mark (`decimal_align_strings(split_number = )`). NULL (the
-# default) splits no cell.
-.pad_decimal_cells <- function(col_vals, ignore, decimal_mark, split = NULL) {
+# default) splits no cell. `stars` is the significance marker of each cell
+# ("" for none, `struct$stars$markers`), NULL when there is none: an
+# integer with its marker puts the marker after its units
+# (`.star_marked()`).
+.pad_decimal_cells <- function(
+  col_vals,
+  ignore,
+  decimal_mark,
+  split = NULL,
+  stars = NULL
+) {
   fig_space <- "\u2007" # U+2007 figure space (digit-width)
   # The undefined / reference glyph, from the registry: the padder has
   # to recognize the very mark the cell formatter wrote (Chicago /
   # NEJM / JAMA tabular "not applicable").
   na_dash <- spicy_str("cell_undefined")
+  starred <- .star_marked(
+    sub(" \\([^()]*\\)$", "", col_vals),
+    stars,
+    decimal_mark
+  )
   # Compute per-cell LHS / RHS widths for decimal-bearing cells.
   lhs <- character(length(col_vals))
   rhs <- character(length(col_vals))
@@ -2887,12 +2916,12 @@ build_structured_body <- function(
     core <- sub(" \\([^()]*\\)$", "", v)
     pos <- regexpr(decimal_mark, core, fixed = TRUE)
     if (pos < 0L && .pad_split_cell(v, split[i])) {
-      core <- regmatches(v, regexpr(paste0("^[^0-9]*", .INT_RUN), v))
+      core <- regmatches(v, regexpr(paste0("^[^0-9]*", .int_run()), v))
       lhs[i] <- core
       rhs[i] <- substring(v, nchar(core) + 2L)
-    } else if (pos < 0L && .is_starred_int(core)) {
+    } else if (starred[i]) {
       # An integer with its stars: the stars after the units.
-      lhs[i] <- sub(.STAR_SUFFIX, "", core)
+      lhs[i] <- substr(core, 1L, nchar(core) - nchar(stars[i]))
       rhs[i] <- substring(v, nchar(lhs[i]) + 2L)
     } else if (pos < 0L) {
       # No decimal mark -- integer-only or special token.
@@ -2951,11 +2980,7 @@ build_structured_body <- function(
       pad_marks(i)
     )
     pad_rhs <- strrep(fig_space, max_rhs - nchar(rhs[i]))
-    if (
-      pos < 0L &&
-        (.pad_split_cell(v, split[i]) ||
-          .is_starred_int(sub(" \\([^()]*\\)$", "", v)))
-    ) {
+    if (pos < 0L && (.pad_split_cell(v, split[i]) || starred[i])) {
       # A split cell, or an integer with its stars: the sign after its
       # first number in the place of the mark.
       slot <- substr(v, nchar(lhs[i]) + 1L, nchar(lhs[i]) + 1L)

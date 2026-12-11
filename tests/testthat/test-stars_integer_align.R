@@ -67,12 +67,151 @@ test_that("a starred integer with thousands separators keeps its units", {
   expect_length(unique(units_end(b)), 1L)
 })
 
-test_that("a percent sign or a letter is not a star", {
+test_that("the marker of each cell comes off as it is", {
   skip_on_cran()
+  x <- c("147***", "-30a", "14,691\u1d43", "1301", "45%", "3.5*", "", NA)
+  s <- c("***", "a", "\u1d43", "1", "", "*", "*", "*")
   expect_identical(
-    spicy:::.is_starred_int(
-      c("147***", "-30*", "14,691**", "45%", "12a", "3.5*", "\u221230\u2020")
-    ),
-    c(TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, TRUE)
+    spicy:::.star_marked(x, s),
+    c(TRUE, TRUE, TRUE, TRUE, FALSE, FALSE, FALSE, FALSE)
   )
+  expect_identical(spicy:::.star_marked(x, NULL), logical(8L))
+})
+
+test_that("any marker keeps the units of an integer where the stars do", {
+  skip_on_cran()
+  m <- lm(disp ~ wt + factor(cyl), data = mtcars)
+  # The column of the units of each integer cell: its last digit before
+  # its marker.
+  units_at <- function(cells, mk) {
+    t <- sub("[ \u2007]+$", "", cells)
+    t <- substr(t, 1L, nchar(t) - nchar(mk))
+    at <- regexpr("[0-9][^0-9]*$", t)
+    ifelse(grepl("[0-9]", cells) & !grepl(".", cells, fixed = TRUE), at, NA)
+  }
+  cells <- function(x) {
+    s <- attr(x, "structured")
+    v <- spicy:::.reg_engine_view(s)
+    p <- spicy:::.pad_for_decimal_align(
+      spicy:::.format_structured_to_string_body(v),
+      v
+    )[["B"]]
+    list(
+      console = units_at(x[["B"]], s$stars$markers[["B"]]),
+      engine = units_at(p, v$stars$markers[["B"]])
+    )
+  }
+  markers <- list(
+    letters = c(c = 0.05, b = 0.01, a = 0.001),
+    superscript = stats::setNames(
+      c(0.05, 0.01, 0.001),
+      c("\u1d9c", "\u1d47", "\u1d43")
+    ),
+    digits = c("3" = 0.05, "2" = 0.01, "1" = 0.001)
+  )
+  for (se in c("column", "below")) {
+    build <- function(stars) {
+      table_regression(
+        m,
+        digits = 0,
+        stars = stars,
+        show_columns = c("b", "se", "p"),
+        se_layout = se
+      )
+    }
+    ref <- cells(build(TRUE))
+    expect_length(unique(stats::na.omit(ref$console)), 1L)
+    expect_length(unique(stats::na.omit(ref$engine)), 1L)
+    for (k in names(markers)) {
+      x <- build(markers[[k]])
+      expect_match(x[["B"]], "147", fixed = TRUE, all = FALSE)
+      got <- cells(x)
+      expect_identical(got$console, ref$console, info = paste(se, k))
+      expect_identical(got$engine, ref$engine, info = paste(se, k))
+    }
+  }
+})
+
+test_that("every table carries one marker per row of its aligned body", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("pscl")
+  mt <- mtcars
+  mt$cyl_f <- factor(mt$cyl)
+  d <- as.data.frame(sochealth)
+  tr <- function(m, ...) {
+    suppressMessages(table_regression(m, digits = 0, stars = TRUE, ...))
+  }
+  m1 <- lm(disp ~ wt + cyl_f, data = mt)
+  m2 <- lm(I(hp * 3) ~ wt + qsec, data = mt)
+  tables <- list(
+    one = tr(m1),
+    multi = tr(list(lm(disp ~ wt, data = mt), m1)),
+    nested = tr(list(lm(disp ~ wt, data = mt), m1), nested = TRUE),
+    outcome = tr(list(m1, m2), outcome_labels = c("Disp", "HP")),
+    add_rows = tr(m1, add_rows = data.frame(r = "Clusters", v = 12L)),
+    thresholds = tr(MASS::polr(
+      self_rated_health ~ age + sex,
+      data = d,
+      Hess = TRUE
+    )),
+    mixed = tr(lme4::lmer(
+      Reaction ~ Days + (Days | Subject),
+      data = lme4::sleepstudy
+    )),
+    multinom_cols = tr(nnet::multinom(
+      education ~ age + sex,
+      data = d,
+      trace = FALSE
+    )),
+    multinom_rows = tr(list(
+      nnet::multinom(education ~ age, data = d, trace = FALSE),
+      nnet::multinom(education ~ age + sex, data = d, trace = FALSE)
+    )),
+    components = tr(pscl::hurdle(art ~ fem + ment, data = pscl::bioChemists)),
+    se_inline = tr(m1, se_layout = "inline"),
+    ci_inline = tr(m1, ci_layout = "inline"),
+    se_below = tr(m1, se_layout = "below"),
+    ci_below = tr(m1, ci_layout = "below"),
+    fit_n = tr(m1, show_fit_stats = "nobs"),
+    uv = table_regression_uv(
+      mt,
+      outcome = "disp",
+      predictors = c("wt", "cyl_f"),
+      digits = 0,
+      stars = TRUE
+    ),
+    outcomes = table_regression_outcomes(
+      mt,
+      outcomes = c("disp", "hp"),
+      exposure = "wt",
+      digits = 0,
+      stars = TRUE
+    ),
+    stack = table_stack(tr(m1), tr(m2, se_layout = "below"))
+  )
+  for (k in names(tables)) {
+    x <- tables[[k]]
+    s <- attr(x, "structured")
+    expect_gt(length(s$stars$markers), 0L)
+    # The console aligns the rows of `x` with the markers of the view.
+    for (nm in names(s$stars$markers)) {
+      expect_length(s$stars$markers[[nm]], nrow(x))
+    }
+    expect_true(any(nzchar(unlist(s$stars$markers))), info = k)
+    # The engines pad the body of the engine view with its markers.
+    v <- spicy:::.reg_engine_view(s)
+    body <- spicy:::.format_structured_to_string_body(v)
+    for (nm in names(v$stars$markers)) {
+      expect_true(nm %in% names(body), info = paste(k, nm))
+      expect_length(v$stars$markers[[nm]], nrow(body))
+      # A stack reads the markers of each panel by the names of its console
+      # columns (`.stack_build()`).
+      if (k != "stack") {
+        expect_true(nm %in% names(x), info = paste(k, nm))
+      }
+    }
+  }
 })
