@@ -120,7 +120,13 @@ character vector as long as \code{body} holding the display string
 of each cell (\code{NA} where the number formats normally). A
 renderer must prefer it over the numeric value. The df columns of
 a term-level test carry \code{is_df = TRUE} in \code{col_meta}, so a renderer
-that prints \code{display_cells} can leave them out.
+that prints \code{display_cells} can leave them out. Under \code{se_layout = "inline"} or \code{ci_layout = "inline"} in \code{\link[=table_regression]{table_regression()}}, the
+column of an estimate whose cell holds its SE or interval carries
+\code{in_cell}: \code{label} (the header of the cell, \code{"B (SE) [95\% CI]"}),
+\code{name} (its column name in \code{data.frame}), \code{se} and \code{ci} (the column
+of the SE and the two bound columns, \code{NULL} when the cell takes
+none), \code{se_brackets}, \code{brackets} and \code{sep} (the delimiters). Those
+columns stay numbers in \code{body}.
 \item \code{stars} -- \code{NULL} unless \code{stars} was requested, otherwise a list
 with \code{thresholds} (symbol to p cutoff) and \code{markers} (per-cell
 marker strings, keyed by column name, \code{""} where a cell takes
@@ -134,7 +140,10 @@ CI pair in \code{body}. Under \code{ci_layout = "joined"} in
 \code{\link[=table_regression]{table_regression()}}, an entry also carries \code{layout} (\code{"joined"}),
 \code{name} (the one column the rendered outputs print, \code{"95\% CI"}),
 \code{brackets} and \code{sep} (the delimiters of the style); its two bounds
-stay numbers in \code{body}.
+stay numbers in \code{body}. Under \code{ci_layout = "inline"}, \code{layout} is
+\code{"inline"} and \code{anchor} names the column of the estimate whose cell
+holds the interval (its \code{in_cell} in \code{col_meta}); an interval whose
+estimate the table does not show is \code{"joined"}.
 \item \code{format_spec} -- global format defaults (decimal mark, digits,
 p-style, CI level, etc.).
 }

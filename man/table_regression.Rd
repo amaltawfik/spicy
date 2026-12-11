@@ -719,9 +719,9 @@ output: for numbers, keep \code{"split"} or use
 \link[=tidy.spicy_regression_table]{tidy()}. \code{output = "long"}, \code{tidy()}
 and \code{\link[=as_structured]{as_structured()}} keep the two bounds as numbers. Set on a table
 that shows no interval, it is ignored with a warning. In
-\code{\link[=table_stack]{table_stack()}}, a \code{"joined"} panel under a \code{"split"} one gets its own
-header row and its columns are matched by position, as for any panels
-whose columns differ.}
+\code{\link[=table_stack]{table_stack()}}, a \code{"joined"} or \code{"inline"} panel under a \code{"split"}
+one gets its own header row and its columns are matched by position,
+as for any panels whose columns differ.}
 
 \item{se_layout}{How a standard error is set out (\code{se}, \code{ame_se},
 \code{rmst_se}, \code{risk_diff_se}):
@@ -736,9 +736,10 @@ in \code{excel} and \code{data.frame}: for numbers, keep \code{"column"} or use
 estimate the table does not show keeps its column, with a
 warning.
 }
-The stars of \code{stars} follow the estimate, a reference level keeps its
-dash alone. Set on a table that shows no standard error, it is
-ignored with a warning.}
+The stars of \code{stars} follow the estimate. A reference level or an
+aliased coefficient keeps its dash alone, and an undefined SE or
+interval after a number leaves its place blank. Set on a table that
+shows no standard error, it is ignored with a warning.}
 
 \item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
 bottom of the table, above the fit statistics (alone in that block
@@ -896,7 +897,12 @@ the left bracket, the LL decimal point, the comma separator,
 the UL decimal point, and the right bracket are independently
 aligned across rows.
 \code{"center"} and \code{"right"} apply the same alignment to every
-numeric column.}
+numeric column. A cell that holds its estimate's SE or interval
+(\code{se_layout} / \code{ci_layout = "inline"}) is set as the interval of
+\code{ci_layout = "joined"} is under the same \code{align}: its parts aligned
+in every output under \code{"decimal"}, in the rich outputs only under
+\code{"center"} and \code{"right"}, where the console sets them one after the
+other.}
 
 \item{padding}{Non-negative integer giving the extra characters
 added to each data column's auto-computed width when the
@@ -2126,6 +2132,9 @@ fit <- lm(wellbeing_score ~ age + sex + smoking, data = sochealth)
 # Adj. R^2 fit-stats footer. Factor reference level is annotated
 # with `(ref.)` and shows an en dash in the statistic columns.
 table_regression(fit)
+
+# The SE and the interval in the cell of the estimate.
+table_regression(fit, se_layout = "inline", ci_layout = "inline")
 
 \donttest{
 # Standardized coefficients (beta) injected next to B. "refit"

@@ -1423,9 +1423,9 @@
 #'   [tidy()][tidy.spicy_regression_table]. `output = "long"`, `tidy()`
 #'   and [as_structured()] keep the two bounds as numbers. Set on a table
 #'   that shows no interval, it is ignored with a warning. In
-#'   [table_stack()], a `"joined"` panel under a `"split"` one gets its own
-#'   header row and its columns are matched by position, as for any panels
-#'   whose columns differ.
+#'   [table_stack()], a `"joined"` or `"inline"` panel under a `"split"`
+#'   one gets its own header row and its columns are matched by position,
+#'   as for any panels whose columns differ.
 #' @param se_layout How a standard error is set out (`se`, `ame_se`,
 #'   `rmst_se`, `risk_diff_se`):
 #'   \itemize{
@@ -1439,9 +1439,10 @@
 #'       estimate the table does not show keeps its column, with a
 #'       warning.
 #'   }
-#'   The stars of `stars` follow the estimate, a reference level keeps its
-#'   dash alone. Set on a table that shows no standard error, it is
-#'   ignored with a warning.
+#'   The stars of `stars` follow the estimate. A reference level or an
+#'   aliased coefficient keeps its dash alone, and an undefined SE or
+#'   interval after a number leaves its place blank. Set on a table that
+#'   shows no standard error, it is ignored with a warning.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block
 #'   when they go to the note): the first column holds the label of each
@@ -1584,7 +1585,12 @@
 #'   the UL decimal point, and the right bracket are independently
 #'   aligned across rows.
 #'   `"center"` and `"right"` apply the same alignment to every
-#'   numeric column.
+#'   numeric column. A cell that holds its estimate's SE or interval
+#'   (`se_layout` / `ci_layout = "inline"`) is set as the interval of
+#'   `ci_layout = "joined"` is under the same `align`: its parts aligned
+#'   in every output under `"decimal"`, in the rich outputs only under
+#'   `"center"` and `"right"`, where the console sets them one after the
+#'   other.
 #' @param padding Non-negative integer giving the extra characters
 #'   added to each data column's auto-computed width when the
 #'   default `print` method renders the table. Default `0L`
@@ -1856,6 +1862,9 @@
 #' # Adj. R^2 fit-stats footer. Factor reference level is annotated
 #' # with `(ref.)` and shows an en dash in the statistic columns.
 #' table_regression(fit)
+#'
+#' # The SE and the interval in the cell of the estimate.
+#' table_regression(fit, se_layout = "inline", ci_layout = "inline")
 #'
 #' \donttest{
 #' # Standardized coefficients (beta) injected next to B. "refit"

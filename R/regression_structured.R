@@ -2485,16 +2485,24 @@ build_structured_body <- function(
     # numbers of the column, on their decimal mark, the SEs on theirs,
     # the intervals on their brackets -- and the parts are put back
     # together, a missing part as figure spaces of its width.
+    # A stack whose panels are laid out differently (`pad_groups`, one
+    # group of rows per panel, R/stack_render.R) pads these cells panel by
+    # panel, as the console keeps the alignment of each panel: aligned
+    # together, the parts of the narrower panel would take blanks inside
+    # their delimiters.
+    groups <- struct$pad_groups %||% list(seq_len(nrow(body)))
     parts <- lapply(fmts, function(f) f$parts)
     inl <- !vapply(parts, is.null, logical(1)) & !ignore
     if (any(inl)) {
-      body[[j]] <- .pad_inline_cells(
-        body[[j]],
-        parts,
-        inl,
-        ignore,
-        decimal_mark
-      )
+      for (g in groups) {
+        body[[j]][g] <- .pad_inline_cells(
+          body[[j]][g],
+          parts[g],
+          inl[g],
+          ignore[g],
+          decimal_mark
+        )
+      }
       next
     }
     delims <- lapply(fmts, function(f) f$joined)
@@ -2502,10 +2510,14 @@ build_structured_body <- function(
       !ignore &
       !is.na(body[[j]]) &
       nzchar(body[[j]])
-    if (any(joined)) {
-      d <- delims[[which(joined)[[1L]]]]
-      body[[j]][joined] <- align_ci_strings(
-        body[[j]][joined],
+    for (g in groups) {
+      at <- g[joined[g]]
+      if (length(at) == 0L) {
+        next
+      }
+      d <- delims[[at[[1L]]]]
+      body[[j]][at] <- align_ci_strings(
+        body[[j]][at],
         decimal_mark = decimal_mark,
         pad_char = intToUtf8(0x2007L), # figure space, as below
         brackets = d$brackets,
@@ -2569,13 +2581,18 @@ build_structured_body <- function(
         sep = d$sep
       )
     } else if (any(on)) {
-      # An SE is aligned inside its parentheses; a dash takes figure
-      # spaces in their place.
+      # An SE is aligned inside its parentheses on the left; the padding
+      # on its right (a wider SE in scientific notation) goes after the
+      # closing parenthesis.
       d <- parts[[which(got)[[1L]]]]$se_brackets %||% c("(", ")")
-      num <- on & v != spicy_str("cell_undefined")
       v[on] <- .pad_decimal_cells(v[on], logical(sum(on)), decimal_mark)
-      v[num] <- paste0(d[[1L]], v[num], d[[2L]])
-      v[on & !num] <- paste0(fig, v[on & !num], fig)
+      core <- sub(paste0(fig, "+$"), "", v[on])
+      v[on] <- paste0(
+        d[[1L]],
+        core,
+        d[[2L]],
+        strrep(fig, nchar(v[on]) - nchar(core))
+      )
     }
     w <- max(0L, nchar(v[on]))
     v[!on] <- strrep(fig, w)
@@ -2826,16 +2843,17 @@ build_structured_body <- function(
         g,
         decimal_mark
       )
-      ci <- ifelse(
-        is.na(cells),
-        ifelse(nzchar(st_ci), spicy_str("cell_undefined"), ""),
-        cells
-      )
+      ci <- ifelse(is.na(cells), "", cells)
       drop <- c(drop, g$ci)
     }
-    ref <- status == "reference"
-    se[ref] <- ""
-    se_bare[ref] <- ""
+    # A cell whose estimate is a dash (a reference level, an aliased
+    # coefficient) keeps its dash alone. After a number, a part reduced to
+    # a dash (an undefined SE or interval) is not printed: its place stays
+    # blank in the padding, as in the console (`.reg_inline_compose()`).
+    ref <- nzchar(status)
+    undefined <- se_bare == spicy_str("cell_undefined")
+    se[ref | undefined] <- ""
+    se_bare[ref | undefined] <- ""
     ci[ref] <- ""
     disp <- m$display_cells %||% rep(NA_character_, n)
     m$row_fmt <- lapply(seq_len(n), function(i) .resolve_cell_fmt(m, i))

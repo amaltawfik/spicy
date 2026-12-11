@@ -357,6 +357,12 @@
     ci_pairs = views[[1L]]$ci_pairs,
     format_spec = views[[1L]]$format_spec
   )
+  # Panels laid out differently keep the alignment of each in the engines
+  # too: their intervals in one cell and their composed cells are padded
+  # panel by panel (`.pad_for_decimal_align()`), as in the console below.
+  if (!(shared && same_structure)) {
+    struct$pad_groups <- panel_rows
+  }
 
   # ---- Display body (console) --------------------------------------------
   db <- list(Variable = rep("", n_rows))
@@ -586,12 +592,6 @@
   )
 }
 
-# TRUE when every panel lays its columns out alike, whatever their labels:
-# as many value columns, the intervals at the same places, in the typed
-# view and in the display body (whose interval is one column), with the
-# same decimals. Panels whose decimals differ keep their own padding:
-# aligned together, the bounds of the narrower interval would be padded
-# inside its brackets ("[23.18 , 24.71 ]").
 # The parts of the cells that hold their estimate's SE or interval, per
 # column of the stacked console body (`dkeys`), over its `n_rows` rows:
 # each panel's (`spicy_inline_parts`, `.reg_inline_char_body()`) at its
@@ -628,6 +628,12 @@
   out
 }
 
+# TRUE when every panel lays its columns out alike, whatever their labels:
+# as many value columns, the intervals at the same places, in the typed
+# view and in the display body (whose interval is one column), with the
+# same decimals. Panels whose decimals differ keep their own padding:
+# aligned together, the bounds of the narrower interval would be padded
+# inside its brackets ("[23.18 , 24.71 ]").
 .stack_same_structure <- function(views, tables) {
   layout <- function(k) {
     cs <- attr(tables[[k]], "col_spec", exact = TRUE)

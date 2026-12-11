@@ -3419,7 +3419,14 @@ output_word <- function(
 #'   of each cell (`NA` where the number formats normally). A
 #'   renderer must prefer it over the numeric value. The df columns of
 #'   a term-level test carry `is_df = TRUE` in `col_meta`, so a renderer
-#'   that prints `display_cells` can leave them out.
+#'   that prints `display_cells` can leave them out. Under `se_layout =
+#'   "inline"` or `ci_layout = "inline"` in [table_regression()], the
+#'   column of an estimate whose cell holds its SE or interval carries
+#'   `in_cell`: `label` (the header of the cell, `"B (SE) [95% CI]"`),
+#'   `name` (its column name in `data.frame`), `se` and `ci` (the column
+#'   of the SE and the two bound columns, `NULL` when the cell takes
+#'   none), `se_brackets`, `brackets` and `sep` (the delimiters). Those
+#'   columns stay numbers in `body`.
 #' * `stars` -- `NULL` unless `stars` was requested, otherwise a list
 #'   with `thresholds` (symbol to p cutoff) and `markers` (per-cell
 #'   marker strings, keyed by column name, `""` where a cell takes
@@ -3433,7 +3440,10 @@ output_word <- function(
 #'   [table_regression()], an entry also carries `layout` (`"joined"`),
 #'   `name` (the one column the rendered outputs print, `"95% CI"`),
 #'   `brackets` and `sep` (the delimiters of the style); its two bounds
-#'   stay numbers in `body`.
+#'   stay numbers in `body`. Under `ci_layout = "inline"`, `layout` is
+#'   `"inline"` and `anchor` names the column of the estimate whose cell
+#'   holds the interval (its `in_cell` in `col_meta`); an interval whose
+#'   estimate the table does not show is `"joined"`.
 #' * `format_spec` -- global format defaults (decimal mark, digits,
 #'   p-style, CI level, etc.).
 #'

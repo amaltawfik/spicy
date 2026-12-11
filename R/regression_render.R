@@ -819,10 +819,14 @@ render_regression_table <- function(
         paste(args, collapse = " and "),
         paste0("`", cols, "`", collapse = ", ")
       ),
-      "i" = paste(
-        "Each keeps a column of its own; an interval prints in one cell,",
-        "as under `ci_layout = \"joined\"`."
-      )
+      "i" = if (length(ci)) {
+        paste(
+          "Each keeps a column of its own; an interval prints in one cell,",
+          "as under `ci_layout = \"joined\"`."
+        )
+      } else {
+        "Each keeps a column of its own."
+      }
     ),
     class = "spicy_ignored_arg",
     spicy_gather = .reg_gather(panel, "inline_orphans", every = TRUE)
@@ -921,17 +925,23 @@ render_regression_table <- function(
     if (is.null(v)) {
       next
     }
-    v[ref] <- ""
+    # A part reduced to a dash (an undefined SE or interval of a variance
+    # component) is not printed after a number: its place stays blank, so
+    # that no dash reads as a range between the estimate and the interval.
+    v[ref | v == dash] <- ""
     on <- on | nzchar(v)
-    # An SE goes between parentheses, aligned inside them; a dash takes
-    # spaces in their place.
-    num <- identical(k, "se") & nzchar(v) & v != dash
+    # An SE goes between parentheses, aligned inside them on the left; the
+    # padding on its right (a wider SE in scientific notation) goes after
+    # the closing parenthesis.
+    num <- identical(k, "se") & nzchar(v)
     if (dec) {
       v <- if (identical(k, "ci")) {
         align_ci_strings(v, decimal_mark = decimal_mark)
       } else {
         v <- decimal_align_strings(v, decimal_mark = decimal_mark)
-        ifelse(num, paste0("(", v, ")"), paste0(" ", v, " "))
+        core <- sub(" +$", "", v)
+        pad <- strrep(" ", nchar(v) - nchar(core))
+        ifelse(num, paste0("(", core, ")", pad), paste0(" ", v, " "))
       }
       tail <- paste(tail, pad_right(v))
     } else {
