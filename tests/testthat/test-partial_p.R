@@ -345,3 +345,63 @@ test_that("partial_p is refused for a class without a term-level test", {
     class = "spicy_invalid_input"
   )
 })
+
+test_that("partial_p keeps its own column beside the composed cells", {
+  skip_on_cran()
+  skip_if_not_installed("car")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt + gear, data = d)
+  raw <- stats::pf(
+    car::Anova(fit, type = 2)["cyl", "F value"],
+    2,
+    fit$df.residual,
+    lower.tail = FALSE
+  )
+  layouts <- list(
+    list(se_layout = "inline"),
+    list(ci_layout = "inline"),
+    list(ci_layout = "joined"),
+    list(se_layout = "inline", ci_layout = "inline")
+  )
+  for (lay in layouts) {
+    df <- do.call(
+      table_regression,
+      c(
+        list(
+          fit,
+          show_columns = c("b", "se", "ci", "p", "partial_f", "partial_p"),
+          output = "data.frame"
+        ),
+        lay
+      )
+    )
+    expect_identical(utils::tail(names(df), 1L), "p (F)")
+    expect_equal(.pp_at(df, "cyl"), raw, tolerance = 1e-10)
+    con <- structure(
+      do.call(
+        table_regression,
+        c(list(fit, show_columns = c("b", "se", "ci", "partial_p")), lay)
+      ),
+      class = "data.frame"
+    )
+    hdr <- which(trimws(con$Variable) == "cyl:")
+    expect_identical(
+      trimws(con[["p (F)"]][hdr]),
+      sub("^0", "", sprintf("%.3f", raw))
+    )
+    # The composed cell of the factor header stays blank.
+    expect_identical(trimws(con[hdr, 2L]), "")
+  }
+  out <- table_regression_outcomes(
+    outcomes = list(
+      mpg = lm(mpg ~ cyl + wt, data = d),
+      qsec = lm(qsec ~ cyl + wt, data = d)
+    ),
+    exposure = cyl,
+    show_columns = c("b", "se", "partial_f", "partial_p"),
+    se_layout = "inline",
+    output = "data.frame"
+  )
+  expect_true("p (F)" %in% names(out))
+  expect_false(any(grepl("p (F)", names(out)[-ncol(out)], fixed = TRUE)))
+})

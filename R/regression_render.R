@@ -700,7 +700,8 @@ render_regression_table <- function(
     function(cs) {
       paste(
         cs$model_id,
-        cs$estimate_type,
+        # `partial_p` reads either term test: one key for both.
+        paste(cs$estimate_type, collapse = "+"),
         cs$outcome_level %||% NA_character_,
         sep = "\r"
       )
