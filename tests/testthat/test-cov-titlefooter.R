@@ -309,6 +309,93 @@ test_that("the labels of the columns and rows open a sentence as typed", {
 # a new name shows in the diff of this snapshot, to be classed there: a
 # proper name keeps its capital (add it to `lowercase_first()`), a word
 # takes a lower case.
+test_that("a complete sentence keeps its capital after a label in English", {
+  skip_on_cran()
+  hole <- "%[0-9]*\\$?[-+ 0#]*[0-9]*(\\.[0-9]+)?[sdfi]"
+  filled <- function(key) {
+    gsub("%%", "%", gsub(hole, "1", spicy:::spicy_str(key)), fixed = TRUE)
+  }
+  for (key in spicy:::.COMPLETE_SENTENCE_KEYS) {
+    withr::with_options(list(spicy.language = "en"), {
+      s <- filled(key)
+      expect_identical(spicy:::.case_after_label(s, "Model 1"), s, label = key)
+    })
+    withr::with_options(list(spicy.language = "fr"), {
+      s <- filled(key)
+      expect_identical(
+        spicy:::.case_after_label(s, "Model 1"),
+        spicy:::lowercase_first(s),
+        label = key
+      )
+    })
+  }
+  # A fragment, and a fragment that a clause follows, take a lower case.
+  withr::with_options(list(spicy.language = "en"), {
+    expect_identical(
+      spicy:::.case_after_label("Rows with missing values removed: 2."),
+      "rows with missing values removed: 2."
+    )
+    expect_identical(
+      spicy:::.case_after_label(spicy:::spicy_str("note_singular_mixed")),
+      spicy:::lowercase_first(spicy:::spicy_str("note_singular_mixed"))
+    )
+  })
+})
+
+test_that("the notes keep a complete sentence and lower a fragment", {
+  skip_on_cran()
+  d <- as.data.frame(sochealth)
+  stacked <- function() {
+    attr(
+      table_stack(
+        Row = table_categorical(
+          d,
+          select = c(smoking),
+          by = sex,
+          percent = "row"
+        ),
+        Column = table_categorical(d, select = c(education), by = sex)
+      ),
+      "note"
+    )
+  }
+  withr::with_options(list(spicy.language = "en"), {
+    expect_match(
+      stacked(),
+      "Row: Percentages are row percentages. Column: Percentages are",
+      fixed = TRUE
+    )
+  })
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(stacked(), "Row\u00A0: pourcentages en ligne.", fixed = TRUE)
+  })
+  skip_if_not_installed("survival")
+  note <- withr::with_options(list(spicy.language = "en"), {
+    attr(
+      table_regression(
+        list(
+          BMI = lm(bmi ~ age + sex, data = d),
+          Dentist = glm(dentist_12m ~ age + sex, family = binomial(), data = d),
+          Survival = survival::coxph(
+            survival::Surv(time, status) ~ age + sex,
+            data = survival::lung
+          )
+        ),
+        exponentiate = TRUE,
+        layout = "stacked"
+      ),
+      "note"
+    )
+  })
+  expect_match(
+    note,
+    "Dentist: The (Intercept) row estimates the baseline odds.",
+    fixed = TRUE
+  )
+  expect_match(note, "Survival: concordance C", fixed = TRUE)
+  expect_match(note, "BMI: rows with missing values removed: 12.", fixed = TRUE)
+})
+
 test_that("the head of each catalog sentence after a label", {
   skip_on_cran()
   heads <- function(catalog, names_of_models) {

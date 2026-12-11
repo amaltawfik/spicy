@@ -1039,7 +1039,7 @@
       spicy_fmt(
         "note_model_line",
         .join_note_vars(outcomes[said & texts == t]),
-        lowercase_first(t)
+        .case_after_label(t)
       )
     },
     character(1),

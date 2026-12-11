@@ -1195,7 +1195,7 @@ test_that("a label ending with a colon keeps one colon in the note", {
     "BMI: men and women :" = table_continuous(d, bmi, by = sex)
   )
   note <- attr(st, "note")
-  expect_match(note, "Smoking: percentages are column", fixed = TRUE)
+  expect_match(note, "Smoking: Percentages are column", fixed = TRUE)
   expect_match(note, "BMI: men and women: missing values", fixed = TRUE)
   expect_no_match(note, "::", fixed = TRUE)
   expect_no_match(note, " :", fixed = TRUE)

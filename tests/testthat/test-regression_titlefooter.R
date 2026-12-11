@@ -200,7 +200,7 @@ test_that("a stacked panel goes on in lower case after its label", {
   ))
   expect_match(
     paste(attr(s, "note"), collapse = "\n"),
-    "B: the (Intercept) row estimates the baseline odds.",
+    "B: The (Intercept) row estimates the baseline odds.",
     fixed = TRUE
   )
   # In French too, with its guillemets around the label.
@@ -349,12 +349,12 @@ test_that("a stacked panel names its own label, in lower case after it", {
   txt <- paste(attr(s, "note"), collapse = "\n")
   expect_match(
     txt,
-    "A: the Constant A row estimates the baseline odds.",
+    "A: The Constant A row estimates the baseline odds.",
     fixed = TRUE
   )
   expect_match(
     txt,
-    "B: the Constant B row estimates the baseline odds.",
+    "B: The Constant B row estimates the baseline odds.",
     fixed = TRUE
   )
 })

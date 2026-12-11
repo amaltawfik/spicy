@@ -1490,7 +1490,76 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
     }
     FALSE
   }
-  if (opens(text)) text else lowercase_first(text)
+  if (opens(text) || .complete_sentence(text)) {
+    return(text)
+  }
+  lowercase_first(text)
+}
+
+# The keys of the catalog whose English sentence is complete: a subject
+# and a conjugated verb. After a label it keeps its capital in English, as
+# Chicago (18th ed., 6.67), APA 7 (6.13) and AMA (11th ed.) write a
+# complete sentence after a colon; a fragment takes a lower case. French
+# lowers both (Lexique de l'Imprimerie nationale). A sentence whose first
+# part is a fragment ("Singular fit: the random-effect structure ...") is
+# a fragment.
+.COMPLETE_SENTENCE_KEYS <- c(
+  "note_battery_missing_count",
+  "note_ci_posterior_mixed",
+  "note_codebook_unweighted",
+  "note_component_not_exp",
+  "note_deff_replace",
+  "note_design_degf_resid_only",
+  "note_design_df_supplied",
+  "note_design_df_test_differs",
+  "note_design_df_used",
+  "note_design_not_estimated",
+  "note_design_not_estimated_lonely_psu",
+  "note_error_two_step",
+  "note_exp_intercept",
+  "note_fallback_re_dropped",
+  "note_gloss_smd_multinomial",
+  "note_icc_multi_group",
+  "note_logistf_wald_z2",
+  "note_negative_weights",
+  "note_negative_weights_battery",
+  "note_negative_weights_no_ci",
+  "note_negative_weights_no_test",
+  "note_negative_weights_no_test_some",
+  "note_nested_ml_refit",
+  "note_nested_pairwise",
+  "note_outcome_blocks",
+  "note_outcomes_fitted_varying_n",
+  "note_outcomes_varying_n",
+  "note_percent_column",
+  "note_percent_row",
+  "note_percent_row_svy",
+  "note_re_profile_reml",
+  "note_smooth_terms_robust",
+  "note_uv_common_complete_cases",
+  "note_uv_varying_n"
+)
+
+# Whether `text` opens with the sentence of a key of
+# `.COMPLETE_SENTENCE_KEYS`, in English. The sentence is recognized by the
+# template of its key as the catalog gives it now (a `spicy.labels`
+# override included), its holes read as any text: the many sites that
+# build a note need not carry a mark through to the label.
+.complete_sentence <- function(text, lang = .spicy_language_code()) {
+  if (!identical(lang, "en") || is.na(text)) {
+    return(FALSE)
+  }
+  hole <- "%[0-9]*\\$?[-+ 0#]*[0-9]*(\\.[0-9]+)?[sdfi]"
+  for (key in .COMPLETE_SENTENCE_KEYS) {
+    tpl <- gsub(hole, "\001", spicy_str(key))
+    tpl <- gsub("%%", "%", tpl, fixed = TRUE)
+    rx <- gsub("([][{}()+*^$|\\\\?.])", "\\\\\\1", tpl)
+    rx <- paste0("^", gsub("\001", ".*?", rx, fixed = TRUE))
+    if (grepl(rx, text, perl = TRUE)) {
+      return(TRUE)
+    }
+  }
+  FALSE
 }
 
 # The labels a sentence of a note may open with in a table of `frames`:
@@ -2192,14 +2261,14 @@ build_logistf_inference_footer_block_from_frames <- function(
   }
   # Said by model, a sentence follows a colon ("Model 3: p-values ..."),
   # as the other sentences by model do ("ML: logistic regression"): its
-  # first word takes a lower-case initial (lowercase_first(), which keeps
-  # an acronym, "AME").
+  # first word takes a lower-case initial (`.case_after_label()`, which keeps
+  # an acronym, "AME", and a complete sentence in English).
   by_model <- length(idx) != length(frames) ||
     length(unique(texts[idx])) > 1L
   if (by_model) {
     texts[idx] <- vapply(
       texts[idx],
-      lowercase_first,
+      .case_after_label,
       character(1),
       USE.NAMES = FALSE
     )
