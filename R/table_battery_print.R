@@ -143,12 +143,14 @@ as_tibble.spicy_battery_svy_table <- as_tibble.spicy_battery_table
 #' test of the item:
 #' `test_type`, `statistic` and `df` (`NA` for an exact test, and in
 #' [table_battery_svy()], whose long output does not carry them),
-#' `p.value` (adjusted under `p_adjust`) and `p_unadjusted`. The summary
+#' `p.value` (adjusted under `p_adjust`) and, under an adjustment only,
+#' `p_unadjusted`. The summary
 #' column of `top` has no row of its own: its proportion is the sum of
 #' those of the levels it names.
 #'
 #' `glance()` returns one row per item: `variable`, `label`, `test_type`,
-#' `statistic`, `df`, `p.value`, `p_unadjusted`, `nobs`, `nobs_valid`,
+#' `statistic`, `df`, `p.value`, `p_unadjusted` (under an adjustment
+#' only), `nobs`, `nobs_valid`,
 #' `weighted_nobs` and `weighted_nobs_valid`. The counts are rows, never
 #' weights, a row of zero weight left out, summed over the groups:
 #' * `nobs` counts the rows of the item in the table, the base under
@@ -201,11 +203,20 @@ NULL
   if (all(is.na(n) | abs(n - round(n)) < 1e-8)) as.integer(round(n)) else n
 }
 
+# Internal: the raw p-values travel only beside adjusted ones; without
+# `p_adjust`, the column is left out, as in the other tables.
+.bat_raw_p <- function(df) {
+  if (all(is.na(df$p_unadjusted))) {
+    df$p_unadjusted <- NULL
+  }
+  df
+}
+
 #' @rdname tidy.spicy_battery_table
 #' @exportS3Method broom::tidy
 tidy.spicy_battery_table <- function(x, ...) {
   long <- .bat_broom_long(x, "tidy")
-  .as_broom_tbl(data.frame(
+  .as_broom_tbl(.bat_raw_p(data.frame(
     variable = long$variable,
     label = long$label,
     level = long$level,
@@ -220,7 +231,7 @@ tidy.spicy_battery_table <- function(x, ...) {
     p_unadjusted = .bat_field(long, "p_unadjusted"),
     stringsAsFactors = FALSE,
     check.names = FALSE
-  ))
+  )))
 }
 
 #' @rdname tidy.spicy_battery_table
@@ -253,7 +264,7 @@ glance.spicy_battery_table <- function(x, ...) {
       weighted_nobs_valid = NA_real_
     )
   }
-  .as_broom_tbl(data.frame(
+  .as_broom_tbl(.bat_raw_p(data.frame(
     variable = keys,
     label = long$label[first],
     test_type = .bat_field(long, "test_type", NA_character_)[first],
@@ -266,7 +277,7 @@ glance.spicy_battery_table <- function(x, ...) {
     weighted_nobs = sizes[keys, "weighted_nobs"],
     weighted_nobs_valid = sizes[keys, "weighted_nobs_valid"],
     stringsAsFactors = FALSE
-  ))
+  )))
 }
 
 #' @rdname tidy.spicy_battery_table

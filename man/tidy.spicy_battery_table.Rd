@@ -43,12 +43,14 @@ design in \code{\link[=table_battery_svy]{table_battery_svy()}}; \code{NA} on th
 test of the item:
 \code{test_type}, \code{statistic} and \code{df} (\code{NA} for an exact test, and in
 \code{\link[=table_battery_svy]{table_battery_svy()}}, whose long output does not carry them),
-\code{p.value} (adjusted under \code{p_adjust}) and \code{p_unadjusted}. The summary
+\code{p.value} (adjusted under \code{p_adjust}) and, under an adjustment only,
+\code{p_unadjusted}. The summary
 column of \code{top} has no row of its own: its proportion is the sum of
 those of the levels it names.
 
 \code{glance()} returns one row per item: \code{variable}, \code{label}, \code{test_type},
-\code{statistic}, \code{df}, \code{p.value}, \code{p_unadjusted}, \code{nobs}, \code{nobs_valid},
+\code{statistic}, \code{df}, \code{p.value}, \code{p_unadjusted} (under an adjustment
+only), \code{nobs}, \code{nobs_valid},
 \code{weighted_nobs} and \code{weighted_nobs_valid}. The counts are rows, never
 weights, a row of zero weight left out, summed over the groups:
 \itemize{

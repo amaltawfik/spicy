@@ -412,10 +412,11 @@ test_that("tidy() and glance() read the long output, with and without by", {
   # nobs: the base of each item, summed over the groups.
   df <- as.data.frame(tbl)
   expect_identical(gl$nobs, as.integer(df[["Female n"]] + df[["Male n"]]))
-  # Without `by`: no group, no test; the column sets are fixed.
+  # Without `by`: no group, no test; the column sets are fixed, but for
+  # `p_unadjusted`, which comes only with an adjustment.
   plain <- .bat_tbl(drop_na = FALSE, percent_base = "total")
   td0 <- broom::tidy(plain)
-  expect_identical(names(td0), cols_tidy)
+  expect_identical(names(td0), setdiff(cols_tidy, "p_unadjusted"))
   expect_true(all(is.na(td0$group)) && all(is.na(td0$p.value)))
   expect_identical(
     unique(td0$.row_role[td0$level == "(Missing)"]),
@@ -425,7 +426,10 @@ test_that("tidy() and glance() read the long output, with and without by", {
     as.vector(tapply(td0$proportion, td0$variable, sum)[.BAT_ITEMS]),
     rep(1, 4L)
   )
-  expect_identical(names(broom::glance(plain)), cols_glance)
+  expect_identical(
+    names(broom::glance(plain)),
+    setdiff(cols_glance, "p_unadjusted")
+  )
   # `top` and `show_n = FALSE` change the display, not the long reading.
   top <- .bat_tbl(
     by = sex,

@@ -868,6 +868,37 @@ test_that("the dRisk p-values alone make a family", {
   expect_equal(c(pick(res$one), pick(res$two)), stats::p.adjust(raw, "holm"))
 })
 
+test_that("p_unadjusted comes with an adjustment and only with one", {
+  skip_on_cran()
+  d <- .pat_data()
+  check <- function(build) {
+    for (f in list(broom::tidy, broom::glance)) {
+      adj <- f(build("holm"))
+      raw <- f(build("none"))
+      if (any(!is.na(raw$p.value))) {
+        expect_true("p_unadjusted" %in% names(adj))
+        expect_equal(adj$p_unadjusted, raw$p.value)
+      }
+      expect_false("p_unadjusted" %in% names(raw))
+    }
+  }
+  check(function(m) table_battery(d, c(vs, am), by = cyl, p_adjust = m))
+  check(function(m) table_continuous_lm(d, c(mpg, hp), by = am, p_adjust = m))
+  skip_if_not_installed("survey")
+  data(api, package = "survey", envir = environment())
+  apiclus1$e1 <- factor(apiclus1$api00 > 650)
+  apiclus1$e2 <- factor(apiclus1$api99 > 650)
+  des <- survey::svydesign(
+    id = ~dnum,
+    weights = ~pw,
+    data = apiclus1,
+    fpc = ~fpc
+  )
+  check(function(m) {
+    table_battery_svy(des, c(e1, e2), by = sch.wide, p_adjust = m)
+  })
+})
+
 test_that("a survey table and a regression table share the family", {
   skip_on_cran()
   skip_if_not_installed("survey")
