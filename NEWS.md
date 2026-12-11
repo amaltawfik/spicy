@@ -320,6 +320,15 @@ output may still change.
   says so in the note. `table_regression()` gains `layout = "stacked"`:
   one panel per model, each with its own columns.
 
+* New `p_adjust_tables()` adjusts the p-values of several tables as one
+  family of tests. The tables are written as named calls,
+  `p_adjust_tables(a = table_continuous(...), b = table_regression(...))`,
+  and each comes back with its adjusted p-values and a note that gives
+  the number of tests and of tables. Only the tables written in the
+  call join the family: a table built inside an argument or a helper
+  function keeps its own adjustment. Write the calls with the native
+  pipe `|>`, since `%>%` hides the call and is refused.
+
 ### Regression tables
 
 * `table_regression()` gains `df`, the reference distribution of its
@@ -475,6 +484,9 @@ output may still change.
   means, variances, and proportions of the design, and
   `effect_size_digits` for its decimals.
 
+* `table_continuous_lm()` gains `p_adjust`, which adjusts the p-values
+  of the table as one family, one test per outcome.
+
 * The console prints the label of each `by` group over its columns in
   `table_categorical()`, its survey twin, and `table_multiresponse()`,
   and "95% CI" over "LL" and "UL" in the descriptive tables.
@@ -574,6 +586,10 @@ output may still change.
 * `cross_tab()` writes `χ²(df) = …` in its note, where it wrote
   `Chi-2(df) = …`.
 
+* Under `p_adjust`, `glance()` of `table_categorical()`,
+  `table_continuous()`, `table_outcome()`, and their survey twins gains
+  `p_unadjusted`, next to `p.value`.
+
 * In the console, `table_categorical(assoc_ci = TRUE)` prints the
   interval in the cell of the measure: `.52 [.21, .74]`.
 
@@ -663,6 +679,14 @@ output may still change.
 * With `p_adjust`, the test of a term counts once in its family, not
   once per row, and the intercepts of a `multinom()` or `selection()`
   model are left out of it. The adjusted p-values were too large.
+
+* Under `p_adjust`, the note says "P-values adjusted" only when the
+  table shows p-values or stars. When it shows only the p-values of the
+  RMST or risk-difference column, the note names them: "dRMST p-values
+  adjusted for 2 tests (Holm method)."
+
+* The legend of the stars is printed only when the table shows a column
+  the stars mark.
 
 * `standardized = "refit"` on `glm.nb()` tests the standardized
   coefficients at a dispersion of 1. Their p-values could be too small.
