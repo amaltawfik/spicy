@@ -449,7 +449,8 @@
       .reg_ci_col_names(attr(tables[[1L]], "col_spec", exact = TRUE)),
       decimal_mark,
       rows = rows,
-      text_rows = text_rows
+      text_rows = text_rows,
+      split_rows = which(body_df[[".row_role"]] %in% .REG_BELOW_ROLES)
     )
     dbody[kept] <- labels_kept
     for (dk in names(in_cells)) {
@@ -460,7 +461,8 @@
         p$ci[rows],
         decimal_mark,
         text = rows %in% text_rows & .reg_is_text_cell(p$est[rows]),
-        align = align
+        align = align,
+        split = body_df[[".row_role"]][rows] %in% .REG_BELOW_ROLES
       )
     }
   }

@@ -4842,6 +4842,7 @@ table_regression <- function(
         .ci_pct_display(ci_level, decimal_mark),
         spicy_str(.reg_ci_label_key(frames))
       ),
+      column_labels = column_labels,
       fit_only = fit_only
     ),
     footer_parts$inference

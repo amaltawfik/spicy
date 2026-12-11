@@ -410,7 +410,10 @@ as_tibble.spicy_regression_table <- function(x, ...) {
     if (!is.null(m$in_cell)) {
       names(df)[names(df) == nm] <- m$in_cell$name
     }
-    df[intersect(c(m$in_cell$se, m$in_cell$ci, m$below$se, m$below$ci), names(df))] <- NULL
+    df[intersect(
+      c(m$in_cell$se, m$in_cell$ci, m$below$se, m$below$ci),
+      names(df)
+    )] <- NULL
   }
   df
 }

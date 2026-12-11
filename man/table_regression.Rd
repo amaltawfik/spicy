@@ -34,8 +34,8 @@ table_regression(
   reference_label = NULL,
   show_fit_stats = NULL,
   fit_stats_layout = c("first_col", "merged", "note"),
-  ci_layout = c("split", "joined", "inline"),
-  se_layout = c("column", "inline"),
+  ci_layout = c("split", "joined", "inline", "below"),
+  se_layout = c("column", "inline", "below"),
   add_rows = NULL,
   layout = c("columns", "stacked"),
   show_re = TRUE,
@@ -715,16 +715,24 @@ output, the console included. The cell is text in \code{excel} and in
 \code{data.frame}, whose column is named after its header. An interval
 whose estimate the table does not show keeps a column, as under
 \code{"joined"}, with a warning.
+\item \code{"below"}: on a row of its own under its estimate, in the
+estimate's column, \verb{[0.98, 1.54]}, the decimal mark of its lower
+bound under the estimate's, in every output, the console included.
+The note names the brackets that hold the intervals. The row has
+no label; a model without the term leaves its cell blank, and a
+reference level, a factor header, a row of \code{add_rows} and a fit
+statistic take no such row. An interval whose estimate the table
+does not show keeps a column, as under \code{"joined"}, with a warning.
 }
 The console prints the interval in one column under \code{"split"} and
-\code{"joined"}. The cells of \code{"joined"} and \code{"inline"} are text in every
-output: for numbers, keep \code{"split"} or use
+\code{"joined"}. The cells of \code{"joined"}, \code{"inline"} and \code{"below"} are text
+in every output: for numbers, keep \code{"split"} or use
 \link[=tidy.spicy_regression_table]{tidy()}. \code{output = "long"}, \code{tidy()}
 and \code{\link[=as_structured]{as_structured()}} keep the two bounds as numbers. Set on a table
 that shows no interval, it is ignored with a warning. In
-\code{\link[=table_stack]{table_stack()}}, a \code{"joined"} or \code{"inline"} panel under a \code{"split"}
-one gets its own header row and its columns are matched by position,
-as for any panels whose columns differ.}
+\code{\link[=table_stack]{table_stack()}}, a panel laid out otherwise than a \code{"split"} one
+gets its own header row and its columns are matched by position, as
+for any panels whose columns differ.}
 
 \item{se_layout}{How a standard error is set out (\code{se}, \code{ame_se},
 \code{rmst_se}, \code{risk_diff_se}):
@@ -738,11 +746,21 @@ in \code{excel} and \code{data.frame}: for numbers, keep \code{"column"} or use
 \link[=tidy.spicy_regression_table]{tidy()}. A standard error whose
 estimate the table does not show keeps its column, with a
 warning.
+\item \code{"below"}: between parentheses on a row of its own under its
+estimate, in the estimate's column, \code{(0.11)}, its decimal mark
+under the estimate's, as \code{ci_layout = "below"} sets an interval;
+the note says so ("Standard errors in parentheses."). With
+\code{ci_layout = "below"}, the interval takes the row under it.
 }
-The stars of \code{stars} follow the estimate. A reference level or an
-aliased coefficient keeps its dash alone, and an undefined SE or
-interval after a number leaves its place blank. Set on a table that
-shows no standard error, it is ignored with a warning.}
+\code{se_layout} and \code{ci_layout} are independent: the cell of the estimate
+takes what is \code{"inline"}, and each statistic \code{"below"} adds its row,
+the standard error before the interval. The stars of \code{stars} follow
+the estimate, never a row below it. A reference level or an aliased
+coefficient keeps its dash alone, and an undefined SE or interval
+leaves its place blank. In \code{data.frame}, the rows below an estimate
+keep its \code{variable} and \code{level}, with an empty \code{label}, and their
+\code{.row_role} is \code{"below_se"} or \code{"below_ci"}. Set on a table that shows
+no standard error, it is ignored with a warning.}
 
 \item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
 bottom of the table, above the fit statistics (alone in that block
@@ -905,7 +923,9 @@ numeric column. A cell that holds its estimate's SE or interval
 \code{ci_layout = "joined"} is under the same \code{align}: its parts aligned
 in every output under \code{"decimal"}, in the rich outputs only under
 \code{"center"} and \code{"right"}, where the console sets them one after the
-other.}
+other. So is a statistic on a row below its estimate (\code{"below"}):
+aligned on the estimate's decimal mark in every output under
+\code{"decimal"}, in the rich outputs only under the other two.}
 
 \item{padding}{Non-negative integer giving the extra characters
 added to each data column's auto-computed width when the
@@ -2138,6 +2158,7 @@ table_regression(fit)
 
 # The SE and the interval in the cell of the estimate.
 table_regression(fit, se_layout = "inline", ci_layout = "inline")
+table_regression(fit, se_layout = "below", ci_layout = "below")
 
 \donttest{
 # Standardized coefficients (beta) injected next to B. "refit"

@@ -832,7 +832,8 @@ decimal_align_strings <- function(
   values,
   decimal_mark = ".",
   pad_char = " ",
-  df_suffix = FALSE
+  df_suffix = FALSE,
+  split_number = NULL
 ) {
   if (length(values) == 0L) {
     return(character(0))
@@ -861,6 +862,19 @@ decimal_align_strings <- function(
   # the number, "12 (1, 29)". The mark is looked for before them, and
   # they count on the right, their space in the place of the mark.
   core <- if (isTRUE(df_suffix)) sub(" \\([^()]*\\)$", "", values) else values
+  # `split_number` (the statistics set under their estimate, `se_layout` /
+  # `ci_layout = "below"`): a marked cell with no decimal mark, "(36)" or
+  # "[-204, -58]", ends its integer part with its first number, and the
+  # sign after it takes the place of the mark, so that its units fall
+  # under those of the estimate. NULL (the default) splits no cell.
+  split <- logical(length(values))
+  if (!is.null(split_number)) {
+    split <- split_number &
+      !grepl(decimal_mark, values, fixed = TRUE) &
+      grepl("[0-9]", values)
+    m <- regexpr("^[^0-9]*[0-9]+", values[split])
+    core[split] <- regmatches(values[split], m)
+  }
   sfx <- nchar(values) - nchar(core)
   dot_pos <- regexpr(decimal_mark, core, fixed = TRUE)
   has_dot <- dot_pos != -1L
@@ -909,7 +923,16 @@ decimal_align_strings <- function(
       }
       if (max_after == 0L) {
         # Pure integer column (no decimals anywhere) -- left-pad to
-        # right-align the value, no decimal mark to align against.
+        # right-align the value, no decimal mark to align against. A split
+        # cell ("(36)") puts its last sign past the units; the others take
+        # a space there.
+        if (any(split)) {
+          return(paste0(
+            pad_left(i),
+            v,
+            strrep(pad_char, max(sfx[split]) - sfx[i])
+          ))
+        }
         return(paste0(pad_left(i), v))
       }
       # Non-decimal cell in a column that has decimals elsewhere.
@@ -923,7 +946,7 @@ decimal_align_strings <- function(
       #       position so it visually replaces the `.` of the
       #       absent value. Stata esttab / modelsummary convention
       #       (APA Manual 7 Section 7.13 gives the dash itself).
-      if (grepl("^-?[0-9]+$", core[i]) || marks[i] > 0L) {
+      if (grepl("^-?[0-9]+$", core[i]) || marks[i] > 0L || split[i]) {
         pad_r <- strrep(pad_char, 1L + max_after - sfx[i])
         return(paste0(pad_left(i), v, pad_r))
       }

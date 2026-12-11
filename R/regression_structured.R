@@ -544,7 +544,10 @@
     all(vapply(
       cols,
       function(k) {
-        k %in% names(body) && !is.na(body[[k]][[i]]) && !nzchar(status_of(k)[[i]])
+        k %in%
+          names(body) &&
+          !is.na(body[[k]][[i]]) &&
+          !nzchar(status_of(k)[[i]])
       },
       logical(1)
     ))
@@ -2723,6 +2726,10 @@ build_structured_body <- function(
         sep = d$sep
       )
     }
+    # A statistic below its estimate with no decimal mark (`digits = 0`)
+    # sets its units under the estimate's (`split`).
+    below <- vapply(fmts, function(f) !is.null(f$below), logical(1))
+    split <- if (any(below)) below
     parts <- lapply(fmts, function(f) f$parts)
     inl <- !vapply(parts, is.null, logical(1)) & !ignore
     if (any(inl)) {
@@ -2732,7 +2739,8 @@ build_structured_body <- function(
           parts[g],
           inl[g],
           ignore[g],
-          decimal_mark
+          decimal_mark,
+          split = split[g]
         )
       }
       next
@@ -2756,7 +2764,12 @@ build_structured_body <- function(
         sep = d$sep
       )
     }
-    body[[j]] <- .pad_decimal_cells(body[[j]], ignore | joined, decimal_mark)
+    body[[j]] <- .pad_decimal_cells(
+      body[[j]],
+      ignore | joined,
+      decimal_mark,
+      split = split
+    )
   }
 
   # The merged cells, one group per model and block of fit rows. The
@@ -2783,12 +2796,19 @@ build_structured_body <- function(
 # estimates are padded with the column's other cells, the SEs among
 # themselves, the intervals by `align_ci_strings()`; a cell without a part
 # takes figure spaces of its width, so the parts line up down the column.
-.pad_inline_cells <- function(col_vals, parts, inl, ignore, decimal_mark) {
+.pad_inline_cells <- function(
+  col_vals,
+  parts,
+  inl,
+  ignore,
+  decimal_mark,
+  split = NULL
+) {
   fig <- "\u2007"
   n <- length(col_vals)
   est <- col_vals
   est[inl] <- vapply(parts[inl], `[[`, character(1), "est")
-  est <- .pad_decimal_cells(est, ignore, decimal_mark)
+  est <- .pad_decimal_cells(est, ignore, decimal_mark, split = split)
   # The parts follow the estimates, not the widest cell of the column (a
   # change test with its df): the room the cells with parts share on the
   # right of their estimates is taken off.
@@ -2841,8 +2861,13 @@ build_structured_body <- function(
 }
 
 # Pad one group of cells (a column, or the merged fit cells of a model)
-# by the rules above; `ignore` marks the cells left as they are.
-.pad_decimal_cells <- function(col_vals, ignore, decimal_mark) {
+# by the rules above; `ignore` marks the cells left as they are. `split`
+# marks the statistics set under their estimate (`se_layout` / `ci_layout
+# = "below"`): one with no decimal mark, "(36)" or "[-204, -58]", ends its
+# integer part with its first number, and the sign after it takes the
+# place of the mark (`decimal_align_strings(split_number = )`). NULL (the
+# default) splits no cell.
+.pad_decimal_cells <- function(col_vals, ignore, decimal_mark, split = NULL) {
   fig_space <- "\u2007" # U+2007 figure space (digit-width)
   # The undefined / reference glyph, from the registry: the padder has
   # to recognize the very mark the cell formatter wrote (Chicago /
@@ -2861,7 +2886,11 @@ build_structured_body <- function(
     # part, their space in the place of the mark.
     core <- sub(" \\([^()]*\\)$", "", v)
     pos <- regexpr(decimal_mark, core, fixed = TRUE)
-    if (pos < 0L) {
+    if (pos < 0L && isTRUE(split[i]) && grepl("[0-9]", v)) {
+      core <- regmatches(v, regexpr("^[^0-9]*[0-9]+", v))
+      lhs[i] <- core
+      rhs[i] <- substring(v, nchar(core) + 2L)
+    } else if (pos < 0L) {
       # No decimal mark -- integer-only or special token.
       lhs[i] <- core
       rhs[i] <- substring(v, nchar(core) + 2L)
@@ -2918,7 +2947,12 @@ build_structured_body <- function(
       pad_marks(i)
     )
     pad_rhs <- strrep(fig_space, max_rhs - nchar(rhs[i]))
-    if (pos < 0L) {
+    if (pos < 0L && isTRUE(split[i]) && grepl("[0-9]", v)) {
+      # A split cell: the sign after its first number in the place of
+      # the mark.
+      slot <- substr(v, nchar(lhs[i]) + 1L, nchar(lhs[i]) + 1L)
+      col_vals[i] <- paste0(pad_lhs, lhs[i], slot, rhs[i], pad_rhs)
+    } else if (pos < 0L) {
       # Integer-only cell: pad LHS, then place a digit-width space
       # at the implicit decimal column, then the df if any, then
       # trailing figure-spaces to fill the (absent) RHS digits.

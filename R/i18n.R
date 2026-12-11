@@ -1683,14 +1683,18 @@
   note_adjustment_balanced = "balanced",
   note_std_errors_single = "Std. errors: %s.",
   # The statistics set on rows of their own under their estimate
-  # (`se_layout` / `ci_layout = "below"`), named with the sign that holds
-  # them, the style's: "Standard errors in parentheses.", "95% CIs in
-  # brackets." (the interval as the headers name it). When both share one
-  # sign, the sentence gives the order of their rows. `note_sign_other`
-  # names two delimiters that are none of the three.
-  note_below_se = "Standard errors %s.",
-  note_below_ci = "%ss %s.",
-  note_below_both = "Standard errors, then %ss, %s.",
+  # (`se_layout` / `ci_layout = "below"`), named as the table heads them,
+  # with the sign that holds them, the style's: "Standard errors in
+  # parentheses.", "95% CIs in brackets.", "Robust SE in parentheses."
+  # (hole 1: `note_below_se_name` for an SE under its default header,
+  # `note_below_ci_plural` of the interval's header for an interval, else
+  # the header the user gave). When both share one sign, the sentence
+  # gives the order of their rows. `note_sign_other` names two delimiters
+  # that are none of the three.
+  note_below_one = "%s %s.",
+  note_below_both = "%s, then %s, %s.",
+  note_below_se_name = "Standard errors",
+  note_below_ci_plural = "%ss",
   note_sign_parentheses = "in parentheses",
   note_sign_brackets = "in brackets",
   note_sign_braces = "in braces",

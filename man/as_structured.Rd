@@ -77,7 +77,10 @@ outside a factor.
 \item \code{body$.row_role} -- what the row \emph{is}: \code{"coef"},
 \code{"factor_header"}, \code{"level"}, \code{"reference"}, \code{"fit_stat"},
 \code{"outcome"}, \code{"vc"} (variance component), \code{"added"} (a row of
-\code{add_rows}, whose cells are text, in \code{display_cells}) in a
+\code{add_rows}, whose cells are text, in \code{display_cells}), \code{"below_se"}
+and \code{"below_ci"} (the row under an estimate that prints its SE or
+interval, under \code{se_layout} / \code{ci_layout = "below"}: the identity of
+the estimate's row, an empty label, \code{NA} cells) in a
 regression table,
 plus \code{"summary"} (a row summarizing one variable), \code{"group"} (a
 row keyed by one level of \code{by}), \code{"missing"} (a row keyed by
@@ -126,7 +129,10 @@ column of an estimate whose cell holds its SE or interval carries
 \code{name} (its column name in \code{data.frame}), \code{se} and \code{ci} (the column
 of the SE and the two bound columns, \code{NULL} when the cell takes
 none), \code{se_brackets}, \code{brackets} and \code{sep} (the delimiters). Those
-columns stay numbers in \code{body}.
+columns stay numbers in \code{body}. Under \code{se_layout = "below"} or
+\code{ci_layout = "below"}, the column of an estimate whose rows below
+print its SE or interval carries \code{below}: \code{se}, \code{ci}, \code{se_brackets},
+\code{brackets} and \code{sep}, as in \code{in_cell}; the rows below hold \code{NA}.
 \item \code{stars} -- \code{NULL} unless \code{stars} was requested, otherwise a list
 with \code{thresholds} (symbol to p cutoff) and \code{markers} (per-cell
 marker strings, keyed by column name, \code{""} where a cell takes
@@ -143,7 +149,8 @@ CI pair in \code{body}. Under \code{ci_layout = "joined"} in
 stay numbers in \code{body}. Under \code{ci_layout = "inline"}, \code{layout} is
 \code{"inline"} and \code{anchor} names the column of the estimate whose cell
 holds the interval (its \code{in_cell} in \code{col_meta}); an interval whose
-estimate the table does not show is \code{"joined"}.
+estimate the table does not show is \code{"joined"}. Under \code{ci_layout = "below"}, \code{layout} is \code{"below"} and \code{anchor} names the estimate's
+column (its \code{below} in \code{col_meta}).
 \item \code{format_spec} -- global format defaults (decimal mark, digits,
 p-style, CI level, etc.).
 }
@@ -269,7 +276,10 @@ object carrying version \code{3} is refused as an older contract.
 Version \code{5} adds the role \code{"added"}, the rows \code{add_rows} gives
 \code{\link[=table_regression]{table_regression()}}: their cells hold \code{NA}, and their text in
 \code{display_cells}. A reader of version \code{4} would take them for absent
-cells, so an object carrying version \code{4} is refused.
+cells, so an object carrying version \code{4} is refused. The same version
+adds the roles \code{"below_se"} and \code{"below_ci"} (\code{se_layout} /
+\code{ci_layout = "below"}): their cells hold \code{NA}, the statistics being
+printed from the row above, as \code{col_meta$below} says.
 }
 
 \examples{

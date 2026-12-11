@@ -484,10 +484,12 @@ render_regression_table <- function(
   below_groups <- if (!fit_only) {
     .reg_inline_groups(col_spec, ci_layout, se_layout, layout = "below")
   }
+  below_rows <- integer(0)
   if (length(below_groups)) {
     ins <- .reg_below_char_insert(body, below_groups, decimal_mark, align)
     body <- ins$body
     thr_sep <- ins$at[thr_sep]
+    below_rows <- setdiff(seq_len(nrow(body)), ins$at)
   }
 
   # Prepend outcome row when applicable (Q11b \u2013 multi-DV display).
@@ -508,7 +510,10 @@ render_regression_table <- function(
   )
   if (!is.null(outcome_row)) {
     body <- rbind(outcome_row, body)
-    if (length(thr_sep)) thr_sep <- thr_sep + 1L
+    if (length(thr_sep)) {
+      thr_sep <- thr_sep + 1L
+    }
+    below_rows <- below_rows + 1L
   }
 
   # Append fit-stats rows below the body (one per requested token).
@@ -569,7 +574,8 @@ render_regression_table <- function(
       .reg_ci_col_names(col_spec),
       decimal_mark,
       rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
-      text_rows = bottom_rows
+      text_rows = bottom_rows,
+      split_rows = below_rows
     )
   }
   # `ci_layout` / `se_layout = "inline"`: the SE and the interval join the
@@ -585,7 +591,8 @@ render_regression_table <- function(
     decimal_mark,
     rows = setdiff(seq_len(nrow(body)), seq_len(!is.null(outcome_row))),
     text_rows = bottom_rows,
-    align = align
+    align = align,
+    split_rows = below_rows
   )
   # The SE and interval columns of "below" leave the body likewise.
   shown <- .reg_below_drop_cols(shown$body, shown$col_spec, below_groups)
@@ -877,7 +884,8 @@ render_regression_table <- function(
   decimal_mark,
   rows,
   text_rows = integer(0),
-  align = "decimal"
+  align = "decimal",
+  split_rows = integer(0)
 ) {
   if (length(groups) == 0L) {
     return(list(body = body, col_spec = col_spec))
@@ -902,7 +910,8 @@ render_regression_table <- function(
       p$ci[rows],
       decimal_mark,
       text = rows %in% text_rows & .reg_is_text_cell(p$est[rows]),
-      align = align
+      align = align,
+      split = rows %in% split_rows
     )
     parts[[g$anchor]] <- p
     at <- match(g$anchor, names_cs)
@@ -928,7 +937,15 @@ render_regression_table <- function(
 # estimates is taken off. Otherwise the parts are set one after the
 # other, and the engine places the cell. A reference level keeps its dash
 # alone.
-.reg_inline_compose <- function(est, se, ci, decimal_mark, text, align) {
+.reg_inline_compose <- function(
+  est,
+  se,
+  ci,
+  decimal_mark,
+  text,
+  align,
+  split = NULL
+) {
   dash <- spicy_str("cell_undefined")
   ref <- est == dash
   dec <- identical(align, "decimal")
@@ -938,11 +955,19 @@ render_regression_table <- function(
     paste0(v, strrep(" ", max(0L, w) - w))
   }
   if (dec) {
+    # The statistics below their estimate (`split`) set their units
+    # under the estimate's when they have no decimal mark.
+    split <- if (any(split)) split[!text]
     est <- .reg_align_with_text(
       est,
       text,
       function(v) {
-        decimal_align_strings(v, decimal_mark = decimal_mark, df_suffix = TRUE)
+        decimal_align_strings(
+          v,
+          decimal_mark = decimal_mark,
+          df_suffix = TRUE,
+          split_number = split
+        )
       },
       decimal_mark = decimal_mark
     )
@@ -1089,7 +1114,10 @@ render_regression_table <- function(
 .reg_below_ci_realign <- function(v, is_ci, decimal_mark) {
   at <- which(is_ci & !is.na(v) & nzchar(trimws(v)))
   if (length(at)) {
-    v[at] <- trimws(align_ci_strings(trimws(v[at]), decimal_mark = decimal_mark))
+    v[at] <- trimws(align_ci_strings(
+      trimws(v[at]),
+      decimal_mark = decimal_mark
+    ))
   }
   v
 }
@@ -1125,41 +1153,72 @@ render_regression_table <- function(
   }
 }
 
-# The sentence of `se_layout` / `ci_layout = "below"`: the sign that holds
-# the statistics set under their estimate, read from the style (the
-# brackets of an interval): "Standard errors in parentheses. 95% CIs in
-# brackets." When both are in the same sign, the sentence gives the order
-# of their rows: "Standard errors, then 95% CIs, in parentheses." Said
-# only when the table shows an estimate with that statistic
-# (`show_columns`). `ci_text` is the interval as the headers name it
-# ("95% CI").
+# The sentence of `se_layout` / `ci_layout = "below"`: the statistics set
+# under their estimate, named as the table heads them, and the sign that
+# holds them, read from the style (the brackets of an interval): "Standard
+# errors in parentheses. 95% CIs in brackets." When both are in the same
+# sign, the sentence gives the order of their rows: "Standard errors,
+# then 95% CIs, in parentheses." Said only when the table shows an
+# estimate with that statistic (`show_columns`). An SE under its default
+# header is named "Standard errors", one the user relabeled (`column_labels
+# = c(se = "Robust SE")`) by its header as typed; an interval under its
+# default header (`ci_text`, "95% CI", "90% CrI") is named in the plural,
+# a relabeled one as typed.
 build_below_footer_block <- function(
   show_columns,
   se_layout,
   ci_layout,
   ci_text,
+  column_labels = NULL,
   fit_only = FALSE
 ) {
   if (isTRUE(fit_only)) {
     return(NULL)
   }
-  shown <- function(k) {
-    any(vapply(
-      .REG_BELOW_PAIRS,
-      function(p) any(p$est %in% show_columns) && any(p[[k]] %in% show_columns),
-      logical(1)
-    ))
+  pairs <- Filter(
+    function(p) any(p$est %in% show_columns),
+    .REG_BELOW_PAIRS
+  )
+  # The names of the statistics `k` the shown pairs set under their
+  # estimates: the default one, or the headers the user gave.
+  named <- function(k, default) {
+    tk <- intersect(unlist(lapply(pairs, `[[`, k)), show_columns)
+    if (length(tk) == 0L) {
+      return(NULL)
+    }
+    lab <- vapply(
+      tk,
+      function(t) {
+        if (t %in% names(column_labels)) column_labels[[t]] else NA_character_
+      },
+      character(1)
+    )
+    out <- unique(ifelse(is.na(lab), default, lab))
+    .join_note_vars(out)
   }
-  se_on <- identical(se_layout, "below") && shown("se")
-  ci_on <- identical(ci_layout, "below") && shown("ci")
+  se_txt <- if (identical(se_layout, "below")) {
+    named("se", spicy_str("note_below_se_name"))
+  }
+  ci_txt <- if (identical(ci_layout, "below")) {
+    named("ci", spicy_fmt("note_below_ci_plural", ci_text))
+  }
   se_signs <- c("(", ")")
   ci_signs <- .style_ci_brackets()
-  if (se_on && ci_on && identical(se_signs, ci_signs)) {
-    return(spicy_fmt("note_below_both", ci_text, .reg_sign_phrase(se_signs)))
+  if (!is.null(se_txt) && !is.null(ci_txt) && identical(se_signs, ci_signs)) {
+    return(spicy_fmt(
+      "note_below_both",
+      se_txt,
+      ci_txt,
+      .reg_sign_phrase(se_signs)
+    ))
   }
   c(
-    if (se_on) spicy_fmt("note_below_se", .reg_sign_phrase(se_signs)),
-    if (ci_on) spicy_fmt("note_below_ci", ci_text, .reg_sign_phrase(ci_signs))
+    if (!is.null(se_txt)) {
+      spicy_fmt("note_below_one", se_txt, .reg_sign_phrase(se_signs))
+    },
+    if (!is.null(ci_txt)) {
+      spicy_fmt("note_below_one", ci_txt, .reg_sign_phrase(ci_signs))
+    }
   )
 }
 
@@ -1183,13 +1242,19 @@ build_below_footer_block <- function(
   ci_col_names,
   decimal_mark,
   rows = seq_len(nrow(body)),
-  text_rows = integer(0)
+  text_rows = integer(0),
+  split_rows = integer(0)
 ) {
   for (col in setdiff(names(body), .REG_KEY_VARIABLE)) {
     vals <- body[[col]][rows]
+    text <- rows %in% text_rows & .reg_is_text_cell(vals)
+    # The statistics below their estimate (`split_rows`) set their units
+    # under the estimate's when they have no decimal mark.
+    split <- rows %in% split_rows
+    split <- if (any(split)) split[!text]
     body[[col]][rows] <- .reg_align_with_text(
       vals,
-      rows %in% text_rows & .reg_is_text_cell(vals),
+      text,
       function(v) {
         if (col %in% ci_col_names) {
           align_ci_strings(v, decimal_mark = decimal_mark)
@@ -1197,7 +1262,8 @@ build_below_footer_block <- function(
           decimal_align_strings(
             v,
             decimal_mark = decimal_mark,
-            df_suffix = TRUE
+            df_suffix = TRUE,
+            split_number = split
           )
         }
       },

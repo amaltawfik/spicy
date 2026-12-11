@@ -254,7 +254,7 @@ test_that("se_layout is ignored with a warning when no SE is shown", {
     class = "spicy_ignored_arg"
   )
   expect_error(
-    table_regression(fit_in(), se_layout = "below"),
+    table_regression(fit_in(), se_layout = "under"),
     class = "spicy_invalid_input"
   )
 })
