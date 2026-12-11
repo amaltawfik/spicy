@@ -963,6 +963,23 @@ test_that("stars follow the family's p-values, a table of stars joins it", {
   cells <- res$r@data[[2L]]
   coef_cells <- cells[c(2L, 3L, 6L, 7L)]
   expect_identical(gsub("[^*]", "", coef_cells), stars)
+  # The composed cell of `se_layout` and `ci_layout = "inline"` carries
+  # the same stars.
+  inline <- p_adjust_tables(
+    r = table_regression(
+      fit,
+      show_columns = c("b", "se", "ci"),
+      se_layout = "inline",
+      ci_layout = "inline",
+      stars = TRUE,
+      output = "tinytable"
+    ),
+    c = table_continuous(d, c(hp, disp, drat), by = vs),
+    method = "bonferroni"
+  )
+  cells <- inline$r@data[[2L]][c(2L, 3L, 6L, 7L)]
+  expect_true(all(grepl("[[]", cells)))
+  expect_identical(gsub("[^*]", "", cells), stars)
   # A table that shows its p-values by stars alone is refused no more;
   # one that shows neither p nor stars is.
   expect_error(
