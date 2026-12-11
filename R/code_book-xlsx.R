@@ -231,6 +231,10 @@ code_book_write_xlsx <- function(cb, path, font = NULL) {
     title = code_book_doc_title(h),
     creator = paste(h$authors$name, collapse = "; ")
   )
+  # A value or a code written as text ("01", "2020"): not flagged by Excel.
+  for (s in sheets) {
+    wb <- .xl_ignore_text_numbers(wb, s)
+  }
   openxlsx2::wb_save(wb, file = path, overwrite = TRUE)
   invisible(path)
 }

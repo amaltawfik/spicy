@@ -3972,6 +3972,7 @@ table_categorical <- function(
         sheet = excel_sheet,
         cells = .spicy_xl_cells(width_df, headers = list(xl_header))
       )
+      wb <- .xl_ignore_text_numbers(wb, excel_sheet)
 
       if (.spicy_writes()) {
         openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
@@ -6411,6 +6412,7 @@ table_categorical <- function(
         headers = list(top_header_flat_ex, bot_header_ex)
       )
     )
+    wb <- .xl_ignore_text_numbers(wb, excel_sheet)
 
     if (.spicy_writes()) {
       openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)

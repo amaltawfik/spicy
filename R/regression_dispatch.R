@@ -3099,6 +3099,9 @@ output_excel <- function(
     spans = label_spans
   )
 
+  # Text on purpose ("(8.07)", "1.56e+08", a model named "(1)"): Excel is
+  # told not to flag it as numbers stored as text.
+  wb <- .xl_ignore_text_numbers(wb, excel_sheet)
   if (.spicy_writes()) {
     openxlsx2::wb_save(wb, file = excel_path, overwrite = TRUE)
   }

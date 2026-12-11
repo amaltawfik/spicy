@@ -253,6 +253,210 @@ test_that("the regression sheets write each one-number cell as a number", {
   }
 })
 
+test_that("Excel does not flag the text cells of a regression body", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  skip_if_not("wb_add_ignore_error" %in% getNamespaceExports("openxlsx2"))
+  # The cells of the sheet that hold `text`, and the ranges of the
+  # ignoredError element that tells Excel they are text on purpose.
+  check <- function(f, text) {
+    path <- withr::local_tempfile(fileext = ".xlsx")
+    suppressWarnings(f(output = "excel", excel_path = path))
+    wb <- openxlsx2::wb_load(path)
+    xml <- wb$worksheets[[1L]]$ignoredErrors
+    expect_match(xml, 'numberStoredAsText="1"', fixed = TRUE)
+    sqref <- regmatches(xml, regexpr('sqref="[^"]+"', xml))
+    rng <- strsplit(gsub('sqref="|"', "", sqref), ":", fixed = TRUE)[[1L]]
+    col_of <- function(a) utf8ToInt(sub("[0-9]+$", "", a)) - 64L
+    row_of <- function(a) as.integer(sub("^[A-Z]+", "", a))
+    df <- openxlsx2::wb_to_df(wb, col_names = FALSE)
+    at <- which(as.matrix(df) == text, arr.ind = TRUE)
+    expect_gt(nrow(at), 0L)
+    cells <- paste0(colnames(df)[at[, "col"]], rownames(df)[at[, "row"]])
+    expect_true(all(
+      col_of(cells) >= col_of(rng[[1L]]) &
+        col_of(cells) <= col_of(rng[[2L]]) &
+        row_of(cells) >= row_of(rng[[1L]]) &
+        row_of(cells) <= row_of(rng[[2L]])
+    ))
+  }
+  m <- lm(disp ~ wt + hp, data = mtcars)
+  check(
+    function(...) table_regression(m, digits = 0, se_layout = "below", ...),
+    "(29)"
+  )
+  logit <- glm(am ~ wt + hp, data = mtcars, family = binomial)
+  check(
+    function(...) table_regression(logit, exponentiate = TRUE, ...),
+    "1.56e+08"
+  )
+  check(
+    function(...) {
+      table_stack(
+        table_regression(m, se_layout = "below"),
+        table_regression(lm(mpg ~ wt, data = mtcars), se_layout = "below"),
+        ...
+      )
+    },
+    "(0.56)"
+  )
+})
+
+test_that("every Excel writer marks the whole of its table as text", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  skip_if_not_installed("survey")
+  skip_if_not("wb_add_ignore_error" %in% getNamespaceExports("openxlsx2"))
+  # Every written cell of `sheet` lies in a range of the sheet's
+  # ignoredError element, which sets numberStoredAsText.
+  covered <- function(path, sheet = 1L) {
+    wb <- openxlsx2::wb_load(path)
+    xml <- wb$worksheets[[sheet]]$ignoredErrors
+    expect_match(xml, 'numberStoredAsText="1"', fixed = TRUE)
+    sqref <- regmatches(xml, regexpr('sqref="[^"]+"', xml))
+    rng <- strsplit(gsub('sqref="|"', "", sqref), ":", fixed = TRUE)[[1L]]
+    col_of <- function(a) openxlsx2::col2int(sub("[0-9]+$", "", a))
+    row_of <- function(a) as.integer(sub("^[A-Z]+", "", a))
+    df <- openxlsx2::wb_to_df(wb, sheet = sheet, col_names = FALSE)
+    at <- which(!is.na(as.matrix(df)), arr.ind = TRUE)
+    rows <- as.integer(rownames(df))[at[, "row"]]
+    cols <- openxlsx2::col2int(colnames(df))[at[, "col"]]
+    all(
+      cols >= col_of(rng[[1L]]) &
+        cols <= col_of(rng[[2L]]) &
+        rows >= row_of(rng[[1L]]) &
+        rows <= row_of(rng[[2L]])
+    )
+  }
+  write <- function(f) {
+    path <- withr::local_tempfile(
+      fileext = ".xlsx",
+      .local_envir = parent.frame()
+    )
+    suppressWarnings(suppressMessages(f(path)))
+    path
+  }
+  d <- as.data.frame(sochealth)
+  mt <- mtcars
+  des <- survey::svydesign(ids = ~1, weights = ~weight, data = d)
+  writers <- list(
+    regression = function(p) {
+      table_regression(
+        list(
+          "(1)" = lm(mpg ~ wt, data = mt),
+          "(2)" = lm(mpg ~ wt + hp, data = mt)
+        ),
+        output = "excel",
+        excel_path = p
+      )
+    },
+    stack = function(p) {
+      table_stack(
+        table_regression(lm(mpg ~ wt, data = mt), se_layout = "below"),
+        table_regression(lm(qsec ~ wt, data = mt), se_layout = "below"),
+        output = "excel",
+        excel_path = p
+      )
+    },
+    categorical_by = function(p) {
+      table_categorical(
+        mt,
+        select = c(am, gear),
+        by = cyl,
+        output = "excel",
+        excel_path = p
+      )
+    },
+    categorical = function(p) {
+      table_categorical(d, select = education, output = "excel", excel_path = p)
+    },
+    continuous = function(p) {
+      table_continuous(
+        transform(mt, year = factor(ifelse(am == 1, "2020", "2019"))),
+        select = c(mpg, hp),
+        by = year,
+        output = "excel",
+        excel_path = p
+      )
+    },
+    continuous_lm = function(p) {
+      table_continuous_lm(
+        d,
+        select = c(bmi, wellbeing_score),
+        by = sex,
+        output = "excel",
+        excel_path = p
+      )
+    },
+    battery = function(p) {
+      table_battery(
+        d,
+        select = c(life_sat_health, life_sat_work),
+        by = sex,
+        output = "excel",
+        excel_path = p
+      )
+    },
+    battery_svy = function(p) {
+      table_battery_svy(
+        des,
+        select = c(life_sat_health, life_sat_work),
+        output = "excel",
+        excel_path = p
+      )
+    },
+    outcome = function(p) {
+      table_outcome(
+        d,
+        outcome = bmi,
+        select = c(sex, education),
+        output = "excel",
+        excel_path = p
+      )
+    },
+    multiresponse = function(p) {
+      table_multiresponse(
+        d,
+        select = c(info_doctor, info_internet),
+        output = "excel",
+        excel_path = p
+      )
+    },
+    categorical_svy = function(p) {
+      table_categorical_svy(
+        des,
+        select = smoking,
+        by = sex,
+        output = "excel",
+        excel_path = p
+      )
+    }
+  )
+  for (k in names(writers)) {
+    expect_true(covered(write(writers[[k]])), info = k)
+  }
+  # The three sheets of a codebook, codes written as text among them.
+  cb <- write(function(p) {
+    code_book(data.frame(code = rep(c("01", "02"), 5), x = 1:10), output = p)
+  })
+  for (sh in 1:3) {
+    expect_true(covered(cb, sh), info = paste("code_book", sh))
+  }
+  # A sheet appended to a workbook marks its own cells; the sheet before
+  # it keeps its range.
+  path <- write(writers$battery)
+  before <- openxlsx2::wb_load(path)$worksheets[[1L]]$ignoredErrors
+  table_regression(
+    lm(mpg ~ wt, data = mt),
+    output = "excel",
+    excel_path = path,
+    excel_append = TRUE
+  )
+  wb <- openxlsx2::wb_load(path)
+  expect_identical(wb$worksheets[[1L]]$ignoredErrors, before)
+  expect_true(covered(path, 2L))
+})
+
 # Each wb_add_*() call of openxlsx2 copies the whole workbook: a sheet
 # written with one such call per cell or per run of cells took seconds.
 # The calls that remain are per column or per sheet, never per row, so a

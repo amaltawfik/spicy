@@ -112,6 +112,48 @@
   do.call(wb$add_data, c(list(x = x), .xl_na_null(), list(...)))
 }
 
+# Tell Excel not to flag the cells of `dims` as numbers stored as text
+# (the green triangle): a cell written as text on purpose, an SE between
+# parentheses, a number in scientific notation, a model named "(1)", a
+# level "2020" in a header or a label, would otherwise offer a conversion
+# that changes it ("(29.19)" reads as -29.19). The cells stay text. NULL
+# `dims` takes every cell written on `sheet`, the table with its title
+# and note: each writer calls this once per sheet it writes, before it
+# saves, and the other sheets of the workbook are left as they are.
+# `wb_add_ignore_error()` is exported from openxlsx2 1.5; an older
+# version writes the workbook as before.
+.xl_ignore_text_numbers <- function(wb, sheet, dims = NULL) {
+  if (!"wb_add_ignore_error" %in% getNamespaceExports("openxlsx2")) {
+    return(wb) # nocov
+  }
+  if (is.null(dims)) {
+    used <- openxlsx2::wb_to_df(
+      wb,
+      sheet = sheet,
+      col_names = FALSE,
+      skip_empty_rows = FALSE,
+      skip_empty_cols = FALSE
+    )
+    if (nrow(used) == 0L || ncol(used) == 0L) {
+      return(wb) # nocov
+    }
+    rows <- as.integer(rownames(used))
+    dims <- paste0(
+      names(used)[[1L]],
+      min(rows),
+      ":",
+      names(used)[[ncol(used)]],
+      max(rows)
+    )
+  }
+  openxlsx2::wb_add_ignore_error(
+    wb,
+    sheet = sheet,
+    dims = dims,
+    number_stored_as_text = TRUE
+  )
+}
+
 # openxlsx2 1.23 renamed `na.strings` to `na`; the old name now holds only
 # by a compatibility line of openxlsx2, and were it dropped, an NA would be
 # written as "#N/A" without any error. `.xl_na_null()` gives the argument

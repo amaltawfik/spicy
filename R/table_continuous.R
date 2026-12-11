@@ -5067,6 +5067,7 @@ export_desc_table <- function(
         headers = list(hdrs$top, hdrs$bottom)
       )
     )
+    wb <- .xl_ignore_text_numbers(wb, excel_sheet)
 
     if (.spicy_writes()) {
       openxlsx2::wb_save(wb, excel_path, overwrite = TRUE)
