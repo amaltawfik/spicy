@@ -1713,7 +1713,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (is.null(n) || !is.finite(n)) {
     return(NA_integer_)
   }
-  as.integer(n)
+  # Rounded: nobs() of a polr or a clm is the sum of its weights, which
+  # can fall short of the number of rows by a rounding error.
+  as.integer(round(n))
 }
 
 

@@ -266,15 +266,21 @@ test_that("a cluster column of a polr whose weights sum to its rows by rounding"
   set.seed(5)
   d$w <- stats::runif(nrow(d), 0.5, 1.5)
   d$w <- d$w / mean(d$w[kept])
-  # nobs() is the sum of the weights: not the number of rows, to the bit.
-  expect_false(sum(d$w[kept]) == sum(kept))
+  # nobs() is the sum of the weights. One weight is lowered so that the sum
+  # falls short of the number of rows on every platform: left to the
+  # rounding of the division, it does on some and not on others.
+  i <- which(kept)[1L]
+  d$w[i] <- d$w[i] * (1 - 1e-10)
   # (Non-integer weights: the start of polr() warns through glm.)
   f <- suppressWarnings(MASS::polr(yo ~ x, data = d, weights = w, Hess = TRUE))
+  expect_lt(stats::nobs(f), sum(kept))
   expect_equal(
     .align_se(table_regression(f, vcov = "CR1", cluster = "id")),
     .align_se(table_regression(f, vcov = "CR1", cluster = d$id[kept])),
     tolerance = 1e-10
   )
+  # The table counts the rows, not one less.
+  expect_equal(broom::glance(table_regression(f))$nobs, sum(kept))
 })
 
 test_that("a missing cluster id on a dropped row goes with it, on a kept row it is refused", {

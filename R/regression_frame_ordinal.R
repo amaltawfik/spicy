@@ -33,6 +33,14 @@
 #     .apply_exp_to_frame() negates before exponentiating.
 # ---------------------------------------------------------------------------
 
+# The number of observations of an ordinal fit, as an integer. Its nobs()
+# is the sum of its weights: under weights scaled to mean 1 that sum can
+# fall short of the number of rows by a rounding error, and as.integer()
+# alone would count one row less.
+.nobs_rounded <- function(fit) {
+  as.integer(round(stats::nobs(fit)))
+}
+
 #' `as_regression_frame()` method for `polr` fits (MASS::polr()).
 #'
 #' @keywords internal
@@ -560,7 +568,7 @@ as_regression_frame.clmm <- function(
       error = function(e) NA_real_
     ),
     sigma = NA_real_,
-    nobs = as.integer(stats::nobs(fit))
+    nobs = .nobs_rounded(fit)
   )
 
   supports <- list(
@@ -593,7 +601,7 @@ as_regression_frame.clmm <- function(
     family = fam,
     dv = dv,
     dv_label = dv_label,
-    n_obs = as.integer(stats::nobs(fit)),
+    n_obs = .nobs_rounded(fit),
     n_groups = NULL,
     weights_kind = "none",
     random_effects = empty_random_effects(),
@@ -1020,7 +1028,7 @@ as_regression_frame.clmm <- function(
       error = function(e) NA_real_
     ),
     sigma = NA_real_,
-    nobs = as.integer(stats::nobs(fit))
+    nobs = .nobs_rounded(fit)
   )
 
   supports <- list(
@@ -1061,7 +1069,7 @@ as_regression_frame.clmm <- function(
     family = fam,
     dv = dv,
     dv_label = dv_label,
-    n_obs = as.integer(stats::nobs(fit)),
+    n_obs = .nobs_rounded(fit),
     n_groups = NULL,
     weights_kind = "none",
     random_effects = empty_random_effects(),
@@ -1338,14 +1346,14 @@ as_regression_frame.clmm <- function(
     log_lik = as.numeric(stats::logLik(fit)),
     deviance = -2 * as.numeric(stats::logLik(fit)),
     sigma = NA_real_,
-    nobs = as.integer(stats::nobs(fit))
+    nobs = .nobs_rounded(fit)
   )
   list(
     class = "clmm",
     family = list(family = "cumulative", link = link),
     dv = dv,
     dv_label = .extract_dv_label(fit, dv),
-    n_obs = as.integer(stats::nobs(fit)),
+    n_obs = .nobs_rounded(fit),
     n_groups = stats::setNames(as.integer(ng), names(ng)),
     weights_kind = "none",
     random_effects = .clmm_random_effects(fit, ci_level),
