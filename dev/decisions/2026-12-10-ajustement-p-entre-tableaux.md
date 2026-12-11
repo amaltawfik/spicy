@@ -94,6 +94,13 @@ vide quand rien n'est ajusté, dans la 0.14.1 déjà (exécuté sur le code
 publié). La règle de la décision 8 la retirerait. C'est un changement
 d'une sortie publiée : non fait.
 
+Tranché par Amal le 2026-12-11 : la règle la plus robuste, même si
+c'est une rupture. La colonne est retirée sans ajustement (`3c392e1e`,
+`R/` +13/−6, entrée dans les ruptures de NEWS). L'inventaire par
+exécution des treize fonctions à `p_adjust` n'a trouvé que ce cas, sous
+`p_adjust = "none"` et sans `by`. `as.data.frame()` ne porte la colonne
+dans aucun tableau.
+
 ## Taille
 
 | Partie | Estimation du plan | Mesuré |
@@ -153,3 +160,8 @@ suite de 351 fichiers sans échec ni erreur (61 298 attentes), check fidèle
 à 0 erreur, 0 avertissement et 1 NOTE (`.w` lu comme une variable globale
 dans `.logistf_design_fit()`, corrigé ensuite), fichiers Stan, balayages
 et fichiers de rendu hors CI sans échec.
+
+Seconde barrière du même jour sur `946acba7`, qui porte le retrait de
+`p_unadjusted` et le correctif de `.w` : suite de 352 fichiers sans
+échec ni erreur (61 454 attentes), check fidèle à 0 erreur, 0
+avertissement et 0 NOTE, le reste sans échec.
