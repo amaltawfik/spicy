@@ -5080,7 +5080,8 @@ build_p_adjust_footer_block_from_frames <- function(
     fam$m_ref,
     show_columns = show_columns,
     labels = column_labels,
-    estimands = fam$estimands
+    estimands = fam$estimands,
+    show_p = fam$show_p
   )
 }
 
@@ -5273,7 +5274,8 @@ build_p_adjust_footer_block_from_frames <- function(
   m_ref = NULL,
   show_columns = NULL,
   labels = NULL,
-  estimands = list()
+  estimands = list(),
+  show_p = NULL
 ) {
   # No coefficient tested, nothing adjusted: no sentence, as in the
   # descriptive tables.
@@ -5305,11 +5307,12 @@ build_p_adjust_footer_block_from_frames <- function(
     txt
   }
   # A table that shows the p-values of the estimands alone, neither the
-  # coefficients' nor the AME's, words only their sentences.
+  # coefficients' nor the AME's, words only their sentences. Whether the
+  # coefficients' p-values are shown, by a p column or by stars, is the
+  # verdict of `.reg_p_families_shown()` (`show_p`).
+  shows_b <- show_p %||% any(c("p", "p_adj") %in% show_columns)
   main <- !all(m == 0L) &&
-    (!length(estimands) ||
-      length(ame) > 0L ||
-      any(c("p", "p_adj") %in% show_columns))
+    (!length(estimands) || length(ame) > 0L || isTRUE(shows_b))
   # Each coefficient is a test, and the family is one model. The sentence
   # keeps its subject, "P-values adjusted ...": no "P-values:" lead comes
   # before it here, unlike in the descriptive tables

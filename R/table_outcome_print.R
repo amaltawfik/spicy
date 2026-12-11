@@ -384,7 +384,7 @@ glance.spicy_outcome_table <- function(x, ...) {
   test_field <- function(nm, na) {
     if (is.null(headers[[nm]])) rep(na, nrow(headers)) else headers[[nm]]
   }
-  .as_broom_tbl(data.frame(
+  result <- data.frame(
     outcome = rep(outcome, nrow(headers)),
     variable = headers$variable,
     label = headers$label,
@@ -402,7 +402,8 @@ glance.spicy_outcome_table <- function(x, ...) {
     weighted_nobs = weighted_nobs,
     stringsAsFactors = FALSE,
     check.names = FALSE
-  ))
+  )
+  .as_broom_tbl(.glance_p_unadjusted(result, headers$p_unadjusted))
 }
 
 #' @rdname tidy.spicy_outcome_table

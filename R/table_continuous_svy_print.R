@@ -184,7 +184,7 @@ glance.spicy_continuous_svy_table <- function(x, ...) {
       rep(NA_real_, length(vars))
     }
   }
-  .svy_as_tbl(data.frame(
+  result <- data.frame(
     variable = vars,
     label = long$label[first],
     n_groups = if (is.null(long$group)) {
@@ -223,5 +223,6 @@ glance.spicy_continuous_svy_table <- function(x, ...) {
     ),
     stringsAsFactors = FALSE,
     check.names = FALSE
-  ))
+  )
+  .svy_as_tbl(.glance_p_unadjusted(result, long$p_unadjusted[first]))
 }

@@ -1154,7 +1154,8 @@ table_stack <- function(
         fam$m_ref,
         show_columns = adj[[1L]]$show_columns,
         labels = adj[[1L]]$labels,
-        estimands = .p_adjust_estimands(est_raw, refs)
+        estimands = .p_adjust_estimands(est_raw, refs),
+        show_p = adj[[1L]]$show_p
       )
     }
     if (!is.null(whole)) {
@@ -1165,7 +1166,8 @@ table_stack <- function(
           parts[[j]]$models$p_adjust$ame,
           show_columns = parts[[j]]$models$p_adjust$show_columns,
           labels = parts[[j]]$models$p_adjust$labels,
-          estimands = parts[[j]]$models$p_adjust$estimands %||% list()
+          estimands = parts[[j]]$models$p_adjust$estimands %||% list(),
+          show_p = parts[[j]]$models$p_adjust$show_p
         )
         inf <- parts[[j]]$inference
         # A panel with nothing adjusted (an intercept-only model) has no

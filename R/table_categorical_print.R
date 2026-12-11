@@ -807,5 +807,9 @@ glance.spicy_categorical_table <- function(x, ...) {
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
+  if (has_test && "p_unadjusted" %in% names(long)) {
+    raw <- vapply(by_var, function(b) pick_first(b, "p_unadjusted"), numeric(1))
+    result <- .glance_p_unadjusted(result, raw)
+  }
   .as_broom_tbl(result)
 }

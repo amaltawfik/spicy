@@ -457,6 +457,20 @@ test_that("every table function sets its level first", {
       info = f
     )
   }
+  # An on.exit() without `add = TRUE` would erase the exit that brings the
+  # level back down.
+  on_exits <- function(e) {
+    if (!is.call(e)) {
+      return(list())
+    }
+    here <- if (identical(e[[1L]], as.name("on.exit"))) list(e)
+    c(here, unlist(lapply(as.list(e)[-1L], on_exits), recursive = FALSE))
+  }
+  for (f in spicy:::.P_FAMILY_FUNS) {
+    for (e in on_exits(body(get(f, envir = ns)))) {
+      expect_true(isTRUE(match.call(on.exit, e)$add), info = f)
+    }
+  }
 })
 
 # The coefficient rows of a regression table's long output that enter
@@ -532,6 +546,7 @@ test_that("the survival estimands join their own families", {
     f1,
     show_columns = sc,
     tau = 365,
+    boot_n = 20L,
     at_time = 365,
     output = "long"
   )
@@ -539,6 +554,7 @@ test_that("the survival estimands join their own families", {
     f2,
     show_columns = sc,
     tau = 365,
+    boot_n = 20L,
     at_time = 365,
     output = "long"
   )
@@ -548,6 +564,7 @@ test_that("the survival estimands join their own families", {
       f1,
       show_columns = sc,
       tau = 365,
+      boot_n = 20L,
       at_time = 365,
       output = "long"
     ),
@@ -555,6 +572,7 @@ test_that("the survival estimands join their own families", {
       f2,
       show_columns = sc,
       tau = 365,
+      boot_n = 20L,
       at_time = 365,
       output = "long"
     )
@@ -571,6 +589,118 @@ test_that("the survival estimands join their own families", {
       info = type
     )
   }
+})
+
+test_that("stars on b keep the coefficients' sentence beside an estimand's", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lu <- survival::lung
+  lu <- lu[stats::complete.cases(lu[, c("time", "status", "age", "sex")]), ]
+  lu$sex <- factor(lu$sex)
+  f1 <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = lu)
+  sc <- c("b", "rmst", "rmst_p")
+  # The stars read the coefficients' adjusted p-values: the note says
+  # they are adjusted, though no p column shows them.
+  alone <- attr(
+    table_regression(
+      f1,
+      show_columns = sc,
+      tau = 365,
+      boot_n = 20L,
+      stars = TRUE,
+      p_adjust = "holm"
+    ),
+    "note"
+  )
+  expect_match(
+    alone,
+    "P-values adjusted for 2 tests (Holm method).",
+    fixed = TRUE
+  )
+  expect_match(alone, "RMST", fixed = TRUE)
+  res <- p_adjust_tables(
+    a = table_regression(
+      f1,
+      show_columns = sc,
+      tau = 365,
+      boot_n = 20L,
+      stars = TRUE
+    ),
+    b = table_continuous(lu, age, by = sex)
+  )
+  fam <- attr(res$a, "note")
+  expect_match(
+    fam,
+    "adjusted for 3 tests across 2 tables (Holm method)",
+    fixed = TRUE
+  )
+  expect_match(fam, "RMST", fixed = TRUE)
+})
+
+test_that("glance() gives the raw p beside the adjusted one", {
+  skip_on_cran()
+  d <- .pat_data()
+  check <- function(adj, raw) {
+    g <- broom::glance(adj)
+    expect_identical(
+      names(g)[match("p.value", names(g)) + 1L],
+      "p_unadjusted"
+    )
+    expect_equal(g$p_unadjusted, broom::glance(raw)$p.value)
+    expect_false("p_unadjusted" %in% names(broom::glance(raw)))
+  }
+  check(
+    table_continuous(d, c(mpg, hp), by = am, p_adjust = "holm"),
+    table_continuous(d, c(mpg, hp), by = am, p_adjust = "none")
+  )
+  check(
+    table_categorical(d, c(cyl, vs), by = am, p_adjust = "holm"),
+    table_categorical(d, c(cyl, vs), by = am, p_adjust = "none")
+  )
+  check(
+    table_outcome(d, mpg, select = c(am, vs), p_adjust = "holm"),
+    table_outcome(d, mpg, select = c(am, vs), p_adjust = "none")
+  )
+  skip_if_not_installed("survey")
+  data(api, package = "survey", envir = environment())
+  des <- survey::svydesign(
+    id = ~dnum,
+    weights = ~pw,
+    data = apiclus1,
+    fpc = ~fpc
+  )
+  check(
+    table_continuous_svy(
+      des,
+      c(api00, api99),
+      by = sch.wide,
+      p_adjust = "holm"
+    ),
+    table_continuous_svy(des, c(api00, api99), by = sch.wide, p_adjust = "none")
+  )
+  check(
+    table_categorical_svy(
+      des,
+      c(stype, both),
+      by = sch.wide,
+      p_adjust = "holm"
+    ),
+    table_categorical_svy(des, c(stype, both), by = sch.wide, p_adjust = "none")
+  )
+  check(
+    table_outcome_svy(
+      des,
+      api00,
+      select = c(sch.wide, stype),
+      p_adjust = "holm"
+    ),
+    table_outcome_svy(
+      des,
+      api00,
+      select = c(sch.wide, stype),
+      p_adjust = "none"
+    )
+  )
 })
 
 test_that("a survey table and a regression table share the family", {

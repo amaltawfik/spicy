@@ -1790,6 +1790,23 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   list(df = df, info = info)
 }
 
+# The raw p-values beside the adjusted ones in a glance() frame: under
+# `p_adjust`, `p_unadjusted` right after `p.value`, as in the long output.
+# Without an adjustment (`raw` NULL or all NA), the frame is unchanged.
+.glance_p_unadjusted <- function(result, raw) {
+  if (is.null(raw) || all(is.na(raw))) {
+    return(result)
+  }
+  at <- seq_len(match("p.value", names(result)))
+  data.frame(
+    result[at],
+    p_unadjusted = unname(raw),
+    result[-at],
+    stringsAsFactors = FALSE,
+    check.names = FALSE
+  )
+}
+
 # The sentence that names the test behind the p column of a table
 # (decision of 2026-10-24): "P-values: Welch t-test.", in the singular
 # when the table shows one p-value. `text` is the test, or each test with

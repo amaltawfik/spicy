@@ -442,7 +442,7 @@ glance.spicy_categorical_svy_table <- function(x, ...) {
     )
   }
   counts <- counts[match(vars, rownames(counts)), , drop = FALSE]
-  .svy_as_tbl(data.frame(
+  result <- data.frame(
     variable = vars,
     label = wide$label[headers],
     n_levels = vapply(
@@ -466,5 +466,6 @@ glance.spicy_categorical_svy_table <- function(x, ...) {
     weighted_nobs_valid = unname(counts[, "weighted_nobs_valid"]),
     stringsAsFactors = FALSE,
     check.names = FALSE
-  ))
+  )
+  .svy_as_tbl(.glance_p_unadjusted(result, wide[["p_unadjusted"]][headers]))
 }

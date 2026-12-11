@@ -518,5 +518,5 @@ glance.spicy_continuous_table <- function(x, ...) {
     stringsAsFactors = FALSE,
     check.names = FALSE
   )
-  .as_broom_tbl(result)
+  .as_broom_tbl(.glance_p_unadjusted(result, per_outcome$p_unadjusted))
 }
