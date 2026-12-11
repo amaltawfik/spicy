@@ -406,6 +406,11 @@ output may still change.
   `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
   with cluster-robust degrees of freedom.
 
+* `show_columns` gains `"partial_p"`, the p-value of the test of each
+  term, under a header that names the test: "p (F)" or "p (χ²)". Under
+  `p_adjust`, these p-values form a family of their own, in one table
+  and across the tables of `p_adjust_tables()`, and the note says so.
+
 * `show_fit_stats` gains `"log_lik"`, `"r2_deviance"`, `"concordance"`
   (Cox), `"pseudo_r2_ferrari"` (`betareg()`), and `"delta"` (glmmTMB
   `nbinom1`). `"theta"`, `"alpha"`, and `"phi"` cover more classes.
@@ -794,6 +799,11 @@ output may still change.
   the rows the model kept when it dropped rows with missing values. It
   was refused for its length. A `cluster` column name also works for a
   `polr()` model whose non-integer weights sum to its number of rows.
+
+* A `polr()`, `clm()`, or `clmm()` model whose weights sum to its number
+  of rows shows that number as its n. When the sum fell short by a
+  rounding error, n was one less and a `cluster` vector of the right
+  length was refused.
 
 * The RMST and risk-difference columns work for a `coxph()` or
   `survreg()` model fitted with `subset =`. They were refused.
