@@ -731,7 +731,7 @@ test_that("beside another class, a selection model shows its equations as groups
   expect_identical(trimws(n_row[["Heckman: Selection: B"]]), "")
   # The note names the model, never a group.
   note <- attr(tb, "note")
-  expect_match(note, "Heckman: Outcome observed for 428 of 753", fixed = TRUE)
+  expect_match(note, "Heckman: outcome observed for 428 of 753", fixed = TRUE)
   expect_no_match(note, "Heckman: Selection", fixed = TRUE)
 })
 

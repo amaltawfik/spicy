@@ -496,13 +496,13 @@ test_that("two hurdles with different zero parts print both glosses, by model", 
   note <- attr(table_regression(list(Logit = m_b, Censored = m_p)), "note")
   expect_match(
     note,
-    nb("Logit: Zero hurdle, Pr(y > 0) component: log-odds of a nonzero count."),
+    nb("Logit: zero hurdle, Pr(y > 0) component: log-odds of a nonzero count."),
     fixed = TRUE
   )
   expect_match(
     note,
     paste0(
-      nb("Censored: Zero hurdle, Pr(y > 0) component: right-censored Poisson "),
+      nb("Censored: zero hurdle, Pr(y > 0) component: right-censored Poisson "),
       "on the log scale."
     ),
     fixed = TRUE
@@ -515,7 +515,7 @@ test_that("two hurdles with different zero parts print both glosses, by model", 
     fixed = TRUE
   )
   expect_identical(lengths(regmatches(note_same, hits)), 1L)
-  expect_no_match(note_same, "A: Zero hurdle", fixed = TRUE)
+  expect_no_match(note_same, "A: zero hurdle", fixed = TRUE)
 })
 
 test_that("a zero-inflated and a hurdle fit fill only their own blocks", {

@@ -4465,7 +4465,10 @@ test_that("show_columns = \"none\" across model classes", {
   expect_true(lme4::isSingular(mx))
   expect_match(
     attr(x, "note"),
-    spicy:::spicy_str("note_singular_mixed_fit"),
+    paste0(
+      "Model 2: singular fit: the random-effect structure is at or near ",
+      "the boundary of the parameter space"
+    ),
     fixed = TRUE
   )
   expect_no_match(attr(x, "note"), "Wald SE", fixed = TRUE)

@@ -106,9 +106,10 @@ test_that("multi-model mlogit keeps the sectioned layout side by side", {
   txt <- paste(out, collapse = "\n")
   expect_match(txt, "Alternative-invariant:", fixed = TRUE)
   expect_match(txt, "charter:", fixed = TRUE)
-  # Shared reference note, single line (both models base = beach).
+  # One reference note, single line: only Model 2 has the
+  # alternative-specific constants the reference applies to.
   expect_identical(
-    sum(grepl("Reference alternative: beach.", out, fixed = TRUE)),
+    sum(grepl("Model 2: reference alternative: beach.", out, fixed = TRUE)),
     1L
   )
 })

@@ -709,7 +709,7 @@ test_that("a cross-reference matches the thing it points at", {
   expect_identical(
     build_ci_method_footer_block_from_frames(frames, "ci"),
     paste0(
-      "Mod\u00E8le 2\u00A0: L'IC \u00E0 95\u00A0% est un intervalle de ",
+      "Mod\u00E8le 2\u00A0: l'IC \u00E0 95\u00A0% est un intervalle de ",
       "cr\u00E9dibilit\u00E9 a posteriori \u00E0 queues \u00E9gales."
     )
   )
