@@ -32,8 +32,9 @@ keeps its own adjustment and stays out of the family.}
 \value{
 A named list of the tables, in the order of the calls, each
 what its call returns (for \code{output = "excel"}, \code{"word"} or \code{file},
-the path of the file written). Pass it to \code{\link[=table_stack]{table_stack()}} with
-\code{table_stack(!!!res)}.
+the path of the file written). \code{\link[=table_stack]{table_stack()}} binds tables of one
+kind, descriptive or regression, not both: pass it those of \code{res},
+in the example \code{table_stack(!!!res["cars"])}.
 }
 \description{
 Adjusts the p-values of several tables as one family of tests. Each

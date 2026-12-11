@@ -28,8 +28,9 @@
 #'
 #' @return A named list of the tables, in the order of the calls, each
 #'   what its call returns (for `output = "excel"`, `"word"` or `file`,
-#'   the path of the file written). Pass it to [table_stack()] with
-#'   `table_stack(!!!res)`.
+#'   the path of the file written). [table_stack()] binds tables of one
+#'   kind, descriptive or regression, not both: pass it those of `res`,
+#'   in the example `table_stack(!!!res["cars"])`.
 #'
 #' @section The family:
 #' A table enters the family with the p-values it shows, as its own
