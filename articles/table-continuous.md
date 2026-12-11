@@ -1020,7 +1020,7 @@ table_continuous(
 
 [TABLE]
 
-Descriptive statistics by education {#tinytable_tk0qi4242xbsc0sny91a
+Descriptive statistics by education {#tinytable_ovgf78z601lqwhulvnv5
 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}

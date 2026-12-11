@@ -761,6 +761,10 @@ output may still change.
   descriptive tables wrote text). A value half way between two displays
   is rounded as in the console: `6.2` for 6.25.
 
+- In Excel, a cell of text that reads as a number, such as a model named
+  “(1)” or a group named “2020”, no longer carries the “number stored as
+  text” warning (openxlsx2 1.5 or later).
+
 - In HTML, a long note no longer widens a tinytable or gt table, and a
   tinytable or flextable table wider than the page scrolls.
 
@@ -800,7 +804,8 @@ output may still change.
   columns.
 
 - Under `digits = 0`, an estimate with its stars stays aligned with the
-  others in the rich outputs.
+  others in the rich outputs. So does an estimate marked with letters,
+  as under `stars = c(a = 0.001, b = 0.01)`, in every output.
 
 - In the rich outputs of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),

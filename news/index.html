@@ -247,6 +247,7 @@
 <div class="section level4">
 <h4 id="rendering-0-15-0">Rendering<a class="anchor" aria-label="anchor" href="#rendering-0-15-0"></a></h4>
 <ul><li><p>Excel sheets write each cell that shows one number as a number (the descriptive tables wrote text). A value half way between two displays is rounded as in the console: <code>6.2</code> for 6.25.</p></li>
+<li><p>In Excel, a cell of text that reads as a number, such as a model named “(1)” or a group named “2020”, no longer carries the “number stored as text” warning (openxlsx2 1.5 or later).</p></li>
 <li><p>In HTML, a long note no longer widens a tinytable or gt table, and a tinytable or flextable table wider than the page scrolls.</p></li>
 <li><p>A flextable table in an HTML page or a revealjs slide keeps flextable’s style sheet: its cells no longer take the font size and line height of the page, which ran a table off its slide.</p></li>
 <li><p>A flextable table knitted to PDF compiles with pdflatex: the figure space of the decimal alignment, the minus sign, and the narrow no-break space are written as in the gt and tinytable outputs.</p></li>
@@ -255,7 +256,7 @@
 <li><p>In a Word document knitted with Quarto, a <code>"tinytable"</code> table prints its labels and its note as typed, where Pandoc read them as markdown, and keeps the indent of its factor levels.</p></li>
 <li><p>gt tables keep their layout in a Quarto HTML document, a revealjs deck, and an R Markdown <code>html_document</code>, and under <code><a href="https://gt.rstudio.com/reference/gtsave.html" class="external-link">gt::gtsave()</a></code> and <code><a href="https://gt.rstudio.com/reference/as_raw_html.html" class="external-link">gt::as_raw_html()</a></code>. They rule off the blocks of a regression table.</p></li>
 <li><p>The Word table of <code><a href="../reference/table_regression.html">table_regression()</a></code> uses a fixed layout, so that LibreOffice places “95% CI” over its two columns.</p></li>
-<li><p>Under <code>digits = 0</code>, an estimate with its stars stays aligned with the others in the rich outputs.</p></li>
+<li><p>Under <code>digits = 0</code>, an estimate with its stars stays aligned with the others in the rich outputs. So does an estimate marked with letters, as under <code>stars = c(a = 0.001, b = 0.01)</code>, in every output.</p></li>
 <li><p>In the rich outputs of <code><a href="../reference/table_regression.html">table_regression()</a></code>, the test of a term is one column, “χ²” with “4.52 (2)”. With <code>show_columns = "p"</code>, a negative fit statistic no longer prints <code>&lt;.001</code>.</p></li>
 </ul></div>
 <div class="section level4">
