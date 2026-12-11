@@ -69,6 +69,12 @@ averaged over its random effects.
   [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
   one of `y` too.
 
+- [`tidy()`](https://generics.r-lib.org/reference/tidy.html) of
+  [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)
+  has the `p_unadjusted` column only when the p-values are adjusted, as
+  in the other tables. Under `p_adjust = "none"` or without `by`, the
+  column was there and empty.
+
 #### Regression tables: tests and standard errors
 
 - A [`glm()`](https://rdrr.io/r/stats/glm.html) whose dispersion is
@@ -214,7 +220,7 @@ averaged over its random effects.
     [`nlme()`](https://rdrr.io/pkg/nlme/man/nlme.html),
     [`gnls()`](https://rdrr.io/pkg/nlme/man/gnls.html), the `lme` part
     of [`gamm()`](https://rdrr.io/pkg/mgcv/man/gamm.html), a tobit-5
-    [`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+    [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
     [`brglm2::bracl()`](https://rdrr.io/pkg/brglm2/man/bracl.html), a
     bias-reduced
     [`brglm2::brnb()`](https://rdrr.io/pkg/brglm2/man/brnb.html).
@@ -319,9 +325,9 @@ averaged over its random effects.
   [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html).
 
 - A sample-selection model
-  ([`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-  [`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-  [`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html))
+  ([`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+  [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html))
   shows its two equations as column groups, “Outcome” and “Selection”.
   Its factors and logical predictors get a header and a reference row,
   and
@@ -572,6 +578,13 @@ output may still change.
   on the degrees of freedom of the coefficient tests. Under `"CR0"` to
   `"CR3"` without `df`, it is the approximate Hotelling T² test (HTZ)
   with cluster-robust degrees of freedom.
+
+- `show_columns` gains `"partial_p"`, the p-value of the test of each
+  term, under a header that names the test: “p (F)” or “p (χ²)”. Under
+  `p_adjust`, these p-values form a family of their own, in one table
+  and across the tables of
+  [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md),
+  and the note says so.
 
 - `show_fit_stats` gains `"log_lik"`, `"r2_deviance"`, `"concordance"`
   (Cox), `"pseudo_r2_ferrari"`
@@ -931,7 +944,7 @@ output may still change.
 - With `p_adjust`, the test of a term counts once in its family, not
   once per row, and the intercepts of a
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) or
-  [`selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   model are left out of it. The adjusted p-values were too large.
 
 - Under `p_adjust`, the note says “P-values adjusted” only when the
@@ -1080,6 +1093,11 @@ output may still change.
   was refused for its length. A `cluster` column name also works for a
   [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model whose
   non-integer weights sum to its number of rows.
+
+- A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, or
+  `clmm()` model whose weights sum to its number of rows shows that
+  number as its n. When the sum fell short by a rounding error, n was
+  one less and a `cluster` vector of the right length was refused.
 
 - The RMST and risk-difference columns work for a
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or

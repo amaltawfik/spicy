@@ -46,7 +46,8 @@ base; in the margin, those of the groups with data for the item),
 item's test: `test_type` (`"chi_squared"`, `"n1_chi_squared"`,
 `"fisher_exact"`, `"fisher_midp"` or `"fisher_exact_mc"`), `statistic`
 (the chi-squared, Pearson's or the N-1, `NA` for an exact test), `df`,
-`p.value` (adjusted under `p_adjust`) and `p_unadjusted`.
+`p.value` (adjusted under `p_adjust`) and, under an adjustment only,
+`p_unadjusted`.
 
 `glance()` returns one row for the question. Columns: `n_items`,
 `n_items_tested` (the items the global test kept), `n_groups` (the
@@ -57,6 +58,6 @@ of the second-order Rao-Scott correction, see *Tests* in
 [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)),
 and `p_adjust`, the adjustment of the item p-values.
 
-Both column sets are FIXED: a column the table does not show (a test it
-did not run, an adjustment it did not make) is present and `NA`. Index
-by name rather than by position.
+Both column sets are FIXED, `p_unadjusted` aside: a column the table
+does not show (a test it did not run) is present and `NA`. Index by name
+rather than by position.

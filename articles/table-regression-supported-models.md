@@ -145,7 +145,7 @@ to get it as a data frame.
 | Population-averaged (GEE) | `geeglm` | [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) | yes | OR / IRR / RR / MR / HR (link) | \- | classical (the fit’s own) |
 | Additive, proportions, selection | `gam` | [`mgcv::gam()`](https://rdrr.io/pkg/mgcv/man/gam.html), [`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html) | yes | OR / IRR (link) | Smooth terms | classical, CR1 (classical only for an mgcv extended family other than nb) |
 |  | `betareg` | [`betareg::betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html) | yes | OR (mean link) | Precision (y ~ x \| z) | classical, CR1 |
-|  | `selection` | [`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html) | no | \- | Error terms | classical |
+|  | `selection` | [`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) | no | \- | Error terms | classical |
 | rms | `ols` | [`rms::ols()`](https://rdrr.io/pkg/rms/man/ols.html) | yes | \- | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `lrm` | [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) | yes (per category for an ordinal outcome) | OR | Thresholds (ordinal outcome) | classical, CR0 (classical only without x = TRUE, y = TRUE) |
 |  | `Glm` | [`rms::Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) | yes | link-dependent | \- | classical, CR0 (classical only without x = TRUE, y = TRUE) |
@@ -420,10 +420,9 @@ freedom and the p-value of the approximate test of each term),
 (odds ratios on the logit mean link under `exponentiate`; a precision
 submodel as a `Precision` block, a constant precision as the opt-in
 `phi` fit statistic), and
-[`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
-[`heckit()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
-and
-[`treatReg()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html)
+[`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
+[`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html) and
+[`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
 (a row per equation under each variable, and σ, ρ and the inverse Mills
 ratio in an `Error terms` block). See [*Additive, beta and selection
 regression

@@ -223,6 +223,22 @@ rows leave the cell empty. In the flat layout each level row
 carries them. <code>tidy()</code> and the long output keep them
 on every level row, and <code><a href="inline.html">inline()</a></code> reads them by the variable, or
 by the variable and any of its levels.</p></li>
+<li><p>The p-value of the term-level test: <code>"partial_p"</code>, on the rows
+of <code>"partial_f"</code> and <code>"partial_chi2"</code>, for the same classes. It is
+the p-value of the test those columns print, with the same
+<code>partial_type</code>, variance and degrees of freedom, formatted as the
+<code>"p"</code> column. Its header names the test, p (F) or
+p (\(\chi^2\)), model by model, so that it never reads as
+the p-value of a coefficient:
+<code>"p"</code> keeps the p-values of the coefficients. The column can be
+shown without the statistic, and the note then still defines the
+test; renamed by <code>column_labels</code>, its header is defined in the note
+as the p-value of that test, as a renamed <code>"partial_f"</code> or
+<code>"partial_chi2"</code> keeps its test there. No stars mark it. Under <code>p_adjust</code>, the term tests of each
+model are a family of their own, one test per term, and the note
+gives that adjustment under the header of the column. In
+<code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>, they form a family of their own over the
+regression tables that show the column.</p></li>
 <li><p>Variance explained per fit – <code>lm</code> only: <code>"r2"</code>,
 <code>"adj_r2"</code>. Like <code>"n"</code>, these are <em>per-fit</em> columns: they are
 populated by <code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens, where each

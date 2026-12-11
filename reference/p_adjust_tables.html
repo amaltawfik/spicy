@@ -145,13 +145,14 @@ columns) form the main family;</p></li>
 own over the regression tables, since they test the hypotheses of
 the coefficients again on another scale; so do the p-values of
 the dRMST (<code>"rmst_p"</code>) and of the dRisk (<code>"risk_diff_p"</code>) of the
-survival models.</p></li>
+survival models, and those of the term-level tests (<code>"partial_p"</code>,
+the partial F and chi-square tests together, one test per term).</p></li>
 </ul><p>As within a table, a regression table's family holds every coefficient
 of its models before <code>keep</code> and <code>drop</code> choose the rows, the intercepts,
 the reference levels and the cut-points of an ordinal model left out.
 A p-value the table does not show (<code>"ame"</code> without <code>"ame_p"</code>, the test
-of a <code>"partial_f"</code> column) stays out of the family, and is adjusted
-within its table.</p>
+of a <code>"partial_f"</code> column without <code>"partial_p"</code>) stays out of the
+family, and is adjusted within its table.</p>
 <p>Each note says the family of the p-values its table shows: the number
 of tests, the number of tables it spans and the method, "P-values
 adjusted for 114 tests across 6 tables (Holm method).". A family that
@@ -199,7 +200,8 @@ share one;</p></li>
 to one of the functions above;</p></li>
 <li><p><code>spicy_p_adjust_tables_has_p_adjust</code>: a call sets <code>p_adjust</code>;</p></li>
 <li><p><code>spicy_p_adjust_tables_no_p</code>: a table shows no p-value (no
-<code>by</code>, <code>p_value = FALSE</code>, no p column);</p></li>
+<code>by</code>, <code>p_value = FALSE</code>, no p column; a <code>"partial_f"</code> column without
+<code>"partial_p"</code> shows none);</p></li>
 <li><p><code>spicy_p_adjust_tables_failed</code>: a call failed; the error it
 raised is the parent;</p></li>
 <li><p><code>spicy_p_adjust_tables_mismatch</code>: the raw p-values of a table

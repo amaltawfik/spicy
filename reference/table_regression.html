@@ -616,7 +616,8 @@ median, all-Bayesian tables only), <code>"ame"</code>, <code>"ame_se"</code>, <c
 <code>"partial_f2"</code> + <code>"partial_f2_ci"</code>, <code>"partial_eta2"</code> +
 <code>"partial_eta2_ci"</code>, <code>"partial_omega2"</code> +
 <code>"partial_omega2_ci"</code>, <code>"partial_chi2"</code>, <code>"partial_f"</code> (<code>lm</code>, and
-<code>glm</code> whose dispersion is estimated), <code>"r2"</code> / <code>"adj_r2"</code>
+<code>glm</code> whose dispersion is estimated), <code>"partial_p"</code> (the p-value of
+the test <code>"partial_f"</code> or <code>"partial_chi2"</code> prints), <code>"r2"</code> / <code>"adj_r2"</code>
 (per-fit variance explained, <code>lm</code> screens)) and <strong>group tokens</strong>
 (<code>"all_b"</code>, <code>"all_b_compact"</code>, <code>"all_b_full"</code>, <code>"all_beta"</code>,
 <code>"all_ame"</code>, <code>"all_ame_compact"</code>, <code>"all_f2"</code>, <code>"all_eta2"</code>,
@@ -629,7 +630,8 @@ atomic tokens, e.g. <code>c("b", "se", "ci", "p")</code>). Under the
 default, a <code>"se"</code>, <code>"ci"</code> or <code>"p"</code> column that no model of the
 table fills is left out; asked for by name, it is shown. The <code>"p"</code>
 token is always the B / beta p-value; for the AME-specific
-p-value use <code>"ame_p"</code>. <code>"none"</code> shows the fit statistics alone,
+p-value use <code>"ame_p"</code>, for the p-value of a term's test
+<code>"partial_p"</code>. <code>"none"</code> shows the fit statistics alone,
 one column per model (see <em>Fit statistics alone</em> in
 <a href="table_regression_tokens.html">table_regression_tokens</a>).</p></dd>
 
@@ -1822,7 +1824,7 @@ reference distribution (e.g. <code>glmmTMB</code>, survival, ordinal,
 <code>betareg</code>, <code>mlogit</code> use z; <code>lm</code>, <code>lme</code>, <code>lmer</code>, <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols</a></code> use t).</p>
 <p>A single <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">nnet::multinom</a></code> model sets its outcome categories as column
 groups; see <a href="table_regression_categorical.html">table_regression_categorical</a>. A single sample-selection
-model (<code><a href="https://r-forge.r-project.org/projects/sampleselection/reference/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code>heckit()</code>, <code>treatReg()</code>) sets
+model (<code><a href="https://rdrr.io/pkg/sampleSelection/man/selection.html" class="external-link">sampleSelection::selection()</a></code>, <code>heckit()</code>, <code>treatReg()</code>) sets
 its two equations as column groups, "Outcome" then "Selection", in the
 language of the table, with its <code>Error terms</code>, n and AIC under the
 first. Beside a model of another class, each selection model keeps its

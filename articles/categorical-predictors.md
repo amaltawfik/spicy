@@ -200,7 +200,35 @@ chi-square*). An `lm` and a `glm` whose dispersion is estimated
 (gaussian, Gamma, quasi families) ask it with `partial_f`, the F test
 that `anova(reduced, full, test = "F")` reports, the value
 `car::Anova(type = 2, test.statistic = "F", error.estimate = "dispersion")`
-gives, printed with both of its degrees of freedom, `F (q, df)`.
+gives, printed with both of its degrees of freedom, `F (q, df)`. Its
+p-value has a column of its own, `partial_p`, headed by its test so that
+it is not read as the p-value of a coefficient:
+
+``` r
+
+table_regression(m1, show_columns = c("b", "p", "partial_f", "partial_p"))
+#> Linear regression: wellbeing_score
+#> 
+#>  Variable           │    B       p          F         p (F) 
+#> ────────────────────┼───────────────────────────────────────
+#>  (Intercept)        │   67.38  <.001                        
+#>  age                │    0.04   .181  1.79 (1, 1195)   .181 
+#>  employment_status: │                 3.13 (3, 1195)   .025 
+#>    Employed (ref.)  │     –     –                           
+#>    Student          │    1.10   .441                        
+#>    Unemployed       │   -3.60   .006                        
+#>    Inactive         │    0.28   .854                        
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  n                  │ 1200                                  
+#>  R²                 │    0.01                               
+#>  Adj. R²            │    0.01                               
+#> 
+#> Note. Linear regression. Std. errors: classical (OLS). F = partial F statistic (Type II).
+```
+
+The header row of `employment_status` carries the test of the whole
+factor, F = 3.13 on 3 and 1195 df, p = .025: the change test above,
+without the second model.
 
 The rule cuts the other way too:
 

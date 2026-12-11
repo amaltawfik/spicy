@@ -124,7 +124,8 @@ base; in the margin, those of the groups with data for the item),
 the item's test: <code>test_type</code> (<code>"chi_squared"</code>, <code>"n1_chi_squared"</code>,
 <code>"fisher_exact"</code>, <code>"fisher_midp"</code> or <code>"fisher_exact_mc"</code>), <code>statistic</code>
 (the chi-squared, Pearson's or the N-1, <code>NA</code> for an exact test), <code>df</code>,
-<code>p.value</code> (adjusted under <code>p_adjust</code>) and <code>p_unadjusted</code>.</p>
+<code>p.value</code> (adjusted under <code>p_adjust</code>) and, under an adjustment only,
+<code>p_unadjusted</code>.</p>
 <p><code>glance()</code> returns one row for the question. Columns: <code>n_items</code>,
 <code>n_items_tested</code> (the items the global test kept), <code>n_groups</code> (the
 groups of <code>by</code>, <code>NA</code> without it), <code>nobs</code> (the respondents of the base),
@@ -133,9 +134,9 @@ groups of <code>by</code>, <code>NA</code> without it), <code>nobs</code> (the r
 \(\hat a\) of the second-order Rao-Scott correction, see <em>Tests</em> in
 <code><a href="table_multiresponse.html">table_multiresponse()</a></code>), and <code>p_adjust</code>, the adjustment of the item
 p-values.</p>
-<p>Both column sets are FIXED: a column the table does not show (a test it
-did not run, an adjustment it did not make) is present and <code>NA</code>. Index
-by name rather than by position.</p>
+<p>Both column sets are FIXED, <code>p_unadjusted</code> aside: a column the table
+does not show (a test it did not run) is present and <code>NA</code>. Index by
+name rather than by position.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

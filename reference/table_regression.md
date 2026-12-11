@@ -533,10 +533,11 @@ table_regression(
   `"partial_f2"` + `"partial_f2_ci"`, `"partial_eta2"` +
   `"partial_eta2_ci"`, `"partial_omega2"` + `"partial_omega2_ci"`,
   `"partial_chi2"`, `"partial_f"` (`lm`, and `glm` whose dispersion is
-  estimated), `"r2"` / `"adj_r2"` (per-fit variance explained, `lm`
-  screens)) and **group tokens** (`"all_b"`, `"all_b_compact"`,
-  `"all_b_full"`, `"all_beta"`, `"all_ame"`, `"all_ame_compact"`,
-  `"all_f2"`, `"all_eta2"`, `"all_omega2"`). See
+  estimated), `"partial_p"` (the p-value of the test `"partial_f"` or
+  `"partial_chi2"` prints), `"r2"` / `"adj_r2"` (per-fit variance
+  explained, `lm` screens)) and **group tokens** (`"all_b"`,
+  `"all_b_compact"`, `"all_b_full"`, `"all_beta"`, `"all_ame"`,
+  `"all_ame_compact"`, `"all_f2"`, `"all_eta2"`, `"all_omega2"`). See
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
   for the full enumeration. Default `NULL` selects a context-aware
   layout: `"all_b"` (single model) or `"all_b_compact"` (multi-model,
@@ -545,8 +546,9 @@ table_regression(
   `c("b", "se", "ci", "p")`). Under the default, a `"se"`, `"ci"` or
   `"p"` column that no model of the table fills is left out; asked for
   by name, it is shown. The `"p"` token is always the B / beta p-value;
-  for the AME-specific p-value use `"ame_p"`. `"none"` shows the fit
-  statistics alone, one column per model (see *Fit statistics alone* in
+  for the AME-specific p-value use `"ame_p"`, for the p-value of a
+  term's test `"partial_p"`. `"none"` shows the fit statistics alone,
+  one column per model (see *Fit statistics alone* in
   [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)).
 
 - column_labels:
@@ -1852,7 +1854,7 @@ A single [`nnet::multinom`](https://rdrr.io/pkg/nnet/man/multinom.html)
 model sets its outcome categories as column groups; see
 [table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md).
 A single sample-selection model
-([`sampleSelection::selection()`](https://r-forge.r-project.org/projects/sampleselection/reference/selection.html),
+([`sampleSelection::selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
 `heckit()`, `treatReg()`) sets its two equations as column groups,
 "Outcome" then "Selection", in the language of the table, with its
 `Error terms`, n and AIC under the first. Beside a model of another

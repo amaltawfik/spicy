@@ -304,9 +304,33 @@ quasi families) ask it with <code>partial_f</code>, the F test that
 <code>anova(reduced, full, test = "F")</code> reports, the value
 <code>car::Anova(type = 2, test.statistic = "F", error.estimate = "dispersion")</code>
 gives, printed with both of its degrees of freedom,
-<code>F (q, df)</code>.</p>
-<p>The rule cuts the other way too:</p>
+<code>F (q, df)</code>. Its p-value has a column of its own,
+<code>partial_p</code>, headed by its test so that it is not read as the
+p-value of a coefficient:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">m1</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"p"</span>, <span class="st">"partial_f"</span>, <span class="st">"partial_p"</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Linear regression: wellbeing_score</span></span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt;  Variable           <span style="color: #9E9E9E;">│</span>    B       p          F         p (F) </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">────────────────────┼───────────────────────────────────────</span></span></span>
+<span><span class="co">#&gt;  (Intercept)        <span style="color: #9E9E9E;">│</span>   67.38  &lt;.001                        </span></span>
+<span><span class="co">#&gt;  age                <span style="color: #9E9E9E;">│</span>    0.04   .181  1.79 (1, 1195)   .181 </span></span>
+<span><span class="co">#&gt;  employment_status: <span style="color: #9E9E9E;">│</span>                 3.13 (3, 1195)   .025 </span></span>
+<span><span class="co">#&gt;    Employed (ref.)  <span style="color: #9E9E9E;">│</span>     –     –                           </span></span>
+<span><span class="co">#&gt;    Student          <span style="color: #9E9E9E;">│</span>    1.10   .441                        </span></span>
+<span><span class="co">#&gt;    Unemployed       <span style="color: #9E9E9E;">│</span>   -3.60   .006                        </span></span>
+<span><span class="co">#&gt;    Inactive         <span style="color: #9E9E9E;">│</span>    0.28   .854                        </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
+<span><span class="co">#&gt;  n                  <span style="color: #9E9E9E;">│</span> 1200                                  </span></span>
+<span><span class="co">#&gt;  R²                 <span style="color: #9E9E9E;">│</span>    0.01                               </span></span>
+<span><span class="co">#&gt;  Adj. R²            <span style="color: #9E9E9E;">│</span>    0.01                               </span></span>
+<span><span class="co">#&gt; </span></span>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). F = partial F statistic (Type II).</span></span></span></code></pre></div>
+<p>The header row of <code>employment_status</code> carries the test of
+the whole factor, F = 3.13 on 3 and 1195 df, p = .025: the change test
+above, without the second model.</p>
+<p>The rule cuts the other way too:</p>
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d_r</span> <span class="op">&lt;-</span> <span class="va">sochealth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wellbeing_score"</span>, <span class="st">"age"</span>, <span class="st">"region"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">)</span>, <span class="op">]</span></span>
@@ -354,7 +378,7 @@ good) — raises a coding decision that R quietly makes for you. For an
 uses <strong>orthogonal polynomial contrasts</strong>, and the table
 shows trend components instead of level comparisons. spicy flags this
 the first time it happens and the footer names the coding:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_srh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm</a></span><span class="op">(</span><span class="va">wellbeing_score</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">self_rated_health</span>,</span>
 <span>              data <span class="op">=</span> <span class="va">sochealth</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_srh</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
@@ -403,7 +427,7 @@ comparison. The two examples below land on opposite sides of the
 decision.</p>
 <p><strong>Case 1 — the scores suffice.</strong> Education (3 levels)
 predicting smoking:</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sh</span> <span class="op">&lt;-</span> <span class="va">sochealth</span></span>
 <span><span class="va">sh</span><span class="op">$</span><span class="va">education</span>  <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">education</span>, ordered <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">sh</span><span class="op">$</span><span class="va">educ_score</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/numeric.html" class="external-link">as.numeric</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">education</span><span class="op">)</span></span>
@@ -455,7 +479,7 @@ exactly in a linear model) — the quadratic component <em>is</em> the
 departure from linearity.</p>
 <p><strong>Case 2 — linearity is rejected.</strong> Self-rated health (4
 levels) predicting wellbeing:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d3</span> <span class="op">&lt;-</span> <span class="va">sochealth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wellbeing_score"</span>, <span class="st">"age"</span>, <span class="st">"self_rated_health"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">)</span>, <span class="op">]</span></span>
@@ -536,7 +560,7 @@ between <em>adjacent</em> levels (Venables &amp; Ripley 2002). Harrell
 (2015, §2.7.3) reaches the same reading with threshold indicators
 <code>[X ≥ level]</code>; the two parameterizations give identical
 fits.</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d3</span><span class="op">$</span><span class="va">srh_sdif</span> <span class="op">&lt;-</span> <span class="va">d3</span><span class="op">$</span><span class="va">self_rated_health</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/contrasts.html" class="external-link">contrasts</a></span><span class="op">(</span><span class="va">d3</span><span class="op">$</span><span class="va">srh_sdif</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/contr.sdif.html" class="external-link">contr.sdif</a></span><span class="op">(</span><span class="fl">4</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
@@ -575,7 +599,7 @@ predictor into categories almost never is (Harrell 2015, §2.4.1).
 <code>sochealth</code> ships both <code>bmi</code> and a conventional
 <code>bmi_category</code> (normal weight / overweight / obesity), so the
 cost can be shown directly:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d4</span> <span class="op">&lt;-</span> <span class="va">sochealth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span></span>
 <span>  <span class="va">sochealth</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"wellbeing_score"</span>, <span class="st">"bmi"</span>, <span class="st">"bmi_category"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="op">)</span>, <span class="op">]</span></span>
@@ -614,7 +638,7 @@ sample sits inside the 25.0–29.9 interval, where the per-unit slope (B =
 -0.60 points per BMI unit, p &lt; .001) does not. And if a
 <em>nonlinear</em> effect is the worry, the remedy is a flexible
 continuous fit — a polynomial or a spline — not bins:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Linear <span class="op">=</span> <span class="va">b_cont</span>, Quadratic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">b_cont</span>, <span class="va">.</span> <span class="op">~</span> <span class="va">.</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">bmi</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  nested <span class="op">=</span> <span class="cn">TRUE</span>,</span>
@@ -675,7 +699,7 @@ factor header for compact tables; <code>keep</code> / <code>drop</code>
 filter rows by regex after all statistics are computed (see the main
 article’s <em>Display options</em> and <em>Filtering displayed
 coefficients</em>):</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="va">fit</span>,</span>
 <span>  labels <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>age <span class="op">=</span> <span class="st">"Age (years)"</span>,</span>

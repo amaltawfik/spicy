@@ -73,14 +73,15 @@ A table enters the family with the p-values it shows, as its own
   the regression tables, since they test the hypotheses of the
   coefficients again on another scale; so do the p-values of the dRMST
   (`"rmst_p"`) and of the dRisk (`"risk_diff_p"`) of the survival
-  models.
+  models, and those of the term-level tests (`"partial_p"`, the partial
+  F and chi-square tests together, one test per term).
 
 As within a table, a regression table's family holds every coefficient
 of its models before `keep` and `drop` choose the rows, the intercepts,
 the reference levels and the cut-points of an ordinal model left out. A
 p-value the table does not show (`"ame"` without `"ame_p"`, the test of
-a `"partial_f"` column) stays out of the family, and is adjusted within
-its table.
+a `"partial_f"` column without `"partial_p"`) stays out of the family,
+and is adjusted within its table.
 
 Each note says the family of the p-values its table shows: the number of
 tests, the number of tables it spans and the method, "P-values adjusted
@@ -138,7 +139,8 @@ Each refusal has its class, under `spicy_error` and, for the first six,
 - `spicy_p_adjust_tables_has_p_adjust`: a call sets `p_adjust`;
 
 - `spicy_p_adjust_tables_no_p`: a table shows no p-value (no `by`,
-  `p_value = FALSE`, no p column);
+  `p_value = FALSE`, no p column; a `"partial_f"` column without
+  `"partial_p"` shows none);
 
 - `spicy_p_adjust_tables_failed`: a call failed; the error it raised is
   the parent;
