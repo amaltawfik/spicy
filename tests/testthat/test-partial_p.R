@@ -197,6 +197,25 @@ test_that("the partial_p cell is the same in every output", {
   expect_true(cc$c_t[hit] %in% c("", "n"))
 })
 
+test_that("the Excel cell of partial_p is not grouped under big_mark", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  d <- .pp_data()
+  fit <- lm(mpg ~ cyl + wt, data = d)
+  path <- tempfile(fileext = ".xlsx")
+  on.exit(unlink(path), add = TRUE)
+  suppressMessages(table_regression(
+    fit,
+    show_columns = c("b", "p", "partial_f", "partial_p"),
+    output = "excel",
+    excel_path = path,
+    style = spicy_style(big_mark = " ", p_style = "standard")
+  ))
+  fmts <- openxlsx2::wb_load(path)$styles_mgr$styles$numFmts
+  expect_true(any(grepl("formatCode=\"0.000\"", fmts, fixed = TRUE)))
+  expect_false(any(grepl("formatCode=\"#,##0.000\"", fmts, fixed = TRUE)))
+})
+
 test_that("p_adjust adjusts the term tests as their own family, and says so", {
   skip_on_cran()
   skip_if_not_installed("car")

@@ -2248,7 +2248,7 @@ build_structured_body <- function(
 .excel_regression_group <- function(token, fit_stat = NULL) {
   .excel_count_group(
     if (is.null(fit_stat)) {
-      !isTRUE(token %in% c("df", "ame_df", "p", "p_adj", "ame_p"))
+      !isTRUE(token %in% c("df", "ame_df", "p", "p_adj", "ame_p", "partial_p"))
     } else {
       !isTRUE(fit_stat %in% "p_change")
     }
