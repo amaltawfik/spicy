@@ -394,10 +394,14 @@ test_that("the note gives the rows a model removed for a missing value", {
   two <- note(list(lm(mpg ~ wt, data = d), lm(mpg ~ hp + wt, data = d)))
   expect_match(
     two,
-    "Model 1: Rows with missing values removed: 2.",
+    "Model 1: rows with missing values removed: 2.",
     fixed = TRUE
   )
-  expect_match(two, paste("Model 2:", sentence), fixed = TRUE)
+  expect_match(
+    two,
+    "Model 2: rows with missing values removed: 5.",
+    fixed = TRUE
+  )
   withr::with_options(list(spicy.language = "fr"), {
     expect_match(
       note(lm(mpg ~ hp + wt, data = d)),

@@ -293,7 +293,7 @@ test_that("beside an lm: one note per model, in English and in French", {
   expect_identical(attr(tb, "title"), "Regression comparison")
   expect_match(
     attr(tb, "note"),
-    "Std. errors: OLS: classical (OLS). AR: Estimates, standard errors",
+    "Std. errors: OLS: classical (OLS). AR: estimates, standard errors",
     fixed = TRUE
   )
   expect_identical(inline(tb, "ar1", model = "AR"), "0.57")

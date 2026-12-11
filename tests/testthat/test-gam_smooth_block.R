@@ -208,7 +208,7 @@ test_that("a robust variance keeps the edf, drops the test and says why", {
   out2 <- paste(capture.output(print(tb2)), collapse = " ")
   expect_match(
     out2,
-    "Model 2: The test of the smooth terms is not computed",
+    "Model 2: the test of the smooth terms is not computed",
     fixed = TRUE
   )
 })

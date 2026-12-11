@@ -2786,7 +2786,7 @@ test_that("the notes merge as the note of the models side by side", {
     "note"
   )
   shared <- regexpr("Coefficients exponentiated", note4, fixed = TRUE)
-  own <- gregexpr("Model [12]: Concordance", note4)[[1L]]
+  own <- gregexpr("Model [12]: concordance", note4)[[1L]]
   expect_length(own, 2L)
   expect_true(shared > 0L && all(shared < own))
   expect_identical(.st_count(note4, "Coefficients exponentiated"), 1L)
@@ -2824,7 +2824,7 @@ test_that("the stacked note is the note of the models side by side", {
   mn <- list(Health = .st_lm(), Employment = .st_mn())
   note_mn <- attr(table_regression(mn, layout = "stacked"), "note")
   expect_identical(note_mn, .st_side_note(mn))
-  expect_match(note_mn, "Employment: Reference outcome:", fixed = TRUE)
+  expect_match(note_mn, "Employment: reference outcome:", fixed = TRUE)
 })
 
 test_that("the legend of the stars is printed once when the panels share it", {
@@ -3271,7 +3271,7 @@ test_that("beside a panel with note = FALSE, the sentences keep their label", {
   expect_identical(
     attr(table_stack(A = ta, B = tb), "note"),
     nb(
-      "Note. A: linear regression. A: Rows with missing values removed: 12. Std. errors: A: classical (OLS). CI = confidence interval."
+      "Note. A: linear regression. A: rows with missing values removed: 12. Std. errors: A: classical (OLS). CI = confidence interval."
     )
   )
   expect_match(
@@ -3736,7 +3736,7 @@ test_that("a stacked note counts the coefficient and AME families as side by sid
   expect_match(st, sentence, fixed = TRUE)
   # Each panel's own sentence, a table of one model, is replaced.
   expect_no_match(st, "for 2 tests (", fixed = TRUE)
-  expect_no_match(st, "Model 1: P-values", fixed = TRUE)
+  expect_no_match(st, "Model 1: p-values", fixed = TRUE)
 })
 
 test_that("a stacked note names the models of a family as side by side", {
@@ -3804,7 +3804,7 @@ test_that("a stacked note names the models of a family as side by side", {
     st <- note_of(cols[[k]], layout = "stacked")
     expect_match(side, sentences[[k]], fixed = TRUE, label = k)
     expect_match(st, sentences[[k]], fixed = TRUE, label = k)
-    expect_false(grepl("Model 1: P-values", st, fixed = TRUE), label = k)
+    expect_false(grepl("Model 1: p-values", st, fixed = TRUE), label = k)
   }
 })
 
@@ -3941,7 +3941,7 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
   )
   want <- paste(
     "Std. errors: Model 1: classical (OLS).",
-    "Model 2: Estimates, standard errors, tests and intervals as returned",
+    "Model 2: estimates, standard errors, tests and intervals as returned",
     "by broom::tidy()."
   )
   expect_match(side, want, fixed = TRUE)
@@ -3955,7 +3955,7 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
   )
   expect_match(
     st,
-    "Std. errors: OLS: classical (OLS). AR: Estimates, standard errors",
+    "Std. errors: OLS: classical (OLS). AR: estimates, standard errors",
     fixed = TRUE
   )
   # Every panel read by its tidier: the sentence once, bare.
@@ -3974,7 +3974,7 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
     fr,
     paste(
       "Erreurs standards\u00a0: Modèle 1\u00a0: classiques (MCO).",
-      "Modèle 2\u00a0: Estimations, erreurs standards"
+      "Modèle 2\u00a0: estimations, erreurs standards"
     ),
     fixed = TRUE
   )
@@ -4045,10 +4045,74 @@ test_that("the stacked note keeps each panel's order: inference, then random eff
   # The random-effects sentence is the same in both panels, the
   # inference sentences differ: as in each panel, they come first.
   note <- attr(table_stack(satt, wald, panel_labels = c("S", "W")), "note")
-  expect_gt(at(note, "S: P-values and CIs"), 0L)
-  expect_gt(at(note, "W: P-values and CIs"), at(note, "S: P-values and CIs"))
-  expect_gt(at(note, "Random effects"), at(note, "W: P-values and CIs"))
+  expect_gt(at(note, "S: p-values and CIs"), 0L)
+  expect_gt(at(note, "W: p-values and CIs"), at(note, "S: p-values and CIs"))
+  expect_gt(at(note, "Random effects"), at(note, "W: p-values and CIs"))
   # Each panel's own note has the same order.
   own <- attr(satt, "note")
   expect_gt(at(own, "Random effects"), at(own, "P-values and CIs"))
+})
+
+test_that("after a panel's label, a sentence goes on in lower case, a label keeps its own", {
+  skip_on_cran()
+  d <- .st_data()
+  build <- function() {
+    x <- table_regression_outcomes(
+      outcomes = list(
+        SBP = stats::lm(bmi ~ sex + age, data = d),
+        Death = stats::glm(dentist_12m ~ sex + age, binomial, data = d)
+      ),
+      exposure = "sex",
+      exponentiate = TRUE
+    )
+    y <- table_regression_outcomes(
+      outcomes = list(
+        A = stats::lm(bmi ~ sex, data = d),
+        B = stats::glm(dentist_12m ~ sex, binomial, data = d)
+      ),
+      exposure = "sex",
+      exponentiate = c(FALSE, TRUE)
+    )
+    attr(table_stack(x, y), "note")
+  }
+  note <- build()
+  expect_match(note, "Panel 1: SBP: linear regression", fixed = TRUE)
+  expect_match(note, "Panel 1: Death: coefficients", fixed = TRUE)
+  expect_match(note, "Panel 2: A: linear regression", fixed = TRUE)
+  expect_match(note, "Panel 1: adjusted for age.", fixed = TRUE)
+  expect_match(note, "Panel 1: std. errors: SBP:", fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  note_fr <- build()
+  expect_match(
+    note_fr,
+    "Panneau 1\u00A0: SBP\u00A0: r\u00E9gression lin\u00E9aire",
+    fixed = TRUE
+  )
+  expect_match(
+    note_fr,
+    "Panneau 1\u00A0: ajust\u00E9 sur age.",
+    fixed = TRUE
+  )
+  # A sentence the user typed keeps its case.
+  st <- table_stack(
+    table_regression(.st_lm(), note_add = "Data from 2020."),
+    table_regression(.st_glm()),
+    panel_labels = c("Lm", "Glm")
+  )
+  expect_match(attr(st, "note"), "Lm\u00A0: Data from 2020.", fixed = TRUE)
+})
+
+test_that("panels that share a sentence keep their labels before it", {
+  skip_on_cran()
+  d <- .st_data()
+  st <- table_stack(
+    "BMI (kg/m\u00B2)" = table_regression(stats::lm(bmi ~ age, data = d)),
+    "A+B" = table_regression(stats::lm(bmi ~ sex, data = d)),
+    Cars = table_regression(stats::lm(mpg ~ wt, data = mtcars))
+  )
+  expect_match(
+    attr(st, "note"),
+    "BMI (kg/m\u00B2), A+B: rows with missing values removed: 12.",
+    fixed = TRUE
+  )
 })

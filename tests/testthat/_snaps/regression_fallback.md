@@ -85,7 +85,7 @@
        R²          │  0.75                 –            
        Adj. R²     │  0.74                 –            
       
-      Note. OLS: linear regression; AR: regression. Std. errors: OLS: classical (OLS). AR: Estimates, standard errors, tests and intervals as returned by broom::tidy().
+      Note. OLS: linear regression; AR: regression. Std. errors: OLS: classical (OLS). AR: estimates, standard errors, tests and intervals as returned by broom::tidy().
     Code
       print(tf)
     Output
@@ -104,5 +104,5 @@
        R²          │  0,75                  –            
        R² ajusté   │  0,74                  –            
       
-      Note. OLS : régression linéaire ; AR : régression. Erreurs standards : OLS : classiques (MCO). AR : Estimations, erreurs standards, tests et intervalles tels que rendus par broom::tidy().
+      Note. OLS : régression linéaire ; AR : régression. Erreurs standards : OLS : classiques (MCO). AR : estimations, erreurs standards, tests et intervalles tels que rendus par broom::tidy().
 

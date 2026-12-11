@@ -107,6 +107,194 @@ test_that("lowercase_first keeps a symbol of one capital", {
   expect_identical(lf("Adjusted for age."), "adjusted for age.")
 })
 
+test_that("lowercase_first reads the first word alone, in its language", {
+  skip_on_cran()
+  lf <- spicy:::lowercase_first
+  expect_identical(lf(NA_character_), NA_character_)
+  keep <- c(
+    "ICC: 0.31.",
+    "AIC, BIC.",
+    "SE(ELPD) = 2.1.",
+    "AR(1) working correlation.",
+    "CIs: profile likelihood.",
+    "Wald test.",
+    "Satterthwaite df.",
+    "Kenward-Roger df.",
+    "Holm method.",
+    "Benjamini-Hochberg method.",
+    "Kaplan-Meier estimate.",
+    "Efron ties.",
+    "Fisher information.",
+    "Cram\u00E9r's V = 0.2.",
+    "Somers' D.",
+    "T-squared test.",
+    "K-fold cross-validation.",
+    "P = .05.",
+    "Y = 2.",
+    "\u00AB (Intercept) \u00BB.",
+    "12 rows."
+  )
+  for (s in keep) {
+    expect_identical(lf(s, "en"), s, label = s)
+  }
+  lower <- c(
+    "T-test of the means." = "t-test of the means.",
+    "Z-test." = "z-test.",
+    "G-computation." = "g-computation.",
+    "Std. errors: classical." = "std. errors: classical.",
+    "Random effects (REML): ..." = "random effects (REML): ...",
+    "I think." = "i think.",
+    # spicy writes these measures in lower case inside a sentence.
+    "Phi: smoking." = "phi: smoking.",
+    "Lambda: health." = "lambda: health."
+  )
+  for (s in names(lower)) {
+    expect_identical(lf(s, "en"), lower[[s]], label = s)
+  }
+  # In French, "Y" and "\u00C0" are words, and so is an elided article.
+  expect_identical(lf("Y compris l'IC.", "fr"), "y compris l'IC.")
+  expect_identical(
+    lf("\u00C0 titre indicatif.", "fr"),
+    "\u00E0 titre indicatif."
+  )
+  expect_identical(lf("L'effectif n varie.", "fr"), "l'effectif n varie.")
+  expect_identical(lf("L'ICC vaut 0,3.", "fr"), "l'ICC vaut 0,3.")
+  expect_identical(lf("\u00C9carts-types.", "fr"), "\u00E9carts-types.")
+  expect_identical(lf("N = 1200.", "fr"), "N = 1200.")
+  # The language defaults to the one in force.
+  withr::local_options(spicy.language = "fr")
+  expect_identical(lf("Y compris."), "y compris.")
+})
+
+test_that(".case_after_label keeps a label that opens the sentence", {
+  skip_on_cran()
+  cal <- spicy:::.case_after_label
+  heads <- c("Death", "Model 1", "Model 2", "Adjusted", "A")
+  expect_identical(cal("", heads), "")
+  expect_identical(cal(NA_character_, heads), NA_character_)
+  expect_identical(
+    cal("Death: logistic regression.", heads),
+    "Death: logistic regression."
+  )
+  expect_identical(
+    cal("Model 1, Model 2: classical.", heads),
+    "Model 1, Model 2: classical."
+  )
+  expect_identical(cal("A: linear regression.", heads), "A: linear regression.")
+  expect_identical(
+    cal("Death\u00A0: r\u00E9gression logistique.", heads),
+    "Death\u00A0: r\u00E9gression logistique."
+  )
+  expect_identical(cal("Death", heads), "Death")
+  # A word that starts as a label does not open on it.
+  expect_identical(cal("Adjusted for age.", heads), "adjusted for age.")
+  expect_identical(cal("Deathly.", heads), "deathly.")
+  expect_identical(
+    cal("Model convergence problem.", heads),
+    "model convergence problem."
+  )
+  expect_identical(cal("Rows removed: 2.", NULL), "rows removed: 2.")
+  # Labels joined by the word of the language.
+  expect_identical(
+    cal("Death and Model 2: logistic regression.", heads),
+    "Death and Model 2: logistic regression."
+  )
+  expect_identical(cal("Death and others.", heads), "death and others.")
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_identical(
+      cal("Death et Model 2\u00A0: r\u00E9gression.", heads),
+      "Death et Model 2\u00A0: r\u00E9gression."
+    )
+    expect_identical(cal("Death et autres.", heads), "death et autres.")
+  })
+  # A label is compared as text, never read as a pattern.
+  special <- c("BMI (kg/m\u00B2)", "A+B", "p.value", "Model [1]")
+  for (h in special) {
+    s <- paste0(h, ": linear regression.")
+    expect_identical(cal(s, h), s, label = h)
+  }
+  expect_identical(cal("AAB: x.", "A+B"), "AAB: x.")
+  expect_identical(cal("Pxvalue: x.", "p.value"), "pxvalue: x.")
+  expect_identical(cal("Model 1: x.", "Model [1]"), "model 1: x.")
+  # A label that is only the start of the first word does not open it.
+  expect_identical(
+    cal("Rows with missing values removed: 2.", "Row"),
+    "rows with missing values removed: 2."
+  )
+  # Empty and missing labels are ignored.
+  expect_identical(
+    cal("Rows removed: 2.", c("", NA, "Rows removed: 2", "x")),
+    "Rows removed: 2."
+  )
+  expect_identical(cal("Rows removed: 2.", c("", NA)), "rows removed: 2.")
+})
+
+test_that("the sites that join labels keep them and lower the sentence", {
+  skip_on_cran()
+  # The outcomes that share a sentence.
+  expect_identical(
+    spicy:::.outcomes_lines_by_outcome(
+      c("Adjusted for age.", "Adjusted for age.", NA),
+      c("SBP", "Death", "Stroke")
+    ),
+    "SBP, Death: adjusted for age."
+  )
+  # The models that share a sentence; a sentence that opens on joined
+  # labels keeps them.
+  frames <- lapply(c("Death", "Stroke", "Renal"), function(l) {
+    list(info = list(model_label = l, extras = list()))
+  })
+  expect_identical(
+    spicy:::.note_lines_by_model(
+      frames,
+      1:3,
+      c("P-values: Wald z.", "P-values: Wald z.", "Wald t.")
+    ),
+    "Death, Stroke: p-values: Wald z.\nRenal: Wald t."
+  )
+  expect_identical(
+    spicy:::.note_lines_by_model(
+      frames,
+      1:2,
+      c("Death and Stroke: same fit.", "Death and Stroke: same fit.")
+    ),
+    "Death, Stroke: Death and Stroke: same fit."
+  )
+})
+
+# The head of every sentence of the catalogs, of the names of the models
+# and of the measures, as it reads after a label. A sentence that opens on
+# a new name shows in the diff of this snapshot, to be classed there: a
+# proper name keeps its capital (add it to `lowercase_first()`), a word
+# takes a lower case.
+test_that("the head of each catalog sentence after a label", {
+  skip_on_cran()
+  heads <- function(catalog, names_of_models) {
+    v <- catalog[grepl("^(note|test|stat|label_block)_", names(catalog))]
+    v <- c(unname(v), names_of_models)
+    tok <- sub("[[:space:]\u00A0].*$", "", v)
+    sort(unique(tok[grepl("^[[:upper:]]", tok)]), method = "radix")
+  }
+  titles <- spicy:::.FR_TITLE_PREFIXES
+  dists <- spicy:::.FR_SURV_DIST_NAMES
+  out <- list()
+  for (lang in c("en", "fr")) {
+    h <- if (lang == "en") {
+      heads(spicy:::.spicy_strings, c(names(titles), names(dists)))
+    } else {
+      heads(spicy:::.spicy_strings_fr, c(unname(titles), unname(dists)))
+    }
+    expect_gt(length(h), 0L)
+    out[[lang]] <- paste(
+      lang,
+      h,
+      vapply(h, spicy:::lowercase_first, character(1), lang = lang),
+      sep = " | "
+    )
+  }
+  expect_snapshot(cat(unlist(out), sep = "\n"))
+})
+
 
 # ---- Per-block empty-frame guards ----------------------------------------
 
@@ -279,11 +467,11 @@ test_that("survival footer prefixes 'Model k:' for >1 contributing models", {
   lines <- strsplit(out, "\n", fixed = TRUE)[[1]]
   expect_identical(
     lines[[1]],
-    nb("Model 1: Concordance C = 0.55 (SE = 0.03).")
+    nb("Model 1: concordance C = 0.55 (SE = 0.03).")
   )
   expect_identical(
     lines[[2]],
-    nb("Model 2: Distribution: Weibull; scale = 0.76.")
+    nb("Model 2: distribution: Weibull; scale = 0.76.")
   )
 })
 

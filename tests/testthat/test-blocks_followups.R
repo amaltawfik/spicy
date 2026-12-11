@@ -280,7 +280,7 @@ test_that("the smooth-terms sentence promises no test under a robust variance", 
     cluster = ~npreg
   )))
   expect_match(out, full, fixed = TRUE)
-  expect_match(out, "B: The test of the smooth terms", fixed = TRUE)
+  expect_match(out, "B: the test of the smooth terms", fixed = TRUE)
   withr::local_options(spicy.language = "fr")
   out <- fu_print(table_regression(fit, vcov = "CR1", cluster = ~npreg))
   expect_match(

@@ -206,9 +206,9 @@ test_that("footer prefixes per model in multi-model lists", {
   expect_identical(
     out,
     paste0(
-      "Model 1: P-values and CIs: normal distribution, large-sample ",
+      "Model 1: p-values and CIs: normal distribution, large-sample ",
       "approximation.\n",
-      "Model 2: P-values and CIs: t distribution with containment df."
+      "Model 2: p-values and CIs: t distribution with containment df."
     )
   )
 })
@@ -390,9 +390,9 @@ test_that("two models whose subjects differ get one sentence each", {
   expect_identical(
     out,
     paste0(
-      "Model 1: P-values and CIs: normal distribution, large-sample ",
+      "Model 1: p-values and CIs: normal distribution, large-sample ",
       "approximation.\n",
-      "Model 2: P-values: normal distribution, large-sample approximation."
+      "Model 2: p-values: normal distribution, large-sample approximation."
     )
   )
   # Neither shows anything the distribution governs: no sentence.
@@ -419,7 +419,7 @@ test_that("table_stack() keeps the subject of each panel", {
   expect_match(
     note,
     paste(
-      "A: P-values and CIs: t distribution with Satterthwaite df.",
+      "A: p-values and CIs: t distribution with Satterthwaite df.",
       "B: CIs: t distribution with Satterthwaite df."
     ),
     fixed = TRUE

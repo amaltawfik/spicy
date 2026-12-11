@@ -277,7 +277,7 @@ test_that("the convergence footer builder reads any engine's note", {
     spicy:::build_convergence_footer_block_from_frames(
       list(mk(), mk("Model convergence problem: capped."))
     ),
-    "Model 2: Model convergence problem: capped."
+    "Model 2: model convergence problem: capped."
   )
   expect_null(
     spicy:::build_convergence_footer_block_from_frames(list(mk(), mk()))

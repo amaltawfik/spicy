@@ -852,7 +852,7 @@ test_that("nested glmer.nb() built with update(): theta in every column", {
     expect_match(
       txt,
       sprintf(
-        "%s: Random effects \\(ML\\): LR test vs negative-binomial regression \\([^=]+=\u00a0%s\\)",
+        "%s: random effects \\(ML\\): LR test vs negative-binomial regression \\([^=]+=\u00a0%s\\)",
         nm,
         shown[[nm]]
       ),

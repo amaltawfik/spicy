@@ -345,8 +345,8 @@ test_that("two models on different designs get one line each", {
   f1 <- survey::svyglm(api00 ~ ell, design = d$strat)
   f2 <- survey::svyglm(api00 ~ ell, design = d$clus)
   out <- .fsf_render(list(f1, f2), show_columns = c("b"))
-  expect_match(out, "Model 1: Design: stratified (stype)", fixed = TRUE)
-  expect_match(out, "Model 2: Design: cluster (dnum)", fixed = TRUE)
+  expect_match(out, "Model 1: design: stratified (stype)", fixed = TRUE)
+  expect_match(out, "Model 2: design: cluster (dnum)", fixed = TRUE)
   # ...and two models on the SAME design get one shared line.
   f3 <- survey::svyglm(api00 ~ meals, design = d$strat)
   out2 <- .fsf_render(list(f1, f3), show_columns = c("b"))
@@ -354,7 +354,7 @@ test_that("two models on different designs get one line each", {
     length(grep("Design: stratified", .fsf_rows(out2))),
     1L
   )
-  expect_false(grepl("Model 1: Design:", out2, fixed = TRUE))
+  expect_false(grepl("Model 1: design:", out2, fixed = TRUE))
 })
 
 test_that("a table with no design fit is untouched", {

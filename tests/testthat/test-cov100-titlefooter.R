@@ -172,11 +172,11 @@ test_that("component-blocks footer attributes the differing glosses of a block",
   expect_identical(
     out,
     paste0(
-      "Model 1: Zero-inflation component: log-odds of a structural ",
+      "Model 1: zero-inflation component: log-odds of a structural ",
       "(excess) zero.\n",
-      "Model 2: Zero-inflation component: probability of a structural ",
+      "Model 2: zero-inflation component: probability of a structural ",
       "(excess) zero on the probit scale.\n",
-      "Adjusted: Zero-inflation component: log-odds of a structural ",
+      "Adjusted: zero-inflation component: log-odds of a structural ",
       "(excess) zero."
     )
   )

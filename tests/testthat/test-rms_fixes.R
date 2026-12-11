@@ -402,13 +402,13 @@ test_that("an lrm or ols fitted with a penalty says so in the note", {
   m00 <- rms::lrm(yb ~ x1 + x2, data = d, penalty = 0)
   expect_false(grepl("Penalized", note(table_regression(m00))))
   txt <- note(table_regression(list(MLE = m0, pen = m1, pen2 = m2)))
-  expect_match(txt, "pen: Penalized estimates (penalty: 2).", fixed = TRUE)
+  expect_match(txt, "pen: penalized estimates (penalty: 2).", fixed = TRUE)
   expect_match(
     txt,
-    "pen2: Penalized estimates (penalty: simple 0.5, nonlinear 4).",
+    "pen2: penalized estimates (penalty: simple 0.5, nonlinear 4).",
     fixed = TRUE
   )
-  expect_false(grepl("MLE: Penalized", txt, fixed = TRUE))
+  expect_false(grepl("MLE: penalized", txt, fixed = TRUE))
   o <- rms::ols(y ~ x1 + x2, data = d, penalty = 2)
   expect_match(
     note(table_regression(o)),
@@ -438,7 +438,7 @@ test_that("the concordance of a coxph fit beside a cph fit names its model", {
     coxph = survival::coxph(f, data = d),
     cph = rms::cph(f, data = d)
   )))
-  expect_match(txt, nb("coxph: Concordance C = "), fixed = TRUE)
+  expect_match(txt, nb("coxph: concordance C = "), fixed = TRUE)
   # One model: the line stays bare.
   txt <- note(table_regression(survival::coxph(f, data = d)))
   expect_match(txt, nb("regression. Concordance C = "), fixed = TRUE)

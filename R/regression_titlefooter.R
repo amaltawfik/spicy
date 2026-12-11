@@ -973,7 +973,7 @@ capitalize_first <- function(s) {
   spicy_fmt(
     "note_model_line",
     .model_ref(frames, idx),
-    .after_outcome_case(frames, idx, text)
+    .after_label_case(frames, text)
   )
 }
 
@@ -989,16 +989,11 @@ capitalize_first <- function(s) {
   }
 }
 
-# A sentence after the outcome of a table of fitted models, "Death:
-# adjusted for age.", takes a lower-case initial (lowercase_first(), which
-# keeps an acronym), as the sentences by model of the inference do. The
-# frames of the other tables keep the sentence as it is.
-.after_outcome_case <- function(frames, idx, text) {
-  if (isTRUE(frames[[idx[1L]]]$info$extras$outcome_line)) {
-    lowercase_first(text)
-  } else {
-    text
-  }
+# A sentence after the name of a model or of an outcome, "Model 1:
+# p-values ...", "Death: adjusted for age.", takes a lower-case initial
+# (`.case_after_label()`), unless it opens with a label of the table.
+.after_label_case <- function(frames, text) {
+  .case_after_label(text, .note_label_heads(frames))
 }
 
 # A sentence of the inference or of the description of the models, said by
@@ -1025,7 +1020,7 @@ capitalize_first <- function(s) {
       spicy_fmt(
         "note_model_line",
         .join_note_vars(refs),
-        .after_outcome_case(frames, idx[texts == t], t)
+        .after_label_case(frames, t)
       )
     },
     character(1),
@@ -1141,7 +1136,11 @@ capitalize_first <- function(s) {
     function(j) {
       body <- paste(per_model[[j]], collapse = sep)
       if (named) {
-        body <- spicy_fmt("note_model_line", refs[[owner[[j]]]], body)
+        body <- spicy_fmt(
+          "note_model_line",
+          refs[[owner[[j]]]],
+          .case_after_label(body, refs)
+        )
       }
       paste0(body, ".")
     },
@@ -1328,8 +1327,18 @@ build_regression_type_footer_block_from_frames <- function(
 # "Gamma" is the name of a distribution, not of a person: mid-title it
 # is "gamma regression". The standard-error labels do not go through it:
 # they are stored in their final case (`.note_std_errors()`).
-lowercase_first <- function(s) {
-  if (!length(s) || !nzchar(s)) {
+#
+# The same function gives a sentence of a note its case after a label
+# ("Model 1: p-values ..."): `.case_after_label()`. The first word is read
+# without what follows it, a hyphen, an apostrophe or a punctuation mark
+# ("ICC:", "AIC,", "SE(ELPD)", "Cram\u00E9r's V"). A word of one capital is a
+# symbol ("N = 1200", "R\u00B2", "F-test", "C-index"), unless it is a word
+# of the language (`lang`): "A" and "I" in English, "A", "\u00C0" and "Y"
+# in French, or an elided article ("L'effectif"). The p, t, z and g of
+# "p-values", "t-test", "z-test" and "g-computation" are lowercase symbols,
+# as spicy writes them inside a sentence.
+lowercase_first <- function(s, lang = .spicy_language_code()) {
+  if (!length(s) || is.na(s) || !nzchar(s)) {
     return(s)
   }
   proper <- c(
@@ -1347,21 +1356,132 @@ lowercase_first <- function(s) {
     "Royston",
     "Heckman",
     "Tobit",
-    "Firth"
+    "Firth",
+    # The names that open a sentence of a note: a method, a test, a
+    # correction, an estimator or a measure.
+    "Wald",
+    "Satterthwaite",
+    "Kenward",
+    "Huber",
+    "Newey",
+    "Driscoll",
+    "Conley",
+    "Kaplan",
+    "Efron",
+    "Breslow",
+    "Fisher",
+    "Pearson",
+    "Welch",
+    "Wilson",
+    "Yates",
+    "Holm",
+    "Hochberg",
+    "Hommel",
+    "Bonferroni",
+    "Benjamini",
+    "Korn",
+    "Shah",
+    "Hyndman",
+    "Cram\u00E9r",
+    "Kendall",
+    "Stuart",
+    "Somers",
+    "Goodman",
+    "Spearman",
+    "Wilcoxon",
+    "Mann",
+    "Kruskal",
+    "Tukey",
+    "Nakagawa",
+    "Tjur",
+    "McFadden",
+    "Nagelkerke"
   )
-  first_word <- sub("[ -].*$", "", s)
-  if (first_word %in% proper || grepl("^[A-Z]{2,}[0-9A-Z]*$", first_word)) {
+  word <- regmatches(
+    s,
+    regexpr("^[\\p{L}\\p{N}\u00B2\u00B3\u00B9\u2070-\u209F]+", s, perl = TRUE)
+  )
+  if (!length(word)) {
     return(s)
   }
-  # A symbol keeps its case: one capital, alone or with a digit, a
-  # superscript or a subscript ("N = 1200", "R\u00B2"), and the compound it
-  # opens ("F-test", "R-squared", "C-index"). "A" and "I" are words. The p
-  # of a p-value is lowercase.
-  symbol <- grepl("^[B-HJ-Z][0-9\u00B2\u00B3\u00B9\u2070-\u209F]*$", first_word)
-  if (symbol && !startsWith(s, "P-")) {
+  rest <- substr(s, nchar(word) + 1L, nchar(s))
+  lower <- function() paste0(tolower(substr(s, 1L, 1L)), substring(s, 2L))
+  # An acronym, its plural included ("CIs").
+  if (
+    word %in%
+      proper ||
+      grepl("^\\p{Lu}{2,}[\\p{Lu}\\p{N}]*s?$", word, perl = TRUE)
+  ) {
     return(s)
   }
-  paste0(tolower(substr(s, 1L, 1L)), substring(s, 2L))
+  if (
+    !grepl(
+      "^\\p{Lu}[\\p{N}\u00B2\u00B3\u00B9\u2070-\u209F]*$",
+      word,
+      perl = TRUE
+    )
+  ) {
+    return(lower())
+  }
+  words <- if (identical(lang, "fr")) c("A", "\u00C0", "Y") else c("A", "I")
+  lowercase_symbol <- (word %in%
+    c("P", "T", "Z") &&
+    grepl("^(-|[[:space:]]\\p{Ll})", rest, perl = TRUE) &&
+    !startsWith(rest, "-squared")) ||
+    (word == "G" && startsWith(rest, "-computation"))
+  if (word %in% words || lowercase_symbol || grepl("^['\u2019]", rest)) {
+    return(lower())
+  }
+  s
+}
+
+# A sentence of a note after a label ("Model 1: p-values ..."): its first
+# word in lower case (`lowercase_first()`), unless the sentence opens with
+# a label itself (`heads`: the names of the models, of the outcomes, the
+# headers and the labels the table shows), which keeps the case it was
+# given ("Panel 1: Death: logistic regression"). A label opens the sentence
+# when a punctuation mark follows it, or nothing, or the word that joins
+# two labels and another label ("Death and Stroke: ..."). The labels are
+# compared as text, never read as patterns.
+.case_after_label <- function(text, heads = character(0)) {
+  if (!length(text) || is.na(text) || !nzchar(text)) {
+    return(text)
+  }
+  heads <- as.character(heads)
+  heads <- unique(heads[!is.na(heads) & nzchar(heads)])
+  joins <- unique(vapply(
+    c(
+      "note_list_and_pair",
+      "note_list_and_last",
+      "note_list_and_last_semicolon"
+    ),
+    spicy_str,
+    character(1)
+  ))
+  opens <- function(x) {
+    for (h in heads[startsWith(x, heads)]) {
+      rest <- substr(x, nchar(h) + 1L, nchar(x))
+      if (!nzchar(rest) || grepl("^[[:space:]\u00A0]*[:;,.=(]", rest)) {
+        return(TRUE)
+      }
+      for (j in joins[startsWith(rest, joins)]) {
+        if (opens(substr(rest, nchar(j) + 1L, nchar(rest)))) {
+          return(TRUE)
+        }
+      }
+    }
+    FALSE
+  }
+  if (opens(text)) text else lowercase_first(text)
+}
+
+# The labels a sentence of a note may open with in a table of `frames`:
+# the name of each model, the outcomes of a table of outcomes.
+.note_label_heads <- function(frames) {
+  unlist(lapply(seq_along(frames), function(i) {
+    ob <- frames[[i]]$info$extras$outcome_blocks
+    c(.model_ref(frames, i), ob$display, ob$outcome)
+  }))
 }
 
 
@@ -2716,7 +2836,7 @@ build_ame_satterthwaite_footer_block_from_frames <- function(
     text <- spicy_fmt(
       "note_model_line",
       paste(refs, collapse = spicy_str("note_list_sep_comma")),
-      text
+      .after_label_case(frames, text)
     )
   }
   text

@@ -998,17 +998,14 @@ table_stack <- function(
   # then the others, each opening with the labels of its panels, in the
   # order of the first panel that carries it. A panel built with
   # `note = FALSE` carries none: the sentences of the others keep their
-  # labels. After a label, a sentence for which `lower` is TRUE (a type,
-  # the scope of exponentiated coefficients) goes on in lower case, as
-  # side by side. With `positional`, a sentence first takes its place in
+  # labels. After a label, a sentence spicy wrote goes on in lower case, as
+  # side by side, unless it opens with a label of its panels
+  # (`.case_after_label()`); a sentence the user typed (`lower = FALSE`)
+  # keeps its case. With `positional`, a sentence first takes its place in
   # the panels' own paragraph (the inference sentence before the
   # random-effects sentence, as in each panel), the rule above deciding
   # among sentences of the same place.
-  merge_kind <- function(
-    by_panel,
-    lower = function(x) FALSE,
-    positional = FALSE
-  ) {
+  merge_kind <- function(by_panel, lower = TRUE, positional = FALSE) {
     s <- unique(unlist(by_panel[live], use.names = FALSE))
     if (!length(s)) {
       return(character(0))
@@ -1038,7 +1035,14 @@ table_stack <- function(
           spicy_fmt(
             "note_model_line",
             paste(panel_labels[has[[i]]], collapse = sep),
-            if (lower(s[[i]])) lowercase_first(s[[i]]) else s[[i]]
+            if (lower) {
+              .case_after_label(
+                s[[i]],
+                unlist(lapply(parts[has[[i]]], `[[`, "heads"))
+              )
+            } else {
+              s[[i]]
+            }
           )
         }
       },
@@ -1193,38 +1197,10 @@ table_stack <- function(
   } else {
     merge_kind(legends)
   }
-  types_own <- unlist(kind("type"), use.names = FALSE)
-  exp_scope <- spicy_str("note_exp_scope_all")
-  # "The (Intercept) row estimates ...", the sentence of an exponentiated
-  # intercept, its holes (the label of the row, the estimands) any text.
-  exp_intercept <- paste0(
-    "^",
-    paste(
-      .escape_regex(gsub(
-        "%%",
-        "%",
-        strsplit(
-          spicy_str("note_exp_intercept"),
-          .SPICY_FORMAT_SPEC_RX,
-          perl = TRUE
-        )[[1L]],
-        fixed = TRUE
-      )),
-      collapse = ".*"
-    )
-  )
   built <- .compose_note(
     what = c(
       type_txt,
-      merge_kind(
-        kind(if (is.null(type_txt)) c("type", "what") else "what"),
-        lower = function(x) {
-          x %in%
-            types_own ||
-            startsWith(x, exp_scope) ||
-            grepl(exp_intercept, x)
-        }
-      )
+      merge_kind(kind(if (is.null(type_txt)) c("type", "what") else "what"))
     ),
     missing = merge_kind(kind("missing")),
     inference = c(
@@ -1251,10 +1227,14 @@ table_stack <- function(
       recursive = FALSE
     )),
     probability = probability,
-    add = c(merge_kind(typed_txt), merge_kind(kind("add")), note_add),
+    add = c(
+      merge_kind(typed_txt, lower = FALSE),
+      merge_kind(kind("add"), lower = FALSE),
+      note_add
+    ),
     # The source of each panel, a typed note's included, then that of
     # the stack: last in the general note.
-    source = c(merge_kind(kind("source", live)), note_source)
+    source = c(merge_kind(kind("source", live), lower = FALSE), note_source)
   )
   .table_note(
     built,

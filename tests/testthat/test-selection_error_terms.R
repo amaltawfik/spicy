@@ -269,10 +269,10 @@ test_that("an OLS fit on the selected cases sits beside the selection model", {
   # The t line holds for the selection model only, and says so.
   expect_match(
     note,
-    "ML: P-values: t distribution with 740 df.",
+    "ML: p-values: t distribution with 740 df.",
     fixed = TRUE
   )
-  expect_match(note, "ML: Outcome observed for 428 of 753.", fixed = TRUE)
+  expect_match(note, "ML: outcome observed for 428 of 753.", fixed = TRUE)
   expect_equal(sum(.sel_tidy(tab)$factor_term %in% "Error terms"), 2L)
 })
 
@@ -293,7 +293,7 @@ test_that("selection models at different df share one P-values sentence", {
     ),
     fixed = TRUE
   )
-  expect_no_match(note, "City: P-values", fixed = TRUE)
+  expect_no_match(note, "City: p-values", fixed = TRUE)
   withr::local_options(spicy.language = "fr")
   expect_match(
     .sel_note(table_regression(list(A = ml0, B = .sel_ml(d)))),

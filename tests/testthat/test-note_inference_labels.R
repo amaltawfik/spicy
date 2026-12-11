@@ -302,7 +302,7 @@ test_that("an inference sentence of some models only names them", {
   )
   expect_match(
     note,
-    "Model 1: P-values: normal distribution, large-sample approximation.",
+    "Model 1: p-values: normal distribution, large-sample approximation.",
     fixed = TRUE
   )
   note <- nl_note(
@@ -311,7 +311,7 @@ test_that("an inference sentence of some models only names them", {
     NULL,
     "en"
   )
-  expect_match(note, "Model 2: Design: ", fixed = TRUE)
+  expect_match(note, "Model 2: design: ", fixed = TRUE)
   expect_no_match(note, "(^|\\. )Design: ")
 })
 
@@ -455,14 +455,14 @@ test_that("model names that hold a comma are joined by a semicolon", {
   expect_match(
     out("en"),
     paste0(
-      "A, CR1; A, CR2: P-values: t distribution with cluster-robust ",
+      "A, CR1; A, CR2: p-values: t distribution with cluster-robust ",
       "Satterthwaite df."
     ),
     fixed = TRUE
   )
   expect_match(
     out("fr"),
-    nb("A, CR1\u00a0; A, CR2\u00a0: Valeurs p\u00a0:"),
+    nb("A, CR1\u00a0; A, CR2\u00a0: valeurs p\u00a0:"),
     fixed = TRUE
   )
 })

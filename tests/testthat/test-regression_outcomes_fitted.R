@@ -1236,7 +1236,7 @@ test_that("a stack of tables of outcomes says a shared sentence once", {
         spicy_fmt(
           "note_model_line",
           "Adjusted",
-          spicy_fmt("note_outcomes_adjusted_for", "age")
+          lowercase_first(spicy_fmt("note_outcomes_adjusted_for", "age"))
         )
       ),
       fixed = TRUE
@@ -1244,7 +1244,7 @@ test_that("a stack of tables of outcomes says a shared sentence once", {
   }
   expect_match(
     note,
-    "Un mod\u00E8le par variable d\u00E9pendante, estim\u00E9 s\u00E9par\u00E9ment. Adjusted\u00A0: Ajust\u00E9 sur age.",
+    "Un mod\u00E8le par variable d\u00E9pendante, estim\u00E9 s\u00E9par\u00E9ment. Adjusted\u00A0: ajust\u00E9 sur age.",
     fixed = TRUE
   )
 })

@@ -1232,12 +1232,12 @@ test_that("stacked tables of outcomes keep their own families in the note", {
   note <- attr(s, "note", exact = TRUE)
   expect_match(
     note,
-    "Panel 1: P-values adjusted across the 3 outcomes for 3 tests (Holm method).",
+    "Panel 1: p-values adjusted across the 3 outcomes for 3 tests (Holm method).",
     fixed = TRUE
   )
   expect_match(
     note,
-    "Panel 2: P-values adjusted across the 2 outcomes for 6 tests (Benjamini-Hochberg method).",
+    "Panel 2: p-values adjusted across the 2 outcomes for 6 tests (Benjamini-Hochberg method).",
     fixed = TRUE
   )
   # The stack keeps the header of their first column.

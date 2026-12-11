@@ -183,8 +183,8 @@ test_that("the per-model survival lines all follow the mark", {
   expect_identical(
     spicy:::build_survival_footer_block_from_frames(frames, decimal_mark = ","),
     paste0(
-      nb("Model 1: Concordance C = 0,60 (SE = 0,03).\n"),
-      nb("Model 2: Distribution: Weibull; scale = 0,75.")
+      nb("Model 1: concordance C = 0,60 (SE = 0,03).\n"),
+      nb("Model 2: distribution: Weibull; scale = 0,75.")
     )
   )
 })

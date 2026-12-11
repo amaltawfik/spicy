@@ -4759,6 +4759,15 @@ table_regression <- function(
     fit_only = fit_only,
     column_labels = column_labels
   )
+  # The labels a sentence of the note may open with: the stack keeps their
+  # case after the label of a panel (`.case_after_label()`).
+  footer_parts$heads <- unique(c(
+    .note_label_heads(frames),
+    named_model_labels,
+    names(models),
+    unlist(column_labels, use.names = FALSE),
+    unlist(var_labs$terms, use.names = FALSE)
+  ))
   # `fit_stats_layout = "note"`: the fit statistics leave the body for the
   # head of the paragraph of the sample.
   if (identical(fit_stats_layout, "note")) {

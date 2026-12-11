@@ -176,7 +176,7 @@ test_that("the note says which likelihood a penalized fit's rows use", {
       list(f_mle, f_pen),
       show_fit_stats = c("nobs", "bic")
     )),
-    paste("Model 2: Penalized estimates (penalty: 2).", sentence),
+    paste("Model 2: penalized estimates (penalty: 2).", sentence),
     fixed = TRUE
   )
   # A table of fit statistics only keeps the sentence.

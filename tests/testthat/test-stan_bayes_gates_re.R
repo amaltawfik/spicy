@@ -801,7 +801,7 @@ test_that("mixed-table loo note keeps its Model prefix", {
     collapse = "\n"
   )
   # Named models: the loo attribution cites the spanner label.
-  expect_match(out, "B: Predictive accuracy by PSIS-LOO", fixed = TRUE)
+  expect_match(out, "B: predictive accuracy by PSIS-LOO", fixed = TRUE)
 })
 
 

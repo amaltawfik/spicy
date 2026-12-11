@@ -190,7 +190,7 @@ test_that("lm_robust under clustered CR2 names its Satterthwaite df", {
     "note"
   )
   expect_match(note, paste("P-values:", sat), fixed = TRUE)
-  expect_no_match(note, "LM: P-values", fixed = TRUE)
+  expect_no_match(note, "LM: p-values", fixed = TRUE)
   # Under CR0 and "stata" estimatr tests on G - 1: no Satterthwaite
   # sentence. CR0 says its t, "stata" has it in its label (CR1S).
   t_df <- "P-values and CIs: t distribution with 2 df."
@@ -243,7 +243,7 @@ test_that("lm_robust and iv_robust under clustered CR0 name their t(G - 1)", {
   # Beside an lm, the sentence names its model.
   expect_match(
     attr(table_regression(list(A = a, B = lm(y ~ x, data = d))), "note"),
-    paste0("A: ", t19_p),
+    "A: p-values: t distribution with 19 df.",
     fixed = TRUE
   )
   withr::local_options(spicy.language = "fr")

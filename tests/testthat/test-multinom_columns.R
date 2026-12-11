@@ -365,7 +365,7 @@ test_that("mixed-class multi-model qualifies the reference-outcome note", {
     capture.output(print(table_regression(list(fg, fm)))),
     collapse = "\n"
   )
-  expect_match(out, "Model 2: Reference outcome: Employed.", fixed = TRUE)
+  expect_match(out, "Model 2: reference outcome: Employed.", fixed = TRUE)
   expect_false(grepl("\nReference outcome: Employed.", out, fixed = TRUE))
 })
 
@@ -388,8 +388,8 @@ test_that("differing reference outcomes get per-model footer lines", {
     capture.output(print(table_regression(list(fit1, fit2)))),
     collapse = "\n"
   )
-  expect_match(out, "Model 1: Reference outcome: Employed.", fixed = TRUE)
-  expect_match(out, "Model 2: Reference outcome: Student.", fixed = TRUE)
+  expect_match(out, "Model 1: reference outcome: Employed.", fixed = TRUE)
+  expect_match(out, "Model 2: reference outcome: Student.", fixed = TRUE)
 })
 
 # Phase 3 matrix – rd-core:multinom-tidy-long-structured-wide

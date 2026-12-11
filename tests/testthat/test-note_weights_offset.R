@@ -128,7 +128,7 @@ test_that("two models, one weighted: the sentence names its model", {
     glm(cnt ~ x, poisson, d),
     glm(cnt ~ x, poisson, d, weights = w)
   ))
-  expect_match(note, "Model 2: Weights: w.", fixed = TRUE)
+  expect_match(note, "Model 2: weights: w.", fixed = TRUE)
   # Both weighted alike: one bare sentence.
   note2 <- wo_note(list(
     glm(cnt ~ x, poisson, d, weights = w),

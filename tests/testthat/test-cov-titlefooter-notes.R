@@ -397,8 +397,8 @@ test_that("convergence footer prefixes 'Model k:' when the warnings differ", {
   expect_identical(
     out,
     paste0(
-      "Model 1: Convergence: max R-hat 1.02.\n",
-      "Model 2: Convergence: 3 divergent transitions."
+      "Model 1: convergence: max R-hat 1.02.\n",
+      "Model 2: convergence: 3 divergent transitions."
     )
   )
 })
@@ -407,7 +407,7 @@ test_that("convergence footer prefixes the single flagged model in a mixed table
   out <- spicy:::build_convergence_footer_block_from_frames(
     list(.mk_conv_frame(), .mk_conv_frame("Convergence: min ESS 180."))
   )
-  expect_identical(out, "Model 2: Convergence: min ESS 180.")
+  expect_identical(out, "Model 2: convergence: min ESS 180.")
   # A clean posterior contributes nothing at all.
   expect_null(
     spicy:::build_convergence_footer_block_from_frames(
