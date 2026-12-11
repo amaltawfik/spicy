@@ -537,14 +537,16 @@ as_regression_frame.flac <- function(
     "+ offset(.off)"
   ))
   environment(f) <- asNamespace("stats")
-  .logistf_quiet(logistf::logistf(
+  # The weights column is named by a symbol built here: R CMD check reads
+  # a bare `.w` as an undefined global variable.
+  .logistf_quiet(eval(bquote(logistf::logistf(
     f,
     data = dd,
-    weights = .w,
+    weights = .(as.name(".w")),
     firth = firth,
     pl = FALSE,
     control = fit$control %||% logistf::logistf.control()
-  ))
+  ))))
 }
 
 # logistftest() of the columns `cols` of the design of `obj`: the
