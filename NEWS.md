@@ -3,13 +3,14 @@
 This release adds five functions: `table_battery()` and
 `table_battery_svy()` for a battery of items rated on one scale,
 `table_outcome_svy()`, `table_regression_outcomes()` for one exposure
-across several outcomes, and `table_stack()` to stack regression tables
-as panels. Word outputs can add a table to an existing file. Some
-numbers change: `table_categorical_svy()` computes its percentages on
-the observed values, a `glm()` with an estimated dispersion is tested on
-t, the default R-squared follows the family of the model, and average
-marginal effects (AME) are tested on the distribution of their
-coefficients.
+across several outcomes, and `table_stack()` to stack tables as panels. `table_regression()` supports Firth logistic regression. Word
+and Excel outputs can add a table to an existing file. Some numbers
+change: `table_categorical_svy()` computes its percentages on the
+observed values, a `glm()` with an estimated dispersion is tested on t,
+the default R-squared follows the family of the model, average marginal
+effects (AME) are tested on the distribution of their coefficients, and
+the AME of a generalized linear mixed model are averaged over its random
+effects.
 
 ## Breaking changes
 
@@ -62,6 +63,13 @@ coefficients.
 * Under a cluster-robust `vcov`, the AME of a `glm()` or `glm.nb()`
   takes the Satterthwaite degrees of freedom of the effect itself, and
   the AME of an `lm()` under `"CR1S"` takes G - 1, as its coefficient.
+
+* The AME of a generalized linear mixed model (`glmer()`, `glmer.nb()`,
+  `glmmTMB()` without a zero-inflation or hurdle part) is averaged over
+  the distribution of its random effects, and its standard error
+  includes the uncertainty of the variance parameters. It was
+  conditional on the estimated random effects: the new
+  `ame_re = "conditional"` gives that AME.
 
 * The confidence intervals of a sample-selection model use t on the
   residual degrees of freedom, as its p-values did, not z.
@@ -117,18 +125,27 @@ coefficients.
   A penalized `lrm()` model computes its fit statistics without the
   penalty, and a hierarchy with one has no change statistics.
 
+* A bias-reduced `glm()` (`method = brglm2::brglmFit`, any `type` but
+  `"ML"`) shows no fit statistic of a likelihood, which it does not
+  maximize: its AIC and its McFadden and Nagelkerke R-squared rows are
+  gone. Tjur's R-squared is on request, and `nested = TRUE` is refused.
+
 ### Regression tables: models and requests now refused
 
 * `table_regression()` now refuses:
   * Fits it tabulated as another model: `clogit()`, multi-state
     `coxph()`, `coxph()` with `pspline()` or a non-sparse `frailty()`,
     `svysurvreg()`, `nlme()`, `gnls()`, the `lme` part of `gamm()`, a
-    tobit-5 `selection()`.
+    tobit-5 `selection()`, `brglm2::bracl()`, a bias-reduced
+    `brglm2::brnb()`.
   * brms models with an ordinal, categorical, multinomial, or
     compositional family.
   * The AME of a REML `glmmTMB()` model, of an IV `feols()` model
     without an exogenous regressor, of a fixest GLM with fixed effects,
     and of `feols()` with fixed effects and `lean = TRUE`.
+  * The default AME of a `glmer()` model fitted with `nAGQ = 0`, and of
+    a `glmmTMB()` model with mapped parameters or a `mat()` or
+    `propto()` covariance: ask for `ame_re = "conditional"` or `"zero"`.
   * The RMST and risk difference of a `tobit()` model and of a `coxph()`
     model with a `frailty()` term.
   * `vcov = "CR1"` for negative-binomial `zeroinfl()` and `hurdle()`
@@ -158,6 +175,16 @@ coefficients.
   the term names the header, which carries the test of the term and the
   AME of the variable. `inline()` reaches a column as a level:
   `inline(x, "poly(hp, 2)", "1")`.
+
+* An interaction row is named from its parts, joined by "×":
+  "hp × manual", or "Horsepower × manual" under `labels = TRUE`, where
+  both read `hp:ammanual`. An interaction that a factor enters is shown
+  as a factor is, even with one row: a header names the term and carries
+  its test, then one row per coefficient. In `as.data.frame()` its
+  `variable` is the term (`"hp:am"`) and its `level` the coefficient
+  name. `keep`, `drop`, `order`, `inline()`, `tidy()`, and
+  `output = "long"` still take the coefficient names. The sign is the
+  `label_interaction_sep` label of `options(spicy.labels)`.
 
 * An ordinal `lrm()` model is read as `polr()` is: its cut-points sit in
   the "Thresholds" block, named and signed `"3|4"`, and its AME are
@@ -202,6 +229,9 @@ coefficients.
 * No cell shows a signed zero: -0.002 at two decimals prints `0.00`, not
   `-0.00`. The bound of an interval keeps its sign.
 
+* `as_structured()` reads contract version 5, which adds the row role
+  `"added"`, and refuses a view built by an older spicy.
+
 ### Titles, notes, and headers
 
 * Titles and notes name the statistical method, never the package that
@@ -219,8 +249,8 @@ coefficients.
 * The note names the weights and the offset of a model as its call wrote
   them ("Weights: w. Offset: log(t)."). It says what the intercept
   estimates under `exponentiate = TRUE` (the baseline odds, risk, rate,
-  or mean), and that the AME of a mixed model are conditional on its
-  estimated random effects.
+  or mean), and what the AME of a mixed model does with its random
+  effects.
 
 * The note names the distribution behind the columns shown: "P-values
   and CIs: t distribution with Satterthwaite df." The `note_pvalues_*`
@@ -242,6 +272,21 @@ coefficients.
   survey twin, and `table_continuous_lm()`. The previous table comes
   back with `spicy_style("jama", sample_size = "note")`.
 
+### Input checks
+
+* `excel_sheet` must be a single string that Excel accepts as a sheet
+  name. A number, a name with a tab or a line break, and `"History"`
+  are now errors.
+
+* A suggested package older than the version spicy requires is now an
+  error of class `spicy_outdated_pkg`, which names the installed and the
+  required versions. Such a version used to fail later, inside that
+  package. An outdated survey raised `spicy_unsupported`.
+
+* tinytable outputs need tinytable 0.17.0 or later. The Word output of
+  `table_regression()` needs flextable 0.9.1, and the Excel file of
+  `code_book()` needs openxlsx2 1.1.
+
 ## New features
 
 ### New functions
@@ -260,10 +305,20 @@ output may still change.
 * New `table_regression_outcomes()` fits one model per outcome with the
   same covariates and tabulates the coefficients of one exposure, with
   p-values adjusted across the outcomes (`p_adjust = "holm"`).
+  `method = "coxph"` takes the outcomes as a named list of `Surv()`
+  expressions, and `weights` names a column of case weights. `outcomes`
+  also takes a named list of fitted models, of any class
+  `table_regression()` supports: each row is the exposure row of its
+  model, and the note says what each model is adjusted for or
+  stratified by.
 
-* New `table_stack()` stacks regression tables as the panels of one
-  table and merges their notes. `table_regression()` gains
-  `layout = "stacked"`: one panel per model, each with its own columns.
+* New `table_stack()` stacks tables as the panels of one table and
+  merges their notes. The panels are regression tables, or the tables
+  of `table_categorical()`, `table_continuous()` and their survey twins
+  for a descriptive "Table 1". A stack holds one kind of table. A
+  descriptive stack keeps the p-values adjusted within each panel and
+  says so in the note. `table_regression()` gains `layout = "stacked"`:
+  one panel per model, each with its own columns.
 
 ### Regression tables
 
@@ -275,17 +330,63 @@ output may still change.
   continuous predictor (`"slope"`, default), or the average change in
   the prediction for one more unit (`"unit"`) or SD (`"sd"`).
 
+* `table_regression()` gains `ame_re`, what the AME of a mixed model
+  does with its random effects: averaged over their distribution
+  (`"marginal"`), held at their estimates (`"conditional"`), or set to
+  zero (`"zero"`). The note names the quantity.
+
+* `table_regression()` gains `ci_layout` and `se_layout`. `ci_layout =
+  "joined"` prints the interval in one cell, "[0.98, 1.54]", in every
+  output. `"inline"` puts it in the cell of its estimate, and
+  `se_layout = "inline"` the standard error: "0.52 (0.11) [0.30, 0.74]"
+  under "B (SE) [95% CI]". These cells are text. `tidy()`,
+  `output = "long"`, and `as_structured()` keep the numbers.
+
+* `table_regression_uv()` gains `weights`, a column of `data` passed to
+  every model as its case weights. The note names it.
+
 * `table_regression()` gains `fallback`, for a model class it has no
   table for: `"broom"` or `"parameters"` builds the rows from
   `broom::tidy()` or `parameters::model_parameters()`.
+
+* `table_regression()` supports Firth logistic regression, fitted by
+  `logistf::logistf()`, `flic()`, or `flac()`. P-values and intervals
+  are those of the fit, by profile penalized likelihood unless
+  `pl = FALSE`, and the `"partial_chi2"` of a `logistf()` fit is the
+  penalized likelihood-ratio test of each term. `logistf()` and `flac()`
+  fits have an AME.
+
+* The title and note of a `glm()` fitted with
+  `method = brglm2::brglmFit` name its bias reduction, and its
+  `"partial_chi2"` is the Wald test of each term.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term
   with every other term in the model, interactions included. The default
   stays `"II"`, and the note names the type.
 
+* `table_regression()` gains `order`, which reorders the coefficient
+  rows inside each block by regular expressions, and `column_labels`,
+  which renames the column headers by token.
+
+* `table_regression()` gains `add_rows`: rows of text or numbers at the
+  bottom of the table, above the fit statistics, one column per model.
+  A row of whole numbers prints as counts, any other with `digits`
+  decimals.
+
+* `fit_stats_layout = "note"` moves the fit statistics out of the body,
+  into one sentence per model at the head of the note:
+  "N = 32, R² = 0.83, AIC = 156.7."
+
+* `exponentiate` takes one value per model, matched by position or by
+  the names of the models.
+
 * `show_columns` gains `"partial_f"`, the partial F test of each term,
   `"df"` and `"ame_df"`, the degrees of freedom of each t test, and
   `"none"`, the fit statistics of the models alone.
+
+* `show_columns` gains `"p_adj"`: under `p_adjust`, the adjusted
+  p-values beside the raw ones. `tidy()` and `output = "long"` keep the
+  raw value in `p_unadjusted`.
 
 * `"partial_chi2"` covers `coxph()`, `survreg()`, `tobit()`, and `polr()`
   models: the likelihood-ratio test of each term, or its Wald test under
@@ -325,7 +426,7 @@ output may still change.
   and `output = "long"` gain `exponentiated` and `partial_type`, and
   `inline()` the degrees of freedom of a partial test.
 
-* `table_regression_models()` gains the columns `vcov`, `df`,
+* `table_regression_models()` gains the columns `vcov`, `df`, `ame_re`,
   `fit_stats_default`, and `fit_stats`: what each class accepts and
   shows by default.
 
@@ -337,7 +438,17 @@ output may still change.
 
 * Every function that writes a Word file gains `word_append`: with
   `TRUE`, the table is added at the end of the file at `word_path`, on a
-  new page. Tables of different functions can share one file.
+  new page. Tables of different functions can share one file. Adding to
+  an existing file needs officer 0.7.7 or later.
+
+* Every function that writes an Excel file gains `excel_append`: with
+  `TRUE`, the table is added to the workbook at `excel_path`, on a new
+  sheet. A sheet name already taken gets the suffix " (2)".
+
+* Every function with a tinytable output gains `file`: the table is
+  written to an `.html`, `.tex`, `.typ`, or `.md` file, by its
+  extension. The `.html` page holds its style sheet and its script, and
+  opens offline.
 
 * The descriptive tables gain `word_template`: the table takes the
   styles and the page setup of a Word document.
@@ -380,6 +491,17 @@ output may still change.
 * `code_book()` gains `unweighted_note`: `FALSE` drops the sentence on
   unweighted counts, a string replaces it.
 
+* `code_book()` gains `id`, the column or columns that identify a row.
+  A missing or repeated value is an error that names the rows, and the
+  codebook names the identifier.
+
+* In `code_book()`, a note that starts with `"### "` is a heading.
+
+* `code_book()` gains `groups`, a named list of column selections. The
+  variables follow the order of the groups, each group has its heading
+  in the lists and in the PDF bookmarks, and `variables` and the Excel
+  file gain a `group` column.
+
 ## Minor improvements and bug fixes
 
 ### All tables
@@ -399,6 +521,10 @@ output may still change.
 * The survey-design tables raise each warning of survey once per table
   and say why a cell shows a dash, in a warning (class
   `spicy_svy_estimation_failed`) and in the note.
+
+* An Excel or Word file that is open in another program, or read-only,
+  is refused with a message that says so. The descriptive tables check
+  `excel_path` and `word_path` before they compute the table.
 
 ### Rendering
 
@@ -482,6 +608,9 @@ output may still change.
 * The note gives the rows each model removed for a missing value: "Rows
   with missing values removed: 12."
 
+* In a table of several models, the levels of a factor keep their order
+  when the first model lacks one of them.
+
 * Under `vcov = "CR0"` to `"CR3"`, a table of ten coefficients on 5,000
   rows in 500 clusters takes about 1 second, where it took 5 to 8.
 
@@ -538,6 +667,10 @@ output may still change.
 * `standardized = "refit"` on `glm.nb()` tests the standardized
   coefficients at a dispersion of 1. Their p-values could be too small.
 
+* `standardized = "refit"` refits a `glm()` fitted with
+  `method = brglm2::brglmFit` by its own bias reduction. It refitted by
+  maximum likelihood.
+
 * `vcov = "CR1"` counts only the clusters present in the data for
   `survreg()`, `gam()`, `polr()`, `clm()`, `betareg()`, `mlogit()`,
   `multinom()`, `zeroinfl()`, and `hurdle()` models. The unused levels
@@ -555,6 +688,47 @@ output may still change.
   glmmTMB, or `clmm()` model with a transformed term (`log(x)`,
   `factor(x)`, `poly(x, 2)`) or an `offset()` term. With an `offset =`
   argument, the test ignored the offset and was wrong.
+
+* When the model without random effects cannot be fitted, the note
+  leaves the random-effects test out and a warning says why.
+
+* `re_test = "lrt"` tests a random slope without intercept,
+  `(0 + x | g)`, when it is the only random term of the model. Its row
+  was left empty, with a warning.
+
+* An lme4 model whose nested grouping, `(1 | school/class)`, is given by
+  numeric columns no longer shows the warning "numerical expression has
+  ... elements".
+
+* A Poisson or negative-binomial mixed model with an offset:
+  * The ICC and the Nakagawa R-squared no longer depend on the unit of
+    the exposure, as they did for `glmer()` with an `offset` argument
+    and for glmmTMB models.
+  * The R-squared leaves the offset out of the variance of the fixed
+    effects.
+
+* The ICC and the Nakagawa R-squared of a Poisson or negative-binomial
+  mixed model are computed on the rows of the model when a predictor has
+  missing values. Their null model kept the rows the model had dropped.
+
+* The RMST and risk-difference columns of a weighted `coxph()` or
+  `survreg()` model use its weights, in the standardized curves and in
+  the bootstrap. They ignored them. Integer weights under the model
+  variance are read as frequencies: a replicate draws the subjects they
+  count.
+
+* The bootstrap of these columns draws whole clusters when the table has
+  clustered standard errors, from `cluster` or from the clusters of the
+  model. It drew rows.
+
+* The bootstrap of these columns refits a `coxph()` model with its own
+  method for ties. It used Efron's.
+
+* `"n_events"` leaves the rows of weight 0 out of the events and totals
+  of a `glm()`, as `n` does.
+
+* `table_regression_uv()` gives a warning of the fitting function once
+  per table, with the models that raised it.
 
 * With `nested = TRUE`, the AICc row of fixest, Cox, and ordinal models
   shows the AICc, not its change, and ΔAICc no longer counts one
@@ -584,12 +758,27 @@ output may still change.
 
 * Fitted inside a function, a `gls()` model, or an `lme()` model with
   `keep.data = FALSE`, gives the same table as outside it. So do the AME
-  of a `gam()` model (marginaleffects 1.0.0 or later) and
-  `re_test = "lrt"` for `lme()` and glmmTMB models.
+  of a `gam()` model (marginaleffects 1.0.0 or later),
+  `re_test = "lrt"` for `lme()` and glmmTMB models, and the ICC of a
+  `glmer()` count model, whose row was left out.
 
 * `table_regression()` no longer fails on `se_type = "none"` under
   estimatr 2.1.0, or on a formula `cluster` when the fit used `subset`
   or a `coxph()` dropped incomplete rows.
+
+* A `cluster` vector with one value per row of the data is matched to
+  the rows the model kept when it dropped rows with missing values. It
+  was refused for its length. A `cluster` column name also works for a
+  `polr()` model whose non-integer weights sum to its number of rows.
+
+* The RMST and risk-difference columns work for a `coxph()` or
+  `survreg()` model fitted with `subset =`. They were refused.
+
+* A `polr()` model with frequency weights is refused under a
+  cluster-robust `vcov` with its reason and what to do, where the
+  message named a wrong length of `cluster`. A `cluster` vector given
+  with a `svyolr()` model is ignored with a warning, as for the other
+  survey-design fits.
 
 * `table_regression()` gives a clear error for `mlm`, `aov()`, `Rq()`,
   `Gls()`, `psm()`, `lrm.fit()`, and `stan_polr()` fits, mgcv models
