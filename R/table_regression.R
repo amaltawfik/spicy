@@ -1055,6 +1055,12 @@
 #'   again from the environment of the fit when the table is built: when
 #'   they have changed since (rows dropped, values recoded), the AME
 #'   cells of that model stay empty, with a warning.
+#'   When a numeric predictor enters the formula through a step
+#'   (`I(x <= c)`, `x > c`, [cut()], [findInterval()], [ifelse()]), the
+#'   prediction jumps at the threshold, where the slope is not defined:
+#'   under `"slope"` its AME cells stay empty, with a warning and a note.
+#'   `"unit"` gives the effect of one more unit, which is defined, and
+#'   coding the predictor in classes before the fit is the other remedy.
 #'   Ignored, with a warning, when no AME column is shown.
 #' @param ame_re What the AME of a mixed model does with the random
 #'   effects. `"marginal"`: each prediction is averaged over the normal
@@ -3511,6 +3517,10 @@ table_regression <- function(
   ame_re_before <- .ame_state$re
   .ame_state$re <- ame_re
   on.exit(.ame_state$re <- ame_re_before, add = TRUE)
+  # The predictors whose AME is left empty for a jump of the prediction
+  # (.ame_step_check()), gathered frame by frame for the note.
+  ame_step_before <- .ame_state$step
+  on.exit(.ame_state$step <- ame_step_before, add = TRUE)
   # The hypothesis of the term-level tests (`.partial_type_in_force()`,
   # R/regression_partial.R), likewise.
   partial_type_before <- .partial_state$type
@@ -3531,6 +3541,7 @@ table_regression <- function(
     }
   }
   for (i in seq_len(n_models)) {
+    .ame_state$step <- character()
     # The frame computes the variances (`R/vcov.R`): an estimator that
     # fails there is refused in the name of this function.
     frames[[i]] <- withCallingHandlers(
@@ -3565,6 +3576,7 @@ table_regression <- function(
     )
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
+    frames[[i]]$info$extras$ame_step <- .ame_state$step
     # The AME of a mixed model the note names (`ame_re`, resolved).
     frames[[i]]$info$extras$ame_re <- .ame_re_effective(
       models[[i]],

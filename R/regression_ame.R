@@ -151,17 +151,24 @@ extract_ame_rows <- function(
     return(empty_coefs_long())
   }
   newdata <- .ame_drop_empty_levels(fit, md)
+  # A predictor whose prediction jumps has no slope (.ame_guard_step()).
+  step_data <- newdata %||% md
   if (inherits(fit, "glm")) {
-    return(extract_ame_glm(
+    return(.ame_guard_step(
+      extract_ame_glm(
+        fit,
+        vc,
+        vcov_type,
+        cluster,
+        ci_level,
+        model_id,
+        outcome,
+        ame_type = ame_type,
+        newdata = newdata
+      ),
       fit,
-      vc,
-      vcov_type,
-      cluster,
-      ci_level,
-      model_id,
-      outcome,
-      ame_type = ame_type,
-      newdata = newdata
+      step_data,
+      ame_type
     ))
   }
 
@@ -196,7 +203,7 @@ extract_ame_rows <- function(
       if (nrow(rows) > 0L && !cr1s) {
         attr(rows, "ame_satterthwaite") <- TRUE
       }
-      return(rows)
+      return(.ame_guard_step(rows, fit, step_data, ame_type))
     }
     # Every lm formula has its contrast, so a failure here is
     # unexpected: Path B takes over, with a t-test on the residual
@@ -220,15 +227,20 @@ extract_ame_rows <- function(
     )
   }
   # Path B: marginaleffects with our vcov matrix + df-aware
-  extract_ame_marginaleffects(
+  .ame_guard_step(
+    extract_ame_marginaleffects(
+      fit,
+      vc,
+      vcov_type,
+      ci_level,
+      model_id,
+      outcome,
+      ame_type = ame_type,
+      newdata = newdata
+    ),
     fit,
-    vc,
-    vcov_type,
-    ci_level,
-    model_id,
-    outcome,
-    ame_type = ame_type,
-    newdata = newdata
+    step_data,
+    ame_type
   )
 }
 
@@ -1220,6 +1232,254 @@ extract_ame_glm <- function(
 }
 
 
+# ---- Guard: no average slope across a jump of the prediction ---------------
+
+# A numeric predictor that enters the model through a step (`I(x <= c)`,
+# `x > c`, cut(), findInterval(), ifelse()) makes the prediction jump at
+# the threshold. The slope dY/dX is not defined there, and the finite
+# difference of avg_slopes() gives a number that depends only on the rows
+# that fall on the threshold. Under `ame_type = "slope"`, the AME cells of
+# such a predictor are left empty, with a warning and a sentence of the
+# note (`note_ame_step`, read from `.ame_state$step`). The comparison of
+# "unit" and "sd" is defined and stays.
+
+# The calls through which a variable leaves the prediction continuous:
+# arithmetic, the smooth transforms and the splines of splines, rms and
+# mgcv. Any other call holding the variable sends it to the numerical test.
+.AME_SMOOTH_CALLS <- strsplit(
+  paste(
+    "+ - * / ^ ( I log log1p log2 log10 exp sqrt poly ns bs scale abs",
+    "pmin pmax offset rcs lsp pol s te ti t2"
+  ),
+  " ",
+  fixed = TRUE
+)[[1L]]
+
+# TRUE when every occurrence of `v` in the expression `e` sits bare or
+# inside calls of .AME_SMOOTH_CALLS (`splines::ns()` included).
+.ame_smooth_in <- function(e, v) {
+  if (!v %in% all.vars(e) || is.name(e)) {
+    return(TRUE)
+  }
+  fn <- e[[1L]]
+  if (is.call(fn) && identical(fn[[1L]], as.name("::"))) {
+    fn <- fn[[3L]]
+  }
+  is.name(fn) &&
+    as.character(fn) %in% .AME_SMOOTH_CALLS &&
+    all(vapply(as.list(e)[-1L], .ame_smooth_in, logical(1), v = v))
+}
+
+# Whether the prediction of `fit` (marginaleffects' predictions(), on the
+# scale avg_slopes() differentiates) jumps as `v` runs over its observed
+# range, the other variables at the values of five rows of `data`
+# (regularly spaced, no draw). The prediction is taken at the observed
+# values of `v` (at most 100, by quantiles); then each interval between
+# two neighbours is cut 6 times into 32 parts, keeping the part whose
+# change departs most from the mean change of the 32: the width falls
+# to 2^-30 (1e-9) of the first. Under a smooth prediction the change over
+# the last part tends to zero with its width (1/32 of the change before
+# it); across a jump it stays. A jump is a last change above 1e-6 of the
+# total variation of the prediction over the grid (and above 1e-9 of the
+# prediction, the rounding) that is more than half of the change before.
+# predictions() costs about 0.1 to 0.3 s a call whatever the rows: 7 calls.
+.ame_prediction_jumps <- function(fit, data, v) {
+  x <- data[[v]]
+  xs <- sort(unique(x[is.finite(x)]))
+  if (length(xs) > 100L) {
+    xs <- unique(stats::quantile(xs, seq(0, 1, length.out = 100L), type = 1))
+  }
+  rows <- unique(round(seq(1, nrow(data), length.out = min(5L, nrow(data)))))
+  nr <- length(rows)
+  # The predictions at `X` (a column of values of `v` per point, a row per
+  # row of `rows`): a row per row of `rows` and outcome category, category
+  # after category.
+  pred <- function(X) {
+    nd <- data[rep(rows, times = ncol(X)), , drop = FALSE]
+    nd[[v]] <- as.vector(X)
+    p <- marginaleffects::predictions(fit, newdata = nd, vcov = FALSE)
+    g <- if ("group" %in% names(p)) as.character(p$group) else ""
+    do.call(
+      rbind,
+      lapply(unique(g), function(lv) {
+        matrix(p$estimate[g == lv][order(p$rowid[g == lv])], nrow = nr)
+      })
+    )
+  }
+  k <- length(xs) - 1L
+  P <- pred(matrix(xs, nr, k + 1L, byrow = TRUE))
+  ng <- nrow(P) / nr
+  tv <- rowSums(abs(P[, -1L, drop = FALSE] - P[, -(k + 1L), drop = FALSE]))
+  floor <- 1e-9 * apply(abs(P), 1L, max)
+  lo <- matrix(xs[-(k + 1L)], nr, k, byrow = TRUE)
+  w <- matrix(diff(xs), nr, k, byrow = TRUE)
+  ends <- list(P[, -(k + 1L), drop = FALSE], P[, -1L, drop = FALSE])
+  for (it in 1:6) {
+    w <- w / 32
+    Q <- pred(do.call(cbind, lapply(1:31, function(m) lo + m * w)))
+    pts <- c(
+      ends[1L],
+      lapply(1:31, function(m) Q[, (m - 1L) * k + seq_len(k), drop = FALSE]),
+      ends[2L]
+    )
+    d <- simplify2array(lapply(1:32, function(m) pts[[m + 1L]] - pts[[m]]))
+    # The part whose change departs most from the mean change, relative
+    # to the variation of the prediction, in the category where it does.
+    dev <- abs(d - c(rowMeans(d, dims = 2L))) / tv
+    dev[!is.finite(dev)] <- 0
+    dev <- Reduce(
+      pmax,
+      lapply(seq_len(ng) - 1L, function(g) {
+        dev[g * nr + seq_len(nr), , , drop = FALSE]
+      })
+    )
+    q <- matrix(max.col(matrix(dev, ncol = 32L), "first"), nr, k)
+    lo <- lo + w * (q - 1)
+    qs <- q[rep_len(seq_len(nr), nr * ng), , drop = FALSE]
+    prev <- abs(ends[[2L]] - ends[[1L]])
+    for (m in 1:32) {
+      ends[[1L]][qs == m] <- pts[[m]][qs == m]
+      ends[[2L]][qs == m] <- pts[[m + 1L]][qs == m]
+    }
+  }
+  gap <- abs(ends[[2L]] - ends[[1L]])
+  any(gap > 1e-6 * tv & gap > floor & gap > 0.5 * prev, na.rm = TRUE)
+}
+
+# The numeric predictors of `fit` whose prediction jumps on `data`, under
+# `ame_type = "slope"`: only those that enter a term through a call
+# outside .AME_SMOOTH_CALLS are tested (.ame_prediction_jumps()), so a
+# model without such a call costs nothing. `data` NULL: the data of the
+# fit (.ame_model_data()). A test that fails leaves the
+# AME as it is. Each predictor found is named in a warning and recorded
+# for the note of the table being built (`.ame_state$step`).
+.ame_step_check <- function(
+  fit,
+  data,
+  ame_type = .ame_type_in_force(),
+  among = NULL
+) {
+  if (!identical(ame_type, "slope")) {
+    return(character())
+  }
+  tt <- tryCatch(
+    stats::delete.response(stats::terms(fit)),
+    error = function(e) NULL # nocov: the AME classes have terms
+  )
+  if (is.null(tt)) {
+    return(character()) # nocov
+  }
+  calls <- as.list(attr(tt, "variables"))[-1L]
+  vars <- Filter(
+    function(v) !all(vapply(calls, .ame_smooth_in, logical(1), v = v)),
+    all.vars(tt)
+  )
+  # `among`: the predictors that have a slope row. A variable inside
+  # factor(), strata() or cluster() has none, and is not tested.
+  if (!is.null(among)) {
+    vars <- intersect(vars, among)
+  }
+  if (length(vars) == 0L) {
+    return(character())
+  }
+  # The data, read here only for a model with such a call (a Bayesian fit).
+  data <- data %||% .ame_model_data(fit)
+  if (!is.data.frame(data)) {
+    return(character()) # nocov: the AME has been computed on these data
+  }
+  step <- Filter(
+    function(v) {
+      x <- data[[v]]
+      is.numeric(x) &&
+        length(unique(x[!is.na(x)])) > 2L &&
+        isTRUE(tryCatch(
+          suppressWarnings(suppressMessages(
+            .ame_prediction_jumps(fit, data, v)
+          )),
+          error = function(e) FALSE
+        ))
+    },
+    intersect(vars, names(data))
+  )
+  if (length(step) == 0L) {
+    return(character())
+  }
+  if (!is.null(.ame_state$step)) {
+    .ame_state$step <- union(.ame_state$step, step)
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "No AME for %s: the prediction of the model jumps at ",
+          "a threshold of %s, where the slope dY/dX is not defined."
+        ),
+        paste0("`", step, "`", collapse = ", "),
+        if (length(step) == 1L) "this predictor" else "each of them"
+      ),
+      "i" = paste0(
+        "Use `ame_type = \"unit\"` for the average effect of a one-unit ",
+        "increase, which is defined, or cut the predictor into classes ",
+        "before fitting the model."
+      ),
+      "i" = "The AME cells are left empty."
+    ),
+    class = "spicy_undefined_stat"
+  )
+  step
+}
+
+# The guard, on AME rows of either shape: the predictors that have a
+# slope row are tested (.ame_step_check()), and the cells of those whose
+# prediction jumps are emptied (.ame_blank_step()).
+.ame_guard_step <- function(rows, fit, data, ame_type) {
+  slope <- if (!is.null(rows$contrast)) {
+    rows$contrast %in% "dY/dX"
+  } else {
+    is.na(rows$factor_term %||% NA)
+  }
+  among <- unique(as.character(rows$term[slope]))
+  .ame_blank_step(rows, .ame_step_check(fit, data, ame_type, among))
+}
+
+# The AME rows of the predictors `step` emptied: the dY/dX rows of an
+# avg_slopes() table, or the numeric rows of the lm and glm route.
+.ame_blank_step <- function(rows, step) {
+  if (length(step) == 0L) {
+    return(rows)
+  }
+  # A marginaleffects table as a plain data frame; the long rows of the
+  # lm and glm route keep their attributes.
+  if (!identical(class(rows), "data.frame")) {
+    rows <- as.data.frame(rows)
+  }
+  hit <- rows$term %in% step
+  if (!is.null(rows$contrast)) {
+    hit <- hit & rows$contrast %in% "dY/dX"
+  }
+  if (!is.null(rows$factor_term)) {
+    hit <- hit & is.na(rows$factor_term)
+  }
+  cols <- intersect(
+    names(rows),
+    c(
+      "estimate",
+      "std.error",
+      "se",
+      "statistic",
+      "p.value",
+      "p_value",
+      "conf.low",
+      "conf.high",
+      "ci_low",
+      "ci_high"
+    )
+  )
+  rows[hit, cols] <- NA_real_
+  rows
+}
+
+
 # The AME of an lrm or a polr fit with an offset, whose predict() leaves
 # the offset out of a prediction on new data. Each row of the
 # avg_slopes() table `ame_table` (a predictor, its contrast, an outcome
@@ -1938,6 +2198,8 @@ extract_ame_glm <- function(
       hdi = hdi,
       ame_type = ame_type
     )
+    step_fit <- fit
+    step_data <- NULL
   } else {
     # `vc` is the robust coefficient vcov requested for this fit (HC* / CR*).
     # Passing it to avg_slopes() makes the AME standard errors / CIs / p-values
@@ -2015,6 +2277,9 @@ extract_ame_glm <- function(
         return(NULL)
       }
     }
+    # The model and the data a jump of the prediction is sought on.
+    step_fit <- fit_ame
+    step_data <- newdata %||% if (is.null(design_in)) md
     # The parts of the marginal prediction, with the joint covariance of
     # the fixed effects and the variance parameters (`vc` when robust).
     re_parts <- if (identical(ame_re, "marginal")) .ame_re_parts(fit, vc)
@@ -2155,6 +2420,8 @@ extract_ame_glm <- function(
   if (nrow(ame_table) == 0L) {
     return(NULL)
   }
+  # A predictor whose prediction jumps has no slope (.ame_guard_step()).
+  ame_table <- .ame_guard_step(ame_table, step_fit, step_data, ame_type)
 
   factor_meta <- tryCatch(detect_factor_term_meta(fit), error = function(e) {
     list()

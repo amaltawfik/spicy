@@ -1,0 +1,250 @@
+# A numeric predictor that enters the formula through a step (`I(x <= c)`,
+# `x > c`, cut(), findInterval(), ifelse()) makes the prediction jump at
+# the threshold: its average slope is not defined, and under
+# `ame_type = "slope"` its AME cells stay empty, with a warning and a note
+# (.ame_step_check(), R/regression_ame.R). A continuous prediction (a
+# hinge, pmax(), a spline, a transform, an interaction, a threshold beyond
+# the data) keeps the slope of marginaleffects::avg_slopes().
+
+# Invented data: x on a grid of halves, 12 rows on the threshold 5.
+step_data <- function(n = 240L, seed = 20261212L) {
+  set.seed(seed)
+  d <- data.frame(
+    x = sample(seq(0, 10, by = 0.5), n, replace = TRUE),
+    z = stats::rnorm(n),
+    g = factor(rep(sprintf("g%02d", 1:12), length.out = n))
+  )
+  d$x[1:12] <- 5
+  u <- stats::rnorm(12, 0, 0.5)[d$g]
+  d$y <- 1 + 0.3 * d$x + 0.8 * (d$x > 5) + 0.5 * d$z + u + stats::rnorm(n)
+  d$yb <- stats::rbinom(n, 1, stats::plogis(-1.5 + 0.2 * d$x + 0.8 * (d$x > 5)))
+  d$yo <- cut(
+    d$y,
+    stats::quantile(d$y, c(0, 1 / 3, 2 / 3, 1)),
+    include.lowest = TRUE,
+    labels = c("lo", "mid", "hi"),
+    ordered_result = TRUE
+  )
+  d$w <- stats::runif(n, 0.5, 2)
+  d
+}
+
+# The table of `fit` with its AME columns: the AME rows, the note and the
+# number of warnings of the guard (muffled; any other warning leaks).
+step_tab <- function(fit, ...) {
+  n_warn <- 0L
+  tab <- withCallingHandlers(
+    table_regression(
+      fit,
+      show_columns = c("b", "ame", "ame_se", "ame_ci", "ame_p"),
+      ...
+    ),
+    spicy_undefined_stat = function(w) {
+      n_warn <<- n_warn + 1L
+      invokeRestart("muffleWarning")
+    }
+  )
+  long <- attr(tab, "spicy_long")
+  list(
+    ame = long[
+      long$estimate_type == "ame" & !long$is_reference,
+      ,
+      drop = FALSE
+    ],
+    note = paste(attr(tab, "note"), collapse = " "),
+    n_warn = n_warn
+  )
+}
+
+step_cols <- c("estimate", "se", "ci_low", "ci_high", "p_value")
+
+expect_step_blank <- function(res, var = "x") {
+  rows <- res$ame[grepl(paste0("(^|: )", var, "$"), res$ame$term), step_cols]
+  expect_gt(nrow(rows), 0L)
+  expect_true(all(is.na(as.matrix(rows))))
+  expect_identical(res$n_warn, 1L)
+  expect_match(
+    res$note,
+    "AME not shown for a predictor modeled with a threshold",
+    fixed = TRUE
+  )
+}
+
+expect_slope_kept <- function(res, fit, var = "x", tol = 1e-7) {
+  me <- suppressWarnings(marginaleffects::avg_slopes(fit, variables = var))
+  got <- res$ame[res$ame$term == var, , drop = FALSE]
+  expect_equal(got$estimate, me$estimate, tolerance = tol)
+  expect_equal(got$se, me$std.error, tolerance = 1e-5)
+  expect_identical(res$n_warn, 0L)
+  expect_no_match(res$note, "modeled with a threshold", fixed = TRUE)
+}
+
+test_that("a step in the formula empties the AME of the predictor (lm)", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- step_data()
+  forms <- list(
+    y ~ x + I(x <= 5) + z,
+    y ~ (x > 5) + z,
+    y ~ cut(x, c(-1, 5, 11)) + z,
+    y ~ findInterval(x, 5) + z,
+    y ~ x + ifelse(x > 5, 1, 0) + z
+  )
+  for (f in forms) {
+    fit <- lm(f, data = d)
+    res <- step_tab(fit)
+    expect_step_blank(res)
+    # The other predictor keeps its slope.
+    me <- marginaleffects::avg_slopes(fit, variables = "z")
+    expect_equal(
+      res$ame$estimate[res$ame$term == "z"],
+      me$estimate,
+      tolerance = 1e-7
+    )
+  }
+})
+
+test_that("one warning names every predictor of a model with two steps", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- step_data()
+  fit <- lm(y ~ x + I(x <= 5) + z + I(z > 0), data = d)
+  expect_warning(
+    table_regression(fit, show_columns = c("b", "ame")),
+    "No AME for `x`, `z`.*each of them",
+    class = "spicy_undefined_stat"
+  )
+})
+
+test_that("a continuous prediction keeps the slope of avg_slopes()", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("splines")
+  d <- step_data()
+  forms <- list(
+    y ~ x + I((x - 5) * (x > 5)) + z,
+    y ~ x + pmax(x - 5, 0) + z,
+    y ~ poly(x, 2) + z,
+    y ~ splines::ns(x, 3) + z,
+    y ~ log(x + 1) + z,
+    y ~ x * z
+  )
+  for (f in forms) {
+    fit <- lm(f, data = d)
+    expect_slope_kept(step_tab(fit), fit)
+  }
+  # A threshold beyond the observed values: no jump on the data.
+  fit <- lm(y ~ x + ifelse(x > 20, 0, z), data = d)
+  expect_slope_kept(step_tab(fit), fit)
+  fit <- glm(yb ~ x + ifelse(x > 20, 0, z), family = binomial, data = d)
+  expect_slope_kept(step_tab(fit), fit)
+})
+
+test_that("the guard covers the glm, the cluster-robust lm and two models", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("clubSandwich")
+  d <- step_data()
+  g1 <- glm(yb ~ x + I(x <= 5) + z, family = binomial, data = d)
+  expect_step_blank(step_tab(g1))
+  # The closed-form contrast of an lm under CR2.
+  l1 <- lm(y ~ x + I(x <= 5) + z, data = d)
+  res <- step_tab(l1, vcov = "CR2", cluster = d$g)
+  expect_step_blank(res)
+  expect_false(all(is.na(res$ame$estimate[res$ame$term == "z"])))
+  # Two models: the step model loses its slope, the other keeps it.
+  g2 <- glm(yb ~ x + z, family = binomial, data = d)
+  res <- step_tab(list(g1, g2))
+  a <- res$ame[res$ame$term == "x", , drop = FALSE]
+  expect_identical(nrow(a), 2L)
+  expect_true(is.na(a$estimate[1L]))
+  expect_equal(
+    a$estimate[2L],
+    marginaleffects::avg_slopes(g2, variables = "x")$estimate,
+    tolerance = 1e-7
+  )
+  expect_identical(res$n_warn, 1L)
+  expect_match(res$note, "modeled with a threshold", fixed = TRUE)
+})
+
+test_that("ame_type = \"unit\" keeps the comparison of avg_comparisons()", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- step_data()
+  fit <- glm(yb ~ x + I(x <= 5) + z, family = binomial, data = d)
+  res <- step_tab(fit, ame_type = "unit")
+  me <- marginaleffects::avg_comparisons(
+    fit,
+    variables = list(x = function(x) data.frame(lo = x, hi = x + 1))
+  )
+  got <- res$ame[res$ame$term == "x", , drop = FALSE]
+  expect_equal(got$estimate, me$estimate, tolerance = 1e-7)
+  expect_equal(got$se, me$std.error, tolerance = 1e-5)
+  expect_identical(res$n_warn, 0L)
+  expect_no_match(res$note, "modeled with a threshold", fixed = TRUE)
+})
+
+test_that("the mixed, ordinal, multinomial and survey routes", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("survey")
+  d <- step_data()
+  m <- lme4::lmer(y ~ x + I(x <= 5) + z + (1 | g), data = d)
+  expect_step_blank(step_tab(m, ame_re = "conditional"))
+  expect_step_blank(step_tab(m, ame_re = "marginal"))
+  mg <- lme4::lmer(y ~ x + pmax(x - 5, 0) + z + (1 | g), data = d)
+  expect_slope_kept(step_tab(mg, ame_re = "conditional"), mg)
+  # One AME per category, all empty.
+  p <- MASS::polr(yo ~ x + I(x <= 5) + z, data = d, Hess = TRUE)
+  res <- step_tab(p)
+  expect_step_blank(res)
+  expect_identical(sum(res$ame$term == "x"), 3L)
+  # The multinomial AME, one row per category.
+  mn <- nnet::multinom(yo ~ x + I(x <= 5) + z, data = d, trace = FALSE)
+  res <- step_tab(mn)
+  expect_step_blank(res)
+  expect_identical(sum(grepl("(^|: )x$", res$ame$term)), 3L)
+  expect_false(anyNA(res$ame$estimate[grepl("(^|: )z$", res$ame$term)]))
+  des <- survey::svydesign(ids = ~1, weights = ~w, data = d)
+  s <- survey::svyglm(
+    yb ~ x + I(x <= 5) + z,
+    design = des,
+    family = quasibinomial()
+  )
+  expect_step_blank(step_tab(s))
+})
+
+test_that("the note is French in a French table", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  withr::local_options(spicy.language = "fr")
+  d <- step_data()
+  fit <- lm(y ~ x + I(x <= 5) + z, data = d)
+  res <- suppressWarnings(step_tab(fit))
+  expect_match(
+    res$note,
+    "AME non rapporté pour un prédicteur modélisé avec un seuil",
+    fixed = TRUE
+  )
+})
+
+test_that("a test that fails leaves the AME as it is", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  local_mocked_bindings(.ame_prediction_jumps = function(...) stop("boom"))
+  d <- step_data()
+  fit <- lm(y ~ x + I(x <= 5) + z, data = d)
+  res <- step_tab(fit)
+  expect_false(anyNA(res$ame$estimate[res$ame$term == "x"]))
+  expect_identical(res$n_warn, 0L)
+})

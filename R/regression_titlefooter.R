@@ -876,6 +876,17 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (tobit) {
     out <- c(out, spicy_str("note_ame_tobit"))
   }
+  # A predictor whose prediction jumps has its AME cells empty
+  # (.ame_step_check()).
+  if (
+    any(vapply(
+      frames,
+      function(f) length(f$info$extras$ame_step) > 0L,
+      logical(1)
+    ))
+  ) {
+    out <- c(out, spicy_str("note_ame_step"))
+  }
   # The quantity the AME of a mixed model is (`ame_re`, .ame_mixed_kind()):
   # said once for the table when its mixed models agree, by model
   # otherwise, and by model as well when a mixed model of the table has

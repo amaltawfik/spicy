@@ -341,6 +341,12 @@ The AME is averaged over the data the model was fitted on, read
 again from the environment of the fit when the table is built: when
 they have changed since (rows dropped, values recoded), the AME
 cells of that model stay empty, with a warning.
+When a numeric predictor enters the formula through a step
+(\code{I(x <= c)}, \code{x > c}, \code{\link[=cut]{cut()}}, \code{\link[=findInterval]{findInterval()}}, \code{\link[=ifelse]{ifelse()}}), the
+prediction jumps at the threshold, where the slope is not defined:
+under \code{"slope"} its AME cells stay empty, with a warning and a note.
+\code{"unit"} gives the effect of one more unit, which is defined, and
+coding the predictor in classes before the fit is the other remedy.
 Ignored, with a warning, when no AME column is shown.}
 
 \item{ame_re}{What the AME of a mixed model does with the random
