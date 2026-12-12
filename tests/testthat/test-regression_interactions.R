@@ -537,7 +537,12 @@ test_that("haven labels name the parts; rms splines and selection keep their nam
   d$sel <- stats::rbinom(n, 1, stats::plogis(0.5 + d$x)) == 1
   d$ys <- d$x + stats::rnorm(n)
   ss <- sampleSelection::selection(sel ~ z * g, ys ~ x * g, data = d)
-  out <- .ix_rows(table_regression(ss))
+  # The fit stops on maxLik's code 3, which the table discloses.
+  expect_warning(
+    tab <- table_regression(ss),
+    class = "spicy_nonconvergence"
+  )
+  out <- .ix_rows(tab)
   expect_true("x:gb" %in% out)
   expect_false(any(grepl("\u00D7", out, fixed = TRUE)))
 })

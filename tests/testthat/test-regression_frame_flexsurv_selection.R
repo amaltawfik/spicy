@@ -432,7 +432,10 @@ test_that("p_adjust leaves the intercepts of the two equations out", {
   m <- nnet::multinom(
     Species ~ Sepal.Length + Sepal.Width,
     data = iris,
-    trace = FALSE
+    trace = FALSE,
+    # Converged: at the default maxit = 100 the fit stops on its
+    # iteration limit, which the table now discloses.
+    maxit = 1000
   )
   expect_match(
     attr(table_regression(m, p_adjust = "holm"), "note"),

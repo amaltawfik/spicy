@@ -663,6 +663,12 @@
   # through here -- it passes verbatim.
   note_nonconvergence_hessian = "non-positive-definite Hessian matrix",
   note_nonconvergence_code = "optimizer returned code %s",
+  # The verdicts the other classes keep (R/regression_convergence.R): an
+  # iteration limit, a gradient that is not zero where the search
+  # stopped, or a plain flag that says the algorithm did not converge.
+  note_nonconvergence_iterations = "iteration limit reached",
+  note_nonconvergence_gradient = "non-zero gradient at the stopping point",
+  note_nonconvergence_flag = "fitting algorithm did not converge",
   # The joiner of those diagnoses inside the hole.
   note_nonconvergence_sep = "; ",
   # Why the ICC row is missing from a mixed-effects table. No hole: the

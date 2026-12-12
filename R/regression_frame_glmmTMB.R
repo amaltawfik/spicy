@@ -102,7 +102,7 @@ as_regression_frame.glmmTMB <- function(
   # standardization, the null-LRT refit) keep their own voice. The
   # classed warning itself, raised inside .glmmTMB_info(), passes
   # through either way.
-  .mute_glmmTMB_nan_warnings(.glmmTMB_is_nonconverged(fit), {
+  .mute_nan_warnings(.is_nonconverged(fit), {
     coefs <- .glmmTMB_coefs(fit, ci_level = ci_level)
     # CR0 / CR1: glmmTMB's own cluster sandwich (R/vcov_glmmTMB.R), CR1
     # scaled by G/(G-1), computed ONCE -- every cluster retapes the TMB
@@ -189,45 +189,6 @@ as_regression_frame.glmmTMB <- function(
 
 
 # ---- Internal helpers -----------------------------------------------------
-
-# Selectively muffle the anonymous "NaNs produced" warnings that
-# glmmTMB:::summary.glmmTMB and the Wald extractors raise on a fit whose
-# information matrix is not positive definite: sqrt() of a negative
-# variance, a ratio through zero. They restate, anonymously and in the
-# session's own locale, what the classed spicy_nonconvergence caveat
-# already says precisely; muting them BY MESSAGE keeps every other
-# warning flowing -- the classed caveat included. This is not blanket
-# suppression: the message is matched against base R's own string in the
-# active locale (gettext), so it fires under an English or a translated
-# session alike, and any warning that is not that exact string passes
-# straight through.
-#
-# `active` narrows it further: the caller mutes only where the noise is
-# expected (the non-converged fit), and `expr` is evaluated untouched
-# otherwise -- a mute that is never armed cannot swallow anything.
-.mute_glmmTMB_nan_warnings <- function(active, expr) {
-  if (!isTRUE(active)) {
-    return(expr)
-  }
-  nan_msgs <- unique(c("NaNs produced", gettext("NaNs produced", domain = "R")))
-  withCallingHandlers(
-    expr,
-    warning = function(w) {
-      # The restart exists for a warning signaled by warning() itself,
-      # but not for one delivered through some other condition path;
-      # invoking a restart that is not established would error, turning
-      # a muted nuisance into a failed build.
-      if (
-        conditionMessage(w) %in%
-          nan_msgs &&
-          !is.null(findRestart("muffleWarning"))
-      ) {
-        invokeRestart("muffleWarning")
-      }
-    }
-  )
-}
-
 
 .check_glmmTMB_available <- function() {
   .spicy_require("glmmTMB", "A glmmTMB fit")
@@ -389,9 +350,16 @@ as_regression_frame.glmmTMB <- function(
   # the note what it says.
   problems <- .glmmTMB_convergence_problems(fit)
   nonconverged <- length(problems) > 0L
-  convergence_note <- .glmmTMB_convergence_note(problems)
+  convergence_note <- .convergence_note(problems)
   if (nonconverged) {
-    .warn_glmmTMB_nonconvergence(problems, dv)
+    .warn_nonconvergence(
+      problems,
+      dv,
+      hint = paste0(
+        " See `help(\"diagnose\", package = \"glmmTMB\")` and ",
+        "`vignette(\"troubleshooting\", package = \"glmmTMB\")`."
+      )
+    )
   }
 
   # glmmTMB does not export ngrps(); pull per-grouping-factor counts
@@ -558,7 +526,7 @@ as_regression_frame.glmmTMB <- function(
     # model-level, not per-coefficient.
     has_singular = .glmmTMB_is_singular(fit),
     singular_terms = character(0),
-    # Non-converged fit (see .glmmTMB_convergence_note): NULL, and so
+    # Non-converged fit (see .convergence_note): NULL, and so
     # invisible, for a clean fit. Same extras slot -- and the same footer
     # builder -- as the Bayesian sampler-diagnostics note. Computed once
     # above (the warning is raised there); reused here.
@@ -1071,6 +1039,10 @@ as_regression_frame.glmmTMB <- function(
 # because a condition is read by developers and quoted in bug reports
 # (dev/i18n_string_census.md section 6). The engine's own message is
 # DATA either way and passes through verbatim.
+#
+# This is the glmmTMB branch of the shared detector,
+# .convergence_problems() (R/regression_convergence.R), which builds the
+# note and raises the warning for every class.
 .glmmTMB_convergence_problems <- function(fit) {
   problems <- list()
 
@@ -1095,91 +1067,6 @@ as_regression_frame.glmmTMB <- function(
   }
 
   problems
-}
-
-
-# The words for a list of problem records, joined the way the note joins
-# them. `translated = TRUE` resolves through `spicy_str()` and so follows
-# `spicy.language`; `FALSE` reads the registry's English defaults
-# directly, for the condition, which stays English in every locale.
-# One code path either way, so the two vocabularies cannot say different
-# things about the same flag.
-.glmmTMB_problem_text <- function(problems, translated = TRUE) {
-  lookup <- function(key) {
-    if (translated) spicy_str(key) else unname(.spicy_strings[[key]])
-  }
-  vapply(
-    problems,
-    function(p) {
-      switch(
-        p$kind,
-        engine_message = p$value,
-        code = sprintf(lookup("note_nonconvergence_code"), p$value),
-        hessian = lookup("note_nonconvergence_hessian")
-      )
-    },
-    character(1)
-  )
-}
-
-
-# The verdict alone, side-effect free.
-.glmmTMB_is_nonconverged <- function(fit) {
-  length(.glmmTMB_convergence_problems(fit)) > 0L
-}
-
-
-# The footer note for a list of problem records. PURE: it builds a
-# string and returns it, and NULL when there is nothing to report.
-#
-# It used to raise the classed warning as well, so calling the builder
-# WAS signaling the condition. That held together only because the
-# frame happened to call it exactly once and reused the value; any
-# second caller -- a future engine, a test asking what the note says, a
-# re-render -- would have raised a second warning by asking a question.
-# Construction and signaling are separate now, and the emission site
-# below is the one place that signals.
-.glmmTMB_convergence_note <- function(problems) {
-  if (length(problems) == 0L) {
-    return(NULL)
-  }
-  spicy_fmt(
-    "note_nonconvergence",
-    paste(
-      .glmmTMB_problem_text(problems),
-      collapse = spicy_str("note_nonconvergence_sep")
-    )
-  )
-}
-
-
-# The signal. English throughout: a condition is read by developers and
-# quoted in bug reports, so it does not follow `spicy.language` even
-# though the note it accompanies does.
-.warn_glmmTMB_nonconvergence <- function(problems, dv = NA_character_) {
-  spicy_warn(
-    c(
-      sprintf(
-        "Model convergence problem (outcome: %s) -- %s",
-        if (is.character(dv) && length(dv) == 1L && !is.na(dv)) {
-          dv
-        } else {
-          "unknown" # nocov
-        },
-        paste(
-          .glmmTMB_problem_text(problems, translated = FALSE),
-          collapse = "; "
-        )
-      ),
-      "i" = paste0(
-        "The table reports what the object holds. See ",
-        "`help(\"diagnose\", package = \"glmmTMB\")` and ",
-        "`vignette(\"troubleshooting\", package = \"glmmTMB\")`."
-      )
-    ),
-    class = c("spicy_nonconvergence", "spicy_caveat")
-  )
-  invisible(NULL)
 }
 
 

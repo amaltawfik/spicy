@@ -136,9 +136,13 @@ test_that("start-stop (counting-process) fits refuse the n_events column", {
   fit <- suppressWarnings(
     survival::coxph(survival::Surv(t1, t2, ev) ~ x, data = d3)
   )
-  expect_error(
-    table_regression(fit, show_columns = c("b", "n_events")),
-    class = "spicy_invalid_input"
+  # The table discloses that non-convergence before it refuses.
+  suppressWarnings(
+    expect_error(
+      table_regression(fit, show_columns = c("b", "n_events")),
+      class = "spicy_invalid_input"
+    ),
+    classes = "spicy_nonconvergence"
   )
 })
 

@@ -4,6 +4,12 @@
 # a term across outcomes).
 # ---------------------------------------------------------------------------
 
+# The fit stops at nnet's iteration limit (maxit = 100), which the table
+# discloses: these tests read its layout, not that caveat.
+.tab_oc <- function(...) {
+  suppressWarnings(table_regression(...), classes = "spicy_nonconvergence")
+}
+
 .fit_multinom_iris_oc <- function() {
   skip_if_not_installed("nnet")
   nnet::multinom(
@@ -40,7 +46,7 @@ test_that("multi-model multinom body shows grouped rows with outcome", {
   fit <- .fit_multinom_iris_oc()
   fit0 <- nnet::multinom(Species ~ Sepal.Length, data = iris, trace = FALSE)
   combined <- paste(
-    capture.output(print(table_regression(list(fit0, fit)))),
+    capture.output(print(.tab_oc(list(fit0, fit)))),
     collapse = "\n"
   )
   # Predictor section headers
@@ -48,7 +54,7 @@ test_that("multi-model multinom body shows grouped rows with outcome", {
   expect_match(combined, "Sepal.Length:", fixed = TRUE)
   expect_match(combined, "Sepal.Width:", fixed = TRUE)
   # Under each header, a row per outcome category, named by it alone.
-  shown <- trimws(table_regression(list(fit0, fit))$Variable)
+  shown <- trimws(.tab_oc(list(fit0, fit))$Variable)
   expect_identical(
     shown[which(shown == "(Intercept):") + 1:2],
     c("versicolor", "virginica")
@@ -100,7 +106,7 @@ test_that("a multinomial row beside other models names its category alone", {
 test_that("multinom shows DIFFERENT estimates for the two outcomes", {
   fit <- .fit_multinom_iris_oc()
   combined <- paste(
-    capture.output(print(table_regression(fit))),
+    capture.output(print(.tab_oc(fit))),
     collapse = "\n"
   )
   # versicolor intercept is -92.10; virginica intercept is -105.10 --

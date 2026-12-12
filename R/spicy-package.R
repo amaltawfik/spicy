@@ -416,10 +416,10 @@
 #'         predictive-accuracy diagnostics miss their targets
 #'         (R-hat, ESS, divergences, E-BFMI, Pareto k, p_waic).
 #'       \item \code{spicy_nonconvergence} -- signaled together with
-#'         \code{spicy_caveat} when the fitting engine reports that
-#'         its optimizer did not converge. The table still shows the
-#'         numbers the model object holds, and a footer note says
-#'         what they are worth.
+#'         \code{spicy_caveat} when the fitted object records that its
+#'         optimizer did not converge, for any class whose object keeps
+#'         such a verdict. The table still shows the numbers the model
+#'         object holds, and a footer note says what they are worth.
 #'       \item \code{spicy_ame_re_precision} -- the marginal AME of a
 #'         mixed model (`ame_re` of [table_regression()]) reached its
 #'         largest number of quadrature nodes short of the precision

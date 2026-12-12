@@ -1,0 +1,320 @@
+# ---------------------------------------------------------------------------
+# Non-convergence disclosure, for every class whose fitted object keeps a
+# verdict of convergence.
+#
+# A fit that stopped before converging prints in full, and its numbers
+# look like any other. When the object says so, the table carries a
+# footer note (`note_nonconvergence`) and the build raises one classed
+# warning (spicy_nonconvergence, under spicy_caveat). The estimates
+# still print: they are what the object holds, and the note says what
+# they are worth.
+#
+# The verdict is READ from the object, never recomputed: no refit, no
+# second run of the optimizer. Each branch below names the engine
+# function that writes the field and the warning it raises at fit time;
+# each was checked against a converged fit and one capped at its
+# iteration limit (tests/testthat/test-nonconvergence_note.R).
+#
+# Classes with no trace in the object, and so no detection:
+#   * survreg (and AER's tobit): survreg.fit() warns "Ran out of
+#     iterations" from fit$flag, which is not kept; fit$iter equals the
+#     cap both for a fit that converged on its last iteration and for one
+#     that did not, and the control is not stored.
+#   * coxph without (start, stop] data, and rms::cph: coxph.fit() warns
+#     from coxfit$flag == 1000, not kept (agreg.fit() keeps it, below).
+#   * nlme's lme and gls: lme.formula() warns under returnObject = TRUE
+#     but keeps neither optRes nor the iteration count; gls() stops.
+#   * rms::lrm: a failed lrm.fit() returns list(fail = TRUE), no fit.
+#   * logistf's profile-likelihood limits: the cap they are compared
+#     against (plcontrol$maxit) is not stored on the object.
+#   * The closed-form fits (lm, ols, ivreg, rq, lm_robust, iv_robust).
+# ---------------------------------------------------------------------------
+
+# A problem record: the `kind` of the verdict, and the datum it carries.
+.conv_problem <- function(kind, value = NULL) {
+  list(kind = kind, value = value)
+}
+
+# The records for optimizer return codes: `ok` are the codes of a
+# converged fit, `iter` those of an iteration limit; any other code is
+# reported as itself.
+.optim_code_problems <- function(code, ok = 0L, iter = 1L) {
+  code <- code[!is.na(code)]
+  lapply(unique(code[!code %in% ok]), function(cd) {
+    if (cd %in% iter) {
+      .conv_problem("iterations")
+    } else {
+      .conv_problem("code", as.character(cd))
+    }
+  })
+}
+
+# The shared detector: the list of problem records for `fit`, empty for
+# a converged fit or a class that keeps no verdict. Pure field reads.
+# An object shaped otherwise than the one read here (another version of
+# its engine) gives no verdict: the disclosure never fails a table that
+# builds without it.
+.convergence_problems <- function(fit) {
+  unique(tryCatch(.read_convergence_fields(fit), error = function(e) NULL))
+}
+
+# The field reads, one branch per class.
+.read_convergence_fields <- function(fit) {
+  if (inherits(fit, "glmmTMB")) {
+    .glmmTMB_convergence_problems(fit)
+  } else if (inherits(fit, "merMod")) {
+    # lme4::optwrap() warns "convergence code %d from <optimizer>" and
+    # keeps it in @optinfo$conv$opt; lme4::checkConv() warns and keeps
+    # its own code in @optinfo$conv$lme4$code: -1, -2 and -5 for the
+    # gradient, -3, -4 and -6 for the Hessian (lme4:::checkHess()). A
+    # singular fit returns from checkConv() with messages and no code,
+    # and positive codes are the "nearly unidentifiable" advisories:
+    # neither is a failure to converge.
+    cv <- fit@optinfo$conv
+    lc <- cv$lme4$code
+    c(
+      .optim_code_problems(cv$opt, iter = integer(0)),
+      if (any(lc %in% c(-1L, -2L, -5L))) list(.conv_problem("gradient")),
+      if (any(lc %in% c(-3L, -4L, -6L))) list(.conv_problem("hessian"))
+    )
+  } else if (inherits(fit, "clm")) {
+    # ordinal:::conv.check() keeps fit$convergence$code: -1 when the
+    # gradient is not zero, -2 for a degenerate Hessian, -3 for
+    # thresholds out of order; positive codes are identifiability
+    # advisories. clm() warns from it.
+    cd <- fit$convergence$code
+    c(
+      if (any(cd == -1L)) list(.conv_problem("gradient")),
+      if (any(cd == -2L)) list(.conv_problem("hessian")),
+      if (any(cd < -2L)) list(.conv_problem("flag"))
+    )
+  } else if (inherits(fit, "clmm")) {
+    # ordinal:::clmm.fit.env() keeps the nlminb() result in fit$optRes,
+    # whose convergence is 0 or 1.
+    if (isTRUE(fit$optRes$convergence != 0)) list(.conv_problem("flag"))
+  } else if (inherits(fit, c("polr", "svyolr", "flexsurvreg"))) {
+    # optim()'s code, kept as fit$convergence by MASS::polr() and
+    # survey:::svyolr.survey.design2(), and in fit$opt by
+    # flexsurv::flexsurvreg(). None of the three warns.
+    .optim_code_problems(fit$convergence %||% fit$opt$convergence)
+  } else if (inherits(fit, "multinom")) {
+    # nnet::nnet.default() keeps the ifail of its optimizer as
+    # fit$convergence: 1 when maxit is reached. multinom() does not warn.
+    .optim_code_problems(fit$convergence)
+  } else if (inherits(fit, c("hurdle", "zeroinfl"))) {
+    # pscl::hurdle() and zeroinfl() warn "optimization failed to
+    # converge" from optim()'s code, kept in fit$optim (one per part for
+    # a hurdle fitted separately). `[[` and not `$`: optim()'s `counts`
+    # would answer to `$count`.
+    o <- fit$optim
+    .optim_code_problems(c(
+      o[["convergence"]],
+      o[["count"]][["convergence"]],
+      o[["zero"]][["convergence"]]
+    ))
+  } else if (inherits(fit, "selection")) {
+    # maxLik keeps its return code in fit$code (maxLik::returnCode()):
+    # 1, 2 and 8 end a Newton-type search, 4 is its iteration limit
+    # (maxLik:::maximMessage()); the optim()-based methods keep optim()'s
+    # code instead (maxLik:::maxOptim()). selection() does not warn.
+    if (grepl("^(BFGS|Nelder-Mead|SANN|CG) ", fit$type %||% "")) {
+      .optim_code_problems(fit$code)
+    } else {
+      .optim_code_problems(fit$code, ok = c(1L, 2L, 8L), iter = 4L)
+    }
+  } else if (inherits(fit, "mlogit")) {
+    # mlogit:::mlogit.optim() keeps fit$est.stat$code: 1 and 2 converged,
+    # 4 the iteration limit (mlogit:::print.est.stat()). No warning.
+    .optim_code_problems(fit$est.stat$code, ok = c(1L, 2L), iter = 4L)
+  } else if (inherits(fit, "logistf")) {
+    # logistf::logistf() warns "Maximum number of iterations for full
+    # model exceeded" when fit.full$iter >= control$maxit, and keeps both.
+    if (isTRUE(fit$iter[["full"]] >= fit$control$maxit)) {
+      list(.conv_problem("iterations"))
+    }
+  } else if (inherits(fit, "coxph")) {
+    # survival::agreg.fit() ((start, stop] data) warns "Ran out of
+    # iterations and did not converge" from flag[4], kept in
+    # fit$info["convergence"]. coxph.fit() keeps no flag (see above).
+    if (isTRUE(fit[["info"]]["convergence"] > 0)) {
+      list(.conv_problem("iterations"))
+    }
+  } else if (inherits(fit, "fixest")) {
+    # fixest:::feglm.fit() and feols() warn and set fit$convStatus to
+    # FALSE (iteration limit of the IRLS or of the demeaning, or varying
+    # slopes); a model without fixed effects has no convStatus.
+    if (isFALSE(fit$convStatus)) list(.conv_problem("flag"))
+  } else if (inherits(fit, "betareg")) {
+    # betareg::betareg.fit() warns "optimization failed to converge" and
+    # keeps fit$converged.
+    if (isFALSE(fit$converged)) list(.conv_problem("flag"))
+  } else if (inherits(fit, "rlm")) {
+    # MASS:::rlm.default() warns "'rlm' failed to converge in %d steps"
+    # and keeps fit$converged, FALSE only when maxit is reached.
+    if (isFALSE(fit$converged)) list(.conv_problem("iterations"))
+  } else if (inherits(fit, "nls")) {
+    # stats::nls() returns a non-converged fit under warnOnly = TRUE,
+    # with fit$convInfo$isConv FALSE.
+    if (isFALSE(fit$convInfo$isConv)) list(.conv_problem("flag"))
+  } else if (inherits(fit, "geeglm")) {
+    # geepack::geese.fit() keeps the error flag of its C routine in
+    # fit$geese$error, 1 when maxit is reached. No warning.
+    if (isTRUE(fit$geese$error != 0)) list(.conv_problem("flag"))
+  } else if (inherits(fit, "gam")) {
+    # mgcv::gam.fit3() keeps fit$converged for the penalized IRLS and
+    # warns "gam.fit3 algorithm did not converge"; mgcv:::newton() and
+    # bfgs() keep the outer verdict in fit$outer.info$conv ("full
+    # convergence", "iteration limit reached", "step failed") and warn.
+    oc <- fit$outer.info$conv
+    c(
+      if (isFALSE(fit$converged)) list(.conv_problem("flag")),
+      if (is.character(oc) && !identical(oc, "full convergence")) {
+        list(.conv_problem(
+          if (identical(oc, "iteration limit reached")) "iterations" else "flag"
+        ))
+      }
+    )
+  } else if (inherits(fit, "glm")) {
+    # stats::glm.fit() warns "algorithm did not converge" and keeps
+    # fit$converged; svyglm, rms::Glm and brglm2::brglmFit() keep the
+    # same field. MASS::glm.nb() adds fit$th.warn when the estimation of
+    # theta or the alternation reaches its iteration limit.
+    c(
+      if (isFALSE(fit$converged)) list(.conv_problem("flag")),
+      if (!is.null(fit$th.warn)) list(.conv_problem("iterations"))
+    )
+  }
+}
+
+# The verdict alone, side-effect free.
+.is_nonconverged <- function(fit) {
+  length(.convergence_problems(fit)) > 0L
+}
+
+
+# The words for a list of problem records, joined the way the note joins
+# them. `translated = TRUE` resolves through `spicy_str()` and so follows
+# `spicy.language`; `FALSE` reads the registry's English defaults
+# directly, for the condition, which stays English in every locale
+# (dev/i18n_string_census.md section 6). One code path either way, so
+# the two vocabularies cannot say different things about the same flag.
+# glmmTMB's own message is DATA and passes through verbatim.
+.convergence_problem_text <- function(problems, translated = TRUE) {
+  lookup <- function(key) {
+    if (translated) spicy_str(key) else unname(.spicy_strings[[key]])
+  }
+  vapply(
+    problems,
+    function(p) {
+      switch(
+        p$kind,
+        engine_message = p$value,
+        code = sprintf(lookup("note_nonconvergence_code"), p$value),
+        hessian = lookup("note_nonconvergence_hessian"),
+        iterations = lookup("note_nonconvergence_iterations"),
+        gradient = lookup("note_nonconvergence_gradient"),
+        flag = lookup("note_nonconvergence_flag")
+      )
+    },
+    character(1)
+  )
+}
+
+
+# The footer note for a list of problem records. PURE: it builds a
+# string and returns it, and NULL when there is nothing to report.
+# Construction and signaling are separate, so asking what the note says
+# never raises the warning.
+.convergence_note <- function(problems) {
+  if (length(problems) == 0L) {
+    return(NULL)
+  }
+  spicy_fmt(
+    "note_nonconvergence",
+    paste(
+      .convergence_problem_text(problems),
+      collapse = spicy_str("note_nonconvergence_sep")
+    )
+  )
+}
+
+
+# The signal. English throughout: a condition is read by developers and
+# quoted in bug reports, so it does not follow `spicy.language` even
+# though the note it accompanies does. `hint` is the engine's own
+# troubleshooting pointer, when it has one.
+.warn_nonconvergence <- function(
+  problems,
+  dv = NA_character_,
+  hint = NULL
+) {
+  spicy_warn(
+    c(
+      sprintf(
+        "Model convergence problem (outcome: %s) -- %s",
+        if (is.character(dv) && length(dv) == 1L && !is.na(dv)) {
+          dv
+        } else {
+          "unknown" # nocov
+        },
+        paste(
+          .convergence_problem_text(problems, translated = FALSE),
+          collapse = "; "
+        )
+      ),
+      "i" = paste0("The table reports what the object holds.", hint)
+    ),
+    class = c("spicy_nonconvergence", "spicy_caveat")
+  )
+  invisible(NULL)
+}
+
+
+# Called once per fit by the dispatch boundary: the note into the frame
+# and the warning, unless the class method already disclosed it (glmmTMB
+# does, for it blanks its fit statistics on the same verdict).
+.disclose_nonconvergence <- function(frame, problems) {
+  if (length(problems) == 0L || !is.null(frame$info$extras$convergence_note)) {
+    return(frame)
+  }
+  frame$info$extras$convergence_note <- .convergence_note(problems)
+  .warn_nonconvergence(problems, frame$info$dv)
+  frame
+}
+
+
+# Selectively muffle the anonymous "NaNs produced" warnings that a
+# summary() or a Wald extractor raises on a fit whose information matrix
+# is not positive definite: sqrt() of a negative variance, a ratio
+# through zero. They restate, anonymously and in the session's own
+# locale, what the classed spicy_nonconvergence caveat already says
+# precisely; muting them BY MESSAGE keeps every other warning flowing,
+# the classed caveat included. The message is matched against base R's
+# own string in the active locale (gettext), so it fires under an
+# English or a translated session alike.
+#
+# `active` narrows it further: the caller mutes only where the noise is
+# expected (a non-converged fit), and `expr` is evaluated untouched
+# otherwise -- a mute that is never armed cannot swallow anything.
+.mute_nan_warnings <- function(active, expr) {
+  if (!isTRUE(active)) {
+    return(expr)
+  }
+  nan_msgs <- unique(c("NaNs produced", gettext("NaNs produced", domain = "R")))
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      # The restart exists for a warning signaled by warning() itself,
+      # but not for one delivered through some other condition path;
+      # invoking a restart that is not established would error, turning
+      # a muted nuisance into a failed build.
+      if (
+        conditionMessage(w) %in%
+          nan_msgs &&
+          !is.null(findRestart("muffleWarning"))
+      ) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
+}

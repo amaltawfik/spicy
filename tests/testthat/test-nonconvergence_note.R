@@ -1,5 +1,6 @@
 # ---------------------------------------------------------------------------
-# Non-convergence disclosure for glmmTMB fits.
+# Non-convergence disclosure: glmmTMB fits (sections 1-7), then every
+# other class whose fitted object keeps a verdict (sections 8-10).
 #
 # A glmmTMB fit that stopped before converging keeps its STARTING values
 # (every coefficient at 1.00) and used to print them in full, in silence:
@@ -73,7 +74,7 @@ test_that("a non-converged glmmTMB carries a convergence note", {
 
   # No suppressWarnings: the builder is pure, and asking it what the
   # note says raises nothing.
-  note <- spicy:::.glmmTMB_convergence_note(
+  note <- spicy:::.convergence_note(
     spicy:::.glmmTMB_convergence_problems(fit)
   )
   expect_type(note, "character")
@@ -128,7 +129,7 @@ test_that("a non-converged glmmTMB raises spicy_nonconvergence", {
 
 test_that("a converged glmmTMB gets neither note nor warning", {
   fit <- .fit_glmmTMB_converged()
-  expect_null(spicy:::.glmmTMB_convergence_note(
+  expect_null(spicy:::.convergence_note(
     spicy:::.glmmTMB_convergence_problems(fit)
   ))
   expect_null(
@@ -310,7 +311,7 @@ test_that("the criterion returns records, not sentences", {
 test_that("the two spicy diagnoses resolve from the registry", {
   fit <- .fit_glmmTMB_nonconverged()
   problems <- spicy:::.glmmTMB_convergence_problems(fit)
-  txt <- spicy:::.glmmTMB_problem_text(problems)
+  txt <- spicy:::.convergence_problem_text(problems)
   expect_identical(
     txt,
     c(fit$fit$message, spicy:::spicy_str("note_nonconvergence_hessian"))
@@ -318,7 +319,7 @@ test_that("the two spicy diagnoses resolve from the registry", {
   # The code arm, which no fixture reaches (glmmTMB always carries a
   # message), formats the optimizer's return code into its own key.
   expect_identical(
-    spicy:::.glmmTMB_problem_text(list(list(kind = "code", value = "7"))),
+    spicy:::.convergence_problem_text(list(list(kind = "code", value = "7"))),
     sprintf(spicy:::spicy_str("note_nonconvergence_code"), "7")
   )
 })
@@ -374,19 +375,19 @@ test_that("building the note raises nothing, however often it is asked", {
   problems <- spicy:::.glmmTMB_convergence_problems(fit)
   seen <- .nc_conditions({
     for (i in 1:3) {
-      spicy:::.glmmTMB_convergence_note(problems)
+      spicy:::.convergence_note(problems)
     }
   })
   expect_length(seen, 0L)
   # And it still returns the note.
-  expect_type(spicy:::.glmmTMB_convergence_note(problems), "character")
+  expect_type(spicy:::.convergence_note(problems), "character")
 })
 
 test_that("the signal is its own function, and still classed", {
   fit <- .fit_glmmTMB_nonconverged()
   problems <- spicy:::.glmmTMB_convergence_problems(fit)
   seen <- .nc_conditions(
-    spicy:::.warn_glmmTMB_nonconvergence(problems, "Reaction")
+    spicy:::.warn_nonconvergence(problems, "Reaction")
   )
   expect_length(seen, 1L)
   expect_s3_class(seen[[1L]], "spicy_nonconvergence")
@@ -396,4 +397,544 @@ test_that("the signal is its own function, and still classed", {
     "Model convergence problem (outcome: Reaction)",
     fixed = TRUE
   )
+})
+
+
+# ---- 8. Every class that keeps a verdict -------------------------------
+#
+# The shared detector (R/regression_convergence.R) reads each class's own
+# field. For each class: the capped fit gives exactly one condition, the
+# classed one, and the note with spicy's words; its converged twin gives
+# no condition and no note.
+
+# The note the table must carry for the diagnoses `keys` (registry keys).
+.nc_expected <- function(keys) {
+  spicy:::spicy_fmt(
+    "note_nonconvergence",
+    paste(
+      vapply(keys, spicy:::spicy_str, character(1)),
+      collapse = spicy:::spicy_str("note_nonconvergence_sep")
+    )
+  )
+}
+
+.nc_render <- function(tab) {
+  paste(capture.output(print(tab)), collapse = "\n")
+}
+
+.nc_pair <- function(ok, nc, keys, note = .nc_expected(keys)) {
+  seen <- .nc_conditions(tab <- table_regression(nc))
+  expect_length(seen, 1L)
+  expect_s3_class(seen[[1L]], "spicy_nonconvergence")
+  expect_match(.nc_render(tab), note, fixed = TRUE)
+
+  seen <- .nc_conditions(tab <- table_regression(ok))
+  expect_length(seen, 0L)
+  expect_false(grepl(
+    "Model convergence problem",
+    .nc_render(tab),
+    fixed = TRUE
+  ))
+}
+
+# Fit quietly: the capped fits warn at fit time, which is not under test.
+.nc_quiet <- function(expr) suppressWarnings(suppressMessages(expr))
+
+test_that("glm, svyglm, rms::Glm and brglmFit read fit$converged", {
+  skip_on_cran()
+  .nc_pair(
+    glm(am ~ wt, binomial, mtcars),
+    .nc_quiet(glm(am ~ wt, binomial, mtcars, control = list(maxit = 1))),
+    "note_nonconvergence_flag"
+  )
+  skip_if_not_installed("survey")
+  des <- survey::svydesign(~1, data = mtcars, weights = ~1)
+  .nc_pair(
+    survey::svyglm(am ~ wt, des, family = quasibinomial()),
+    .nc_quiet(survey::svyglm(
+      am ~ wt,
+      des,
+      family = quasibinomial(),
+      control = list(maxit = 1)
+    )),
+    "note_nonconvergence_flag"
+  )
+  skip_if_not_installed("rms")
+  .nc_pair(
+    rms::Glm(am ~ wt, binomial, mtcars),
+    .nc_quiet(rms::Glm(
+      am ~ wt,
+      binomial,
+      mtcars,
+      control = glm.control(maxit = 1)
+    )),
+    "note_nonconvergence_flag"
+  )
+  skip_if_not_installed("brglm2")
+  .nc_pair(
+    glm(am ~ wt, binomial, mtcars, method = brglm2::brglmFit),
+    .nc_quiet(glm(
+      am ~ wt,
+      binomial,
+      mtcars,
+      method = brglm2::brglmFit,
+      control = list(maxit = 1)
+    )),
+    "note_nonconvergence_flag"
+  )
+})
+
+test_that("glm.nb reads fit$converged and fit$th.warn", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  .nc_pair(
+    MASS::glm.nb(Days ~ Sex + Age, MASS::quine),
+    .nc_quiet(MASS::glm.nb(
+      Days ~ Sex + Age,
+      MASS::quine,
+      control = glm.control(maxit = 2)
+    )),
+    c("note_nonconvergence_flag", "note_nonconvergence_iterations")
+  )
+})
+
+test_that("rlm, polr and multinom read their iteration limit", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  .nc_pair(
+    MASS::rlm(stack.loss ~ ., stackloss),
+    .nc_quiet(MASS::rlm(stack.loss ~ ., stackloss, maxit = 1)),
+    "note_nonconvergence_iterations"
+  )
+  .nc_pair(
+    .nc_quiet(MASS::polr(
+      Sat ~ Infl + Type + Cont,
+      weights = Freq,
+      data = MASS::housing,
+      Hess = TRUE
+    )),
+    .nc_quiet(MASS::polr(
+      Sat ~ Infl + Type + Cont,
+      weights = Freq,
+      data = MASS::housing,
+      Hess = TRUE,
+      control = list(maxit = 1)
+    )),
+    "note_nonconvergence_iterations"
+  )
+  skip_if_not_installed("nnet")
+  .nc_pair(
+    nnet::multinom(Species ~ Sepal.Length, iris, trace = FALSE),
+    nnet::multinom(Species ~ Sepal.Length, iris, trace = FALSE, maxit = 1),
+    "note_nonconvergence_iterations"
+  )
+})
+
+test_that("svyolr reads optim()'s code", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("MASS")
+  hd <- survey::svydesign(~1, data = MASS::housing, weights = ~Freq)
+  .nc_pair(
+    survey::svyolr(Sat ~ Infl + Type + Cont, hd),
+    survey::svyolr(Sat ~ Infl + Type + Cont, hd, control = list(maxit = 1)),
+    "note_nonconvergence_iterations"
+  )
+})
+
+test_that("nls under warnOnly reads fit$convInfo$isConv", {
+  skip_on_cran()
+  d <- data.frame(
+    x = 1:10,
+    y = c(2.9, 5.2, 7.1, 8.9, 11.2, 12.8, 15.1, 17.2, 18.8, 21.1)
+  )
+  .nc_pair(
+    nls(y ~ a * exp(b * x), d, start = list(a = 3, b = 0.2)),
+    .nc_quiet(nls(
+      y ~ a * exp(b * x),
+      d,
+      start = list(a = 3, b = 0.2),
+      control = nls.control(maxiter = 1, warnOnly = TRUE)
+    )),
+    "note_nonconvergence_flag"
+  )
+})
+
+test_that("clm reads its convergence code and clmm its optimizer", {
+  skip_on_cran()
+  skip_if_not_installed("ordinal")
+  wine <- ordinal::wine
+  .nc_pair(
+    ordinal::clm(rating ~ temp + contact, data = wine),
+    .nc_quiet(ordinal::clm(
+      rating ~ temp + contact,
+      data = wine,
+      control = ordinal::clm.control(maxIter = 1)
+    )),
+    "note_nonconvergence_gradient"
+  )
+  .nc_pair(
+    ordinal::clmm(rating ~ temp + (1 | judge), data = wine),
+    ordinal::clmm(
+      rating ~ temp + (1 | judge),
+      data = wine,
+      control = ordinal::clmm.control(iter.max = 1, eval.max = 1)
+    ),
+    "note_nonconvergence_flag"
+  )
+  # The other codes of ordinal:::conv.check(), read off the same field:
+  # -2 a degenerate Hessian, -3 thresholds out of order, and a positive
+  # code (an identifiability advisory) is not a failure.
+  fit <- ordinal::clm(rating ~ temp + contact, data = wine)
+  kinds <- function(code) {
+    fit$convergence$code <- code
+    vapply(spicy:::.convergence_problems(fit), `[[`, "", "kind")
+  }
+  expect_identical(kinds(-2L), "hessian")
+  expect_identical(kinds(-3L), "flag")
+  expect_identical(kinds(1L), character(0))
+})
+
+test_that("merMod names the optimizer's code and the gradient", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  fit <- .nc_quiet(lme4::lmer(
+    Reaction ~ Days + (Days | Subject),
+    lme4::sleepstudy,
+    control = lme4::lmerControl(
+      optimizer = "bobyqa",
+      optCtrl = list(maxfun = 10)
+    )
+  ))
+  # The optimizer's code is data, beside spicy's words for the gradient.
+  .nc_pair(
+    lme4::lmer(Reaction ~ Days + (Days | Subject), lme4::sleepstudy),
+    fit,
+    note = spicy:::spicy_fmt(
+      "note_nonconvergence",
+      paste(
+        sprintf(
+          spicy:::spicy_str("note_nonconvergence_code"),
+          fit@optinfo$conv$opt
+        ),
+        spicy:::spicy_str("note_nonconvergence_gradient"),
+        sep = "; "
+      )
+    )
+  )
+  # A Hessian code of lme4:::checkHess(), on the same field.
+  fit@optinfo$conv$lme4$code <- -3L
+  expect_identical(
+    vapply(spicy:::.convergence_problems(fit), `[[`, "", "kind"),
+    c("code", "hessian")
+  )
+})
+
+test_that("betareg, fixest and geeglm read their flag", {
+  skip_on_cran()
+  skip_if_not_installed("betareg")
+  data("GasolineYield", package = "betareg", envir = environment())
+  .nc_pair(
+    betareg::betareg(yield ~ batch + temp, GasolineYield),
+    .nc_quiet(betareg::betareg(
+      yield ~ batch + temp,
+      GasolineYield,
+      control = betareg::betareg.control(maxit = 1, fsmaxit = 0)
+    )),
+    "note_nonconvergence_flag"
+  )
+  skip_if_not_installed("fixest")
+  .nc_pair(
+    fixest::feglm(am ~ wt | cyl, mtcars, binomial),
+    .nc_quiet(fixest::feglm(am ~ wt | cyl, mtcars, binomial, glm.iter = 1)),
+    "note_nonconvergence_flag"
+  )
+  .nc_pair(
+    fixest::feols(mpg ~ wt | cyl + gear, mtcars),
+    .nc_quiet(fixest::feols(mpg ~ wt | cyl + gear, mtcars, fixef.iter = 1)),
+    "note_nonconvergence_flag"
+  )
+  skip_if_not_installed("geepack")
+  data("ohio", package = "geepack", envir = environment())
+  .nc_pair(
+    geepack::geeglm(
+      resp ~ age + smoke,
+      binomial,
+      ohio,
+      id = id,
+      corstr = "exchangeable"
+    ),
+    geepack::geeglm(
+      resp ~ age + smoke,
+      binomial,
+      ohio,
+      id = id,
+      corstr = "exchangeable",
+      control = geepack::geese.control(maxit = 1)
+    ),
+    "note_nonconvergence_flag"
+  )
+})
+
+test_that("gam reads its inner and its outer verdict", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  set.seed(1)
+  d <- mgcv::gamSim(1, n = 200, verbose = FALSE)
+  d$b <- as.integer(d$y > stats::median(d$y))
+  ok <- mgcv::gam(b ~ s(x0) + s(x1), binomial, d, method = "REML")
+  .nc_pair(
+    ok,
+    .nc_quiet(mgcv::gam(
+      b ~ s(x0) + s(x1),
+      binomial,
+      d,
+      method = "REML",
+      control = mgcv::gam.control(maxit = 1)
+    )),
+    "note_nonconvergence_flag"
+  )
+  # The outer verdict mgcv:::newton() writes, which no small fit reaches.
+  kinds <- function(conv) {
+    ok$outer.info$conv <- conv
+    vapply(spicy:::.convergence_problems(ok), `[[`, "", "kind")
+  }
+  expect_identical(kinds("iteration limit reached"), "iterations")
+  expect_identical(kinds("step failed"), "flag")
+})
+
+test_that("logistf, flexsurvreg and coxph read their iteration limit", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  .nc_pair(
+    logistf::logistf(am ~ wt, mtcars),
+    .nc_quiet(logistf::logistf(
+      am ~ wt,
+      mtcars,
+      control = logistf::logistf.control(maxit = 1)
+    )),
+    "note_nonconvergence_iterations"
+  )
+  skip_if_not_installed("survival")
+  .nc_pair(
+    survival::coxph(
+      survival::Surv(start, stop, event) ~ rx + number,
+      survival::bladder2
+    ),
+    survival::coxph(
+      survival::Surv(start, stop, event) ~ rx + number,
+      survival::bladder2,
+      control = survival::coxph.control(iter.max = 1)
+    ),
+    "note_nonconvergence_iterations"
+  )
+  skip_if_not_installed("flexsurv")
+  .nc_pair(
+    flexsurv::flexsurvreg(
+      survival::Surv(futime, fustat) ~ age,
+      data = survival::ovarian,
+      dist = "weibull"
+    ),
+    flexsurv::flexsurvreg(
+      survival::Surv(futime, fustat) ~ age,
+      data = survival::ovarian,
+      dist = "weibull",
+      control = list(maxit = 1)
+    ),
+    "note_nonconvergence_iterations"
+  )
+})
+
+test_that("hurdle and zeroinfl read optim()'s code", {
+  skip_on_cran()
+  skip_if_not_installed("pscl")
+  bc <- pscl::bioChemists
+  .nc_pair(
+    pscl::zeroinfl(art ~ fem + ment, bc),
+    .nc_quiet(pscl::zeroinfl(
+      art ~ fem + ment,
+      bc,
+      control = pscl::zeroinfl.control(maxit = 1, EM = FALSE)
+    )),
+    "note_nonconvergence_iterations"
+  )
+  .nc_pair(
+    pscl::hurdle(art ~ fem + ment, bc),
+    pscl::hurdle(
+      art ~ fem + ment,
+      bc,
+      control = pscl::hurdle.control(maxit = 1)
+    ),
+    "note_nonconvergence_iterations"
+  )
+})
+
+test_that("mlogit reads fit$est.stat$code", {
+  skip_on_cran()
+  skip_if_not_installed("mlogit")
+  data("Fishing", package = "mlogit", envir = environment())
+  fi <- mlogit::dfidx(Fishing, varying = 2:9, shape = "wide", choice = "mode")
+  .nc_pair(
+    mlogit::mlogit(mode ~ price + catch, fi),
+    mlogit::mlogit(mode ~ price + catch, fi, iterlim = 1),
+    "note_nonconvergence_iterations"
+  )
+})
+
+test_that("selection reads maxLik's code, by method", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  data("Mroz87", package = "sampleSelection", envir = environment())
+  Mroz87$kids <- (Mroz87$kids5 + Mroz87$kids618 > 0)
+  f1 <- lfp ~ age + I(age^2) + faminc + kids + educ
+  f2 <- wage ~ exper + I(exper^2) + educ + city
+  .nc_pair(
+    sampleSelection::selection(f1, f2, data = Mroz87),
+    sampleSelection::selection(f1, f2, data = Mroz87, iterlim = 1),
+    "note_nonconvergence_iterations"
+  )
+  .nc_pair(
+    sampleSelection::selection(f1, f2, data = Mroz87, maxMethod = "BFGS"),
+    sampleSelection::selection(
+      f1,
+      f2,
+      data = Mroz87,
+      maxMethod = "BFGS",
+      iterlim = 2
+    ),
+    "note_nonconvergence_iterations"
+  )
+})
+
+test_that("a selection fit stopped on code 3 gives one condition, no NaN", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  set.seed(4)
+  n <- 300
+  d <- data.frame(
+    x = stats::rnorm(n),
+    z = stats::rnorm(n),
+    g = factor(sample(c("a", "b"), n, TRUE))
+  )
+  # The draws of test-regression_interactions.R, in its order.
+  d$p <- stats::plogis(0.3 * d$x + stats::rnorm(n, 0, 0.5))
+  d$h <- sample(1:2, n, TRUE)
+  d$sel <- stats::rbinom(n, 1, stats::plogis(0.5 + d$x)) == 1
+  d$ys <- d$x + stats::rnorm(n)
+  fit <- sampleSelection::selection(sel ~ z * g, ys ~ x * g, data = d)
+  expect_identical(fit$code, 3)
+  # The six anonymous "NaNs produced" of the two summary() calls are gone:
+  # one call, and its NaN warnings muted under the verdict.
+  w <- testthat::capture_warnings(tab <- table_regression(fit))
+  expect_length(w, 1L)
+  expect_match(w, "optimizer returned code 3", fixed = TRUE)
+  expect_match(
+    .nc_render(tab),
+    spicy:::spicy_fmt(
+      "note_nonconvergence",
+      sprintf(spicy:::spicy_str("note_nonconvergence_code"), "3")
+    ),
+    fixed = TRUE
+  )
+})
+
+
+# ---- 9. Once per model, named in a table of several ---------------------
+
+test_that("two models: one warning for the one that failed, named", {
+  skip_on_cran()
+  ok <- glm(am ~ wt, binomial, mtcars)
+  nc <- .nc_quiet(glm(am ~ hp, binomial, mtcars, control = list(maxit = 1)))
+  w <- testthat::capture_warnings(tab <- table_regression(list(A = ok, B = nc)))
+  expect_length(w, 1L)
+  expect_match(w, "Model convergence problem (outcome: am)", fixed = TRUE)
+  expect_match(
+    .nc_render(tab),
+    paste0(
+      "B: model convergence problem: ",
+      spicy:::spicy_str("note_nonconvergence_flag")
+    ),
+    fixed = TRUE
+  )
+  # Both failed: one warning each.
+  w <- testthat::capture_warnings(table_regression(list(nc, nc)))
+  expect_length(w, 2L)
+})
+
+test_that("the bundles name the fit that failed", {
+  skip_on_cran()
+  set.seed(2)
+  n <- 60
+  d <- data.frame(x = stats::rnorm(n), z = stats::rnorm(n))
+  # Completely separated by x: glm.fit() stops at its iteration limit.
+  d$y <- as.integer(d$x > 0)
+  d$y2 <- stats::rbinom(n, 1, stats::plogis(d$z))
+  conds <- .nc_conditions(
+    tab <- table_regression_uv(d, y, c(x, z), method = "glm")
+  )
+  classed <- vapply(conds, inherits, NA, "spicy_nonconvergence")
+  # The univariable model of x, and the multivariable model.
+  expect_identical(sum(classed), 2L)
+  out <- .nc_render(tab)
+  expect_match(out, "Univariable: x: model convergence problem:", fixed = TRUE)
+  expect_match(out, "Multivariable: model convergence problem:", fixed = TRUE)
+
+  conds <- .nc_conditions(
+    tab <- table_regression_outcomes(
+      d,
+      c(y, y2),
+      exposure = x,
+      covariates = z,
+      method = "glm"
+    )
+  )
+  expect_identical(
+    sum(vapply(conds, inherits, NA, "spicy_nonconvergence")),
+    1L
+  )
+  out <- .nc_render(tab)
+  expect_match(out, "y: model convergence problem:", fixed = TRUE)
+  expect_false(grepl("y2: model convergence", out, fixed = TRUE))
+})
+
+
+# ---- 10. In French --------------------------------------------------------
+
+test_that("the note of any class follows the language", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  withr::local_options(spicy.language = "fr")
+  fit <- MASS::polr(
+    Sat ~ Infl + Type + Cont,
+    weights = Freq,
+    data = MASS::housing,
+    Hess = TRUE,
+    control = list(maxit = 1)
+  )
+  w <- testthat::capture_warnings(tab <- table_regression(fit))
+  # The condition stays English.
+  expect_match(w, "iteration limit reached", fixed = TRUE)
+  expect_match(
+    .nc_render(tab),
+    paste0(
+      "Problème de convergence du modèle : ",
+      "limite d'itérations atteinte."
+    ),
+    fixed = TRUE
+  )
+})
+
+
+# ---- 11. An object of another shape ---------------------------------------
+
+test_that("a field of an unexpected shape gives no verdict, never an error", {
+  skip_on_cran()
+  # logistf's `iter` is read by name: an object whose `iter` has none.
+  odd <- structure(
+    list(iter = 3, control = list(maxit = 25)),
+    class = "logistf"
+  )
+  expect_error(.read_convergence_fields(odd))
+  expect_length(.convergence_problems(odd), 0L)
+  expect_false(.is_nonconverged(odd))
 })

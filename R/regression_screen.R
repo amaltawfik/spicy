@@ -727,6 +727,17 @@
     character(1)
   ))
   info$n_obs <- max(ns)
+  # A fit that did not converge keeps its note (R/regression_convergence.R),
+  # named by its predictor or outcome.
+  conv <- lapply(frames, function(fr) fr$info$extras$convergence_note)
+  hit <- which(!vapply(conv, is.null, logical(1)))
+  info$extras$convergence_note <- if (length(hit)) {
+    who <- names(fits) %||% vapply(frames, function(fr) fr$info$dv, "")
+    line <- function(k) {
+      spicy_fmt("note_model_line", who[k], .case_after_label(conv[[k]]))
+    }
+    paste(vapply(hit, line, ""), collapse = "\n")
+  }
   info$extras$has_singular <- any(singular)
   info$extras$singular_terms <- unique(as.character(singular_terms))
   # The df `df` gave each fit ("residual" differs from fit to fit).

@@ -1862,6 +1862,13 @@
 #' `spicy_ignored_arg`, `spicy_caveat`, `spicy_fallback`. See
 #' [`spicy`][spicy::spicy-package] for the full taxonomy.
 #'
+#' A model whose fitted object records that it did not converge (an
+#' iteration limit, a non-zero gradient, a non-positive-definite Hessian,
+#' an optimizer's return code) is still tabulated: a footer note says so
+#' and a `spicy_nonconvergence` warning, under `spicy_caveat`, is raised
+#' once per model. This holds for every class whose object keeps such a
+#' verdict; nothing is refitted to find out.
+#'
 #' @seealso
 #' [table_regression_models()] for the registry of supported model
 #' classes; the pages of the model families listed under *Pages by model

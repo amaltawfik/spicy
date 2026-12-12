@@ -2141,6 +2141,13 @@ this function include \code{spicy_invalid_input},
 \code{spicy_missing_pkg}, \code{spicy_missing_column},
 \code{spicy_ignored_arg}, \code{spicy_caveat}, \code{spicy_fallback}. See
 \code{\link[=spicy-package]{spicy}} for the full taxonomy.
+
+A model whose fitted object records that it did not converge (an
+iteration limit, a non-zero gradient, a non-positive-definite Hessian,
+an optimizer's return code) is still tabulated: a footer note says so
+and a \code{spicy_nonconvergence} warning, under \code{spicy_caveat}, is raised
+once per model. This holds for every class whose object keeps such a
+verdict; nothing is refitted to find out.
 }
 
 \section{Rounding}{

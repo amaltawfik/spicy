@@ -380,9 +380,13 @@ as_regression_frame.selection <- function(
   .check_sampleSelection_available()
   .refuse_inherited_subclass(fit)
 
-  coefs <- .selection_coefs(fit, ci_level = ci_level)
+  # summary() once: on a fit that did not converge each call raises its
+  # own "NaNs produced".
+  sm <- summary(fit)
+  coefs <- .selection_coefs(fit, ci_level = ci_level, sm = sm)
   info <- .selection_info(
     fit,
+    sm = sm,
     vcov_kind = vcov,
     vcov_label = vcov_label,
     ci_level = ci_level,
@@ -403,8 +407,7 @@ as_regression_frame.selection <- function(
 # returns one big matrix with rows for selection model + outcome model
 # + sigma + rho. We split into the two equations and stash sigma + rho
 # in extras.
-.selection_coefs <- function(fit, ci_level) {
-  sm <- summary(fit)
+.selection_coefs <- function(fit, ci_level, sm) {
   est_mat <- sm$estimate
   if (is.null(est_mat) || nrow(est_mat) == 0L) {
     return(.empty_coefs_frame()) # nocov
@@ -611,6 +614,7 @@ as_regression_frame.selection <- function(
 
 .selection_info <- function(
   fit,
+  sm,
   vcov_kind,
   vcov_label,
   ci_level,
@@ -674,7 +678,6 @@ as_regression_frame.selection <- function(
   )
 
   # sigma + rho from summary$estimate (last two rows by convention).
-  sm <- summary(fit)
   est_mat <- sm$estimate
   sigma_val <- tryCatch(
     unname(est_mat["sigma", "Estimate"]),

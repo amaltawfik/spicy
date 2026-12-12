@@ -1406,7 +1406,7 @@ test_that("the nonconvergence note joins its diagnoses in the language", {
     list(kind = "engine_message", value = "false convergence (8)"),
     list(kind = "hessian", value = NULL)
   )
-  note <- \() spicy:::.glmmTMB_convergence_note(problems)
+  note <- \() spicy:::.convergence_note(problems)
   expect_identical(
     note(),
     paste0(

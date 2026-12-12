@@ -421,7 +421,15 @@ as_regression_frame_validated <- function(
     validate_regression_frame(frame)
     return(.unestimated_coefs(frame))
   }
-  frame <- as_regression_frame(fit, ...)
+  # A fit that did not converge, by its own verdict
+  # (R/regression_convergence.R): the note, the warning, and its
+  # anonymous "NaNs produced" muted.
+  problems <- .convergence_problems(fit)
+  frame <- .mute_nan_warnings(
+    length(problems) > 0L,
+    as_regression_frame(fit, ...)
+  )
+  frame <- .disclose_nonconvergence(frame, problems)
   validate_regression_frame(frame)
   frame <- .unestimated_coefs(frame)
   if (is.null(df)) {

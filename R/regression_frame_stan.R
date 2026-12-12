@@ -1897,7 +1897,7 @@ as_regression_frame.brmsfit <- function(
 # `translated = TRUE` words it through `spicy_str()` and so follows
 # `spicy.language`; FALSE reads the registry's English defaults, for
 # the classed warning the build raises (the split
-# `.glmmTMB_problem_text()` makes).
+# `.convergence_problem_text()` makes).
 .stan_convergence_text <- function(d, decimal_mark = ".", translated = TRUE) {
   if (!is.list(d)) {
     return(NULL)
