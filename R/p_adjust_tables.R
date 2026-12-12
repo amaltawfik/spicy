@@ -687,7 +687,10 @@ p_adjust_tables <- function(..., method = "holm") {
   # A record of no p-value (a model whose family is empty) is taken back
   # in its place all the same.
   for (i in which(n == 0L)) {
-    records[[i]]$adjusted <- numeric(0)
+    # Defensive: no site records an empty set today (a regression frame
+    # skips a family without p-value, a descriptive table records once
+    # and is refused when empty).
+    records[[i]]$adjusted <- numeric(0) # nocov
   }
   list(
     mode = "apply",

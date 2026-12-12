@@ -2421,7 +2421,9 @@ format_cell_value <- function(
   val <- long_row[[field]][1]
   # A long frame built without the raw p-value reads the p-value itself.
   if (identical(field, "p_unadjusted") && is.null(val)) {
-    val <- long_row$p_value[1]
+    # `p_adj` requires a method, and under one every frame carries
+    # `p_unadjusted` (apply_p_adjust_to_frame_coefs()).
+    val <- long_row$p_value[1] # nocov
   }
   # A row outside the adjusted family (an intercept, a cut-point) has no
   # adjusted p-value: its `p_adj` cell is blank.
@@ -3703,9 +3705,11 @@ format_fit_stat_value <- function(
   }
   prec <- switch(
     token,
+    # nocov start -- the counts are returned by .fmt_count() above
     nobs = 0L,
     n_events = 0L,
     weighted_nobs = 0L,
+    # nocov end
     r2 = fit_digits,
     adj_r2 = fit_digits,
     omega2 = fit_digits,
@@ -3716,7 +3720,7 @@ format_fit_stat_value <- function(
     within_r2 = fit_digits,
     phi = fit_digits,
     scale = fit_digits,
-    max_cluster_size = 0L,
+    max_cluster_size = 0L, # nocov -- a count, returned above
     r2_bayes = fit_digits,
     elpd_loo = ic_digits,
     looic = ic_digits,

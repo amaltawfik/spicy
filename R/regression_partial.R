@@ -127,7 +127,9 @@
   }
   drop <- which(colSums(fac[sp, , drop = FALSE] != 0) > 0)
   if (!length(drop)) {
-    return(trm)
+    # A special of the formula is a variable of some term (no special
+    # is a response), so `drop` is never empty.
+    return(trm) # nocov
   }
   stats::drop.terms(trm, drop, keep.response = TRUE)
 }
@@ -272,7 +274,9 @@
   b <- b[keep]
   asgn <- asgn[keep]
   if (anyNA(asgn)) {
-    return(NULL)
+    # Every coefficient of a class tested by Wald under Type II is a
+    # column of its design (coxph through its assign list).
+    return(NULL) # nocov
   }
   trm <- stats::terms(fit)
   k <- match(term_label, attr(trm, "term.labels"))
@@ -1502,7 +1506,9 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       error = function(e) NULL
     )
     if (is.null(f_old)) {
-      return(list(reason = .ml_data_unreachable))
+      # AER::tobit() writes the formula itself in its call, which then
+      # always evaluates.
+      return(list(reason = .ml_data_unreachable)) # nocov
     }
   }
   f_new <- if (length(drop)) {

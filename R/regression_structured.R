@@ -470,7 +470,9 @@
   show_columns
 ) {
   if (identical(method, "none") || is.null(structured)) {
-    return(structured)
+    # The caller adjusts only under a method, and the typed view is
+    # always built.
+    return(structured) # nocov
   }
   target <- if ("p_adj" %in% show_columns) "p_adj" else "p"
   body <- structured$body
@@ -496,7 +498,8 @@
       paste(ft, lvl, sep = "\r")
     )
     raw_of <- stats::setNames(
-      if (is.null(rows$p_unadjusted)) rows$p_value else rows$p_unadjusted,
+      # Under a method every frame carries `p_unadjusted`.
+      if (is.null(rows$p_unadjusted)) rows$p_value else rows$p_unadjusted, # nocov
       key
     )
     body_key <- ifelse(
@@ -618,7 +621,9 @@
   new_at <- cumsum(!drop)
   struct$body <- struct$body[keep, , drop = FALSE]
   rownames(struct$body) <- NULL
-  cut <- function(v) if (length(v) == length(role)) v[keep] else v
+  # Every per-row component is built on the rows of the body: the
+  # fallback of another length is defensive.
+  cut <- function(v) if (length(v) == length(role)) v[keep] else v # nocov
   struct$cell_status <- lapply(struct$cell_status, cut)
   if (!is.null(struct$stars)) {
     struct$stars$markers <- lapply(struct$stars$markers, cut)
@@ -1873,7 +1878,9 @@ build_structured_body <- function(
     val <- long_row[[e$source]][1L]
     # A long frame built without the raw p-value reads the p-value itself.
     if (identical(e$source, "p_unadjusted") && is.null(val)) {
-      val <- long_row$p_value[1L]
+      # `p_adj` requires a method, under which every frame carries
+      # `p_unadjusted`.
+      val <- long_row$p_value[1L] # nocov
     }
     if (!is.null(val) && length(val) == 1L) {
       row[[e$name]] <- as.numeric(val)

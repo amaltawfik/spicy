@@ -377,7 +377,9 @@ inline <- function(
   term <- unique(body$.variable[
     body$.row_role %in% "level" & body$.level %in% var
   ])
-  if (length(term) == 1L) term else NULL
+  # A level row is unique in its block: the term is found once whenever
+  # the long frame names the coefficient, and NULL is defensive.
+  if (length(term) == 1L) term else NULL # nocov
 }
 
 # A regression table shows a term-level value (a term's test, its partial

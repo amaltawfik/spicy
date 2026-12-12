@@ -2178,7 +2178,9 @@ extract_ame_glm <- function(
     tryCatch(stats::model.frame(fit), error = function(e) NULL) %||%
       design_in$newdata
   }
-  mf_names <- if (!is.null(mf)) names(mf) else character(0)
+  # The data avg_slopes() was computed on are found: an empty frame is
+  # defensive, as the fallback of `col_name` below.
+  mf_names <- if (!is.null(mf)) names(mf) else character(0) # nocov
 
   # Per-category models (ordinal polr/clm, multinomial multinom) report one AME
   # row per (predictor, outcome category) via a `group` column; single-outcome

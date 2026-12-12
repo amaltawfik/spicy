@@ -1151,7 +1151,9 @@ align_ci_strings <- function(
     brackets[[2L]],
     strrep(pad_char, nchar(aligned_uls) - nchar(ul_core))
   )
-  ci_width <- if (length(ci_cells)) max(nchar(ci_cells)) else 0L
+  # `ci_cells` is never empty: `values` is not (early return above), and
+  # paste0() with the one-sign brackets returns one cell at least.
+  ci_width <- if (length(ci_cells)) max(nchar(ci_cells)) else 0L # nocov
 
   # `pad_char` is the same character passed to decimal_align_strings()
   # for the LL / UL slots, so blank / en-dash placeholder cells share
