@@ -1169,7 +1169,7 @@ capitalize_first <- function(s) {
   out <- vapply(
     seq_along(per_model),
     function(j) {
-      body <- paste(per_model[[j]], collapse = sep)
+      body <- capitalize_first(paste(per_model[[j]], collapse = sep))
       if (named) {
         body <- spicy_fmt(
           "note_model_line",

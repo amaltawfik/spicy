@@ -1214,7 +1214,10 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
             "these models"
           },
           paste(
+            # nocov start -- .vcov_cited() cites "classical" for every
+            # class, so `usable` is never empty and the fallback never runs
             .quote_val(if (length(usable) > 0L) usable else valid_vcov),
+            # nocov end
             collapse = ", "
           ),
           if (is.null(others)) {
@@ -2744,7 +2747,9 @@ validate_class_appropriate_tokens <- function(
             if (facts$bias_reduced[j]) {
               "Wald"
             } else if (inherits(eff_models[[j]], "logistf")) {
-              "penalized likelihood-ratio"
+              # Unreachable: this branch runs under `all_glm`, and a
+              # logistf fit does not inherit glm.
+              "penalized likelihood-ratio" # nocov
             } else {
               "likelihood-ratio"
             }
@@ -5194,7 +5199,9 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
     ord <- attr(tt, "order")
     cand <- intersect(
       keys,
-      if (length(ord) == length(tl)) tl[ord >= 2L] else tl
+      # A terms object gives one order per term label; the fallback is
+      # for an object without them.
+      if (length(ord) == length(tl)) tl[ord >= 2L] else tl # nocov
     )
     if (length(cand) == 0L) {
       next
