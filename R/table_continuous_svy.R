@@ -2079,5 +2079,6 @@ table_continuous_svy <- function(
   if (isTRUE(parts)) {
     return(note_parts)
   }
-  .compose_note_parts(note_parts)
+  # Unreachable: the one caller asks for the parts (`parts = TRUE`).
+  .compose_note_parts(note_parts) # nocov
 }

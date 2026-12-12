@@ -1100,7 +1100,9 @@ table_multiresponse <- function(
     # cells are blank, not the mark of an item without variation.
     no_test = c(
       if (is.null(test_res)) {
-        rep(FALSE, length(ord))
+        # Unreachable: `no_test` is read on the statistic and p columns
+        # only, which a table without tests has not.
+        rep(FALSE, length(ord)) # nocov
       } else {
         !test_res$testable[ord]
       },
@@ -1502,7 +1504,8 @@ table_multiresponse <- function(
   r <- length(n_i)
   x2 <- .mr_item_chisq(z, g, n_i)
   partial <- if (is.null(no_data)) {
-    rep(FALSE, ncol(z))
+    # Unreachable: the one caller passes the `no_data` matrix.
+    rep(FALSE, ncol(z)) # nocov
   } else {
     colSums(no_data) > 0L
   }

@@ -323,7 +323,9 @@
       )
     }
     if (w < 2L) {
-      next
+      # Unreachable: a descriptive panel always has its label column and
+      # at least one statistic column (`show_columns` cannot be empty).
+      next # nocov
     }
     cells <- openxlsx2::wb_to_df(
       wb,

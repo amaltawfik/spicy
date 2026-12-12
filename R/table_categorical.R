@@ -2382,7 +2382,9 @@ table_categorical <- function(
   # frame is built.
   with_keys <- function(df) {
     total_row_cells <- if (is.null(df[[".total_row"]])) {
-      rep(FALSE, nrow(df))
+      # Unreachable: every compute frame is built with `.total_row`, an
+      # empty one included (`logical(0)`).
+      rep(FALSE, nrow(df)) # nocov
     } else {
       df[[".total_row"]] %in% TRUE
     }
@@ -2811,7 +2813,9 @@ table_categorical <- function(
       txt,
       regexec("p\\s*([<=>])\\s*([0-9.]+(?:e[-+]?\\d+)?)", txt, perl = TRUE)
     )[[1]]
-    p_op <- if (length(pm) >= 2) pm[2] else NA_character_
+    # The regex never matches here (see the nocov block below), so `pm[2]`
+    # is never read.
+    p_op <- if (length(pm) >= 2) pm[2] else NA_character_ # nocov
     p_val <- if (length(pm) >= 3) {
       # nocov start: this fallback only fires when cross_tab() skipped its
       # stats block (degenerate table), and that block is the sole writer
@@ -3088,7 +3092,10 @@ table_categorical <- function(
         w <- w[keep]
       }
       if (!length(x)) {
-        next
+        # Unreachable: `data` has at least one row (`.check_data_frame()`),
+        # a variable with no observed value left above, and `keep` drops
+        # only missing values, so an observed value stays.
+        next # nocov
       }
       x_has_na <- !drop_na && anyNA(x)
       if (x_has_na) {
@@ -3517,7 +3524,7 @@ table_categorical <- function(
         decimal = "c",
         center = "c",
         right = "r",
-        "r"
+        "r" # nocov: `align` is matched against its three values on entry
       )
       tt <- tinytable::style_tt(
         tt,
@@ -4272,7 +4279,11 @@ table_categorical <- function(
     }
     if (!length(x)) {
       if (!length(nd_i)) {
-        next
+        # Unreachable: `x` is empty only when every group that holds rows
+        # has no observed value, and those groups are `nd_i`. With no
+        # group holding rows, `by` has no observed level, which is refused
+        # under `drop_na = TRUE`; under `drop_na = FALSE` no row leaves.
+        next # nocov
       }
       # No data in any group that holds rows: the variable keeps its row
       # shape -- its declared levels, or its one row (level NA) when it
@@ -5641,7 +5652,7 @@ table_categorical <- function(
       decimal = "c",
       center = "c",
       right = "r",
-      "r"
+      "r" # nocov: `align` is matched against its three values on entry
     )
     tt <- tinytable::style_tt(tt, j = c(data_j, stat_j), align = tt_align)
     # Center n/% labels (row 0 = column labels row)

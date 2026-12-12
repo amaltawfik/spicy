@@ -403,7 +403,9 @@ cross_tab <- function(
   find_var_name <- function(expr) {
     if (is.symbol(expr)) {
       nm <- as.character(expr)
-      return(if (nzchar(nm)) nm else NULL)
+      # An empty symbol is skipped before the recursion below, and no
+      # other expression gives one.
+      return(if (nzchar(nm)) nm else NULL) # nocov
     }
 
     if (is.call(expr)) {
@@ -432,7 +434,12 @@ cross_tab <- function(
         }
       }
 
-      args <- as.list(expr)[-1]
+      # The empty argument of `df[, 1]` is skipped: bound to the loop
+      # variable, it would make `arg` a missing argument.
+      args <- Filter(
+        function(a) !identical(a, quote(expr = )),
+        as.list(expr)[-1]
+      )
       if (length(args) > 0) {
         for (arg in rev(args)) {
           nm <- find_var_name(arg)
@@ -1193,7 +1200,8 @@ cross_tab <- function(
     title <- spicy_fmt(
       "title_crosstab",
       x_name,
-      if (!is.null(y_name)) spicy_fmt("title_crosstab_by", y_name) else "",
+      # `y` is required and its name falls back on "y": never NULL.
+      if (!is.null(y_name)) spicy_fmt("title_crosstab_by", y_name) else "", # nocov
       perc_label
     )
     if (!is.null(group_label)) {

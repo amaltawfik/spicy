@@ -800,7 +800,10 @@
     logical(1)
   )
   if (!any(no)) {
-    no[] <- TRUE
+    # Unreachable: the refusal is raised when the bundle does not support
+    # `vt`, and its support is the intersection of its fits' supports
+    # (`.robust_vcov_support()`), so at least one fit refuses.
+    no[] <- TRUE # nocov
   }
   cls <- unique(vapply(bundle$fits[no], function(f) class(f)[1L], character(1)))
   sprintf(
@@ -893,7 +896,10 @@
 .outcomes_fitted_design <- function(bundle, frames) {
   lab <- function(v) {
     x <- unname(bundle$covariates_note[v])
-    if (length(x) != 1L || is.na(x)) .reg_untick(v) else x
+    # `covariates_note` names every covariate and every variable of a
+    # term, and its labels are never NA (an NA label attribute is not
+    # read): the fallback is defensive.
+    if (length(x) != 1L || is.na(x)) .reg_untick(v) else x # nocov
   }
   # A term is named by its label, an interaction of covariates by the
   # labels of its variables, joined as the rows of an interaction are

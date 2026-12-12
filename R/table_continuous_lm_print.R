@@ -265,7 +265,7 @@ print.spicy_continuous_lm_table <- function(x, ...) {
       adjustment,
       proportional = spicy_str("note_adjustment_proportional"),
       balanced = spicy_str("note_adjustment_balanced"),
-      adjustment
+      adjustment # nocov: `adjustment` is matched against its two values
     )
     what <- c(
       what,
@@ -397,7 +397,8 @@ print.spicy_continuous_lm_table <- function(x, ...) {
     },
     cohens_d = "d",
     hedges_g = "g",
-    NULL
+    # The effect-size column exists only for the four sizes above.
+    NULL # nocov
   )
 }
 
