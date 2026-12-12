@@ -224,12 +224,17 @@ test_that("a converged glmmTMB keeps its ICC and R-squared", {
 # caveat says precisely. Only the classed warning is allowed out.
 
 # Every condition the call raises, in order, muffled so the run is quiet.
+# R's own deprecation warnings (class deprecatedWarning) are left out:
+# under R-devel the engines raise them (coef() of pscl, geeglm()), and
+# they are not conditions of the table.
 .nc_conditions <- function(expr) {
   seen <- list()
   withCallingHandlers(
     force(expr),
     warning = function(w) {
-      seen[[length(seen) + 1L]] <<- w
+      if (!inherits(w, "deprecatedWarning")) {
+        seen[[length(seen) + 1L]] <<- w
+      }
       invokeRestart("muffleWarning")
     }
   )
