@@ -121,6 +121,10 @@
   title_varlist = "vl: %s",
   title_varlist_anonymous = "vl: <data>",
   title_varlist_empty = "vl: (no columns selected)",
+  # The numbered caption of a table in Word, around its number and before
+  # its title: "Table 3: Title" (`.spicy_ft_word_caption()`).
+  caption_word_table = "Table ",
+  caption_word_sep = ": ",
 
   # -- freq() and cross_tab(): headers, margin and block labels -------------
   header_category = "Category",

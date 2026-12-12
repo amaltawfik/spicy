@@ -1325,6 +1325,7 @@ export_continuous_lm_table <- function(
       }
       ft <- flextable::add_footer_lines(ft, top = FALSE, values = note_para)
     }
+    ft <- .spicy_ft_paginate(ft)
 
     if (identical(output, "word")) {
       # The footer added above flows into the docx via the flextable

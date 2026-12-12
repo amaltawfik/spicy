@@ -95,6 +95,37 @@
   x
 }
 
+# The sample-size sentence of each panel that names its groups (`parts`,
+# their `size_groups`) under a style that heads the groups with their n
+# (`spicy_style(sample_size = "header")`): when a panel of the stack heads
+# its columns with exactly those groups and n (`attr(, "header_n")`), the
+# panel says "N = 1200." as that table does, the n being in the header. A
+# panel whose groups count otherwise keeps them: they are news.
+.stack_size_in_header <- function(parts, tables) {
+  shown <- Filter(
+    length,
+    lapply(tables, attr, which = "header_n", exact = TRUE)
+  )
+  for (k in seq_along(parts)) {
+    sg <- parts[[k]]$size_groups
+    if (is.null(sg$full) || identical(sg$full, sg$short)) {
+      next
+    }
+    same <- vapply(
+      shown,
+      function(h) {
+        all(names(sg$groups) %in% names(h)) &&
+          all(h[names(sg$groups)] == sg$groups)
+      },
+      logical(1)
+    )
+    if (any(same)) {
+      parts[[k]]$what[parts[[k]]$what == sg$full] <- sg$short
+    }
+  }
+  parts
+}
+
 # ---- The panel as its console prints it --------------------------------------
 
 # What the console of a descriptive table prints, read from the table as

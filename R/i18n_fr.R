@@ -99,6 +99,8 @@
   title_varlist = "vl\u00A0: %s",
   title_varlist_anonymous = "vl\u00A0: <donn\u00E9es>",
   title_varlist_empty = "vl\u00A0: (aucune colonne s\u00E9lectionn\u00E9e)",
+  caption_word_table = "Tableau ",
+  caption_word_sep = "\u00A0: ",
 
   # -- freq() and cross_tab(): headers, margin and block labels -------------
   header_category = "Cat\u00E9gorie",

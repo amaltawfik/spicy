@@ -776,6 +776,31 @@ ascii_table_total_width <- function(
   max(vapply(ws, function(w) sum(w + 2L), numeric(1))) + length(separators)
 }
 
+# The groups of columns a split by width keeps together: those of the
+# spanners at the top, and those of the column groups inside the body
+# marked `unit` (a descriptive panel of a stack heads its own "95% CI"
+# over "LL" and "UL", which its table alone keeps together). Groups that
+# share a column are one: a group of the first panel and an interval of
+# the second that overlap stay together.
+ascii_split_units <- function(spanners, body_spanners = NULL) {
+  units <- lapply(
+    c(
+      unname(spanners),
+      unlist(
+        lapply(body_spanners, function(b) if (isTRUE(b$unit)) unname(b$spans)),
+        recursive = FALSE
+      )
+    ),
+    as.integer
+  )
+  out <- list()
+  for (u in units) {
+    hit <- vapply(out, function(o) any(u %in% o), logical(1))
+    out <- c(out[!hit], list(sort(unique(c(u, unlist(out[hit]))))))
+  }
+  out
+}
+
 # `groups` (label -> columns, the spanners of `whole_spanners`) are laid
 # out as units: a panel takes a group whole, and the group's columns widen
 # to its label, unless the group alone is wider than the console, when its
@@ -1105,7 +1130,7 @@ spicy_print_table <- function(
     sticky_cols = align_left_cols,
     groups = if (isTRUE(whole_spanners)) spanners,
     width_groups = width_groups,
-    units = spanners
+    units = ascii_split_units(spanners, body_spanners)
   )
 
   txt <- vapply(
@@ -1234,7 +1259,17 @@ spicy_print_table <- function(
               break
             }
           }
-          if (!is.na(carrier) && !(carrier %in% cols)) {
+          # "Estimate" heads a column of outcomes whose measures differ
+          # (B, OR), each named on its row: it names no measure, and a
+          # column of that table has no other carrier to be told from.
+          if (
+            !is.na(carrier) &&
+              !(carrier %in% cols) &&
+              !identical(
+                base_nm(all_shown[carrier]),
+                spicy_str("header_estimate")
+              )
+          ) {
             relabeled <- spicy_fmt(
               "header_companion_qualified",
               base_nm(shown[k]),

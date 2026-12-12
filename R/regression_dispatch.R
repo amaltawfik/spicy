@@ -533,7 +533,8 @@ output_tinytable <- function(rendered) {
   n_cols <- ncol(body)
   tt <- tinytable::tt(
     body,
-    caption = title %||% "",
+    # No title, no caption: an empty one is written "Table 1:" in Typst.
+    caption = if (!is.null(title) && nzchar(title)) title,
     notes = if (!is.null(note)) note else NULL
   )
   gspec <- list()
@@ -2148,6 +2149,9 @@ output_flextable <- function(rendered) {
   # above WOULD leave the freshly-added footer in the default Arial
   # otherwise.
   ft <- flextable::font(ft, part = "all", fontname = "Calibri")
+  # Word: header and note kept with the body, each block's heading with
+  # its first row.
+  ft <- .reg_ft_keep_headings(.spicy_ft_paginate(ft), rendered)
 
   # Tag with a sub-class + stash the raw note. The custom
   # `print.spicy_flextable` / `knit_print.spicy_flextable` methods
@@ -3275,17 +3279,11 @@ output_word <- function(
     props = officer::fp_text(font.family = "Calibri", font.size = 11)
   )
 
-  # --- Repeated header on page break + cant-split rows ----------------
-  # `paginate()` marks the flextable for header re-rendering on each
-  # page break (APA / Stata-table convention). Word-side row-split
-  # prevention is set via the underlying officer XML when the table
-  # is added to the docx body below.
-  ft <- flextable::paginate(ft, hdr_ftr = TRUE)
-
   # --- Save via officer: `split = FALSE` keeps each row on one page,
-  # whether the user supplied a custom template or not. The caption
-  # stays with the table through the keep-with-next that `paginate()`
-  # sets above; flextable no longer reads a `keepnext` argument.
+  # whether the user supplied a custom template or not. The header and
+  # the note keep with the body through the keep-with-next that
+  # `output_flextable()` set (`.spicy_ft_paginate()`), and flextable keeps
+  # the caption with the table.
   doc <- .spicy_word_doc(word_template, word_path, word_append)
   doc <- flextable::body_add_flextable(
     doc,

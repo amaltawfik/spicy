@@ -15,10 +15,11 @@
 # of the two chunks is left to the footer's own formatting, since these
 # builders force no font. A note that does not open with the prefix (a
 # `note` the user typed) is one plain chunk. Each line of the note is a
-# footer line of its own (`.note_lines()`).
+# footer line of its own (`.note_lines()`). The table, with or without a
+# note, is paginated for Word (`.spicy_ft_paginate()`).
 .spicy_ft_attach_note <- function(ft, note) {
   if (is.null(note) || !nzchar(note)) {
-    return(ft)
+    return(.spicy_ft_paginate(ft))
   }
   # The numbers of the note take the minus sign of the style in force;
   # a raw note is printed as typed, flextable having no markup.
@@ -40,7 +41,7 @@
   if (length(lines) > 1L) {
     ft <- flextable::add_footer_lines(ft, top = FALSE, values = lines[-1L])
   }
-  ft
+  .spicy_ft_paginate(ft)
 }
 
 # HTML: the frame of every flextable the package returns. flextable
@@ -495,6 +496,67 @@
   gsub("\r", "\\00000D", x, fixed = TRUE)
 }
 
+# Word: a heading is never left alone at the foot of a page, nor a note
+# alone at the top of the next. The rows of the header and of the note
+# keep with the next row, and so does the last row of the body when a note
+# follows (`paginate(hdr_ftr = TRUE)`). A table longer than a page still
+# breaks between its body rows and repeats its header. Called by every
+# route once the note is attached; Word and RTF read the property, the
+# other outputs ignore it. `paginate()` came with flextable 0.9.1, and
+# DESCRIPTION pins no version: below it the table is returned as it was,
+# as `.spicy_ft_html_frame()` returns it (output `"word"` of
+# `table_regression()` and `table_stack()` asks 0.9.1 itself).
+.spicy_ft_paginate <- function(ft) {
+  if (utils::packageVersion("flextable") < .FLEXTABLE_PAGINATE_MIN_VERSION) {
+    return(ft) # nocov
+  }
+  flextable::paginate(ft, init = FALSE, hdr_ftr = TRUE)
+}
+
+# Word, the flextable of a regression table or of a stack, its body row
+# for row the typed body of `rendered`: the label of each block ("sex:",
+# "Death:", a panel's "Measures:" and a panel's own header rows) keeps
+# with the next row, so a page never ends on a heading whose rows are on
+# the next. When a panel of a stack has a header of its own
+# (`header_rows`), the header at the top is that of the first panel only:
+# Word does not repeat it on the next page, where it would head the rows
+# of another panel. The repeat is turned off through `opts_word`, which
+# came with flextable 0.9.10; below it the header repeats as before.
+.reg_ft_keep_headings <- function(ft, rendered) {
+  role <- attr(rendered, "structured", exact = TRUE)$body$.row_role
+  keep <- which(role %in% c("factor_header", "header"))
+  if (length(keep) && length(role) == flextable::nrow_part(ft, "body")) {
+    ft <- flextable::keep_with_next(ft, i = keep, value = TRUE, part = "body")
+  }
+  if (
+    !length(attr(rendered, "header_rows", exact = TRUE)) ||
+      utils::packageVersion("flextable") < "0.9.10"
+  ) {
+    return(ft)
+  }
+  # The other properties are read back from the object and set again.
+  # Should a later flextable keep them otherwise, the table is returned
+  # as it was: the header repeats, and the table is still written.
+  p <- ft$properties
+  tryCatch(
+    flextable::set_table_properties(
+      ft,
+      layout = p$layout,
+      width = p$width,
+      align = p$align,
+      opts_html = unclass(p$opts_html),
+      opts_word = utils::modifyList(
+        unclass(p$opts_word),
+        list(repeat_headers = FALSE)
+      ),
+      opts_pdf = unclass(p$opts_pdf),
+      word_title = p$word_title,
+      word_description = p$word_description
+    ),
+    error = function(e) ft
+  )
+}
+
 # Set the caption every Word (.docx) route writes above its table: the
 # APA auto-numbered "Table 1: <title>" paragraph. `run_autonum()`
 # writes a Word SEQ field, so the numbers renumber themselves when the
@@ -527,10 +589,11 @@
   flextable::set_caption(
     ft,
     caption = flextable::as_paragraph(chunk),
+    # The label and its colon in the language of the table ("Tableau 3 : ").
     autonum = officer::run_autonum(
       seq_id = "tab",
-      pre_label = "Table ",
-      post_label = ": "
+      pre_label = spicy_str("caption_word_table"),
+      post_label = spicy_str("caption_word_sep")
     ),
     align_with_table = FALSE,
     fp_p = officer::fp_par(text.align = "left", padding.bottom = 6)

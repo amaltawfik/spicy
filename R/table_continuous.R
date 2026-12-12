@@ -2053,6 +2053,24 @@ table_continuous <- function(
     source = note_source,
     p_adjust = p_adjust_info
   )
+  # For `table_stack()`: the n of each group and the sentence without
+  # them, which a panel says when a header of the stack shows those n
+  # (`.stack_size_in_header()`).
+  if (has_group) {
+    note_parts$size_groups <- list(
+      groups = .group_row_counts(
+        groups,
+        group_levels,
+        .weighted_rows_in(weights_vec, nrow(data))
+      ),
+      full = build_size_note()
+    )
+    note_parts$size_groups$short <- .sample_size_sentence(
+      groups = note_parts$size_groups$groups,
+      weighted = !is.null(weights_vec),
+      in_header = TRUE
+    )
+  }
   table_note <- .compose_note_parts(note_parts)
   # `note` replaces or removes it, for every route.
   table_note <- .table_note(

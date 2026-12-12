@@ -986,7 +986,10 @@ table_stack <- function(
     "",
     panel_labels
   )
-  parts <- lapply(tables, attr, which = "spicy_note_parts", exact = TRUE)
+  parts <- .stack_size_in_header(
+    lapply(tables, attr, which = "spicy_note_parts", exact = TRUE),
+    tables
+  )
   live <- !vapply(parts, function(p) isTRUE(p$suppressed), logical(1))
   typed <- vapply(parts, function(p) !is.null(p$typed), logical(1))
   auto <- live & !typed
@@ -1507,7 +1510,12 @@ print.spicy_stack_table <- function(x, ...) {
     body,
     display_labels = attr(x, "display_labels", exact = TRUE),
     fit_stats_start = NULL,
+    # The column groups of a descriptive panel's own header stay whole
+    # in a split by width, as in its table alone (`ascii_split_units()`).
     body_spanners = lapply(bs, function(b) {
+      k <- which(vapply(spans, function(s) b$row %in% s, logical(1)))
+      b$unit <- length(k) == 1L &&
+        !is.null(.stack_desc_family(attr(x, "panels", exact = TRUE)[[k]]))
       b$row <- at(b$row)
       b
     }),
