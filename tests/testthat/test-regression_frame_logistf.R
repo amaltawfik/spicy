@@ -632,8 +632,12 @@ lf_factor_data <- function() {
 # put in the global environment for the test, and removed after it.
 lf_flac <- function(formula, d, env = parent.frame()) {
   assign(".lf_flac_data", d, envir = globalenv())
+  # Two calls in one test defer two removals: only the first finds the data.
   withr::defer(
-    rm(".lf_flac_data", envir = globalenv()),
+    rm(
+      list = intersect(".lf_flac_data", ls(globalenv(), all.names = TRUE)),
+      envir = globalenv()
+    ),
     envir = env
   )
   eval(bquote(logistf::flac(.(formula), data = .lf_flac_data)))
@@ -809,7 +813,10 @@ test_that("a tibble, a factor response and a separated fit are read", {
     x = c(seq(-3, -0.1, length.out = 20), seq(0.1, 3, length.out = 20))
   )
   s$y <- as.integer(s$x > 0)
-  b <- lf_coefs(logistf::logistf(y ~ x, data = s))
+  # logistf() warns about separation and non-converged profile limits:
+  # the separated data are the point.
+  fs <- suppressWarnings(logistf::logistf(y ~ x, data = s))
+  b <- lf_coefs(fs)
   expect_true(all(is.finite(b$estimate)))
   expect_true(all(is.finite(b$ci_upper)))
 })

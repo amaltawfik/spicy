@@ -139,7 +139,11 @@ test_that("lmer 3-term random block: SD + correlation SE are correct (column-maj
     control = lme4::lmerControl(check.conv.singular = "ignore")
   )
   skip_if(lme4::isSingular(fit), "fit was singular this round")
-  tm <- glmmTMB::glmmTMB(y ~ x1 + x2 + (1 + x1 + x2 | g), REML = TRUE)
+  # glmmTMB() warns "use of the 'data' argument is recommended": the
+  # variables are local on purpose, the same ones lmer() reads.
+  tm <- suppressWarnings(
+    glmmTMB::glmmTMB(y ~ x1 + x2 + (1 + x1 + x2 | g), REML = TRUE)
+  )
 
   # glmmTMB: theta = (log SD x 3, correlation parameters x 3); delta
   # method to (SD, correlation) in lower-triangle column-major order:
@@ -212,7 +216,9 @@ test_that("glmer (binomial logit) (x | g): rho row has finite Wald SE + CI", {
   b0 <- rnorm(30)
   b1 <- rnorm(30, 0, 0.5)
   y <- rbinom(n, 1, plogis(0.5 + b0[g] + (0.8 + b1[g]) * x))
-  tm <- glmmTMB::glmmTMB(y ~ x + (x | g), family = binomial)
+  # glmmTMB() warns "use of the 'data' argument is recommended": the
+  # variables are local on purpose.
+  tm <- suppressWarnings(glmmTMB::glmmTMB(y ~ x + (x | g), family = binomial))
   rho_est <- attr(lme4::VarCorr(fit)[["g"]], "correlation")[1L, 2L]
   expect_equal(rho_rows$corr, rho_est, tolerance = 1e-12)
   expect_equal(rho_rows$std_error, .tmb_rho_se(tm), tolerance = 5e-4)

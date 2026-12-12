@@ -412,7 +412,10 @@ test_that("rq with a factor predictor at a non-central tau stays exact", {
   skip_if_not_installed("quantreg")
   # Real observational data (infert case-control study), factor
   # predictor, upper quartile -- the varied-inputs rule.
-  fit <- quantreg::rq(age ~ parity + education, data = infert, tau = 0.75)
+  # rq() warns "Solution may be nonunique" on these discrete data.
+  fit <- suppressWarnings(
+    quantreg::rq(age ~ parity + education, data = infert, tau = 0.75)
+  )
   fr <- suppressWarnings(as_regression_frame(fit))
   o <- suppressWarnings(summary(fit, se = "nid", hs = TRUE)$coefficients)
   b <- fr$coefs[fr$coefs$estimate_type == "B" & !fr$coefs$is_ref, ]

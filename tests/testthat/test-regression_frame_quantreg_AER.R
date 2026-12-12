@@ -57,7 +57,13 @@ test_that("rq: title includes the quantile (tau)", {
 
 test_that("rq tau=0.25: title reflects the quantile", {
   fit <- .fit_rq_q25()
-  fr <- as_regression_frame(fit, model_id = "M1")
+  # summary.rq()'s sparsity warning reaches the user on purpose (vcov.R).
+  # Whether quantreg raises it here can depend on the platform, so the
+  # test accepts it and nothing else.
+  w <- testthat::capture_warnings(
+    fr <- as_regression_frame(fit, model_id = "M1")
+  )
+  expect_true(all(grepl("non-positive fis", w, fixed = TRUE)))
   expect_identical(fr$info$extras$tau, 0.25)
   expect_match(fr$info$extras$title_prefix, "0.25", fixed = TRUE)
 })

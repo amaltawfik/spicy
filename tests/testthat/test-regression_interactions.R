@@ -413,14 +413,20 @@ test_that("the header's test matches car::Anova() and drop1()", {
   }
   for (type in c("II", "III")) {
     ref <- car::Anova(fit, type = if (type == "II") 2 else 3)
-    got <- head_of(
+    make <- function() {
       table_regression(
         fit,
         show_columns = c("b", "partial_f"),
         partial_type = type
-      ),
-      "F"
-    )
+      )
+    }
+    if (type == "III") {
+      # Type III: spicy warns that `cyl` is tested where `hp` is 0.
+      expect_warning(tab <- make(), class = "spicy_caveat")
+    } else {
+      tab <- make()
+    }
+    got <- head_of(tab, "F")
     expect_equal(got, ref["hp:cyl", "F value"], tolerance = 1e-8, label = type)
   }
   set.seed(4)

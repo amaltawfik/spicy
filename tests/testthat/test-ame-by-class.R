@@ -142,7 +142,8 @@ test_that("svyglm AME matches avg_slopes (design-based, single-outcome)", {
   skip_if_not_installed("survey")
   skip_if_not_installed("marginaleffects")
   d <- make_d()
-  des <- survey::svydesign(id = ~1, data = d)
+  # svydesign() warns "No weights or probabilities supplied": equal weights are meant.
+  des <- suppressWarnings(survey::svydesign(id = ~1, data = d))
   fit <- survey::svyglm(yb ~ x1 + f, design = des, family = quasibinomial)
   # A design fit is the one class here whose AME is NOT asymptotic and
   # NOT a sample average: the oracle takes the design's residual degrees
@@ -275,7 +276,8 @@ test_that("gaussian/identity glm caveat fires for plain glm but NOT svyglm/gam",
   )
   # svyglm gaussian inherits "glm" but must NOT trigger the lm() caveat
   skip_if_not_installed("survey")
-  des <- survey::svydesign(id = ~1, data = d)
+  # svydesign() warns "No weights or probabilities supplied": equal weights are meant.
+  des <- suppressWarnings(survey::svydesign(id = ~1, data = d))
   sg <- survey::svyglm(y ~ x1, design = des)
   w <- tryCatch(
     {

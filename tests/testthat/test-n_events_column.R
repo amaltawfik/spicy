@@ -194,12 +194,17 @@ test_that("n_events is opt-in: default layouts show no Events/total", {
   fit <- stats::glm(smoking ~ age + sex, family = stats::binomial(), data = d)
   out <- paste(capture.output(print(table_regression(fit))), collapse = "\n")
   expect_false(grepl("Events/total", out, fixed = TRUE))
-  out_uv <- paste(
-    capture.output(print(
-      table_regression_uv(d, outcome = smoking, predictors = c(age, sex))
-    )),
-    collapse = "\n"
+  # A binary outcome under the default linear screen: spicy warns that it
+  # fits a linear probability model.
+  expect_warning(
+    tab_uv <- table_regression_uv(
+      d,
+      outcome = smoking,
+      predictors = c(age, sex)
+    ),
+    class = "spicy_model_choice"
   )
+  out_uv <- paste(capture.output(print(tab_uv)), collapse = "\n")
   expect_false(grepl("Events/total", out_uv, fixed = TRUE))
 })
 

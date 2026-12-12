@@ -186,7 +186,8 @@ test_that("compute_smd_ci_lm returns NA pair when the residual SD is exactly zer
     x = factor(c("a", "a", "b", "b"))
   )
   fperf <- suppressWarnings(stats::lm(y ~ x, data = dperf))
-  expect_equal(summary(fperf)$sigma, 0)
+  # summary.lm() warns "essentially perfect fit" here: the zero SD is the point.
+  expect_equal(suppressWarnings(summary(fperf))$sigma, 0)
   out <- suppressWarnings(
     spicy:::compute_smd_ci_lm(fperf, ci_level = 0.95, hedges_correct = FALSE)
   )
