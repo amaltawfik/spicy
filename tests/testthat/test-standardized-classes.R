@@ -90,7 +90,12 @@ test_that("supported classes still produce populated beta rows", {
 
   skip_if_not_installed("MASS")
   fit_nb <- suppressWarnings(MASS::glm.nb(carb ~ hp + wt, data = mtcars))
-  long3 <- table_regression(fit_nb, standardized = "refit", output = "long")
+  # glm.nb() reaches its alternation limit on these data, which the table
+  # discloses: this test reads the beta rows, not that caveat.
+  long3 <- suppressWarnings(
+    table_regression(fit_nb, standardized = "refit", output = "long"),
+    classes = "spicy_nonconvergence"
+  )
   expect_true(any(
     long3$estimate_type == "beta" &
       is.finite(long3$estimate)
