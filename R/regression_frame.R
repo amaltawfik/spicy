@@ -1450,7 +1450,10 @@ validate_regression_frame <- function(frame) {
       error = function(e) NA_real_
     )
     if (!is.finite(theta)) {
+      # nocov start: getME() reads the theta of a glmer.nb fit and of a
+      # glmer with MASS::negative.binomial(), the only fits named so.
       theta <- as.numeric(sub("^Negative Binomial\\((.*)\\)$", "\\1", fam_name))
+      # nocov end
     }
     .re_null_model("note_re_null_negative_binomial", theta)
   } else {
@@ -1669,13 +1672,15 @@ validate_regression_frame <- function(frame) {
   } else if (identical(fam$family, "gaussian")) {
     .re_null_model("note_re_null_gaussian")
   } else if (identical(fam$family, "inverse.gaussian")) {
-    .re_null_model("note_re_null_inverse_gaussian")
+    # nocov: glmmTMB has no inverse-Gaussian family (1.1.15).
+    .re_null_model("note_re_null_inverse_gaussian") # nocov
   } else if (fam$family %in% names(.GLMMTMB_NULL_KEYS)) {
     # Named as the title names them, never by glmmTMB's family code, with
     # a key each so the name translates.
     .re_null_model(unname(.GLMMTMB_NULL_KEYS[fam$family]))
   } else {
-    .re_null_model("note_re_null_family", fam$family)
+    # nocov: every family of glmmTMB 1.1.15 is taken above, or has a key.
+    .re_null_model("note_re_null_family", fam$family) # nocov
   }
   c(list(chi2 = chi2, df = df_q), null_model)
 }

@@ -167,9 +167,12 @@ as_regression_frame.multinom <- function(
     # to a 1-row matrix with the lone non-reference outcome as the row.
     non_ref <- (fit$lev %||% character(0))
     non_ref <- non_ref[non_ref != fit$lev[1L]]
-    rn <- if (length(non_ref) == 1L) non_ref else "outcome"
+    # nocov: a binary multinom keeps its two levels in `lev`, and its
+    # standard errors as a vector: the second arm of each line below is
+    # not reached.
+    rn <- if (length(non_ref) == 1L) non_ref else "outcome" # nocov
     coef_mat <- matrix(cf, nrow = 1L, dimnames = list(rn, names(cf)))
-    se_vec <- if (is.null(dim(se_mat))) se_mat else se_mat[1L, ]
+    se_vec <- if (is.null(dim(se_mat))) se_mat else se_mat[1L, ] # nocov
     se_full <- matrix(se_vec, nrow = 1L, dimnames = list(rn, names(se_vec)))
   }
 

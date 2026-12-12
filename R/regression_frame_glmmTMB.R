@@ -640,7 +640,9 @@ as_regression_frame.glmmTMB <- function(
   }
   s <- tryCatch(as.numeric(stats::sigma(fit)), error = function(e) NA_real_)
   if (length(s) != 1L || !is.finite(s)) {
-    return(out)
+    # nocov: sigma() of a constant-dispersion fit is one finite number,
+    # 1 for the families without a dispersion.
+    return(out) # nocov
   }
   # The families whose sigma() is the sigma row itself.
   sigma_families <- c(
@@ -750,7 +752,9 @@ as_regression_frame.glmmTMB <- function(
     ),
     error = function(e) NULL
   )
-  comp_vars <- if (!is.null(comp_form)) all.vars(comp_form) else character(0)
+  # nocov: formula() of a glmmTMB fit gives every component, so the
+  # character(0) arm is not reached.
+  comp_vars <- if (!is.null(comp_form)) all.vars(comp_form) else character(0) # nocov
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   xlev <- list()
   if (!is.null(mf)) {
@@ -1238,7 +1242,9 @@ as_regression_frame.glmmTMB <- function(
     }
   }
 
-  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame()
+  # nocov: a fit with random effects has one variance row at least, so the
+  # data.frame() arm is not reached.
+  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
 
   # Phase 7c7b: append correlation rows. glmmTMB's confint output
   # exposes them under rownames like "Cor.Days.(Intercept)|Subject".

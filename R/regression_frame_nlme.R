@@ -708,7 +708,9 @@ as_regression_frame.gls <- function(
       # fails to parse is simply skipped, as before.
       if (grepl("[[:space:]]=$", rn[i])) {
         hdr <- sub("[[:space:]]*=$", "", rn[i])
-        current_group <- if (hdr %in% names(labels)) labels[[hdr]] else hdr
+        # nocov: .lme_group_labels() names every level VarCorr() heads,
+        # so the `hdr` arm is not reached.
+        current_group <- if (hdr %in% names(labels)) labels[[hdr]] else hdr # nocov
       }
       next
     }
@@ -722,7 +724,9 @@ as_regression_frame.gls <- function(
       stringsAsFactors = FALSE
     )
   }
-  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame()
+  # nocov: an lme has one variance row at least (its residual), so the
+  # data.frame() arm is not reached.
+  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
 
   # Phase 7c7b: append correlation rows (off-diagonal entries from
   # the random-effects covariance matrix). lme's intervals() exposes

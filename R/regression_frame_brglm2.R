@@ -111,7 +111,8 @@ as_regression_frame.brglmFit <- function(fit, ...) {
     AS_median = "median bias reduction",
     MPL_Jeffreys = "Jeffreys-prior penalty",
     correction = "bias correction",
-    type
+    # nocov: brglm2 1.1 has no other type ("ML" returns before this).
+    type # nocov
   )
   paste0(prefix, " (", what, ")")
 }

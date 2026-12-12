@@ -611,7 +611,8 @@ as_regression_frame.Glm <- function(
   # response variable name.
   dv <- if (rms_class == "cph") {
     tryCatch(.fit_dv(fit), error = function(e) {
-      all.vars(stats::formula(fit))[1L]
+      # nocov: .fit_dv() reads the formula this fallback reads.
+      all.vars(stats::formula(fit))[1L] # nocov
     })
   } else {
     .fit_dv(fit)
@@ -655,7 +656,9 @@ as_regression_frame.Glm <- function(
     ),
     exp_applied = FALSE,
     exp_header = NA_character_,
-    rms_stats = if (!is.null(fit$stats)) as.list(fit$stats) else NULL,
+    # nocov: ols, lrm, Glm and cph fits all keep `stats`, so the NULL arm
+    # is not reached.
+    rms_stats = if (!is.null(fit$stats)) as.list(fit$stats) else NULL, # nocov
     penalty = .rms_penalty(fit),
     # Phase 7c2: for cph, expose events count alongside the subject
     # count for the survival footer block. Mirrors survival::coxph

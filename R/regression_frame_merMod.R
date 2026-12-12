@@ -771,7 +771,9 @@ inform_lmertest_hint <- function() {
     }
   }
 
-  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame()
+  # nocov: a merMod has one variance row at least, so the data.frame() arm
+  # is not reached.
+  vc_df <- if (length(rows) > 0L) do.call(rbind, rows) else data.frame() # nocov
 
   # Phase 7c7b: append correlation rows from VarCorr's correlation
   # attribute (estimates; their SE / CI are attached below).

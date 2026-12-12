@@ -661,7 +661,8 @@ build_smooth_terms_footer_block_from_frames <- function(
   }
   family <- fam$family
   if (grepl("^Tweedie", family)) {
-    return("Tweedie GAM")
+    # nocov: spicy_glm_title_prefix() names every "Tweedie" family above.
+    return("Tweedie GAM") # nocov
   }
   if (grepl("^Beta regression", family)) {
     return("Beta GAM")

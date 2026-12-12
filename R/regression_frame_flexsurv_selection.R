@@ -227,7 +227,9 @@ as_regression_frame.flexsurvreg <- function(
 .flexsurv_location_link <- function(fit, dist_clean) {
   if (grepl("^survspline", dist_clean)) {
     sc <- fit$aux$scale %||% fit$scale %||% "hazard"
-    return(switch(sc, hazard = "log", odds = "log", normal = "probit", "log"))
+    # nocov: the default arm is unreachable, flexsurvspline() refusing any
+    # other scale; the three scales are tested.
+    return(switch(sc, hazard = "log", odds = "log", normal = "probit", "log")) # nocov
   }
   "log"
 }
@@ -242,7 +244,8 @@ as_regression_frame.flexsurvreg <- function(
   model_id
 ) {
   dv <- tryCatch(.fit_dv(fit), error = function(e) {
-    all.vars(stats::formula(fit))[1L]
+    # nocov: .fit_dv() reads the formula this fallback reads.
+    all.vars(stats::formula(fit))[1L] # nocov
   })
   dv_label <- dv
 
@@ -685,7 +688,9 @@ as_regression_frame.selection <- function(
     fit$method %||% "ml",
     "ml" = "Maximum likelihood",
     "2step" = "Heckman two-step",
-    fit$method %||% "ml"
+    # nocov: selection() has no other method that returns a fit
+    # (`method = "model.frame"` returns the data).
+    fit$method %||% "ml" # nocov
   )
 
   is_ml <- identical(fit$method %||% "ml", "ml")

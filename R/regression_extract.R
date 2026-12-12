@@ -775,7 +775,8 @@ detect_factor_term_meta <- function(fit) {
   tl <- if (length(ord) == length(tl)) {
     tl[ord == 1L]
   } else {
-    tl[!grepl(":", tl, fixed = TRUE)]
+    # nocov: every terms object read here carries its "order".
+    tl[!grepl(":", tl, fixed = TRUE)] # nocov
   }
   opens <- vapply(
     tl,
@@ -1099,7 +1100,10 @@ detect_factor_term_meta <- function(fit) {
         }
         mf <- lapply(stats::setNames(nm = vars), function(v) {
           tryCatch(eval(str2lang(v), d, environment(tt)), error = function(e) {
-            NULL
+            # nocov: the variables evaluated here are those feols() has
+            # just evaluated, i() included (found from fixest's own
+            # environment even when fixest is detached).
+            NULL # nocov
           })
         })
         mf <- Filter(function(x) is.factor(x) || is.character(x), mf)

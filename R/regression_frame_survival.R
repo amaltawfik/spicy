@@ -486,7 +486,8 @@ as_regression_frame.survreg <- function(
 ) {
   # DV display name: the full LHS expression "Surv(time, status)".
   dv <- tryCatch(.fit_dv(fit), error = function(e) {
-    all.vars(stats::formula(fit))[1L]
+    # nocov: .fit_dv() reads the formula this fallback reads.
+    all.vars(stats::formula(fit))[1L] # nocov
   })
 
   fam <- list(family = "cox", link = "log")
@@ -650,7 +651,8 @@ as_regression_frame.survreg <- function(
   model_id
 ) {
   dv <- tryCatch(.fit_dv(fit), error = function(e) {
-    all.vars(stats::formula(fit))[1L]
+    # nocov: .fit_dv() reads the formula this fallback reads.
+    all.vars(stats::formula(fit))[1L] # nocov
   })
 
   # Family-link convention for survreg: report the distribution name
