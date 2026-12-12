@@ -130,6 +130,7 @@
 <li>A token that no model can fill: <code>show_fit_stats = "icc"</code> without a mixed model, <code>"r2_change"</code> without <code>nested = TRUE</code>, a pseudo-R-squared for a survey-design model, <code>show_columns = "n"</code>, <code>"r2"</code>, or <code>"adj_r2"</code> outside <code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code>.</li>
 <li>A <code>keep</code> or <code>drop</code> that leaves no coefficient row, and a <code>nested = TRUE</code> model with no more parameters than the one before.</li>
 </ul></li>
+<li>The AME of a predictor that enters the model through a threshold, as in <code>I(x &lt;= 120)</code> or <code>cut(x, 3)</code>, is left empty under <code>ame_type = "slope"</code>, with a note and a warning: the prediction jumps there, and an average slope does not summarize a jump. <code>ame_type = "unit"</code> gives the effect of one more unit.</li>
 </ul></div>
 <div class="section level4">
 <h4 id="regression-tables-rows-and-machine-outputs-0-15-0">Regression tables: rows and machine outputs<a class="anchor" aria-label="anchor" href="#regression-tables-rows-and-machine-outputs-0-15-0"></a></h4>
@@ -246,7 +247,10 @@
 </ul></div>
 <div class="section level4">
 <h4 id="rendering-0-15-0">Rendering<a class="anchor" aria-label="anchor" href="#rendering-0-15-0"></a></h4>
-<ul><li><p>Excel sheets write each cell that shows one number as a number (the descriptive tables wrote text). A value half way between two displays is rounded as in the console: <code>6.2</code> for 6.25.</p></li>
+<ul><li><p>In Word, the header and the note of a table stay with its body across a page break, and the heading of a block stays with its first row.</p></li>
+<li><p>In French, the Word caption reads “Tableau 1 :”.</p></li>
+<li><p><code>output = "tinytable"</code> writes no caption for a table without a title, where it wrote an empty one.</p></li>
+<li><p>Excel sheets write each cell that shows one number as a number (the descriptive tables wrote text). A value half way between two displays is rounded as in the console: <code>6.2</code> for 6.25.</p></li>
 <li><p>In Excel, a cell of text that reads as a number, such as a model named “(1)” or a group named “2020”, no longer carries the “number stored as text” warning (openxlsx2 1.5 or later).</p></li>
 <li><p>In HTML, a long note no longer widens a tinytable or gt table, and a tinytable or flextable table wider than the page scrolls.</p></li>
 <li><p>A flextable table in an HTML page or a revealjs slide keeps flextable’s style sheet: its cells no longer take the font size and line height of the page, which ran a table off its slide.</p></li>
@@ -261,7 +265,8 @@
 </ul></div>
 <div class="section level4">
 <h4 id="descriptive-tables-0-15-0-1">Descriptive tables<a class="anchor" aria-label="anchor" href="#descriptive-tables-0-15-0-1"></a></h4>
-<ul><li><p><code><a href="../reference/cross_tab.html">cross_tab()</a></code> and <code><a href="../reference/freq.html">freq()</a></code> refuse a plain list, and a survey design with a pointer to <code><a href="../reference/table_categorical_svy.html">table_categorical_svy()</a></code>. <code><a href="../reference/mean_n.html">mean_n()</a></code>, <code><a href="../reference/sum_n.html">sum_n()</a></code>, and <code><a href="../reference/count_n.html">count_n()</a></code> refuse a design and show how to add the score to it.</p></li>
+<ul><li><p><code><a href="../reference/cross_tab.html">cross_tab()</a></code> accepts columns taken by position, as in <code>cross_tab(d[, 2], d[, 1])</code>, where it stopped on a missing argument.</p></li>
+<li><p><code><a href="../reference/cross_tab.html">cross_tab()</a></code> and <code><a href="../reference/freq.html">freq()</a></code> refuse a plain list, and a survey design with a pointer to <code><a href="../reference/table_categorical_svy.html">table_categorical_svy()</a></code>. <code><a href="../reference/mean_n.html">mean_n()</a></code>, <code><a href="../reference/sum_n.html">sum_n()</a></code>, and <code><a href="../reference/count_n.html">count_n()</a></code> refuse a design and show how to add the score to it.</p></li>
 <li><p><code><a href="../reference/cross_tab.html">cross_tab()</a></code> writes <code>χ²(df) = …</code> in its note, where it wrote <code>Chi-2(df) = …</code>.</p></li>
 <li><p>Under <code>p_adjust</code>, <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">glance()</a></code> of <code><a href="../reference/table_categorical.html">table_categorical()</a></code>, <code><a href="../reference/table_continuous.html">table_continuous()</a></code>, <code><a href="../reference/table_outcome.html">table_outcome()</a></code>, and their survey twins gains <code>p_unadjusted</code>, next to <code>p.value</code>.</p></li>
 <li><p>In the console, <code>table_categorical(assoc_ci = TRUE)</code> prints the interval in the cell of the measure: <code>.52 [.21, .74]</code>.</p></li>
@@ -277,7 +282,8 @@
 </ul></div>
 <div class="section level4">
 <h4 id="regression-tables-0-15-0-1">Regression tables<a class="anchor" aria-label="anchor" href="#regression-tables-0-15-0-1"></a></h4>
-<ul><li><p>The note gives the rows each model removed for a missing value: “Rows with missing values removed: 12.”</p></li>
+<ul><li><p>A model that did not converge is disclosed for every class whose fitted object records it, among them <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">polr()</a></code>, <code><a href="https://rdrr.io/pkg/nnet/man/multinom.html" class="external-link">multinom()</a></code>, <code>clm()</code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer()</a></code> and <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">gam()</a></code>: a note under the table and a <code>spicy_nonconvergence</code> warning. Only <code>glmmTMB()</code> models had them.</p></li>
+<li><p>The note gives the rows each model removed for a missing value: “Rows with missing values removed: 12.”</p></li>
 <li><p>In a table of several models, the levels of a factor keep their order when the first model lacks one of them.</p></li>
 <li><p>Under <code>vcov = "CR0"</code> to <code>"CR3"</code>, a table of ten coefficients on 5,000 rows in 500 clusters takes about 1 second, where it took 5 to 8.</p></li>
 <li><p>The Nakagawa R2 of a mixed model is computed only when the table shows it: a table without its rows no longer refits the null model, which took minutes on some <code>glmmTMB()</code> fits.</p></li>

@@ -401,7 +401,15 @@ table_regression(
   the data the model was fitted on, read again from the environment of
   the fit when the table is built: when they have changed since (rows
   dropped, values recoded), the AME cells of that model stay empty, with
-  a warning. Ignored, with a warning, when no AME column is shown.
+  a warning. When a numeric predictor enters the formula through a step
+  (`I(x <= c)`, `x > c`, [`cut()`](https://rdrr.io/r/base/cut.html),
+  [`findInterval()`](https://rdrr.io/r/base/findInterval.html),
+  [`ifelse()`](https://rdrr.io/r/base/ifelse.html)), the prediction
+  jumps at the threshold, where the slope is not defined: under
+  `"slope"` its AME cells stay empty, with a warning and a note.
+  `"unit"` gives the effect of one more unit, which is defined, and
+  coding the predictor in classes before the fit is the other remedy.
+  Ignored, with a warning, when no AME column is shown.
 
 - ame_re:
 
@@ -2387,6 +2395,13 @@ Specific leaves used by this function include `spicy_invalid_input`,
 `spicy_fallback`. See
 [`spicy`](https://amaltawfik.github.io/spicy/reference/spicy-package.md)
 for the full taxonomy.
+
+A model whose fitted object records that it did not converge (an
+iteration limit, a non-zero gradient, a non-positive-definite Hessian,
+an optimizer's return code) is still tabulated: a footer note says so
+and a `spicy_nonconvergence` warning, under `spicy_caveat`, is raised
+once per model. This holds for every class whose object keeps such a
+verdict; nothing is refitted to find out.
 
 ## Rounding
 

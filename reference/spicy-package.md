@@ -549,9 +549,10 @@ parent class plus a leaf class describing the specific cause:
     p_waic).
 
   - `spicy_nonconvergence` – signaled together with `spicy_caveat` when
-    the fitting engine reports that its optimizer did not converge. The
-    table still shows the numbers the model object holds, and a footer
-    note says what they are worth.
+    the fitted object records that its optimizer did not converge, for
+    any class whose object keeps such a verdict. The table still shows
+    the numbers the model object holds, and a footer note says what they
+    are worth.
 
   - `spicy_ame_re_precision` – the marginal AME of a mixed model
     (`ame_re` of

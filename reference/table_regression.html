@@ -491,6 +491,12 @@ The AME is averaged over the data the model was fitted on, read
 again from the environment of the fit when the table is built: when
 they have changed since (rows dropped, values recoded), the AME
 cells of that model stay empty, with a warning.
+When a numeric predictor enters the formula through a step
+(<code>I(x &lt;= c)</code>, <code>x &gt; c</code>, <code><a href="https://rdrr.io/r/base/cut.html" class="external-link">cut()</a></code>, <code><a href="https://rdrr.io/r/base/findInterval.html" class="external-link">findInterval()</a></code>, <code><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse()</a></code>), the
+prediction jumps at the threshold, where the slope is not defined:
+under <code>"slope"</code> its AME cells stay empty, with a warning and a note.
+<code>"unit"</code> gives the effect of one more unit, which is defined, and
+coding the predictor in classes before the fit is the other remedy.
 Ignored, with a warning, when no AME column is shown.</p></dd>
 
 
@@ -2239,6 +2245,12 @@ this function include <code>spicy_invalid_input</code>,
 <code>spicy_missing_pkg</code>, <code>spicy_missing_column</code>,
 <code>spicy_ignored_arg</code>, <code>spicy_caveat</code>, <code>spicy_fallback</code>. See
 <code><a href="spicy-package.html">spicy</a></code> for the full taxonomy.</p>
+<p>A model whose fitted object records that it did not converge (an
+iteration limit, a non-zero gradient, a non-positive-definite Hessian,
+an optimizer's return code) is still tabulated: a footer note says so
+and a <code>spicy_nonconvergence</code> warning, under <code>spicy_caveat</code>, is raised
+once per model. This holds for every class whose object keeps such a
+verdict; nothing is refitted to find out.</p>
     </div>
     <div class="section level2">
     <h2 id="rounding">Rounding<a class="anchor" aria-label="anchor" href="#rounding"></a></h2>

@@ -256,6 +256,11 @@ averaged over its random effects.
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md).
   - A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
+- The AME of a predictor that enters the model through a threshold, as
+  in `I(x <= 120)` or `cut(x, 3)`, is left empty under
+  `ame_type = "slope"`, with a note and a warning: the prediction jumps
+  there, and an average slope does not summarize a jump.
+  `ame_type = "unit"` gives the effect of one more unit.
 
 #### Regression tables: rows and machine outputs
 
@@ -757,6 +762,14 @@ output may still change.
 
 #### Rendering
 
+- In Word, the header and the note of a table stay with its body across
+  a page break, and the heading of a block stays with its first row.
+
+- In French, the Word caption reads “Tableau 1 :”.
+
+- `output = "tinytable"` writes no caption for a table without a title,
+  where it wrote an empty one.
+
 - Excel sheets write each cell that shows one number as a number (the
   descriptive tables wrote text). A value half way between two displays
   is rounded as in the console: `6.2` for 6.25.
@@ -816,6 +829,10 @@ output may still change.
 #### Descriptive tables
 
 - [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  accepts columns taken by position, as in `cross_tab(d[, 2], d[, 1])`,
+  where it stopped on a missing argument.
+
+- [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
   and [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md)
   refuse a plain list, and a survey design with a pointer to
   [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md).
@@ -868,6 +885,16 @@ output may still change.
   not.
 
 #### Regression tables
+
+- A model that did not converge is disclosed for every class whose
+  fitted object records it, among them
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), `clm()`,
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
+  [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html): a note under the
+  table and a `spicy_nonconvergence` warning. Only `glmmTMB()` models
+  had them.
 
 - The note gives the rows each model removed for a missing value: “Rows
   with missing values removed: 12.”
