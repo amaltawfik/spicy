@@ -45,7 +45,13 @@
   .ep_df(spicy:::.format_structured_to_string_body(as_structured(tbl)))
 }
 .ep_gt <- function(g) {
-  .ep_df(as.data.frame(g[["_data"]], stringsAsFactors = FALSE))
+  x <- as.data.frame(g[["_data"]], stringsAsFactors = FALSE)
+  # gt indents a level row in its label, by the exact prefix of
+  # `.spicy_gt_level_label()`; the console indents with spaces, trimmed.
+  pre <- spicy:::.spicy_gt_level_label("")
+  lvl <- startsWith(x[[1L]], pre) %in% TRUE
+  x[[1L]][lvl] <- substring(x[[1L]][lvl], nchar(pre) + 1L)
+  .ep_df(x)
 }
 .ep_tt <- function(tt) .ep_df(as.data.frame(tt@data, stringsAsFactors = FALSE))
 .ep_ft <- function(ft) {
@@ -72,15 +78,18 @@
       call. = FALSE
     )
   }
-  expect_equal(unname(structured), unname(console))
+  # As matrices: waldo dies while printing the difference between two
+  # unnamed data frames, and the failure then reads as an error.
+  m <- function(x) unname(as.matrix(x))
+  expect_equal(m(structured), m(console))
   if (requireNamespace("gt", quietly = TRUE)) {
-    expect_equal(unname(.ep_gt(build("gt"))), unname(console))
+    expect_equal(m(.ep_gt(build("gt"))), m(console))
   }
   if (requireNamespace("tinytable", quietly = TRUE)) {
-    expect_equal(unname(.ep_tt(build("tinytable"))), unname(console))
+    expect_equal(m(.ep_tt(build("tinytable"))), m(console))
   }
   if (requireNamespace("flextable", quietly = TRUE)) {
-    expect_equal(unname(.ep_ft(build("flextable"))), unname(console))
+    expect_equal(m(.ep_ft(build("flextable"))), m(console))
   }
   invisible(console)
 }

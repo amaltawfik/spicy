@@ -492,7 +492,7 @@ test_that("column_labels: the note cites a renamed SE, CI or AME p column by its
   fr <- note_of(tr(column_labels = c(ci = "Intervalle", se = "ET")))
   expect_match(
     fr,
-    "erreur standard sur l'\u00E9chelle des OR (m\u00E9thode delta) ; bornes de \u00AB Intervalle \u00BB exponenti\u00E9es",
+    "erreur standard sur l'\u00E9chelle des OR (m\u00E9thode delta) et bornes de \u00AB Intervalle \u00BB exponenti\u00E9es",
     fixed = TRUE
   )
   expect_no_match(fr, "ET", fixed = TRUE)

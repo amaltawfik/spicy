@@ -282,7 +282,8 @@ test_that("the block reaches gt, tinytable, flextable and Excel", {
   fit <- mgcv::gam(type ~ s(age) + bmi, family = binomial, data = pima)
   edf <- format_number(summary(fit)$s.table[1L, "edf"], 2L, ".")
   check <- function(df) {
-    i <- which(trimws(df[[1L]]) == "s(age)")
+    # gt opens a level row with no-break spaces (`.spicy_gt_level_label()`).
+    i <- which(trimws(df[[1L]], whitespace = "[\\h\\v]") == "s(age)")
     expect_length(i, 1L)
     expect_true("Smooth terms (edf):" %in% df[[1L]])
     # The engines pad their cells for alignment.

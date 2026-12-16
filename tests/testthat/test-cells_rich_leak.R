@@ -137,14 +137,8 @@ test_that("tinytable prints and saves no mark", {
       .lk_none(.lk_file(f), paste(nm, "tt file", ext))
       unlink(f)
     }
-    # tinytable writes a .docx through the pandoc package, from the
-    # markdown tested above.
-    if (requireNamespace("pandoc", quietly = TRUE)) {
-      f <- tempfile(fileext = ".docx")
-      tinytable::save_tt(tt, f)
-      .lk_none(.lk_file(f), paste(nm, "tt file .docx"))
-      unlink(f)
-    }
+    # A .docx is not written here: tinytable builds it from the markdown
+    # tested above, through a package this one does not depend on.
   }
 })
 

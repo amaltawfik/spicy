@@ -223,7 +223,6 @@
       fr | ES(WAIC) | ES(WAIC)
       fr | ESS | ESS
       fr | Effets | effets
-      fr | En | en
       fr | Ensemble | ensemble
       fr | Erreur | erreur
       fr | Erreurs | erreurs
