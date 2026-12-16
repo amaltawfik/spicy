@@ -288,6 +288,51 @@ effects.
   survey twin, and `table_continuous_lm()`. The previous table comes
   back with `spicy_style("jama", sample_size = "note")`.
 
+* The `jama` theme keeps the leading zero of association measures, of
+  their confidence limits, and of the probability of direction. Only
+  p-values drop it.
+
+* A table prints in the language it was built in: title, headers,
+  cells, and note. The descriptive tables, `freq()`, and `cross_tab()`
+  used to print their title and headers in the language in force when
+  they were printed.
+
+* `table_categorical()` names its measure column after the measure
+  when a single one is shown, "φ" for instance, where it read
+  "Effect size".
+
+* When the p-values of several families are adjusted (coefficients,
+  AME, RMST, risk difference), the note names the families in one
+  sentence.
+
+* The note of `table_regression()` defines an abbreviation only when
+  the table shows it.
+
+### Rich outputs
+
+* The flextable and Word tables of `table_regression()` take their
+  font and size from `flextable::set_flextable_defaults()`, as the
+  descriptive tables did. They were set in Calibri, with a smaller
+  note.
+
+* A Word table takes its alignment from
+  `flextable::set_flextable_defaults(table_align = )`, centered by
+  default, and its caption is aligned with it. The table was always
+  centered and its caption flush left.
+
+* In the rich outputs, the numbers of a column line up exactly on the
+  decimal mark, in any font. gt and tinytable fill a shorter number
+  with invisible characters set outside its parentheses and brackets,
+  and Word uses a decimal tab stop. The descriptive tables follow the
+  same rule.
+
+* A column label of one line sits on the bottom row of a two-row
+  header in every output, Excel and the clipboard included.
+
+* Significance markers made of letters, as under
+  `stars = c(a = 0.001, b = 0.01)`, are superscripts in gt, tinytable,
+  flextable, and Word, in the cells and in the note.
+
 ### Input checks
 
 * `excel_sheet` must be a single string that Excel accepts as a sheet
@@ -299,8 +344,8 @@ effects.
   required versions. Such a version used to fail later, inside that
   package. An outdated survey raised `spicy_unsupported`.
 
-* tinytable outputs need tinytable 0.17.0 or later. The Word output of
-  `table_regression()` needs flextable 0.9.1, and the Excel file of
+* tinytable outputs need tinytable 0.17.0 or later. The flextable and
+  Word outputs need flextable 0.9.10, and the Excel file of
   `code_book()` needs openxlsx2 1.1.
 
 ## New features
@@ -328,8 +373,9 @@ output may still change.
   model, and the note says what each model is adjusted for or
   stratified by.
 
-* New `table_stack()` stacks tables as the panels of one table and
-  merges their notes. The panels are regression tables, or the tables
+* New `table_stack()` stacks tables as the panels of one table. Its
+  note gives the sentences the panels share once, then one line per
+  panel. The panels are regression tables, or the tables
   of `table_categorical()`, `table_continuous()` and their survey twins
   for a descriptive "Table 1". A stack holds one kind of table. A
   descriptive stack keeps the p-values adjusted within each panel and
@@ -496,6 +542,10 @@ output may still change.
   end of the note. `note`, `note_add`, and `note_source` accept a string
   in `I()`, markup passed as it is to the output.
 
+* `spicy_style()` gains `source_place`: `"last"` sets the source of
+  the data (`note_source`) on a line of its own at the end of the
+  note.
+
 * `spicy_style()` gains `big_mark`, a thousands separator for the
   numbers of four digits or more ("7,846"); `sample_size`, which moves
   the sample size from the note to the column headers of the groups, or
@@ -555,7 +605,9 @@ output may still change.
   where "250000000" read "2e+08".
 
 * A console table wider than the console breaks between groups of
-  columns or models and repeats the block headers in each panel.
+  columns or models and repeats the block headers in each panel. A
+  group that does not fit alone breaks between its own groups first,
+  and the two limits of a confidence interval stay together.
 
 * A table with a β, η², or χ² column no longer warns
   "unable to translate" in a locale that is not UTF-8.
@@ -575,6 +627,20 @@ output may still change.
 
 * In French, the Word caption reads "Tableau 1 : ".
 
+* In a Quarto document, an `output = "flextable"` table without
+  `tbl-cap` shows its title above the table in Word, Typst, and PDF.
+
+* In a Word document knitted with Quarto, a `"flextable"` table with
+  a caption or a label no longer gives a file that Word refuses to
+  open.
+
+* A console table knitted to PDF draws its rules with ASCII
+  characters, spells out the Greek letters, "<=", and ">=" that the
+  monospaced font lacks, and wraps its note at the width of the table.
+
+* In LaTeX, the note of a tinytable or gt table is set flush left,
+  without hyphenation.
+
 * `output = "tinytable"` writes no caption for a table without a title,
   where it wrote an empty one.
 
@@ -593,9 +659,9 @@ output may still change.
   flextable's style sheet: its cells no longer take the font size and
   line height of the page, which ran a table off its slide.
 
-* A flextable table knitted to PDF compiles with pdflatex: the figure
-  space of the decimal alignment, the minus sign, and the narrow no-break
-  space are written as in the gt and tinytable outputs.
+* A flextable table knitted to PDF compiles with pdflatex, and sets a
+  negative number with the minus sign of the table's font, as wide as
+  a digit.
 
 * In Typst, a tinytable table wider than the page wraps its label column
   first and never sets a column narrower than its numbers. The note
