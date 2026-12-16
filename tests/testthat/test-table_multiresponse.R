@@ -2781,7 +2781,7 @@ test_that("the French table translates its title, headers, base row and notes", 
   )
   expect_match(
     note,
-    nb("\u03c7\u00b2(18,60) = 28,68, p\u00a0=\u00a00,063"),
+    nb("\u03c7\u00b2(18,60) = 28,68\u00a0; p\u00a0=\u00a00,063"),
     fixed = TRUE
   )
   # The language moves the headers, never the column names.

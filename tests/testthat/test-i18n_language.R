@@ -1171,7 +1171,7 @@ test_that("the random-effects LR test line follows the language", {
     paste0(
       "Effets al\u00E9atoires (REML)\u00A0: test du rapport de ",
       "vraisemblance contre la r\u00E9gression lin\u00E9aire, ",
-      nb("\u03C7\u0304\u00B2(1) = 107,20, p < 0,001.")
+      nb("\u03C7\u0304\u00B2(1) = 107,20\u00A0; p < 0,001.")
     )
   )
 })
@@ -1393,12 +1393,25 @@ test_that("the survival estimand note joins its glosses in the language", {
     note(),
     paste0(
       nb("dRMST = diff\u00E9rence de temps de survie moyen restreint sur "),
-      nb("[0, 365]\u00A0; dRisk = diff\u00E9rence d'incidence cumul\u00E9e "),
+      nb(
+        "[0\u00A0; 365]\u00A0; dRisk = diff\u00E9rence d'incidence cumul\u00E9e "
+      ),
       "\u00E0 200\u00A0; ajust\u00E9e par g-computation \u00E0 partir du ",
       "mod\u00E8le estim\u00E9, erreurs standards par bootstrap non ",
       "param\u00E9trique (500 r\u00E9plications)."
     )
   )
+  # A horizon that is not whole takes the decimal mark of the table; the
+  # column header keeps its frozen point.
+  es$tau <- 365.25
+  es$at_time <- 182.5
+  frac <- spicy:::build_survival_estimand_footer_block_from_frames(
+    list(list(info = list(extras = list(survival_estimands = es)))),
+    decimal_mark = ","
+  )
+  expect_match(frac, "[0\u00A0; 365,25]", fixed = TRUE)
+  expect_match(frac, "cumul\u00E9e \u00E0 182,5\u00A0;", fixed = TRUE)
+  expect_identical(spicy:::.estimand_horizon_str(365.25), "365.25")
 })
 
 test_that("the nonconvergence note joins its diagnoses in the language", {
@@ -1635,7 +1648,7 @@ test_that("the exponentiation note follows the language", {
     exp_line(c("b", "se", "ci", "p"), "Coefficients"),
     paste0(
       "Coefficients exponenti\u00E9s et affich\u00E9s en OR\u00A0; erreur ",
-      "standard sur l'\u00E9chelle des OR (m\u00E9thode delta)\u00A0; bornes ",
+      "standard sur l'\u00E9chelle des OR (m\u00E9thode delta) et bornes ",
       "de l'IC exponenti\u00E9es (asym\u00E9triques)."
     )
   )
@@ -1992,7 +2005,7 @@ test_that("the reference-level, survival and AME notes follow the language", {
     satt(c("lm", "glm")),
     paste0(
       lead,
-      " (formule exacte pour lm\u00A0; contraste par la m\u00E9thode ",
+      " (formule exacte pour lm, contraste par la m\u00E9thode ",
       "delta pour glm)."
     )
   )

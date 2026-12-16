@@ -104,14 +104,14 @@
 # registry.
 .SVY_LONELY_EN <- "A dash marks an estimate the design could not provide: a stratum has a single primary sampling unit."
 .SVY_LONELY_FR <- paste0(
-  "Un tiret marque une estimation que le plan de sondage ne permet pas",
+  "Un tiret marque une estimation que le plan de sondage ne permet pas de calculer",
   intToUtf8(0xA0L),
   ": une strate ne compte qu'une seule unit",
   intToUtf8(0xE9L),
   " primaire de sondage."
 )
 .SVY_NOT_ESTIMATED_EN <- "A dash marks an estimate the design could not provide."
-.SVY_NOT_ESTIMATED_FR <- "Un tiret marque une estimation que le plan de sondage ne permet pas."
+.SVY_NOT_ESTIMATED_FR <- "Un tiret marque une estimation que le plan de sondage ne permet pas de calculer."
 
 # `apistrat` with one school left in stratum H (sch.wide "No") and one in
 # stratum M (sch.wide "Yes"): two lonely strata, which the two groups of

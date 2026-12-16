@@ -56,7 +56,7 @@
       ╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
        Base       │  3            3             6                   
       
-      Note. Plusieurs réponses possibles : les pourcentages peuvent totaliser plus de 100 %. Base : personnes ayant répondu à la question, dont 1 sans aucun item coché (hors base : 1 sans réponse à la question). Valeurs manquantes retirées : 1 pour g. Valeurs p des items : test exact de Fisher de chaque item selon le groupe. Ajustées pour 2 tests (méthode de Holm). Non testé (sans variation, signalé par –) : x3. Comparaison globale des groupes : test du khi-deux d'indépendance marginale multiple avec correction de Rao-Scott du second ordre, χ²(5,06) = 16,87, p = 0,005.
+      Note. Plusieurs réponses possibles : les pourcentages peuvent totaliser plus de 100 %. Base : personnes ayant répondu à la question, dont 1 sans aucun item coché (hors base : 1 sans réponse à la question). Valeurs manquantes retirées : 1 pour g. Valeurs p des items : test exact de Fisher de chaque item selon le groupe. Ajustées pour 2 tests (méthode de Holm). Non testé (sans variation, signalé par –) : x3. Comparaison globale des groupes : test du khi-deux d'indépendance marginale multiple avec correction de Rao-Scott du second ordre, χ²(5,06) = 16,87 ; p = 0,005.
 
 ---
 
@@ -76,7 +76,7 @@
       ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
        Base                 │  3            3             6                   
       
-      Note. Plusieurs réponses possibles : les pourcentages peuvent totaliser plus de 100 %. Base : personnes ayant répondu à la question (hors base : 1 sans réponse à la question). Valeurs manquantes retirées : 1 pour g. Valeurs p des items : test exact de Fisher de chaque item selon le groupe. Ajustées pour 2 tests (méthode de Holm). Non testé (sans variation, signalé par –) : x3. Comparaison globale des groupes : test du khi-deux d'indépendance marginale multiple avec correction de Rao-Scott du second ordre, χ²(5,06) = 16,87, p = 0,005.
+      Note. Plusieurs réponses possibles : les pourcentages peuvent totaliser plus de 100 %. Base : personnes ayant répondu à la question (hors base : 1 sans réponse à la question). Valeurs manquantes retirées : 1 pour g. Valeurs p des items : test exact de Fisher de chaque item selon le groupe. Ajustées pour 2 tests (méthode de Holm). Non testé (sans variation, signalé par –) : x3. Comparaison globale des groupes : test du khi-deux d'indépendance marginale multiple avec correction de Rao-Scott du second ordre, χ²(5,06) = 16,87 ; p = 0,005.
 
 ---
 

@@ -1177,10 +1177,14 @@
 # (`formatC(format = "fg")` would re-round 730.25 to "730.2" and expand
 # 1e+05), so nothing but the OutDec leak changes.
 #
-# The footer note below quotes the same string, so header and gloss stay
-# spelled alike.
-.estimand_horizon_str <- function(x) {
-  format(x, decimal.mark = ".")
+# The footer note below quotes the same number, written with the mark of
+# the table (`decimal_mark`): the note is prose, not a key.
+.estimand_horizon_str <- function(x, decimal_mark = ".") {
+  out <- format(x, decimal.mark = ".")
+  if (!identical(decimal_mark, ".")) {
+    out <- chartr(".", decimal_mark, out)
+  }
+  out
 }
 
 
@@ -1197,7 +1201,8 @@
 # for data and that parenthesis is words.
 build_survival_estimand_footer_block_from_frames <- function(
   frames,
-  column_labels = NULL
+  column_labels = NULL,
+  decimal_mark = "."
 ) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
@@ -1224,7 +1229,10 @@ build_survival_estimand_footer_block_from_frames <- function(
         parts <- c(
           parts,
           lead(
-            spicy_fmt("note_estimand_rmst", .estimand_horizon_str(es$tau)),
+            spicy_fmt(
+              "note_estimand_rmst",
+              .estimand_horizon_str(es$tau, decimal_mark)
+            ),
             "rmst",
             "header_rmst_no_horizon"
           )
@@ -1236,7 +1244,7 @@ build_survival_estimand_footer_block_from_frames <- function(
           lead(
             spicy_fmt(
               "note_estimand_risk_diff",
-              .estimand_horizon_str(es$at_time)
+              .estimand_horizon_str(es$at_time, decimal_mark)
             ),
             "risk_diff",
             "header_risk_diff_no_horizon"

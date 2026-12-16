@@ -700,7 +700,7 @@ test_that("cross_tab sets '<' apart in the p-value, with no-break spaces in Fren
   withr::local_options(spicy.language = "fr")
   expect_match(
     attr(cross_tab(mtcars, cyl, gear, p_digits = 2L), "note"),
-    ", p\u00a0<\u00a00,01",
+    "\u00a0; p\u00a0<\u00a00,01",
     fixed = TRUE
   )
 })

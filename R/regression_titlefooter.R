@@ -659,7 +659,11 @@ build_regression_footer_from_frames <- function(
     definitions = if (coef_note) {
       .footer_paragraph(
         build_ame_quantity_footer_block_from_frames(frames, show_columns),
-        build_survival_estimand_footer_block_from_frames(frames, column_labels),
+        build_survival_estimand_footer_block_from_frames(
+          frames,
+          column_labels,
+          decimal_mark
+        ),
         if (thresholds_as_rows) thresholds,
         build_scale_effects_footer_block_from_frames(frames),
         build_selection_error_terms_footer_block_from_frames(frames),

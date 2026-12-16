@@ -82,9 +82,11 @@ nl_proper <- paste0(
 nl_acronyms <- function(s, lang) {
   tok <- regmatches(s, gregexpr("\\b[0-9]?[A-Z]{2,}[0-9A-Z]*s?\\b", s))[[1L]]
   if (lang == "en") {
-    fr <- c(OLS = "MCO", WLS = "MCP", CIs = "IC")
+    fr <- c(OLS = "MCO", CIs = "IC")
     tok <- ifelse(tok %in% names(fr), fr[tok], tok)
-    tok <- tok[tok != "2SLS"]
+    # Spelled out in French ("moindres carres ponderes", "doubles
+    # moindres carres").
+    tok <- tok[!tok %in% c("WLS", "2SLS")]
   }
   sort(as.character(unname(tok)))
 }

@@ -1086,6 +1086,10 @@
   # still sees where each item ends (Chicago Manual of Style 6.60).
   note_list_sep_comma = ", ",
   note_list_sep_semicolon = "; ",
+  # Between a test statistic and its p-value ("chi2(2) = 28.68, p = .063").
+  # French takes a semicolon: after a decimal comma, a separating comma
+  # reads as part of the number (the rule `test_chisq` follows).
+  note_stat_p_sep = ", ",
   # One sentence per measure in the association-measure note of
   # `table_categorical()`, "Phi: smoking. Cramer's V: education.": the
   # list inside a measure takes the semicolon of `.join_note_vars()` when

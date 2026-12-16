@@ -2279,7 +2279,7 @@ table_multiresponse <- function(
     p_txt <- .mr_note_p(g$p.value, decimal_mark, p_digits)
     return(spicy_fmt(
       "note_multiresponse_global_rs2",
-      paste0(stat, ", ", p_txt)
+      paste0(stat, spicy_str("note_stat_p_sep"), p_txt)
     ))
   }
   stat <- paste0(glyph, "\u00A0=\u00A0", .group_digits(num(g$statistic)))
@@ -2287,7 +2287,7 @@ table_multiresponse <- function(
   spicy_fmt(
     "note_multiresponse_global_boot",
     g$boot_n,
-    paste0(stat, ", ", p_txt)
+    paste0(stat, spicy_str("note_stat_p_sep"), p_txt)
   )
 }
 
