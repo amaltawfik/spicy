@@ -563,7 +563,8 @@ build_regression_footer_from_frames <- function(
       },
       build_convergence_footer_block_from_frames(
         model_frames,
-        decimal_mark = decimal_mark
+        decimal_mark = decimal_mark,
+        show_fit_stats = show_fit_stats
       ),
       build_reference_categories_footer_block_from_frames(
         frames_display,
@@ -6227,10 +6228,15 @@ build_loo_footer_block_from_frames <- function(frames, decimal_mark = ".") {
 # The Bayesian arm carries numeric diagnostics as well (R-hat, E-BFMI),
 # so its sentence is re-rendered here under the table's mark; the
 # glmmTMB arm has no number in it and passes through as the string its
-# engine wrote.
+# engine wrote. A non-converged fit whose table shows a fit statistic
+# other than a count (`show_fit_stats`, the rows printed) adds that the
+# statistics come from the same stopping point
+# (`note_nonconvergence_fit_stats`): they are kept, and the note says
+# what they are worth.
 build_convergence_footer_block_from_frames <- function(
   frames,
-  decimal_mark = "."
+  decimal_mark = ".",
+  show_fit_stats = character(0)
 ) {
   if (!is.list(frames) || length(frames) == 0L) {
     return(NULL)
@@ -6249,6 +6255,23 @@ build_convergence_footer_block_from_frames <- function(
   )
   if (all(is.na(notes))) {
     return(NULL)
+  }
+  counts <- c(
+    "nobs",
+    "weighted_nobs",
+    "n_events",
+    "n_groups",
+    "max_cluster_size",
+    "fixed_effects"
+  )
+  for (k in which(!is.na(notes))) {
+    f <- frames[[k]]
+    if (
+      is.null(f$info$extras$stan_convergence) &&
+        length(setdiff(.reg_shown_fit_stats(list(f), show_fit_stats), counts))
+    ) {
+      notes[k] <- paste(notes[k], spicy_str("note_nonconvergence_fit_stats"))
+    }
   }
   affected <- which(!is.na(notes))
   if (

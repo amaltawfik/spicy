@@ -5207,8 +5207,8 @@ validate_predictor_labels <- function(labels, call = rlang::caller_env()) {
       next
     }
     # The rows the terms and codings decompose (.reg_interaction_parts()),
-    # a level holding a colon included; the ":"-pieces below only for a
-    # term they leave out (fixest's i(), an rms spline).
+    # a level holding a colon included, an rms spline and a fixest i()
+    # among them; the ":"-pieces below only for a term they leave out.
     parts <- tryCatch(.reg_interaction_parts(fit), error = function(e) list())
     owner_of <- vapply(parts, `[[`, character(1), "term")
     done <- intersect(cand, owner_of)

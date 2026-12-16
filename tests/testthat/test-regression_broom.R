@@ -388,7 +388,30 @@ test_that("tidy/glance column sets are frozen (stabilizing contract)", {
       "df.residual",
       "logLik",
       "concordance",
-      "std.error.concordance"
+      "std.error.concordance",
+      "nevent",
+      "pseudo.r.squared.mcfadden",
+      "pseudo.r.squared.nagelkerke",
+      "pseudo.r.squared.tjur",
+      "pseudo.r.squared.ferrari",
+      "r.squared.deviance",
+      "within.r.squared",
+      "r.squared.marginal",
+      "r.squared.conditional",
+      "r.squared.bayes",
+      "icc",
+      "theta",
+      "alpha",
+      "delta",
+      "phi",
+      "scale",
+      "max.cluster.size",
+      "QIC",
+      "QICu",
+      "eff.p",
+      "elpd_loo",
+      "looic",
+      "waic"
     )
   )
 })
@@ -520,7 +543,30 @@ test_that("glance – exact documented column vector on a fitted model", {
       "df.residual",
       "logLik",
       "concordance",
-      "std.error.concordance"
+      "std.error.concordance",
+      "nevent",
+      "pseudo.r.squared.mcfadden",
+      "pseudo.r.squared.nagelkerke",
+      "pseudo.r.squared.tjur",
+      "pseudo.r.squared.ferrari",
+      "r.squared.deviance",
+      "within.r.squared",
+      "r.squared.marginal",
+      "r.squared.conditional",
+      "r.squared.bayes",
+      "icc",
+      "theta",
+      "alpha",
+      "delta",
+      "phi",
+      "scale",
+      "max.cluster.size",
+      "QIC",
+      "QICu",
+      "eff.p",
+      "elpd_loo",
+      "looic",
+      "waic"
     )
   )
 })
@@ -745,4 +791,122 @@ test_that("as.data.frame and output = 'data.frame' are attribute-identical", {
   )
   # A term a model does not hold is NA under that model.
   expect_true(is.na(e1[["A: B"]][e1$variable == "hp"]))
+})
+
+
+test_that("glance – every statistic a row can show, under broom's names", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("lme4")
+  # Columns after those of 0.14.1, in a fixed order.
+  g0 <- broom::glance(table_regression(lm(mpg ~ wt, data = mt)))
+  expect_identical(
+    names(g0)[19:41],
+    c(
+      "nevent",
+      "pseudo.r.squared.mcfadden",
+      "pseudo.r.squared.nagelkerke",
+      "pseudo.r.squared.tjur",
+      "pseudo.r.squared.ferrari",
+      "r.squared.deviance",
+      "within.r.squared",
+      "r.squared.marginal",
+      "r.squared.conditional",
+      "r.squared.bayes",
+      "icc",
+      "theta",
+      "alpha",
+      "delta",
+      "phi",
+      "scale",
+      "max.cluster.size",
+      "QIC",
+      "QICu",
+      "eff.p",
+      "elpd_loo",
+      "looic",
+      "waic"
+    )
+  )
+  expect_identical(names(spicy:::empty_glance()), names(g0))
+  # The events of a Cox model, as broom's glance.coxph() counts them.
+  cx <- survival::coxph(
+    survival::Surv(time, status) ~ age + sex,
+    data = survival::lung
+  )
+  expect_equal(
+    broom::glance(table_regression(cx))$nevent,
+    broom::glance(cx)$nevent
+  )
+  # The pseudo-R2 of a logistic glm, as the table prints them.
+  lg <- glm(am ~ wt, data = mt, family = binomial)
+  tb <- table_regression(
+    lg,
+    show_fit_stats = c(
+      "pseudo_r2_tjur",
+      "pseudo_r2_mcfadden",
+      "pseudo_r2_nagelkerke"
+    )
+  )
+  g <- broom::glance(tb)
+  fs <- attr(tb, "spicy_fit_stats")
+  p <- stats::fitted(lg)
+  expect_equal(
+    g$pseudo.r.squared.tjur,
+    mean(p[mt$am == 1]) - mean(p[mt$am == 0]),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    g$pseudo.r.squared.mcfadden,
+    1 - lg$deviance / lg$null.deviance,
+    tolerance = 1e-10
+  )
+  expect_equal(g$pseudo.r.squared.nagelkerke, fs$pseudo_r2_nagelkerke)
+  # A mixed model: ICC, Nakagawa's R2 and the groups of each factor.
+  d <- lme4::sleepstudy
+  d$g2 <- factor(rep_len(1:5, nrow(d)))
+  # A real g2 effect keeps the fit off the boundary.
+  d$Reaction <- d$Reaction + c(-30, -15, 0, 15, 30)[d$g2]
+  m1 <- lme4::lmer(Reaction ~ Days + (1 | Subject) + (1 | g2), d)
+  m2 <- lme4::lmer(Reaction ~ Days + (1 | Subject), d)
+  tb <- suppressMessages(table_regression(
+    list(m1, m2),
+    show_fit_stats = c(
+      "nobs",
+      "n_groups",
+      "icc",
+      "r2_marginal",
+      "r2_conditional"
+    )
+  ))
+  g <- broom::glance(tb)
+  fs <- attr(tb, "spicy_fit_stats")
+  expect_equal(g$n.groups.Subject, c(18, 18))
+  expect_equal(g$n.groups.g2, c(5, NA))
+  expect_equal(g$icc, fs$icc)
+  expect_equal(g$r.squared.marginal, fs$r2_marginal)
+  expect_equal(g$r.squared.conditional, fs$r2_conditional)
+  expect_false(anyNA(g$r.squared.marginal))
+})
+
+test_that("glance – a nested table adds its change statistics", {
+  skip_on_cran()
+  m1 <- lm(mpg ~ wt, data = mt)
+  m2 <- lm(mpg ~ wt + hp, data = mt)
+  g <- broom::glance(table_regression(list(m1, m2), nested = TRUE))
+  a <- stats::anova(m1, m2)
+  expect_equal(g$F.change, c(NA, a$F[2L]), tolerance = 1e-10)
+  expect_equal(g$p.value.change, c(NA, a$`Pr(>F)`[2L]), tolerance = 1e-10)
+  expect_equal(g$df1.change, c(NA, 1))
+  expect_equal(g$df2.change, c(NA, a$Res.Df[2L]))
+  expect_equal(
+    g$r.squared.change,
+    c(NA, summary(m2)$r.squared - summary(m1)$r.squared),
+    tolerance = 1e-10
+  )
+  expect_equal(g$AIC.change, c(NA, AIC(m2) - AIC(m1)), tolerance = 1e-10)
+  # Absent without `nested`.
+  expect_false(
+    "F.change" %in% names(broom::glance(table_regression(list(m1, m2))))
+  )
 })

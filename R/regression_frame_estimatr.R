@@ -289,9 +289,11 @@ as_regression_frame.iv_robust <- function(
     bic = NA_real_,
     log_lik = NA_real_,
     deviance = NA_real_,
-    # Not read from sigma(): it has a method for these fits from estimatr
-    # 2.1.0 only, and the registry does not offer the token for them.
-    sigma = NA_real_,
+    # Computed here and not read from sigma(), which has a method for
+    # these fits from estimatr 2.1.0 only: the residual standard error of
+    # lm(), sqrt(res_var) (weighted residuals for a weighted fit, the
+    # residuals of the structural equation for an IV fit).
+    sigma = .estimatr_sigma(fit),
     nobs = as.integer(stats::nobs(fit))
   )
 
@@ -435,4 +437,22 @@ as_regression_frame.iv_robust <- function(
     return(label)
   }
   spicy_fmt("note_vcov_hc", se_type)
+}
+
+
+# The residual standard error of an estimatr fit: sqrt(res_var), which
+# estimatr stores for every `se_type` but "none". Such a fit keeps its
+# residuals, and an unweighted one gives sqrt(RSS / df.residual), the
+# same quantity; a weighted one without res_var has no weights to weigh
+# them by, and gives NA.
+.estimatr_sigma <- function(fit) {
+  rv <- fit$res_var
+  if (is.numeric(rv) && length(rv) == 1L) {
+    return(sqrt(as.numeric(rv)))
+  }
+  r <- fit$residuals
+  if (is.numeric(r) && !isTRUE(fit$weighted) && isTRUE(fit$df.residual > 0)) {
+    return(sqrt(sum(r^2) / fit$df.residual))
+  }
+  NA_real_
 }

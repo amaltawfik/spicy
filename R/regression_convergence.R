@@ -186,6 +186,55 @@
   }
 }
 
+# The remedy of each class, for the warning: the argument that raises its
+# iteration budget or changes its optimizer, named as the help of the
+# engine names it (read on 2026-12-16 in the installed versions; the
+# capped fits of tests/testthat/test-nonconvergence_note.R pass the same
+# arguments). One sentence a class, in the order of
+# .read_convergence_fields(); NULL for a class without one.
+.convergence_remedy <- function(fit) {
+  optim_maxit <- "Raise `maxit` in `control = list()`, passed to optim()."
+  remedies <- list(
+    glmmTMB = paste0(
+      "Raise `iter.max` and `eval.max` in `control = glmmTMBControl(optCtrl ",
+      "= list())`, or change the optimizer with `optimizer`."
+    ),
+    merMod = paste0(
+      "Change the optimizer or raise its budget with `optimizer` and ",
+      "`optCtrl` in `control = lmerControl()` (`glmerControl()` for a ",
+      "glmer fit); see `?lme4::convergence`."
+    ),
+    clm = "Raise `maxIter` in `control = clm.control()`.",
+    clmm = "Raise `iter.max` and `eval.max` in `control = clmm.control()`.",
+    polr = optim_maxit,
+    svyolr = optim_maxit,
+    flexsurvreg = optim_maxit,
+    multinom = "Raise `maxit`.",
+    hurdle = "Raise `maxit` in `control = hurdle.control()`.",
+    zeroinfl = "Raise `maxit` in `control = zeroinfl.control()`.",
+    selection = "Raise `iterlim`.",
+    mlogit = "Raise `iterlim`.",
+    logistf = "Raise `maxit` in `control = logistf.control()`.",
+    coxph = "Raise `iter.max` in `control = coxph.control()`.",
+    fixest = paste0(
+      "Raise `glm.iter` (the iterations of a GLM) or `fixef.iter` (those ",
+      "of the fixed-effects demeaning)."
+    ),
+    betareg = "Raise `maxit` in `control = betareg.control()`.",
+    rlm = "Raise `maxit`.",
+    nls = "Raise `maxiter` in `control = nls.control()`.",
+    geeglm = "Raise `maxit` in `control = geese.control()`.",
+    gam = "Raise `maxit` in `control = gam.control()`.",
+    glm = "Raise `maxit` in `control = glm.control()`."
+  )
+  hit <- names(remedies)[vapply(
+    names(remedies),
+    function(k) inherits(fit, k),
+    logical(1)
+  )]
+  if (length(hit)) remedies[[hit[1L]]]
+}
+
 # The verdict alone, side-effect free.
 .is_nonconverged <- function(fit) {
   length(.convergence_problems(fit)) > 0L
@@ -212,6 +261,7 @@
         code = sprintf(lookup("note_nonconvergence_code"), p$value),
         hessian = lookup("note_nonconvergence_hessian"),
         iterations = lookup("note_nonconvergence_iterations"),
+        evaluations = lookup("note_nonconvergence_evaluations"),
         gradient = lookup("note_nonconvergence_gradient"),
         flag = lookup("note_nonconvergence_flag")
       )
@@ -242,11 +292,13 @@
 # The signal. English throughout: a condition is read by developers and
 # quoted in bug reports, so it does not follow `spicy.language` even
 # though the note it accompanies does. `hint` is the engine's own
-# troubleshooting pointer, when it has one.
+# troubleshooting pointer, when it has one; `remedy` the argument that
+# raises the budget of the class (.convergence_remedy()).
 .warn_nonconvergence <- function(
   problems,
   dv = NA_character_,
-  hint = NULL
+  hint = NULL,
+  remedy = NULL
 ) {
   spicy_warn(
     c(
@@ -262,7 +314,8 @@
           collapse = "; "
         )
       ),
-      "i" = paste0("The table reports what the object holds.", hint)
+      "i" = paste0("The table reports what the object holds.", hint),
+      if (!is.null(remedy)) c("i" = remedy)
     ),
     class = c("spicy_nonconvergence", "spicy_caveat")
   )
@@ -273,12 +326,16 @@
 # Called once per fit by the dispatch boundary: the note into the frame
 # and the warning, unless the class method already disclosed it (glmmTMB
 # does, for it blanks its fit statistics on the same verdict).
-.disclose_nonconvergence <- function(frame, problems) {
+.disclose_nonconvergence <- function(frame, problems, fit = NULL) {
   if (length(problems) == 0L || !is.null(frame$info$extras$convergence_note)) {
     return(frame)
   }
   frame$info$extras$convergence_note <- .convergence_note(problems)
-  .warn_nonconvergence(problems, frame$info$dv)
+  .warn_nonconvergence(
+    problems,
+    frame$info$dv,
+    remedy = .convergence_remedy(fit)
+  )
   frame
 }
 

@@ -23,7 +23,62 @@
   }
   tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
   cf <- tryCatch(.reg_coef_keys_of(fit), error = function(e) NULL)
-  .reg_interaction_parts_of(fit, tt, cf)
+  c(
+    .reg_interaction_parts_of(fit, tt, cf),
+    if (inherits(fit, "fixest")) .fixest_i_slope_parts(fit, tt, cf)
+  )
+}
+
+# The parts of the coefficients of each `i(f, x)` term of a fixest fit, x
+# numeric: a term of order 1 that crosses the factor f with x, one slope
+# per level ("g::a:x"), as `.reg_interaction_parts_of()` gives them for
+# `x:f` in lm. Other forms of i() (`i(f, i.z)`) keep their rows as fixest
+# names them.
+.fixest_i_slope_parts <- function(fit, tt, cf) {
+  out <- list()
+  for (t in attr(tt, "term.labels")) {
+    e <- tryCatch(str2lang(t), error = function(e) NULL)
+    if (!is.call(e) || !identical(e[[1L]], as.name("i"))) {
+      next
+    }
+    a <- as.list(e)[-1L]
+    nms <- names(a) %||% rep("", length(a))
+    pos <- which(!nzchar(nms))
+    if (length(pos) != 2L || !is.name(a[[pos[1L]]]) || !is.name(a[[pos[2L]]])) {
+      next
+    }
+    f <- as.character(a[[pos[1L]]])
+    x <- as.character(a[[pos[2L]]])
+    for (m in fit[["model_matrix_info"]]) {
+      if (!identical(m[["f_name"]], f) || !isTRUE(m[["is_inter_num"]])) {
+        next
+      }
+      items <- as.character(m[["items"]])
+      for (j in which(paste0(f, "::", items, ":", x) %in% cf)) {
+        out[[paste0(f, "::", items[[j]], ":", x)]] <- list(
+          term = t,
+          pos = j,
+          parts = list(
+            list(
+              var = f,
+              kind = "factor",
+              suffix = items[[j]],
+              level = items[[j]],
+              key = paste0(f, "::", items[[j]])
+            ),
+            list(
+              var = x,
+              kind = "numeric",
+              suffix = "",
+              level = NA_character_,
+              key = x
+            )
+          )
+        )
+      }
+    }
+  }
+  out
 }
 
 # The parts of each interaction coefficient of the components of `fit`
@@ -122,7 +177,8 @@
   for (t in intersect(tl[ord >= 2L], colnames(fac))) {
     vars <- rownames(fac)[fac[, t] > 0L]
     cols <- lapply(vars, function(v) {
-      .reg_interaction_columns(v, fac[v, t], xlev, specs, mf)
+      .reg_interaction_engine_columns(fit, v) %||%
+        .reg_interaction_columns(v, fac[v, t], xlev, specs, mf)
     })
     if (any(vapply(cols, is.null, logical(1)))) {
       next
@@ -134,7 +190,10 @@
       paste(
         vapply(
           seq_along(vars),
-          function(k) paste0(vars[[k]], cols[[k]]$suffix[[ix[[k]]]]),
+          function(k) {
+            cols[[k]]$name[[ix[[k]]]] %||%
+              paste0(vars[[k]], cols[[k]]$suffix[[ix[[k]]]])
+          },
           character(1)
         ),
         collapse = ":"
@@ -168,6 +227,61 @@
   }
   # A name two columns would take tells neither apart.
   out[!names(out) %in% made[duplicated(made)]]
+}
+
+# The columns a variable opens in an interaction term when its engine
+# names them otherwise than model.matrix() does, each with the full
+# `name` its coefficients use: a spline or polynomial of rms (rcs(),
+# pol(), lsp()), whose columns are named "x", "x'" (.rms_expanded_rows()),
+# and a plain i() factor of fixest, whose columns are named "g::a" by
+# their level. NULL for any other variable.
+.reg_interaction_engine_columns <- function(fit, v) {
+  if (inherits(fit, "rms")) {
+    rows <- .rms_expanded_rows(fit)[[v]]
+    if (length(rows) == 0L) {
+      return(NULL)
+    }
+    rows <- .rms_row_terms(rows)
+    return(list(
+      kind = "matrix",
+      suffix = rows,
+      name = rows,
+      level = rows,
+      key = rows,
+      index = seq_along(rows),
+      n = length(rows)
+    ))
+  }
+  if (!inherits(fit, "fixest") || !startsWith(v, "i(")) {
+    return(NULL)
+  }
+  e <- tryCatch(str2lang(v), error = function(e) NULL)
+  a <- if (is.call(e) && identical(e[[1L]], as.name("i"))) as.list(e)[-1L]
+  nms <- names(a) %||% rep("", length(a))
+  pos <- which(!nzchar(nms))
+  if (length(pos) != 1L || !is.name(a[[pos]])) {
+    return(NULL)
+  }
+  f <- as.character(a[[pos]])
+  for (m in fit[["model_matrix_info"]]) {
+    if (
+      identical(m[["f_name"]], f) &&
+        !isTRUE(m[["is_inter_num"]]) &&
+        !isTRUE(m[["is_inter_fact"]])
+    ) {
+      items <- as.character(m[["items"]])
+      return(list(
+        kind = "factor",
+        suffix = items,
+        name = paste0(f, "::", items),
+        level = items,
+        key = paste0(f, "::", items),
+        index = seq_along(items),
+        n = length(items)
+      ))
+    }
+  }
+  NULL
 }
 
 # The columns one variable opens in an interaction term: `coding` 1 for

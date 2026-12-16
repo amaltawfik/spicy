@@ -280,7 +280,9 @@
 #'     the response on the scale of the mean link (Ferrari &
 #'     Cribari-Neto 2004), the value `summary()` reports.
 #'   \item Residual scale: `"sigma"`, `"rmse"`. `"sigma"` is the lm
-#'     \eqn{\hat{\sigma}}{sigma-hat}. For glm and the GLM-like `fixest`
+#'     \eqn{\hat{\sigma}}{sigma-hat}, also for `estimatr::lm_robust()`,
+#'     `estimatr::iv_robust()` and `ivreg`, where an IV fit takes the
+#'     residuals of its structural equation. For glm and the GLM-like `fixest`
 #'     fits, it is the square root of the dispersion (so a gaussian glm
 #'     reads as lm), and 1 when the family fixes it (binomial, Poisson).
 #'     For `survreg`, it is the scale \eqn{\sigma}{sigma} of

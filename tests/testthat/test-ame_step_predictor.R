@@ -86,10 +86,10 @@ test_that("a step in the formula empties the AME of the predictor (lm)", {
   d <- step_data()
   forms <- list(
     y ~ x + I(x <= 5) + z,
-    y ~ (x > 5) + z,
-    y ~ cut(x, c(-1, 5, 11)) + z,
-    y ~ findInterval(x, 5) + z,
-    y ~ x + ifelse(x > 5, 1, 0) + z
+    y ~ x + ifelse(x > 5, 1, 0) + z,
+    # The row of a transformed term (named by the formula on the lm
+    # route) is the row of its variable.
+    y ~ log(x + 1) + I(x > 5) + z
   )
   for (f in forms) {
     fit <- lm(f, data = d)
@@ -237,14 +237,90 @@ test_that("the note is French in a French table", {
   )
 })
 
-test_that("a test that fails leaves the AME as it is", {
+test_that("a test that fails leaves the AME as it is, unless the formula has a step", {
   skip_on_cran()
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("broom")
   local_mocked_bindings(.ame_prediction_jumps = function(...) stop("boom"))
   d <- step_data()
-  fit <- lm(y ~ x + I(x <= 5) + z, data = d)
+  # No term piecewise constant in x: the AME stays.
+  fit <- lm(y ~ x + I((x - 5) * (x > 5)) + z, data = d)
   res <- step_tab(fit)
   expect_false(anyNA(res$ame$estimate[res$ame$term == "x"]))
   expect_identical(res$n_warn, 0L)
+  # I(x <= 5) is: the failed test counts as a jump.
+  expect_step_blank(step_tab(lm(y ~ x + I(x <= 5) + z, data = d)))
+})
+
+test_that("a predictor entered only through a step has no AME row", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  d <- step_data()
+  forms <- list(
+    y ~ (x > 5) + z,
+    y ~ cut(x, c(-1, 5, 11)) + z,
+    y ~ findInterval(x, 5) + z,
+    y ~ I(x <= 5) + z,
+    # Not piecewise constant, but a jump the test finds, and no term of x
+    # of its own.
+    y ~ ifelse(x > 5, x, 0) + z
+  )
+  for (f in forms) {
+    fit <- lm(f, data = d)
+    res <- step_tab(fit)
+    expect_false(any(res$ame$term == "x"))
+    expect_identical(res$n_warn, 0L)
+    expect_no_match(res$note, "modeled with a threshold", fixed = TRUE)
+    me <- marginaleffects::avg_slopes(fit, variables = "z")
+    expect_equal(
+      res$ame$estimate[res$ame$term == "z"],
+      me$estimate,
+      tolerance = 1e-7
+    )
+  }
+  # The glm route, the cluster-robust lm route (whose rows keep their
+  # attributes) and the marginaleffects route of a polr.
+  g <- glm(yb ~ cut(x, c(-1, 5, 11)) + z, family = binomial, data = d)
+  res <- step_tab(g)
+  expect_false(any(res$ame$term == "x"))
+  expect_identical(res$n_warn, 0L)
+  skip_if_not_installed("clubSandwich")
+  res <- step_tab(
+    lm(y ~ cut(x, c(-1, 5, 11)) + z, data = d),
+    vcov = "CR2",
+    cluster = d$g
+  )
+  expect_false(any(res$ame$term == "x"))
+  expect_identical(sum(res$ame$term == "z"), 1L)
+  expect_identical(res$n_warn, 0L)
+  skip_if_not_installed("MASS")
+  p <- MASS::polr(yo ~ I(x <= 5) + z, data = d, Hess = TRUE)
+  res <- step_tab(p)
+  expect_false(any(grepl("(^|: )x$", res$ame$term)))
+  expect_identical(sum(res$ame$term == "z"), 3L)
+})
+
+test_that("a namespaced step call counts as a step, a binary variable never does", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("broom")
+  expect_true(.ame_step_in(quote(base::cut(x, 3)), "x"))
+  expect_false(.ame_step_in(quote(base::log(x)), "x"))
+  d <- step_data()
+  # x through base::cut() only: no AME row of its own.
+  res <- step_tab(lm(y ~ base::cut(x, c(-1, 5, 11)) + z, data = d))
+  expect_false(any(res$ame$term == "x"))
+  expect_identical(res$n_warn, 0L)
+  # A 0/1 variable under a comparison has no slope to blank.
+  d$b <- as.numeric(d$x > 5)
+  fit <- lm(y ~ z + I(b == 1), data = d)
+  res <- step_tab(fit)
+  expect_identical(res$n_warn, 0L)
+  me <- marginaleffects::avg_slopes(fit, variables = "z")
+  expect_equal(
+    res$ame$estimate[res$ame$term == "z"],
+    me$estimate,
+    tolerance = 1e-7
+  )
 })

@@ -779,10 +779,11 @@
   nls = "nobs, sigma, aic, aicc, bic, deviance, log_lik",
   lm_robust = paste(
     "nobs, r2, adj_r2, fixed_effects (with fixed_effects =),",
-    "within_r2 (with fixed_effects =), n_groups (with fixed_effects =)"
+    "within_r2 (with fixed_effects =), n_groups (with fixed_effects =),",
+    "sigma"
   ),
-  iv_robust = "nobs, r2, adj_r2",
-  ivreg = "nobs, r2, adj_r2",
+  iv_robust = "nobs, r2, adj_r2, sigma",
+  ivreg = "nobs, r2, adj_r2, sigma",
   tobit = "nobs, sigma, aic, aicc, bic, log_lik",
   rq = "nobs, aic, aicc, log_lik",
   fixest = paste(

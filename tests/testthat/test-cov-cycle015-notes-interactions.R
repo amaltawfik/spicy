@@ -115,7 +115,7 @@ test_that("an interaction the terms cannot decompose is matched by its pieces", 
   )
 })
 
-test_that("an interaction label whose rows are not found warns as unmatched", {
+test_that("an rms spline interaction label names its rows", {
   skip_on_cran()
   skip_if_not_installed("rms")
   # rcs() found where model.frame() evaluates the formula.
@@ -123,29 +123,25 @@ test_that("an interaction label whose rows are not found warns as unmatched", {
   environment(fo) <- list2env(list(rcs = rms::rcs), parent = environment())
   fit <- rms::ols(fo, data = mtcars)
   key <- attr(stats::terms(fit), "term.labels")[[3L]]
-  # The rows ("hp:am", "hp':am") do not open with "rcs(hp, 3)".
+  # The rows ("hp:am", "hp':am") are found through the spline's columns.
   expect_identical(
     spicy:::.reg_interaction_rows(list(fit), key)[[key]],
-    character(0)
+    c("hp:am", "hp':am")
   )
-  expect_warning(
-    table_regression(fit, labels = stats::setNames("HP x AM", key)),
-    sprintf("matches nothing in the table: \"%s\"", key),
-    fixed = TRUE,
-    class = "spicy_unknown_name"
+  expect_no_warning(
+    tab <- table_regression(fit, labels = stats::setNames("HP x AM", key))
   )
+  expect_true("HP x AM:" %in% tab$Variable)
 })
 
-test_that("a fixest i() interaction label warns as unmatched", {
+test_that("a fixest i() interaction label names its rows", {
   skip_on_cran()
   skip_if_not_installed("fixest")
   fit <- fixest::feols(mpg ~ i(cyl):wt + hp | gear, data = mtcars)
-  expect_warning(
-    table_regression(fit, labels = c("i(cyl):wt" = "Cyl x wt")),
-    "matches nothing in the table: \"i(cyl):wt\"",
-    fixed = TRUE,
-    class = "spicy_unknown_name"
+  expect_no_warning(
+    tab <- table_regression(fit, labels = c("i(cyl):wt" = "Cyl x wt"))
   )
+  expect_true("Cyl x wt:" %in% tab$Variable)
 })
 
 # ---- the AME of a spline term heads its block ----------------------------

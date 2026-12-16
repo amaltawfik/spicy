@@ -550,10 +550,10 @@ as_regression_frame.ivreg <- function(
     bic = NA_real_,
     log_lik = NA_real_,
     deviance = NA_real_,
-    # Not read from sigma(): the registry does not offer the token for an
-    # ivreg fit, and AER 1.2.17 has no method for one, so a method added
-    # later would bring a row the help does not announce.
-    sigma = NA_real_,
+    # The residual standard error the fit stores (AER and ivreg alike:
+    # sqrt of the weighted RSS of the structural residuals over the
+    # residual df), and not sigma(), which AER 1.2.17 has no method for.
+    sigma = as.numeric(fit$sigma %||% NA_real_)[1L],
     nobs = as.integer(stats::nobs(fit))
   )
 

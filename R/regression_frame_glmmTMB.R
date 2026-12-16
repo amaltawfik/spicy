@@ -358,7 +358,8 @@ as_regression_frame.glmmTMB <- function(
       hint = paste0(
         " See `help(\"diagnose\", package = \"glmmTMB\")` and ",
         "`vignette(\"troubleshooting\", package = \"glmmTMB\")`."
-      )
+      ),
+      remedy = .convergence_remedy(fit)
     )
   }
 
@@ -1049,10 +1050,23 @@ as_regression_frame.glmmTMB <- function(
   code <- fit$fit$convergence
   if (length(code) == 1L && !is.na(code) && !identical(as.numeric(code), 0)) {
     msg <- fit$fit$message
+    ok_msg <- is.character(msg) && length(msg) == 1L && nzchar(msg)
     problems <- c(
       problems,
       list(
-        if (is.character(msg) && length(msg) == 1L && nzchar(msg)) {
+        # nlminb() (the default optimizer) ends its message with the PORT
+        # return code, from stats:::port_msg(): "iteration limit reached
+        # without convergence (10)" when iter.max is reached, "function
+        # evaluation limit reached without convergence (9)" when
+        # eval.max is. Those two are worded by spicy; any other message
+        # is the engine's diagnosis and passes verbatim.
+        if (ok_msg && grepl("without convergence (10)", msg, fixed = TRUE)) {
+          list(kind = "iterations", value = NULL)
+        } else if (
+          ok_msg && grepl("without convergence (9)", msg, fixed = TRUE)
+        ) {
+          list(kind = "evaluations", value = NULL)
+        } else if (ok_msg) {
           list(kind = "engine_message", value = msg)
         } else {
           list(kind = "code", value = as.character(code)) # nocov

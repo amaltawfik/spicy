@@ -277,7 +277,9 @@ squared correlation between the linear predictor of the mean and
 the response on the scale of the mean link (Ferrari &
 Cribari-Neto 2004), the value \code{summary()} reports.
 \item Residual scale: \code{"sigma"}, \code{"rmse"}. \code{"sigma"} is the lm
-\eqn{\hat{\sigma}}{sigma-hat}. For glm and the GLM-like \code{fixest}
+\eqn{\hat{\sigma}}{sigma-hat}, also for \code{estimatr::lm_robust()},
+\code{estimatr::iv_robust()} and \code{ivreg}, where an IV fit takes the
+residuals of its structural equation. For glm and the GLM-like \code{fixest}
 fits, it is the square root of the dispersion (so a gaussian glm
 reads as lm), and 1 when the family fixes it (binomial, Poisson).
 For \code{survreg}, it is the scale \eqn{\sigma}{sigma} of
@@ -492,9 +494,9 @@ tokens need
 
 \strong{Robust, IV, quantile, panel}
 \itemize{
-\item \code{lm_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =).
-\item \code{iv_robust}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
-\item \code{ivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}.
+\item \code{lm_robust}. Default: \code{"fixed_effects"} (with fixed_effects =), \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"fixed_effects"} (with fixed_effects =), \code{"within_r2"} (with fixed_effects =), \code{"n_groups"} (with fixed_effects =), \code{"sigma"}.
+\item \code{iv_robust}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
+\item \code{ivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
 \item \code{tobit}. Default: \code{"nobs"}, \code{"sigma"} (Gaussian), \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{rq}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"log_lik"}.
 \item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.

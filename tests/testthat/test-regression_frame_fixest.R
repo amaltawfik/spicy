@@ -1993,10 +1993,12 @@ test_that("a factor entered with i() is shown as lm shows a factor", {
   f3 <- feols(Ozone ~ Wind + i(m, ref = "May"), data = d, notes = FALSE)
   t3 <- table_regression(f3, show_columns = "b", show_fit_stats = FALSE)
   expect_identical(t3$Variable[3:5], c("m:", "  May (ref.)", "  Jun"))
-  # An interaction keeps fixest's names.
+  # An interaction heads its rows; the machine outputs keep fixest's names.
   f4 <- feols(Ozone ~ i(Month, Wind), data = d, notes = FALSE)
-  expect_true(
-    "Month::6:Wind" %in%
-      table_regression(f4, show_columns = "b", show_fit_stats = FALSE)$Variable
+  t4 <- table_regression(f4, show_columns = "b", show_fit_stats = FALSE)
+  expect_identical(
+    t4$Variable[2:3],
+    c("Month \u00D7 Wind:", "  5 \u00D7 Wind")
   )
+  expect_true("Month::6:Wind" %in% as.data.frame(broom::tidy(t4))$term)
 })

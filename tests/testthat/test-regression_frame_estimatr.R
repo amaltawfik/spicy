@@ -860,3 +860,64 @@ test_that("the standard-error note writes each estimatr label as lm writes it", 
     fixed = TRUE
   )
 })
+
+
+test_that("sigma of lm_robust and iv_robust is lm()'s and ivreg()'s residual SE", {
+  skip_on_cran()
+  skip_if_not_installed("estimatr")
+  skip_if_not_installed("AER")
+  d <- mtcars
+  d$w <- d$qsec / mean(d$qsec)
+  sig <- function(fit) {
+    fs <- attr(
+      table_regression(fit, show_fit_stats = c("nobs", "sigma")),
+      "spicy_fit_stats"
+    )
+    fs$sigma
+  }
+  # The oracles: lm() and AER::ivreg() on the same data.
+  expect_equal(
+    sig(estimatr::lm_robust(mpg ~ wt + hp, d)),
+    stats::sigma(lm(mpg ~ wt + hp, d)),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    sig(estimatr::lm_robust(mpg ~ wt + hp, d, weights = w)),
+    stats::sigma(lm(mpg ~ wt + hp, d, weights = w)),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    sig(estimatr::lm_robust(mpg ~ wt + hp, d, clusters = cyl, se_type = "CR2")),
+    stats::sigma(lm(mpg ~ wt + hp, d)),
+    tolerance = 1e-10
+  )
+  expect_equal(
+    sig(estimatr::lm_robust(mpg ~ wt + hp, d, fixed_effects = ~cyl)),
+    stats::sigma(lm(mpg ~ wt + hp + factor(cyl), d)),
+    tolerance = 1e-10
+  )
+  # se_type = "none" keeps no res_var: the residuals give the same value.
+  expect_equal(
+    sig(estimatr::lm_robust(mpg ~ wt + hp, d, se_type = "none")),
+    stats::sigma(lm(mpg ~ wt + hp, d)),
+    tolerance = 1e-10
+  )
+  iv <- AER::ivreg(mpg ~ wt + hp | qsec + hp, data = d)
+  expect_equal(
+    sig(estimatr::iv_robust(mpg ~ wt + hp | qsec + hp, d)),
+    iv$sigma,
+    tolerance = 1e-10
+  )
+  expect_equal(sig(iv), summary(iv)$sigma, tolerance = 1e-12)
+  # The value pinned: summary(ivreg) prints "Residual standard error: 2.728".
+  expect_equal(sig(iv), 2.728123, tolerance = 1e-6)
+  expect_equal(
+    sig(AER::ivreg(mpg ~ wt + hp | qsec + hp, data = d, weights = w)),
+    sig(estimatr::iv_robust(mpg ~ wt + hp | qsec + hp, d, weights = w)),
+    tolerance = 1e-10
+  )
+  # A weighted fit without res_var has no weights to weigh its residuals.
+  expect_true(is.na(spicy:::.estimatr_sigma(
+    list(residuals = 1:3, weighted = TRUE, df.residual = 2)
+  )))
+})

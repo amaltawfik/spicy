@@ -5251,8 +5251,8 @@ table_regression <- function(
     inter <- inter[!names(inter) %in% .reg_interaction_block_terms(models)]
   }
   several <- Filter(function(r) length(r) > 1L, inter)
-  # A term whose rows are not found (an rms spline or a fixest i() in an
-  # interaction) labels nothing: it is named as matching nothing.
+  # A term whose rows are not found (a form of fixest's i() the parts do
+  # not read, `i(f, i.z)`) labels nothing: it is named as matching nothing.
   label_keys <- setdiff(label_keys, names(inter)[lengths(inter) == 0L])
   if (length(several) > 0L) {
     one <- length(several) == 1L

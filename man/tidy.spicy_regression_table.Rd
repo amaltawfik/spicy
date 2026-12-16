@@ -61,6 +61,25 @@ likelihood (quasi families, survey designs, GEE, Bayesian fits).
 \code{concordance} is Harrell's C of a \code{survival::coxph()} or
 \code{survey::svycoxph()} model and \code{std.error.concordance} its standard
 error, as in the note of the table; both are \code{NA} for other models.
+Then come the other statistics a fit-statistic row can show, \code{NA}
+where the model has none: \code{nevent} (\code{"n_events"}),
+\code{pseudo.r.squared.mcfadden}, \code{pseudo.r.squared.nagelkerke},
+\code{pseudo.r.squared.tjur}, \code{pseudo.r.squared.ferrari},
+\code{r.squared.deviance}, \code{within.r.squared}, \code{r.squared.marginal},
+\code{r.squared.conditional}, \code{r.squared.bayes}, \code{icc}, \code{theta}, \code{alpha},
+\code{delta}, \code{phi}, \code{scale}, \code{max.cluster.size}, \code{QIC}, \code{QICu}, \code{eff.p},
+\code{elpd_loo}, \code{looic} and \code{waic}. A model with grouping factors (random
+effects, absorbed fixed effects, GEE clusters) adds one column
+\verb{n.groups.<factor>} per factor, the count of its \code{"Groups"} row. A
+table with \code{nested = TRUE} adds, on the row of each model compared
+with the one before it, the change statistics it prints:
+\code{r.squared.change}, \code{adj.r.squared.change}, \code{F.change}, \code{df1.change},
+\code{df2.change}, \code{f2.change}, \code{chisq.change}, \code{p.value.change},
+\code{AIC.change}, \code{AICc.change}, \code{BIC.change}, \code{deviance.change}, and the
+Wald test under a robust \code{vcov} (\code{wald.F.change}, \code{wald.chisq.change},
+\code{wald.df1.change}, \code{wald.df2.change}), each only when the table has
+it. Where broom names the same statistic, the column takes broom's
+name (\code{nevent}, \code{within.r.squared}, \code{max.cluster.size}).
 }
 \seealso{
 \code{\link[=as.data.frame.spicy_regression_table]{as.data.frame.spicy_regression_table()}} for the wide

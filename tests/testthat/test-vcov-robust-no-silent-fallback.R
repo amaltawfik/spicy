@@ -84,7 +84,7 @@ test_that("the refusal names the failing engine and the honest alternative", {
   expect_false(grepl("Falling back", msg, fixed = TRUE))
 })
 
-test_that("a polr whose weights do not sum to its rows has no cluster-robust variance", {
+test_that("a polr whose weights do not sum to its rows takes the variance of the expanded data", {
   skip_on_cran()
   skip_if_not_installed("MASS")
   skip_if_not_installed("sandwich")
@@ -96,32 +96,46 @@ test_that("a polr whose weights do not sum to its rows has no cluster-robust var
     weights = Freq,
     Hess = TRUE
   )
-  # One value per row, per unit of weight, a column name: one refusal.
-  for (cl in list(hs$cl, rep(hs$cl, hs$Freq), "cl")) {
-    err <- expect_error(
-      table_regression(fit, vcov = "CR1", cluster = cl),
-      class = "spicy_unsupported_vcov"
-    )
-    expect_match(conditionMessage(err), "refit without `weights`", fixed = TRUE)
-  }
-  expect_error(
-    compute_model_vcov(fit, type = "CR1", cluster = hs$cl),
-    class = "spicy_unsupported_vcov"
+  # The oracle: the frequency weights as rows, each copy in the cluster
+  # of its row, and vcovCL()'s CR1 on that unweighted fit (Stata's rule
+  # for fweights under vce(cluster), [P] _robust p. 23).
+  ex <- hs[rep(seq_len(nrow(hs)), hs$Freq), ]
+  fit_ex <- MASS::polr(Sat ~ Infl + Type + Cont, data = ex, Hess = TRUE)
+  oracle <- sandwich::vcovCL(
+    fit_ex,
+    cluster = ex$cl,
+    type = "HC0",
+    cadjust = TRUE
   )
-  # Weights that sum to the number of rows, and no weights, still pass.
+  vc <- compute_model_vcov(fit, type = "CR1", cluster = hs$cl)
+  # The two fits stop at optimizer points 1e-6 apart.
+  expect_equal(sqrt(diag(vc)), sqrt(diag(oracle)), tolerance = 1e-4)
+  # A value per row and a column name give the same table; a value per
+  # unit of weight is not one per row of the fit.
+  se <- function(tab) attr(tab, "spicy_long")$se
+  expect_equal(
+    se(table_regression(fit, vcov = "CR1", cluster = hs$cl)),
+    se(table_regression(fit, vcov = "CR1", cluster = "cl")),
+    tolerance = 1e-12
+  )
+  expect_error(
+    table_regression(fit, vcov = "CR1", cluster = rep(hs$cl, hs$Freq)),
+    class = "spicy_invalid_input"
+  )
+  # Weights that sum to the number of rows, and no weights, still take
+  # vcovCL(), which the formula equals there.
   # (Non-integer weights: the start of polr() warns through glm.)
   hs$w <- hs$Freq / mean(hs$Freq)
-  for (f in list(
-    suppressWarnings(
-      MASS::polr(Sat ~ Infl + Type + Cont, data = hs, weights = w, Hess = TRUE)
-    ),
-    MASS::polr(Sat ~ Infl + Type + Cont, data = hs, Hess = TRUE)
-  )) {
-    expect_s3_class(
-      table_regression(f, vcov = "CR1", cluster = hs$cl),
-      "spicy_regression_table"
-    )
-  }
+  f_n <- suppressWarnings(
+    MASS::polr(Sat ~ Infl + Type + Cont, data = hs, weights = w, Hess = TRUE)
+  )
+  expect_null(spicy:::.polr_weighted_cluster_vcov(f_n, hs$cl))
+  expect_equal(
+    compute_model_vcov(f_n, type = "CR1", cluster = hs$cl),
+    sandwich::vcovCL(f_n, cluster = hs$cl, type = "HC0", cadjust = TRUE),
+    tolerance = 1e-12
+  )
+  expect_null(spicy:::.polr_weighted_cluster_vcov(stats::lm(mpg ~ wt, mtcars)))
 })
 
 test_that("the classical estimator still returns the model variance", {

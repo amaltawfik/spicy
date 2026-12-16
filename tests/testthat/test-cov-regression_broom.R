@@ -91,7 +91,30 @@ test_that("glance – zero-row fit-stats attr → empty broom-shaped tibble", {
       "df.residual",
       "logLik",
       "concordance",
-      "std.error.concordance"
+      "std.error.concordance",
+      "nevent",
+      "pseudo.r.squared.mcfadden",
+      "pseudo.r.squared.nagelkerke",
+      "pseudo.r.squared.tjur",
+      "pseudo.r.squared.ferrari",
+      "r.squared.deviance",
+      "within.r.squared",
+      "r.squared.marginal",
+      "r.squared.conditional",
+      "r.squared.bayes",
+      "icc",
+      "theta",
+      "alpha",
+      "delta",
+      "phi",
+      "scale",
+      "max.cluster.size",
+      "QIC",
+      "QICu",
+      "eff.p",
+      "elpd_loo",
+      "looic",
+      "waic"
     )
   )
   # `zero` carried snake_case names (r2, adj_r2, df_residual); the

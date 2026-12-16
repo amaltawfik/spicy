@@ -1270,6 +1270,46 @@ extract_ame_glm <- function(
     all(vapply(as.list(e)[-1L], .ame_smooth_in, logical(1), v = v))
 }
 
+# The calls whose value is piecewise constant in their arguments: a
+# variable held only by them moves the prediction by jumps alone, with no
+# numerical test needed (cut(x, 3), whose breaks follow the data it is
+# evaluated on, defeats that test).
+.AME_STEP_CALLS <- c(
+  "cut",
+  "findInterval",
+  "<",
+  ">",
+  "<=",
+  ">=",
+  "==",
+  "!=",
+  "!",
+  "&",
+  "|",
+  "floor",
+  "ceiling",
+  "round",
+  "trunc",
+  "sign"
+)
+
+# TRUE when every occurrence of `v` in the expression `e` sits inside a
+# call of .AME_STEP_CALLS (`base::cut()` included).
+.ame_step_in <- function(e, v) {
+  if (!v %in% all.vars(e)) {
+    return(TRUE)
+  }
+  if (is.name(e)) {
+    return(FALSE)
+  }
+  fn <- e[[1L]]
+  if (is.call(fn) && identical(fn[[1L]], as.name("::"))) {
+    fn <- fn[[3L]]
+  }
+  (is.name(fn) && as.character(fn) %in% .AME_STEP_CALLS) ||
+    all(vapply(as.list(e)[-1L], .ame_step_in, logical(1), v = v))
+}
+
 # Whether the prediction of `fit` (marginaleffects' predictions(), on the
 # scale avg_slopes() differentiates) jumps as `v` runs over its observed
 # range, the other variables at the values of five rows of `data`
@@ -1387,23 +1427,46 @@ extract_ame_glm <- function(
   if (!is.data.frame(data)) {
     return(character()) # nocov: the AME has been computed on these data
   }
+  # The calls that hold `v`. A term piecewise constant in `v` (a call of
+  # .AME_STEP_CALLS around every occurrence) makes the prediction jump
+  # unless the test finds no jump: a test that fails then counts as a
+  # jump (cut(x, 3) recomputes its breaks on the data it is evaluated on,
+  # and predictions() on new data fails on its levels).
+  holds <- function(v) Filter(function(e) v %in% all.vars(e), calls)
   step <- Filter(
     function(v) {
       x <- data[[v]]
-      is.numeric(x) &&
-        length(unique(x[!is.na(x)])) > 2L &&
-        isTRUE(tryCatch(
-          suppressWarnings(suppressMessages(
-            .ame_prediction_jumps(fit, data, v)
-          )),
-          error = function(e) FALSE
-        ))
+      if (!is.numeric(x) || length(unique(x[!is.na(x)])) <= 2L) {
+        return(FALSE)
+      }
+      by_formula <- any(vapply(holds(v), .ame_step_in, logical(1), v = v))
+      jumps <- tryCatch(
+        suppressWarnings(suppressMessages(
+          .ame_prediction_jumps(fit, data, v)
+        )),
+        error = function(e) if (by_formula) TRUE else FALSE
+      )
+      isTRUE(jumps)
     },
     intersect(vars, names(data))
   )
   if (length(step) == 0L) {
     return(character())
   }
+  # A predictor whose every term holds it through a step (`cut(x, 3)`,
+  # `ifelse(x > 3, x, 0)`) has no row of its own: its AME row, which
+  # would carry nothing, is dropped with no word in the warning or the
+  # note. One that also enters bare or smoothly keeps its row, empty.
+  drop <- Filter(
+    function(v) !any(vapply(holds(v), .ame_smooth_in, logical(1), v = v)),
+    step
+  )
+  shown <- setdiff(step, drop)
+  out <- structure(step, drop = drop)
+  if (length(shown) == 0L) {
+    return(out)
+  }
+  step <- shown
   if (!is.null(.ame_state$step)) {
     .ame_state$step <- union(.ame_state$step, step)
   }
@@ -1426,7 +1489,7 @@ extract_ame_glm <- function(
     ),
     class = "spicy_undefined_stat"
   )
-  step
+  out
 }
 
 # The guard, on AME rows of either shape: the predictors that have a
@@ -1438,12 +1501,21 @@ extract_ame_glm <- function(
   } else {
     is.na(rows$factor_term %||% NA)
   }
-  among <- unique(as.character(rows$term[slope]))
+  among <- unique(unlist(lapply(rows$term[slope], .ame_row_vars)))
   .ame_blank_step(rows, .ame_step_check(fit, data, ame_type, among))
 }
 
+# The variables an AME row is about: its term, or the variable of a
+# transformed term that the lm route names as the formula does
+# (`log(x)`).
+.ame_row_vars <- function(term) {
+  term <- as.character(term)
+  tryCatch(all.vars(str2lang(term)), error = function(e) term)
+}
+
 # The AME rows of the predictors `step` emptied: the dY/dX rows of an
-# avg_slopes() table, or the numeric rows of the lm and glm route.
+# avg_slopes() table, or the numeric rows of the lm and glm route. The
+# rows of the predictors of attr(step, "drop") are removed instead.
 .ame_blank_step <- function(rows, step) {
   if (length(step) == 0L) {
     return(rows)
@@ -1453,7 +1525,10 @@ extract_ame_glm <- function(
   if (!identical(class(rows), "data.frame")) {
     rows <- as.data.frame(rows)
   }
-  hit <- rows$term %in% step
+  on <- function(set) {
+    vapply(rows$term, function(t) any(.ame_row_vars(t) %in% set), logical(1))
+  }
+  hit <- on(step)
   if (!is.null(rows$contrast)) {
     hit <- hit & rows$contrast %in% "dY/dX"
   }
@@ -1476,6 +1551,16 @@ extract_ame_glm <- function(
     )
   )
   rows[hit, cols] <- NA_real_
+  gone <- hit & on(attr(step, "drop"))
+  if (any(gone)) {
+    # The subset keeps the attributes of the rows (`ame_satterthwaite`).
+    keep <- attributes(rows)[setdiff(
+      names(attributes(rows)),
+      c("names", "row.names")
+    )]
+    rows <- rows[!gone, , drop = FALSE]
+    attributes(rows)[names(keep)] <- keep
+  }
   rows
 }
 

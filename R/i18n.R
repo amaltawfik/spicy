@@ -671,10 +671,17 @@
   # iteration limit, a gradient that is not zero where the search
   # stopped, or a plain flag that says the algorithm did not converge.
   note_nonconvergence_iterations = "iteration limit reached",
+  # The budget of function evaluations of the optimizer is spent (PORT
+  # code 9 of nlminb()), which is not the iteration limit.
+  note_nonconvergence_evaluations = "function evaluation limit reached",
   note_nonconvergence_gradient = "non-zero gradient at the stopping point",
   note_nonconvergence_flag = "fitting algorithm did not converge",
   # The joiner of those diagnoses inside the hole.
   note_nonconvergence_sep = "; ",
+  # Added after the note of a non-converged fit whose table shows a fit
+  # statistic other than a count: the statistics are kept and computed at
+  # the same stopping point as the estimates.
+  note_nonconvergence_fit_stats = "The fit statistics are computed at that stopping point too.",
   # Why the ICC row is missing from a mixed-effects table. No hole: the
   # sentence states a property of the model the reader wrote. The row
   # stays absent -- there is no single number it could hold.

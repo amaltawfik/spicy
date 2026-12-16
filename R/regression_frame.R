@@ -429,7 +429,7 @@ as_regression_frame_validated <- function(
     length(problems) > 0L,
     as_regression_frame(fit, ...)
   )
-  frame <- .disclose_nonconvergence(frame, problems)
+  frame <- .disclose_nonconvergence(frame, problems, fit)
   validate_regression_frame(frame)
   frame <- .unestimated_coefs(frame)
   if (is.null(df)) {

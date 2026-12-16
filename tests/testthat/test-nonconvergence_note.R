@@ -32,6 +32,30 @@
   ))
 }
 
+# The words of the note for the optimizer's verdict of `fit`: nlminb's
+# PORT codes 9 and 10 (the evaluation and the iteration limits, reached
+# by the capped fixture) are worded by spicy, any other message passes
+# verbatim. `english`: the registry's English default, as the condition
+# reads it.
+.nc_glmmTMB_kind <- function(fit) {
+  msg <- fit$fit$message
+  if (grepl("without convergence (10)", msg, fixed = TRUE)) {
+    "iterations"
+  } else if (grepl("without convergence (9)", msg, fixed = TRUE)) {
+    "evaluations"
+  } else {
+    "engine_message"
+  }
+}
+.nc_glmmTMB_words <- function(fit, english = FALSE) {
+  kind <- .nc_glmmTMB_kind(fit)
+  if (kind == "engine_message") {
+    return(fit$fit$message)
+  }
+  key <- paste0("note_nonconvergence_", kind)
+  if (english) unname(spicy:::.spicy_strings[[key]]) else spicy:::spicy_str(key)
+}
+
 .fit_glmmTMB_converged <- function() {
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("lme4")
@@ -59,8 +83,8 @@ test_that("a non-converged glmmTMB carries a convergence note", {
     collapse = "\n"
   )
   expect_match(out, "Model convergence problem:", fixed = TRUE)
-  # The engine's own message, verbatim, and the Hessian verdict.
-  expect_match(out, fit$fit$message, fixed = TRUE)
+  # The optimizer's verdict, and the Hessian verdict.
+  expect_match(out, .nc_glmmTMB_words(fit), fixed = TRUE)
   expect_match(out, "non-positive-definite Hessian matrix", fixed = TRUE)
   # What the printed numbers are.
   expect_match(
@@ -82,7 +106,11 @@ test_that("a non-converged glmmTMB carries a convergence note", {
     note,
     spicy:::spicy_fmt(
       "note_nonconvergence",
-      paste(fit$fit$message, "non-positive-definite Hessian matrix", sep = "; ")
+      paste(
+        .nc_glmmTMB_words(fit),
+        "non-positive-definite Hessian matrix",
+        sep = "; "
+      )
     )
   )
 })
@@ -307,10 +335,15 @@ test_that("the criterion returns records, not sentences", {
   expect_type(problems, "list")
   expect_identical(
     vapply(problems, function(p) p$kind, character(1)),
-    c("engine_message", "hessian")
+    c(.nc_glmmTMB_kind(fit), "hessian")
   )
-  # The engine's message is DATA and is carried verbatim.
-  expect_identical(problems[[1L]]$value, fit$fit$message)
+  # The engine's message is DATA and is carried verbatim; the iteration
+  # and evaluation limits carry nothing.
+  if (.nc_glmmTMB_kind(fit) == "engine_message") {
+    expect_identical(problems[[1L]]$value, fit$fit$message)
+  } else {
+    expect_null(problems[[1L]]$value)
+  }
 })
 
 test_that("the two spicy diagnoses resolve from the registry", {
@@ -319,7 +352,10 @@ test_that("the two spicy diagnoses resolve from the registry", {
   txt <- spicy:::.convergence_problem_text(problems)
   expect_identical(
     txt,
-    c(fit$fit$message, spicy:::spicy_str("note_nonconvergence_hessian"))
+    c(
+      .nc_glmmTMB_words(fit),
+      spicy:::spicy_str("note_nonconvergence_hessian")
+    )
   )
   # The code arm, which no fixture reaches (glmmTMB always carries a
   # message), formats the optimizer's return code into its own key.
@@ -361,9 +397,13 @@ test_that("the footer follows the language and the condition does not", {
     "non-positive-definite Hessian matrix",
     fixed = TRUE
   )
-  # The engine's own message is data and appears in both, verbatim.
-  expect_match(rendered, fit$fit$message, fixed = TRUE)
-  expect_match(conditionMessage(caught), fit$fit$message, fixed = TRUE)
+  # The optimizer's verdict appears in both, in the language of each.
+  expect_match(rendered, .nc_glmmTMB_words(fit), fixed = TRUE)
+  expect_match(
+    conditionMessage(caught),
+    .nc_glmmTMB_words(fit, english = TRUE),
+    fixed = TRUE
+  )
 })
 
 
@@ -942,4 +982,208 @@ test_that("a field of an unexpected shape gives no verdict, never an error", {
   expect_error(.read_convergence_fields(odd))
   expect_length(.convergence_problems(odd), 0L)
   expect_false(.is_nonconverged(odd))
+})
+
+
+# ---- 12. The fit statistics are kept, and the note says so ---------------
+
+test_that("the note says the fit statistics come from the stopping point", {
+  skip_on_cran()
+  fit <- .nc_quiet(glm(am ~ wt, binomial, mtcars, control = list(maxit = 1)))
+  sentence <- spicy:::spicy_str("note_nonconvergence_fit_stats")
+  note <- function(...) {
+    paste(
+      attr(suppressWarnings(table_regression(fit, ...)), "note"),
+      collapse = " "
+    )
+  }
+  # The default rows (AIC, R2 of Tjur and McFadden) are printed, and the
+  # sentence follows the note of the model.
+  out <- note()
+  expect_match(
+    out,
+    paste(.nc_expected("note_nonconvergence_flag"), sentence),
+    fixed = TRUE
+  )
+  # Counts only: nothing computed at the stopping point is shown.
+  expect_no_match(note(show_fit_stats = "nobs"), sentence, fixed = TRUE)
+  expect_no_match(note(show_fit_stats = FALSE), sentence, fixed = TRUE)
+  # A converged fit has no such sentence.
+  ok <- glm(am ~ wt, binomial, mtcars)
+  expect_no_match(
+    paste(attr(table_regression(ok), "note"), collapse = " "),
+    sentence,
+    fixed = TRUE
+  )
+  # Two models: the sentence goes with the model that did not converge.
+  out <- paste(
+    attr(suppressWarnings(table_regression(list(ok, fit))), "note"),
+    collapse = " "
+  )
+  expect_match(out, paste0("Model 2: model convergence problem"), fixed = TRUE)
+  expect_match(out, sentence, fixed = TRUE)
+  withr::local_options(spicy.language = "fr")
+  expect_match(
+    note(),
+    "Les statistiques d'ajustement sont elles aussi calcul\u00e9es \u00e0 ce point d'arr\u00eat.",
+    fixed = TRUE
+  )
+})
+
+test_that("a glmmTMB whose derived statistics are blank has no such sentence", {
+  fit <- .fit_glmmTMB_nonconverged()
+  out <- paste(
+    attr(suppressWarnings(table_regression(fit)), "note"),
+    collapse = " "
+  )
+  expect_match(out, "Model convergence problem:", fixed = TRUE)
+  expect_no_match(
+    out,
+    spicy:::spicy_str("note_nonconvergence_fit_stats"),
+    fixed = TRUE
+  )
+})
+
+
+# ---- 13. The PORT codes 9 and 10 of nlminb are worded --------------------
+
+test_that("nlminb's iteration and evaluation limits are named, other messages pass", {
+  skip_on_cran()
+  # The messages of stats:::port_msg(), read on R 4.6.2.
+  fake <- function(msg) {
+    structure(
+      list(
+        fit = list(convergence = 1L, message = msg),
+        sdr = list(pdHess = TRUE)
+      ),
+      class = "glmmTMB"
+    )
+  }
+  kind <- function(msg) {
+    vapply(.glmmTMB_convergence_problems(fake(msg)), `[[`, "", "kind")
+  }
+  expect_identical(
+    kind("iteration limit reached without convergence (10)"),
+    "iterations"
+  )
+  expect_identical(
+    kind("function evaluation limit reached without convergence (9)"),
+    "evaluations"
+  )
+  expect_identical(kind("false convergence (8)"), "engine_message")
+  expect_identical(
+    .convergence_problem_text(list(list(kind = "evaluations"))),
+    spicy:::spicy_str("note_nonconvergence_evaluations")
+  )
+  # The PORT messages themselves, as stats names them.
+  f <- function(p) sum((p - c(1, 2))^2) + p[1]^4
+  expect_match(
+    stats::nlminb(c(10, 10), f, control = list(iter.max = 2))$message,
+    "without convergence (10)",
+    fixed = TRUE
+  )
+  expect_match(
+    stats::nlminb(c(10, 10), f, control = list(eval.max = 3))$message,
+    "without convergence (9)",
+    fixed = TRUE
+  )
+})
+
+test_that("a glmmTMB capped by iter.max or eval.max says which in both languages", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  cap <- function(it, ev) {
+    suppressWarnings(glmmTMB::glmmTMB(
+      Reaction ~ Days + (1 | Subject),
+      data = lme4::sleepstudy,
+      control = glmmTMB::glmmTMBControl(
+        optCtrl = list(iter.max = it, eval.max = ev)
+      )
+    ))
+  }
+  m10 <- cap(1, 100)
+  skip_if_not(grepl("(10)", m10$fit$message, fixed = TRUE))
+  w <- testthat::capture_warnings(tab <- table_regression(m10))
+  expect_match(w, "iteration limit reached", fixed = TRUE)
+  expect_no_match(.nc_render(tab), m10$fit$message, fixed = TRUE)
+  expect_match(
+    .nc_render(tab),
+    "Model convergence problem: iteration limit reached",
+    fixed = TRUE
+  )
+  m9 <- cap(100, 2)
+  skip_if_not(grepl("(9)", m9$fit$message, fixed = TRUE))
+  withr::local_options(spicy.language = "fr")
+  tab <- suppressWarnings(table_regression(m9))
+  expect_match(
+    .nc_render(tab),
+    "limite d'\u00e9valuations de la fonction atteinte",
+    fixed = TRUE
+  )
+})
+
+
+# ---- 14. The warning names the remedy of the class -----------------------
+
+test_that("the warning gives the argument that raises the budget of the class", {
+  skip_on_cran()
+  fit <- .nc_quiet(glm(am ~ wt, binomial, mtcars, control = list(maxit = 1)))
+  w <- testthat::capture_warnings(table_regression(fit))
+  expect_match(w, "Raise `maxit` in `control = glm.control()`.", fixed = TRUE)
+  # One sentence for each class the reader reads, none for the others.
+  cls <- c(
+    "glmmTMB",
+    "merMod",
+    "clm",
+    "clmm",
+    "polr",
+    "svyolr",
+    "flexsurvreg",
+    "multinom",
+    "hurdle",
+    "zeroinfl",
+    "selection",
+    "mlogit",
+    "logistf",
+    "coxph",
+    "fixest",
+    "betareg",
+    "rlm",
+    "nls",
+    "geeglm",
+    "gam",
+    "glm"
+  )
+  for (k in cls) {
+    r <- .convergence_remedy(structure(list(), class = k))
+    expect_type(r, "character")
+    expect_length(r, 1L)
+  }
+  expect_null(.convergence_remedy(stats::lm(mpg ~ wt, mtcars)))
+  expect_null(.convergence_remedy(NULL))
+  # The arguments the sentences name, in the installed engines.
+  has <- function(pkg, fn, args) {
+    if (requireNamespace(pkg, quietly = TRUE)) {
+      expect_true(all(
+        args %in% names(formals(utils::getFromNamespace(fn, pkg)))
+      ))
+    }
+  }
+  has("stats", "glm.control", "maxit")
+  has("stats", "nls.control", "maxiter")
+  has("MASS", "rlm.default", "maxit")
+  has("nnet", "nnet.default", "maxit")
+  has("survival", "coxph.control", "iter.max")
+  has("ordinal", "clm.control", "maxIter")
+  has("logistf", "logistf.control", "maxit")
+  has("betareg", "betareg.control", "maxit")
+  has("geepack", "geese.control", "maxit")
+  has("mgcv", "gam.control", "maxit")
+  has("pscl", "zeroinfl.control", "maxit")
+  has("pscl", "hurdle.control", "maxit")
+  has("glmmTMB", "glmmTMBControl", c("optCtrl", "optimizer"))
+  has("lme4", "lmerControl", c("optimizer", "optCtrl"))
+  has("lme4", "glmerControl", c("optimizer", "optCtrl"))
+  has("fixest", "feglm", c("glm.iter", "fixef.iter"))
 })

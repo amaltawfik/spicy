@@ -421,6 +421,12 @@ compute_model_vcov <- function(
       if (length(unique(cluster)) < 2L) {
         .abort_single_cluster(type)
       }
+      # A polr whose weights do not sum to its rows: the variance of the
+      # expanded data (.polr_weighted_cluster_vcov()).
+      vc_w <- .polr_weighted_cluster_vcov(fit, cluster)
+      if (!is.null(vc_w)) {
+        return(vc_w)
+      }
       return(tryCatch(
         sandwich::vcovCL(
           cl_fit,
@@ -1686,8 +1692,9 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     if (is.finite(n)) return(as.integer(n))
   }
   # nnet::multinom: stats::nobs() has no method (returns NA); estfun()
-  # has one row per OBSERVATION, matching fit$fitted.values.
-  if (inherits(fit, "multinom")) {
+  # has one row per OBSERVATION, matching fit$fitted.values. A polr:
+  # nobs() is the sum of its weights, and the clusters go by row.
+  if (inherits(fit, c("multinom", "polr"))) {
     n <- NROW(fit$fitted.values)
     if (is.finite(n) && n > 0L) return(as.integer(n))
   }
@@ -1773,41 +1780,34 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   )
 }
 
-# A polr whose weights do not sum to its number of rows has no cluster-
-# robust variance here. MASS counts such a fit by the sum of its weights
+# The cluster-robust variance of a polr whose weights do not sum to its
+# number of rows. MASS counts such a fit by the sum of its weights
 # (nobs()), and sandwich::vcovCL() pairs a bread scaled by that sum with
 # one score per row: on MASS::housing (72 rows, weights summing to 1681)
 # it gave standard errors of 12.7 to 16.9 where the expanded data give
-# 0.096 to 0.153 (2026-12-09). Refused for any cluster length, with the
-# two ways out.
-.refuse_polr_frequency_cluster <- function(fit, call = rlang::caller_env()) {
+# 0.096 to 0.153 (2026-12-09). The variance is formed here as vcovCL()
+# forms it on the expanded data, CR1: V = D M D, D the model variance
+# (the inverse of the weighted Hessian, that of the expanded data) and
+# M = G/(G-1) times the cross-product of the cluster sums of the scores,
+# each row's score weighted by its weight (sandwich::estfun()). That is
+# Stata's rule for frequency weights under vce(cluster): "the same
+# results as unweighted observations duplicated the appropriate number
+# of times" ([P] _robust, Methods and formulas, p. 23, Stata 19), each
+# copy of a row in the cluster of the row. NULL for any other fit, which
+# takes vcovCL().
+.polr_weighted_cluster_vcov <- function(fit, cluster) {
   if (!inherits(fit, "polr")) {
-    return(invisible(NULL))
+    return(NULL)
   }
   n_rows <- NROW(fit$fitted.values)
   n_w <- suppressWarnings(tryCatch(stats::nobs(fit), error = function(e) NA))
   if (!is.finite(n_w) || n_rows == 0L || abs(n_w - n_rows) < 1e-8 * n_rows) {
-    return(invisible(NULL))
+    return(NULL)
   }
-  spicy_abort(
-    c(
-      "A cluster-robust variance is not available for this `polr` fit.",
-      "x" = sprintf(
-        paste0(
-          "Its weights sum to %s over %d rows: MASS::polr() counts each ",
-          "row as that many observations, and the sandwich would not."
-        ),
-        format(n_w, digits = 8L),
-        n_rows
-      ),
-      "i" = paste0(
-        "Expand the data to one row per observation and refit ",
-        "without `weights`, or use `vcov = \"classical\"`."
-      )
-    ),
-    class = "spicy_unsupported_vcov",
-    call = call
-  )
+  u <- rowsum(sandwich::estfun(fit), as.character(cluster), reorder = FALSE)
+  g <- nrow(u)
+  d <- stats::vcov(fit)
+  d %*% (g / (g - 1) * crossprod(u)) %*% d
 }
 
 .check_cluster_length <- function(
@@ -1819,7 +1819,6 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (is.null(cluster) || !is.atomic(cluster)) {
     return(invisible(NULL))
   }
-  .refuse_polr_frequency_cluster(fit, call = call)
   n_exp <- .expected_cluster_length(fit)
   # If the required length can't be determined (NA), skip the check and let the
   # compute layer raise the appropriate error (e.g. rms without x/y).

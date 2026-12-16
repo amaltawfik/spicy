@@ -2095,16 +2095,16 @@
       error: spicy_invalid_input, spicy_error
         Token `"sigma"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
-      Received by 52:
+      Received by 48:
         "sigma": betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, flac,
             flexsurvreg, flic, gam_betar, gam_nb, geeglm, glm.nb, glmer_nb,
             glmmTMB_beta, glmmTMB_disp, glmmTMB_nbinom1, glmmTMB_nbinom2,
-            glmmTMB_ordinal, hurdle, hurdle_negbin, iv_robust, ivreg, lm_robust,
-            lm_robust_fe, logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov,
-            lrm_xy, mlogit, multinom, polr, rms_Glm, rms_Glm_logit, rms_Glm_xy,
-            rq, selection, survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, zeroinfl, zeroinfl_negbin
+            glmmTMB_ordinal, hurdle, hurdle_negbin, logistf, logistf_wald, lrm,
+            lrm_ordinal, lrm_robcov, lrm_xy, mlogit, multinom, polr, rms_Glm,
+            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg_strata, svycoxph,
+            svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr, zeroinfl,
+            zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"theta"` in `show_fit_stats` is defined only for NB2 negative-binomial fits (`MASS::glm.nb()`, `lme4::glmer.nb()`, `fixest::fenegbin()`, mgcv `nb()`, pscl `zeroinfl()` or `hurdle()` with `dist = "negbin"`, glmmTMB `nbinom2`), and no model in the table is one.

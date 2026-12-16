@@ -123,14 +123,38 @@ dispatch_regression_output <- function(
   long
 }
 
+# The fit statistics with the groups of each grouping factor, one column
+# `n_groups.<factor>` per factor (the counts of the "Groups (<factor>)"
+# rows), for glance(); NA for a model without that factor.
+.fit_stats_with_groups <- function(fs, n_groups_by_model) {
+  if (is.null(fs) || !length(n_groups_by_model) || is.null(fs$model_id)) {
+    return(fs)
+  }
+  facs <- unique(unlist(lapply(n_groups_by_model, names)))
+  for (g in facs) {
+    fs[[paste0("n_groups.", g)]] <- vapply(
+      as.character(fs$model_id),
+      function(m) {
+        n <- n_groups_by_model[[m]]
+        if (g %in% names(n)) as.numeric(n[[g]]) else NA_real_
+      },
+      numeric(1),
+      USE.NAMES = FALSE
+    )
+  }
+  fs
+}
+
 # Carries the analytic data as attributes so broom methods (tidy,
 # glance) can read them without re-running the pipeline, and the label
 # of each term (`labels`, the renderer's map) for the `label` column of
 # `as.data.frame()`.
 output_default <- function(rendered, aligned, labels = NULL) {
   attr(rendered, "spicy_long") <- .reg_long_coef_terms(aligned)
-  attr(rendered, "spicy_fit_stats") <- aligned$fit_stats_data %||%
-    aligned$fit_stats_aligned
+  attr(rendered, "spicy_fit_stats") <- .fit_stats_with_groups(
+    aligned$fit_stats_data %||% aligned$fit_stats_aligned,
+    aligned$n_groups_by_model
+  )
   prov <- .regression_provenance(aligned)
   attr(rendered, "model_ids") <- prov$model_ids
   attr(rendered, "outcome") <- prov$outcome
