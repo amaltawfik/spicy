@@ -381,7 +381,8 @@ test_that("a stack merges the raw sentences of its panels", {
   )
   typ <- .nr_tt(st, "typst")
   expect_match(typ, "A: #p1", fixed = TRUE)
-  expect_match(typ, "#st])", fixed = TRUE)
+  # The stack's source closes the general note, before A's line.
+  expect_match(typ, "upper limit. #st ", fixed = TRUE)
   st0 <- table_stack(A = m1, B = m2, note_source = I("#st"))
   .nr_no_mark(attr(st0, "note"))
   .nr_no_mark(attr(table_stack(A = m1, B = m2, output = "long"), "note"))

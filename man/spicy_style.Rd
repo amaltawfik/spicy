@@ -25,6 +25,7 @@ spicy_style(
   note_label = NULL,
   abbreviations = NULL,
   sample_size = NULL,
+  source_place = NULL,
   minus_sign = NULL,
   big_mark = NULL,
   punct_space = NULL,
@@ -138,6 +139,18 @@ the Base row of \code{\link[=table_multiresponse]{table_multiresponse()}} stays.
 \code{tidy()} and \code{glance()} do not change. The \code{"jama"} and \code{"lancet"}
 themes set \code{"header"}; \code{spicy_style("jama", sample_size = "note")}
 restores the note.}
+
+\item{source_place}{Where the note gives the source of the data, the
+sentences of \code{note_source}. \code{"inline"} (the default) makes them the
+last sentence of the general note, after the abbreviations (APA
+Manual 7, section 7.14). \code{"last"} sets them on a line of their own,
+the last of the note, after the legend of the stars and without the
+lead-in "Note.": the source line at the bottom of a table of the
+official statistics (UNECE, \emph{Making Data Meaningful}, part 2, 2009,
+p. 18). The sentences are printed as typed: write the word that opens
+them, "Source:" for instance. It applies to every table that takes
+\code{note_source} and to a \code{\link[=table_stack]{table_stack()}}, whose panels must share it.
+No theme sets it.}
 
 \item{minus_sign}{The sign of a negative number in the outputs that are
 printed: \code{output = "flextable"} and \code{"word"} (a flextable knitted into
@@ -282,7 +295,9 @@ d'un zéro" (BIPM, \emph{Le Système international d'unités}, 9th
 edition, 2019, section 5.4.4, p. 38,
 \verb{https://www.bipm.org/documents/20126/41483022/SI-Brochure-9.pdf}).
 \code{"en"} brings no locale, and nothing changes for anyone who sets
-no language. The locale reaches the exploration pair as well:
+no language. A table keeps the language in force when it is built:
+printed later under another language, its title, headers, cells and
+note stay in the language it was built in. The locale reaches the exploration pair as well:
 \code{freq()} and \code{cross_tab()} have no style layer, so the language
 sets the DEFAULT of their \code{decimal_mark} and nothing else. An
 argument you type still wins. The leading zero of a p-value works
@@ -637,6 +652,9 @@ Authors and Editors} (11th ed.). Oxford University Press.
 American Psychological Association. (2020). \emph{Publication manual of the
 American Psychological Association} (7th ed.).
 \doi{10.1037/0000165-000}
+
+United Nations Economic Commission for Europe. (2009). \emph{Making data
+meaningful, part 2: A guide to presenting statistics}. United Nations.
 
 University of Chicago Press. (2024). \emph{The Chicago Manual of Style}
 (18th ed.). University of Chicago Press.

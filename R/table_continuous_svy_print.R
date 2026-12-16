@@ -16,6 +16,9 @@
 #' @keywords internal
 #' @export
 print.spicy_continuous_svy_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   # The geometry and the attributes are the sibling's, so the renderer
   # is too -- see `.continuous_console_render()`.
   .continuous_console_render(x)

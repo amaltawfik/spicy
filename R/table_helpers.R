@@ -2342,6 +2342,43 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   )
 }
 
+# The items of `.note_abbreviations()` whose symbol the table shows:
+# somewhere in `text`, the cells, headers and sentences of its note
+# (`.reg_shown_text()`). A symbol is found as the item spells it, or as
+# its registry symbol: a qualified symbol ("F (Model 2)") names a column
+# headed "F". With `bounds`, for the outputs that head the bounds of an
+# interval "LL" and "UL", the bounds are kept with the interval they
+# bound.
+.abbrev_items_shown <- function(items, text, bounds = FALSE) {
+  if (!length(items)) {
+    return(items)
+  }
+  text <- paste(text[!is.na(text)], collapse = "\n")
+  reg <- .abbrev_registry()
+  item_of <- function(it) if (is.character(it)) .abbr(it) else it
+  found <- function(it) {
+    entry <- reg[[it$id]]
+    if (is.null(entry)) {
+      return(TRUE) # nocov
+    }
+    cand <- c(it$symbol, .style_header(entry$symbol))
+    cand <- unique(c(cand, sub("[[:space:]]*[(].*$", "", cand)))
+    cand <- cand[!is.na(cand) & nzchar(cand)]
+    any(vapply(cand, grepl, logical(1), x = text, fixed = TRUE))
+  }
+  ids <- vapply(items, function(it) item_of(it)$id, character(1))
+  keep <- vapply(items, function(it) found(item_of(it)), logical(1))
+  # The bounds head the sub-columns of the interval, which the console
+  # writes at print time: they follow the interval they split. A
+  # relabeled interval (`column_labels`) is out of the list, and its
+  # bounds stay.
+  if (bounds) {
+    is_int <- ids %in% c("ci", "cri", "hdi")
+    keep[ids %in% c("ll", "ul")] <- !any(is_int) || any(keep & is_int)
+  }
+  items[keep]
+}
+
 # The concepts of the interval headers of the descriptive families: the
 # interval ("95% CI") and the bound each column shows ("LL", "UL"), in
 # the order they read.
@@ -2380,8 +2417,15 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
 # closes the general note. `source`, the sentences of `note_source`
 # (the source of the data, the credit line of a table taken from another
 # work), is the last sentence of the general note: after the
-# abbreviations, after `add` under "jama". The probability note stays the
-# last line.
+# abbreviations, after `add` under "jama". Under the `source_place` lever
+# of the style set to "last" (`spicy_style()`), the source leaves the
+# general note for a line of its own, the last of the note: the source
+# line at the bottom of a table of the official statistics (UNECE, *Making
+# Data Meaningful*, part 2, 2009, p. 18). `specific`, the specific notes
+# (APA section 7.14: each on a new line below the general note, before the
+# probability note), are lines the caller has written whole: the note of
+# each panel of a stack (`.stack_note()`). The probability note stays the
+# last line, before the source on its own line.
 #
 # Each builder hands every kind its sentences in their own order (NULL
 # and empty strings drop), so the order of a note is written here once
@@ -2399,13 +2443,15 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   abbreviations = NULL,
   probability = NULL,
   add = NULL,
-  source = NULL
+  source = NULL,
+  specific = NULL
 ) {
   keep <- function(x) {
     x <- unlist(x, use.names = FALSE)
     x[!is.na(x) & nzchar(x)]
   }
   first_line <- identical(.abbrev_rule(), "jama")
+  source_line <- .note_source_line(keep(source))
   # The marks of a sentence end are mended in each run of the table's
   # sentences: the body, then the block of the abbreviations. A run ends
   # where a sentence ends, so mending the two apart gives the bytes of
@@ -2420,17 +2466,40 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
     mend(list(what, missing, inference, definitions)),
     keep(add),
     if (!first_line) mend(abbreviations),
-    keep(source)
+    if (is.null(source_line)) keep(source)
   )
   lines <- c(
     if (first_line) .note_plain(keep(abbreviations)),
     if (length(general)) paste(general, collapse = " "),
+    keep(specific),
     .note_plain(keep(probability))
   )
-  if (!length(lines)) {
+  .note_close_source(lines, source_line)
+}
+
+# The source of a note on a line of its own, when the style in force asks
+# for it (`spicy_style(source_place = "last")`): its sentences joined by a
+# space, or NULL when they stay in the general note (the default, APA
+# section 7.14) or there is none.
+.note_source_line <- function(source) {
+  if (!length(source) || !identical(.style_fmt()$source_place, "last")) {
     return(NULL)
   }
-  .note_with_prefix(paste(lines, collapse = "\n"))
+  paste(source, collapse = " ")
+}
+
+# The note from its `lines` under the lead-in in force, then the source
+# on its own line (`.note_source_line()`), which takes no lead-in: a note
+# that holds nothing else is the source line alone. NULL when there is
+# nothing at all.
+.note_close_source <- function(lines, source_line = NULL) {
+  if (!length(lines)) {
+    return(source_line)
+  }
+  paste(
+    c(.note_with_prefix(paste(lines, collapse = "\n")), source_line),
+    collapse = "\n"
+  )
 }
 
 # The note composed from its parts, as a regression table records them
@@ -2631,14 +2700,15 @@ make_stronger_indent <- function(x, base_indent, strong_indent, rows) {
   if (!is.character(note)) {
     return(built)
   }
+  source_line <- .note_source_line(note_source)
   general <- paste(
-    c(note[nzchar(note)], note_add, note_source),
+    c(note[nzchar(note)], note_add, if (is.null(source_line)) note_source),
     collapse = " "
   )
   if (nzchar(general) && !.note_opens_with_lead(general)) {
     general <- paste0(.note_prefix_text(), general)
   }
-  lines <- c(general, probability)
+  lines <- c(general, probability, source_line)
   lines <- lines[!is.na(lines) & nzchar(lines)]
   if (!length(lines)) {
     return(NULL)

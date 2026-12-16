@@ -1041,25 +1041,24 @@ test_that("an argument beats the locale, for a bilingual table", {
   expect_match(txt, "R\u00E9gression lin\u00E9aire", fixed = TRUE)
 })
 
-test_that("the locale is figures at build time, words at print time", {
-  # A formatting lever is frozen when the table is built, like every
-  # argument; a label is resolved when it is printed. So a table built
-  # in French and printed in English keeps its commas and loses its
-  # French -- the asymmetry is documented, not accidental.
+test_that("the locale is that of the build, figures and words alike", {
+  # A table is written in the language in force when it is built: a
+  # table built in French and printed in English keeps its commas and
+  # its French words, title and note included.
   x <- withr::with_options(
     list(spicy.language = "fr"),
     quietly(table_continuous(fixed_data(), c(mpg, wt), by = am))
   )
   txt <- console(x)
   expect_match(txt, "17,15")
-  expect_match(txt, "Descriptive statistics")
-  # The converse direction: built in English, printed under fr -- the
-  # figures stay English (frozen at build, like every formatting
-  # argument), the resolvable words turn French.
+  expect_match(txt, "Statistiques descriptives")
+  expect_match(txt, "Valeurs\u00a0p", fixed = TRUE)
+  # The converse direction: built in English, printed under fr.
   y <- quietly(table_continuous(fixed_data(), c(mpg, wt), by = am))
   fr_txt <- withr::with_options(list(spicy.language = "fr"), console(y))
   expect_match(fr_txt, "17\\.15")
-  expect_match(fr_txt, "Statistiques descriptives")
+  expect_match(fr_txt, "Descriptive statistics")
+  expect_match(fr_txt, "P-values: Welch t-test.", fixed = TRUE)
 })
 
 test_that("the structured contract reports the locale", {

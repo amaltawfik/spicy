@@ -30,6 +30,9 @@ the typography its numbers are written in. Two sets ship:
 \code{"en"} (the default) and \code{"fr"}. The language of a report is a
 property of the report, so this is set once in a setup chunk rather
 than passed to each table.
+A table keeps the language in force when it is built: printed
+later under another language, its title, headers, cells and note
+stay in the language it was built in.
 \item \strong{\verb{options(spicy.labels = list(<key> = "<label>"))}}
 A per-label override, for the case where one word has to change and
 a language does not: a named list (or named character vector) whose
@@ -103,9 +106,10 @@ both, so \code{decimal_mark = "."} gives French words with a decimal
 point (the p-value keeps its locale zero; \code{\link[=spicy_style]{spicy_style()}} documents
 that lever).
 
-Two timing notes. Figures are frozen when a table is BUILT, like
-every formatting argument, while words resolve when it is printed --
-so set the language once, at the top of the document. And in an Excel
+Two timing notes. A table is written in the language in force when it
+is BUILT, its words and its figures alike: its title, its headers, its
+cells and its note. Printed later under another language, it keeps its
+own, so set the language once, at the top of the document. And in an Excel
 export the numbers stay numbers, which show the decimal separator of
 the reader's Excel: the comma reaches the text cells only (\emph{Excel
 output} in \link{spicy-package}).

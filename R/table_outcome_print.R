@@ -16,6 +16,9 @@
 #' @keywords internal
 #' @export
 print.spicy_outcome_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   # This method re-formats from the raw values, so a journal style used
   # to build the table has to be back in force here.
   .style_pushed <- .style_restore(x)

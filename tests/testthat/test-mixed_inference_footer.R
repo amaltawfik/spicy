@@ -419,8 +419,9 @@ test_that("table_stack() keeps the subject of each panel", {
   expect_match(
     note,
     paste(
-      "A: p-values and CIs: t distribution with Satterthwaite df.",
-      "B: CIs: t distribution with Satterthwaite df."
+      "\nA: p-values and CIs: t distribution with Satterthwaite df.",
+      "B: CIs: t distribution with Satterthwaite df.",
+      sep = "\n"
     ),
     fixed = TRUE
   )

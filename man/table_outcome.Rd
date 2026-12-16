@@ -303,8 +303,9 @@ with no word added before it and no period after it. It closes the
 general note, after the definitions of the abbreviations and before
 the legend of the stars, in every output and in \code{attr(x, "note")}.
 With a string in \code{note}, it follows that string and the sentences of
-\code{note_add}. An \code{NA} or an empty string is an error, and so is
-\code{note_source} with \code{note = FALSE}.}
+\code{note_add}. \code{spicy_style(source_place = "last")} sets it on a line of
+its own instead, the last of the note. An \code{NA} or an empty string is
+an error, and so is \code{note_source} with \code{note = FALSE}.}
 
 \item{output}{One of \code{"default"}, \code{"data.frame"}, \code{"long"}, or a
 rendering engine: \code{"tinytable"}, \code{"gt"}, \code{"flextable"},

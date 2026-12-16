@@ -728,7 +728,10 @@ test_that("stars on b keep the coefficients' sentence beside an estimand's", {
   )
   expect_match(
     alone,
-    "P-values adjusted for 2 tests (Holm method).",
+    paste(
+      "P-values adjusted for 2 tests in each family",
+      "(coefficients and dRMST; Holm method)."
+    ),
     fixed = TRUE
   )
   expect_match(alone, "RMST", fixed = TRUE)
@@ -1177,13 +1180,14 @@ test_that("a stack of descriptive tables says their family, not one per panel", 
     ),
     "note"
   )
+  mixed_lines <- strsplit(mixed, "\n", fixed = TRUE)[[1L]]
   expect_match(
-    mixed,
-    paste(
-      "A: p-values adjusted for 4 tests across 3 tables (Holm method).",
-      "B: p-values adjusted for 1 test (Holm method)."
-    ),
-    fixed = TRUE
+    mixed_lines[[2L]],
+    "^A: .*P-values adjusted for 4 tests across 3 tables \\(Holm method\\)\\.$"
+  )
+  expect_match(
+    mixed_lines[[3L]],
+    "^B: .*P-values adjusted for 1 test \\(Holm method\\)\\.$"
   )
 })
 

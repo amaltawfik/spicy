@@ -759,6 +759,7 @@ freq <- function(
 
   attr(df, "digits") <- digits
   attr(df, "decimal_mark") <- decimal_mark
+  attr(df, "language") <- .spicy_language_code()
   attr(df, "data_name") <- data_name
   attr(df, "var_name") <- var_name
   attr(df, "var_label") <- attr(x_original, "label", exact = TRUE)

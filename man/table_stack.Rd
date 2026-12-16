@@ -54,7 +54,9 @@ In \code{I()}, it is markup of the output, passed unescaped, as in
 definitions of the abbreviations. \code{I()} as for \code{note}.}
 
 \item{note_source}{The source of the data, the last sentence of the
-general note, after the sources of the panels. \code{I()} as for \code{note}.}
+general note, after the source every panel gives (the source of one
+panel alone stays on the line of that panel), or on a line of its own
+under \code{spicy_style(source_place = "last")}. \code{I()} as for \code{note}.}
 
 \item{output}{Output format, as in \code{\link[=table_regression]{table_regression()}}: \code{"default"}
 (a printable data frame), \code{"data.frame"}, \code{"long"}, \code{"tinytable"},
@@ -291,16 +293,18 @@ translation gives each panel its own sentence, as below), and "Std.
 errors: classical (OLS)." or
 one estimator per panel. So is an adjustment of the p-values ("P-values
 adjusted within each model ..."). Any other sentence that every panel
-carries is printed once, first; one that only some panels carry follows,
-opening with their labels ("Women, Men: ..."), panel after panel. The
-abbreviations are defined once. The legend of the stars is printed
-once, and when panels have different legends, each opens with the
-labels of its panels. A panel built with \code{note = FALSE} contributes no
-sentence, and one built with a typed \code{note} contributes that note.
+carries is printed once, in the general note, with the definitions of
+the abbreviations. The sentences of a panel that not every panel
+carries follow, on a line of the panel opened by its label, written
+once ("Women: rows with missing values removed: 18."), panel after
+panel. The legend of the stars is printed once, and when panels have
+different legends, each opens with the labels of its panels. A panel
+built with \code{note = FALSE} contributes no sentence, and one built with
+a typed \code{note} contributes that note, on its line.
 
 The notes of descriptive panels merge the same way: a sentence every
-panel carries ("N = 1200.") is printed once, the others open with the
-labels of their panels. Each table adjusts its p-values within its own
+panel carries ("N = 1200.") is printed once, the others go on the line
+of their panel. Each table adjusts its p-values within its own
 family of tests, and the stack says so: when every panel with p-values
 adjusted them by one method, one sentence gives the method and the
 number of tests in each panel ("P-values adjusted within each panel for

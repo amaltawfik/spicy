@@ -1113,8 +1113,9 @@ with no word added before it and no period after it. It closes the
 general note, after the definitions of the abbreviations and before
 the legend of the stars, in every output and in \code{attr(x, "note")}.
 With a string in \code{note}, it follows that string and the sentences of
-\code{note_add}. An \code{NA} or an empty string is an error, and so is
-\code{note_source} with \code{note = FALSE}.}
+\code{note_add}. \code{spicy_style(source_place = "last")} sets it on a line of
+its own instead, the last of the note. An \code{NA} or an empty string is
+an error, and so is \code{note_source} with \code{note = FALSE}.}
 
 \item{output}{Output type. \code{"default"} (a printable
 \code{spicy_regression_table}); \code{"data.frame"} (the displayed table
@@ -2127,7 +2128,9 @@ extract them automatically.
 }
 
 \section{Internationalization}{
-Output follows \code{options(spicy.language)} (see \code{\link[=spicy_labels]{spicy_labels()}}); the
+Output follows \code{options(spicy.language)} (see \code{\link[=spicy_labels]{spicy_labels()}}) as it
+is when the table is built: printed later under another language, the
+table keeps its own. The
 column names of \code{as.data.frame()} and \code{\link[=as_structured]{as_structured()}} stay English
 in every language. Override user-facing strings via
 \code{reference_label}, \code{model_labels}, \code{outcome_labels}, and

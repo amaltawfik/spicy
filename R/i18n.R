@@ -1305,6 +1305,23 @@
   note_p_adjusted_risk_diff_per_model_one = "dRisk p-values adjusted within each model for 1 test (%s method).",
   note_p_adjusted_risk_diff_per_model_unequal = "dRisk p-values adjusted within each model (%s method), for %s tests respectively.",
   note_p_adjusted_risk_diff_per_named_model = "dRisk p-values adjusted within each model for %s tests (%s, %s method).",
+  # Two families adjusted or more in one table (the coefficients and the
+  # AME, a survival estimand: `.p_adjust_families_sentence()`): one
+  # sentence names them, `.join_and()` of `note_p_family_coef`, the AME
+  # and the estimands by their abbreviations. Holes: the number of tests,
+  # the families, the method; `_one` without the number; the `_unequal`
+  # keys put the numbers last, in the order of the families or, within
+  # each model, of the models. Beside the sentence of another family, the
+  # coefficients' opens on `note_p_family_coef_lead`, its sentence in
+  # lower case.
+  note_p_adjusted_families = "P-values adjusted for %s tests in each family (%s; %s method).",
+  note_p_adjusted_families_one = "P-values adjusted for 1 test in each family (%s; %s method).",
+  note_p_adjusted_families_unequal = "P-values adjusted within each family (%s; %s method), for %s tests respectively.",
+  note_p_adjusted_families_per_model = "P-values adjusted within each model for %s tests in each family (%s; %s method).",
+  note_p_adjusted_families_per_model_one = "P-values adjusted within each model for 1 test in each family (%s; %s method).",
+  note_p_adjusted_families_per_model_unequal = "P-values adjusted within each model and family (%s; %s method), for %s tests respectively.",
+  note_p_family_coef = "coefficients",
+  note_p_family_coef_lead = "Coefficients: %s",
   # The descriptive tables (`.desc_p_adjust_note()`) put the sentence
   # right after the one that names the test, whose lead ("P-values:",
   # "Item p-values:") is its subject: the participle agrees with the
@@ -2414,6 +2431,30 @@ spicy_fmt <- function(key, ...) {
   if (is.null(opt)) "en" else .spicy_language_option(opt)
 }
 
+# A table prints in the language it was built in, whatever
+# `options(spicy.language)` says when it is printed: its cells, its
+# decimal mark and its note were written in that language, so its title
+# and its headers follow it too (decision 11 of the list of 2026-12-15,
+# dev/decisions/2026-12-16-notes.md). `.language_pin()` sets the option to
+# the language `x` records (`attr(x, "language")`, written by
+# `.style_stamp()`) and returns the options to restore, or NULL for an
+# object that records none; `.language_unpin()` restores them, in the
+# `on.exit()` of the print method. English is the option unset.
+.language_pin <- function(x) {
+  lang <- attr(x, "language", exact = TRUE)
+  if (!is.character(lang) || length(lang) != 1L) {
+    return(NULL)
+  }
+  options(spicy.language = if (identical(lang, "en")) NULL else lang)
+}
+
+.language_unpin <- function(old) {
+  if (!is.null(old)) {
+    options(old)
+  }
+  invisible(NULL)
+}
+
 
 # ---- The per-key override layer -------------------------------------------
 
@@ -2599,6 +2640,9 @@ spicy_fmt <- function(key, ...) {
 #'   `"en"` (the default) and `"fr"`. The language of a report is a
 #'   property of the report, so this is set once in a setup chunk rather
 #'   than passed to each table.
+#'   A table keeps the language in force when it is built: printed
+#'   later under another language, its title, headers, cells and note
+#'   stay in the language it was built in.
 #'
 #' * **`options(spicy.labels = list(<key> = "<label>"))`**
 #'   A per-label override, for the case where one word has to change and
@@ -2669,9 +2713,10 @@ spicy_fmt <- function(key, ...) {
 #' point (the p-value keeps its locale zero; [spicy_style()] documents
 #' that lever).
 #'
-#' Two timing notes. Figures are frozen when a table is BUILT, like
-#' every formatting argument, while words resolve when it is printed --
-#' so set the language once, at the top of the document. And in an Excel
+#' Two timing notes. A table is written in the language in force when it
+#' is BUILT, its words and its figures alike: its title, its headers, its
+#' cells and its note. Printed later under another language, it keeps its
+#' own, so set the language once, at the top of the document. And in an Excel
 #' export the numbers stay numbers, which show the decimal separator of
 #' the reader's Excel: the comma reaches the text cells only (*Excel
 #' output* in [spicy-package]).

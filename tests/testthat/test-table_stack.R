@@ -619,13 +619,19 @@ test_that("table_stack() stacks two tables under one header", {
   ))
   expect_false(any(inner %in% rules))
 
-  # The two tables share their title. Their note is the note of the two
-  # models side by side: one family ("Linear regression models."), one
-  # estimator, each said once. A sentence of one model names its panel.
+  # The two tables share their title. Their note says once what both
+  # panels share: one family ("Linear regression models."), one
+  # estimator. Each panel's own sentence follows on its line, under its
+  # label.
   expect_identical(attr(st, "title"), attr(tf, "title"))
   expect_identical(
     attr(st, "note"),
-    .st_side_note(unname(fits), model_labels = c("Female", "Male"))
+    nb(paste(
+      "Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.",
+      "Female: rows with missing values removed: 18.",
+      "Male: rows with missing values removed: 19.",
+      sep = "\n"
+    ))
   )
 
   # The panel oracle runs on this stack in the next block, engines
@@ -1793,13 +1799,18 @@ test_that("two French panels stack in French", {
     spicy_fmt("label_block_header", c("Femmes", "Hommes"))
   )
   expect_identical(.st_console(st)[[1L]][attr(st, "section_rows")], sec_fr)
-  # The French note of the two models side by side.
+  # The French note: what both panels share, then a line per panel.
   expect_identical(
     attr(st, "note"),
-    withr::with_options(
-      list(spicy.language = "fr"),
-      .st_side_note(unname(fits), model_labels = c("Femmes", "Hommes"))
-    )
+    nb(paste(
+      paste0(
+        "Note. Mod\u00e8les de r\u00e9gression lin\u00e9aire. Erreurs standards\u00a0: ",
+        "classiques (MCO). IC = intervalle de confiance."
+      ),
+      "Femmes\u00a0: lignes retir\u00e9es pour valeur manquante\u00a0: 18.",
+      "Hommes\u00a0: lignes retir\u00e9es pour valeur manquante\u00a0: 19.",
+      sep = "\n"
+    ))
   )
   expect_false(identical(attr(st, "note"), .st_side_note(unname(fits))))
   .st_expect_oracle(st, unname(fr))
@@ -1838,34 +1849,39 @@ test_that("a French stack of two families is French, title and note", {
     ))
   )
   expect_false(identical(attr(st, "title"), "Regression comparison"))
-  # One French sentence names the type of each panel, as side by side.
-  expect_identical(attr(st, "note"), fr(.st_side_note(models)))
-  expect_match(
-    attr(st, "note"),
-    fr(paste0(
-      spicy_fmt("note_model_line", "IMC", "régression linéaire"),
-      spicy_str("note_type_models_sep"),
-      spicy_fmt("note_model_line", "Dentiste", "régression logistique"),
-      "."
-    )),
-    fixed = TRUE
+  # Each panel names its type in French, on its line.
+  note_lines <- strsplit(attr(st, "note"), "\n", fixed = TRUE)[[1L]]
+  expect_length(note_lines, 3L)
+  expect_identical(
+    note_lines[[2L]],
+    nb(paste(
+      "IMC\u00a0: r\u00e9gression lin\u00e9aire. Lignes retir\u00e9es pour",
+      "valeur manquante\u00a0: 12. Erreurs standards\u00a0: classiques (MCO)."
+    ))
   )
+  expect_true(startsWith(
+    note_lines[[3L]],
+    "Dentiste\u00a0: r\u00e9gression logistique."
+  ))
   # A type without a French name (planted by hand): each panel keeps its
-  # own sentence, rather than an English list.
+  # own sentence, on its line, rather than an English list.
   t1 <- fr(table_regression(.st_lm()))
   t2 <- fr(table_regression(.st_glm()))
   attr(t2, "spicy_note_parts")$models$type <- "Made-up model"
   attr(t2, "spicy_note_parts")$type <- "Made-up model."
-  expect_match(
+  made_up <- strsplit(
     attr(fr(table_stack(IMC = t1, Autre = t2)), "note"),
-    fr(paste0(
-      spicy_fmt("note_model_line", "IMC", "régression linéaire"),
-      ". ",
-      spicy_fmt("note_model_line", "Autre", "made-up model"),
-      "."
-    )),
+    "\n",
     fixed = TRUE
-  )
+  )[[1L]]
+  expect_true(startsWith(
+    made_up[[2L]],
+    fr(paste0(spicy_fmt("note_model_line", "IMC", "régression linéaire"), "."))
+  ))
+  expect_true(startsWith(
+    made_up[[3L]],
+    fr(paste0(spicy_fmt("note_model_line", "Autre", "made-up model"), "."))
+  ))
 })
 
 
@@ -2718,21 +2734,21 @@ test_that("the notes merge as the note of the models side by side", {
   t_glm <- table_regression(.st_glm())
   note <- attr(table_stack(A = t_lm, B = t_glm), "note")
   expect_true(startsWith(note, "Note. "))
-  # The type and the estimator of each model, worded as side by side:
-  # one sentence each, the panels named in it.
-  lines <- c(
-    "A: linear regression; B: logistic regression.",
-    "Std. errors: A: classical (OLS), B: classical (Fisher information)."
+  # The type and the estimator differ: each panel says its own on its
+  # line, its label not repeated inside the sentence.
+  lines <- strsplit(note, "\n", fixed = TRUE)[[1L]]
+  expect_identical(
+    lines[-1L],
+    c(
+      "A: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).",
+      "B: logistic regression. Std. errors: classical (Fisher information)."
+    )
   )
-  for (s in lines) {
-    expect_identical(.st_count(note, s), 1L, info = s)
-  }
-  pos <- vapply(lines, function(s) regexpr(s, note, fixed = TRUE)[[1L]], 1L)
-  expect_true(all(diff(pos) > 0L))
   # The abbreviations of both panels, defined once, close the note.
+  # They close the general note, before the line of panel A.
   expect_identical(.st_count(note, nb("CI = confidence interval")), 1L)
   expect_true(endsWith(
-    note,
+    strsplit(note, "\n", fixed = TRUE)[[1L]][[1L]],
     nb("CI = confidence interval; AIC = Akaike information criterion.")
   ))
 
@@ -2742,10 +2758,10 @@ test_that("the notes merge as the note of the models side by side", {
   expect_identical(.st_count(note2, "Linear regression models."), 1L)
   expect_match(
     note2,
-    "Std. errors: A: classical (OLS), B: heteroskedasticity-robust (HC3).",
+    "\nA: std. errors: classical (OLS).\nB: std. errors: heteroskedasticity-robust (HC3).",
     fixed = TRUE
   )
-  # Three panels, two families: each named, as side by side.
+  # Three panels, two families: each its line.
   f_glm2 <- stats::glm(
     physical_activity ~ age + sex,
     family = stats::binomial(),
@@ -2757,12 +2773,13 @@ test_that("the notes merge as the note of the models side by side", {
   )
   expect_identical(
     note3,
-    .st_side_note(list(A = .st_lm(), B = .st_glm(), C = f_glm2))
-  )
-  expect_match(
-    note3,
-    "Note. A: linear regression; B, C: logistic regression.",
-    fixed = TRUE
+    nb(paste(
+      "Note. CI = confidence interval; AIC = Akaike information criterion.",
+      "A: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).",
+      "B: logistic regression. Std. errors: classical (Fisher information).",
+      "C: logistic regression. Std. errors: classical (Fisher information).",
+      sep = "\n"
+    ))
   )
 
   # Any other sentence: the ones every panel carries first, then the
@@ -2799,20 +2816,24 @@ test_that("the notes merge as the note of the models side by side", {
 
 test_that("the stacked note is the note of the models side by side", {
   skip_on_cran()
-  # The oracle of the merge: with the columns of a model alone in both
-  # layouts, the note of `layout = "stacked"` is the note of `layout =
-  # "columns"`, theme by theme.
+  # Stacked, the general note holds what every model shares, and each
+  # panel's line what its model says alone: the note each model has in a
+  # table of its own.
   models <- list(A = .st_lm(), B = .st_glm())
   st <- table_regression(models, layout = "stacked")
-  expect_identical(attr(st, "note"), .st_side_note(models))
-  # By default the side-by-side table shows no interval: the one sentence
-  # it lacks is the definition of the CI the panels show.
+  expect_identical(
+    attr(st, "note"),
+    nb(paste(
+      "Note. CI = confidence interval; AIC = Akaike information criterion.",
+      "A: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).",
+      "B: logistic regression. Std. errors: classical (Fisher information).",
+      sep = "\n"
+    ))
+  )
+  # By default the side-by-side table shows no interval: it does not
+  # define the CI the panels show.
   side <- attr(table_regression(models), "note")
   expect_false(grepl(nb("CI = confidence interval"), side, fixed = TRUE))
-  expect_identical(
-    sub(nb("CI = confidence interval; "), "", attr(st, "note"), fixed = TRUE),
-    side
-  )
   # A hierarchy.
   h <- .st_hierarchy()
   expect_identical(
@@ -2823,8 +2844,13 @@ test_that("the stacked note is the note of the models side by side", {
   skip_if_not_installed("nnet")
   mn <- list(Health = .st_lm(), Employment = .st_mn())
   note_mn <- attr(table_regression(mn, layout = "stacked"), "note")
-  expect_identical(note_mn, .st_side_note(mn))
-  expect_match(note_mn, "Employment: reference outcome:", fixed = TRUE)
+  expect_identical(
+    strsplit(note_mn, "\n", fixed = TRUE)[[1L]][-1L],
+    c(
+      "Health: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).",
+      "Employment: multinomial logistic regression. Reference outcome: Employed. Std. errors: classical (Fisher information)."
+    )
+  )
 })
 
 test_that("the legend of the stars is printed once when the panels share it", {
@@ -2862,13 +2888,10 @@ test_that("a panel's removed or typed note is what it brings to the stack", {
     "note"
   )
   expect_false(grepl("Linear regression.", note, fixed = TRUE))
-  # Panel A says nothing: B's sentences are B's, and say so. Its
-  # estimator is named in the sentence of the standard errors.
-  expect_match(note, "B: logistic regression.", fixed = TRUE)
-  expect_match(
-    note,
-    "Std. errors: B: classical (Fisher information).",
-    fixed = TRUE
+  # Panel A says nothing: B's sentences are B's, on B's line.
+  expect_identical(
+    strsplit(note, "\n", fixed = TRUE)[[1L]][[2L]],
+    "B: logistic regression. Std. errors: classical (Fisher information)."
   )
   # A panel built with a typed note brings that note.
   note2 <- attr(
@@ -2877,7 +2900,8 @@ test_that("a panel's removed or typed note is what it brings to the stack", {
   )
   expect_match(note2, "A: Typed A.", fixed = TRUE)
   expect_false(grepl("Linear regression.", note2, fixed = TRUE))
-  # Two panels of one estimator beside it: one item, after both labels.
+  # Two panels of one estimator beside it: A carries none of their
+  # sentences, so each says them on its line.
   note3 <- attr(
     table_stack(
       A = table_regression(.st_lm(), note = "Typed A."),
@@ -2886,10 +2910,13 @@ test_that("a panel's removed or typed note is what it brings to the stack", {
     ),
     "note"
   )
-  expect_match(
-    note3,
-    "Std. errors: B, C: classical (Fisher information).",
-    fixed = TRUE
+  expect_identical(
+    strsplit(note3, "\n", fixed = TRUE)[[1L]][-1L],
+    c(
+      "A: Typed A.",
+      "B: logistic regression. Std. errors: classical (Fisher information).",
+      "C: logistic regression. Std. errors: classical (Fisher information)."
+    )
   )
 })
 
@@ -3267,16 +3294,19 @@ test_that("beside a panel with note = FALSE, the sentences keep their label", {
       "Note. Linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS). CI = confidence interval."
     )
   )
-  # B, a logistic model, shares none of A's sentences: each names A.
+  # B, a logistic model, shares none of A's sentences: they go on A's
+  # line, under its label.
   expect_identical(
     attr(table_stack(A = ta, B = tb), "note"),
-    nb(
-      "Note. A: linear regression. A: rows with missing values removed: 12. Std. errors: A: classical (OLS). CI = confidence interval."
-    )
+    nb(paste(
+      "Note. CI = confidence interval.",
+      "A: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).",
+      sep = "\n"
+    ))
   )
   expect_match(
     attr(table_stack(B = tb, A = ta), "note"),
-    "^Note\\. A: linear regression\\."
+    "\nA: linear regression\\."
   )
 })
 
@@ -3299,7 +3329,7 @@ test_that("a type after a panel label goes on in lower case, as side by side", {
       ),
       "note"
     ),
-    "W: linear regression models. M: logistic regression.",
+    "\nW: linear regression models. Rows",
     fixed = TRUE
   )
   # French: one sentence, lower case after each colon.
@@ -3323,7 +3353,11 @@ test_that("a type after a panel label goes on in lower case, as side by side", {
     "note"
   )
   expect_match(side, "Dentist: coefficients exponentiated", fixed = TRUE)
-  expect_match(st, "Dentist: coefficients exponentiated", fixed = TRUE)
+  expect_match(
+    st,
+    "\nDentist: logistic regression. Coefficients exponentiated",
+    fixed = TRUE
+  )
 })
 
 test_that("an adjustment of the p-values is said within each model", {
@@ -3501,7 +3535,10 @@ test_that("output = 'clipboard' writes the stack's payload", {
   lines <- strsplit(captured$text, "\n", fixed = TRUE)[[1L]]
   first <- vapply(strsplit(lines, "\t", fixed = TRUE), `[`, "", 1L)
   expect_true(all(spicy_fmt("label_block_header", c("A", "B")) %in% first))
-  expect_match(lines[[length(lines)]], "^Note\\. ")
+  # The note's general paragraph, then the lines of panels A and B.
+  expect_match(lines[[length(lines) - 2L]], "^Note\\. ")
+  expect_match(lines[[length(lines) - 1L]], "^A: linear regression")
+  expect_match(lines[[length(lines)]], "^B: logistic regression")
 })
 
 test_that("a continuation that leaves out a group keeps the rule of its total", {
@@ -3558,23 +3595,25 @@ test_that("each panel's standard-error label reads as it does alone, after its n
   )
   models <- list(A = fe, B = rb, C = ols)
   expect_match(attr(table_regression(models), "note"), want, fixed = TRUE)
-  expect_match(
-    attr(table_regression(models, layout = "stacked"), "note"),
-    want,
-    fixed = TRUE
+  # Stacked, each panel writes its label alone, on its line.
+  stacked_lines <- c(
+    "\nA: linear regression. Std. errors: classical (OLS).",
+    "\nB: linear regression (robust SE). Std. errors: heteroskedasticity-robust (HC1).",
+    "\nC: linear regression. Std. errors: classical (OLS)."
   )
-  expect_match(
-    attr(
-      table_stack(
-        A = table_regression(fe),
-        B = table_regression(rb),
-        C = table_regression(ols)
-      ),
-      "note"
+  st1 <- attr(table_regression(models, layout = "stacked"), "note")
+  st2 <- attr(
+    table_stack(
+      A = table_regression(fe),
+      B = table_regression(rb),
+      C = table_regression(ols)
     ),
-    want,
-    fixed = TRUE
+    "note"
   )
+  for (s in stacked_lines) {
+    expect_match(st1, s, fixed = TRUE)
+    expect_match(st2, s, fixed = TRUE)
+  }
   # French: the same labels, under the French names of the estimators.
   nb <- intToUtf8(0xa0)
   withr::with_options(list(spicy.language = "fr"), {
@@ -3597,11 +3636,9 @@ test_that("each panel's standard-error label reads as it does alone, after its n
       paste0(
         "Erreurs standards",
         nb,
-        ": A",
+        ": classiques (MCO).\nB",
         nb,
-        ": classiques (MCO), B",
-        nb,
-        ": classiques (information de Fisher)."
+        ": r\u00e9gression de Cox"
       ),
       fixed = TRUE
     )
@@ -3708,7 +3745,7 @@ test_that("a stacked note counts the coefficient and AME families as side by sid
   expect_identical(n_ame, c(1L, 2L))
   sentence <- paste0(
     sprintf(
-      "P-values adjusted within each model (Holm method), for %d and %d tests respectively.",
+      "Coefficients: p-values adjusted within each model (Holm method), for %d and %d tests respectively.",
       n_coef[[1L]],
       n_coef[[2L]]
     ),
@@ -3775,7 +3812,7 @@ test_that("a stacked note names the models of a family as side by side", {
   }
   sentences <- list(
     with_p = paste(
-      "P-values adjusted within each model for 2 and 2 tests",
+      "Coefficients: p-values adjusted within each model for 2 and 2 tests",
       "(Model 1 and Model 3, Holm method).",
       sprintf(
         paste0(
@@ -3945,7 +3982,17 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
     "by broom::tidy()."
   )
   expect_match(side, want, fixed = TRUE)
-  expect_match(stacked, want, fixed = TRUE)
+  # Stacked, each model's sentence goes on its line.
+  expect_match(
+    stacked,
+    "\nModel 1: linear regression. Std. errors: classical (OLS).",
+    fixed = TRUE
+  )
+  expect_match(
+    stacked,
+    "\nModel 2: regression. Estimates, standard errors, tests and intervals as returned",
+    fixed = TRUE
+  )
   st <- attr(
     table_stack(
       OLS = table_regression(ols),
@@ -3955,7 +4002,7 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
   )
   expect_match(
     st,
-    "Std. errors: OLS: classical (OLS). AR: estimates, standard errors",
+    "\nOLS: linear regression. Std. errors: classical (OLS).\nAR: regression. Estimates",
     fixed = TRUE
   )
   # Every panel read by its tidier: the sentence once, bare.
@@ -3972,10 +4019,12 @@ test_that("a fallback panel keeps its own sentence out of the std. errors one", 
   )
   expect_match(
     fr,
-    paste(
-      "Erreurs standards\u00a0: Modèle 1\u00a0: classiques (MCO).",
-      "Modèle 2\u00a0: estimations, erreurs standards"
-    ),
+    "\nModèle 1\u00a0: régression linéaire. Erreurs standards\u00a0: classiques (MCO).",
+    fixed = TRUE
+  )
+  expect_match(
+    fr,
+    "\nModèle 2\u00a0: régression. Estimations, erreurs standards",
     fixed = TRUE
   )
 })
@@ -3986,7 +4035,13 @@ test_that("note_source: the panels' and the stack's, last in the general note", 
   t2 <- table_regression(.st_glm())
   merged <- attr(table_stack(A = t1, B = t2), "note")
   out <- attr(table_stack(A = t1, B = t2, note_source = "Source: X."), "note")
-  expect_identical(out, paste(merged, "Source: X."))
+  # The source closes the general note, before the panels' lines.
+  general <- function(x) strsplit(x, "\n", fixed = TRUE)[[1L]][[1L]]
+  expect_identical(general(out), paste(general(merged), "Source: X."))
+  expect_identical(
+    sub(" Source: X.", "", out, fixed = TRUE),
+    merged
+  )
   both <- attr(
     table_stack(
       A = t1,
@@ -3997,9 +4052,9 @@ test_that("note_source: the panels' and the stack's, last in the general note", 
     "note"
   )
   expect_identical(
-    both,
+    general(both),
     paste(
-      sub(nb(" CI = "), nb(" Data: X. CI = "), merged, fixed = TRUE),
+      sub(nb(" CI = "), nb(" Data: X. CI = "), general(merged), fixed = TRUE),
       "Source: X."
     )
   )
@@ -4008,14 +4063,14 @@ test_that("note_source: the panels' and the stack's, last in the general note", 
   s1 <- table_regression(.st_lm(), note_source = "Source: A.")
   s2 <- table_regression(.st_glm(), note_source = "Source: A.")
   expect_true(endsWith(
-    attr(table_stack(A = s1, B = s2), "note"),
+    general(attr(table_stack(A = s1, B = s2), "note")),
     " Source: A."
   ))
   s3 <- table_regression(.st_glm(), note_source = "Source: B.")
   own <- attr(table_stack(A = s1, B = s3, note_source = "Source: S."), "note")
   expect_match(own, "Source: A.", fixed = TRUE)
   expect_match(own, "Source: B.", fixed = TRUE)
-  expect_true(endsWith(own, " Source: S."))
+  expect_true(endsWith(general(own), " Source: S."))
   # A typed stack note: the source follows it.
   expect_identical(
     attr(
@@ -4042,12 +4097,15 @@ test_that("the stacked note keeps each panel's order: inference, then random eff
     lmerTest::lmer(Reaction ~ Days + (Days | Subject), data = sleepstudy)
   )
   at <- function(note, x) regexpr(x, note, fixed = TRUE)[[1L]]
-  # The random-effects sentence is the same in both panels, the
-  # inference sentences differ: as in each panel, they come first.
+  # The random-effects sentence is the same in both panels: said once,
+  # in the general note. The inference sentences differ: each on its
+  # panel's line, in the panels' order.
   note <- attr(table_stack(satt, wald, panel_labels = c("S", "W")), "note")
-  expect_gt(at(note, "S: p-values and CIs"), 0L)
-  expect_gt(at(note, "W: p-values and CIs"), at(note, "S: p-values and CIs"))
-  expect_gt(at(note, "Random effects"), at(note, "W: p-values and CIs"))
+  lines <- strsplit(note, "\n", fixed = TRUE)[[1L]]
+  expect_length(lines, 3L)
+  expect_gt(at(lines[[1L]], "Random effects"), 0L)
+  expect_true(startsWith(lines[[2L]], "S: p-values and CIs"))
+  expect_true(startsWith(lines[[3L]], "W: p-values and CIs"))
   # Each panel's own note has the same order.
   own <- attr(satt, "note")
   expect_gt(at(own, "Random effects"), at(own, "P-values and CIs"))
@@ -4075,31 +4133,35 @@ test_that("after a panel's label, a sentence goes on in lower case, a label keep
     )
     attr(table_stack(x, y), "note")
   }
+  # The panel's label is written once, at the head of its line: a
+  # model's label after it keeps its case, the next sentences start a
+  # sentence.
   note <- build()
-  expect_match(note, "Panel 1: SBP: linear regression", fixed = TRUE)
-  expect_match(note, "Panel 1: Death: coefficients", fixed = TRUE)
-  expect_match(note, "Panel 2: A: linear regression", fixed = TRUE)
-  expect_match(note, "Panel 1: adjusted for age.", fixed = TRUE)
-  expect_match(note, "Panel 1: std. errors: SBP:", fixed = TRUE)
+  lines <- strsplit(note, "\n", fixed = TRUE)[[1L]]
+  expect_true(startsWith(lines[[2L]], "Panel 1: SBP: linear regression"))
+  expect_true(startsWith(lines[[3L]], "Panel 2: A: linear regression"))
+  expect_match(
+    lines[[2L]],
+    ". Adjusted for age. Death: coefficients",
+    fixed = TRUE
+  )
+  expect_match(lines[[2L]], ". Std. errors: SBP:", fixed = TRUE)
+  expect_identical(.st_count(note, "Panel 1:"), 1L)
   withr::local_options(spicy.language = "fr")
   note_fr <- build()
-  expect_match(
-    note_fr,
-    "Panneau 1\u00A0: SBP\u00A0: r\u00E9gression lin\u00E9aire",
-    fixed = TRUE
-  )
-  expect_match(
-    note_fr,
-    "Panneau 1\u00A0: ajust\u00E9 sur age.",
-    fixed = TRUE
-  )
+  lines_fr <- strsplit(note_fr, "\n", fixed = TRUE)[[1L]]
+  expect_true(startsWith(
+    lines_fr[[2L]],
+    "Panneau 1\u00A0: SBP\u00A0: r\u00E9gression lin\u00E9aire"
+  ))
+  expect_match(lines_fr[[2L]], ". Ajust\u00E9 sur age.", fixed = TRUE)
   # A sentence the user typed keeps its case.
   st <- table_stack(
     table_regression(.st_lm(), note_add = "Data from 2020."),
     table_regression(.st_glm()),
     panel_labels = c("Lm", "Glm")
   )
-  expect_match(attr(st, "note"), "Lm\u00A0: Data from 2020.", fixed = TRUE)
+  expect_match(attr(st, "note"), "\nLm\u00A0: [^\n]* Data from 2020\\.\n")
 })
 
 test_that("panels that share a sentence keep their labels before it", {
@@ -4110,9 +4172,12 @@ test_that("panels that share a sentence keep their labels before it", {
     "A+B" = table_regression(stats::lm(bmi ~ sex, data = d)),
     Cars = table_regression(stats::lm(mpg ~ wt, data = mtcars))
   )
-  expect_match(
-    attr(st, "note"),
-    "BMI (kg/m\u00B2), A+B: rows with missing values removed: 12.",
-    fixed = TRUE
+  # A sentence two of three panels share goes on each one's line.
+  expect_identical(
+    strsplit(attr(st, "note"), "\n", fixed = TRUE)[[1L]][-1L],
+    c(
+      "BMI (kg/m\u00B2): rows with missing values removed: 12.",
+      "A+B: rows with missing values removed: 12."
+    )
   )
 })

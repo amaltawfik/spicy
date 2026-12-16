@@ -1229,10 +1229,11 @@ test_that("a stack of tables of outcomes says a shared sentence once", {
       lengths(regmatches(note, gregexpr(separate, note, fixed = TRUE))),
       1L
     )
+    # The sentence of one panel goes on its line, under its label.
     expect_match(
       note,
-      paste(
-        separate,
+      paste0(
+        "\n",
         spicy_fmt(
           "note_model_line",
           "Adjusted",
@@ -1242,11 +1243,7 @@ test_that("a stack of tables of outcomes says a shared sentence once", {
       fixed = TRUE
     )
   }
-  expect_match(
-    note,
-    "Un mod\u00E8le par variable d\u00E9pendante, estim\u00E9 s\u00E9par\u00E9ment. Adjusted\u00A0: ajust\u00E9 sur age.",
-    fixed = TRUE
-  )
+  expect_match(note, "\nAdjusted\u00A0: ajust\u00E9 sur age.", fixed = TRUE)
 })
 
 test_that("the sentence of the one GEE of a mixed list names its outcome", {

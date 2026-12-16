@@ -18,6 +18,9 @@
 #' @keywords internal
 #' @export
 print.spicy_battery_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   display_df <- attr(x, "display_df")
   s <- attr(x, "structured", exact = TRUE)
   # An object whose rendering attributes no longer describe its rows -- a

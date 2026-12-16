@@ -38,7 +38,10 @@
        Events          │  165                                 
        AIC             │ 1489.7                               
       
-      Note. BMI: linear regression; Dentist: logistic regression; Survival: Cox proportional hazards regression. Survival: concordance C = 0.60 (SE = 0.03). BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS); Dentist, Survival: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+      Note. CI = confidence interval; AIC = Akaike information criterion.
+      BMI: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).
+      Dentist: logistic regression. Std. errors: classical (Fisher information).
+      Survival: Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Std. errors: classical (Fisher information).
 
 # a stack with a header per panel prints as pinned
 
@@ -84,7 +87,10 @@
        Events          │  165                                 
        AIC             │ 1489.7                               
       
-      Note. BMI: linear regression; Dentist: logistic regression; Survival: Cox proportional hazards regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: The (Intercept) row estimates the baseline odds. Survival: concordance C = 0.60 (SE = 0.03). Survival: coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS); Dentist, Survival: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion; HR = hazard ratio.
+      Note. CI = confidence interval; AIC = Akaike information criterion; HR = hazard ratio.
+      BMI: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).
+      Dentist: logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information).
+      Survival: Cox proportional hazards regression. Concordance C = 0.60 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: classical (Fisher information).
 
 # a stacked hierarchy prints as pinned
 
@@ -179,5 +185,7 @@
          Female (ref.) │  –       –     –     –    
          Male          │  .197   0.14  0.20   .465 
       
-      Note. Health: linear regression; Employment: multinomial logistic regression. Employment: reference outcome: Employed. Health: rows with missing values removed: 12. Std. errors: Health: classical (OLS), Employment: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+      Note. CI = confidence interval; AIC = Akaike information criterion.
+      Health: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).
+      Employment: multinomial logistic regression. Reference outcome: Employed. Std. errors: classical (Fisher information).
 

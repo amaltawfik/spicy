@@ -3768,6 +3768,9 @@ as_structured <- function(x) {
 #' @keywords internal
 #' @export
 print.spicy_regression_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   # Build a parallel `display_labels` vector that overrides the body's
   # `colnames()` for the PRINTED header text only. The data.frame
   # itself keeps its deduplicated, model-prefixed column names so the

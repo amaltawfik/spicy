@@ -1317,6 +1317,7 @@ cross_tab <- function(
     attr(df_out, "n_total") <- total_n
     attr(df_out, "digits") <- digits
     attr(df_out, "decimal_mark") <- decimal_mark
+    attr(df_out, "language") <- .spicy_language_code()
     attr(df_out, "p_digits") <- p_digits
     # The percentage mode drives the default number of decimals in
     # `print.spicy_cross_table()`. Carried as a KEY, never re-read from the
@@ -1571,6 +1572,9 @@ print.spicy_cross_table <- function(
   decimal_mark = NULL,
   ...
 ) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   if (!is.null(digits)) {
     if (
       !is.numeric(digits) ||

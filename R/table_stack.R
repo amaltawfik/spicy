@@ -43,7 +43,9 @@
 #' @param note_add Sentences added to the general note, before the
 #'   definitions of the abbreviations. `I()` as for `note`.
 #' @param note_source The source of the data, the last sentence of the
-#'   general note, after the sources of the panels. `I()` as for `note`.
+#'   general note, after the source every panel gives (the source of one
+#'   panel alone stays on the line of that panel), or on a line of its own
+#'   under `spicy_style(source_place = "last")`. `I()` as for `note`.
 #' @param output Output format, as in [table_regression()]: `"default"`
 #'   (a printable data frame), `"data.frame"`, `"long"`, `"tinytable"`,
 #'   `"gt"`, `"flextable"`, `"excel"`, `"clipboard"` or `"word"`.
@@ -112,16 +114,18 @@
 #' errors: classical (OLS)." or
 #' one estimator per panel. So is an adjustment of the p-values ("P-values
 #' adjusted within each model ..."). Any other sentence that every panel
-#' carries is printed once, first; one that only some panels carry follows,
-#' opening with their labels ("Women, Men: ..."), panel after panel. The
-#' abbreviations are defined once. The legend of the stars is printed
-#' once, and when panels have different legends, each opens with the
-#' labels of its panels. A panel built with `note = FALSE` contributes no
-#' sentence, and one built with a typed `note` contributes that note.
+#' carries is printed once, in the general note, with the definitions of
+#' the abbreviations. The sentences of a panel that not every panel
+#' carries follow, on a line of the panel opened by its label, written
+#' once ("Women: rows with missing values removed: 18."), panel after
+#' panel. The legend of the stars is printed once, and when panels have
+#' different legends, each opens with the labels of its panels. A panel
+#' built with `note = FALSE` contributes no sentence, and one built with
+#' a typed `note` contributes that note, on its line.
 #'
 #' The notes of descriptive panels merge the same way: a sentence every
-#' panel carries ("N = 1200.") is printed once, the others open with the
-#' labels of their panels. Each table adjusts its p-values within its own
+#' panel carries ("N = 1200.") is printed once, the others go on the line
+#' of their panel. Each table adjusts its p-values within its own
 #' family of tests, and the stack says so: when every panel with p-values
 #' adjusted them by one method, one sentence gives the method and the
 #' number of tests in each panel ("P-values adjusted within each panel for
@@ -629,7 +633,8 @@ table_stack <- function(
   minus_sign = "minus sign",
   note_label = "note lead-in",
   abbreviations = "abbreviations",
-  abbrev_rule = "abbreviation rule"
+  abbrev_rule = "abbreviation rule",
+  source_place = "place of the source"
 )
 
 # Each lever of `.STACK_STYLE_LEVERS` for the style `tbl` was built under,
@@ -660,7 +665,8 @@ table_stack <- function(
     } else {
       .quote_val(fmt$abbreviations)
     },
-    abbrev_rule = .quote_val(.abbrev_rule())
+    abbrev_rule = .quote_val(.abbrev_rule()),
+    source_place = .quote_val(fmt$source_place %||% "inline")
   )
 }
 
@@ -878,6 +884,7 @@ table_stack <- function(
     note_txt
   )
   attr(st, "panels") <- stats::setNames(tables, panel_labels)
+  attr(st, "language") <- attr(tables[[1L]], "language", exact = TRUE)
   # The note of the outputs that head the bounds "LL" and "UL"
   # (`.reg_bounds_note()`).
   bounds_txt <- .stack_note(
@@ -952,22 +959,23 @@ table_stack <- function(
 # by kind in the order of the note.
 #
 # The two themes that speak of each model, its type and its standard
-# errors, are worded as the side-by-side table words them
-# (`build_regression_type_footer_block_from_frames()`,
-# `.note_std_errors()`), each panel named by its label, when every panel
-# holds one model and brings the sentences spicy wrote. A mixed type list
-# is in the language of that table when every type has a translation, and
-# English otherwise (decision 42): there, each panel keeps its own type
-# sentence instead, in the language of the stack. Any other sentence that
-# every panel carries is printed once, first in its kind; one only some
-# panels carry follows, opening with their labels, panel after panel.
-# The inference paragraph keeps first the order of each panel's own
-# paragraph: the inference sentences before the random-effects one.
-# The abbreviations are defined once over the panels, the legends of the
-# stars likewise. A panel built with `note = FALSE` contributes nothing;
-# one built with a typed note contributes it in place of its own
-# sentences. `extra` holds sentences about the whole stack (`inference`),
-# printed bare.
+# errors, open the general note once when every panel shares them: one
+# type ("Linear regression models.", when every panel holds one model of
+# it), one estimator ("Std. errors: classical (OLS)."). When the panels
+# differ, each panel says its own on its line, its label not repeated
+# inside the sentence. Any other sentence that every panel carries is
+# printed once, bare, in the general note, in its kind. The sentences of a panel that not every panel carries follow the
+# general note, grouped under the label of their panel: one line per
+# panel, the label written once (decision 10 of the list of 2026-12-15,
+# dev/decisions/2026-12-16-notes.md), as the specific notes of APA section
+# 7.14 follow the general note on lines of their own. The inference
+# paragraph keeps first the order of each panel's own paragraph: the
+# inference sentences before the random-effects one. The abbreviations
+# are defined once over the panels, in the general note, the legends of
+# the stars likewise. A panel built with `note = FALSE` contributes
+# nothing; one built with a typed note contributes it, on its line, in
+# place of its own sentences. `extra` holds sentences about the whole
+# stack (`inference`), printed bare.
 .stack_note <- function(
   tables,
   panel_labels,
@@ -996,8 +1004,78 @@ table_stack <- function(
   sep <- spicy_str("note_panels_sep")
   # The adjustment of descriptive panels, a family each.
   parts <- .stack_desc_p_adjust(parts, auto)
-  # One kind: a list with the sentences of each panel (NULL for a panel
-  # that contributes none). The sentences every panel carries come first;
+  # The sentences of one kind (`by_panel`, a list with the sentences of
+  # each panel, NULL for a panel that contributes none) that every panel
+  # carries: printed once, bare, in the general note, in the order of the
+  # first panel that carries them -- with `positional`, at their place in
+  # the panels' own paragraph first (the inference sentence before the
+  # random-effects sentence, as in each panel). A panel built with
+  # `note = FALSE` carries none, nor does a panel with a typed note carry
+  # any sentence spicy wrote: beside them, the sentences of the others
+  # stay on the lines of their panels, which they do not speak for.
+  shared_in <- function(by_panel) {
+    s <- unique(unlist(by_panel[live], use.names = FALSE))
+    s[vapply(
+      s,
+      function(x) all(vapply(by_panel, function(b) x %in% b, NA)),
+      logical(1)
+    )]
+  }
+  shared <- function(by_panel, positional = FALSE) {
+    s <- shared_in(by_panel)
+    if (!positional || length(s) < 2L) {
+      return(s)
+    }
+    pos <- vapply(
+      s,
+      function(x) {
+        min(unlist(lapply(by_panel[live], match, x = x)), na.rm = TRUE)
+      },
+      numeric(1)
+    )
+    s[order(pos)]
+  }
+  # The sentences of panel `i` in one kind that not every panel carries,
+  # in the panel's own order.
+  own_of <- function(by_panel, i) {
+    if (!length(by_panel)) {
+      return(character(0))
+    }
+    b <- by_panel[[i]]
+    b[!b %in% shared_in(by_panel)]
+  }
+  # The note of panel `i` (`NA` when it has nothing of its own), one line
+  # under its label: "Women: rows with missing values removed: 18. Std.
+  # errors: ...". After the label, the first sentence spicy wrote goes on
+  # in lower case unless it opens with a label of its panel
+  # (`.case_after_label()`); the next keep theirs, as the sentences of a
+  # table alone. `own`, the sentences spicy wrote, lose any mark of a raw
+  # segment and have their ends mended, as `.compose_note()` mends those
+  # of the general note; `raw`, what the panel was typed, is printed as
+  # typed.
+  panel_line <- function(i, own, raw) {
+    own <- .note_plain(own[!is.na(own) & nzchar(own)])
+    raw <- raw[!is.na(raw) & nzchar(raw)]
+    if (!length(own) && !length(raw)) {
+      return(NA_character_)
+    }
+    if (length(own)) {
+      own[[1L]] <- .case_after_label(
+        own[[1L]],
+        parts[[i]]$heads,
+        headers = parts[[i]]$headers
+      )
+      own <- .note_end_marks(paste(own, collapse = " "))
+    }
+    spicy_fmt(
+      "note_model_line",
+      panel_labels[[i]],
+      paste(c(own, raw), collapse = " ")
+    )
+  }
+  # The legends of the stars (`merge_kind()`), when they differ: each
+  # opens with the labels of its panels. A list with the sentences of each
+  # panel (NULL for a panel that contributes none). The sentences every panel carries come first;
   # then the others, each opening with the labels of its panels, in the
   # order of the first panel that carries it. A panel built with
   # `note = FALSE` carries none: the sentences of the others keep their
@@ -1073,23 +1151,15 @@ table_stack <- function(
   type_txt <- NULL
   vcov_txt <- NULL
   # A panel of a model read by its tidier (`fallback`) has no estimator to
-  # name: it keeps its own sentence, after its label.
+  # name: it keeps its own sentence, on its line.
   fb <- auto & vapply(parts, function(p) anyNA(p$models$vcov), logical(1))
-  se <- auto & !fb
   if (per_model) {
     refs <- panel_labels[auto]
     types <- vapply(parts[auto], function(p) p$models$type, character(1))
     mark <- attr(tables[[1L]], "decimal_mark", exact = TRUE)
-    translated <- !any(vapply(
-      types,
-      function(x) is.null(.title_prefix_display(x, mark)),
-      logical(1)
-    ))
-    if (
-      length(unique(types)) == 1L ||
-        identical(.spicy_language_code(), "en") ||
-        translated
-    ) {
+    # One type for every panel: "Linear regression models.", once. Types
+    # that differ stay on the lines of their panels.
+    if (length(unique(types)) == 1L) {
       type_txt <- build_regression_type_footer_block_from_frames(
         Map(
           function(type, ref) {
@@ -1103,27 +1173,16 @@ table_stack <- function(
         decimal_mark = mark
       )
     }
-    vcov_txt <- if (any(se)) {
-      .note_std_errors(
-        vapply(parts[se], function(p) p$models$vcov, character(1)),
-        panel_labels[se],
-        bare = !any(fb)
-      )
-    }
-  } else if (
-    any(auto) &&
-      all(vapply(parts[auto], function(p) length(p$models$vcov) == 1L, NA))
-  ) {
-    # Another panel brings its own note, or none: the estimator of these
-    # panels after their labels, in one sentence ("Std. errors: A, B:
-    # classical (OLS)."), not the sentence of the panel behind its label.
-    vcov_txt <- if (any(se)) {
-      .note_std_errors(
-        vapply(parts[se], function(p) p$models$vcov, character(1)),
-        panel_labels[se],
-        bare = FALSE
-      )
-    }
+  }
+  # One estimator for every panel: "Std. errors: classical (OLS).", once,
+  # whatever the number of models in each panel. Estimators that differ,
+  # or a panel read by its tidier, leave each panel its own sentence on
+  # its line. Beside a panel with a typed note or none, likewise.
+  vcov_one <- if (all(auto) && !any(fb)) {
+    unique(unlist(lapply(parts[auto], function(p) p$models$vcov)))
+  }
+  if (length(vcov_one) == 1L) {
+    vcov_txt <- .note_std_errors(vcov_one, panel_labels[1L])
   }
   # The adjustment of the p-values, its family each model: worded as side
   # by side ("within each model"), each panel's own sentence, that of a
@@ -1201,22 +1260,26 @@ table_stack <- function(
   } else {
     merge_kind(legends)
   }
+  # Each kind of the general note, from the sentences of each panel.
+  what_k <- kind(if (is.null(type_txt)) c("type", "what") else "what")
+  missing_k <- kind("missing")
+  fb_k <- if (!is.null(vcov_txt)) kind("vcov", fb) else list()
+  inference_k <- kind(
+    if (is.null(vcov_txt)) c("vcov", "inference") else "inference"
+  )
+  definitions_k <- kind("definitions")
+  add_k <- kind("add")
+  source_k <- kind("source", live)
   built <- .compose_note(
-    what = c(
-      type_txt,
-      merge_kind(kind(if (is.null(type_txt)) c("type", "what") else "what"))
-    ),
-    missing = merge_kind(kind("missing")),
+    what = c(type_txt, shared(what_k)),
+    missing = shared(missing_k),
     inference = c(
       vcov_txt,
-      if (!is.null(vcov_txt)) merge_kind(kind("vcov", fb)),
-      merge_kind(
-        kind(if (is.null(vcov_txt)) c("vcov", "inference") else "inference"),
-        positional = TRUE
-      ),
+      shared(fb_k),
+      shared(inference_k, positional = TRUE),
       extra$inference
     ),
-    definitions = merge_kind(kind("definitions")),
+    definitions = shared(definitions_k),
     abbreviations = .note_abbreviations(unlist(
       .qualify_partial_tests(
         lapply(parts[auto], function(p) {
@@ -1231,14 +1294,26 @@ table_stack <- function(
       recursive = FALSE
     )),
     probability = probability,
-    add = c(
-      merge_kind(typed_txt, lower = FALSE),
-      merge_kind(kind("add"), lower = FALSE),
-      note_add
-    ),
-    # The source of each panel, a typed note's included, then that of
-    # the stack: last in the general note.
-    source = c(merge_kind(kind("source", live), lower = FALSE), note_source)
+    add = c(shared(typed_txt), shared(add_k), note_add),
+    # The source every panel gives, then that of the stack: last in the
+    # general note.
+    source = c(shared(source_k), note_source),
+    # The note of each panel, under its label, once: its own sentences,
+    # kind by kind, then what it was typed (its note, its `note_add`, its
+    # source), as typed.
+    specific = vapply(
+      which(live),
+      function(i) {
+        own <- unlist(lapply(
+          list(what_k, missing_k, fb_k, inference_k, definitions_k),
+          own_of,
+          i = i
+        ))
+        raw <- unlist(lapply(list(typed_txt, add_k, source_k), own_of, i = i))
+        panel_line(i, own, raw)
+      },
+      character(1)
+    )
   )
   .table_note(
     built,
@@ -1428,6 +1503,9 @@ table_stack <- function(
 #' @keywords internal
 #' @export
 print.spicy_stack_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   shown <- structure(x, class = "data.frame")
   shown[] <- lapply(shown, function(v) {
     v <- as.character(v)

@@ -676,11 +676,13 @@ test_that("a weighted panel under an unweighted one says which is weighted", {
   expect_identical(
     attr(st, "note"),
     nb(paste(
-      "Note. Percentages are column percentages.",
+      "Note. Percentages are column percentages. P-value: Pearson chi-squared test.",
       "Unweighted: N = 1200: Female (n = 620), Male (n = 580).",
-      "Weighted: N = 1200 (unweighted): Female (n = 620), Male (n = 580).",
-      "Weighted: statistics weighted by weight.",
-      "P-value: Pearson chi-squared test."
+      paste(
+        "Weighted: N = 1200 (unweighted): Female (n = 620), Male (n = 580).",
+        "Statistics weighted by weight."
+      ),
+      sep = "\n"
     ))
   )
 })
@@ -695,12 +697,17 @@ test_that("panels on different `by` keep their own sample sizes", {
   expect_identical(
     attr(st, "note"),
     nb(paste(
-      "Note. Percentages are column percentages.",
+      paste(
+        "Note. Percentages are column percentages.",
+        "P-value: Pearson chi-squared test.",
+        paste0("V = Cram", intToUtf8(0xE9L), "r's V.")
+      ),
       "Sex: N = 1200: Female (n = 620), Male (n = 580).",
-      "Education: N = 1200: Lower secondary (n = 261), Upper secondary",
-      "(n = 539), Tertiary (n = 400).",
-      "P-value: Pearson chi-squared test.",
-      paste0("V = Cram", intToUtf8(0xE9L), "r's V.")
+      paste(
+        "Education: N = 1200: Lower secondary (n = 261), Upper secondary",
+        "(n = 539), Tertiary (n = 400)."
+      ),
+      sep = "\n"
     ))
   )
 })
@@ -718,11 +725,18 @@ test_that("each sentence of a panel carries its label", {
     Continuous = table_continuous(d, c(age, bmi), by = sex)
   )
   note <- attr(st, "note")
+  # Each panel writes its own sentences on one line, under its label
+  # written once; the sentences both panels share open the note.
+  lines <- strsplit(note, "\n", fixed = TRUE)[[1L]]
+  expect_length(lines, 3L)
+  expect_true(startsWith(lines[[2L]], "Categorical: "))
+  expect_true(startsWith(lines[[3L]], "Continuous: "))
   expect_match(
-    note,
-    "Categorical: p-values adjusted for 2 tests (Holm method).",
+    lines[[2L]],
+    "P-values adjusted for 2 tests (Holm method).",
     fixed = TRUE
   )
+  expect_match(lines[[1L]], nb("N = 1200"), fixed = TRUE)
   # The table alone keeps its sentence after that of its test.
   alone <- table_categorical(
     d,
@@ -749,7 +763,7 @@ test_that("each sentence of a panel carries its label", {
   expect_match(
     attr(fr, "note"),
     nb(paste0(
-      "Categorical\u00a0: valeurs p ajust",
+      "Valeurs p ajust",
       intToUtf8(0xE9L),
       "es pour 2 tests (m",
       intToUtf8(0xE9L),
@@ -757,14 +771,18 @@ test_that("each sentence of a panel carries its label", {
     )),
     fixed = TRUE
   )
+  expect_true(startsWith(
+    strsplit(attr(fr, "note"), "\n", fixed = TRUE)[[1L]][[2L]],
+    "Categorical\u00a0: "
+  ))
   expect_match(
-    note,
-    paste0(
-      "Categorical: phi: smoking. Categorical: Cram",
-      intToUtf8(0xE9L),
-      "r's V: education."
-    ),
+    lines[[2L]],
+    paste0("Phi: smoking. Cram", intToUtf8(0xE9L), "r's V: education."),
     fixed = TRUE
+  )
+  expect_identical(
+    lengths(regmatches(note, gregexpr("Categorical:", note, fixed = TRUE))),
+    1L
   )
 })
 
@@ -780,8 +798,9 @@ test_that("a sentence every panel carries is printed once", {
     lengths(regmatches(note, gregexpr(nb("N = 1200"), note, fixed = TRUE))),
     1L
   )
-  expect_match(note, "A: p-value: Pearson chi-squared test.", fixed = TRUE)
-  expect_match(note, "B: p-value: Welch t-test.", fixed = TRUE)
+  expect_match(note, "P-value: Pearson chi-squared test.", fixed = TRUE)
+  expect_match(note, "\nA: ", fixed = TRUE)
+  expect_match(note, "\nB: p-value: Welch t-test.", fixed = TRUE)
 })
 
 test_that("p-values adjusted by one method merge into one sentence", {
@@ -817,12 +836,12 @@ test_that("p-values adjusted by one method merge into one sentence", {
   note <- attr(mixed, "note")
   expect_match(
     note,
-    "Panel 1: p-values adjusted for 1 test (Holm method).",
+    "Panel 1: p-value: Pearson chi-squared test. P-values adjusted for 1 test (Holm method).",
     fixed = TRUE
   )
   expect_match(
     note,
-    "Panel 2: p-values adjusted for 2 tests (Bonferroni method).",
+    "Panel 2: p-values: Pearson chi-squared test. P-values adjusted for 2 tests (Bonferroni method).",
     fixed = TRUE
   )
   expect_no_match(note, "within each panel", fixed = TRUE)
@@ -832,9 +851,8 @@ test_that("p-values adjusted by one method merge into one sentence", {
     table_continuous(d, age, by = sex)
   )
   expect_match(
-    attr(one, "note"),
-    "Panel 1: p-values adjusted for 2 tests (Holm method).",
-    fixed = TRUE
+    strsplit(attr(one, "note"), "\n", fixed = TRUE)[[1L]][[2L]],
+    "^Panel 1: .*P-values adjusted for 2 tests \\(Holm method\\)\\."
   )
 })
 

@@ -389,7 +389,7 @@ test_that("the notes keep a complete sentence and lower a fragment", {
   withr::with_options(list(spicy.language = "en"), {
     expect_match(
       stacked(),
-      "Row: Percentages are row percentages. Column: Percentages are",
+      "\nRow: Percentages are row percentages.\nColumn: Percentages are",
       fixed = TRUE
     )
   })
@@ -416,11 +416,19 @@ test_that("the notes keep a complete sentence and lower a fragment", {
   })
   expect_match(
     note,
-    "Dentist: The (Intercept) row estimates the baseline odds.",
+    "(asymmetric). The (Intercept) row estimates the baseline odds.",
     fixed = TRUE
   )
-  expect_match(note, "Survival: concordance C", fixed = TRUE)
-  expect_match(note, "BMI: rows with missing values removed: 12.", fixed = TRUE)
+  expect_match(
+    note,
+    "Survival: Cox proportional hazards regression. Concordance C",
+    fixed = TRUE
+  )
+  expect_match(
+    note,
+    "BMI: linear regression. Rows with missing values removed: 12.",
+    fixed = TRUE
+  )
 })
 
 test_that("the term-test p-value sentence opens on its header", {
@@ -445,8 +453,9 @@ test_that("the term-test p-value sentence opens on its header", {
   expect_match(
     attr(table_stack(A = fit(f1), B = fit(f2)), "note"),
     paste(
-      "A: p (F): p-values adjusted for 3 tests (Holm method).",
-      "B: p (F): p-values adjusted for 2 tests (Holm method)."
+      "\nA: p (F): p-values adjusted for 3 tests (Holm method).",
+      "B: p (F): p-values adjusted for 2 tests (Holm method).",
+      sep = "\n"
     ),
     fixed = TRUE
   )
@@ -460,8 +469,9 @@ test_that("the term-test p-value sentence opens on its header", {
   expect_match(
     attr(table_stack(A = fit(f1, lab), B = fit(f2, lab)), "note"),
     paste(
-      "A: Global p: p-values adjusted for 3 tests (Holm method).",
-      "B: Global p: p-values adjusted for 2 tests (Holm method)."
+      "\nA: Global p: p-values adjusted for 3 tests (Holm method).",
+      "B: Global p: p-values adjusted for 2 tests (Holm method).",
+      sep = "\n"
     ),
     fixed = TRUE
   )

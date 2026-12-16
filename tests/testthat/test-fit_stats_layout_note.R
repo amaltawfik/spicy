@@ -165,16 +165,32 @@ test_that("note layout: stacked panels, uv and table_stack name their models", {
     fit_stats_layout = "note",
     layout = "stacked"
   )
-  expect_match(note_of(x), "mpg: N = 32, R² = 0.83", fixed = TRUE)
-  expect_match(note_of(x), "am: N = 32, R² (Tjur) = 0.81", fixed = TRUE)
+  expect_match(
+    note_of(x),
+    "mpg: linear regression. N = 32, R² = 0.83",
+    fixed = TRUE
+  )
+  expect_match(
+    note_of(x),
+    "am: logistic regression. N = 32, R² (Tjur) = 0.81",
+    fixed = TRUE
+  )
   u <- table_regression_uv(mtcars, mpg, c(wt, hp), fit_stats_layout = "note")
   expect_match(note_of(u), "Multivariable: N = 32, R² = 0.83", fixed = TRUE)
   s <- table_stack(
     A = table_regression(m1, fit_stats_layout = "note"),
     B = table_regression(m2, fit_stats_layout = "note")
   )
-  expect_match(note_of(s), "A: N = 32, R² = 0.83", fixed = TRUE)
-  expect_match(note_of(s), "B: N = 32, R² (Tjur) = 0.81", fixed = TRUE)
+  expect_match(
+    note_of(s),
+    "A: linear regression. N = 32, R² = 0.83",
+    fixed = TRUE
+  )
+  expect_match(
+    note_of(s),
+    "B: logistic regression. N = 32, R² (Tjur) = 0.81",
+    fixed = TRUE
+  )
 })
 
 test_that("note layout: refused with fit statistics alone and in outcomes", {

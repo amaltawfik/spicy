@@ -4362,9 +4362,10 @@ test_that("a variable with nothing to compare has undefined cells and no measure
   disp <- attr(tbl, "display_df")
   s <- as_structured(tbl)
   untested <- disp$Variable %in% c("smoking", "constf")
+  # education alone carries a measure: the column is named by it.
   stat_cols <- c(
     "p",
-    "Effect size",
+    "V",
     spicy:::.CAT_KEY_CI_LL,
     spicy:::.CAT_KEY_CI_UL
   )
@@ -4376,14 +4377,20 @@ test_that("a variable with nothing to compare has undefined cells and no measure
     )
   }
   # The console shows the interval in the measure's cell: the mark alone.
-  for (nm in c("p", "Effect size")) {
+  for (nm in c("p", "V")) {
     expect_identical(disp[[nm]][untested], rep(mark, 2L), info = nm)
   }
   expect_false(any(stat_cols[3:4] %in% names(disp)))
-  # The tested variable keeps its numbers; the note names the measure of
-  # that variable only (it named "Phi: smoking." and "Cramer's V: constf").
+  # The tested variable keeps its numbers. The header names its measure,
+  # so the note says no "Cramer's V: education." (it named "Phi: smoking."
+  # and "Cramer's V: constf").
   expect_false(any(disp$p[disp$Variable == "education"] == mark))
-  expect_match(attr(tbl, "note"), "Cram\u00e9r's V: education.", fixed = TRUE)
+  expect_false(grepl(
+    "Cram\u00e9r's V: education.",
+    attr(tbl, "note"),
+    fixed = TRUE
+  ))
+  expect_match(attr(tbl, "note"), nb("V = Cram\u00e9r's V"), fixed = TRUE)
   expect_false(grepl("Phi", attr(tbl, "note"), fixed = TRUE))
   expect_false(grepl("constf", attr(tbl, "note"), fixed = TRUE))
   # The rendered engines keep the mark alone, with no interval beside it.
@@ -4413,10 +4420,11 @@ test_that("a measure the variable asked none of stays blank", {
   disp <- attr(tbl, "display_df")
   s <- as_structured(tbl)
   edu <- disp$Variable == "education"
-  expect_identical(disp[["Effect size"]][edu], "")
-  expect_identical(s$cell_status[["Effect size"]][edu], "")
+  # region alone carries a measure: the column is named by it.
+  expect_identical(disp[["V"]][edu], "")
+  expect_identical(s$cell_status[["V"]][edu], "")
   expect_identical(
-    s$cell_status[["Effect size"]][disp$Variable == "smoking"],
+    s$cell_status[["V"]][disp$Variable == "smoking"],
     "undefined"
   )
 })
@@ -4498,13 +4506,10 @@ test_that("the note names no association measure for a variable with no value", 
       "Phi: smoking. Cram\u00e9r's V: education."
     )
   )
-  # The header stays generic, so the one measure left is still named.
+  # One measure left: the header names it, the note says no list.
   tbl2 <- table_categorical(d, c(smoking, empty), by = sex)
-  expect_match(
-    attr(tbl2, "note"),
-    "Pearson chi-squared test. Phi: smoking.",
-    fixed = TRUE
-  )
+  expect_true("\u03c6" %in% names(attr(tbl2, "display_df")))
+  expect_false(grepl("Phi: smoking", attr(tbl2, "note"), fixed = TRUE))
   expect_false(grepl("Cram\u00e9r", attr(tbl2, "note"), fixed = TRUE))
   expect_identical(
     spicy:::.assoc_note_apa(

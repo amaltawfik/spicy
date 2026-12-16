@@ -799,7 +799,9 @@
 #'
 #' # Internationalization
 #'
-#' Output follows `options(spicy.language)` (see [spicy_labels()]); the
+#' Output follows `options(spicy.language)` (see [spicy_labels()]) as it
+#' is when the table is built: printed later under another language, the
+#' table keeps its own. The
 #' column names of `as.data.frame()` and [as_structured()] stay English
 #' in every language. Override user-facing strings via
 #' `reference_label`, `model_labels`, `outcome_labels`, and
@@ -5040,6 +5042,20 @@ table_regression <- function(
     ),
     footer_parts$inference
   )
+  # The note defines only the abbreviations the table shows, in its cells,
+  # its headers or its note: a column whose every cell is empty under the
+  # layout drops its symbol (the interval of an aliased coefficient alone,
+  # set below its estimate).
+  shown_text <- .reg_shown_text(rendered, footer_parts)
+  footer_parts$abbreviation_items <- .abbrev_items_shown(
+    footer_parts$abbreviation_items,
+    shown_text
+  )
+  footer_parts$abbreviation_items_bounds <- .abbrev_items_shown(
+    footer_parts$abbreviation_items_bounds,
+    shown_text,
+    bounds = TRUE
+  )
   # The note the family builds (the sentences of `note_add` before its
   # abbreviations), or the general note `note` types, under the lead-in,
   # `note_add` after it and the legend of the stars below, or none.
@@ -5351,6 +5367,41 @@ table_regression <- function(
 
 .reg_model_count <- function(n_models, panel = NULL) {
   panel$n %||% n_models
+}
+
+# What a regression table shows, for the abbreviations its note keeps
+# (`.abbrev_items_shown()`): the cells of `rendered`, the stub included,
+# the header of each column as the console prints it, and the sentences
+# of its note (`parts`, the parts of the note before the abbreviations).
+.reg_shown_text <- function(rendered, parts) {
+  struct <- attr(rendered, "structured", exact = TRUE)
+  headers <- if (!is.null(struct$col_meta)) {
+    vapply(
+      names(rendered),
+      function(nm) {
+        .lookup_display_label(nm, struct$col_meta, .reg_stub_header(struct))
+      },
+      character(1)
+    )
+  }
+  c(
+    unlist(lapply(rendered, as.character), use.names = FALSE),
+    names(rendered),
+    headers,
+    unlist(
+      parts[c(
+        "type",
+        "what",
+        "missing",
+        "vcov",
+        "inference",
+        "definitions",
+        "add",
+        "source"
+      )],
+      use.names = FALSE
+    )
+  )
 }
 
 # The row selection (`keep`, `drop`, `show_intercept = FALSE`) left no

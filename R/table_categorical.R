@@ -758,10 +758,10 @@
 # when the rows of a `table_categorical()` table use more than one
 # association measure (the column then takes the generic header), one
 # sentence per measure. A variable with no value at all (`no_value`: no
-# data in any group) has no measure, and is not named; the others still
-# are, since the header stays generic. It carries no "Note." prefix: the
-# note opens with it once, in `.categorical_note()`, whatever sentence
-# comes first. One measure for every variable needs no sentence: the
+# data in any group, nothing compared, left out by `levels_keep`) has no
+# measure, and is not named. It carries no "Note." prefix: the note opens
+# with it once, in `.categorical_note()`, whatever sentence comes first.
+# One measure for every variable that shows one needs no sentence: the
 # header shows it, and the abbreviations of the note define its symbol.
 #
 # Example output:
@@ -773,11 +773,8 @@
   collapse = TRUE
 ) {
   shown <- per_row_measures[per_row_measures != "none"]
-  if (length(unique(unname(shown))) <= 1L) {
-    return(NULL)
-  }
   named <- shown[!names(shown) %in% no_value]
-  if (length(named) == 0L) {
+  if (length(unique(unname(named))) <= 1L) {
     return(NULL)
   }
   parts <- vapply(
@@ -1477,8 +1474,9 @@
 #'   general note, after the definitions of the abbreviations and before
 #'   the legend of the stars, in every output and in `attr(x, "note")`.
 #'   With a string in `note`, it follows that string and the sentences of
-#'   `note_add`. An `NA` or an empty string is an error, and so is
-#'   `note_source` with `note = FALSE`.
+#'   `note_add`. `spicy_style(source_place = "last")` sets it on a line of
+#'   its own instead, the last of the note. An `NA` or an empty string is
+#'   an error, and so is `note_source` with `note = FALSE`.
 #' @param output Output format. One of:
 #'   - `"default"` (an ASCII table object, printed when the call is bare)
 #'   - `"data.frame"` (the displayed table, numeric)
@@ -4814,8 +4812,19 @@ table_categorical <- function(
   # the wide outputs will use, the header the column shows:
   #   * one measure used everywhere -> its symbol, or its name without one
   #   * mixed measures              -> the generic effect-size name
-  # Row-level `.assoc` cells are then renamed once, below.
-  shown_measures <- assoc_measures_per_row[assoc_measures_per_row != "none"]
+  # Row-level `.assoc` cells are then renamed once, below. The measures
+  # are those the column shows: a variable left out of the table
+  # (`levels_keep` matching none of its levels) or left without a value
+  # (no data, nothing to compare) shows none, as the note names none for
+  # it (`.assoc_note_apa()`), so one measure left heads the column with
+  # its own symbol. With none left, the rule of mixed measures stays.
+  shown_measures <- assoc_measures_per_row[
+    assoc_measures_per_row != "none" &
+      !names(assoc_measures_per_row) %in% c(no_value_vars, untested_vars)
+  ]
+  if (!length(shown_measures)) {
+    shown_measures <- assoc_measures_per_row[assoc_measures_per_row != "none"]
+  }
   unique_shown <- unique(unname(shown_measures))
   measure_col <- if (length(unique_shown) == 1L) {
     .assoc_key(unique_shown)

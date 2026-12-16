@@ -198,9 +198,16 @@ test_that("a stacked panel goes on in lower case after its label", {
     A = table_regression(lm(yc ~ x, d)),
     B = table_regression(glm(yb ~ x, binomial, d), exponentiate = TRUE)
   ))
+  # The first sentence of B's line goes on in lower case; the next ones
+  # start a sentence.
   expect_match(
     paste(attr(s, "note"), collapse = "\n"),
-    "B: The (Intercept) row estimates the baseline odds.",
+    "\nB: logistic regression. Coefficients exponentiated",
+    fixed = TRUE
+  )
+  expect_match(
+    paste(attr(s, "note"), collapse = "\n"),
+    "(asymmetric). The (Intercept) row estimates the baseline odds.",
     fixed = TRUE
   )
   # In French too, with its guillemets around the label.
@@ -211,7 +218,7 @@ test_that("a stacked panel goes on in lower case after its label", {
   ))
   expect_match(
     paste(attr(s, "note"), collapse = "\n"),
-    "B\u00a0: la ligne \u00ab\u00a0(Intercept)\u00a0\u00bb donne la cote de base.",
+    "\nB\u00a0: r\u00e9gression logistique. Coefficients exponenti\u00e9s",
     fixed = TRUE
   )
 })

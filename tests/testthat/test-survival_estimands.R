@@ -1335,10 +1335,10 @@ test_that("each estimand's adjusted p-values have their sentence", {
   }
   rmst <- list(rmst = list(m = 2L, ref = NULL))
   # Beside the coefficients' p-values of the same size, one sentence
-  # covers both, as for the AME.
+  # covers both and names the families, as for the AME.
   expect_identical(
     note(2L, rmst, c("b", "p", "rmst", "rmst_p")),
-    "P-values adjusted for 2 tests (Holm method)."
+    "P-values adjusted for 2 tests in each family (coefficients and dRMST; Holm method)."
   )
   # Alone, the estimand's sentence replaces the coefficients'.
   expect_identical(
@@ -1359,7 +1359,7 @@ test_that("each estimand's adjusted p-values have their sentence", {
   expect_identical(
     note(c(2L, 2L), both, c("b", "p", "rmst", "rmst_p", "risk_diff_p")),
     paste(
-      "P-values adjusted within each model for 2 tests (Holm method).",
+      "Coefficients: p-values adjusted within each model for 2 tests (Holm method).",
       "dRMST p-values adjusted within each model (Holm method), for 2 and 1",
       "tests respectively.",
       "dRisk p-values adjusted for 1 test (Holm method)."
@@ -1411,10 +1411,10 @@ test_that("the note of a Cox table says the estimands' adjustment", {
   txt <- attr(tr, "note")
   expect_match(
     txt,
-    "dRMST p-values adjusted for 2 tests (Holm method). dRisk p-values adjusted for 2 tests (Holm method).",
+    "P-values adjusted for 2 tests in each family (dRMST and dRisk; Holm method).",
     fixed = TRUE
   )
-  expect_false(grepl("P-values adjusted", txt, fixed = TRUE))
+  expect_false(grepl("(coefficients and", txt, fixed = TRUE))
   # Under `column_labels`, each sentence names the estimand by the label
   # the note defines.
   set.seed(11)
@@ -1432,7 +1432,7 @@ test_that("the note of a Cox table says the estimands' adjustment", {
   )
   expect_match(
     lab,
-    "Diff RMST p-values adjusted for 2 tests (Holm method). Diff risk p-values adjusted for 2 tests (Holm method).",
+    "P-values adjusted for 2 tests in each family (Diff RMST and Diff risk; Holm method).",
     fixed = TRUE
   )
   expect_match(lab, "Diff RMST = difference", fixed = TRUE)

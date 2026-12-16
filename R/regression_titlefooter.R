@@ -5741,6 +5741,27 @@ build_term_p_adjust_footer_block_from_frames <- function(
   shows_b <- show_p %||% any(c("p", "p_adj") %in% show_columns)
   main <- !all(m == 0L) &&
     (!length(estimands) || length(ame) > 0L || isTRUE(shows_b))
+  # Two families adjusted or more (the coefficients and the AME, a
+  # survival estimand): one sentence names them all, with the number of
+  # tests in each (`.p_adjust_families_sentence()`), so that no reader
+  # takes them for one family.
+  fams <- list()
+  if (main) {
+    first <- if (length(ame) > 0L && !isTRUE(shows_b)) "ame" else "coef"
+    fams[[first]] <- list(m = m, ref = m_ref)
+  }
+  if (length(ame) > 0L && is.null(fams$ame)) {
+    fams$ame <- list(m = ame, ref = ame_ref)
+  }
+  for (kind in names(estimands)) {
+    fams[[kind]] <- list(m = estimands[[kind]]$m, ref = estimands[[kind]]$ref)
+  }
+  if (length(fams) >= 2L && !"p_adj" %in% show_columns) {
+    whole <- .p_adjust_families_sentence(p_adjust, fams, labels)
+    if (!is.null(whole)) {
+      return(whole)
+    }
+  }
   # Each coefficient is a test, and the family is one model. The sentence
   # keeps its subject, "P-values adjusted ...": no "P-values:" lead comes
   # before it here, unlike in the descriptive tables
@@ -5751,6 +5772,16 @@ build_term_p_adjust_footer_block_from_frames <- function(
     named("note_p_adjusted_per_named_model", m, m_ref)
   } else {
     .p_adjust_sentence(p_adjust, m)
+  }
+  # Beside the sentence of another family, the coefficients' names its
+  # family ("Coefficients: p-values adjusted ...").
+  if (
+    !is.null(out) &&
+      identical(names(fams)[[1L]], "coef") &&
+      length(fams) >= 2L &&
+      !"p_adj" %in% show_columns
+  ) {
+    out <- spicy_fmt("note_p_family_coef_lead", lowercase_first(out))
   }
   # When only the AME p-values are shown, the sentence is theirs (`m` is
   # the AME family): it names no p column.
@@ -5772,6 +5803,88 @@ build_term_p_adjust_footer_block_from_frames <- function(
     }
   }
   out
+}
+
+
+# The sentence of an adjustment run in several families at once (`fams`,
+# a list named by family -- "coef", "ame", "rmst", "risk_diff" -- each
+# with the size of the family in each model, `m`, and the models that
+# carry it, `ref`), which names the families: "P-values adjusted for 2
+# tests in each family (coefficients and dRMST; Holm method)." When the
+# families differ in size, the numbers follow in the order of the
+# families ("for 2 and 4 tests respectively"); in a table of several
+# models, the numbers follow the models when every family has the same.
+# NULL when one sentence cannot say it -- families on different models,
+# sizes that differ both between the families and between the models, a
+# p column the user named -- and each family keeps its own sentence
+# (`.p_adjust_note_text()`).
+.p_adjust_families_sentence <- function(p_adjust, fams, labels = NULL) {
+  if (
+    any(vapply(fams, function(f) !is.null(f$ref), logical(1))) ||
+      any(paste0(names(fams), "_p") %in% names(labels))
+  ) {
+    return(NULL)
+  }
+  name_of <- function(kind) {
+    if (kind %in% c("rmst", "risk_diff") && kind %in% names(labels)) {
+      return(labels[[kind]])
+    }
+    spicy_str(switch(
+      kind,
+      coef = "note_p_family_coef",
+      ame = "header_ame",
+      rmst = "header_rmst_no_horizon",
+      risk_diff = "header_risk_diff_no_horizon"
+    ))
+  }
+  families <- .join_and(vapply(names(fams), name_of, character(1)))
+  method <- .p_adjust_method_name(p_adjust)
+  sizes <- lapply(fams, `[[`, "m")
+  m <- sizes[[1L]]
+  same <- all(vapply(sizes, identical, logical(1), m))
+  if (same && length(m) == 1L) {
+    if (m == 1L) {
+      return(spicy_fmt("note_p_adjusted_families_one", families, method))
+    }
+    return(spicy_fmt(
+      "note_p_adjusted_families",
+      as.character(m),
+      families,
+      method
+    ))
+  }
+  if (same) {
+    if (all(m == 1L)) {
+      return(spicy_fmt(
+        "note_p_adjusted_families_per_model_one",
+        families,
+        method
+      ))
+    }
+    if (length(unique(m)) == 1L) {
+      return(spicy_fmt(
+        "note_p_adjusted_families_per_model",
+        as.character(m[[1L]]),
+        families,
+        method
+      ))
+    }
+    return(spicy_fmt(
+      "note_p_adjusted_families_per_model_unequal",
+      families,
+      method,
+      .join_and(as.character(m))
+    ))
+  }
+  if (all(lengths(sizes) == 1L)) {
+    return(spicy_fmt(
+      "note_p_adjusted_families_unequal",
+      families,
+      method,
+      .join_and(as.character(unlist(sizes)))
+    ))
+  }
+  NULL
 }
 
 

@@ -29,6 +29,7 @@
       en | Change | change
       en | Class: | class:
       en | Coefficients | coefficients
+      en | Coefficients: | coefficients:
       en | Complementary | complementary
       en | Concordance | concordance
       en | Confidence | confidence

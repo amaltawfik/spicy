@@ -334,13 +334,14 @@ test_that("with the AME p-values shown, the note counts the AME family", {
       sprintf("P-values adjusted for %d tests (Bonferroni method).", m_ame),
       fixed = TRUE
     )
-    # Both columns of p-values: each family with its count.
+    # Both columns of p-values: one sentence names the families and
+    # gives each its count.
     expect_match(
       note_of(f, c("b", "p", "ame", "ame_p")),
       sprintf(
         paste(
-          "P-values adjusted for 2 tests (Bonferroni method).",
-          "AME p-values adjusted for %d tests (Bonferroni method)."
+          "P-values adjusted within each family (coefficients and AME;",
+          "Bonferroni method), for 2 and %d tests respectively."
         ),
         m_ame
       ),
@@ -356,7 +357,8 @@ test_that("with the AME p-values shown, the note counts the AME family", {
     )
     expect_false(grepl("AME p-values", n_b, fixed = TRUE))
   }
-  # An AME family as large as the coefficients' needs one sentence.
+  # An AME family as large as the coefficients' needs one sentence,
+  # which names both families.
   g <- stats::glm(
     I(yc >= "Good") ~ x1 + smoke,
     data = d,
@@ -365,7 +367,7 @@ test_that("with the AME p-values shown, the note counts the AME family", {
   n_g <- note_of(g, c("b", "p", "ame", "ame_p"), "holm")
   expect_match(
     n_g,
-    "P-values adjusted for 2 tests (Holm method).",
+    "P-values adjusted for 2 tests in each family (coefficients and AME; Holm method).",
     fixed = TRUE
   )
   expect_false(grepl("AME p-values", n_g, fixed = TRUE))
@@ -374,7 +376,7 @@ test_that("with the AME p-values shown, the note counts the AME family", {
     note_of(list(fits$polr, g), c("b", "p", "ame", "ame_p")),
     sprintf(
       paste(
-        "P-values adjusted within each model for 2 tests (Bonferroni method).",
+        "Coefficients: p-values adjusted within each model for 2 tests (Bonferroni method).",
         "AME p-values adjusted within each model (Bonferroni method), for",
         "%d and 2 tests respectively."
       ),
@@ -385,8 +387,16 @@ test_that("with the AME p-values shown, the note counts the AME family", {
   # The French sentence, from its own keys.
   withr::local_options(spicy.language = "fr")
   n_fr <- note_of(fits$polr, c("b", "p", "ame", "ame_p"))
-  expect_match(n_fr, nb("Valeurs p des AME ajust"), fixed = TRUE)
-  expect_match(n_fr, sprintf("pour %d tests (m", m_ame), fixed = TRUE)
+  expect_match(
+    n_fr,
+    nb("Valeurs p ajust\u00e9es dans chaque famille (coefficients et AME"),
+    fixed = TRUE
+  )
+  expect_match(
+    n_fr,
+    sprintf("pour 2 et %d tests respectivement", m_ame),
+    fixed = TRUE
+  )
 })
 
 test_that("the note of the AME p-values leaves out a model with no AME", {
@@ -415,7 +425,7 @@ test_that("the note of the AME p-values leaves out a model with no AME", {
     both,
     sprintf(
       paste(
-        "P-values adjusted within each model for 2 tests (Holm method).",
+        "Coefficients: p-values adjusted within each model for 2 tests (Holm method).",
         "AME p-values adjusted for %d tests (Holm method)."
       ),
       m_ame
@@ -577,16 +587,16 @@ test_that("a family of one AME test, and equal AME families, have their keys", {
     )
   }
   en <- list(
-    one = c(
-      "P-values adjusted for 2 tests (Holm method).",
-      "AME p-values adjusted for 1 test (Holm method)."
+    one = paste(
+      "P-values adjusted within each family (coefficients and AME;",
+      "Holm method), for 2 and 1 tests respectively."
     ),
     per_model_one = c(
-      "P-values adjusted within each model for 2 tests (Holm method).",
+      "Coefficients: p-values adjusted within each model for 2 tests (Holm method).",
       "AME p-values adjusted within each model for 1 test (Holm method)."
     ),
     per_model = c(
-      "P-values adjusted within each model for 3 tests (Holm method).",
+      "Coefficients: p-values adjusted within each model for 3 tests (Holm method).",
       "AME p-values adjusted within each model for 2 tests (Holm method)."
     )
   )
@@ -601,9 +611,10 @@ test_that("a family of one AME test, and equal AME families, have their keys", {
   }
   withr::local_options(spicy.language = "fr")
   fr <- list(
-    one = nb(
-      "Valeurs p des AME ajust\u00e9es pour 1 test (m\u00e9thode de Holm)."
-    ),
+    one = nb(paste0(
+      "Valeurs p ajust\u00e9es dans chaque famille (coefficients et ",
+      "AME\u00a0; m\u00e9thode de Holm), pour 2 et 1 tests respectivement."
+    )),
     per_model_one = nb(paste0(
       "Valeurs p des AME ajust\u00e9es dans chaque mod\u00e8le pour 1 test ",
       "(m\u00e9thode de Holm)."

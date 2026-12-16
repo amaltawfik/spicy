@@ -15,6 +15,9 @@
 #' @keywords internal
 #' @export
 print.spicy_freq_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   df <- x
   digits <- attr(df, "digits")
   decimal_mark <- attr(df, "decimal_mark") %||% "."

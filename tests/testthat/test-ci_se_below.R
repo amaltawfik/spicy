@@ -776,7 +776,7 @@ test_that("a stack names the rows below of each panel", {
   )
   expect_match(
     attr(s, "note"),
-    "mpg: standard errors in parentheses. qsec: 95% CIs in brackets.",
+    "\nmpg: standard errors in parentheses.\nqsec: 95% CIs in brackets.",
     fixed = TRUE
   )
 })
@@ -956,10 +956,11 @@ test_that("the sentence of the rows below takes its case after a label", {
     )
   }
   withr::with_options(list(spicy.language = "en"), {
-    # A fragment after the label of its panel: lower case.
+    # A fragment after the label of its panel: lower case. The next
+    # sentence of the panel's line starts a sentence.
     expect_match(
       stack_note(FALSE),
-      "A: standard errors in parentheses. A: 95% CIs in brackets.",
+      "\nA: standard errors in parentheses. 95% CIs in brackets.",
       fixed = TRUE
     )
     # Shared by the panels: once, without a label, with its capital.
@@ -991,8 +992,8 @@ test_that("the sentence of the rows below takes its case after a label", {
     expect_match(
       stack_note(FALSE),
       paste0(
-        "A[\u00A0\u202F ]: erreurs standards entre parenth\u00E8ses\\. ",
-        "A[\u00A0\u202F ]: IC \u00E0 95.% entre crochets\\."
+        "\nA[\u00A0\u202F ]: erreurs standards entre parenth\u00E8ses\\. ",
+        "IC \u00E0 95.% entre crochets\\."
       )
     )
     both <- stack_note(TRUE)

@@ -14,6 +14,9 @@
 #' @keywords internal
 #' @export
 print.spicy_continuous_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   .continuous_console_render(x)
 }
 

@@ -48,7 +48,9 @@
 # format context and are read by the formatters -- and, for
 # `note_label` and `abbreviations`, by the note builders
 # (`.note_lead_keys()`, R/i18n.R; `.note_abbreviations()`,
-# R/table_helpers.R), for `sample_size`, by the sample-size sentence and
+# R/table_helpers.R), for `source_place`, by the composer of the note
+# (`.note_source_line()`, R/table_helpers.R), for `sample_size`, by the
+# sample-size sentence and
 # the group headers (`.sample_size_place()`, R/table_helpers.R), for
 # `minus_sign`, by the tinytable builder (`.spicy_tt_bare()`,
 # R/tt_theme.R), for `big_mark`, by the formatter of the counts
@@ -65,6 +67,7 @@
   "note_label",
   "abbreviations",
   "sample_size",
+  "source_place",
   "minus_sign",
   "big_mark",
   "punct_space"
@@ -140,7 +143,9 @@
 #' edition, 2019, section 5.4.4, p. 38,
 #' `https://www.bipm.org/documents/20126/41483022/SI-Brochure-9.pdf`).
 #' `"en"` brings no locale, and nothing changes for anyone who sets
-#' no language. The locale reaches the exploration pair as well:
+#' no language. A table keeps the language in force when it is built:
+#' printed later under another language, its title, headers, cells and
+#' note stay in the language it was built in. The locale reaches the exploration pair as well:
 #' `freq()` and `cross_tab()` have no style layer, so the language
 #' sets the DEFAULT of their `decimal_mark` and nothing else. An
 #' argument you type still wins. The leading zero of a p-value works
@@ -537,6 +542,17 @@
 #'   `tidy()` and `glance()` do not change. The `"jama"` and `"lancet"`
 #'   themes set `"header"`; `spicy_style("jama", sample_size = "note")`
 #'   restores the note.
+#' @param source_place Where the note gives the source of the data, the
+#'   sentences of `note_source`. `"inline"` (the default) makes them the
+#'   last sentence of the general note, after the abbreviations (APA
+#'   Manual 7, section 7.14). `"last"` sets them on a line of their own,
+#'   the last of the note, after the legend of the stars and without the
+#'   lead-in "Note.": the source line at the bottom of a table of the
+#'   official statistics (UNECE, *Making Data Meaningful*, part 2, 2009,
+#'   p. 18). The sentences are printed as typed: write the word that opens
+#'   them, "Source:" for instance. It applies to every table that takes
+#'   `note_source` and to a [table_stack()], whose panels must share it.
+#'   No theme sets it.
 #' @param minus_sign The sign of a negative number in the outputs that are
 #'   printed: `output = "flextable"` and `"word"` (a flextable knitted into
 #'   Word too), `output = "gt"` in HTML, Word, RTF and LaTeX, the HTML, Typst
@@ -621,6 +637,9 @@
 #' American Psychological Association* (7th ed.).
 #' \doi{10.1037/0000165-000}
 #'
+#' United Nations Economic Commission for Europe. (2009). *Making data
+#' meaningful, part 2: A guide to presenting statistics*. United Nations.
+#'
 #' University of Chicago Press. (2024). *The Chicago Manual of Style*
 #' (18th ed.). University of Chicago Press.
 #'
@@ -677,6 +696,7 @@ spicy_style <- function(
   note_label = NULL,
   abbreviations = NULL,
   sample_size = NULL,
+  source_place = NULL,
   minus_sign = NULL,
   big_mark = NULL,
   punct_space = NULL,
@@ -744,6 +764,11 @@ spicy_style <- function(
     "sample_size",
     c("note", "header", "none")
   )
+  source_place <- .style_check_enum(
+    source_place,
+    "source_place",
+    c("inline", "last")
+  )
   minus_sign <- .style_check_enum(
     minus_sign,
     "minus_sign",
@@ -786,6 +811,7 @@ spicy_style <- function(
     note_label = note_label,
     abbreviations = abbreviations,
     sample_size = sample_size,
+    source_place = source_place,
     minus_sign = minus_sign,
     big_mark = big_mark,
     punct_space = punct_space
@@ -1742,10 +1768,13 @@ print.spicy_style <- function(x, ...) {
 # rides along as a `style_fmt` attribute, next to `digits`,
 # `decimal_mark` and the rest of the formatting attributes.
 #
-# `.style_stamp()` records it on the object (a no-op with no style, so
-# the object is untouched); `.style_restore()` puts it back for the
+# `.style_stamp()` records it on the object (with no style, only the
+# language is recorded); `.style_restore()` puts it back for the
 # duration of a print / render, paired with `.style_end()`.
 .style_stamp <- function(x) {
+  # The language too, which the print methods restore
+  # (`.language_pin()`).
+  attr(x, "language") <- .spicy_language_code()
   fmt <- .style_fmt()
   if (!is.null(fmt) && length(fmt) > 0L) {
     attr(x, "style_fmt") <- fmt

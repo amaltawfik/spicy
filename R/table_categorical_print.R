@@ -14,6 +14,9 @@
 #' @keywords internal
 #' @export
 print.spicy_categorical_table <- function(x, ...) {
+  # In the language the table was built in (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
   # The style of the call, for the counts of the group headers.
   pushed <- .style_restore(x)
   on.exit(.style_end(pushed), add = TRUE)
