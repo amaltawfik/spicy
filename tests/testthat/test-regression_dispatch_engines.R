@@ -84,7 +84,7 @@ test_that("output = 'clipboard' errors with spicy_unsupported when system clipbo
 # ============================================================================
 
 test_that("output = 'word' writes a docx file via flextable + officer", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   path <- tempfile(fileext = ".docx")
@@ -227,7 +227,7 @@ test_that("output = 'gt' attaches header title + source_note from footer", {
 # ============================================================================
 
 test_that("output = 'flextable' attaches caption + footer lines", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   out <- table_regression(fit, output = "flextable")
   expect_s3_class(out, "flextable")
@@ -546,7 +546,7 @@ test_that("output = 'gt' renders with APA borders", {
 })
 
 test_that("output = 'flextable' renders with APA borders", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   m1 <- lm(mpg ~ wt + cyl, data = mt)
   m2 <- lm(mpg ~ wt + cyl + hp, data = mt)
   ft <- table_regression(list(m1, m2), output = "flextable")
@@ -661,7 +661,7 @@ test_that("Excel fit_stats_layout = 'merged' inserts merged cells", {
 })
 
 test_that("flextable fit_stats_layout = 'merged' emits colspan in fit-stat rows", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   m1 <- lm(mpg ~ wt + cyl, data = mt)
   m2 <- lm(mpg ~ wt + cyl + hp, data = mt)
   ft <- table_regression(
@@ -704,7 +704,7 @@ test_that("gt output: factor-level indent + decimal alignment via cols_align_dec
 })
 
 test_that("flextable output: padding-left + autofit layout for factor levels", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   m1 <- lm(mpg ~ wt + factor(cyl), data = mt)
   ft <- table_regression(m1, output = "flextable")
   expect_s3_class(ft, "flextable")
@@ -882,7 +882,7 @@ test_that("'merged' console render is identical to 'first_col'", {
 
 test_that("word honors fit_stats_layout = 'merged' via merged cells", {
   # rd-core:fit-stats-layout-merged-support (word merge support)
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   m1 <- lm(mpg ~ wt, data = mt)
   m2 <- lm(mpg ~ wt + cyl, data = mt)
@@ -954,7 +954,7 @@ test_that("title/note suppression leaves nested change rows + spanners intact", 
 
 test_that("word output carries SEQ caption, header repeat, cant-split, Note.", {
   # rd-core:word-features
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   path <- tempfile(fileext = ".docx")
@@ -990,7 +990,7 @@ test_that("flextable verbs operate directly on the tagged object", {
   # works on the tagged object". Apply real verbs to the
   # spicy_flextable WITHOUT converting first and check the effect in
   # the flextable structure.
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   ft <- table_regression(fit, output = "flextable")
   expect_identical(class(ft), c("spicy_flextable", "flextable"))
@@ -1038,7 +1038,7 @@ test_that("native engine verbs keep working on the spicy-returned objects", {
   tt <- table_regression(fit, output = "tinytable")
   expect_no_error(tinytable::style_tt(tt, i = 1, bold = TRUE))
 
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ftb <- table_regression(fit, output = "flextable")
   chained <- flextable::fontsize(
     flextable::autofit(flextable::theme_booktabs(ftb)),

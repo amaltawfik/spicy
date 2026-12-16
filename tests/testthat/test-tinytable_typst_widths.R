@@ -442,10 +442,14 @@ test_that("the note is set at 0.9 of the size the body cells share", {
   expect_match(.tw_html(x), sprintf(td, "0.9"), fixed = TRUE)
   expect_match(.tw_html(sized), sprintf(td, "0.72"), fixed = TRUE)
   # LaTeX, as tinytable writes the size of a cell
-  expect_match(.tw_latex(x), "note{}={\\small \\emph{Note.}", fixed = TRUE)
+  expect_match(
+    .tw_latex(x),
+    "note{}={\\small \\raggedright\\hyphenpenalty=10000\\exhyphenpenalty=10000\\relax \\emph{Note.}",
+    fixed = TRUE
+  )
   expect_match(
     .tw_latex(sized),
-    "note{}={\\fontsize{0.72em}{1.02em}\\selectfont \\emph{Note.}",
+    "note{}={\\fontsize{0.72em}{1.02em}\\selectfont \\raggedright\\hyphenpenalty=10000\\exhyphenpenalty=10000\\relax \\emph{Note.}",
     fixed = TRUE
   )
   # The paragraph ends inside the size group, so the note's lines take

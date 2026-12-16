@@ -141,7 +141,7 @@ test_that("note layout: mixed models give their groups and ICC", {
 
 test_that("note layout: the rich engines have no fit rows", {
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   tt <- table_regression(m1, fit_stats_layout = "note", output = "tinytable")
   expect_identical(nrow(tt@data), 3L)

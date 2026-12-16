@@ -2461,7 +2461,7 @@ format_cell_value <- function(
     return(.strip_leading_zero(
       out,
       decimal_mark,
-      .style_p_leading_zero(decimal_mark)
+      .style_bounded_leading_zero(decimal_mark)
     ))
   }
   if (field %in% c("ess_bulk", "ess_tail")) {

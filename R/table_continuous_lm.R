@@ -461,6 +461,9 @@
 #'   - `"excel"` (requires `openxlsx2`)
 #'   - `"clipboard"` (requires `clipr`)
 #'   - `"word"` (requires `flextable` and `officer`)
+#'
+#'   gt's Word output does not keep the layout of the table: for a
+#'   `.docx`, use `"word"`, or `"flextable"` in a document knitted to Word.
 #' @param excel_path File path for `output = "excel"`, ending in
 #'   `".xlsx"`, in a directory that exists. A file already at that path
 #'   is replaced, unless `excel_append = TRUE`.

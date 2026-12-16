@@ -1415,6 +1415,15 @@ output_gt <- function(rendered) {
       )
     }
   }
+  # The note, in the minipage gt sets under the table: flush left and
+  # without hyphenation, as in the tinytable output (`.SPICY_LATEX_RAGGED`).
+  # Justified, it stretched its spaces across the width of the table.
+  for (at in rev(grep(
+    "^\\\\begin\\{minipage\\}\\{\\\\linewidth\\}\\s*$",
+    lines
+  ))) {
+    lines <- append(lines, .SPICY_LATEX_RAGGED, after = at)
+  }
   open <- "^\\\\begin\\{tabular\\*\\}\\{\\\\linewidth\\}\\{@\\{\\\\extracolsep\\{\\\\fill\\}\\}(.*)\\}\\s*$"
   b <- grep(open, lines)
   e <- grep("^\\\\end\\{tabular\\*\\}", lines)
@@ -1768,16 +1777,9 @@ output_flextable <- function(rendered) {
 
   orig_names <- names(body)
   n_cols <- ncol(body)
-  # Pin the flextable default font BEFORE constructing the table so
-  # the caption (set_caption below) picks up Calibri instead of the
-  # docx / HTML stock default (which is Arial in flextable's theme).
-  # `set_flextable_defaults()` mutates global state; we wrap the
-  # entire body of this function in a restore-on-exit so other code
-  # in the user session is unaffected.
-  prev_defaults <- flextable::get_flextable_defaults()
-  on.exit(do.call(flextable::set_flextable_defaults, prev_defaults), add = TRUE)
-  flextable::set_flextable_defaults(font.family = "Calibri")
-
+  # No font is set here: the table, its caption and its note take the
+  # font and the size of `flextable::set_flextable_defaults()`, as the
+  # descriptive tables do.
   ft <- flextable::flextable(body)
 
   # ---- Header structure (matches gt / tinytable convention) -------------
@@ -2036,14 +2038,14 @@ output_flextable <- function(rendered) {
   # Alignment + font (single font across the table).
   #
   # flextable has no native decimal-alignment primitive and the default
-  # body font (Calibri) has PROPORTIONAL digits in Word / DOCX -- "1"
+  # body font (Arial, Calibri) has PROPORTIONAL digits in Word / DOCX -- "1"
   # is narrower than "0", so right-aligning a numeric column does NOT
   # decimal-align across rows. Two paths:
   #   (a) Monospace font (Consolas) on numeric body cells: gives true
   #       decimal alignment via uniform character width, but mixes
-  #       TWO fonts in the table (Calibri for Variable + header, Consolas
+  #       TWO fonts in the table (the text font for Variable + header, Consolas
   #       for numeric body) -- visually distracting.
-  #   (b) CENTER numeric cells in the default Calibri: keeps a single
+  #   (b) CENTER numeric cells in the default font: keeps a single
   #       font everywhere, sacrifices strict decimal alignment. For
   #       columns with uniform precision (the common case after CI is
   #       split into LL/UL columns of consistent decimals), centering
@@ -2124,55 +2126,35 @@ output_flextable <- function(rendered) {
   # APA Manual 7 Sections 7.10-7.11 (pp. 200-201): the caption is flush-left
   # (italic-styled by Word's "Table Caption" style at the OOXML level
   # when rendered into docx). Same helper as the descriptive
-  # families; this builder pins Calibri on the whole table, so the
-  # caption is pinned with it (`font(part = "all")` does not reach
-  # the caption).
-  ft <- .spicy_ft_html_caption(
-    ft,
-    title,
-    props = officer::fp_text(font.family = "Calibri", font.size = 11)
-  )
+  # families, in the font of the flextable defaults.
+  ft <- .spicy_ft_html_caption(ft, title)
   if (!is.null(note) && nzchar(note)) {
     # APA Manual 7 Section 7.14: the general note is a SINGLE paragraph
     # ("*Note.* ...") that wraps naturally within the table width, its
     # leading "Note." chunk italicized and the remainder in regular
     # type; the legend of the stars, the next line of the note
-    # (`.note_lines()`), is a footer line of its own.
+    # (`.note_lines()`), is a footer line of its own. `as_i()` sets the
+    # italic only: font and size are those of the footer, the flextable
+    # defaults.
     note_lines <- .note_lines(note)
-    fp_normal <- officer::fp_text(font.family = "Calibri", font.size = 10)
-    fp_italic <- officer::fp_text(
-      font.family = "Calibri",
-      font.size = 10,
-      italic = TRUE
-    )
     note_split <- .note_prefix_split(note_lines[[1L]])
     if (!is.null(note_split)) {
       para <- flextable::as_paragraph(
-        flextable::as_chunk(note_split$marker, props = fp_italic),
-        flextable::as_chunk(note_split$rest, props = fp_normal)
+        flextable::as_i(note_split$marker),
+        note_split$rest
       )
     } else {
-      para <- flextable::as_paragraph(
-        flextable::as_chunk(note_lines[[1L]], props = fp_normal)
-      )
+      para <- note_lines[[1L]]
     }
     ft <- flextable::add_footer_lines(ft, top = FALSE, values = para)
-    for (line in note_lines[-1L]) {
+    if (length(note_lines) > 1L) {
       ft <- flextable::add_footer_lines(
         ft,
         top = FALSE,
-        values = flextable::as_paragraph(
-          flextable::as_chunk(line, props = fp_normal)
-        )
+        values = note_lines[-1L]
       )
     }
   }
-  # Force a single font across ALL parts (header, body, footer, caption)
-  # AFTER all rows / lines have been added; flextable::font(part = "all")
-  # only affects parts that exist at the call time, so add_footer_lines
-  # above WOULD leave the freshly-added footer in the default Arial
-  # otherwise.
-  ft <- flextable::font(ft, part = "all", fontname = "Calibri")
   # Word: header and note kept with the body, each block's heading with
   # its first row.
   ft <- .reg_ft_keep_headings(.spicy_ft_paginate(ft), rendered)
@@ -2209,15 +2191,18 @@ output_flextable <- function(rendered) {
   # Escaped, with the lead-in in <em> (APA Manual 7 Section 7.14), and the
   # legend of the stars on a line of its own.
   note_html <- .spicy_note_html(.note_lines(note), lead)
+  # The note takes the font and the size of the cells, those of the
+  # flextable defaults; without them the div falls back to the page's.
+  defaults <- flextable::get_flextable_defaults()
   note_div <- paste0(
     "<div class=\"spicy-ft-note\" style=\"",
     "width: min-content; min-width: 100%; box-sizing: border-box; ",
     "padding: 0.5rem 0.5rem 0.2rem 0.5rem; ",
-    # Match the body's Calibri (set on every cell-content span via
-    # flextable's `font(part = \"all\", fontname = \"Calibri\")`).
-    # Without this the note div falls back to page default.
-    "font-family: Calibri, 'Calibri', Arial, sans-serif; ",
-    "font-size: 0.875rem; line-height: 1.25; ",
+    sprintf(
+      "font-family: '%s'; font-size: %spt; line-height: 1.25; ",
+      gsub("['\"<>]", "", defaults$font.family),
+      format(defaults$font.size)
+    ),
     "text-align: left;\">",
     note_html,
     "</div>"
@@ -2383,6 +2368,13 @@ knit_print.spicy_flextable <- function(x, ...) {
   # (pandoc target NULL, e.g. direct calls) keep the historical HTML
   # path, matching what the engines themselves do.
   pandoc_to <- knitr::opts_knit$get("rmarkdown.pandoc.to")
+  quarto <- !is.null(knitr::opts_knit$get("quarto.version"))
+  # Quarto: the title of the table is its caption when the block has no
+  # `tbl-cap`, and `tbl-cap` replaces it when it has one
+  # (`.spicy_quarto_tbl_cap()`, R/flextable_helpers.R).
+  caption <- if (quarto && !.spicy_quarto_tbl_cap()) {
+    .spicy_ft_caption_text(x)
+  }
   if (!is.null(pandoc_to) && !isTRUE(knitr::is_html_output())) {
     # Plain delegation: pandoc includes the raw {=openxml} block
     # verbatim, xmlns declarations included (verified with jgm on
@@ -2395,10 +2387,27 @@ knit_print.spicy_flextable <- function(x, ...) {
     # they are, and pdflatex stopped on the figure space of the decimal
     # alignment. They are mapped as in the gt and tinytable outputs; the
     # knit metadata (flextable's LaTeX packages) is kept.
-    if (isTRUE(knitr::is_latex_output())) {
+    latex <- isTRUE(knitr::is_latex_output())
+    if (latex) {
       out[] <- .spicy_latex_unicode(out)
     }
+    to <- if (latex) {
+      "latex"
+    } else if (grepl("docx", pandoc_to)) {
+      "docx"
+    } else {
+      pandoc_to
+    }
+    if (!is.null(caption) && to %in% c("docx", "typst", "latex")) {
+      out[] <- paste0(.spicy_ft_quarto_caption(caption, to), out)
+    }
+    if (quarto && identical(to, "docx") && .spicy_quarto_tbl_float()) {
+      out[] <- paste0(out, .SPICY_OPENXML_CELL_END)
+    }
     return(out)
+  }
+  if (quarto && .spicy_quarto_tbl_cap()) {
+    x$caption$value <- NULL
   }
   h <- flextable::htmltools_value(x = x)
   h_str <- as.character(h)
@@ -3264,22 +3273,14 @@ clipboard_payload <- function(rendered, clipboard_delim) {
 
 # ---- word ----------------------------------------------------------------
 
-.FLEXTABLE_PAGINATE_MIN_VERSION <- "0.9.1"
-
 output_word <- function(
   rendered,
   word_path,
   word_template = NULL,
   word_append = FALSE
 ) {
-  # paginate() below came with flextable 0.9.1; this is the only route of
-  # the package that calls it, so the floor is set here and not in
-  # DESCRIPTION.
-  .spicy_require(
-    "flextable",
-    "Output `\"word\"`",
-    min = .FLEXTABLE_PAGINATE_MIN_VERSION
-  )
+  # The floor of flextable is that of DESCRIPTION (.SPICY_MIN_VERSIONS).
+  .spicy_require("flextable", "Output `\"word\"`")
   .spicy_require("officer", "Output `\"word\"`")
   if (is.null(word_path) || !nzchar(word_path)) {
     # Reachable guard (see the output_excel() excel_path comment).
@@ -3295,24 +3296,20 @@ output_word <- function(
 
   # --- APA auto-numbered caption (overrides the plain caption set by
   # output_flextable). Shared with the descriptive families through
-  # `.spicy_ft_word_caption()`; this builder pins Calibri on the whole
-  # table, so the caption is given the same font explicitly.
-  ft <- .spicy_ft_word_caption(
-    ft,
-    attr(rendered, "title"),
-    props = officer::fp_text(font.family = "Calibri", font.size = 11)
-  )
+  # `.spicy_ft_word_caption()`.
+  ft <- .spicy_ft_word_caption(ft, attr(rendered, "title"))
 
   # --- Save via officer: `split = FALSE` keeps each row on one page,
   # whether the user supplied a custom template or not. The header and
   # the note keep with the body through the keep-with-next that
   # `output_flextable()` set (`.spicy_ft_paginate()`), and flextable keeps
-  # the caption with the table.
+  # the caption with the table. The table keeps the alignment of the
+  # flextable defaults (`table_align`, centered unless changed), which its
+  # caption follows.
   doc <- .spicy_word_doc(word_template, word_path, word_append)
   doc <- flextable::body_add_flextable(
     doc,
     value = ft,
-    align = "center",
     split = FALSE
   )
   if (.spicy_writes()) {

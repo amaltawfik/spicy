@@ -96,7 +96,7 @@ test_that("output = 'clipboard' dispatches to the clipr writer with the TSV payl
 # ---------------------------------------------------------------------------
 
 test_that("print.spicy_flextable interactive arm displays post-processed browsable HTML", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("htmltools")
 
   mt <- mtcars

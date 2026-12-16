@@ -227,7 +227,7 @@ test_that("a stack or a table without a title has no caption in tinytable", {
 
 test_that("the Word caption takes the label and the colon of the language", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   ft <- flextable::flextable(data.frame(x = 1))
   withr::local_options(spicy.language = "fr")
@@ -242,7 +242,7 @@ test_that("the Word caption takes the label and the colon of the language", {
 
 test_that("a French table written to Word is captioned 'Tableau 1 :'", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   withr::local_options(spicy.language = "fr")
   path <- withr::local_tempfile(fileext = ".docx")

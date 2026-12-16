@@ -187,7 +187,7 @@ test_that("output = 'excel' without path errors with spicy_invalid_input", {
 
 test_that("output = 'word' without path errors with spicy_invalid_input", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt, data = mt)
   expect_error(
@@ -205,7 +205,7 @@ test_that("output = 'gt' returns a gt_tbl object when gt installed", {
 })
 
 test_that("output = 'flextable' returns a flextable object when installed", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   fit <- lm(mpg ~ wt, data = mt)
   out <- table_regression(fit, output = "flextable")
   expect_s3_class(out, "flextable")
@@ -1883,7 +1883,7 @@ test_that("spanner – gt output applies tab_spanner + cols_label", {
 
 test_that("spanner – flextable output adds a header row with spanners", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   m1 <- lm(mpg ~ wt, data = mt)
   m2 <- lm(mpg ~ wt + cyl, data = mt)
   f <- table_regression(list("A" = m1, "B" = m2), output = "flextable")
@@ -2053,7 +2053,7 @@ test_that("the console prints the Outcome row across the columns of a model", {
 test_that("tinytable and Word merge the Outcome row over each model", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   models <- list(
     Wellbeing = lm(wellbeing_score ~ age + sex, data = sochealth),
@@ -2179,7 +2179,7 @@ test_that("Excel merges the Outcome row over each model, out of the widths", {
 
 test_that("flextable and tinytable merge the Outcome row of a single model", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   m <- lm(bmi ~ age + sex, data = sochealth)
   # Its five columns: B, SE, LL, UL, p.
@@ -2273,7 +2273,7 @@ test_that("outcome_labels gives a single model its Outcome row", {
 
 test_that("the rich outputs keep the Outcome row out of the decimal alignment", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   models <- list(
     Wellbeing = lm(wellbeing_score ~ age + sex, data = sochealth),
@@ -3434,7 +3434,7 @@ test_that("output = 'excel' returns the file path invisibly", {
 test_that("output = 'word' returns the file path invisibly", {
   skip_on_cran()
   # rd-methods:output-class-mapping (file outputs, word engine)
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt, data = mt)
   path <- tempfile(fileext = ".docx")
@@ -3463,7 +3463,7 @@ test_that("output = 'flextable' carries the spicy_flextable tag", {
   skip_on_cran()
   # rd-methods:flextable-output-tagged-class (table_regression half;
   # the table_continuous_lm half is pinned in test-tclm_notes.R)
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   fit <- lm(mpg ~ wt, data = mt)
   ft <- table_regression(fit, output = "flextable")
   expect_identical(class(ft), c("spicy_flextable", "flextable"))
@@ -4146,7 +4146,7 @@ test_that("show_columns = \"none\": the rich outputs hold the console's cells", 
     dimnames(out) <- NULL
     out
   }
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- build("flextable")
   expect_identical(
     unname(unlist(ft$header$dataset[1L, ])),

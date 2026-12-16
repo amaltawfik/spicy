@@ -112,7 +112,7 @@ test_that("no engine emits a live script element", {
 test_that("the three rich engines carry the same label content", {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .esc_hostile()
   console <- attr(.esc_quiet(table_outcome(d, y, select = g)), "display_df")
   stub <- trimws(console$Variable)

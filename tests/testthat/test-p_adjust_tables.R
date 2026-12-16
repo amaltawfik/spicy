@@ -1012,7 +1012,7 @@ test_that("the p cells of a family table agree across the engines", {
   skip_on_cran()
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pat_data()
   fit <- lm(mpg ~ wt + qsec, data = d)
   # The p column, the last one, its spaces taken out.
@@ -1492,7 +1492,7 @@ test_that("random draws repeat, and the generator ends where plain calls leave i
 test_that("files are written once, at the second evaluation", {
   skip_on_cran()
   skip_if_not_installed("openxlsx2")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("tinytable")
   d <- .pat_data()

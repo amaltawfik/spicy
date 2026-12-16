@@ -75,7 +75,7 @@ test_that("each rich engine prints the cell under its header", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   cell <- "37.29 [33.45, 41.12]"
   tt <- table_regression(fit_in(), ci_layout = "inline", output = "tinytable")
   expect_true(any(grepl(cell, norm_cells(tt@data), fixed = TRUE)))
@@ -626,7 +626,7 @@ test_that("Excel keeps the fit statistics as numbers beside the cells", {
 test_that("Word and the files carry the cell and its header", {
   skip_on_cran()
   skip_if_not_installed("officer")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   mk <- function(...) {
     table_regression(fit_in(), ci_layout = "inline", se_layout = "inline", ...)

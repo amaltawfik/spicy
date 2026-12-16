@@ -211,7 +211,7 @@ test_that("three layouts in each rich engine", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   # The cells of an engine as a grid: minus signs and figure spaces made
   # plain, spaces squeezed, a number at two decimals (Excel's).

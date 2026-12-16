@@ -473,7 +473,10 @@ an error, and so is \code{note_source} with \code{note = FALSE}.}
 \item \code{"excel"} (requires \code{openxlsx2})
 \item \code{"clipboard"} (requires \code{clipr})
 \item \code{"word"} (requires \code{flextable} and \code{officer})
-}}
+}
+
+gt's Word output does not keep the layout of the table: for a
+\code{.docx}, use \code{"word"}, or \code{"flextable"} in a document knitted to Word.}
 
 \item{indent_text}{Prefix used for modality labels in report table building.
 Defaults to \code{"  "} (two spaces).}

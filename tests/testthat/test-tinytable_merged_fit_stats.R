@@ -238,7 +238,7 @@ test_that("padding: merged fit cells align among themselves, the B column on its
 })
 
 test_that("flextable: the merged fit cells of a model align among themselves", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ms <- .mf_models()
   fs <- intToUtf8(0x2007)
   fit_rows <- .mf_fit_rows(ms)
@@ -255,7 +255,7 @@ test_that("flextable: the merged fit cells of a model align among themselves", {
 })
 
 test_that("nested = TRUE: the change rows and dashes align with the fit values", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   d <- mtcars[rep(seq_len(nrow(mtcars)), 40L), ]
   ms <- list(
@@ -288,7 +288,7 @@ test_that("nested = TRUE: the change rows and dashes align with the fit values",
 
 test_that("a stacked table pads the merged cells of each panel and model as one group", {
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_on_cran()
   ms <- .mf_models()
   t_merged <- table_regression(ms, fit_stats_layout = "merged")

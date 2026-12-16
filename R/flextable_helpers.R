@@ -51,9 +51,9 @@
 # box (`opts_html = list(scroll = list())`, which writes
 # `overflow-x:auto;width:100%;` on that div) makes it scroll within its
 # frame, as gt and tinytable tables do. The layout is kept as built; the
-# option touches HTML only. The option came with flextable 0.8.3 and
-# DESCRIPTION pins no version: where the call fails, the table is
-# returned as it was.
+# option touches HTML only. The option came with flextable 0.8.3, below
+# the floor of DESCRIPTION; should a later flextable refuse the call, the
+# table is returned as it was.
 .spicy_ft_html_frame <- function(ft) {
   # Forced first: an error of the builder is not this call's to catch.
   force(ft)
@@ -502,14 +502,9 @@
 # follows (`paginate(hdr_ftr = TRUE)`). A table longer than a page still
 # breaks between its body rows and repeats its header. Called by every
 # route once the note is attached; Word and RTF read the property, the
-# other outputs ignore it. `paginate()` came with flextable 0.9.1, and
-# DESCRIPTION pins no version: below it the table is returned as it was,
-# as `.spicy_ft_html_frame()` returns it (output `"word"` of
-# `table_regression()` and `table_stack()` asks 0.9.1 itself).
+# other outputs ignore it. `paginate()` came with flextable 0.9.1, below
+# the floor every flextable route checks (0.9.10, .SPICY_MIN_VERSIONS).
 .spicy_ft_paginate <- function(ft) {
-  if (utils::packageVersion("flextable") < .FLEXTABLE_PAGINATE_MIN_VERSION) {
-    return(ft) # nocov
-  }
   flextable::paginate(ft, init = FALSE, hdr_ftr = TRUE)
 }
 
@@ -521,17 +516,14 @@
 # (`header_rows`), the header at the top is that of the first panel only:
 # Word does not repeat it on the next page, where it would head the rows
 # of another panel. The repeat is turned off through `opts_word`, which
-# came with flextable 0.9.10; below it the header repeats as before.
+# came with flextable 0.9.10, the floor every flextable route checks.
 .reg_ft_keep_headings <- function(ft, rendered) {
   role <- attr(rendered, "structured", exact = TRUE)$body$.row_role
   keep <- which(role %in% c("factor_header", "header"))
   if (length(keep) && length(role) == flextable::nrow_part(ft, "body")) {
     ft <- flextable::keep_with_next(ft, i = keep, value = TRUE, part = "body")
   }
-  if (
-    !length(attr(rendered, "header_rows", exact = TRUE)) ||
-      utils::packageVersion("flextable") < "0.9.10"
-  ) {
+  if (!length(attr(rendered, "header_rows", exact = TRUE))) {
     return(ft)
   }
   # The other properties are read back from the object and set again.
@@ -565,13 +557,14 @@
 #
 # Single source for `table_regression()` and the descriptive families
 # -- a table that announces itself on screen must announce itself in
-# the document. `props` is the caption's text formatting: pass it when
-# the builder pins a font for the whole table (table_regression() does,
-# so its caption must match), leave NULL to inherit the table default
-# (the descriptive builders force no font).
+# the document. No builder forces a font: the caption takes that of the
+# flextable defaults, as the table does. The caption is aligned as the
+# table is (`align_with_table`, read when the table is written: centered
+# by the flextable defaults): a caption at the margin above a centered
+# table belongs to neither.
 #
 # `title = NULL` / "" returns the table untouched.
-.spicy_ft_word_caption <- function(ft, title, props = NULL) {
+.spicy_ft_word_caption <- function(ft, title) {
   # Forced first, as in `.spicy_ft_html_caption()` below: `ft` may be
   # the builder call itself, which carries the flextable availability
   # guard, and that guard must fire before the officer check and before
@@ -581,21 +574,19 @@
     return(ft)
   }
   .spicy_require("officer", "Output `\"word\"`")
-  chunk <- if (is.null(props)) {
-    flextable::as_chunk(title)
-  } else {
-    flextable::as_chunk(title, props = props)
-  }
+  chunk <- flextable::as_chunk(title)
   flextable::set_caption(
     ft,
     caption = flextable::as_paragraph(chunk),
     # The label and its colon in the language of the table ("Tableau 3 : ").
+    # The label in the font of the title, that of the flextable defaults.
     autonum = officer::run_autonum(
       seq_id = "tab",
       pre_label = spicy_str("caption_word_table"),
-      post_label = spicy_str("caption_word_sep")
+      post_label = spicy_str("caption_word_sep"),
+      prop = flextable::fp_text_default()
     ),
-    align_with_table = FALSE,
+    align_with_table = TRUE,
     fp_p = officer::fp_par(text.align = "left", padding.bottom = 6)
   )
 }
@@ -689,10 +680,11 @@
       flextable::save_as_docx(ft, path = word_path)
     }
   } else {
+    # The alignment of the table is that of the flextable defaults, as
+    # in `save_as_docx()` above.
     doc <- flextable::body_add_flextable(
       .spicy_word_doc(word_template, word_path, word_append, call = call),
-      value = ft,
-      align = "center"
+      value = ft
     )
     if (.spicy_writes()) {
       print(doc, target = word_path)
@@ -719,14 +711,11 @@
 #     `padding-bottom: 0pt` and sits flush against the table's top
 #     border. 6pt gives a comfortable APA-style gap.
 #
-# `props` is the caption's text formatting: pass it when the builder
-# pins a font for the whole table (`table_regression()` does, so its
-# caption must match), leave NULL to inherit the table default (the
-# descriptive builders force no font). `flextable::font(part = "all")`
-# does NOT reach the caption, hence the explicit chunk properties.
+# No builder forces a font: the caption takes that of the flextable
+# defaults, as the table does.
 #
 # `title = NULL` / "" returns the table untouched.
-.spicy_ft_html_caption <- function(ft, title, props = NULL) {
+.spicy_ft_html_caption <- function(ft, title) {
   # Forced first: `ft` may be the builder call itself, which carries the
   # flextable availability guard. Left lazy, `flextable::as_chunk()`
   # below would run first, and a user without flextable would get R's
@@ -735,16 +724,133 @@
   if (is.null(title) || !nzchar(title)) {
     return(ft)
   }
-  chunk <- if (is.null(props)) {
-    flextable::as_chunk(title)
-  } else {
-    flextable::as_chunk(title, props = props)
-  }
+  chunk <- flextable::as_chunk(title)
   flextable::set_caption(
     ft,
     caption = flextable::as_paragraph(chunk),
     align_with_table = FALSE,
     fp_p = officer::fp_par(text.align = "left", padding.bottom = 6)
+  )
+}
+
+# Quarto and the caption of a flextable. In Word, Typst and LaTeX,
+# flextable leaves the caption to Quarto, which writes it from the
+# `tbl-cap` option of the block: the title set by `set_caption()` is
+# dropped. Without `tbl-cap`, the title of a spicy table was lost in
+# those three formats and kept in HTML. `knit_print.spicy_flextable()`
+# writes it itself, as a paragraph above the table, unnumbered (a number
+# is Quarto's, given to a block labelled `tbl-`, which comes with its
+# own caption). With `tbl-cap`, the caption is Quarto's in every format,
+# HTML included, where the title would have been a second caption.
+.spicy_quarto_tbl_cap <- function() {
+  !is.null(knitr::opts_current$get("tbl-cap"))
+}
+
+# Quarto sets a block labelled `tbl-`, or captioned, in a table of its
+# own in Word, the table of spicy in its cell. Word requires a table
+# cell to end with a paragraph, and the cell Quarto writes ended with the
+# table of flextable, a raw block it does not look into: Word refused to
+# open the document (flextable 0.10.5, Quarto 1.11.9). An empty
+# paragraph of one point closes the cell.
+.spicy_quarto_tbl_float <- function() {
+  label <- knitr::opts_current$get("label")
+  .spicy_quarto_tbl_cap() ||
+    (is.character(label) && length(label) == 1L && startsWith(label, "tbl-"))
+}
+
+.SPICY_OPENXML_CELL_END <- paste0(
+  "\n\n```{=openxml}\n<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" ",
+  "w:line=\"20\" w:lineRule=\"exact\"/><w:rPr><w:sz w:val=\"2\"/>",
+  "<w:szCs w:val=\"2\"/></w:rPr></w:pPr></w:p>\n```\n"
+)
+
+# The title of a flextable, with the font and the size of its caption
+# (those of the flextable defaults when the table was built) and the
+# alignment of the table, which the caption follows, or NULL.
+# A caption flextable does not store as a data frame of chunks is left
+# alone: the table then prints as flextable prints it.
+.spicy_ft_caption_text <- function(ft) {
+  v <- ft$caption$value
+  if (
+    !is.data.frame(v) ||
+      !all(c("txt", "font.family", "font.size") %in% names(v))
+  ) {
+    return(NULL)
+  }
+  txt <- paste(v$txt[!is.na(v$txt)], collapse = "")
+  if (!nzchar(txt)) {
+    return(NULL)
+  }
+  align <- ft$properties$align
+  if (
+    !(is.character(align) &&
+      length(align) == 1L &&
+      align %in% c("left", "center", "right"))
+  ) {
+    align <- "center"
+  }
+  list(
+    text = txt,
+    family = v$font.family[[1L]],
+    size = v$font.size[[1L]],
+    align = align
+  )
+}
+
+# The caption paragraph, as a raw block of the format, set above the
+# table and kept with it, aligned as the table: the "Table Caption" style
+# in Word.
+.spicy_ft_quarto_caption <- function(cap, to) {
+  if (identical(to, "docx")) {
+    esc <- function(s) {
+      s <- gsub("&", "&amp;", s, fixed = TRUE)
+      s <- gsub("<", "&lt;", s, fixed = TRUE)
+      s <- gsub(">", "&gt;", s, fixed = TRUE)
+      gsub("\"", "&quot;", s, fixed = TRUE)
+    }
+    family <- esc(cap$family)
+    size <- format(round(2 * cap$size))
+    return(paste0(
+      "```{=openxml}\n",
+      "<w:p><w:pPr><w:pStyle w:val=\"TableCaption\"/><w:keepNext/>",
+      sprintf("<w:jc w:val=\"%s\"/>", cap$align),
+      "<w:spacing w:before=\"0\" w:after=\"120\"/>",
+      "</w:pPr><w:r><w:rPr>",
+      sprintf(
+        "<w:rFonts w:ascii=\"%1$s\" w:hAnsi=\"%1$s\" w:eastAsia=\"%1$s\" w:cs=\"%1$s\"/>",
+        family
+      ),
+      "<w:i w:val=\"false\"/>",
+      sprintf("<w:sz w:val=\"%1$s\"/><w:szCs w:val=\"%1$s\"/>", size),
+      "</w:rPr><w:t xml:space=\"preserve\">",
+      esc(cap$text),
+      "</w:t></w:r></w:p>\n```\n\n"
+    ))
+  }
+  if (identical(to, "typst")) {
+    # No `sticky: true`, which would keep the caption on the page of the
+    # table: it came with Typst 0.12 (Quarto 1.6), an older Typst refuses
+    # the argument, and Quarto tells knitr its major version only.
+    family <- gsub("([\\\\\"])", "\\\\\\1", cap$family)
+    return(paste0(
+      "```{=typst}\n#block(width: 100%, below: 0.6em)[",
+      sprintf("#set align(%s)\n", cap$align),
+      sprintf("#text(font: \"%s\", size: %spt)[", family, format(cap$size)),
+      .spicy_typst_escape(cap$text),
+      "]]\n```\n\n"
+    ))
+  }
+  set <- switch(
+    cap$align,
+    center = "\\centering ",
+    right = "\\raggedleft ",
+    "\\noindent{}"
+  )
+  paste0(
+    "```{=latex}\n\\par{",
+    set,
+    .spicy_latex_unicode(.spicy_latex_escape(cap$text)),
+    "\\par}\\nopagebreak\n```\n\n"
   )
 }
 

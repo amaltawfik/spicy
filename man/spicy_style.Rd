@@ -352,6 +352,15 @@ reported to exact numbers to 2 digits past the decimal point,
 regardless of statistical significance. For values lower than
 .01, present the P value to 3 digits. Express any values lower
 than .001 as P<.001."
+\item the leading zero dropped on p-values only: an association
+measure, its interval and the probability of direction keep it
+(\code{0.21 [0.15, 0.27]}) -- the \emph{AMA Manual of Style}, 11th edition
+(2020), section 18.7.1, p. 971: "Place a zero before the decimal
+point in numbers less than 1, except when expressing the 3 values
+related to probability: P, \eqn{\alpha}{alpha}, and
+\eqn{\beta}{beta}"; the other statistics that "may never equal
+1" keep it ("But: \eqn{\kappa}{kappa} = 0.87"). The rule holds
+under a comma: P = ,16 in French.
 \item no lead-in word before the note under the table
 (\code{note_label = ""}) -- the \emph{AMA Manual of Style}, 11th edition
 (2020), section 4.1.4.10, gives table footnotes none: a footnote

@@ -365,7 +365,7 @@
       col_meta[[measure_col]] <- list(
         token = "assoc",
         precision = as.integer(effect_size_digits),
-        p_style = .style_p_style_token(decimal_mark),
+        p_style = .style_bounded_style_token(decimal_mark),
         value_range = c(-1, 1),
         display_label = measure_label %||% measure_col
       )
@@ -392,7 +392,7 @@
           col_meta[[nm]] <- list(
             token = "assoc_ci",
             precision = as.integer(effect_size_digits),
-            p_style = .style_p_style_token(decimal_mark),
+            p_style = .style_bounded_style_token(decimal_mark),
             value_range = c(-1, 1),
             ci_role = if (identical(nm, ll)) "LL" else "UL",
             ci_pair = if (identical(nm, ll)) ul else ll,

@@ -112,7 +112,7 @@ test_that("smd = TRUE changes nothing but the column it adds", {
   )
   expect_identical(names(cat_on), c(names(cat_off), .CAT_KEY_SMD))
 
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   for (fam in c("continuous", "categorical")) {
     off <- if (fam == "continuous") {
       table_continuous(d, select = c(x, y), by = g, output = "flextable")
@@ -148,7 +148,7 @@ test_that("smd = TRUE changes nothing but the column it adds", {
 
 test_that("smd = TRUE adds exactly one column, headed SMD, on every engine", {
   skip_if_not_installed("MASS")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .smd_eng_data()
 
   ft_con_off <- table_continuous(

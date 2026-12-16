@@ -21,7 +21,7 @@
 # is read back from the written file with `officer::docx_summary()`.
 
 .wd_skip <- function() {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
 }
 

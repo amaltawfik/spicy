@@ -1487,6 +1487,9 @@
 #'   - `"excel"` (requires `openxlsx2`)
 #'   - `"clipboard"` (requires `clipr`)
 #'   - `"word"` (requires `flextable` and `officer`)
+#'
+#'   gt's Word output does not keep the layout of the table: for a
+#'   `.docx`, use `"word"`, or `"flextable"` in a document knitted to Word.
 #' @param indent_text Prefix used for modality labels in report table building.
 #'   Defaults to `"  "` (two spaces).
 #' @param indent_text_excel_clipboard Stronger indentation used in Excel and
@@ -2953,8 +2956,9 @@ table_categorical <- function(
     # The association measure is bounded, so it follows the same
     # leading-zero policy as a p-value: dropped under a decimal point,
     # kept under a comma mark or under a style that says so
-    # (`p_style = "standard"`).
-    s <- .strip_leading_zero(s, ".", .style_p_leading_zero(decimal_mark))
+    # (`p_style = "standard"`, or the AMA rule of "jama",
+    # `.style_bounded_leading_zero()`).
+    s <- .strip_leading_zero(s, ".", .style_bounded_leading_zero(decimal_mark))
     if (decimal_mark != ".") {
       s <- sub("\\.", decimal_mark, s)
     }

@@ -1201,7 +1201,7 @@ test_that("an interval label in a panel's header is ruled over its bounds", {
   expect_identical(ci, 4:5)
   rules <- attr(st, "header_rules")
   expect_identical(rules, list(list(row = lab_row, cols = ci, kind = "ci")))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   bw <- table_regression(
     models,
     exponentiate = TRUE,
@@ -2973,7 +2973,7 @@ test_that("a panel's merged fit statistics stay that panel's", {
   )
   expect_setequal(rows, fit_a)
 
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_stack(A = t_merged, B = t_glm, output = "flextable")
   spans <- ft$body$spans$rows
   expect_true(all(spans[fit_a, 2L] > 1L))

@@ -860,7 +860,7 @@ test_that("a file that cannot be written is refused with an actionable error", {
 
 test_that("a Word file that cannot be written is refused, appended or not", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   dir <- withr::local_tempdir()
   p <- file.path(dir, "t.docx")
@@ -995,7 +995,7 @@ test_that("the descriptive tables refuse an output file before any work", {
 
 test_that("a Word template that is not there is refused in the name of the call", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   dir <- withr::local_tempdir()
   p <- file.path(dir, "t.docx")

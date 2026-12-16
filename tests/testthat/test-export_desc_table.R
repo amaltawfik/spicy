@@ -160,7 +160,7 @@ test_that("the office engines indent the way each of them can", {
   keys <- c(.CON_KEY_VARIABLE, .CON_KEY_GROUP)
   # Flextable takes the prefix OFF and pads instead: one indentation,
   # and the one that survives docx.
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- export_desc_table(
     df,
     output = "flextable",

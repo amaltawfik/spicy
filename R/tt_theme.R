@@ -1510,8 +1510,14 @@
     # ends it outside the group of the note, so the note's lines kept the
     # leading of the document. `\endgraf` ends it inside, where the
     # `\par` of the key's argument would not be allowed.
+    # The note is set flush left, without hyphenation, as in the other
+    # outputs: justified in a column as narrow as a table, it stretched
+    # its spaces and split a word such as a variable name ("educa-tion").
+    # Both settings are read when the paragraph ends, hence `\endgraf`.
+    # `options(spicy.note_style = "none")` asks for no intervention: the
+    # note is then left as tinytable sets it.
     if (nzchar(size)) {
-      tex <- paste0(tex, "\\endgraf")
+      tex <- paste0(.SPICY_LATEX_RAGGED, tex, "\\endgraf")
     }
     s <- sub(key, paste0("note{}={", size, tex, "}"), s, fixed = TRUE)
   }
@@ -1519,6 +1525,11 @@
 }
 
 .spicy_latex_emph <- function(p) paste0("\\emph{", p, "}")
+
+# Flush left, no word split: the settings of a LaTeX table note.
+.SPICY_LATEX_RAGGED <- paste0(
+  "\\raggedright\\hyphenpenalty=10000\\exhyphenpenalty=10000\\relax "
+)
 
 # The non-ASCII characters spicy writes into a table that LaTeX cannot
 # set everywhere. Under xelatex and lualatex (the defaults of tinytable

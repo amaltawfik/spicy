@@ -137,7 +137,7 @@ test_that("show_columns reaches the engines", {
 # ============================================================================
 
 test_that("flextable renders the console body and pads the levels", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tbl <- .tor_tbl(bmi, select = c(sex, smoking))
   ft <- .tor_tbl(bmi, select = c(sex, smoking), output = "flextable")
   console <- attr(tbl, "display_df")
@@ -163,7 +163,7 @@ test_that("flextable renders the console body and pads the levels", {
 })
 
 test_that("the Word route writes a document with the console caption", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   f <- withr::local_tempfile(fileext = ".docx")
   out <- .tor_tbl(bmi, select = sex, output = "word", word_path = f)
@@ -249,7 +249,7 @@ test_that("the clipboard payload carries the title, the grid and the note", {
 })
 
 test_that("every engine agrees with the console on the numbers", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
   tbl <- .tor_tbl(bmi, select = c(sex, region), effect_size = "auto")

@@ -317,7 +317,11 @@ test_that("notes are subordinated by size, in black, by default", {
     "text(size: 0.9em, [#emph[Note.]",
     fixed = TRUE
   )
-  expect_match(.pt_latex(tt), "note{}={\\small \\emph{Note.}", fixed = TRUE)
+  expect_match(
+    .pt_latex(tt),
+    "note{}={\\small \\raggedright\\hyphenpenalty=10000\\exhyphenpenalty=10000\\relax \\emph{Note.}",
+    fixed = TRUE
+  )
   # Every family keeps tinytable's own <tfoot> cell: it is restyled in
   # place.
   cat_tt <- table_categorical(
@@ -576,7 +580,7 @@ test_that("a note that does not open with the prefix is left as typed", {
   )
   expect_match(
     .pt_latex(tt),
-    "note{}={\\small Source: a survey.\\endgraf}",
+    "note{}={\\small \\raggedright\\hyphenpenalty=10000\\exhyphenpenalty=10000\\relax Source: a survey.\\endgraf}",
     fixed = TRUE
   )
   expect_match(.pt_markdown(tt), "| Source: a survey.", fixed = TRUE)
@@ -1328,7 +1332,7 @@ test_that("the Typst source of the sample size of a continuous table by group", 
 
 test_that("the sentences of `note_add` come before the stars legend in Typst and Word", {
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- .pt_note_add_fit()
   add <- "Data: simulated for this example."
@@ -1542,7 +1546,7 @@ test_that("Typst and LaTeX print a negative statistic with the minus sign", {
 })
 
 test_that("Word takes the minus sign, Excel keeps the hyphen", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
   minus <- intToUtf8(0x2212)
@@ -1608,7 +1612,7 @@ test_that("the note rule leaves every hyphen that is not a sign", {
 })
 
 test_that("flextable sets the minus sign in the cells and the note", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("MASS")
   minus <- intToUtf8(0x2212)
   footer <- function(ft) {
@@ -2295,7 +2299,7 @@ test_that("save_tt() writes the PNG, and a long note does not widen it", {
 
 test_that("the source of `note_source` comes last in the general note in Typst and Word", {
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- .pt_note_add_fit()
   src <- "Source: simulated for this example."

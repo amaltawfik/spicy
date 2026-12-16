@@ -157,7 +157,7 @@ test_that(".spicy_ft_html_postprocess strips tfoot and injects the note div", {
 })
 
 test_that("knit_print.spicy_flextable embeds the note via the post-processor", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   ft <- table_regression(fit, output = "flextable", note = "Note. knit ft.")
   expect_identical(attr(ft, "spicy_note"), "Note. knit ft.")
@@ -173,7 +173,7 @@ test_that("knit_print.spicy_flextable embeds the note via the post-processor", {
 })
 
 test_that("print.spicy_flextable non-interactive delegates to NextMethod()", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   # Same guard as the gt sibling: the premise skips, it never fails.
   skip_if(interactive(), "needs a non-interactive session")
   fit <- lm(mpg ~ wt + cyl, data = mt)
@@ -206,7 +206,7 @@ test_that("print.spicy_flextable non-interactive delegates to NextMethod()", {
 })
 
 test_that("print.spicy_flextable interactive branch renders browsable HTML with the note", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("htmltools")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   ft <- table_regression(
@@ -238,7 +238,7 @@ test_that("print.spicy_flextable interactive branch renders browsable HTML with 
 })
 
 test_that("flextable footer accepts a custom note without the 'Note.' prefix", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   # A note NOT starting with "Note." hits the non-italic single-chunk arm:
   # a style with no lead-in leaves the typed note without one.
@@ -264,7 +264,8 @@ test_that("flextable footer accepts a custom note without the 'Note.' prefix", {
   expect_identical(foot_cell$txt, "Custom footer, no prefix.")
   # And it is NOT italicized -- i.e. the leading text was never treated as a
   # "Note." label, confirming the non-italic arm was taken.
-  expect_false(foot_cell$italic)
+  # Its italic is left to the footer (NA), as in the descriptive tables.
+  expect_false(isTRUE(foot_cell$italic))
 
   # Contrast: a "Note."-prefixed note takes the OTHER arm and italicizes only
   # the leading "Note." chunk, leaving the remainder in regular type. This pins
@@ -278,7 +279,7 @@ test_that("flextable footer accepts a custom note without the 'Note.' prefix", {
   expect_identical(nrow(prefixed_cell), 2L)
   expect_identical(prefixed_cell$txt[[1L]], "Note.")
   expect_true(prefixed_cell$italic[[1L]]) # "Note." italicized
-  expect_false(prefixed_cell$italic[[2L]]) # remainder in regular type
+  expect_false(isTRUE(prefixed_cell$italic[[2L]])) # remainder in regular type
 })
 
 
@@ -326,7 +327,7 @@ test_that("tinytable renders without a note (no-note finalize path)", {
 # ============================================================================
 
 test_that("output = 'word' renders from a user-supplied template", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   tmpl <- tempfile(fileext = ".docx")
@@ -347,7 +348,7 @@ test_that("output = 'word' renders from a user-supplied template", {
 })
 
 test_that("output = 'word' errors when the template file does not exist", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt, data = mt)
   expect_error(
@@ -363,7 +364,7 @@ test_that("output = 'word' errors when the template file does not exist", {
 
 # Phase 3 matrix – rd-core:word-template-honoured
 test_that("word template page setup is honored and caption is style-tagged", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt + cyl, data = mt)
   tmpl <- tempfile(fileext = ".docx")
@@ -511,7 +512,7 @@ test_that("output_excel() also aborts on a NULL excel_path (is.null half of the 
 })
 
 test_that("output_word() aborts on an empty word_path (!nzchar half of the guard)", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt, data = mt)
   rendered <- table_regression(fit)
@@ -529,7 +530,7 @@ test_that("output_word() aborts on an empty word_path (!nzchar half of the guard
 })
 
 test_that("output_word() also aborts on a NULL word_path (is.null half of the guard)", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   fit <- lm(mpg ~ wt, data = mt)
   rendered <- table_regression(fit)

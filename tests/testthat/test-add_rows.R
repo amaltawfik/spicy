@@ -137,7 +137,7 @@ test_that("add_rows: data.frame has NA cells and keeps add_rows as given", {
 
 test_that("add_rows: the rich engines print the cells", {
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   # The engines pad a cell with figure spaces to align it.
   bare <- function(x) gsub("[^[:alnum:]]", "", x)

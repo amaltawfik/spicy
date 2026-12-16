@@ -1407,7 +1407,7 @@ test_that("the automatic note opens with \"Note.\" once, a typed note under it t
 
 test_that("the engines set the \"Note.\" of a note in italics, typed or not", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
   chunks <- .mr_farm_tbl(output = "flextable")$footer$content$data[[1L, 1L]]
@@ -2077,14 +2077,14 @@ test_that("gt renders the rows of none_row", {
 
 test_that("flextable renders the rows of none_row", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- .mr_none_tbl(base = "all", output = "flextable")
   expect_true(.mr_none_order(ft$body$dataset[[1L]]))
 })
 
 test_that("word renders the rows of none_row", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   docx <- tempfile(fileext = ".docx")
   on.exit(unlink(docx), add = TRUE)
@@ -2537,7 +2537,7 @@ test_that("p_value = FALSE removes the test from every rendered engine", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("clipr")
@@ -2598,7 +2598,7 @@ test_that("the engines render the tested table, title and note included", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tt <- .mr_farm_tbl(output = "tinytable")
   expect_identical(ncol(tt@data), 14L)
   g <- .mr_farm_tbl(output = "gt")

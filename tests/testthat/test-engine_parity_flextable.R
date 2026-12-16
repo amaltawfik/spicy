@@ -79,7 +79,7 @@
 # ---- header structure -----------------------------------------------------
 
 test_that("a table with no CI column rules its header like one with", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   m2 <- stats::glm(
@@ -101,7 +101,7 @@ test_that("a table with no CI column rules its header like one with", {
 })
 
 test_that("a single-model table with no CI has one header row", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   rows <- .pf_thead(.pf_html(table_regression(
@@ -114,7 +114,7 @@ test_that("a single-model table with no CI has one header row", {
 })
 
 test_that("the CI header keeps its spanner row and its LL/UL row", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   rows <- .pf_thead(.pf_html(table_regression(
@@ -138,7 +138,7 @@ test_that("the CI header keeps its spanner row and its LL/UL row", {
 })
 
 test_that("the CI spanner is a real merge, in the object and the .docx", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   ft <- table_regression(
     stats::lm(mpg ~ wt + hp, data = mtcars),
@@ -168,7 +168,7 @@ test_that("the CI spanner is a real merge, in the object and the .docx", {
 })
 
 test_that("a header cell never straddles two models", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   m2 <- stats::lm(wellbeing_score ~ age + educ, data = d)
@@ -193,7 +193,7 @@ test_that("a header cell never straddles two models", {
 # ---- separators -----------------------------------------------------------
 
 test_that("every console separator is drawn, not only the first", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("MASS")
   d <- .pf_data()
   fit <- MASS::polr(srh ~ age + sex, data = d, Hess = TRUE)
@@ -210,7 +210,7 @@ test_that("every console separator is drawn, not only the first", {
 })
 
 test_that("a one-way continuous table draws no inter-variable rule", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   # Decision 37: a one-way block is a single row, so the rule between
   # blocks carries no information and is drawn nowhere -- the engines
@@ -231,7 +231,7 @@ test_that("a one-way continuous table draws no inter-variable rule", {
 })
 
 test_that("the survey twin follows the same one-way rule policy", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("survey")
   data(api, package = "survey", envir = environment())
   des <- survey::svydesign(
@@ -259,7 +259,7 @@ test_that("the survey twin follows the same one-way rule policy", {
 # ---- captions -------------------------------------------------------------
 
 test_that("the descriptive families carry their title as an HTML caption", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   expect_identical(
     .pf_caption(.pf_html(table_categorical(
@@ -311,7 +311,7 @@ test_that("the descriptive families carry their title as an HTML caption", {
 })
 
 test_that("every flextable scrolls within its frame in HTML", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   m2 <- stats::lm(wellbeing_score ~ age + sex + bmi, data = d)
@@ -354,7 +354,7 @@ test_that("every flextable scrolls within its frame in HTML", {
 })
 
 test_that("a flextable without the scroll option is returned as built", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- flextable::flextable(head(datasets::cars))
   # A flextable older than 0.8.3 does not know `opts_html$scroll`.
   real <- flextable::set_table_properties
@@ -375,7 +375,7 @@ test_that("a flextable without the scroll option is returned as built", {
 })
 
 test_that("the caption is the title the console prints, in the table font", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   html <- .pf_html(table_regression(m1, output = "flextable"))
@@ -392,7 +392,7 @@ test_that("the caption is the title the console prints, in the table font", {
 # ---- indentation ----------------------------------------------------------
 
 test_that("descriptive level rows are indented once, by the engine", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   for (ft in list(
     table_categorical(d, select = c("sex", "smoking"), output = "flextable"),
@@ -417,7 +417,7 @@ test_that("descriptive level rows are indented once, by the engine", {
 # ---- HTML post-processing -------------------------------------------------
 
 test_that("the header CSS cannot erase the rule of a single header row", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)
   ft <- table_regression(
@@ -450,7 +450,7 @@ test_that("the header CSS cannot erase the rule of a single header row", {
 # ---- the Word deliverable rides on the same builder -----------------------
 
 test_that("no empty header row reaches the .docx either", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   d <- .pf_data()
   m1 <- stats::lm(wellbeing_score ~ age + sex, data = d)

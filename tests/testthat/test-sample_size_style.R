@@ -77,7 +77,7 @@ engine_texts <- function(build) {
 skip_engines <- function() {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("clipr")

@@ -127,7 +127,8 @@ with borders and alignment pre-applied, use
 \item{word_path}{File path for \code{output = "word"}, ending in
 \code{".docx"}, in a directory that exists. Default
 \code{NULL} (required when \code{output = "word"}). The Word table inherits
-the flextable styling (Calibri font, APA borders, decimal-aligned
+the flextable styling (the font of
+\code{flextable::set_flextable_defaults()}, APA borders, decimal-aligned
 numerics) and adds Word-specific features: an auto-numbered
 caption ("Table 1: ...", "Table 2: ...") via Word's \code{SEQ}
 field so multiple \code{table_regression()} calls in one document

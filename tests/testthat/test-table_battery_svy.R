@@ -1127,7 +1127,7 @@ test_that("gt, tinytable and flextable receive the cells of the typed view", {
   skip_on_cran()
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   des <- .bsvy_api("clus1")
   items <- .BSVY_ITEMS
   shown <- attr(table_battery_svy(des, items, by = stype), "display_df")
@@ -1154,7 +1154,7 @@ test_that("Excel and Word read back the table", {
   skip_on_cran()
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("officer")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   xlsx <- tempfile(fileext = ".xlsx")
   docx <- tempfile(fileext = ".docx")
   on.exit(unlink(c(xlsx, docx)), add = TRUE)

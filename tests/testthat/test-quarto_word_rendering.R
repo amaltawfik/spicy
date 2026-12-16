@@ -21,7 +21,7 @@
 
 
 test_that("docx target: spicy_flextable delegates to native openxml", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(.fit_qw(), output = "flextable")
   out <- .with_pandoc_to("docx", knitr::knit_print(ft))
   s <- paste(as.character(out), collapse = "")
@@ -76,7 +76,7 @@ test_that("docx target: a descriptive gt gains the note at knit time", {
 })
 
 test_that("HTML target keeps the styled-note post-processing", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   ft <- table_regression(.fit_qw(), output = "flextable")
   gtb <- table_regression(.fit_qw(), output = "gt")
@@ -99,7 +99,7 @@ test_that("HTML target keeps the styled-note post-processing", {
 test_that("docx target: table_continuous_lm flextable renders too", {
   # The class tags are shared, so the shared knit_print fix must cover
   # the TCLM rich path as well.
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tcl <- table_continuous_lm(
     sochealth,
     select = wellbeing_score,
@@ -114,7 +114,7 @@ test_that("docx target: table_continuous_lm flextable renders too", {
 
 
 test_that("as_flextable() returns the clean engine object, note intact", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(.fit_qw(), output = "flextable")
   clean <- flextable::as_flextable(ft)
   expect_s3_class(clean, "flextable")
@@ -134,7 +134,7 @@ test_that("end-to-end: rmarkdown -> Word document contains the table", {
   # Rmd to docx and assert the table cells AND the note text are in
   # the document body.
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("rmarkdown")
   skip_if(!rmarkdown::pandoc_available("2.0"), "pandoc >= 2.0 not available")
 
@@ -184,7 +184,7 @@ test_that("end-to-end: rmarkdown -> Word document contains the table", {
 # Phase 3 matrix – vignettes-news:rich-outputs-word-ppt-pdf (lot T4)
 
 test_that("pptx target: spicy_flextable delegates to native openxml", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(.fit_qw(), output = "flextable")
   out <- .with_pandoc_to("pptx", knitr::knit_print(ft))
   s <- paste(as.character(out), collapse = "")
@@ -196,7 +196,7 @@ test_that("pptx target: spicy_flextable delegates to native openxml", {
 })
 
 test_that("latex target: spicy_flextable delegates to native LaTeX", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(.fit_qw(), output = "flextable")
   out <- suppressWarnings(.with_pandoc_to("latex", knitr::knit_print(ft)))
   s <- paste(as.character(out), collapse = "")
@@ -480,7 +480,7 @@ test_that("the pandoc escape takes the list marker off a cell", {
 })
 
 test_that("latex target: the flextable LaTeX keeps no character pdflatex refuses", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   withr::local_options(spicy.language = "fr")
   ft <- table_regression(
     .fit_qw(),

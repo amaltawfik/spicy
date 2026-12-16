@@ -252,7 +252,7 @@ test_that("the rich engines carry the grouped, aligned counts", {
   d$g[1:12] <- "c"
   fit <- lm(y ~ z, data = d)
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   gt_tab <- table_categorical(d, g, style = comma, output = "gt")
   gt_n <- gt_tab[["_data"]]$n

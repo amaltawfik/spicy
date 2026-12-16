@@ -202,7 +202,7 @@ test_that("table_continuous_lm gt output with ci = FALSE omits the CI spanner", 
 # ---- word exporter: missing 'officer' guard --------------------------------
 
 test_that("export_continuous_lm_table word output aborts when officer is absent", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   # Mock requireNamespace so flextable is available but officer is not;
   # the abort fires before any officer code runs, so no recursion.
   local_mocked_bindings(

@@ -733,13 +733,26 @@
 #'     `(model_id, term, estimate_type)`, with broom's column names.
 #'   \item `"tinytable"` / `"gt"` / `"flextable"` -- rich-format
 #'     HTML / Word / PDF tables (require the corresponding
-#'     Suggests package). In a PDF, a `"flextable"` table wider than
+#'     Suggests package). In a Quarto document, the title of a
+#'     `"flextable"` table is set above it, unnumbered, when the block
+#'     has no `tbl-cap` option; a `tbl-cap` replaces it. In a PDF, a
+#'     `"flextable"` table wider than
 #'     the page can be fitted with `flextable::fit_to_width()`. In
 #'     Typst, a `"tinytable"` table that has a note and is wider than
 #'     the text block narrows its label columns first and never sets
 #'     a column narrower than its numbers. As a last resort it
 #'     hyphenates its headers, and when even that does not fit it runs
-#'     past the right margin, without a warning.
+#'     past the right margin, without a warning. A `"tinytable"` table
+#'     taller than the page stays in one block and runs off its bottom,
+#'     as tinytable sets it by default. To let it continue on the next
+#'     page with its header repeated, set
+#'     `options(tinytable_typst_multipage = TRUE)` for Typst, or
+#'     `options(tinytable_latex_multipage = TRUE,
+#'     tinytable_latex_rowhead = 1)` for LaTeX (`rowhead` is the number
+#'     of header rows repeated), in the setup chunk of the document.
+#'     gt's Word output does not keep the layout of the table: for a
+#'     `.docx`, use `"word"`, or `"flextable"` in a document knitted to
+#'     Word.
 #'   \item `"excel"` -- writes to `excel_path` via
 #'     `openxlsx2::wb_save()` and returns the path invisibly.
 #'   \item `"word"` -- writes to `word_path` via
@@ -1770,7 +1783,9 @@
 #'   names); `"tinytable"` / `"gt"` / `"flextable"` (rich-format
 #'   tables); `"excel"` (writes to `excel_path`); `"clipboard"`
 #'   (copies to system clipboard); `"word"` (writes flextable to
-#'   `word_path`).
+#'   `word_path`). gt's Word output does not keep the layout of the
+#'   table: for a `.docx`, use `"word"`, or `"flextable"` in a document
+#'   knitted to Word.
 #' @param excel_path File path for `output = "excel"`, ending in
 #'   `".xlsx"`, in a directory that exists. Default `NULL` (required when
 #'   `output = "excel"`). A file already at that path is replaced, unless
@@ -1808,7 +1823,8 @@
 #' @param word_path File path for `output = "word"`, ending in
 #'   `".docx"`, in a directory that exists. Default
 #'   `NULL` (required when `output = "word"`). The Word table inherits
-#'   the flextable styling (Calibri font, APA borders, decimal-aligned
+#'   the flextable styling (the font of
+#'   `flextable::set_flextable_defaults()`, APA borders, decimal-aligned
 #'   numerics) and adds Word-specific features: an auto-numbered
 #'   caption ("Table 1: ...", "Table 2: ...") via Word's `SEQ`
 #'   field so multiple `table_regression()` calls in one document

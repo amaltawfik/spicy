@@ -1569,7 +1569,7 @@ test_that("the screen renders through the rich engines", {
   skip_on_cran()
   # rd-uv-estimands:value-same-output-contract (engine half)
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .uv_soc()
   tt <- table_regression_uv(
     d,

@@ -843,7 +843,7 @@ test_that("the Type III cells and note reach the rich outputs, in English and Fr
       note,
       fixed = TRUE
     )
-    skip_if_not_installed("flextable")
+    skip_if_not_installed("flextable", "0.9.10")
     ft <- .pt_tr(f, show_columns = sc, output = "flextable")
     expect_identical(row_cell(ft$body$dataset, hdr), want)
     foot <- unlist(lapply(ft$footer$content$data, function(p) {

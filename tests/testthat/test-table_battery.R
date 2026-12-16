@@ -1122,7 +1122,7 @@ test_that("gt, tinytable and flextable receive the cells of the typed view", {
   skip_on_cran()
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   shown <- attr(.bat_tbl(by = sex), "display_df")
   g <- .bat_tbl(by = sex, output = "gt")
   expect_identical(names(g[["_data"]]), names(shown))
@@ -1148,7 +1148,7 @@ test_that("Excel and Word read back the table", {
   skip_on_cran()
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("officer")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   xlsx <- tempfile(fileext = ".xlsx")
   docx <- tempfile(fileext = ".docx")
   on.exit(unlink(c(xlsx, docx)), add = TRUE)
@@ -1520,7 +1520,7 @@ test_that("percent_base = \"valid\": the machine outputs, the note and inline()"
 test_that("percent_base = \"valid\": the rich outputs write the count as a whole number", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   d <- .bat_pb_40()
   tt <- table_battery(d, c(q1, q2), drop_na = FALSE, output = "tinytable")
@@ -1587,7 +1587,7 @@ test_that("the console heads the groups of `by` above their columns", {
 
 test_that("every engine keeps the statistic under a group of one column", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
   skip_if_not_installed("openxlsx2")
@@ -1973,7 +1973,7 @@ test_that("codes that read two ways are an error that names the items", {
 
 test_that("every engine shows the short headers", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
   skip_if_not_installed("openxlsx2")

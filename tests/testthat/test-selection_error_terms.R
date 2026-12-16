@@ -372,7 +372,7 @@ test_that("the error terms reach every output", {
   ))))
   skip_if_not_installed("tinytable")
   expect_true(hit(table_regression(fit, output = "tinytable")@data))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   expect_true(hit(table_regression(fit, output = "flextable")$body$dataset))
   skip_if_not_installed("openxlsx2")
   xl <- withr::local_tempfile(fileext = ".xlsx")

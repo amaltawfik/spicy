@@ -964,7 +964,7 @@ test_that("the rendering engines and the files", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   d <- .osvy_design("clus1")
   run <- function(...) {

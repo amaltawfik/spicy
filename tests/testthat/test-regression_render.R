@@ -390,7 +390,7 @@ test_that("column_labels replaces the header of its token in every engine", {
   expect_true(all(
     c("Odds ratio", "95% interval") %in% unlist(g[["_spanners"]]$spanner_label)
   ))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(
     fit,
     exponentiate = TRUE,

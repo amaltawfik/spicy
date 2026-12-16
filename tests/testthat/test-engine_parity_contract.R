@@ -585,7 +585,7 @@ test_that("the linear-model family carries its note on the gt object", {
 test_that("every rich engine sets the note lead-in in italics", {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
   for (lang in c("en", "fr")) {
@@ -622,7 +622,7 @@ test_that("every rich engine sets the note lead-in in italics", {
 test_that("a note with no lead-in word has no emphasis in any engine", {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
   empty <- c(

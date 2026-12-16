@@ -199,14 +199,14 @@
          Yes       │   131     21.7     118     20.8     0         0.0   
          (Missing) │    14               11              0               
       
-                     Total (n = 1200)           
-                     ────────────────           
-       Variable    │    n        %      p    φ  
-      ─────────────┼────────────────────────────
-       smoking     │                   .72  .01 
-         No        │   926     78.8             
-         Yes       │   249     21.2             
-         (Missing) │    25                      
+                     Total (n = 1200)            
+                     ────────────────            
+       Variable    │    n        %      p    φ   
+      ─────────────┼─────────────────────────────
+       smoking     │                   .72  0.01 
+         No        │   926     78.8              
+         Yes       │   249     21.2              
+         (Missing) │    25                       
       
       Abbreviation: φ, phi coefficient.
       N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.

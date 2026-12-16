@@ -1024,7 +1024,7 @@ test_that("gt, flextable, Word and the clipboard print the same column", {
     c("Variable", "B", "F")
   )
   expect_identical(.pf_engine_cell(g[["_data"]], "wt", 3L), "18.08 (1, 28)")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- build("flextable")
   hdr <- ft$header$dataset
   expect_identical(unname(unlist(hdr[nrow(hdr), ])), c("Variable", "B", "F"))

@@ -2685,7 +2685,7 @@ test_that("table_continuous gt with p_value + statistic has both spanners", {
 
 test_that("table_continuous flextable output works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   out <- table_continuous(iris, select = c(Sepal.Length), output = "flextable")
   expect_s3_class(out, "flextable")
@@ -2693,7 +2693,7 @@ test_that("table_continuous flextable output works", {
 
 test_that("table_continuous flextable has 2-row header with CI spanner", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   out <- table_continuous(iris, select = c(Sepal.Length), output = "flextable")
   hdr <- out$header$dataset
@@ -2743,7 +2743,7 @@ test_that("table_continuous excel errors with empty path", {
 # ---- optional outputs: word ----
 
 test_that("table_continuous word output writes file", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   tmp <- tempfile(fileext = ".docx")
   on.exit(unlink(tmp), add = TRUE)
@@ -2758,7 +2758,7 @@ test_that("table_continuous word output writes file", {
 
 test_that("table_continuous word errors without path", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   expect_error(
     table_continuous(iris, select = c(Sepal.Length), output = "word"),
@@ -2768,7 +2768,7 @@ test_that("table_continuous word errors without path", {
 
 test_that("table_continuous word errors with empty path", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   expect_error(
     table_continuous(
@@ -2839,7 +2839,7 @@ test_that("table_continuous clipboard output can be exercised with a mocked writ
 
 test_that("table_continuous flextable with groups works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   out <- table_continuous(
     iris,
@@ -2867,7 +2867,7 @@ test_that("table_continuous excel with groups works", {
 
 test_that("table_continuous word with groups works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   tmp <- tempfile(fileext = ".docx")
   on.exit(unlink(tmp), add = TRUE)
@@ -3455,7 +3455,7 @@ test_that("table_continuous tinytable with effect_size works", {
 
 test_that("table_continuous flextable with effect_size works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   out <- table_continuous(
     iris,
     select = Sepal.Length,
@@ -3484,7 +3484,7 @@ test_that("table_continuous excel with effect_size works", {
 
 test_that("table_continuous word with effect_size works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   tmp <- tempfile(fileext = ".docx")
   on.exit(unlink(tmp), add = TRUE)
@@ -3698,7 +3698,7 @@ test_that("table_continuous gt with multiple variables has separator rows", {
 
 test_that("table_continuous flextable with multiple variables has separator rows", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   out <- table_continuous(
     iris,
@@ -4411,7 +4411,7 @@ test_that("ci = FALSE renders structurally without CI in tinytable / gt / flexta
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   expect_true(inherits(
     table_continuous(
       sleep,
@@ -4448,7 +4448,7 @@ test_that("ci = FALSE renders one header row in tinytable / gt / flextable", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   render <- function(output, grouped) {
     if (grouped) {
       table_continuous(sleep, extra, by = group, ci = FALSE, output = output)
@@ -4493,7 +4493,7 @@ test_that("show_n = FALSE renders structurally without n in tinytable / gt / fle
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   expect_true(inherits(
     table_continuous(
       sleep,
@@ -4529,7 +4529,7 @@ test_that("show_n = FALSE renders structurally without n in tinytable / gt / fle
 test_that("ci = FALSE / show_n = FALSE flow to excel and word", {
   skip_on_cran()
   skip_if_not_installed("openxlsx2")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   for (ci in c(TRUE, FALSE)) {
     for (sn in c(TRUE, FALSE)) {
@@ -4962,7 +4962,7 @@ test_that("table_continuous discloses dropped rows on the rich outputs", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("htmltools")
   d <- sochealth
   d$sex_na <- d$sex
@@ -5005,7 +5005,7 @@ test_that("table_continuous rich outputs carry the sample size alone when nothin
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   df <- data.frame(x = 1:6, g = rep(c("A", "B"), each = 3))
   # Without p-values there is no test to name either, and without the
   # interval columns no abbreviation to define: the note is the sample
@@ -5524,7 +5524,7 @@ test_that("an interval written before its statistic is an error", {
 
 test_that("every engine follows the written order of show_columns", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
   sc <- c("med", "m", "ci", "sd", "n")
   keys <- c("Mdn", "M", "95% CI LL", "95% CI UL", "SD", "n")
@@ -5802,7 +5802,7 @@ test_that("show_columns reaches every output engine with the same columns", {
   )
   expect_s4_class(tt, "tinytable")
 
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_continuous(
     d,
     select = c(skewed, age),
@@ -5973,7 +5973,7 @@ test_that("the coverage percentage follows decimal_mark (decision 27)", {
   expect_true("97.5% CI LL" %in% names(s$col_meta))
   expect_false(any(grepl("97,5", names(s$col_meta), fixed = TRUE)))
   # A real engine reads the same labels through `decimal_mark`.
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- suppressWarnings(table_continuous(
     d,
     select = age,
@@ -6886,7 +6886,7 @@ test_that("`note_labels` takes the named forms of `labels`, nothing else", {
 
 test_that("the Word header merges the CI spanner and no empty cell", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   path <- tempfile(fileext = ".docx")
   on.exit(unlink(path), add = TRUE)

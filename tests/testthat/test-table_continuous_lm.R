@@ -1126,7 +1126,7 @@ test_that("the console and every engine print the registry header, not the key",
 
   # 2. The two-row header builder: flextable / Word, Excel and the
   #    clipboard all print `hdrs$top` and `hdrs$bottom`.
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_continuous_lm(d, select = y, by = g, output = "flextable")
   hdr <- unlist(ft$header$dataset, use.names = FALSE)
   expect_true(any(grepl("<Variable>", hdr, fixed = TRUE)))
@@ -1244,7 +1244,7 @@ test_that("a categorical by decks its headers in the console, Typst, Word and th
   )
 
   # Word: the same two rows, each spanner merged over its columns.
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   docx <- withr::local_tempfile(fileext = ".docx")
   table_continuous_lm(
@@ -1436,7 +1436,7 @@ test_that("labels = TRUE with long group labels: each heads its own mean", {
   )
   # The data frame keeps both levels of the header in each name.
   expect_true(all(paste0("M (", c(a, b), ")") %in% names(as.data.frame(tbl))))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_continuous_lm(
     d,
     select = y,
@@ -1522,7 +1522,7 @@ test_that("table_continuous_lm export helper validates excel_path", {
 test_that("table_continuous_lm export helper validates word_path", {
   skip_on_cran()
   skip_if_not_installed("officer")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   expect_error(
     spicy:::export_continuous_lm_table(
       .export_lm_display_df(),
@@ -1602,7 +1602,7 @@ test_that("table_continuous_lm gt output includes a CI spanner", {
 
 test_that("table_continuous_lm flextable output works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
 
   out <- table_continuous_lm(
     sochealth,
@@ -1616,7 +1616,7 @@ test_that("table_continuous_lm flextable output works", {
 
 test_that("table_continuous_lm flextable has 2-row header with CI spanner", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
 
   out <- table_continuous_lm(
     sochealth,
@@ -1658,7 +1658,7 @@ test_that("table_continuous_lm excel output works", {
 
 test_that("table_continuous_lm word output works", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
 
   tmp <- tempfile(fileext = ".docx")
@@ -4631,7 +4631,7 @@ test_that("table_continuous_lm tinytable output respects align = 'center' / 'rig
 
 test_that("table_continuous_lm flextable output is rendered (decimal default)", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   out <- table_continuous_lm(
     sochealth,
     select = wellbeing_score,
@@ -4643,7 +4643,7 @@ test_that("table_continuous_lm flextable output is rendered (decimal default)", 
 
 test_that("table_continuous_lm flextable output respects align = 'center' / 'right'", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   for (al in c("center", "right")) {
     out <- table_continuous_lm(
       sochealth,
@@ -4658,7 +4658,7 @@ test_that("table_continuous_lm flextable output respects align = 'center' / 'rig
 
 test_that("table_continuous_lm word output writes a docx file", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   tmp <- tempfile(fileext = ".docx")
   on.exit(unlink(tmp), add = TRUE)
@@ -4675,7 +4675,7 @@ test_that("table_continuous_lm word output writes a docx file", {
 
 test_that("table_continuous_lm word output errors when word_path is missing", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   expect_error(
     table_continuous_lm(
@@ -6458,7 +6458,7 @@ test_that("a table with no spanner renders one header row in tinytable / gt / fl
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   # A numeric `by` without its interval: no spanner over any column.
   render <- function(output, ci = FALSE) {
     table_continuous_lm(sochealth, bmi, by = age, ci = ci, output = output)
@@ -7200,7 +7200,7 @@ test_that("the default object stores the title it prints", {
 
 test_that("the Word header merges the spanners and no empty cell", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   path <- tempfile(fileext = ".docx")
   on.exit(unlink(path), add = TRUE)

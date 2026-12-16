@@ -228,7 +228,7 @@ test_that("one-way gt output honors align = 'center' and 'right'", {
 # ---- flextable output ignores word_path (0.13.0, one word_path semantic) --
 
 test_that("one-way flextable output warns and does not write with word_path", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tmp <- tempfile(fileext = ".docx")
   on.exit(unlink(tmp), add = TRUE)
   expect_warning(
@@ -245,7 +245,7 @@ test_that("one-way flextable output warns and does not write with word_path", {
 })
 
 test_that("cross-tab flextable output warns and does not write with word_path", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tmp <- tempfile(fileext = ".docx")
   on.exit(unlink(tmp), add = TRUE)
   expect_warning(

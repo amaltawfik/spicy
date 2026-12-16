@@ -178,7 +178,7 @@ test_that("the Nakagawa R2 via performance checks its floor", {
 test_that("floors set at their call: word_append, paginate(), fp_text_lite()", {
   skip_on_cran()
   skip_if_not_installed("officer")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   at <- function(target, v) {
     function(pkg) {
       if (identical(pkg, target)) {
@@ -217,7 +217,17 @@ test_that("floors set at their call: word_append, paginate(), fp_text_lite()", {
     spicy_pkg_version = at("flextable", "0.9.0"),
     .package = "spicy"
   )
-  expect_match(conditionMessage(err), "flextable >= 0.9.1", fixed = TRUE)
+  expect_match(conditionMessage(err), "flextable >= 0.9.10", fixed = TRUE)
+  # The same floor on every flextable route, descriptive tables included.
+  err <- with_mocked_bindings(
+    expect_error(
+      table_continuous(mtcars, select = mpg, output = "flextable"),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = at("flextable", "0.9.9"),
+    .package = "spicy"
+  )
+  expect_match(conditionMessage(err), "flextable >= 0.9.10", fixed = TRUE)
   args <- list(
     display_df = data.frame(Variable = "x", M = "1"),
     output = "flextable",

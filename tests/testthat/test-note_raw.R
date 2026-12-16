@@ -305,7 +305,7 @@ test_that("the outputs with no markup print a raw note as typed", {
 })
 
 test_that("flextable and Excel print a raw note as typed", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   d <- .nr_data()
   raw <- "Raw #super[a] -1"
@@ -339,7 +339,7 @@ test_that("flextable and Excel print a raw note as typed", {
 
 test_that("table_regression: raw note in every route, marks nowhere", {
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .nr_data()
   fit <- stats::lm(y ~ g, data = d)
   r <- table_regression(fit, note_add = I("\\cite{k} 50%"))
@@ -425,7 +425,7 @@ test_that("no export with a `note` formal lets a mark reach any output", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("clipr")
   skip_if_not_installed("survey")

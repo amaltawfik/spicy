@@ -1257,7 +1257,7 @@ test_that("the rich engines render the blocks", {
   }
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tt <- oc("tinytable")
   expect_s4_class(tt, "tinytable")
   expect_true(any(grepl("bmi", unlist(tt@data), fixed = TRUE)))
@@ -1299,7 +1299,7 @@ test_that("every engine heads the first column Outcome", {
   expect_match(clip, "\nOutcome\t", fixed = TRUE)
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   # Without an interval the header is one row; with one, the label sits
   # on the row above the bounds.

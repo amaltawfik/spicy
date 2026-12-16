@@ -153,7 +153,7 @@ test_that("the partial_p cell is the same in every output", {
   skip_if_not_installed("car")
   skip_if_not_installed("gt")
   skip_if_not_installed("tinytable")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   d <- .pp_data()
   fit <- lm(mpg ~ cyl + wt + gear, data = d)

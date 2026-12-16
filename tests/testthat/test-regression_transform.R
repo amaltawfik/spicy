@@ -732,7 +732,7 @@ test_that("order renders the same rows in every engine", {
   before(first_col(table_regression(fit, order = "hp", output = "gt")[[
     "_data"
   ]][[1L]]))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   before(first_col(
     table_regression(fit, order = "hp", output = "flextable")$body$dataset[[1L]]
   ))
@@ -905,7 +905,7 @@ test_that("p_adj shows the adjusted p beside the raw one in every engine", {
   expect_identical(tt@names, c("Variable", "B", "p", "p adj."))
   expect_identical(digits_of(tt@data[[3]][3:4]), c(".244", ".255"))
   expect_identical(digits_of(tt@data[[4]][3:4]), c(".488", ".488"))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(
     fit,
     p_adjust = "holm",

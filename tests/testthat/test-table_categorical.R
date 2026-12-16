@@ -634,7 +634,7 @@ test_that("table_categorical returns one-way rendered objects when requested", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("clipr")
@@ -1297,7 +1297,7 @@ test_that("the note defines LL and UL only where the bounds head columns", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   skip_if_not_installed("clipr")
   clip <- NULL
@@ -1780,7 +1780,7 @@ test_that("table_categorical include_total = FALSE omits Total column", {
 
 test_that("table_categorical returns flextable object when requested", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- table_categorical(
     sochealth,
     "smoking",
@@ -1792,7 +1792,7 @@ test_that("table_categorical returns flextable object when requested", {
 
 test_that("table_categorical grouped word and clipboard outputs work", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("clipr")
 
@@ -1836,7 +1836,7 @@ test_that("table_categorical grouped word and clipboard outputs work", {
 
 test_that("table_categorical requires file paths for word and excel outputs", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
 
@@ -2810,7 +2810,7 @@ test_that("align = 'center' / 'right' all render gt + tinytable", {
 
 test_that("align = 'decimal' / 'center' / 'right' all render flextable", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   for (a in c("decimal", "center", "right")) {
     expect_s3_class(
       table_categorical(
@@ -2836,7 +2836,7 @@ test_that("align = 'decimal' / 'center' / 'right' all render flextable", {
 
 test_that("align flows to word output (cross-tab + oneway)", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   for (a in c("decimal", "center")) {
     tmp <- tempfile(fileext = ".docx")
@@ -3808,7 +3808,7 @@ test_that("two variables showing one label keep a block each", {
     inline(plain, physical_activity, column = "p")
   )
 
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- build(by = sex, labels = same, output = "flextable")
   expect_identical(sum(ft$body$dataset[[1L]] == "Same"), 2L)
 })
@@ -5577,7 +5577,7 @@ test_that("the missing disclosure reaches gt, one-way and by", {
 
 test_that("the missing disclosure reaches flextable, one-way and by", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("htmltools")
   d <- sochealth
   d$sex_na <- d$sex
@@ -5920,7 +5920,7 @@ test_that("p_adjust needs `by`, and validates its method", {
 test_that("p_adjust: the note reaches the gt and flextable engines", {
   skip_on_cran()
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   note <- "Adjusted for 3 tests (Benjamini-Hochberg method)."
   g <- table_categorical(
     mtcars,
@@ -6115,7 +6115,7 @@ test_that("p_value = FALSE removes the p column from every rendered engine", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   skip_if_not_installed("openxlsx2")
 
@@ -6257,7 +6257,7 @@ test_that("a descriptive table leaves the engines no statistic column", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   tt <- .pv_tbl(p_value = FALSE, assoc_measure = "none", output = "tinytable")
   expect_identical(ncol(tt@data), 7L)
@@ -8357,7 +8357,7 @@ test_that("the engines draw the rule above the Total row", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("openxlsx2")
   d <- .ss_data()
   build <- function(by, output, ...) {
@@ -8622,7 +8622,7 @@ test_that("factor_levels follows freq() for character and labelled columns", {
 
 test_that("the Word header merges the spanners and no empty cell", {
   skip_on_cran()
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   path <- tempfile(fileext = ".docx")
   on.exit(unlink(path), add = TRUE)

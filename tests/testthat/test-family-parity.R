@@ -2844,7 +2844,7 @@ test_that("a multiple-response table names each share by its base", {
 
 test_that("every file output of the family returns its path, invisibly", {
   skip_if_not_installed("openxlsx2")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   builders <- .fo_builders()
   svy <- requireNamespace("survey", quietly = TRUE) &&
@@ -3524,7 +3524,7 @@ test_that("the interval of an estimate states its level in every header", {
     output = "data.frame"
   ))
   expect_true(all(c("d", "es_ci_lower", "es_ci_upper") %in% names(lm_df)))
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   header <- function(ft) unlist(ft$header$dataset, use.names = FALSE)
   expect_true(
     "V [95% CI]" %in%
@@ -4792,7 +4792,7 @@ test_that("every table of the family keeps the title it prints as `title`", {
 
 test_that("every engine sets the stars legend on a line of its own", {
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("tinytable")
   fit <- stats::lm(mpg ~ wt + hp, data = mtcars)
   build <- function(o, ...) {

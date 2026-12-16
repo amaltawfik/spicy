@@ -817,8 +817,11 @@ build_structured_body <- function(
 
     # The leading-zero policy of bounded columns is spicy's APA drop
     # by default; a journal style may pin it to "standard".
-    p_style <- if (is_p_col || identical(token, "pd")) {
+    p_style <- if (is_p_col) {
       .style_p_style_token(decimal_mark)
+    } else if (identical(token, "pd")) {
+      # A probability, not a p-value: the AMA rule of "jama" keeps its zero.
+      .style_bounded_style_token(decimal_mark)
     } else {
       NULL
     }

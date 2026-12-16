@@ -278,6 +278,12 @@ build_ascii_table <- function(
   # regression string body, the padded body, and the descriptive
   # display frames.
   names(df)[is.na(names(df))] <- ""
+  if (.ascii_knit_latex()) {
+    parts <- .ascii_latex_parts(df, spanners, body_spanners)
+    df <- parts$x
+    spanners <- parts$spanners
+    body_spanners <- parts$body_spanners
+  }
 
   # The rows measured together (`width_groups`): one group, every row,
   # unless the caller gives several. Each row is laid out in the widths of
@@ -619,7 +625,94 @@ build_ascii_table <- function(
     out <- c(out, bottom_rule)
   }
 
-  paste(out, collapse = "\n")
+  .ascii_rules_for_latex(paste(out, collapse = "\n"))
+}
+
+# A console table printed in a document knitted to LaTeX (Quarto or R
+# Markdown to PDF) sits in a verbatim block, whose monospaced font has no
+# box-drawing glyphs: the rules disappeared and left the table without
+# lines. There they are drawn in ASCII, each glyph by one character, so
+# the columns keep their alignment. The console itself is unchanged.
+.ascii_rules_for_latex <- function(s) {
+  if (!.ascii_knit_latex()) {
+    return(s)
+  }
+  # One substitution per glyph: `chartr()` would read the hyphens of
+  # "--" as a range.
+  from <- c("\u2500", "\u254c", "\u2502", "\u253c", "\u2534")
+  to <- c("-", "-", "|", "+", "+")
+  for (i in seq_along(from)) {
+    s <- gsub(from[[i]], to[[i]], s, fixed = TRUE)
+  }
+  s
+}
+
+# Whether the table is being knitted to LaTeX.
+.ascii_knit_latex <- function() {
+  isTRUE(getOption("knitr.in.progress")) && isTRUE(knitr::is_latex_output())
+}
+
+# The other glyphs spicy writes that Latin Modern Mono, the monospaced
+# font of a Quarto or R Markdown PDF, lacks (read in the LaTeX log of a
+# render): the lowercase Greek letters of statistics, <= and >=, and the
+# narrow spaces. They are spelled in ASCII before the columns are
+# measured, so the table stays aligned. Delta, the superscript digits,
+# the minus sign, the multiplication sign and accented letters are in
+# the font and stay.
+.SPICY_LATEX_MONO_TEXT <- c(
+  "\u03b1" = "alpha",
+  "\u03b2" = "beta",
+  "\u03b3" = "gamma",
+  "\u03b4" = "delta",
+  "\u03b5" = "epsilon",
+  "\u03b6" = "zeta",
+  "\u03b7" = "eta",
+  "\u03b8" = "theta",
+  "\u03bb" = "lambda",
+  "\u03c1" = "rho",
+  "\u03c3" = "sigma",
+  "\u03c4" = "tau",
+  "\u03c6" = "phi",
+  "\u03c7" = "chi",
+  "\u03c9" = "omega",
+  "\u2264" = "<=",
+  "\u2265" = ">=",
+  "\u2007" = " ",
+  "\u2009" = " ",
+  "\u202f" = " "
+)
+
+.ascii_latex_text <- function(s) {
+  for (g in names(.SPICY_LATEX_MONO_TEXT)) {
+    s <- gsub(g, .SPICY_LATEX_MONO_TEXT[[g]], s, fixed = TRUE)
+  }
+  s
+}
+
+# The text of a console table knitted to LaTeX, in the glyphs of the
+# font: the cells, the headers and the group labels.
+.ascii_latex_parts <- function(x, spanners, body_spanners) {
+  x[] <- lapply(x, function(z) {
+    if (is.character(z)) .ascii_latex_text(z) else z
+  })
+  names(x) <- .ascii_latex_text(names(x))
+  if (length(spanners)) {
+    names(spanners) <- .ascii_latex_text(names(spanners))
+  }
+  body_spanners <- lapply(body_spanners, function(b) {
+    if (length(b$spans)) {
+      names(b$spans) <- .ascii_latex_text(names(b$spans))
+    }
+    # `text` is matched to the spans by name.
+    if (is.character(b$text)) {
+      b$text <- stats::setNames(
+        .ascii_latex_text(unname(b$text)),
+        .ascii_latex_text(names(b$text))
+      )
+    }
+    b
+  })
+  list(x = x, spanners = spanners, body_spanners = body_spanners)
 }
 
 ascii_table_widths <- function(df, padding) {
@@ -801,13 +894,93 @@ ascii_split_units <- function(spanners, body_spanners = NULL) {
   out
 }
 
+# The groups that `ascii_split_units()` merges, each as it was given:
+# its columns, and whether it is an interval, the two columns headed by
+# the lower and the upper limit (in the header row of `x` for a group
+# inside the body, in the names of `x` for a spanner at the top). A unit
+# too wide for the console is cut by them (`ascii_unit_pieces()`).
+ascii_split_parts <- function(spanners, body_spanners = NULL, x = NULL) {
+  bounds <- c(spicy_str("header_ci_ll"), spicy_str("header_ci_ul"))
+  is_interval <- function(labels) identical(unname(trimws(labels)), bounds)
+  top <- lapply(unname(spanners), function(cols) {
+    cols <- as.integer(cols)
+    list(cols = cols, interval = !is.null(x) && is_interval(names(x)[cols]))
+  })
+  body <- unlist(
+    lapply(body_spanners, function(b) {
+      if (!isTRUE(b$unit)) {
+        return(NULL)
+      }
+      lapply(unname(b$spans), function(cols) {
+        cols <- as.integer(cols)
+        # The group is drawn on its own blank row, the header of its
+        # columns on the next.
+        rows <- if (!is.null(x)) intersect(b$row + 0:1, seq_len(nrow(x)))
+        interval <- any(vapply(
+          rows,
+          function(r) {
+            is_interval(as.character(unlist(x[r, cols], use.names = FALSE)))
+          },
+          logical(1)
+        ))
+        list(cols = cols, interval = interval)
+      })
+    }),
+    recursive = FALSE
+  )
+  c(top, body)
+}
+
+# A unit too wide for the console, beside the sticky columns, is cut
+# first between the groups it was merged from, where no group straddles
+# the cut. A piece still too wide is cut inside its groups, an interval
+# kept whole; an interval alone too wide splits as single columns do.
+# `fits` says whether a set of columns fits beside the sticky ones.
+ascii_unit_pieces <- function(unit, parts, fits) {
+  cut <- function(cols, keep) {
+    open <- vapply(
+      seq_len(length(cols) - 1L),
+      function(i) {
+        !any(vapply(
+          keep,
+          function(p) all(cols[c(i, i + 1L)] %in% p$cols),
+          logical(1)
+        ))
+      },
+      logical(1)
+    )
+    unname(split(cols, cumsum(c(TRUE, open))))
+  }
+  parts <- Filter(function(p) all(p$cols %in% unit), parts)
+  out <- list()
+  for (piece in cut(unit, parts)) {
+    if (length(piece) == 1L || fits(piece)) {
+      out[[length(out) + 1L]] <- piece
+      next
+    }
+    intervals <- Filter(
+      function(p) isTRUE(p$interval) && all(p$cols %in% piece),
+      parts
+    )
+    for (sub in cut(piece, intervals)) {
+      out <- c(
+        out,
+        if (length(sub) > 1L && !fits(sub)) as.list(sub) else list(sub)
+      )
+    }
+  }
+  out
+}
+
 # `groups` (label -> columns, the spanners of `whole_spanners`) are laid
 # out as units: a panel takes a group whole, and the group's columns widen
 # to its label, unless the group alone is wider than the console, when its
 # columns split as single ones do. NULL lays out every column on its own.
 # `units` (default `groups`) are the groups a panel takes whole; passing
 # them without `groups` keeps a group together without widening its
-# columns to its label (`whole_spanners` FALSE or "fit").
+# columns to its label (`whole_spanners` FALSE or "fit"). `parts`, the
+# groups the units were merged from (`ascii_split_parts()`), set where a
+# unit too wide is cut.
 ascii_table_panels <- function(
   df,
   console_width,
@@ -817,7 +990,8 @@ ascii_table_panels <- function(
   sticky_cols,
   groups = NULL,
   width_groups = NULL,
-  units = groups
+  units = groups,
+  parts = NULL
 ) {
   cols <- seq_len(ncol(df))
   if (length(cols) <= 1L) {
@@ -877,7 +1051,12 @@ ascii_table_panels <- function(
       next
     }
     if (length(unit) > 1L && width_of(c(sticky_cols, unit)) > console_width) {
-      laid <- c(laid, as.list(unit))
+      laid <- c(
+        laid,
+        ascii_unit_pieces(unit, parts, function(u) {
+          width_of(c(sticky_cols, u)) <= console_width
+        })
+      )
     } else {
       laid[[length(laid) + 1L]] <- unit
     }
@@ -1120,6 +1299,14 @@ spicy_print_table <- function(
     }
     names(x) <- as.character(display_labels)
   }
+  # Knitted to LaTeX, the glyphs the font lacks are spelled out before
+  # the split by width measures the columns.
+  if (.ascii_knit_latex()) {
+    parts <- .ascii_latex_parts(x, spanners, body_spanners)
+    x <- parts$x
+    spanners <- parts$spanners
+    body_spanners <- parts$body_spanners
+  }
 
   panel_cols <- ascii_table_panels(
     x,
@@ -1130,7 +1317,8 @@ spicy_print_table <- function(
     sticky_cols = align_left_cols,
     groups = if (isTRUE(whole_spanners)) spanners,
     width_groups = width_groups,
-    units = ascii_split_units(spanners, body_spanners)
+    units = ascii_split_units(spanners, body_spanners),
+    parts = ascii_split_parts(spanners, body_spanners, x)
   )
 
   txt <- vapply(
@@ -1383,8 +1571,14 @@ spicy_print_table <- function(
   } else {
     identity # nocov
   }
+  # The title and the note in the glyphs of the font, under LaTeX.
+  latex <- .ascii_knit_latex()
   if (!is.null(title)) {
-    cat(style_grey(title), "\n\n", sep = "")
+    cat(
+      style_grey(if (latex) .ascii_latex_text(title) else title),
+      "\n\n",
+      sep = ""
+    )
   }
   cat(txt[1], "\n", sep = "")
   if (length(txt) > 1L) {
@@ -1393,7 +1587,12 @@ spicy_print_table <- function(
     }
   }
   if (!is.null(note)) {
-    cat("\n", style_grey(note), "\n", sep = "")
+    cat(
+      "\n",
+      style_grey(if (latex) .ascii_latex_text(note) else note),
+      "\n",
+      sep = ""
+    )
   }
 
   invisible(x)

@@ -441,7 +441,7 @@ test_that("gt output without a note keeps the spicy_gt class", {
 # ---- flextable ----
 
 test_that("flextable output adds the note footer and HTML note div", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("knitr")
   ft <- table_continuous_lm(
     sochealth,
@@ -480,7 +480,7 @@ test_that("flextable output adds the note footer and HTML note div", {
 })
 
 test_that("flextable output without a note is wrapped, note attr absent", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   # `note = FALSE`: no note.
   ft <- table_continuous_lm(
     sochealth,
@@ -544,7 +544,7 @@ test_that("tinytable output without a note renders no note div", {
 # ---- word ----
 
 test_that("word output carries the note into the docx", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   path <- withr::local_tempfile(fileext = ".docx")
   table_continuous_lm(

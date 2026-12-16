@@ -293,7 +293,7 @@ test_that("the block reaches gt, tinytable, flextable and Excel", {
   check(as.data.frame(table_regression(fit, output = "gt")[["_data"]]))
   skip_if_not_installed("tinytable")
   check(table_regression(fit, output = "tinytable")@data)
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   check(table_regression(fit, output = "flextable")$body$dataset)
   skip_if_not_installed("openxlsx2")
   path <- tempfile(fileext = ".xlsx")

@@ -200,6 +200,15 @@
 #'     regardless of statistical significance. For values lower than
 #'     .01, present the P value to 3 digits. Express any values lower
 #'     than .001 as P<.001."
+#'   \item the leading zero dropped on p-values only: an association
+#'     measure, its interval and the probability of direction keep it
+#'     (`0.21 [0.15, 0.27]`) -- the *AMA Manual of Style*, 11th edition
+#'     (2020), section 18.7.1, p. 971: "Place a zero before the decimal
+#'     point in numbers less than 1, except when expressing the 3 values
+#'     related to probability: P, \eqn{\alpha}{alpha}, and
+#'     \eqn{\beta}{beta}"; the other statistics that "may never equal
+#'     1" keep it ("But: \eqn{\kappa}{kappa} = 0.87"). The rule holds
+#'     under a comma: P = ,16 in French.
 #'   \item no lead-in word before the note under the table
 #'     (`note_label = ""`) -- the *AMA Manual of Style*, 11th edition
 #'     (2020), section 4.1.4.10, gives table footnotes none: a footnote
@@ -1098,6 +1107,11 @@ spicy_style <- function(
       rules = c(
         "p-values: 2 decimals, 3 below .01, floor <.001, no leading zero",
         paste0(
+          "leading zero kept on the other statistics bounded by 1 ",
+          "(association measures, probability of direction): AMA Manual ",
+          "of Style, 11th edition, section 18.7.1"
+        ),
+        paste0(
           "table note: no lead-in word (AMA Manual of Style, 11th edition, ",
           "section 4.1.4.10)"
         ),
@@ -1127,6 +1141,11 @@ spicy_style <- function(
       # expand") and section 19.6 (dev/journal_styles_sources.md, section
       # 5 ter).
       abbrev_rule = "jama",
+      # The leading zero (`.style_bounded_leading_zero()`): the AMA Manual
+      # of Style, 11th edition, section 18.7.1, p. 971, drops it for P,
+      # alpha and beta only; "other statistical values [that] also may
+      # never equal 1" keep it ("But: kappa = 0.87").
+      zero_rule = "ama",
       # The headers the theme writes in place of the English default, key
       # for key (`.style_header()`): the AMA Manual of Style, 11th edition,
       # section 4.1.5, p. 128, writes "mean (SD)" and "median (IQR)" in
@@ -1445,6 +1464,9 @@ spicy_style_names <- function() {
   # The abbreviation rule of the theme, for the themes that have one of
   # their own; the others apply spicy's default, the APA rule.
   prov$abbrev_rule <- entry$abbrev_rule
+  # Its rule for the leading zero of the statistics bounded by 1 that are
+  # not p-values, for the themes that have one (`.style_bounded_leading_zero()`).
+  prov$zero_rule <- entry$zero_rule
   # The headers it spells its own way (`.style_header()`), for the themes
   # that have any.
   prov$headers <- entry$headers
@@ -1709,7 +1731,12 @@ print.spicy_style <- function(x, ...) {
   if (!is.null(abbrev_rule)) {
     fmt$abbrev_rule <- abbrev_rule
   }
-  # So do the headers the theme spells its own way.
+  # So do its rule for the leading zero and the headers the theme spells
+  # its own way.
+  zero_rule <- attr(style, "provenance", exact = TRUE)$zero_rule
+  if (!is.null(zero_rule)) {
+    fmt$zero_rule <- zero_rule
+  }
   headers <- attr(style, "provenance", exact = TRUE)$headers
   if (!is.null(headers)) {
     fmt$headers <- headers
@@ -1907,6 +1934,27 @@ print.spicy_style <- function(x, ...) {
     return(identical(fmt$p_style, "standard"))
   }
   identical(decimal_mark, ",")
+}
+
+# TRUE when a statistic bounded by 1 that is not a p-value keeps its
+# leading zero: an association measure and the bounds of its interval,
+# the probability of direction. APA drops the zero of every statistic
+# that cannot exceed 1 (Publication Manual, 7th edition, section 6.36),
+# and so these follow the p-value. The AMA drops it for P, alpha and
+# beta only (AMA Manual of Style, 11th edition, section 18.7.1, p. 971):
+# a theme with that rule (`zero_rule = "ama"`, "jama") keeps it here,
+# under any mark.
+.style_bounded_leading_zero <- function(decimal_mark = ".") {
+  if (identical(.style_fmt()$zero_rule, "ama")) {
+    return(TRUE)
+  }
+  .style_p_leading_zero(decimal_mark)
+}
+
+# The `p_style` token of such a column, as `.style_p_style_token()` gives
+# that of a p-value.
+.style_bounded_style_token <- function(decimal_mark = ".") {
+  if (.style_bounded_leading_zero(decimal_mark)) "standard" else "apa"
 }
 
 # Separator between the bounds of a confidence interval. `default` is

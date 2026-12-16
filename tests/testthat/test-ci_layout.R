@@ -73,7 +73,7 @@ test_that("each rich engine prints the joined cell", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   tt <- table_regression(fit_ci(), ci_layout = "joined", output = "tinytable")
   expect_true(has_cell(tt@data))
   g <- table_regression(fit_ci(), ci_layout = "joined", output = "gt")
@@ -156,7 +156,7 @@ test_that("table_stack() puts a joined panel under a split panel", {
     "LL",
     fixed = TRUE
   )
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ds <- table_stack(a, b, output = "flextable")$body$dataset
   expect_gt(nrow(ds), 0L)
   # Panel 1 prints the bounds apart, panel 2 the joined cell, in the

@@ -8,7 +8,7 @@ test_that("spicy_fp_border returns an fp_border-compatible object", {
 })
 
 test_that("a note of several lines takes one flextable footer line each", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   ft <- flextable::flextable(data.frame(a = 1))
   ft <- spicy:::.spicy_ft_attach_note(ft, "Note. First line.\nSecond line.")
   expect_identical(flextable::nrow_part(ft, "footer"), 2L)
@@ -32,7 +32,7 @@ test_that("the gt minus sign rewrites the text columns and only them", {
 # ---- word_append: several tables in one .docx ------------------------------
 
 .wa_skip <- function() {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
 }
 

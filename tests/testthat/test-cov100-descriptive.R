@@ -198,7 +198,7 @@ test_that("spicy_continuous_table broom methods degrade without tibble", {
 # ---- table_continuous_lm_render.R lines 816-818: un-prefixed flextable note
 
 test_that("export_continuous_lm_table renders a note without the Note. prefix as plain text", {
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("officer")
   dd <- data.frame(
     Variable = "x",

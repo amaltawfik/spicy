@@ -266,7 +266,10 @@ an error, and so is \code{note_source} with \code{note = FALSE}.}
 \item \code{"excel"} (requires \code{openxlsx2})
 \item \code{"clipboard"} (requires \code{clipr})
 \item \code{"word"} (requires \code{flextable} and \code{officer})
-}}
+}
+
+gt's Word output does not keep the layout of the table: for a
+\code{.docx}, use \code{"word"}, or \code{"flextable"} in a document knitted to Word.}
 
 \item{excel_path}{Path for \code{output = "excel"}, ending in \code{".xlsx"}, in
 a directory that exists. Defaults to \code{NULL}. A file already at that

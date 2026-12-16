@@ -459,7 +459,7 @@ test_that("the clipboard holds the cells each table copies alone", {
 test_that("Word writes the cells of a descriptive panel", {
   skip_on_cran()
   skip_if_not_installed("officer")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   b <- .sd_builders()
   rows <- function(f) {
     p <- withr::local_tempfile(fileext = ".docx", .local_envir = parent.frame())
@@ -562,7 +562,7 @@ test_that("the groups are aligned as the table aligns them, engine by engine", {
   skip_on_cran()
   skip_if_not_installed("tinytable")
   skip_if_not_installed("gt")
-  skip_if_not_installed("flextable")
+  skip_if_not_installed("flextable", "0.9.10")
   d <- .sd_data()
   con <- function(o) table_continuous(d, c(age, bmi), by = sex, output = o)
   cat1 <- function(o) table_categorical(d, smoking, by = sex, output = o)
