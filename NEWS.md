@@ -617,6 +617,14 @@ output may still change.
 
 ### Descriptive tables
 
+* `table_categorical()` no longer names in its note a variable that
+  `levels_keep` leaves without any level.
+
+* The survey tables find a weight column whose name is not syntactic.
+
+* `inline()` accepts `model = "All"` under a renamed margin, and its
+  error lists the label the header shows.
+
 * `cross_tab()` accepts columns taken by position, as in
   `cross_tab(d[, 2], d[, 1])`, where it stopped on a missing argument.
 
@@ -661,6 +669,16 @@ output may still change.
   not.
 
 ### Regression tables
+
+* The random-effect LR test of a log-binomial or inverse-link
+  `glmmTMB()` model is computed, where its row was dropped with a
+  warning.
+
+* A `labels` key for an interaction that matches no row warns, where it
+  was ignored.
+
+* The notes no longer write a name between backticks, which LaTeX
+  printed as an opening quote.
 
 * A model that did not converge is disclosed for every class whose
   fitted object records it, among them `glm()`, `polr()`, `multinom()`,
