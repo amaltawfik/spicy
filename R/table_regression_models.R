@@ -39,7 +39,7 @@
     c(
       "Linear and generalized linear",
       "brglmFit",
-      "brglm2::brglmFit()",
+      "stats::glm(method = brglm2::brglmFit)",
       "yes",
       "OR / IRR / RR / MR (link)",
       "-"
@@ -268,7 +268,7 @@
     c(
       "Additive, proportions, selection",
       "selection",
-      "sampleSelection::selection()",
+      "sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()",
       "no",
       "-",
       .REG_BLOCK_ERROR
@@ -1186,7 +1186,7 @@
 .REG_FAMILY_NOTE <- c(
   "Survey-weighted" = "design-based SEs",
   "Population-averaged (GEE)" = "native sandwich SEs, working correlation disclosed",
-  "Bayesian" = "posterior median, credible intervals, no p-values"
+  "Bayesian" = "posterior median, MAD SD, credible intervals, probability of direction on request"
 )
 
 # One row per family, in the order of the registry: its engines, each
@@ -1311,7 +1311,10 @@
   rows <- vapply(
     seq_len(nrow(reg)),
     function(i) {
-      paste0("| ", paste(unlist(reg[i, ]), collapse = " | "), " |")
+      # A pipe inside a cell (`y ~ x | z`) is escaped, or it would split
+      # the cell.
+      cells <- gsub("|", "\\|", unlist(reg[i, ]), fixed = TRUE)
+      paste0("| ", paste(cells, collapse = " | "), " |")
     },
     character(1)
   )

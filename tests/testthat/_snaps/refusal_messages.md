@@ -3617,222 +3617,222 @@
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`Glm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): rms_Glm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`bam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): bam
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`betareg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): betareg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`clm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): clm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`clmm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): clmm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`coxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): coxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`cph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): cph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`fixest`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): feols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`flac`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): flac
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`flexsurvreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): flexsurvreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`flic`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): flic
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`gam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 4:
         standardized = "basic" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`gls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): gls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`hurdle`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): hurdle
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`iv_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): iv_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`ivreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): ivreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`lm_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): lm_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`logistf`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): logistf
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`lrm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): lrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`mlogit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): mlogit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`multinom`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): multinom
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`nls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): nls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`ols`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): ols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`polr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): polr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`rlm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): rlm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`rq`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): rq
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`selection`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): selection
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`survreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): survreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`svycoxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "basic" (with beta): svycoxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`svyglm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): svyglm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`svyolr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): svyolr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`tobit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): tobit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`zeroinfl`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): zeroinfl
@@ -3852,222 +3852,222 @@
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`Glm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): rms_Glm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`bam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): bam
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`betareg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): betareg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`clm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): clm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`clmm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): clmm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`coxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): coxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`cph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): cph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`fixest`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): feols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`flac`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): flac
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`flexsurvreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): flexsurvreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`flic`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): flic
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`gam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 4:
         standardized = "posthoc" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`gls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): gls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`hurdle`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): hurdle
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`iv_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): iv_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`ivreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): ivreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`lm_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): lm_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`logistf`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): logistf
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`lrm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): lrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`mlogit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): mlogit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`multinom`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): multinom
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`nls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): nls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`ols`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): ols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`polr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): polr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`rlm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): rlm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`rq`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): rq
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`selection`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): selection
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`survreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): survreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`svycoxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "posthoc" (with beta): svycoxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`svyglm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): svyglm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`svyolr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): svyolr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`tobit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): tobit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`zeroinfl`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): zeroinfl
@@ -4087,208 +4087,208 @@
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`Glm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): rms_Glm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`bam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): bam
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`betareg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): betareg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`clm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): clm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`clmm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): clmm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`coxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): coxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`cph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): cph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`fixest`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): feols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`flac`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): flac
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`flexsurvreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): flexsurvreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`flic`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): flic
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`gam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 4:
         standardized = "pseudo" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`gls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): gls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`hurdle`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): hurdle
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`iv_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): iv_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`ivreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): ivreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`lm_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): lm_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`logistf`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): logistf
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`lrm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): lrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`mlogit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): mlogit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`multinom`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): multinom
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`nls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): nls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`polr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): polr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`rq`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): rq
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`selection`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): selection
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`survreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): survreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`svycoxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): svycoxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`svyglm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): svyglm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`svyolr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): svyolr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`tobit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): tobit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`zeroinfl`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "pseudo" (with beta): zeroinfl
@@ -4308,222 +4308,222 @@
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`Glm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): rms_Glm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`bam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): bam
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`betareg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): betareg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`clm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): clm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`clmm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): clmm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`coxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): coxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`cph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): cph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`fixest`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): feols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`flac`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): flac
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`flexsurvreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): flexsurvreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`flic`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): flic
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`gam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 4:
         standardized = "refit" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`gls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): gls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`hurdle`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): hurdle
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`iv_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): iv_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`ivreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): ivreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`lm_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): lm_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`logistf`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): logistf
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`lrm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): lrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`mlogit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): mlogit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`multinom`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): multinom
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`nls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): nls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`ols`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): ols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`polr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): polr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`rlm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): rlm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`rq`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): rq
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`selection`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): selection
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`survreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): survreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`svycoxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "refit" (with beta): svycoxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`svyglm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): svyglm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`svyolr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): svyolr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`tobit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): tobit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`zeroinfl`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): zeroinfl
@@ -4543,222 +4543,222 @@
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`Glm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): rms_Glm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`bam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): bam
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`betareg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): betareg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`clm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): clm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`clmm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): clmm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`coxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): coxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`cph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): cph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`fixest`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): feols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`flac`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): flac
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`flexsurvreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): flexsurvreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`flic`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): flic
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`gam`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 4:
         standardized = "smart" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`gls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): gls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`hurdle`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): hurdle
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`iv_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): iv_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`ivreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): ivreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`lm_robust`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): lm_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`logistf`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): logistf
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`lrm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): lrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`mlogit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): mlogit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`multinom`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): multinom
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`nls`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): nls
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`ols`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): ols
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`polr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): polr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`rlm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): rlm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`rq`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): rq
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`selection`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): selection
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`survreg`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): survreg
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`svycoxph`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "smart" (with beta): svycoxph
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`svyglm`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): svyglm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`svyolr`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): svyolr
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`tobit`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): tobit
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`zeroinfl`).
-        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style fits ("posthoc" / "basic" / "smart").
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): zeroinfl

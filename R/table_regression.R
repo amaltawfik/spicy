@@ -3639,8 +3639,8 @@ table_regression <- function(
             "`lm`, `glm` (incl. `MASS::glm.nb`), mixed ",
             "models (`lmer` / `glmer` / `glmmTMB` / ",
             "`nlme::lme`), and fixed-effects `stan_glm`",
-            "-style fits (\"posthoc\" / \"basic\" / ",
-            "\"smart\")."
+            "-style and standard-formula `brm()` fits ",
+            "(\"posthoc\" / \"basic\" / \"smart\")."
           ),
           # A remedy the class would refuse is not offered.
           "i" = if (isTRUE(frames[[i]]$info$supports$ame)) {

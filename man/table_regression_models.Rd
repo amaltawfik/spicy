@@ -50,7 +50,7 @@ response), \code{aov}, \code{nlme}, \code{gnls}, the \code{lme} and \code{gam} p
    Linear and generalized linear \tab \code{lm} \tab \code{stats::lm()} \tab yes \tab - \tab - \tab classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife \cr
    Linear and generalized linear \tab \code{glm} \tab \code{stats::glm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
    Linear and generalized linear \tab \code{negbin} \tab \code{MASS::glm.nb()} \tab yes \tab IRR \tab - \tab classical, HC0-HC5, CR0-CR3, bootstrap, jackknife \cr
-   Linear and generalized linear \tab \code{brglmFit} \tab \code{brglm2::brglmFit()} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
+   Linear and generalized linear \tab \code{brglmFit} \tab \code{stats::glm(method = brglm2::brglmFit)} \tab yes \tab OR / IRR / RR / MR (link) \tab - \tab classical \cr
    Linear and generalized linear \tab \code{logistf} \tab \code{logistf::logistf()} \tab yes \tab OR \tab - \tab classical \cr
    Linear and generalized linear \tab \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
    Linear and generalized linear \tab \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
@@ -83,8 +83,8 @@ response), \code{aov}, \code{nlme}, \code{gnls}, the \code{lme} and \code{gam} p
    Survey-weighted \tab \code{svycoxph} \tab \code{survey::svycoxph()} \tab no \tab HR \tab - \tab classical (design-based) \cr
    Population-averaged (GEE) \tab \code{geeglm} \tab \code{geepack::geeglm()} \tab yes \tab OR / IRR / RR / MR / HR (link) \tab - \tab classical (the fit's own) \cr
    Additive, proportions, selection \tab \code{gam} \tab \code{mgcv::gam()}, \code{mgcv::bam()} \tab yes \tab OR / IRR (link) \tab Smooth terms \tab classical, CR1 (classical only for an mgcv extended family other than nb) \cr
-   Additive, proportions, selection \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x \tab z) \cr
-   Additive, proportions, selection \tab \code{selection} \tab \code{sampleSelection::selection()} \tab no \tab - \tab Error terms \tab classical \cr
+   Additive, proportions, selection \tab \code{betareg} \tab \code{betareg::betareg()} \tab yes \tab OR (mean link) \tab Precision (y ~ x | z) \tab classical, CR1 \cr
+   Additive, proportions, selection \tab \code{selection} \tab \code{sampleSelection::selection()}, \code{sampleSelection::heckit()}, \code{sampleSelection::treatReg()} \tab no \tab - \tab Error terms \tab classical \cr
    rms \tab \code{ols} \tab \code{rms::ols()} \tab yes \tab - \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    rms \tab \code{lrm} \tab \code{rms::lrm()} \tab yes (per category for an ordinal outcome) \tab OR \tab Thresholds (ordinal outcome) \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr
    rms \tab \code{Glm} \tab \code{rms::Glm()} \tab yes \tab link-dependent \tab - \tab classical, CR0 (classical only without x = TRUE, y = TRUE) \cr

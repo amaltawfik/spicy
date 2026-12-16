@@ -69,6 +69,15 @@ test_that("the rendered documentation table covers every registry row", {
   expect_equal(length(strsplit(md, "\n")[[1]]), nrow(reg) + 2L)
 })
 
+test_that("a pipe inside a cell of the documentation table is escaped", {
+  skip_on_cran()
+  md <- strsplit(spicy:::.render_supported_models_md(), "\n", fixed = TRUE)[[1]]
+  row <- md[grepl("`betareg`", md, fixed = TRUE)]
+  expect_match(row, "Precision (y ~ x \\| z)", fixed = TRUE)
+  # Seven columns: eight unescaped separators.
+  expect_length(gregexpr("(?<!\\\\)\\|", row, perl = TRUE)[[1]], 8L)
+})
+
 test_that("the table of one family keeps its classes and drops the Family column", {
   skip_on_cran()
   reg <- table_regression_models()
@@ -134,7 +143,7 @@ test_that("the table of families of the README comes from the registry, notes in
   # one get a note.
   expect_match(
     row("Bayesian"),
-    "(posterior median, credible intervals, no p-values) |",
+    "(posterior median, MAD SD, credible intervals, probability of direction on request) |",
     fixed = TRUE
   )
   expect_match(row("Survey-weighted"), "(design-based SEs) |", fixed = TRUE)
