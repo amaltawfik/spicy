@@ -32,7 +32,8 @@ property of the report, so this is set once in a setup chunk rather
 than passed to each table.
 A table keeps the language in force when it is built: printed
 later under another language, its title, headers, cells and note
-stay in the language it was built in.
+stay in the language it was built in, in the console as in the rich
+outputs knitted later and the exports of \code{\link[=table_stack]{table_stack()}}.
 \item \strong{\verb{options(spicy.labels = list(<key> = "<label>"))}}
 A per-label override, for the case where one word has to change and
 a language does not: a named list (or named character vector) whose

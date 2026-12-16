@@ -2642,7 +2642,8 @@ spicy_fmt <- function(key, ...) {
 #'   than passed to each table.
 #'   A table keeps the language in force when it is built: printed
 #'   later under another language, its title, headers, cells and note
-#'   stay in the language it was built in.
+#'   stay in the language it was built in, in the console as in the rich
+#'   outputs knitted later and the exports of [table_stack()].
 #'
 #' * **`options(spicy.labels = list(<key> = "<label>"))`**
 #'   A per-label override, for the case where one word has to change and

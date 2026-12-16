@@ -145,7 +145,9 @@
 #' `"en"` brings no locale, and nothing changes for anyone who sets
 #' no language. A table keeps the language in force when it is built:
 #' printed later under another language, its title, headers, cells and
-#' note stay in the language it was built in. The locale reaches the exploration pair as well:
+#' note stay in the language it was built in, in the console as in the
+#' rich outputs knitted later and the exports of [table_stack()]. The
+#' locale reaches the exploration pair as well:
 #' `freq()` and `cross_tab()` have no style layer, so the language
 #' sets the DEFAULT of their `decimal_mark` and nothing else. An
 #' argument you type still wins. The leading zero of a p-value works

@@ -612,9 +612,9 @@ code_book <- function(
 #' @export
 print.spicy_codebook <- function(x, ...) {
   # The type column was written in the language the codebook was built
-  # in; the headers around it follow the same language.
-  old <- options(spicy.language = attr(x, "language", exact = TRUE) %||% "en")
-  on.exit(options(old), add = TRUE)
+  # in; the headers around it follow the same language (`.language_pin()`).
+  lang_old <- .language_pin(x)
+  on.exit(.language_unpin(lang_old), add = TRUE)
 
   info <- code_book_info(
     x$header,

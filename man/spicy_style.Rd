@@ -297,7 +297,9 @@ edition, 2019, section 5.4.4, p. 38,
 \code{"en"} brings no locale, and nothing changes for anyone who sets
 no language. A table keeps the language in force when it is built:
 printed later under another language, its title, headers, cells and
-note stay in the language it was built in. The locale reaches the exploration pair as well:
+note stay in the language it was built in, in the console as in the
+rich outputs knitted later and the exports of \code{\link[=table_stack]{table_stack()}}. The
+locale reaches the exploration pair as well:
 \code{freq()} and \code{cross_tab()} have no style layer, so the language
 sets the DEFAULT of their \code{decimal_mark} and nothing else. An
 argument you type still wins. The leading zero of a p-value works

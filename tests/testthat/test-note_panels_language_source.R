@@ -159,6 +159,100 @@ test_that("a table that records no language prints in the language in force", {
   expect_match(out[[1L]], "^Tableau des variables cat\u00e9gorielles")
 })
 
+test_that("a table built in French renders in French under English, in every output", {
+  skip_on_cran()
+  skip_if_not_installed("gt")
+  skip_if_not_installed("flextable")
+  skip_if_not_installed("openxlsx2")
+  fit <- lm(bmi ~ age + sex, data = sochealth)
+  in_fr <- function(code) with_language("fr", code)
+  knit_to <- function(x, to) {
+    knitr::opts_knit$set(rmarkdown.pandoc.to = to)
+    on.exit(knitr::opts_knit$set(rmarkdown.pandoc.to = NULL), add = TRUE)
+    paste(as.character(knitr::knit_print(x)), collapse = "\n")
+  }
+  french <- "r\u00e9gression lin\u00e9aire"
+  # The rich outputs, built under fr and knitted under en.
+  g <- in_fr(table_regression(fit, output = "gt"))
+  ft <- in_fr(table_regression(fit, output = "flextable"))
+  gc <- in_fr(table_continuous(sochealth, bmi, by = sex, output = "gt"))
+  with_language("en", {
+    expect_match(knit_to(g, "docx"), french, ignore.case = TRUE)
+    expect_match(knit_to(ft, "docx"), french, ignore.case = TRUE)
+    typ <- knit_to(gc, "typst")
+    expect_match(typ, "Statistiques descriptives", fixed = TRUE)
+    expect_no_match(typ, "Descriptive statistics", fixed = TRUE)
+  })
+  # A stack of French panels, built under en: title, headers, cells and
+  # note in French, the language recorded.
+  r <- in_fr(table_regression(lm(bmi ~ age, data = sochealth)))
+  st <- with_language("en", table_stack(A = r, B = r))
+  expect_identical(attr(st, "language"), "fr")
+  expect_match(attr(st, "title"), french, ignore.case = TRUE)
+  expect_match(note_of(st), "^Note\\. Mod\u00e8les de r\u00e9gression")
+  out <- with_language("en", capture.output(print(st)))
+  expect_true(any(grepl("R\u00b2 ajust\u00e9", out, fixed = TRUE)))
+  expect_true(any(grepl("24,20", out, fixed = TRUE)))
+  # Its exports, written under en.
+  xlsx <- withr::local_tempfile(fileext = ".xlsx")
+  with_language(
+    "en",
+    table_stack(A = r, B = r, output = "excel", excel_path = xlsx)
+  )
+  cells <- unlist(openxlsx2::read_xlsx(xlsx, col_names = FALSE))
+  expect_true(any(grepl(
+    "Mod\u00e8les de r\u00e9gression",
+    cells,
+    fixed = TRUE
+  )))
+  # The other way: built under en, rendered under fr.
+  ge <- table_regression(fit, output = "gt")
+  with_language("fr", {
+    expect_match(knit_to(ge, "docx"), "Linear regression", fixed = TRUE)
+  })
+  expect_null(getOption("spicy.language"))
+})
+
+test_that("panels of two languages do not stack", {
+  skip_on_cran()
+  r_fr <- with_language("fr", table_regression(lm(bmi ~ age, data = sochealth)))
+  r_en <- table_regression(lm(bmi ~ sex, data = sochealth))
+  old <- options(spicy.language = "fr")
+  on.exit(options(old), add = TRUE)
+  err <- expect_error(
+    table_stack(A = r_fr, B = r_en),
+    class = "spicy_stack_mismatch"
+  )
+  expect_match(conditionMessage(err), "\"fr\"", fixed = TRUE)
+  expect_match(conditionMessage(err), "\"en\"", fixed = TRUE)
+  expect_match(conditionMessage(err), "spicy.language", fixed = TRUE)
+  expect_identical(getOption("spicy.language"), "fr")
+})
+
+test_that("the option in force is restored when a print fails", {
+  skip_on_cran()
+  x <- with_language("fr", table_categorical(sochealth, smoking, by = sex))
+  local_mocked_bindings(.style_restore = function(...) stop("boom"))
+  with_language(NULL, {
+    expect_error(print(x), "boom")
+    expect_null(getOption("spicy.language"))
+  })
+})
+
+test_that("a codebook that records no language follows the option", {
+  skip_on_cran()
+  # A panel that records no language does not stack: it was built by an
+  # older spicy, and the stack asks to rebuild it.
+  a <- table_categorical(sochealth, smoking, by = sex)
+  attr(a, "language") <- NULL
+  expect_error(table_stack(A = a, B = a), "older spicy")
+  cb <- code_book(sochealth[, c("sex", "bmi")])
+  attr(cb, "language") <- NULL
+  out <- with_language("fr", capture.output(print(cb)))
+  expect_true(any(grepl("Observations", out, fixed = TRUE)))
+  expect_true(any(grepl("Manquants", out, fixed = TRUE)))
+})
+
 # ---- The source on a line of its own -----------------------------------------------
 
 test_that("`source_place = \"last\"` sets the source on the last line", {
