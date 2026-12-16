@@ -2,7 +2,7 @@
 #
 # Same table, same tokens, same six rendering engines, same typed view
 # -- and not one statistic computed here. Every number comes from
-# survey (Lumley): `svymean()` for the mean, its standard error and
+# survey: `svymean()` for the mean, its standard error and
 # its design effect, `svyvar()` for the standard deviation,
 # `svyquantile()` for the quantiles, `svyttest()` / `svyglm()` +
 # `regTermTest()` / `svyranktest()` for the group comparison, and
@@ -882,6 +882,12 @@ order_continuous_svy_tokens <- function(tokens) {
 #' propensity score to estimate causal treatment effects in observational
 #' studies. *Statistics in Medicine*, 34(28), 3661-3679.
 #' \doi{10.1002/sim.6607}
+#'
+#' Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+#' Statistical Software*, 9(8), 1-19. \doi{10.18637/jss.v009.i08}
+#'
+#' Lumley, T. (2010). *Complex surveys: A guide to analysis using R*.
+#' Wiley. \doi{10.1002/9780470580066}
 #'
 #' Vandenbroucke, J. P., von Elm, E., Altman, D. G., Gøtzsche, P. C.,
 #' Mulrow, C. D., Pocock, S. J., Poole, C., Schlesselman, J. J., &

@@ -495,12 +495,12 @@ spicy_match_arg <- function(arg, choices = NULL, arg_name = NULL) {
 # have a twin; the others name the function that does carry the
 # design-based version of what they compute, or say there is none.
 .DESIGN_REGIME_HINT <- c(
-  table_continuous = "Use `table_continuous_svy(design, ...)`: it delegates every statistic to survey (Lumley) and documents the design in the table note.",
-  table_categorical = "Use `table_categorical_svy(design, ...)`: it delegates every statistic to survey (Lumley) and documents the design in the table note.",
+  table_continuous = "Use `table_continuous_svy(design, ...)`: it delegates every statistic to the survey package and documents the design in the table note.",
+  table_categorical = "Use `table_categorical_svy(design, ...)`: it delegates every statistic to the survey package and documents the design in the table note.",
   table_continuous_lm = "There is no design twin of this table: fit the model on the design and tabulate it with `table_regression(survey::svyglm(y ~ group, design = ))`.",
-  table_outcome = "Use `table_outcome_svy(design, ...)`: it delegates every statistic to survey (Lumley) and documents the design in the table note.",
+  table_outcome = "Use `table_outcome_svy(design, ...)`: it delegates every statistic to the survey package and documents the design in the table note.",
   table_multiresponse = "There is no design twin of this table: its tests assume a simple random sample of respondents, and a complex design needs its own correction.",
-  table_battery = "Use `table_battery_svy(design, ...)`: it delegates every statistic to survey (Lumley) and documents the design in the table note.",
+  table_battery = "Use `table_battery_svy(design, ...)`: it delegates every statistic to the survey package and documents the design in the table note.",
   table_regression_uv = "There is no design twin of this table: fit each model on the design with `survey::svyglm()` and tabulate them with `table_regression()`.",
   table_regression_outcomes = "There is no design twin of this table: fit each model on the design with `survey::svyglm()` and tabulate them with `table_regression()`.",
   cross_tab = "There is no design twin of this table: use `table_categorical_svy(design, select = <x>, by = <y>)`, the distribution of `x` within each level of `y` and survey's test of their independence.",

@@ -696,6 +696,12 @@ propensity score to estimate causal treatment effects in observational
 studies. \emph{Statistics in Medicine}, 34(28), 3661-3679.
 \doi{10.1002/sim.6607}
 
+Lumley, T. (2004). Analysis of complex survey samples. \emph{Journal of
+Statistical Software}, 9(8), 1-19. \doi{10.18637/jss.v009.i08}
+
+Lumley, T. (2010). \emph{Complex surveys: A guide to analysis using R}.
+Wiley. \doi{10.1002/9780470580066}
+
 Vandenbroucke, J. P., von Elm, E., Altman, D. G., Gøtzsche, P. C.,
 Mulrow, C. D., Pocock, S. J., Poole, C., Schlesselman, J. J., &
 Egger, M. (2007). Strengthening the reporting of observational studies

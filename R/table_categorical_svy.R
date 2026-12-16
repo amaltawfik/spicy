@@ -726,6 +726,12 @@
 #' proportions with small expected number of positive counts estimated
 #' from survey data. *Survey Methodology*, 24(2), 193-201.
 #'
+#' Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+#' Statistical Software*, 9(8), 1-19. \doi{10.18637/jss.v009.i08}
+#'
+#' Lumley, T. (2010). *Complex surveys: A guide to analysis using R*.
+#' Wiley. \doi{10.1002/9780470580066}
+#'
 #' Parker, J. D., Talih, M., Malec, D. J., et al. (2017). *National Center
 #' for Health Statistics data presentation standards for proportions*.
 #' Vital and Health Statistics, Series 2, No. 175.

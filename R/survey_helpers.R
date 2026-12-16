@@ -2,7 +2,7 @@
 #
 # `table_continuous_svy()` and `table_categorical_svy()` compute no
 # design-based statistic of their own: every number they show comes
-# from survey (Lumley), which is the package that owns linearization
+# from survey, which is the package that owns linearization
 # and replicate weights. What lives in this file is the part survey
 # does not do -- recognizing a design object, reading the handful of
 # design facts a table owes its reader, and cutting a domain the one

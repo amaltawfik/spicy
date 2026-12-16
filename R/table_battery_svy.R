@@ -173,6 +173,12 @@
 #' American Psychological Association* (7th ed.).
 #' \doi{10.1037/0000165-000}
 #'
+#' Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+#' Statistical Software*, 9(8), 1-19. \doi{10.18637/jss.v009.i08}
+#'
+#' Lumley, T. (2010). *Complex surveys: A guide to analysis using R*.
+#' Wiley. \doi{10.1002/9780470580066}
+#'
 #' @seealso [table_battery()] for the data-frame sibling,
 #'   [table_categorical_svy()] for one block of rows per variable.
 #' @inheritSection freq Rounding

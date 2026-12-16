@@ -184,8 +184,7 @@ reference:
     desc: >
       The descriptive tables from a `survey::svydesign()` or
       replicate-weight design: design-based estimates, standard errors,
-      degrees of freedom and tests, every number delegated to survey
-      (Lumley).
+      degrees of freedom and tests, all computed by the survey package.
     contents:
       - table_categorical_svy
       - table_battery_svy
