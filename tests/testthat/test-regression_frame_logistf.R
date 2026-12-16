@@ -17,12 +17,12 @@ lf_coefs <- function(fit, ...) {
 }
 
 lf_note <- function(fit, ...) {
-  out <- suppressWarnings(table_regression(fit, ..., output = "data.frame"))
+  out <- table_regression(fit, ..., output = "data.frame")
   attr(out, "note")
 }
 
 lf_title <- function(fit, ...) {
-  out <- suppressWarnings(table_regression(fit, ...))
+  out <- table_regression(fit, ...)
   attr(out, "title")
 }
 
@@ -210,11 +210,11 @@ test_that("exponentiate gives odds ratios and their profile bounds", {
   skip_if_not_installed("logistf")
   d <- lf_data()
   fit <- logistf::logistf(case ~ age + oc + vic + vicl + vis + dia, data = d)
-  lo <- as.data.frame(suppressWarnings(table_regression(
+  lo <- as.data.frame(table_regression(
     fit,
     exponentiate = TRUE,
     output = "long"
-  )))
+  ))
   b <- lo[lo$estimate_type == "B" & lo$term == "dia", ]
   expect_equal(b$estimate, exp(stats::coef(fit)[["dia"]]), tolerance = 1e-10)
   expect_equal(b$conf.low, exp(fit$ci.lower[["dia"]]), tolerance = 1e-10)
@@ -359,11 +359,11 @@ test_that("the AME of a FLIC fit is refused with its reason", {
     class = "spicy_invalid_input"
   )
   # Beside a model with an AME, its column is empty.
-  out <- suppressWarnings(table_regression(
+  out <- table_regression(
     list(logistf::logistf(case ~ age + oc, data = logistf::sex2), fit),
     show_columns = c("b", "ame"),
     output = "data.frame"
-  ))
+  )
   expect_true(all(is.na(out[["Model 2: AME"]])))
 })
 
@@ -535,14 +535,14 @@ test_that("a level other than that of the fit, nested and refit are refused", {
     table_regression(fit, ci_level = 0.9),
     class = "spicy_invalid_input"
   )
-  expect_no_error(suppressWarnings(table_regression(
+  expect_no_error(table_regression(
     logistf::logistf(
       case ~ age + oc + vic + vicl + vis + dia,
       data = d,
       alpha = 0.1
     ),
     ci_level = 0.9
-  )))
+  ))
   expect_error(
     table_regression(list(fit0, fit), nested = TRUE),
     "not available for `logistf`",
@@ -596,11 +596,11 @@ test_that("Tjur's R-squared is given on request, on the predictions of the fit",
     logistf::logistf(case ~ age + oc + vic, data = d),
     logistf::flic(case ~ age + oc + vic, data = logistf::sex2)
   )) {
-    out <- suppressWarnings(table_regression(
+    out <- table_regression(
       fit,
       show_fit_stats = c("nobs", "pseudo_r2_tjur"),
       output = "data.frame"
-    ))
+    )
     p <- fit$predict
     y <- d$case
     expect_equal(
@@ -609,7 +609,7 @@ test_that("Tjur's R-squared is given on request, on the predictions of the fit",
       tolerance = 1e-10
     )
     # Not shown by default.
-    out <- suppressWarnings(table_regression(fit, output = "data.frame"))
+    out <- table_regression(fit, output = "data.frame")
     expect_false("pseudo_r2_tjur" %in% out$variable)
   }
 })
@@ -668,11 +668,11 @@ test_that("logistf and FLIC side by side: their rows align", {
   skip_if_not_installed("logistf")
   d <- lf_factor_data()
   m <- logistf::logistf(y ~ x + g + z, data = d)
-  out <- suppressWarnings(table_regression(
+  out <- table_regression(
     list(m, logistf::flic(m)),
     show_columns = c("b", "p"),
     output = "data.frame"
-  ))
+  )
   coef_rows <- out[out$.row_role != "fit_stat", ]
   expect_identical(
     coef_rows$variable,
@@ -694,12 +694,12 @@ test_that("the AME of a FLAC fit sits on the rows of its coefficients", {
   skip_if_not_installed("broom")
   d <- lf_factor_data()
   fa <- lf_flac(y ~ x + g + z, d)
-  tab <- suppressWarnings(table_regression(fa, show_columns = c("b", "ame")))
-  out <- suppressWarnings(table_regression(
+  tab <- table_regression(fa, show_columns = c("b", "ame"))
+  out <- table_regression(
     fa,
     show_columns = c("b", "ame"),
     output = "data.frame"
-  ))
+  )
   for (t in c("x", "z")) {
     expect_false(is.na(out$AME[out$variable == t]), label = t)
   }
@@ -723,11 +723,11 @@ test_that("the statistic of a profile row is headed and defined as LR chi2", {
   skip_if_not_installed("logistf")
   d <- lf_data()
   fit <- logistf::logistf(case ~ age + oc + vic, data = d)
-  out <- suppressWarnings(table_regression(
+  out <- table_regression(
     fit,
     show_columns = c("b", "t", "p", "partial_chi2"),
     output = "data.frame"
-  ))
+  )
   lr <- "LR χ²"
   expect_true(lr %in% names(out))
   expect_true("χ²" %in% names(out))
@@ -755,11 +755,11 @@ test_that("the statistic of a profile row is headed and defined as LR chi2", {
   )
   # A Wald fit keeps z, and no definition.
   wald <- logistf::logistf(case ~ age + oc, data = d, pl = FALSE)
-  out <- suppressWarnings(table_regression(
+  out <- table_regression(
     wald,
     show_columns = c("b", "t", "p"),
     output = "data.frame"
-  ))
+  )
   expect_true("z" %in% names(out))
   expect_no_match(attr(out, "note"), "LR", fixed = TRUE)
   withr::local_options(spicy.language = "fr")
@@ -831,20 +831,20 @@ test_that("keep, drop and labels act on logistf, FLIC and FLAC rows", {
     logistf::flic(m),
     logistf::flac(case ~ age + oc + vic, data = logistf::sex2)
   )
-  out <- suppressWarnings(table_regression(
+  out <- table_regression(
     fits,
     keep = c("age", "vic"),
     labels = c(vic = "Victim"),
     output = "data.frame"
-  ))
+  )
   rows <- out[out$.row_role != "fit_stat", ]
   expect_identical(rows$variable, c("(Intercept)", "age", "vic"))
   expect_identical(rows$label[rows$variable == "vic"], "Victim")
-  out <- suppressWarnings(table_regression(
+  out <- table_regression(
     m,
     drop = "oc",
     output = "data.frame"
-  ))
+  )
   expect_false("oc" %in% out$variable)
 })
 

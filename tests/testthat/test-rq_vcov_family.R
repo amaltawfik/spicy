@@ -198,12 +198,12 @@ test_that("rq cluster formula survives NA-dropped rows; nested refused", {
   # must be subset by the fit's na.action to the 233 used rows --
   # summary.rq would re-subset a pre-aligned vector, so the backend
   # calls boot.rq directly on x / y it builds itself.
-  tb <- suppressWarnings(table_regression(
+  tb <- table_regression(
     fit,
     vcov = "bootstrap",
     cluster = ~cl,
     boot_n = 50
-  ))
+  )
   out <- paste(capture.output(print(tb)), collapse = "\n")
   expect_match(out, "wild gradient cluster bootstrap", fixed = TRUE)
 })
@@ -215,10 +215,10 @@ test_that("nested rq pairs ride anova.rq's Wald-type F", {
   f0 <- quantreg::rq(foodexp ~ 1, data = engel, tau = 0.5)
   f1 <- .rq_engel()
   o <- suppressWarnings(stats::anova(f0, f1))$table
-  tb <- suppressWarnings(table_regression(
+  tb <- table_regression(
     list(M1 = f0, M2 = f1),
     nested = TRUE
-  ))
+  )
   out <- paste(capture.output(print(tb)), collapse = "\n")
   # The comparison rows carry the exact anova.rq statistic and p.
   expect_match(out, sprintf("%.2f", o$Tn[1L]), fixed = TRUE)
@@ -257,12 +257,12 @@ test_that("rq cluster works only through the wild gradient bootstrap", {
   data("engel", package = "quantreg")
   engel$cl <- rep(seq_len(47), each = 5)
   fit <- quantreg::rq(foodexp ~ income, data = engel, tau = 0.5)
-  tb <- suppressWarnings(table_regression(
+  tb <- table_regression(
     fit,
     vcov = "bootstrap",
     cluster = engel$cl,
     boot_n = 100
-  ))
+  )
   out <- paste(capture.output(print(tb)), collapse = "\n")
   expect_match(out, "wild gradient cluster bootstrap", fixed = TRUE)
   expect_error(
@@ -371,10 +371,10 @@ test_that("rq AME rows share the coefficient rows' vcov", {
   skip_if_not_installed("quantreg")
   skip_if_not_installed("marginaleffects")
   fit <- .rq_engel()
-  fr <- suppressWarnings(as_regression_frame(
+  fr <- as_regression_frame(
     fit,
     show_columns = c("b", "ame")
-  ))
+  )
   se_b <- fr$coefs$std_error[
     fr$coefs$estimate_type == "B" &
       fr$coefs$term == "income"
@@ -389,11 +389,11 @@ test_that("rq AME rows share the coefficient rows' vcov", {
   # so the tolerance still proves ONE shared matrix.
   expect_equal(se_ame, se_b, tolerance = 1e-4)
   # And an explicit iid request moves BOTH (no silent nid fallback).
-  fr_i <- suppressWarnings(as_regression_frame(
+  fr_i <- as_regression_frame(
     fit,
     vcov = "iid",
     show_columns = c("b", "ame")
-  ))
+  )
   expect_equal(
     fr_i$coefs$std_error[
       fr_i$coefs$estimate_type == "ame" &
@@ -416,7 +416,16 @@ test_that("rq with a factor predictor at a non-central tau stays exact", {
   fit <- suppressWarnings(
     quantreg::rq(age ~ parity + education, data = infert, tau = 0.75)
   )
-  fr <- suppressWarnings(as_regression_frame(fit))
+  # summary.rq() warns of "non-positive fis" under the nid SEs: only that
+  # warning is muffled, any other surfaces.
+  fr <- withCallingHandlers(
+    as_regression_frame(fit),
+    warning = function(w) {
+      if (grepl("non-positive fis", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
+  )
   o <- suppressWarnings(summary(fit, se = "nid", hs = TRUE)$coefficients)
   b <- fr$coefs[fr$coefs$estimate_type == "B" & !fr$coefs$is_ref, ]
   expect_equal(
@@ -489,7 +498,7 @@ test_that("rq footer names the estimator: nid by default, bootstrap on request",
   expect_match(note_default, "nid", fixed = TRUE)
   set.seed(1)
   note_boot <- attr(
-    suppressWarnings(table_regression(fit, vcov = "bootstrap", boot_n = 50)),
+    table_regression(fit, vcov = "bootstrap", boot_n = 50),
     "note"
   )
   expect_match(note_boot, "bootstrap", fixed = TRUE)

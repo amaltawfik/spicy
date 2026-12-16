@@ -1592,6 +1592,16 @@ validate_regression_frame <- function(frame) {
     error = function(e) e
   )
   if (inherits(fit_null, "error")) {
+    # From beta = 0, a log-binomial or inverse-link null can start outside
+    # its parameter space (NaN likelihood): retry from the fitted fixed
+    # effects, which the null shares column for column.
+    args$start <- list(beta = unname(glmmTMB::fixef(fit)$cond))
+    fit_null <- tryCatch(
+      suppressWarnings(do.call(glmmTMB::glmmTMB, args)),
+      error = function(e) e
+    )
+  }
+  if (inherits(fit_null, "error")) {
     .warn_null_lrt_failed(fit_null)
     return(NULL)
   }

@@ -241,14 +241,17 @@
     x <- stats::model.matrix(fit)
     td <- .type3_terms_data(fit)
     k <- match(term_label, attr(td$terms, "term.labels"))
-    if (is.na(k) || anyNA(b)) {
+    if (anyNA(b)) {
       return(NULL)
+    }
+    if (is.na(k)) {
+      return(.type3_unbuilt)
     }
     if (!"(Intercept)" %in% colnames(x)) {
       x <- cbind(`(Intercept)` = 1, x)
     }
     if (!all(names(b) %in% colnames(x))) {
-      return(NULL)
+      return(.type3_unbuilt)
     }
     bf <- stats::setNames(numeric(ncol(x)), colnames(x))
     bf[names(b)] <- b
@@ -256,7 +259,7 @@
     Vf[names(b), names(b)] <- V[names(b), names(b)]
     s3 <- .type3_coefs(bf, Vf, x, td$terms, td$data)
     if (is.null(s3)) {
-      return(NULL)
+      return(.type3_unbuilt)
     }
     w <- .type3_wald(s3$b, s3$V, s3$assign, k)
     return(
@@ -372,7 +375,7 @@
     .warn_partial_undefined(
       stat,
       term_label,
-      .wald_singular_reason,
+      w$reason %||% .wald_singular_reason,
       model_id
     )
     return(NULL)
@@ -386,6 +389,20 @@
 .wald_singular_reason <- paste0(
   "the variance matrix is singular on the coefficients of the term, ",
   "so its Wald test cannot be computed"
+)
+
+# What `.term_wald_test()` returns when the sum-to-zero design of a Type
+# III test cannot be rebuilt on the coefficients of the fit: a term
+# without design column of its own (`tt()`, `frailty()`, `ridge()` of a
+# coxph) is dropped from it, or its columns do not match.
+.type3_unbuilt <- list(
+  chi2 = NA_real_,
+  df = 0L,
+  reason = paste0(
+    "its Type III design (factors coded to sum to zero) cannot be ",
+    "rebuilt on the coefficients of this model (`partial_type = \"II\"` ",
+    "tests it)"
+  )
 )
 
 # The HTZ test of `clubSandwich::Wald_test()` (approximate Hotelling's
@@ -1303,7 +1320,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
         error = function(e) NULL
       )
       if (is.null(w) || !is.finite(w$chi2)) {
-        list(reason = .wald_singular_reason)
+        list(reason = w$reason %||% .wald_singular_reason)
       } else {
         w
       }

@@ -735,6 +735,22 @@ test_that("`.design_columns()` keeps a name survey made up out", {
   )
 })
 
+test_that("`.design_columns()` reads a weight column of non-syntactic name", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  d <- .svy_columns_data()
+  names(d)[names(d) == "w"] <- "my w"
+  # survey names the column `my.w` in `allprob`, a data frame.
+  des <- survey::svydesign(ids = ~1, weights = ~`my w`, data = d)
+  expect_identical(.design_columns(des), c("sampling weights" = "my w"))
+  expect_error(
+    table_continuous_svy(des, select = `my w`),
+    "sampling weights column (\"my w\")",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+})
+
 test_that("`.design_columns()` reads the columns of a replicate design", {
   skip_if_not_installed("survey")
   d <- .svy_columns_data()

@@ -1292,14 +1292,25 @@ table_stack <- function(
   panels
 }
 
-# A typed note of a panel without the lead-in it may open with: the note
-# of the stack has its own.
+# A typed note of a panel without the lead-in it may open with, "Note."
+# or "Note:" whatever the style in force: the note of the stack has its
+# own. Under a style without lead-in, the stack has none and the note
+# keeps it.
 .stack_strip_lead <- function(text) {
-  if (!nzchar(text) || !.note_opens_with_lead(text)) {
+  if (
+    !nzchar(text) ||
+      !nzchar(.note_prefix_text()) ||
+      !.note_opens_with_lead(text)
+  ) {
     return(text)
   }
-  split <- .note_prefix_split(text, .note_prefix_text())
-  if (is.null(split)) text else trimws(split$rest)
+  for (key in c("note_prefix_emphasis", "note_prefix_colon_emphasis")) {
+    split <- .note_prefix_split(text, spicy_str(key))
+    if (!is.null(split)) {
+      return(trimws(split$rest))
+    }
+  }
+  text
 }
 
 # ---- Machine outputs ---------------------------------------------------------

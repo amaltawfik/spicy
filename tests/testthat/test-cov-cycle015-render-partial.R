@@ -55,8 +55,15 @@ test_that("a coxph with tt() has no Type III test, and says so per term", {
   )
   # tt() is a special of the formula: the sum-to-zero design is built
   # without it and no longer spans the fitted one.
-  expect_null(.term_wald_test(fit, "age", stats::vcov(fit), "III"))
-  expect_null(.term_wald_test(fit, "tt(age)", stats::vcov(fit), "III"))
+  unbuilt <- spicy:::.type3_unbuilt
+  expect_identical(
+    .term_wald_test(fit, "age", stats::vcov(fit), "III"),
+    unbuilt
+  )
+  expect_identical(
+    .term_wald_test(fit, "tt(age)", stats::vcov(fit), "III"),
+    unbuilt
+  )
   res <- .cov015_warnings(table_regression(
     fit,
     show_columns = c("b", "p", "partial_chi2"),
@@ -66,6 +73,9 @@ test_that("a coxph with tt() has no Type III test, and says so per term", {
   expect_length(res$warnings, 2L)
   expect_match(res$warnings[[1L]], "partial chi-squared of `age`", fixed = TRUE)
   expect_match(res$warnings[[2L]], "of `tt(age)`", fixed = TRUE)
+  # The reason is the design, not a singular variance.
+  expect_match(res$warnings, "Type III design", fixed = TRUE, all = TRUE)
+  expect_no_match(res$warnings, "singular", fixed = TRUE)
   expect_false("partial_chi2" %in% res$value$estimate_type)
   # Under Type II the same terms are tested.
   w2 <- .term_wald_test(fit, "age", stats::vcov(fit), "II")
@@ -81,11 +91,37 @@ test_that("a ridge() term of coxph leaves the Type III design unmatched", {
     data = survival::lung
   )
   # The coefficients "ridge(age)" are no column of the design.
-  expect_null(.term_wald_test(fit, "sex", stats::vcov(fit), "III"))
+  expect_identical(
+    .term_wald_test(fit, "sex", stats::vcov(fit), "III"),
+    spicy:::.type3_unbuilt
+  )
   expect_equal(
     .term_wald_test(fit, "sex", stats::vcov(fit), "II")$chi2,
     unname(stats::coef(fit)["sex"]^2 / stats::vcov(fit)["sex", "sex"])
   )
+})
+
+test_that("a frailty() coxph names the Type III design as the reason", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  fit <- survival::coxph(
+    survival::Surv(time, status) ~ age + sex + frailty(inst),
+    data = survival::lung
+  )
+  res <- .cov015_warnings(table_regression(
+    fit,
+    show_columns = c("b", "p", "partial_chi2"),
+    partial_type = "III",
+    output = "long"
+  ))
+  expect_length(res$warnings, 2L)
+  expect_match(
+    res$warnings,
+    "is not computed: its Type III design (factors coded to sum to zero)",
+    fixed = TRUE,
+    all = TRUE
+  )
+  expect_no_match(res$warnings, "singular", fixed = TRUE)
 })
 
 test_that("an aliased term has no Type II Wald test", {

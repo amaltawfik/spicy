@@ -435,6 +435,35 @@ test_that("inline() finds the Total row under a relabelled margin", {
   )
 })
 
+test_that("inline() lists and finds a relabelled margin as its header shows it", {
+  skip_on_cran()
+  withr::local_options(spicy.labels = list(header_margin_total = "All"))
+  d <- data.frame(
+    x = factor(c("a", "b", "a", "b", "a", "b")),
+    g = factor(rep(c("G1", "G2"), 3))
+  )
+  x <- table_categorical(d, x, by = g)
+  expect_error(
+    inline(x, "x", "a", model = "zzz"),
+    "Available: \"G1\", \"G2\", \"All\".",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_identical(inline(x, "x", "b", model = "All"), "3")
+  expect_identical(inline(x, "x", "b", model = "Total"), "3")
+  # A group named "Total" keeps its name; the margin is "All".
+  d$g <- factor(rep(c("Total", "G2"), 3))
+  x2 <- table_categorical(d, x, by = g)
+  expect_error(
+    inline(x2, "x", "a", model = "zzz"),
+    "Available: \"G2\", \"Total\", \"All\".",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
+  expect_identical(inline(x2, "x", "b", model = "Total"), "0")
+  expect_identical(inline(x2, "x", "b", model = "All"), "3")
+})
+
 # ---- p_adjust_tables.R ---------------------------------------------------
 
 test_that("p_adjust_tables() refuses a table whose tests change between builds", {

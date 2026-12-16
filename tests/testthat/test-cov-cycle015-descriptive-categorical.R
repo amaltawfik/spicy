@@ -192,6 +192,32 @@ test_that("grouped: `levels_keep` filters the declared levels of a variable with
     class = "spicy_no_selection"
   )
   expect_false("x" %in% attr(tb, "long_data")$variable)
+  # The variable left the table, and the note no longer names it.
+  expect_no_match(attr(tb, "assoc_note"), "\\bx\\b")
+})
+
+test_that("grouped: a variable `levels_keep` drops is not named in the note", {
+  skip_on_cran()
+  d <- data.frame(
+    x = factor(c("p", "q", "p", "q", "p", "q")),
+    y = factor(c("a", "b", "a", "b", "a", "b")),
+    z = factor(c("u", "v", "w", "u", "v", "w")),
+    g = factor(rep(c("G1", "G2"), 3))
+  )
+  expect_warning(
+    tb <- table_categorical(
+      d,
+      c(x, y, z),
+      by = g,
+      levels_keep = c("a", "u", "w")
+    ),
+    "`levels_keep` matches no levels of `x`",
+    fixed = TRUE,
+    class = "spicy_no_selection"
+  )
+  note <- attr(tb, "assoc_note")
+  expect_match(note, "Phi: y.", fixed = TRUE)
+  expect_no_match(note, "\\bx\\b")
 })
 
 test_that("the Total row has no count in a group where the variable has no data", {

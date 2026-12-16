@@ -71,6 +71,37 @@ test_that("the RE LR test of a glmmTMB names the null of its family and link", {
   )
 })
 
+test_that("a log-binomial glmmTMB without offset keeps its RE LR test", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- cov15_glmmtmb_data()
+  # Without the offset, the null refit starts at beta = 0 (p = 1, NaN
+  # likelihood): it is retried from the fitted fixed effects.
+  start <- list(beta = c(log(0.2), 0))
+  fit <- suppressWarnings(glmmTMB::glmmTMB(
+    yl ~ x + (1 | g),
+    data = d,
+    family = stats::binomial("log"),
+    start = start
+  ))
+  fit0 <- suppressWarnings(glmmTMB::glmmTMB(
+    yl ~ x,
+    data = d,
+    family = stats::binomial("log"),
+    start = start
+  ))
+  expect_no_warning(r <- spicy:::.null_lrt_glmmTMB(fit))
+  expect_identical(
+    r$family_label,
+    cov15_null_label("note_re_null_log_binomial")
+  )
+  expect_equal(
+    r$chi2,
+    2 * (as.numeric(stats::logLik(fit)) - as.numeric(stats::logLik(fit0))),
+    tolerance = 1e-6
+  )
+})
+
 test_that("the ICC of a cloglog glmer uses the latent variance pi^2 / 6", {
   skip_on_cran()
   skip_if_not_installed("lme4")

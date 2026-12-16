@@ -278,6 +278,9 @@ inline <- function(
   df_view <- .inline_df_tokens(s, formatted)
   s <- df_view$s
   formatted <- df_view$formatted
+  # The key of the margin of a categorical table ("Total"), which its
+  # header may display otherwise (`.inline_model_cols()`).
+  s$margin_key <- attr(x, "total_group", exact = TRUE)
 
   var_chr <- .inline_variable_chr(rlang::enquo(variable))
   # A row of an interaction under its header is addressed by its
@@ -1422,6 +1425,17 @@ inline <- function(
   # re-entered the list by name, and `[[` by name returns the FIRST
   # match: on a table whose labels collided it handed back a different
   # model's columns, silently, in running text.
+  # The margin is keyed "Total" whatever its header displays ("All" under
+  # `options(spicy.labels)`): it is listed, and addressed, as displayed.
+  shown <- names(spans)
+  key <- s$margin_key
+  if (rlang::is_string(key) && key %in% shown) {
+    label <- spicy_str("header_margin_total")
+    shown[shown == key] <- label
+    if (identical(model, label)) {
+      model <- key
+    }
+  }
   pick <- if (is.numeric(model)) {
     if (model < 1L || model > length(spans)) NULL else as.integer(model)
   } else {
@@ -1438,7 +1452,7 @@ inline <- function(
         .inline_equation_groups_hint(s, spans, model, level),
         "i" = paste0(
           "Available: ",
-          paste(.quote_val(names(spans)), collapse = ", "),
+          paste(.quote_val(shown), collapse = ", "),
           "."
         )
       ),

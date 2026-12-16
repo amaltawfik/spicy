@@ -967,10 +967,12 @@
   }
   cols <- character(0)
   prob <- design[["allprob"]]
-  for (nm in intersect(names(prob), names(vars))) {
-    if (holds(1 / prob[[nm]], nm)) {
+  # `allprob` is a data frame: a weight column `my w` is named `my.w` there.
+  for (nm in names(vars)[make.names(names(vars)) %in% names(prob)]) {
+    p <- prob[[make.names(nm)]]
+    if (holds(1 / p, nm)) {
       cols <- c(cols, "sampling weights" = nm)
-    } else if (holds(prob[[nm]], nm)) {
+    } else if (holds(p, nm)) {
       cols <- c(cols, "sampling probabilities" = nm)
     }
   }

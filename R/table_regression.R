@@ -5242,19 +5242,18 @@ table_regression <- function(
     label_keys,
     substr(label_keys[ticked], 2L, nchar(label_keys[ticked]) - 1L)
   )
-  several <- if (is.character(labels)) {
-    Filter(
-      function(r) length(r) > 1L,
-      .reg_interaction_rows(models, names(labels))
-    )
+  inter <- if (is.character(labels)) {
+    .reg_interaction_rows(models, names(labels))
   }
   # In the grouped layout such a term heads its rows, and its label names
   # the header (`.reg_interaction_blocks()`).
-  if (isTRUE(grouped) && length(several) > 0L) {
-    several <- several[
-      !names(several) %in% .reg_interaction_block_terms(models)
-    ]
+  if (isTRUE(grouped) && length(inter) > 0L) {
+    inter <- inter[!names(inter) %in% .reg_interaction_block_terms(models)]
   }
+  several <- Filter(function(r) length(r) > 1L, inter)
+  # A term whose rows are not found (an rms spline or a fixest i() in an
+  # interaction) labels nothing: it is named as matching nothing.
+  label_keys <- setdiff(label_keys, names(inter)[lengths(inter) == 0L])
   if (length(several) > 0L) {
     one <- length(several) == 1L
     spicy_warn(

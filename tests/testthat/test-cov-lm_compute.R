@@ -188,8 +188,14 @@ test_that("compute_smd_ci_lm returns NA pair when the residual SD is exactly zer
   fperf <- suppressWarnings(stats::lm(y ~ x, data = dperf))
   # summary.lm() warns "essentially perfect fit" here: the zero SD is the point.
   expect_equal(suppressWarnings(summary(fperf))$sigma, 0)
-  out <- suppressWarnings(
-    spicy:::compute_smd_ci_lm(fperf, ci_level = 0.95, hedges_correct = FALSE)
+  # Only that warning of summary.lm() is muffled: any other surfaces.
+  out <- withCallingHandlers(
+    spicy:::compute_smd_ci_lm(fperf, ci_level = 0.95, hedges_correct = FALSE),
+    warning = function(w) {
+      if (grepl("essentially perfect fit", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
   )
   expect_identical(out, c(NA_real_, NA_real_))
 })
@@ -245,13 +251,13 @@ test_that("compute_omega2_ci_lm returns NA pair when the ncp inversion is degene
   # which find_ncp_f_lm rejects (p <= 0 / p >= 1) -> NA. The `anyNA(ncp)`
   # guard then returns c(NA, NA).
   fit <- stats::lm(Sepal.Length ~ Species, data = iris)
-  out <- suppressWarnings(spicy:::compute_omega2_ci_lm(fit, ci_level = 1))
+  out <- spicy:::compute_omega2_ci_lm(fit, ci_level = 1)
   expect_identical(out, c(NA_real_, NA_real_))
 })
 
 test_that("compute_f2_ci_lm returns NA pair when the ncp inversion is degenerate", {
   fit <- stats::lm(Sepal.Length ~ Species, data = iris)
-  out <- suppressWarnings(spicy:::compute_f2_ci_lm(fit, ci_level = 1))
+  out <- spicy:::compute_f2_ci_lm(fit, ci_level = 1)
   expect_identical(out, c(NA_real_, NA_real_))
 })
 

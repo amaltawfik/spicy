@@ -4298,6 +4298,8 @@ table_categorical <- function(
       }
       if (!is.null(keep_i) && length(lv_use) == 0L) {
         .warn_levels_keep_no_match(select_names[i], var_level_order)
+        # Dropped from the table: the note names no measure of it.
+        no_value_vars <- c(no_value_vars, select_names[i])
         next
       }
       if (total_row) {
@@ -4620,6 +4622,7 @@ table_categorical <- function(
     }
     if (!is.null(keep_i) && length(lv_use) == 0L) {
       .warn_levels_keep_no_match(select_names[i], raw_levels)
+      no_value_vars <- c(no_value_vars, select_names[i])
       next
     }
     if (total_row) {

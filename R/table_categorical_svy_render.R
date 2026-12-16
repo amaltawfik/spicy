@@ -353,11 +353,7 @@
     meta <- list(
       token = e$token,
       display_label = {
-        lab <- .cat_svy_base_label(
-          e$base,
-          if (identical(e$token, "prop_ci")) ci_level else NULL,
-          decimal_mark
-        )
+        lab <- .cat_svy_base_label(e$base, ci_level, decimal_mark)
         if (is.na(e$block)) {
           lab
         } else {

@@ -2894,21 +2894,6 @@ median_order_ci <- function(x, ci_level) {
 
 # --- internal: table-note assembly ----------------------------------------
 
-# Join the note parts, dropping the empty ones. NULL when nothing is
-# to be said, so the default table's note attribute stays NULL.
-# nocov start: no caller left in the package (the notes are composed by
-# `.compose_note_parts()`); flagged for removal.
-paste_note_parts <- function(parts) {
-  parts <- parts[
-    !vapply(parts, function(p) is.null(p) || !nzchar(p), logical(1))
-  ]
-  if (length(parts) == 0L) {
-    return(NULL)
-  }
-  paste(unlist(parts), collapse = " ")
-}
-# nocov end
-
 # Reader-facing name of a test, given the method and the group count.
 continuous_test_label <- function(method, n_groups) {
   two <- !is.na(n_groups) && n_groups == 2L

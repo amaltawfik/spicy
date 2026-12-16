@@ -124,9 +124,8 @@ test_that("a panel note opened by the lead-in loses it in the stack", {
   skip_on_cran()
   expect_identical(spicy:::.stack_strip_lead("Note. Custom."), "Custom.")
   expect_identical(spicy:::.stack_strip_lead("Custom."), "Custom.")
-  # A note opened by the other lead-in ("Note:") is recognized as opened,
-  # yet the lead-in in force ("Note.") does not split it: it stays whole.
-  expect_identical(spicy:::.stack_strip_lead("Note: Custom."), "Note: Custom.")
+  # A note opened by the other lead-in ("Note:") loses it too.
+  expect_identical(spicy:::.stack_strip_lead("Note: Custom."), "Custom.")
   d <- .cov15_data()
   st <- table_stack(
     table_categorical(d, smoking, note = "Note: Custom."),
@@ -135,6 +134,11 @@ test_that("a panel note opened by the lead-in loses it in the stack", {
   note <- attr(st, "note")
   expect_true(startsWith(note, "Note. "))
   expect_match(note, "Custom.", fixed = TRUE)
+  expect_no_match(note, "Note:", fixed = TRUE)
+  # Under a style without lead-in, the stack has none: the note keeps it.
+  spicy:::.style_push(list(note_label = ""))
+  withr::defer(spicy:::.style_pop())
+  expect_identical(spicy:::.stack_strip_lead("Note: Custom."), "Note: Custom.")
 })
 
 test_that("Excel aligns each panel as its table aligns it, under `align = \"center\"`", {
@@ -161,4 +165,13 @@ test_that("Excel aligns each panel as its table aligns it, under `align = \"cent
   )
   expect_identical(.cov15_halign(pr, .cov15_find(pr, "No", "B")), "right")
   expect_identical(.cov15_halign(pr, .cov15_find(pr, "age", "B")), "right")
+})
+
+test_that("a lead-in that splits on neither form leaves the typed note whole", {
+  skip_on_cran()
+  local_mocked_bindings(.note_prefix_split = function(...) NULL)
+  expect_identical(
+    .stack_strip_lead("Note. Data from 2024."),
+    "Note. Data from 2024."
+  )
 })

@@ -816,13 +816,23 @@
     error = function(e) NULL
   )
   if (!is.atomic(cl) || length(cl) != nrow(data)) {
+    why <- if (is.atomic(cl) && !is.null(cl)) {
+      sprintf(
+        "has %d values for the %d rows of the fit",
+        length(cl),
+        nrow(data)
+      )
+    } else {
+      "could not be read in its data"
+    }
     spicy_abort(
       sprintf(
         paste0(
           "RMST / risk-difference columns resample the clusters of the ",
-          "fit, and `%s` could not be read in its data."
+          "fit, and `%s` %s."
         ),
-        deparse1(expr)
+        deparse1(expr),
+        why
       ),
       class = "spicy_invalid_input"
     )

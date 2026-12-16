@@ -56,7 +56,7 @@ test_that("the RMST bootstrap refuses clusters that do not match the rows of the
   )
   expect_error(
     table_regression(fit, show_columns = c("b", "rmst"), tau = 365, boot_n = 5),
-    "resample the clusters of the fit, and `cl_vec` could not be read in its data",
+    "resample the clusters of the fit, and `cl_vec` has 227 values for the 225 rows of the fit.",
     fixed = TRUE,
     class = "spicy_invalid_input"
   )
@@ -79,5 +79,26 @@ test_that("the estimand bootstrap refuses a table cluster of the wrong length", 
   expect_identical(
     spicy:::.estimand_cluster(fit, survival::lung, "CR0", cluster = cl),
     cl
+  )
+})
+
+test_that("the RMST bootstrap names a cluster vector it cannot read", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  lung <- survival::lung
+  lung <- lung[!is.na(lung$inst), ]
+  cl_vec <- lung$inst
+  fit <- survival::coxph(
+    survival::Surv(time, status) ~ age,
+    data = lung,
+    cluster = cl_vec
+  )
+  # The vector is gone by the time the estimands resample the clusters.
+  rm(cl_vec)
+  expect_error(
+    .estimand_cluster(fit, lung, vcov = NULL, cluster = NULL),
+    "`cl_vec` could not be read in its data.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
   )
 })
