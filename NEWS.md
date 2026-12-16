@@ -308,6 +308,10 @@ effects.
 * The note of `table_regression()` defines an abbreviation only when
   the table shows it.
 
+* In French, a semicolon separates a statistic from the p-value or the
+  interval that follows it, "χ²(1) = 0,2 ; p = 0,659", and the note
+  writes the horizon of an RMST with the decimal comma.
+
 ### Rich outputs
 
 * The flextable and Word tables of `table_regression()` take their
