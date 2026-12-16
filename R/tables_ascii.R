@@ -689,6 +689,19 @@ build_ascii_table <- function(
   s
 }
 
+# The note of a console table knitted to LaTeX, in the glyphs of the
+# font and wrapped at the width of the table (`txt`, its panels), at most
+# the `width` option. The console prints the note on one line and lets
+# the terminal wrap it; the verbatim block of a PDF does not wrap, and a
+# note of 200 characters ran off the page, which holds about 77 of them
+# in a Quarto PDF.
+.ascii_latex_note <- function(note, txt) {
+  lines <- unlist(strsplit(txt, "\n", fixed = TRUE))
+  width <- min(max(nchar(lines, type = "width")), getOption("width", 80L))
+  paras <- strsplit(.ascii_latex_text(note), "\n", fixed = TRUE)[[1L]]
+  paste(unlist(lapply(paras, strwrap, width = width)), collapse = "\n")
+}
+
 # The text of a console table knitted to LaTeX, in the glyphs of the
 # font: the cells, the headers and the group labels.
 .ascii_latex_parts <- function(x, spanners, body_spanners) {
@@ -1589,7 +1602,7 @@ spicy_print_table <- function(
   if (!is.null(note)) {
     cat(
       "\n",
-      style_grey(if (latex) .ascii_latex_text(note) else note),
+      style_grey(if (latex) .ascii_latex_note(note, txt) else note),
       "\n",
       sep = ""
     )

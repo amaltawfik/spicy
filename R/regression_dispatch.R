@@ -2413,7 +2413,33 @@ knit_print.spicy_flextable <- function(x, ...) {
     # knit metadata (flextable's LaTeX packages) is kept.
     latex <- isTRUE(knitr::is_latex_output())
     if (latex) {
+      # The minus sign in the font of the cell, at the width of a digit:
+      # the decimal alignment counts it as one figure space
+      # (`\hphantom{0}`). The math minus of `.spicy_latex_unicode()` came
+      # from the math font, wider than a digit (7.78 against 5 pt at
+      # 10 pt), and beside the Arial of flextable it read as a dash.
+      out[] <- gsub(
+        intToUtf8(0x2212),
+        .SPICY_LATEX_FIGURE_MINUS,
+        out,
+        fixed = TRUE
+      )
       out[] <- .spicy_latex_unicode(out)
+      # The scaling box is graphicx's, which flextable does not load: it
+      # joins flextable's packages in the preamble, as for gt. So does
+      # textcomp: `\textminus` is in the LaTeX kernel since 2020 only.
+      if (
+        grepl("\\resizebox", out, fixed = TRUE) &&
+          requireNamespace("rmarkdown", quietly = TRUE)
+      ) {
+        attr(out, "knit_meta") <- c(
+          attr(out, "knit_meta"),
+          list(
+            rmarkdown::latex_dependency("graphicx"),
+            rmarkdown::latex_dependency("textcomp")
+          )
+        )
+      }
     }
     to <- if (latex) {
       "latex"

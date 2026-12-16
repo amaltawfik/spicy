@@ -244,6 +244,32 @@ note, tinytable la compose seul, comme avant. Vérifié en
 PDF (`n_before_p1.png`, `n_after_p1.png`) : la note gt n'étire plus ses
 espaces, la note tinytable va à la ligne sans couper de mot.
 
+### Troisième temps : moins de flextable en PDF, note de la console
+
+**Moins.** flextable écrit le U+2212 des cellules tel quel, et
+`.spicy_latex_unicode()` le mettait en mode mathématique. Le moins de la
+police mathématique fait 7,78 pt à 10 pt, un chiffre 5 pt (Latin Modern)
+ou 5,56 pt (Arial). Il paraissait un tiret long à côté de l'Arial de
+flextable, plus large que le chiffre que les fantômes de l'alignement
+décimal lui réservent (`\hphantom{0}`). Sous LaTeX,
+`knit_print.spicy_flextable()` le remplace par le moins de la police de
+la cellule, mis à la largeur de son zéro :
+`\resizebox{\fontcharwd\font`0}{\height}{\textminus}`. graphicx est
+déclaré par `rmarkdown::latex_dependency()`, comme pour gt. Écartés : le
+`\textminus` seul (7,78 pt en Latin Modern, trop large) et une boîte de
+la largeur d'un chiffre sans mise à l'échelle (le signe déborde sur le
+chiffre). gt et tinytable ne changent pas. Vérifié par Quarto (pdflatex,
+xelatex, lualatex) et R Markdown (pdflatex, lualatex). Images
+`minus_before_ft_*`, `minus_after_ft_*`.
+
+**Note.** La console écrit la note sur une ligne. Le bloc verbatim d'un
+PDF Quarto tient 77,7 caractères (`\linewidth` 446,76 pt, caractère de
+5,75 pt) et ne coupe pas. knitr imprime à `width = 80`. Sous LaTeX
+seulement, `spicy_print_table()` coupe la note à la largeur du tableau,
+au plus `width` (`.ascii_latex_note()`). Le corps du tableau, écrit
+jusqu'à 80 caractères, peut dépasser de 2,3 caractères : laissé. Images
+`note_before_p1.png`, `note_after_p1.png`.
+
 ## Taille
 
 `R/` : 13 fichiers, +512 / −125 (dont la documentation

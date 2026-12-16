@@ -123,10 +123,7 @@ test_that("Quarto without tbl-cap: the title is set above the table", {
   )
 
   wqc_local_knit("latex")
-  s <- paste(
-    as.character(suppressWarnings(knitr::knit_print(ft))),
-    collapse = ""
-  )
+  s <- paste(as.character(knitr::knit_print(ft)), collapse = "")
   expect_match(
     s,
     "\\par{\\centering Linear regression: wellbeing\\_score\\par}\\nopagebreak",
@@ -143,6 +140,35 @@ test_that("Quarto without tbl-cap: the title is set above the table", {
   )
   expect_match(s, ">Linear regression: wellbeing_score</w:t>", fixed = TRUE)
   expect_false(grepl("w:lineRule=\"exact\"", s, fixed = TRUE))
+})
+
+test_that("a flextable in LaTeX sets the minus sign of its font, a digit wide", {
+  skip_on_cran()
+  skip_if_not_installed("flextable", "0.9.10")
+  skip_if_not_installed("rmarkdown")
+  skip_if_not_installed("withr")
+  # Under Quarto, as in the caption test: outside it, flextable warns that
+  # pdflatex ignores its fonts.
+  local_mocked_bindings(.spicy_quarto_tbl_cap = function() TRUE)
+  wqc_local_knit("latex")
+  deps <- function(out) {
+    vapply(attr(out, "knit_meta"), function(m) m$name %||% "", character(1))
+  }
+  ft <- table_regression(wqc_fit(), output = "flextable")
+  out <- knitr::knit_print(ft)
+  s <- paste(as.character(out), collapse = "")
+  expect_match(
+    s,
+    "\\resizebox{\\fontcharwd\\font`0}{\\height}{\\textminus}0.02",
+    fixed = TRUE
+  )
+  expect_false(grepl("\\ensuremath{-}", s, fixed = TRUE))
+  expect_false(grepl(intToUtf8(0x2212), s, fixed = TRUE))
+  expect_true(all(c("graphicx", "textcomp") %in% deps(out)))
+  # No negative number, no scaling box: graphicx is not asked for.
+  pos <- lm(wellbeing_score ~ sex, data = sochealth)
+  out <- knitr::knit_print(table_regression(pos, output = "flextable"))
+  expect_false(grepl("resizebox", paste(out, collapse = ""), fixed = TRUE))
 })
 
 test_that("Quarto with tbl-cap: the caption is Quarto's, the Word cell closed", {
@@ -394,6 +420,33 @@ test_that("a console table knitted to LaTeX spells the glyphs its font lacks", {
     regexpr("|", rows[grepl("|", rows, fixed = TRUE)], fixed = TRUE) ==
       regexpr("+", rows[grepl("+", rows, fixed = TRUE)][1L], fixed = TRUE)
   ))
+  # The note wraps at the width of the table.
+  long <- paste(rep("word", 40), collapse = " ")
+  wrapped <- capture.output(spicy_print_table(
+    df,
+    note = long,
+    align_left_cols = 1L
+  ))
+  table_width <- max(nchar(
+    wrapped[grepl("|", wrapped, fixed = TRUE)],
+    type = "width"
+  ))
+  note_lines <- wrapped[grepl("^word", wrapped)]
+  expect_gt(length(note_lines), 1L)
+  expect_true(all(nchar(note_lines) <= table_width))
+  # The console itself keeps the note on one line.
+  one <- withr::with_options(
+    list(knitr.in.progress = FALSE),
+    capture.output(spicy_print_table(df, note = long, align_left_cols = 1L))
+  )
+  expect_true(long %in% one)
+  # A second paragraph keeps its line.
+  two <- capture.output(spicy_print_table(
+    df,
+    note = "a\nb",
+    align_left_cols = 1L
+  ))
+  expect_true(all(c("a", "b") %in% two))
   # A column that is not text is left as it is.
   parts <- .ascii_latex_parts(data.frame(a = 1.5, b = "\u03c6"), NULL, NULL)
   expect_identical(parts$x$a, 1.5)

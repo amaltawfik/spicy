@@ -500,6 +500,10 @@ test_that("latex target: the flextable LaTeX keeps no character pdflatex refuses
   s <- paste(as.character(out), collapse = "")
   expect_false(grepl(refused, s))
   expect_match(s, "\\hphantom{0}", fixed = TRUE)
-  # flextable's LaTeX packages still reach the document.
-  expect_identical(attr(out, "knit_meta"), attr(raw, "knit_meta"))
+  # flextable's LaTeX packages still reach the document, with graphicx
+  # for the minus sign scaled to the width of a digit.
+  meta <- attr(out, "knit_meta")
+  n_raw <- length(attr(raw, "knit_meta"))
+  expect_identical(meta[seq_len(n_raw)], attr(raw, "knit_meta"))
+  expect_identical(meta[[n_raw + 1L]]$name, "graphicx")
 })

@@ -759,6 +759,11 @@
     (is.character(label) && length(label) == 1L && startsWith(label, "tbl-"))
 }
 
+# The minus sign of the font in force, scaled to the width of its zero:
+# Arial's (5.84 pt at 10 pt) and Latin Modern's (7.78 pt) both become a
+# digit wide (5.56 and 5 pt), under pdflatex, xelatex and lualatex.
+.SPICY_LATEX_FIGURE_MINUS <- "\\resizebox{\\fontcharwd\\font`0}{\\height}{\\textminus}"
+
 .SPICY_OPENXML_CELL_END <- paste0(
   "\n\n```{=openxml}\n<w:p><w:pPr><w:spacing w:before=\"0\" w:after=\"0\" ",
   "w:line=\"20\" w:lineRule=\"exact\"/><w:rPr><w:sz w:val=\"2\"/>",
