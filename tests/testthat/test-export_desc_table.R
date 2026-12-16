@@ -147,10 +147,15 @@ test_that("indent_rows is inert when empty and indents when given", {
   indented <- build(2L)
   # The label of the untouched row is the same on both.
   expect_identical(plain@data[[1L]][1L], indented@data[[1L]][1L])
-  # The indented row gained the four non-breaking spaces.
-  expect_identical(
-    indented@data[[1L]][2L],
-    paste0(strrep("\u00A0", 4), plain@data[[1L]][2L])
+  # The indented row keeps its label and gains the indent of its cell,
+  # the one of a level row in a stacked panel.
+  expect_identical(indented@data[[1L]][2L], plain@data[[1L]][2L])
+  html <- tinytable::save_tt(indented, output = "html")
+  expect_match(html, "padding-left: 1.4em;", fixed = TRUE)
+  expect_no_match(
+    tinytable::save_tt(plain, output = "html"),
+    "padding-left: 1.4em;",
+    fixed = TRUE
   )
 })
 
@@ -177,7 +182,7 @@ test_that("the office engines indent the way each of them can", {
     ft$body$dataset[[1L]][2L],
     substring(df[[1L]][2L], 3L)
   )
-  expect_identical(unname(ft$body$styles$pars$padding.left$data[2L, 1L]), 14)
+  expect_identical(unname(ft$body$styles$pars$padding.left$data[2L, 1L]), 20)
 
   # The clipboard swaps the console prefix for the wider one.
   captured <- new.env(parent = emptyenv())

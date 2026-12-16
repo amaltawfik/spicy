@@ -834,14 +834,26 @@ test_that("panels with other columns open with a header of their own", {
     )
   }
   # The bounds: "LL" and "UL" under the interval (columns 4 and 5 of the
-  # engines' body: Variable, OR, SE, LL, UL, p) and nothing elsewhere, in
-  # the formatter every string engine reads, the clipboard, gt and Excel.
-  # The console prints an interval in one column: the row is blank in its
-  # body and left out when printed.
-  bounds <- c("", "", "", "LL", "UL", "")
+  # engines' body: Variable, OR, SE, LL, UL, p), and the labels of one
+  # line beside them, at the bottom of the header as in the header of
+  # the table, in the formatter every string engine reads, the
+  # clipboard, gt and Excel; the row above keeps the interval label
+  # alone. The console prints an interval in one column: the row is
+  # blank in its body and left out when printed.
+  bounds_of <- function(k) {
+    lab <- .st_labels(tabs[[k]])
+    c("", lab[1:2], "LL", "UL", lab[[4L]])
+  }
   ss <- .st_view(attr(st, "structured"))
-  for (r in ci_rows) {
-    expect_identical(unlist(ss[r, ], use.names = FALSE), bounds)
+  for (k in 2:3) {
+    expect_identical(
+      unlist(ss[ci_rows[[k - 1L]], ], use.names = FALSE),
+      bounds_of(k)
+    )
+    expect_identical(
+      unlist(ss[lab_rows[[k - 1L]], c(2:3, 6L)], use.names = FALSE),
+      c("", "", "")
+    )
   }
   expect_true(.st_blank(unlist(sc[ci_rows, ], use.names = FALSE)))
   printed <- capture.output(print(st))
@@ -853,15 +865,18 @@ test_that("panels with other columns open with a header of their own", {
   first <- vapply(clip, function(r) if (length(r)) r[[1L]] else "", "")
   for (k in 2:3) {
     at <- which(first == st[[1L]][sec[[k]]])
-    got <- clip[[at + 2L]][seq_along(bounds)]
+    got <- clip[[at + 2L]][seq_along(bounds_of(k))]
     got[is.na(got)] <- ""
-    expect_identical(got, bounds)
+    expect_identical(got, bounds_of(k))
   }
   skip_if_not_installed("gt")
   g <- build_st("gt")
   gd <- .st_gt(g)
-  for (r in ci_rows) {
-    expect_identical(unlist(gd[r, ], use.names = FALSE), bounds)
+  for (k in 2:3) {
+    expect_identical(
+      unlist(gd[ci_rows[[k - 1L]], ], use.names = FALSE),
+      bounds_of(k)
+    )
   }
   skip_if_not_installed("openxlsx2")
   p <- withr::local_tempfile(fileext = ".xlsx")
@@ -870,9 +885,9 @@ test_that("panels with other columns open with a header of their own", {
   a <- .st_norm(xs$grid[, "A"])
   for (k in 2:3) {
     at <- which(a == .st_norm(st[[1L]][sec[[k]]]))
-    got <- .st_norm(xs$grid[at + 2L, seq_along(bounds)])
+    got <- .st_norm(xs$grid[at + 2L, seq_along(bounds_of(k))])
     got[is.na(got)] <- ""
-    expect_identical(unname(got), bounds)
+    expect_identical(unname(got), bounds_of(k))
   }
 
   .st_expect_oracle(st, tabs, build_st, build_k, engines = .st_all_engines)

@@ -4351,15 +4351,13 @@ export_desc_table <- function(
     col_keys <- names(display_df)
     groups_spec <- hl_spanners(col_keys)
 
-    # Block indentation, part one of three: the LABEL. tinytable's own
-    # `indent` is a LaTeX/typst-side setting, so the HTML body needs
-    # the prefix in the string as well; the console's `indent_text` is
-    # swapped for four non-breaking spaces, which survive HTML
-    # whitespace collapsing. Same recipe as the categorical family.
+    # Block indentation: the label loses the console's prefix, and the
+    # cell takes the indent of a level row below, as in a stacked panel
+    # (`.spicy_tt_level_indent()`).
     if (has_indent) {
-      display_df[[1L]][indent_rows] <- paste0(
-        strrep("\u00A0", 4),
-        substring(display_df[[1L]][indent_rows], nchar(indent_text) + 1L)
+      display_df[[1L]][indent_rows] <- substring(
+        display_df[[1L]][indent_rows],
+        nchar(indent_text) + 1L
       )
     }
 
@@ -4484,19 +4482,9 @@ export_desc_table <- function(
       )
     }
 
-    # Block indentation, parts two and three: the LaTeX/typst indent
-    # and the HTML padding. The label prefix alone does not indent an
-    # HTML cell whose leading whitespace the browser collapses, and
-    # the style alone does not reach the non-HTML backends. Typst keeps
-    # the style alone (`.spicy_tt_indent()`).
+    # Block indentation, the engine half.
     if (has_indent) {
-      tt <- .spicy_tt_indent(tt, indent_rows)
-      tt <- tinytable::style_tt(
-        tt,
-        i = indent_rows,
-        j = 1,
-        html_css = "padding-left: 0.8em;"
-      )
+      tt <- .spicy_tt_level_indent(tt, indent_rows)
     }
     tt <- .spicy_tt_span_label(tt, span_rows, span_cols)
 
@@ -4520,15 +4508,13 @@ export_desc_table <- function(
     # header moves.
     gt_ids <- .gt_safe_ids(gt_col_keys)
     gt_col_ids <- unname(gt_ids)
-    # Block indentation: gt renders the label cell as HTML, so the
-    # console's prefix is swapped for four non-breaking spaces --
-    # the same recipe as the categorical family, and the reason a
-    # plain-space prefix would collapse away.
+    # Block indentation: the console's prefix is swapped for the one of
+    # a level row in gt, as in a stacked panel (`.spicy_gt_level_label()`).
     if (has_indent) {
-      display_df[[1L]][indent_rows] <- paste0(
-        strrep("\u00A0", 4),
-        substring(display_df[[1L]][indent_rows], nchar(indent_text) + 1L)
-      )
+      display_df[[1L]][indent_rows] <- .spicy_gt_level_label(substring(
+        display_df[[1L]][indent_rows],
+        nchar(indent_text) + 1L
+      ))
     }
     names(display_df) <- gt_col_ids
     tbl <- .spicy_gt(display_df)
@@ -4863,7 +4849,7 @@ export_desc_table <- function(
         i = indent_rows,
         j = 1,
         part = "body",
-        padding.left = 14
+        padding.left = .SPICY_FT_LEVEL_PAD
       )
     }
 

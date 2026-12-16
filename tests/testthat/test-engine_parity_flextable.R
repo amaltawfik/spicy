@@ -410,12 +410,37 @@ test_that("descriptive level rows are indented once, by the engine", {
     expect_true(any(level))
     # The engine's padding carries the indent; the cell text does not.
     expect_false(any(grepl("^[ \t]", labels)))
-    expect_true(all(pad[level] == 14))
+    # The padding of a level row of a regression or a stacked panel.
+    expect_true(all(pad[level] == 20))
   }
 })
 
 
 # ---- HTML post-processing -------------------------------------------------
+
+test_that("the letters of the legend are superscripts in the HTML note", {
+  skip_on_cran()
+  skip_if_not_installed("flextable", "0.9.10")
+  fit <- stats::glm(am ~ wt + hp, data = mtcars, family = binomial)
+  ft <- table_regression(
+    fit,
+    stars = c(a = 0.001, b = 0.01, c = 0.05),
+    output = "flextable"
+  )
+  expect_identical(attr(ft, "spicy_letters"), c("a", "b", "c"))
+  html <- .spicy_ft_html_postprocess(
+    .pf_html(ft),
+    attr(ft, "spicy_note"),
+    attr(ft, "spicy_note_lead"),
+    attr(ft, "spicy_letters")
+  )
+  note <- regmatches(html, regexpr("spicy-ft-note.*", html))
+  expect_match(note, "<sup>a</sup> p", fixed = TRUE)
+  expect_match(note, "<sup>c</sup> p", fixed = TRUE)
+  # Without letters, the note is written as it comes.
+  plain <- .spicy_ft_html_postprocess("<table></table>", "a p < .001.")
+  expect_no_match(plain, "<sup>", fixed = TRUE)
+})
 
 test_that("the header CSS cannot erase the rule of a single header row", {
   skip_if_not_installed("flextable", "0.9.10")

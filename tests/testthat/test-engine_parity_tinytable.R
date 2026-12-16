@@ -992,11 +992,20 @@ test_that("Typst indents a level row by its cell, not by spaces", {
     "if (\"indent\" in style and it.body != []) { tmp = pad(",
     fixed = TRUE
   )
-  # The other outputs keep the spaces, LaTeX as its ties.
-  for (out in list(.pt_html(tt), .pt_markdown(tt))) {
-    expect_match(out, paste0(nbsp4, long), fixed = TRUE)
+  # The other outputs indent the cell too, as a level row of a stacked
+  # panel: a padding in HTML, a space in LaTeX, and no space in the
+  # label. The markdown grid of a document writes the indent as no-break
+  # spaces, which pandoc keeps (`.spicy_tt_md_indent()`).
+  html <- .pt_html(tt)
+  expect_match(html, "padding-left: 1.4em;", fixed = TRUE)
+  latex <- .pt_latex(tt)
+  expect_match(latex, "preto={\\hspace{1em}}", fixed = TRUE)
+  for (out in list(html, latex)) {
+    expect_match(out, long, fixed = TRUE)
+    expect_no_match(out, paste0(nbsp4, long), fixed = TRUE)
+    expect_no_match(out, paste0("~~~~", long), fixed = TRUE)
   }
-  expect_match(.pt_latex(tt), paste0("~~~~", long), fixed = TRUE)
+  expect_match(.pt_markdown(tt), paste0(nbsp4, long), fixed = TRUE)
   # A table without a note keeps tinytable's rule: Typst sizes its
   # `auto` columns itself.
   bare <- .pt_typst(table_categorical(

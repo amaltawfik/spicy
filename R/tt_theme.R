@@ -624,35 +624,34 @@
   unique(data.frame(i = i[hit], j = as.integer(style$j[hit])))
 }
 
-# Indent the label cell of `rows`, the rows the console indents
-# (`.struct_indent_rows()`), in a descriptive table.
+# The indent of a level row, the rows the console indents
+# (`.struct_indent_rows()`), in the label column. One step, set the same
+# way in a table alone and in its panel of a stack, so that a row keeps
+# its place when its table is stacked.
 #
-# tinytable's `indent` is structural: a `\hspace` before the text in
-# LaTeX, a `pad(left:)` around the cell in Typst. The builders also
-# prefix each label with four non-breaking spaces, which HTML needs (it
-# collapses the leading white space of a cell) and which LaTeX and
-# markdown keep. In Typst the two stacked, and the spaces moved the
-# first line only: a label that wrapped started its next lines at the
-# pad, an em to the left of the text above them. The Typst cell keeps
-# the pad alone, under which every line starts at the same x. A
-# preparation step drops the spaces, for Typst only, from the cells as
-# tinytable is about to write them: escaped, and placed by data row.
-.spicy_tt_indent <- function(x, rows) {
-  x <- tinytable::style_tt(x, i = rows, j = 1, indent = 1)
-  prefix <- strrep("\u00A0", 4)
-  drop_prefix <- function(tbl) {
-    at <- tbl@index_body[rows]
-    lab <- tbl@data_body[[1L]][at]
-    hit <- which(startsWith(lab, prefix))
-    tbl@data_body[[1L]][at[hit]] <- substring(lab[hit], nchar(prefix) + 1L)
-    tbl
-  }
-  x@lazy_prepare <- c(
-    x@lazy_prepare,
-    list(structure(drop_prefix, output = "typst"))
+# tinytable and flextable indent the cell: `indent` is a `\hspace` in
+# LaTeX and a `pad(left:)` in Typst, under which a label that wraps
+# starts every line at the same x, and the HTML cell takes a padding.
+# The label itself opens the cell, without the console's spaces. gt
+# writes its indent as a CSS `text-indent` that its Typst output drops,
+# so its label opens with four no-break spaces instead, which every
+# output of gt keeps (`.spicy_gt_level_label()`).
+.spicy_tt_level_indent <- function(x, rows) {
+  tinytable::style_tt(
+    x,
+    i = rows,
+    j = 1,
+    indent = 1,
+    html_css = "padding-left: 1.4em;"
   )
-  x
 }
+
+.spicy_gt_level_label <- function(x) {
+  paste0(strrep(intToUtf8(0xA0L), 4L), sub("^[ \t]+", "", x))
+}
+
+# The padding of a level row in flextable and Word, in points.
+.SPICY_FT_LEVEL_PAD <- 20
 
 # Span the label of a group row over the first `k` columns, in Typst.
 #
@@ -669,7 +668,7 @@
 # keeps its cells. The span is set for Typst only, the other outputs
 # keep their cells, and the natural widths Typst measures leave the
 # label out (`.spicy_tt_typst_colspans()`). The spanning cell carries no
-# indent; the level rows keep theirs (`.spicy_tt_indent()`).
+# indent; the level rows keep theirs (`.spicy_tt_level_indent()`).
 .spicy_tt_span_label <- function(x, rows, k) {
   if (length(rows) == 0L || k < 2L) {
     return(x)
@@ -1129,11 +1128,10 @@
 # `style_tt(indent = )` as ASCII spaces before the text, and pandoc strips
 # them from a grid cell: the factor levels of a regression table lost
 # their indent in Word. The indent is written instead as four no-break
-# spaces per level in the cell, as the descriptive tables write theirs
-# (`.spicy_tt_indent()`), whose cells already open with them and are left
-# as they are. The styles are still the pending `style_tt()` calls at
-# this step: the indent is taken off each, so that tinytable adds
-# nothing, and the cells are placed by data row.
+# spaces per level in the cell, as gt writes its own
+# (`.spicy_gt_level_label()`). The styles are still the pending
+# `style_tt()` calls at this step: the indent is taken off each, so that
+# tinytable adds nothing, and the cells are placed by data row.
 #
 # The slots read here are tinytable's own. Under a version that names
 # them otherwise the table goes on untouched: the indent is lost in Word,

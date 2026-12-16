@@ -222,14 +222,24 @@
       function(p) as.integer(p$cols)[[2L]],
       integer(1)
     )
+    # The label of a column. With an interval, a label of one line sits on
+    # the row of its bounds, the bottom row of the panel's header, as in
+    # the header of the table; this row then carries the interval label
+    # only.
+    label_of <- function(j) {
+      v$col_meta[[vcols[[k]][[j]]]]$display_label %||% vcols[[k]][[j]]
+    }
+    has_ci <- length(v$ci_pairs) > 0L
     for (j in seq_along(vcols[[k]])) {
       pos <- j + 1L
       text <- if (pos %in% ci_second) {
         ""
       } else if (pos %in% ci_first) {
         v$ci_pairs[[match(pos, ci_first)]]$label
+      } else if (has_ci) {
+        ""
       } else {
-        v$col_meta[[vcols[[k]][[j]]]]$display_label %||% vcols[[k]][[j]]
+        label_of(j)
       }
       set_header(keys[[j]], row, text)
     }
@@ -266,7 +276,7 @@
           } else if (pos %in% ci_second) {
             spicy_str("header_ci_ul")
           } else {
-            ""
+            label_of(j)
           }
         )
       }

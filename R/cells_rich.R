@@ -650,10 +650,12 @@
 # into Typst markup: Quarto drops the style of a span, so a phantom in
 # hidden text would show. Each cell becomes raw Typst (`#hide[]`,
 # `#super[]`) in the markdown of a `data-qmd` attribute, which Quarto
-# reads in a table cell.
+# reads in a table cell. Its spaces do not break (`~`): a cell of
+# figures stays on one line after its label ("g = 0.02") when its
+# column is narrow.
 .cell_marks_qmd_typst <- function(x) {
   raw <- gsub("([][\\\\*_#$@<>=`~])", "\\\\\\1", x, perl = TRUE)
-  raw <- .cell_marks_tt(raw, "typst")
+  raw <- .cell_marks_tt(gsub(" ", "~", raw, fixed = TRUE), "typst")
   md <- paste0("`", raw, "`{=typst}")
   md <- gsub("&", "&amp;", md, fixed = TRUE)
   md <- gsub("\"", "&quot;", md, fixed = TRUE)

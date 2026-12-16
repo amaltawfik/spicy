@@ -168,6 +168,73 @@ Aucune marque n'est sortie, pour une régression, une pile, un
 que `tt@data` porte bien des marques : sans elles, le balayage ne
 prouverait rien.
 
+### 8. Une ligne de niveau a le même retrait seule et en pile (16.12, troisième temps)
+
+Avant, le retrait d'une ligne de niveau dépendait du chemin. Le tableau
+descriptif seul préfixait son libellé de quatre espaces insécables et y
+ajoutait un style (tinytable : `indent` plus 0,8 em en HTML, d'où un
+double retrait en LaTeX ; flextable et Word : 14 pt). Le même tableau
+dans une pile passait par le moteur des régressions : style seul
+(tinytable : `indent` plus 1,4 em en HTML ; gt : `text-indent` de 20 px ;
+flextable et Word : 20 pt). Dans Excel, la pile ajoutait le style
+`indent` aux six espaces insécables du tableau seul.
+
+Désormais un seul mécanisme par moteur, le même dans les deux chemins :
+
+- tinytable : libellé nu, style `indent = 1` et `padding-left: 1.4em`
+  en HTML (`.spicy_tt_level_indent()`) ;
+- gt : quatre espaces insécables devant le libellé
+  (`.spicy_gt_level_label()`), régressions comprises, parce que la sortie
+  Typst de gt perd le `text-indent` (les niveaux d'une régression n'y
+  étaient pas indentés) ;
+- flextable et Word : 20 pt (`.SPICY_FT_LEVEL_PAD`) ;
+- Excel : le libellé garde les espaces du tableau seul
+  (`indent_text_excel_clipboard`), et la feuille de la pile ne leur
+  ajoute plus de style. Une régression garde son style `indent`.
+
+La pile n'ajoute pas de cran sous l'étiquette d'un panneau : les lignes
+d'un panneau gardent le retrait de leur tableau seul.
+
+### 9. En-tête intérieur d'un panneau : l'intervalle centré, les libellés en bas
+
+Dans un panneau qui ouvre son propre en-tête, tinytable mettait
+l'étiquette de l'intervalle (« 95% CI ») dans la première cellule de ses
+bornes, alignée à gauche, faute de cellules fusionnées. Elle est
+maintenant fusionnée et centrée sur ses bornes en HTML, LaTeX et Typst,
+comme dans l'en-tête du tableau. Le markdown la garde dans la première
+cellule, parce que l'écriture markdown de tinytable 0.19.0 casse les
+bordures d'une cellule fusionnée. flextable et Word centrent aussi
+l'étiquette fusionnée. Les libellés d'une ligne (OR, SE, p) descendent
+sur la ligne des bornes, comme en tête de tableau (décision 3). gt ne
+fusionne pas de cellules du corps : l'étiquette reste dans la première
+cellule, soulignée sur les deux colonnes.
+
+### 10. gt en Typst : les chiffres ne se coupent plus, les libellés gardent leurs mots
+
+`.spicy_gt_typst_widths()` s'appliquait déjà aux tableaux descriptifs
+(la limite écrite au deuxième temps se trompait sur ce point). La cause
+est ailleurs : un descriptif large demande plus que la ligne (gt écrit en
+12 pt avec des marges de cellule de 6 pt), et des parts proportionnelles
+au texte serrent toutes les colonnes d'autant. Les chiffres débordent sans
+dommage dans leurs marges. Les cellules qui peuvent se couper se coupent :
+« g = » au-dessus de « 0.02 », « Fe-male ». Deux changements :
+
+- les espaces d'une cellule à marques écrite en Typst brut sont
+  insécables (`~`, `.cell_marks_qmd_typst()`) : elle ne se coupe pas
+  après son libellé. Une boîte `#box[]` ne suffisait pas, Typst coupe
+  à l'intérieur ;
+- les deux caractères de marge ne comptent plus que pour une colonne de
+  texte (alignée à gauche). Une colonne de chiffres, centrée, peut
+  s'étendre sur ses marges, et le manque se répartit sur les chiffres
+  au lieu des libellés.
+
+### 11. Exposant des lettres dans la légende flextable en HTML
+
+`output_flextable()` pose les lettres de significativité dans l'attribut
+`spicy_letters`, et `.spicy_ft_html_postprocess()` met la légende en
+exposant (`.cell_legend_sup(..., "html")`), à l'impression comme au
+tricotage en HTML.
+
 ## Limites connues
 
 - L'intervalle collé à ses crochets n'aligne plus sa seconde borne d'une
@@ -178,13 +245,12 @@ prouverait rien.
   délimiteur ouvrant après le premier caractère.
 - `tt@data` d'une tinytable et `_data` d'un gt contiennent les marques
   privées jusqu'à l'écriture. Qui lit ces champs à la main les voit.
-- Dans un tableau seul et dans une pile, la colonne des libellés reste
-  indentée de deux façons différentes (espaces insécables d'un côté,
-  style de l'autre). Hors périmètre.
-- gt tricoté en Typst coupe les cellules « g = 0.02 » et les libellés
-  courts des tableaux descriptifs larges. C'était déjà le cas avant ce
-  lot : la largeur des colonnes gt en Typst n'est fixée que pour les
-  régressions (`.spicy_gt_typst_widths()`).
+- gt ne fusionne pas de cellules du corps : dans l'en-tête intérieur
+  d'un panneau, « 95% CI » reste dans la première cellule de ses bornes
+  (décision 9).
+- gt en Typst : un descriptif plus large que la ligne fait déborder ses
+  chiffres dans les marges des cellules. Un libellé d'un seul mot plus
+  long que sa part peut encore se couper (décision 10).
 
 ## Sources
 

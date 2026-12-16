@@ -230,6 +230,18 @@ test_that("gt knitted to Typst writes its cells and legend as raw Typst", {
       "<span data-qmd=\"`0.21\\*#hide[1];`{=typst}\"></span>"
     )
   )
+  # The spaces after a label do not break in a narrow column.
+  expect_match(
+    spicy:::.cell_marks_qmd_typst(paste0(
+      "g = ",
+      ph_open,
+      "1",
+      ph_close,
+      "0.02"
+    )),
+    "`g~\\=~#hide[1];0.02`",
+    fixed = TRUE
+  )
 })
 
 test_that("Word sets a cell of several statistics flush left, unchanged", {

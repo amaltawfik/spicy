@@ -3510,9 +3510,9 @@ table_categorical <- function(
       # draws the same dashed separator between blocks).
       var_sep_rows <- .categorical_sep_rows_typed(structured)
       if (length(mod_rows)) {
-        dat_tt[[1]][mod_rows] <- paste0(
-          strrep("\u00A0", 4),
-          substring(dat_tt[[1]][mod_rows], nchar(indent_text) + 1L)
+        dat_tt[[1]][mod_rows] <- substring(
+          dat_tt[[1]][mod_rows],
+          nchar(indent_text) + 1L
         )
       }
       # "Variable" is what the console and the `by =` branch put over
@@ -3546,13 +3546,7 @@ table_categorical <- function(
       )
       tt <- tinytable::style_tt(tt, i = 0, j = 2:ncol(dat_tt), align = "c")
       if (length(mod_rows)) {
-        tt <- .spicy_tt_indent(tt, mod_rows)
-        tt <- tinytable::style_tt(
-          tt,
-          i = mod_rows,
-          j = 1,
-          html_css = "padding-left: 0.8em;"
-        )
+        tt <- .spicy_tt_level_indent(tt, mod_rows)
       }
       tt <- tinytable::style_tt(
         tt,
@@ -3615,10 +3609,10 @@ table_categorical <- function(
       # variable blocks, from the same typed geometry.
       var_sep_rows <- .categorical_sep_rows_typed(structured)
       if (length(mod_rows)) {
-        dat_gt[[1]][mod_rows] <- paste0(
-          strrep("\u00A0", 4),
-          substring(dat_gt[[1]][mod_rows], nchar(indent_text) + 1L)
-        )
+        dat_gt[[1]][mod_rows] <- .spicy_gt_level_label(substring(
+          dat_gt[[1]][mod_rows],
+          nchar(indent_text) + 1L
+        ))
       }
       names(dat_gt) <- c(.CAT_KEY_VARIABLE, "n", "pct")
       tbl <- .spicy_gt(dat_gt)
@@ -3818,7 +3812,7 @@ table_categorical <- function(
           i = id_mod,
           j = 1,
           part = "body",
-          padding.left = 14
+          padding.left = .SPICY_FT_LEVEL_PAD
         )
       }
       ft <- flextable::autofit(ft)
@@ -5625,9 +5619,9 @@ table_categorical <- function(
     # draws the same dashed separator between blocks).
     var_sep_rows <- .categorical_sep_rows_typed(structured)
     if (length(mod_rows)) {
-      dat_tt[[1]][mod_rows] <- paste0(
-        strrep("\u00A0", 4),
-        substring(dat_tt[[1]][mod_rows], nchar(indent_text) + 1L)
+      dat_tt[[1]][mod_rows] <- substring(
+        dat_tt[[1]][mod_rows],
+        nchar(indent_text) + 1L
       )
     }
 
@@ -5693,13 +5687,7 @@ table_categorical <- function(
     # Center spanner labels (row -1 = spanner row)
     tt <- tinytable::style_tt(tt, i = -1, j = 2:ncol(dat_tt), align = "c")
     if (length(mod_rows)) {
-      tt <- .spicy_tt_indent(tt, mod_rows)
-      tt <- tinytable::style_tt(
-        tt,
-        i = mod_rows,
-        j = 1,
-        html_css = "padding-left: 0.8em;"
-      )
+      tt <- .spicy_tt_level_indent(tt, mod_rows)
     }
     # In Typst, each variable's label spans the columns of the groups;
     # its p, measure and SMD keep their own (`.spicy_tt_span_label()`).
@@ -5794,13 +5782,14 @@ table_categorical <- function(
     # Same light rule the console and the other engines draw between
     # variable blocks, from the same typed geometry.
     var_sep_rows <- .categorical_sep_rows_typed(structured)
-    # Indent modality rows with non-breaking spaces
+    # Indent modality rows as gt indents a level row everywhere
+    # (`.spicy_gt_level_label()`).
     mod_rows <- .categorical_level_rows_typed(structured)
     if (length(mod_rows)) {
-      dat_gt[[1]][mod_rows] <- paste0(
-        strrep("\u00A0", 4),
-        substring(dat_gt[[1]][mod_rows], nchar(indent_text) + 1L)
-      )
+      dat_gt[[1]][mod_rows] <- .spicy_gt_level_label(substring(
+        dat_gt[[1]][mod_rows],
+        nchar(indent_text) + 1L
+      ))
     }
 
     # Rename n/% columns to unique names for gt, then relabel
@@ -6186,7 +6175,7 @@ table_categorical <- function(
         i = id_mod,
         j = 1,
         part = "body",
-        padding.left = 14
+        padding.left = .SPICY_FT_LEVEL_PAD
       )
     }
 

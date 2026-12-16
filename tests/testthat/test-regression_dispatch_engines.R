@@ -695,8 +695,10 @@ test_that("gt output: factor-level indent + decimal alignment via cols_align_dec
   m2 <- lm(mpg ~ wt + factor(cyl) + hp, data = mt)
   g <- table_regression(list(m1, m2), output = "gt")
   html <- as.character(gt::as_raw_html(g))
-  # Factor-level rows are indented via cell_text(indent = ...).
-  expect_match(html, "text-indent")
+  # Factor-level rows open with four no-break spaces, the indent every
+  # output of gt keeps (Typst drops a CSS text-indent).
+  expect_match(html, paste0(strrep(intToUtf8(0xA0), 4L), "6"), fixed = TRUE)
+  expect_no_match(html, "style=\"[^\"]*text-indent")
   # cols_align_decimal() emits per-cell padded structure -- the
   # tell-tale is the `gt_align_decimal_*` class names gt assigns
   # to decimal-aligned cells.

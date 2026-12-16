@@ -69,20 +69,24 @@ test_that("only the level rows are indented", {
   indent <- spicy:::.struct_indent_rows(as_structured(tbl))
   expect_identical(indent, c(3L, 4L, 6L, 7L, 8L))
 
-  for (out in c("gt", "tinytable")) {
-    rendered <- .tor_tbl(bmi, select = c(sex, smoking), output = out)
-    col <- if (identical(out, "gt")) {
-      rendered[["_data"]][[1L]]
-    } else {
-      rendered@data[[1L]]
-    }
-    # Indented rows carry the non-breaking prefix; the marginal row and
-    # the block headers do not. `Overall` is the witness that matters:
-    # a predicate reading "not a header" would indent it.
-    expect_true(all(startsWith(col[indent], strrep(" ", 4L))))
-    expect_false(any(startsWith(col[-indent], " ")))
-    expect_identical(col[[1L]], "Overall")
-  }
+  nbsp <- intToUtf8(0xA0L)
+  # gt: the indented rows open with four no-break spaces; the marginal
+  # row and the block headers do not. `Overall` is the witness that
+  # matters: a predicate reading "not a header" would indent it.
+  col <- .tor_tbl(bmi, select = c(sex, smoking), output = "gt")[["_data"]][[
+    1L
+  ]]
+  expect_true(all(startsWith(col[indent], strrep(nbsp, 4L))))
+  expect_false(any(startsWith(col[-indent], nbsp)))
+  expect_identical(col[[1L]], "Overall")
+  # tinytable: the labels open the cell, and the indent is the style of
+  # those rows, as in a panel of a stacked table.
+  tt <- .tor_tbl(bmi, select = c(sex, smoking), output = "tinytable")
+  col <- tt@data[[1L]]
+  expect_false(any(startsWith(col, nbsp)))
+  expect_identical(col[[1L]], "Overall")
+  html <- tinytable::save_tt(tt, output = "html")
+  expect_match(html, "padding-left: 1.4em;", fixed = TRUE)
 })
 
 test_that("the block rules are drawn above every block", {
@@ -153,8 +157,8 @@ test_that("flextable renders the console body and pads the levels", {
     .tor_norm(sub("^  ", "", console$Variable))
   )
   pad <- ft$body$styles$pars$padding.left$data[, 1L]
-  expect_true(all(unname(pad[indent]) == 14))
-  expect_true(all(unname(pad[-indent]) < 14))
+  expect_true(all(unname(pad[indent]) == 20))
+  expect_true(all(unname(pad[-indent]) < 20))
   # The marginal row keeps its own label, in full.
   expect_identical(body[[1L]][[1L]], "Overall")
   # Every other cell is the console's.

@@ -621,10 +621,27 @@ output_tinytable <- function(rendered) {
   if (n_cols >= 2L) {
     tt <- tinytable::style_tt(tt, j = 2:n_cols, align = "c")
   }
-  # The header rows of a stacked table: tinytable spans no body cells, so
-  # the label of a span (an interval, a column group) opens its first cell.
+  # The header rows of a stacked table: the label of a span (an interval,
+  # a column group) merged over its columns and centered, as in the
+  # header of the table. The markdown grid, whose writer breaks the
+  # borders of a row of merged cells (tinytable 0.19.0), keeps it in its
+  # first cell, flush left.
   for (hs in attr(rendered, "header_spans") %||% list()) {
-    tt <- tinytable::style_tt(tt, i = hs$row, j = hs$cols[[1L]], align = "l")
+    tt <- tinytable::style_tt(
+      tt,
+      i = hs$row,
+      j = hs$cols[[1L]],
+      colspan = length(hs$cols),
+      align = "c",
+      output = c("html", "latex", "typst")
+    )
+    tt <- tinytable::style_tt(
+      tt,
+      i = hs$row,
+      j = hs$cols[[1L]],
+      align = "l",
+      output = "markdown"
+    )
   }
   # The Outcome row: each label merged over the columns of its model,
   # centered, as the console prints it. Not in the markdown grid, whose
@@ -766,13 +783,7 @@ output_tinytable <- function(rendered) {
 
   # Factor-level rows: indent the Variable cell.
   if (length(level_rows) > 0L) {
-    tt <- tinytable::style_tt(
-      tt,
-      i = level_rows,
-      j = 1L,
-      indent = 1,
-      html_css = "padding-left: 1.4em;"
-    )
+    tt <- .spicy_tt_level_indent(tt, level_rows)
   }
 
   # The note is set in the `<tfoot>` by the finalizer of `.spicy_tt_bare()`
@@ -906,6 +917,9 @@ output_gt <- function(rendered) {
   gt_ids <- .gt_safe_ids(orig_names)
   gt_names <- unname(gt_ids)
   names(body) <- gt_names
+  # Factor-level rows: the label opens with the indent, which every
+  # output of gt keeps (`.spicy_gt_level_label()`).
+  body[[1L]][level_rows] <- .spicy_gt_level_label(body[[1L]][level_rows])
 
   # gt 1.4.0 gives every cell of a spanner row above the lowest the styles
   # of all the spanners of that row, so the label over column 1 is set
@@ -1275,14 +1289,6 @@ output_gt <- function(rendered) {
     tbl <- gt::cols_align(tbl, align = "center", columns = gt_names[-1L])
   }
   tbl <- .stack_stub_align(tbl, rendered, "gt")
-  # Factor-level rows: indent the Variable cell.
-  if (length(level_rows) > 0L) {
-    tbl <- gt::tab_style(
-      tbl,
-      style = gt::cell_text(indent = gt::px(20)),
-      locations = gt::cells_body(columns = gt_names[1L], rows = level_rows)
-    )
-  }
   # The header rows of a stacked table: gt merges no body cells, so the
   # label of a span (an interval, a column group) opens its first cell,
   # with a rule under its columns as under the spanners of the header.
@@ -1524,8 +1530,15 @@ output_gt <- function(rendered) {
 # column gets a share of the line in proportion to its widest text
 # (cells, column label, or the label of a spanner over it alone, where
 # spicy lifts "Variable"), as tinytable's natural widths are; the shares
-# still sum to the line. A call of gt that fails or warns gives the
-# table back as it came.
+# still sum to the line. A column of text counts the insets of its cells
+# (two characters), inside which it wraps; a column of figures is
+# centered and does not wrap (the spaces of a cell with a label,
+# "g = 0.02", do not break: `.cell_marks_qmd_typst()`), and may spread
+# into its insets. A
+# table wider than the line, a descriptive table with an effect size,
+# then shares its lack among the figures, which keep their place, and
+# not among the labels, which were hyphenated ("Fe-male"). A call of gt
+# that fails or warns gives the table back as it came.
 .spicy_gt_typst_widths <- function(x) {
   out <- tryCatch(
     {
@@ -1540,8 +1553,8 @@ output_gt <- function(rendered) {
       widest <- function(v) {
         max(1, nchar(.cell_marks_flat(text(v)), "width"), na.rm = TRUE)
       }
-      # Two characters for the insets of the cell.
-      w <- vapply(vars, widest, 1) + 2
+      text_col <- bh$column_align[match(vars, bh$var)] %in% "left"
+      w <- vapply(vars, widest, 1) + 2 * text_col
       share <- sprintf("%.2f%%", 100 * w / sum(w))
       gt::cols_width(
         x,
@@ -2084,7 +2097,7 @@ output_flextable <- function(rendered) {
       i = level_rows,
       j = 1L,
       part = "body",
-      padding.left = 20
+      padding.left = .SPICY_FT_LEVEL_PAD
     )
   }
 
@@ -2107,6 +2120,13 @@ output_flextable <- function(rendered) {
   # a column group) merged over its columns.
   for (hs in attr(rendered, "header_spans") %||% list()) {
     ft <- flextable::merge_at(ft, i = hs$row, j = hs$cols, part = "body")
+    ft <- flextable::align(
+      ft,
+      i = hs$row,
+      j = hs$cols,
+      part = "body",
+      align = "center"
+    )
   }
   # The Outcome row: each label merged over the columns of its model,
   # centered, as the console prints it.
@@ -2193,6 +2213,9 @@ output_flextable <- function(rendered) {
     # The lead-in the note was built with, for the display methods, which
     # run after this call (`.note_lead_keys()`, R/i18n.R).
     attr(ft, "spicy_note_lead") <- .note_lead()
+    # The letters that mark significance, for the superscripts of the
+    # legend the display methods write in HTML.
+    attr(ft, "spicy_letters") <- .cell_letter_marks(struct)
   }
   class(ft) <- c("spicy_flextable", class(ft))
   ft
@@ -2203,14 +2226,24 @@ output_flextable <- function(rendered) {
 # inject `note` (HTML-escaped, with the leading "Note." italicized)
 # as a `<div>` immediately after `</table>`, wrapped in an
 # inline-block so the note inherits the table's content width
-# without contributing to it.
-.spicy_ft_html_postprocess <- function(html_str, note, lead = .note_lead()) {
+# without contributing to it. `letters`, the markers of the table made
+# of letters, are set in superscript in the legend, as in the cells.
+.spicy_ft_html_postprocess <- function(
+  html_str,
+  note,
+  lead = .note_lead(),
+  letters = character(0)
+) {
   if (is.null(note) || !nzchar(note)) {
     return(html_str)
   }
   # Escaped, with the lead-in in <em> (APA Manual 7 Section 7.14), and the
   # legend of the stars on a line of its own.
-  note_html <- .spicy_note_html(.note_lines(note), lead)
+  note_html <- .cell_legend_sup(
+    .spicy_note_html(.note_lines(note), lead),
+    letters,
+    "html"
+  )
   # The note takes the font and the size of the cells, those of the
   # flextable defaults; without them the div falls back to the page's.
   defaults <- flextable::get_flextable_defaults()
@@ -2332,7 +2365,12 @@ print.spicy_flextable <- function(x, ...) {
   ) {
     h <- flextable::htmltools_value(x = x)
     h_str <- as.character(h)
-    h_str <- .spicy_ft_html_postprocess(h_str, note, lead)
+    h_str <- .spicy_ft_html_postprocess(
+      h_str,
+      note,
+      lead,
+      attr(x, "spicy_letters") %||% character(0)
+    )
     # Keep flextable's style sheet, which as.character() drops.
     page <- htmltools::attachDependencies(
       htmltools::HTML(h_str),
@@ -2461,7 +2499,12 @@ knit_print.spicy_flextable <- function(x, ...) {
   }
   h <- flextable::htmltools_value(x = x)
   h_str <- as.character(h)
-  h_str <- .spicy_ft_html_postprocess(h_str, note, lead)
+  h_str <- .spicy_ft_html_postprocess(
+    h_str,
+    note,
+    lead,
+    attr(x, "spicy_letters") %||% character(0)
+  )
   # as.character() drops flextable's own HTML dependency (tabwid.css):
   # pass it on, or the page's CSS sizes the cells (40 px type on a
   # revealjs slide, the table running off it).
@@ -2637,6 +2680,12 @@ output_excel <- function(
   if (length(level_rows) > 0L) {
     body[[1L]][level_rows] <- sub("^\\s+", "", body[[1L]][level_rows])
   }
+  # A level of a descriptive panel opens with the no-break spaces its
+  # table writes alone in a sheet (`indent_text_excel_clipboard`): it
+  # keeps them, and the cell style would indent it a second time.
+  xl_level_rows <- level_rows[
+    !(startsWith(body[[1L]][level_rows], intToUtf8(0xA0L)) %in% TRUE)
+  ]
   # An NA or "" cell is not written, so it is empty in Excel (see
   # .spicy_xl_add_data()). Below we overwrite reference-row and
   # below-threshold cells with text overrides (the `cell_undefined`
@@ -3070,8 +3119,8 @@ output_excel <- function(
       # Factor-level rows in the Variable column: add Excel
       # `indent` so the rendered cell carries the visual indent
       # consistent with the other rich-output engines.
-      if (length(level_rows) > 0L) {
-        level_excel_rows <- body_first_row + level_rows - 1L
+      if (length(xl_level_rows) > 0L) {
+        level_excel_rows <- body_first_row + xl_level_rows - 1L
         wb <- openxlsx2::wb_add_cell_style(
           wb,
           sheet = excel_sheet,

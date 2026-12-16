@@ -237,15 +237,26 @@ test_that("a knit to Typst sizes the columns on their content", {
     expect_length(cols(.gtq_knit(g, "html")), 0L)
     expect_no_match(.gtq_knit(g, "latex"), "%;", fixed = TRUE)
   }
-  # The widest text of a column, plus two characters of insets; a label
-  # lifted into a spanner over the column alone counts.
+  # The widest text of a column, plus two characters of insets for a
+  # column of text; a label lifted into a spanner over the column alone
+  # counts.
   g <- gt::tab_spanner(
-    gt::gt(data.frame(a = c("x", "y"), b = c("1", "22"))),
+    gt::cols_align(
+      gt::gt(data.frame(a = c("x", "y"), b = c("1", "22"))),
+      "left"
+    ),
     "Variable",
     columns = "a"
   )
   w <- .spicy_gt_typst_widths(g)[["_boxhead"]]$column_width
   expect_identical(unlist(w), c("71.43%", "28.57%"))
+  # A centered column of figures may spread into its insets: the
+  # labels keep them.
+  w <- .spicy_gt_typst_widths(gt::cols_align(g, "center", columns = "b"))
+  expect_identical(
+    unlist(w[["_boxhead"]]$column_width),
+    c("83.33%", "16.67%")
+  )
   # A call of gt that fails or warns: the table as it came, silently.
   local_mocked_bindings(cols_width = function(...) stop("gt"), .package = "gt")
   expect_no_condition(out <- .spicy_gt_typst_widths(g))
