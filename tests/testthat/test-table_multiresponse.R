@@ -2545,8 +2545,9 @@ test_that("p_value = FALSE removes the test from every rendered engine", {
   tt <- .mr_farm_tbl(p_value = FALSE, output = "tinytable")
   expect_identical(ncol(tt@data), ncol(ref_tt@data) - 1L)
   md <- strsplit(tinytable::save_tt(tt, output = "markdown"), "\n")[[1L]]
+  # The groups on the top row, the labels of one line on the bottom row.
+  expect_true(any(grepl("HS", md, fixed = TRUE)))
   top <- md[grepl("Variable", md, fixed = TRUE)][[1L]]
-  expect_match(top, "HS", fixed = TRUE)
   expect_false(grepl("| p ", top, fixed = TRUE))
 
   g <- .mr_farm_tbl(p_value = FALSE, output = "gt")

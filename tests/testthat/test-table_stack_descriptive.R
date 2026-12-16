@@ -13,9 +13,10 @@
 .sd_nbsp <- intToUtf8(0x00A0L)
 .sd_minus <- intToUtf8(0x2212L)
 
-# The content of a cell, its padding set aside (see .st_norm()).
+# The content of a cell, its padding set aside (see .st_norm()): the
+# phantoms of a rich output flattened to the characters they stand for.
 .sd_norm <- function(x) {
-  x <- as.character(x)
+  x <- spicy:::.cell_marks_flat(as.character(x))
   x[is.na(x)] <- ""
   x <- gsub(.sd_minus, "-", x, fixed = TRUE)
   x <- gsub(.sd_fig, " ", x, fixed = TRUE)

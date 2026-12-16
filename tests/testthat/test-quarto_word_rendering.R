@@ -211,9 +211,10 @@ test_that("latex target: spicy_gt writes a LaTeX every engine compiles", {
   s <- paste(as.character(out), collapse = "")
   # The prefix in italics, through gt's own markdown rendering.
   expect_match(s, "\\emph{Note.}", fixed = TRUE)
-  # The figure space of the decimal alignment, which pdflatex refused
-  # and Latin Modern lacks, as a phantom digit.
-  expect_match(s, "\\hphantom{0}", fixed = TRUE)
+  # The padding of the decimal alignment as a phantom of the characters
+  # it stands for (R/cells_rich.R), never the figure space, which
+  # pdflatex refused and Latin Modern lacks.
+  expect_match(s, "\\phantom{", fixed = TRUE)
   expect_false(grepl(intToUtf8(0x2007), s, fixed = TRUE))
   # gt's LaTeX packages still travel with the table.
   expect_true(length(attr(out, "knit_meta")) > 0L)

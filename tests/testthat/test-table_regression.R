@@ -4142,6 +4142,8 @@ test_that("show_columns = \"none\": the rich outputs hold the console's cells", 
   dimnames(console) <- NULL
   norm <- function(df) {
     out <- as.matrix(df)
+    # The phantoms of the cells (R/cells_rich.R) as padding.
+    out[] <- spicy:::.cell_marks_flat(out)
     out[] <- trimws(gsub("\u2007", " ", gsub("\u2212", "-", out)))
     dimnames(out) <- NULL
     out

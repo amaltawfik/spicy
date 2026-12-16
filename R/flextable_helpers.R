@@ -252,8 +252,9 @@
 # The minus sign in the cells of a gt table after its `stub` label
 # columns, for the HTML, Word and RTF gt writes (`.apply_minus_sign()`):
 # a formatter per output, which gt runs when it renders the table. A cell
-# with no negative number, and every cell of the other outputs, gets NA,
-# which leaves it to gt's own rendering, as before: the LaTeX keeps the
+# with no negative number, a cell with phantoms (whose sign the formatter
+# of `.spicy_gt_cell_marks()` sets), and every cell of the other outputs,
+# gets NA, which leaves it to gt's own rendering, as before: the LaTeX keeps the
 # hyphen for `.spicy_gt_latex_minus()`. A rewritten cell is escaped as
 # gt escapes a plain one (HTML; RTF, where gt writes a formatter's text
 # as it is) or left as text (Word, which gt escapes when it writes the
@@ -269,7 +270,7 @@
     function(x) {
       y <- .apply_minus_sign(x, "typographic", "cell", decimal_mark)
       out <- rep(NA_character_, length(x))
-      hit <- !is.na(x) & y != x
+      hit <- !is.na(x) & y != x & !.cell_marks_has(x)
       out[hit] <- escape(y[hit])
       out
     }

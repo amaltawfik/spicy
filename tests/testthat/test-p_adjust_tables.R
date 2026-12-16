@@ -977,7 +977,8 @@ test_that("stars follow the family's p-values, a table of stars joins it", {
     "***",
     ifelse(adj < .01, "**", ifelse(adj < .05, "*", ""))
   )
-  cells <- res$r@data[[2L]]
+  # The phantoms of the cells (R/cells_rich.R) as padding.
+  cells <- spicy:::.cell_marks_flat(res$r@data[[2L]])
   coef_cells <- cells[c(2L, 3L, 6L, 7L)]
   expect_identical(gsub("[^*]", "", coef_cells), stars)
   # The composed cell of `se_layout` and `ci_layout = "inline"` carries
@@ -994,7 +995,7 @@ test_that("stars follow the family's p-values, a table of stars joins it", {
     c = table_continuous(d, c(hp, disp, drat), by = vs),
     method = "bonferroni"
   )
-  cells <- inline$r@data[[2L]][c(2L, 3L, 6L, 7L)]
+  cells <- spicy:::.cell_marks_flat(inline$r@data[[2L]][c(2L, 3L, 6L, 7L)])
   expect_true(all(grepl("[[]", cells)))
   expect_identical(gsub("[^*]", "", cells), stars)
   # A table that shows its p-values by stars alone is refused no more;
@@ -1017,7 +1018,8 @@ test_that("the p cells of a family table agree across the engines", {
   fit <- lm(mpg ~ wt + qsec, data = d)
   # The p column, the last one, its spaces taken out.
   p_cells <- function(x) {
-    v <- gsub("[[:space:]   ]", "", as.character(x[[ncol(x)]]))
+    v <- spicy:::.cell_marks_flat(as.character(x[[ncol(x)]]))
+    v <- gsub("[[:space:]   ]", "", v)
     v[nzchar(v)]
   }
   built <- lapply(c("tinytable", "gt", "flextable"), function(eng) {

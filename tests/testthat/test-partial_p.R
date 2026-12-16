@@ -178,7 +178,10 @@ test_that("the partial_p cell is the same in every output", {
   df <- build("data.frame")
   expect_equal(.pp_at(df, "cyl"), raw, tolerance = 1e-10)
 
-  norm <- function(x) trimws(gsub("\u2007", " ", as.character(x)))
+  norm <- function(x) {
+    x <- spicy:::.cell_marks_flat(as.character(x))
+    trimws(gsub("\u2007", " ", x))
+  }
   g <- as.data.frame(build("gt")[["_data"]], stringsAsFactors = FALSE)
   expect_identical(norm(g[hdr, ncol(g)]), cell)
   tt <- as.data.frame(build("tinytable")@data, stringsAsFactors = FALSE)
@@ -697,7 +700,10 @@ test_that("a term test stays on its row below in tinytable and Excel", {
   role <- attr(mk(), "structured")$body$.row_role
   bl <- role %in% c("below_se", "below_ci")
   tt <- mk(output = "tinytable")@data
-  cell <- function(z) trimws(gsub("\u2007", " ", z, fixed = TRUE))
+  cell <- function(z) {
+    z <- spicy:::.cell_marks_flat(z)
+    trimws(gsub("\u2007", " ", z, fixed = TRUE))
+  }
   expect_identical(nrow(tt), length(role))
   expect_true(all(cell(tt[["F"]][bl]) == ""))
   expect_true(all(cell(tt[["p (F)"]][bl]) == ""))

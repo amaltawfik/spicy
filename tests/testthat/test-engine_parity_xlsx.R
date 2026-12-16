@@ -513,7 +513,8 @@ test_that("table_continuous writes its console title and missing note", {
   # Decision 4 (2026-08-13): the by table states its grouping
   # variable, as `labels` names it.
   expect_equal(.xl_at(m, 1L, "A"), "Descriptive statistics by sex")
-  expect_equal(.xl_at(m, 3L, "A"), "Variable")
+  # A one-line label sits on the bottom row of the header.
+  expect_equal(.xl_at(m, 4L, "A"), "Variable")
   expect_equal(.xl_at(m, 4L, "G"), "LL")
   expect_true(attr(obj, "note") %in% m[, "A"])
 })
@@ -532,7 +533,8 @@ test_that("table_continuous_lm writes the title above its table", {
   })
   m <- .xl_grid(path)
   expect_match(.xl_at(m, 1L, "A"), "^Continuous outcomes by ")
-  expect_equal(.xl_at(m, 3L, "A"), "Variable")
+  # A one-line label sits on the bottom row of the header.
+  expect_equal(.xl_at(m, 4L, "A"), "Variable")
   expect_equal(.xl_at(m, 5L, "A"), "bmi")
 })
 
@@ -551,7 +553,8 @@ test_that("table_battery writes the title above its table", {
   })
   m <- .xl_grid(path)
   expect_equal(.xl_at(m, 1L, "A"), "Item battery by sex")
-  expect_equal(.xl_at(m, 3L, "A"), "Variable")
+  # A one-line label sits on the bottom row of the header.
+  expect_equal(.xl_at(m, 4L, "A"), "Variable")
   expect_equal(.xl_at(m, 5L, "A"), "life_sat_health")
   expect_true(attr(obj, "note") %in% m[, "A"])
 })

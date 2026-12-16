@@ -51,15 +51,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [x], [non], [oui]),
-          ([n], [  ], [10], [10]),
-          ([%], [    ], [50,0], [50,0]),
-          ([n], [  ], [13], [ 7]),
-          ([%], [    ], [65,0], [35,0]),
-          ([n], [  ], [23], [17]),
-          ([%], [    ], [57,5], [42,5]),
-          ([], [0,337], [     ], [     ]),
-          ([], [0,15], [    ], [    ]),
+          ([Variable], [x], [non], [oui]),
+          ([n], [], [10], [10]),
+          ([%], [], [50,0], [50,0]),
+          ([n], [], [13], [#hide[1];7]),
+          ([%], [], [65,0], [35,0]),
+          ([n], [], [23], [17]),
+          ([%], [], [57,5], [42,5]),
+          ([p], [0,337], [], []),
+          ([φ], [0,15], [], []),
         )
       
         #context layout(size => {
@@ -77,7 +77,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]), (7, 7, 0, [p]), (8, 8, 0, [φ]),)
+          let spicy_spans = ((1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -233,15 +233,15 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [p], [φ],
-      [], [n], [%], [n], [%], [n], [%], [], [],
+      [ ], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [ ], [ ],
+      [Variable], [n], [%], [n], [%], [n], [%], [p], [φ],
           ),
           // tinytable header end
       
           // tinytable cell content after
       table.cell(colspan: 7)[x], [0,337], [0,15],
-      [non], [10], [50,0], [13], [65,0], [23], [57,5], [     ], [    ],
-      [oui], [10], [50,0], [ 7], [35,0], [17], [42,5], [     ], [    ],
+      [non], [10], [50,0], [13], [65,0], [23], [57,5], [], [],
+      [oui], [10], [50,0], [#hide[1];7], [35,0], [17], [42,5], [], [],
       
           // tinytable footer after
       
@@ -314,14 +314,14 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [y]),
+          ([Variable], [y]),
           ([A], [53,46]),
           ([B], [48,80]),
           ([C], [44,73]),
-          ([], [0,216]),
-          ([], [0,11]),
-          ([], [0,04]),
-          ([], [30]),
+          ([p], [0,216]),
+          ([R²], [0,11]),
+          ([ω²], [0,04]),
+          ([n], [30]),
         )
       
         #context layout(size => {
@@ -335,7 +335,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 3, 0, [M]), (4, 4, 0, [p]), (5, 5, 0, [R²]), (6, 6, 0, [ω²]), (7, 7, 0, [n]),)
+          let spicy_spans = ((1, 3, 0, [M]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -491,8 +491,8 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 3, align: center)[M], [p], [R²], [ω²], [n],
-      [], [A], [B], [C], [], [], [], [],
+      [ ], table.cell(colspan: 3, align: center)[M], [ ], [ ], [ ], [ ],
+      [Variable], [A], [B], [C], [p], [R²], [ω²], [n],
           ),
           // tinytable header end
       
@@ -570,15 +570,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [parents], [At least one parent holds a university degree], [None]),
-          ([n], [  ], [14], [ 6]),
-          ([%], [    ], [70.0], [30.0]),
-          ([n], [  ], [10], [10]),
-          ([%], [    ], [50.0], [50.0]),
-          ([n], [  ], [24], [16]),
-          ([%], [    ], [60.0], [40.0]),
-          ([], [.197], [    ], [    ]),
-          ([], [.20], [   ], [   ]),
+          ([Variable], [parents], [At least one parent holds a university degree], [None]),
+          ([n], [], [14], [#hide[1];6]),
+          ([%], [], [70.0], [30.0]),
+          ([n], [], [10], [10]),
+          ([%], [], [50.0], [50.0]),
+          ([n], [], [24], [16]),
+          ([%], [], [60.0], [40.0]),
+          ([p], [.197], [], []),
+          ([φ], [.20], [], []),
         )
       
         #context layout(size => {
@@ -596,7 +596,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]), (7, 7, 0, [p]), (8, 8, 0, [φ]),)
+          let spicy_spans = ((1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -752,15 +752,15 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [p], [φ],
-      [], [n], [%], [n], [%], [n], [%], [], [],
+      [ ], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [ ], [ ],
+      [Variable], [n], [%], [n], [%], [n], [%], [p], [φ],
           ),
           // tinytable header end
       
           // tinytable cell content after
       table.cell(colspan: 7)[parents], [.197], [.20],
-      [At least one parent holds a university degree], [14], [70.0], [10], [50.0], [24], [60.0], [    ], [   ],
-      [None], [ 6], [30.0], [10], [50.0], [16], [40.0], [    ], [   ],
+      [At least one parent holds a university degree], [14], [70.0], [10], [50.0], [24], [60.0], [], [],
+      [None], [#hide[1];6], [30.0], [10], [50.0], [16], [40.0], [], [],
       
           // tinytable footer after
       
@@ -834,15 +834,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [Parents holding a university degree], [At least one], [None]),
-          ([n], [  ], [14], [ 6]),
-          ([%], [    ], [70.0], [30.0]),
-          ([n], [  ], [10], [10]),
-          ([%], [    ], [50.0], [50.0]),
-          ([n], [  ], [24], [16]),
-          ([%], [    ], [60.0], [40.0]),
-          ([], [.197], [    ], [    ]),
-          ([], [.20], [   ], [   ]),
+          ([Variable], [Parents holding a university degree], [At least one], [None]),
+          ([n], [], [14], [#hide[1];6]),
+          ([%], [], [70.0], [30.0]),
+          ([n], [], [10], [10]),
+          ([%], [], [50.0], [50.0]),
+          ([n], [], [24], [16]),
+          ([%], [], [60.0], [40.0]),
+          ([p], [.197], [], []),
+          ([φ], [.20], [], []),
         )
       
         #context layout(size => {
@@ -860,7 +860,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]), (7, 7, 0, [p]), (8, 8, 0, [φ]),)
+          let spicy_spans = ((1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -1016,15 +1016,15 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [p], [φ],
-      [], [n], [%], [n], [%], [n], [%], [], [],
+      [ ], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [ ], [ ],
+      [Variable], [n], [%], [n], [%], [n], [%], [p], [φ],
           ),
           // tinytable header end
       
           // tinytable cell content after
       table.cell(colspan: 7)[Parents holding a university degree], [.197], [.20],
-      [At least one], [14], [70.0], [10], [50.0], [24], [60.0], [    ], [   ],
-      [None], [ 6], [30.0], [10], [50.0], [16], [40.0], [    ], [   ],
+      [At least one], [14], [70.0], [10], [50.0], [24], [60.0], [], [],
+      [None], [#hide[1];6], [30.0], [10], [50.0], [16], [40.0], [], [],
       
           // tinytable footer after
       
@@ -1097,11 +1097,11 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [y]),
+          ([Variable], [y]),
           ([A], [55.40]),
           ([B], [48.30]),
-          ([], [−7.10]),
-          ([], [.237]),
+          ([Δ], [−7.10]),
+          ([p], [.237]),
         )
       
         #context layout(size => {
@@ -1115,7 +1115,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [M]), (3, 3, 0, [Δ]), (4, 4, 0, [p]),)
+          let spicy_spans = ((1, 2, 0, [M]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -1271,8 +1271,8 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[M], [Δ], [p],
-      [], [A], [B], [], [],
+      [ ], table.cell(colspan: 2, align: center)[M], [ ], [ ],
+      [Variable], [A], [B], [Δ], [p],
           ),
           // tinytable header end
       
@@ -1349,15 +1349,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [Well\-being score (WHO\-5 index)], [Perceived stress, PSS\-10 score]),
+          ([Variable], [Well\-being score (WHO\-5 index)], [Perceived stress, PSS\-10 score]),
           ([Never smoker], [58.05], [19.38]),
           ([Current smoker], [65.96], [16.13]),
-          ([], [ 7.91], [−3.26]),
-          ([LL], [ 2.38], [−5.45]),
+          ([Δ], [#hide[−];7.91], [−3.26]),
+          ([LL], [#hide[−];2.38], [−5.45]),
           ([UL], [13.44], [−1.06]),
-          ([], [.006], [.004]),
-          ([], [0.09], [0.10]),
-          ([], [80], [80]),
+          ([p], [.006], [.004]),
+          ([R²], [0.09], [0.10]),
+          ([n], [80], [80]),
         )
       
         #context layout(size => {
@@ -1371,7 +1371,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [M]), (3, 3, 0, [Δ]), (4, 5, 0, [95% CI]), (6, 6, 0, [p]), (7, 7, 0, [R²]), (8, 8, 0, [n]),)
+          let spicy_spans = ((1, 2, 0, [M]), (4, 5, 0, [95% CI]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -1527,13 +1527,13 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[M], [Δ], table.cell(colspan: 2, align: center)[95% CI], [p], [R²], [n],
-      [], [Never smoker], [Current smoker], [], [LL], [UL], [], [], [],
+      [ ], table.cell(colspan: 2, align: center)[M], [ ], table.cell(colspan: 2, align: center)[95% CI], [ ], [ ], [ ],
+      [Variable], [Never smoker], [Current smoker], [Δ], [LL], [UL], [p], [R²], [n],
           ),
           // tinytable header end
       
           // tinytable cell content after
-      [Well\-being score (WHO\-5 index)], [58.05], [65.96], [ 7.91], [ 2.38], [13.44], [.006], [0.09], [80],
+      [Well\-being score (WHO\-5 index)], [58.05], [65.96], [#hide[−];7.91], [#hide[−];2.38], [13.44], [.006], [0.09], [80],
       [Perceived stress, PSS\-10 score], [19.38], [16.13], [−3.26], [−5.45], [−1.06], [.004], [0.10], [80],
       
           // tinytable footer after
@@ -1608,15 +1608,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [x], [hi], [lo], [mid]),
-          ([n], [ ], [6], [8], [6]),
-          ([%], [    ], [30.0], [40.0], [30.0]),
-          ([n], [ ], [8], [3], [9]),
-          ([%], [    ], [40.0], [15.0], [45.0]),
-          ([n], [  ], [14], [11], [15]),
-          ([%], [    ], [35.0], [27.5], [37.5]),
-          ([], [.206], [    ], [    ], [    ]),
-          ([], [.28], [   ], [   ], [   ]),
+          ([Variable], [x], [hi], [lo], [mid]),
+          ([n], [], [6], [8], [6]),
+          ([%], [], [30.0], [40.0], [30.0]),
+          ([n], [], [8], [3], [9]),
+          ([%], [], [40.0], [15.0], [45.0]),
+          ([n], [], [14], [11], [15]),
+          ([%], [], [35.0], [27.5], [37.5]),
+          ([p], [.206], [], [], []),
+          ([V], [.28], [], [], []),
         )
       
         #context layout(size => {
@@ -1634,7 +1634,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]), (7, 7, 0, [p]), (8, 8, 0, [V]),)
+          let spicy_spans = ((1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -1790,16 +1790,16 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [p], [V],
-      [], [n], [%], [n], [%], [n], [%], [], [],
+      [ ], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [ ], [ ],
+      [Variable], [n], [%], [n], [%], [n], [%], [p], [V],
           ),
           // tinytable header end
       
           // tinytable cell content after
       table.cell(colspan: 7)[x], [.206], [.28],
-      [hi], [6], [30.0], [8], [40.0], [14], [35.0], [    ], [   ],
-      [lo], [8], [40.0], [3], [15.0], [11], [27.5], [    ], [   ],
-      [mid], [6], [30.0], [9], [45.0], [15], [37.5], [    ], [   ],
+      [hi], [6], [30.0], [8], [40.0], [14], [35.0], [], [],
+      [lo], [8], [40.0], [3], [15.0], [11], [27.5], [], [],
+      [mid], [6], [30.0], [9], [45.0], [15], [37.5], [], [],
       
           // tinytable footer after
       
@@ -1872,13 +1872,13 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [x], [no], [yes], [(Missing)], [Total]),
-          ([n], [  ], [ 6], [ 8], [ 1], [15]),
-          ([%], [     ], [ 42.9], [ 57.1], [     ], [100.0]),
-          ([n], [  ], [ 5], [ 8], [ 2], [15]),
-          ([%], [     ], [ 38.5], [ 61.5], [     ], [100.0]),
-          ([n], [  ], [11], [16], [ 3], [30]),
-          ([%], [     ], [ 40.7], [ 59.3], [     ], [100.0]),
+          ([Variable], [x], [no], [yes], [(Missing)], [Total]),
+          ([n], [], [#hide[1];6], [#hide[1];8], [#hide[1];1], [15]),
+          ([%], [], [#hide[1];42.9], [#hide[1];57.1], [], [100.0]),
+          ([n], [], [#hide[1];5], [#hide[1];8], [#hide[1];2], [15]),
+          ([%], [], [#hide[1];38.5], [#hide[1];61.5], [], [100.0]),
+          ([n], [], [11], [16], [#hide[1];3], [30]),
+          ([%], [], [#hide[1];40.7], [#hide[1];59.3], [], [100.0]),
         )
       
         #context layout(size => {
@@ -1896,7 +1896,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
+          let spicy_spans = ((1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -2053,16 +2053,16 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total],
-      [], [n], [%], [n], [%], [n], [%],
+      [ ], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total],
+      [Variable], [n], [%], [n], [%], [n], [%],
           ),
           // tinytable header end
       
           // tinytable cell content after
       table.cell(colspan: 7)[x],
-      [no], [ 6], [ 42.9], [ 5], [ 38.5], [11], [ 40.7],
-      [yes], [ 8], [ 57.1], [ 8], [ 61.5], [16], [ 59.3],
-      [(Missing)], [ 1], [     ], [ 2], [     ], [ 3], [     ],
+      [no], [#hide[1];6], [#hide[1];42.9], [#hide[1];5], [#hide[1];38.5], [11], [#hide[1];40.7],
+      [yes], [#hide[1];8], [#hide[1];57.1], [#hide[1];8], [#hide[1];61.5], [16], [#hide[1];59.3],
+      [(Missing)], [#hide[1];1], [], [#hide[1];2], [], [#hide[1];3], [],
       [Total], [15], [100.0], [15], [100.0], [30], [100.0],
       
           // tinytable footer after
@@ -2141,7 +2141,7 @@
           ([M], [55.00], [44.58]),
           ([SD], [8.73], [8.47]),
           ([n], [12], [12]),
-          ([p], [.007], [    ]),
+          ([p], [.007], []),
         )
       
         #context layout(size => {
@@ -2289,7 +2289,7 @@
       
           // tinytable cell content after
       [y], [A], [55.00], [8.73], [12], [.007],
-      [], [B], [44.58], [8.47], [12], [    ],
+      [], [B], [44.58], [8.47], [12], [],
       
           // tinytable footer after
       
@@ -2365,7 +2365,7 @@
           ([Variable], [y], []),
           ([Group], [A], [B]),
           ([M], [56.00], [48.22]),
-          ([SD], [ 9.25], [17.30]),
+          ([SD], [#hide[1];9.25], [17.30]),
           ([n], [6], [9]),
         )
       
@@ -2513,7 +2513,7 @@
           // tinytable header end
       
           // tinytable cell content after
-      [y], [A], [56.00], [ 9.25], [6],
+      [y], [A], [56.00], [#hide[1];9.25], [6],
       [], [B], [48.22], [17.30], [9],
       
           // tinytable footer after
@@ -2589,7 +2589,7 @@
           ([Variable], [y], [], []),
           ([Group], [A], [B], [(Missing)]),
           ([M], [55.33], [48.22], [52.50]),
-          ([SD], [ 8.92], [17.30], [ 4.95]),
+          ([SD], [#hide[1];8.92], [17.30], [#hide[1];4.95]),
           ([n], [9], [9], [2]),
         )
       
@@ -2737,9 +2737,9 @@
           // tinytable header end
       
           // tinytable cell content after
-      [y], [A], [55.33], [ 8.92], [9],
+      [y], [A], [55.33], [#hide[1];8.92], [9],
       [], [B], [48.22], [17.30], [9],
-      [], [(Missing)], [52.50], [ 4.95], [2],
+      [], [(Missing)], [52.50], [#hide[1];4.95], [2],
       
           // tinytable footer after
       
@@ -2813,12 +2813,12 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [(Intercept)], [x], [g:], [a (ref.)], [b], [n], [R²], [Adj. R²]),
-          ([], [−0.29   ], [ 0.71\*\*\*], [], [ –      ], [ 0.34   ], [50      ], [ 0.29   ], [ 0.26   ]),
-          ([], [0.22], [0.17], [], [–   ], [0.30], [], [], []),
-          ([LL], [−0.72], [ 0.38], [], [ –   ], [−0.25], [], [], []),
-          ([UL], [0.15], [1.04], [], [–   ], [0.94], [], [], []),
-          ([], [ .190], [\<.001], [], [–    ], [ .254], [], [], []),
+          ([Variable], [(Intercept)], [x], [g:], [a (ref.)], [b], [n], [R²], [Adj. R²]),
+          ([B], [−0.29#hide[\*\*\*];], [#hide[−];0.71\*\*\*], [], [#hide[−];–#hide[.29\*\*\*];], [#hide[−];0.34#hide[\*\*\*];], [50#hide[.29\*\*\*];], [#hide[−];0.29#hide[\*\*\*];], [#hide[−];0.26#hide[\*\*\*];]),
+          ([SE], [0.22], [0.17], [], [–#hide[.10];], [0.30], [], [], []),
+          ([LL], [−0.72], [#hide[−];0.38], [], [#hide[−];–#hide[.22];], [−0.25], [], [], []),
+          ([UL], [0.15], [1.04], [], [–#hide[.04];], [0.94], [], [], []),
+          ([p], [#hide[\<];.190], [\<.001], [], [–#hide[.000];], [#hide[\<];.254], [], [], []),
         )
       
         #context layout(size => {
@@ -2832,7 +2832,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 1, 0, [B]), (2, 2, 0, [SE]), (3, 4, 0, [95% CI]), (5, 5, 0, [p]),)
+          let spicy_spans = ((3, 4, 0, [95% CI]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -2989,20 +2989,20 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], [B], [SE], table.cell(colspan: 2, align: center)[95% CI], [p],
-      [], [], [], [LL], [UL], [],
+      [ ], [ ], [ ], table.cell(colspan: 2, align: center)[95% CI], [ ],
+      [Variable], [B], [SE], [LL], [UL], [p],
           ),
           // tinytable header end
       
           // tinytable cell content after
-      [(Intercept)], [−0.29   ], [0.22], [−0.72], [0.15], [ .190],
-      [x], [ 0.71\*\*\*], [0.17], [ 0.38], [1.04], [\<.001],
+      [(Intercept)], [−0.29#hide[\*\*\*];], [0.22], [−0.72], [0.15], [#hide[\<];.190],
+      [x], [#hide[−];0.71\*\*\*], [0.17], [#hide[−];0.38], [1.04], [\<.001],
       [g:], [], [], [], [], [],
-      [a (ref.)], [ –      ], [–   ], [ –   ], [–   ], [–    ],
-      [b], [ 0.34   ], [0.30], [−0.25], [0.94], [ .254],
-      [n], [50      ], [], [], [], [],
-      [R²], [ 0.29   ], [], [], [], [],
-      [Adj. R²], [ 0.26   ], [], [], [], [],
+      [a (ref.)], [#hide[−];–#hide[.29\*\*\*];], [–#hide[.10];], [#hide[−];–#hide[.22];], [–#hide[.04];], [–#hide[.000];],
+      [b], [#hide[−];0.34#hide[\*\*\*];], [0.30], [−0.25], [0.94], [#hide[\<];.254],
+      [n], [50#hide[.29\*\*\*];], [], [], [], [],
+      [R²], [#hide[−];0.29#hide[\*\*\*];], [], [], [], [],
+      [Adj. R²], [#hide[−];0.26#hide[\*\*\*];], [], [], [], [],
       
           // tinytable footer after
       
@@ -3303,16 +3303,16 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [x], [], [y], []),
-          ([], [A], [B], [A], [B]),
-          ([], [170   ], [174   ], [ 23.06], [ 22.28]),
-          ([], [5   ], [8   ], [2.53], [2.48]),
-          ([], [160   ], [162   ], [ 19.56], [ 18.97]),
-          ([], [178   ], [184   ], [ 26.92], [ 26.73]),
-          ([LL], [166   ], [169   ], [ 21.24], [ 20.51]),
-          ([UL], [174   ], [180   ], [ 24.87], [ 24.05]),
-          ([], [10], [10], [10], [10]),
-          ([], [.116], [    ], [.496], [    ]),
+          ([Variable], [x], [], [y], []),
+          ([Group], [A], [B], [A], [B]),
+          ([M], [170#hide[.06];], [174#hide[.06];], [#hide[1];23.06], [#hide[1];22.28]),
+          ([SD], [5#hide[.43];], [8#hide[.43];], [2.53], [2.48]),
+          ([Min], [160#hide[.56];], [162#hide[.56];], [#hide[1];19.56], [#hide[1];18.97]),
+          ([Max], [178#hide[.72];], [184#hide[.72];], [#hide[1];26.92], [#hide[1];26.73]),
+          ([LL], [166#hide[.21];], [169#hide[.21];], [#hide[1];21.24], [#hide[1];20.51]),
+          ([UL], [174#hide[.05];], [180#hide[.05];], [#hide[1];24.87], [#hide[1];24.05]),
+          ([n], [10], [10], [10], [10]),
+          ([p], [.116], [], [.496], []),
         )
       
         #context layout(size => {
@@ -3326,7 +3326,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 1, 0, [Group]), (2, 2, 0, [M]), (3, 3, 0, [SD]), (4, 4, 0, [Min]), (5, 5, 0, [Max]), (6, 7, 0, [95% CI]), (8, 8, 0, [n]), (9, 9, 0, [p]),)
+          let spicy_spans = ((6, 7, 0, [95% CI]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -3483,16 +3483,16 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], [Group], [M], [SD], [Min], [Max], table.cell(colspan: 2, align: center)[95% CI], [n], [p],
-      [], [], [], [], [], [], [LL], [UL], [], [],
+      [ ], [ ], [ ], [ ], [ ], [ ], table.cell(colspan: 2, align: center)[95% CI], [ ], [ ],
+      [Variable], [Group], [M], [SD], [Min], [Max], [LL], [UL], [n], [p],
           ),
           // tinytable header end
       
           // tinytable cell content after
-      [x], [A], [170   ], [5   ], [160   ], [178   ], [166   ], [174   ], [10], [.116],
-      [], [B], [174   ], [8   ], [162   ], [184   ], [169   ], [180   ], [10], [    ],
-      [y], [A], [ 23.06], [2.53], [ 19.56], [ 26.92], [ 21.24], [ 24.87], [10], [.496],
-      [], [B], [ 22.28], [2.48], [ 18.97], [ 26.73], [ 20.51], [ 24.05], [10], [    ],
+      [x], [A], [170#hide[.06];], [5#hide[.43];], [160#hide[.56];], [178#hide[.72];], [166#hide[.21];], [174#hide[.05];], [10], [.116],
+      [], [B], [174#hide[.06];], [8#hide[.43];], [162#hide[.56];], [184#hide[.72];], [169#hide[.21];], [180#hide[.05];], [10], [],
+      [y], [A], [#hide[1];23.06], [2.53], [#hide[1];19.56], [#hide[1];26.92], [#hide[1];21.24], [#hide[1];24.87], [10], [.496],
+      [], [B], [#hide[1];22.28], [2.48], [#hide[1];18.97], [#hide[1];26.73], [#hide[1];20.51], [#hide[1];24.05], [10], [],
       
           // tinytable footer after
       
@@ -3564,15 +3564,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [y]),
+          ([Variable], [y]),
           ([A], [4.83]),
           ([B], [4.75]),
-          ([], [−0.08]),
+          ([Δ], [−0.08]),
           ([LL], [−0.61]),
           ([UL], [0.46]),
-          ([], [.766]),
-          ([], [0.00]),
-          ([], [40]),
+          ([p], [.766]),
+          ([R²], [0.00]),
+          ([n], [40]),
         )
       
         #context layout(size => {
@@ -3586,7 +3586,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [M]), (3, 3, 0, [Δ]), (4, 5, 0, [95% CI]), (6, 6, 0, [p]), (7, 7, 0, [R²]), (8, 8, 0, [n]),)
+          let spicy_spans = ((1, 2, 0, [M]), (4, 5, 0, [95% CI]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -3742,8 +3742,8 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[M], [Δ], table.cell(colspan: 2, align: center)[95% CI], [p], [R²], [n],
-      [], [A], [B], [], [LL], [UL], [], [], [],
+      [ ], table.cell(colspan: 2, align: center)[M], [ ], table.cell(colspan: 2, align: center)[95% CI], [ ], [ ], [ ],
+      [Variable], [A], [B], [Δ], [LL], [UL], [p], [R²], [n],
           ),
           // tinytable header end
       

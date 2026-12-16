@@ -2662,8 +2662,22 @@ build_structured_body <- function(
 # same first column: a stacked table gives one per panel and model) are
 # padded among themselves by the same rules, so that, centered, their
 # decimal marks line up under the model.
-.pad_for_decimal_align <- function(body, struct, skip = list()) {
+#
+# `phantom = TRUE` (the rich engines) turns each padding character into
+# a phantom of the character it stands for, and the letters that mark
+# significance into superscripts (`.reg_phantom_body()`,
+# R/cells_rich.R): the cells come back with the marks each engine writes
+# in its markup. FALSE keeps the figure spaces.
+.pad_for_decimal_align <- function(
+  body,
+  struct,
+  skip = list(),
+  phantom = FALSE
+) {
   decimal_mark <- struct$format_spec$decimal_mark
+  # The groups of cells padded together, for the phantoms.
+  pad_rows <- vector("list", ncol(body))
+  pad_stars <- vector("list", ncol(body))
   # The header rows of a stacked table hold column labels, and the
   # Outcome row the label of each model, not numbers: neither measured
   # nor padded, as in the console.
@@ -2748,6 +2762,11 @@ build_structured_body <- function(
     }
     parts <- lapply(fmts, function(f) f$parts)
     inl <- !vapply(parts, is.null, logical(1)) & !ignore
+    pad_rows[[j]] <- lapply(
+      if (any(inl)) groups else list(seq_len(nrow(body))),
+      function(g) g[!ignore[g]]
+    )
+    pad_stars[j] <- list(stars)
     if (any(inl)) {
       for (g in groups) {
         body[[j]][g] <- .pad_inline_cells(
@@ -2803,8 +2822,15 @@ build_structured_body <- function(
           header[g] | .reg_is_text_cell(body[[j]][g]),
           decimal_mark
         )
+        pad_rows[[j]] <- c(
+          pad_rows[[j]],
+          list(g[!(header[g] | .reg_is_text_cell(body[[j]][g]))])
+        )
       }
     }
+  }
+  if (phantom) {
+    body <- .reg_phantom_body(body, pad_rows, pad_stars)
   }
   body
 }

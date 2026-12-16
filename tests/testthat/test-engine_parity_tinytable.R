@@ -737,10 +737,9 @@ test_that("Typst widens the columns under a group label wider than them", {
   expect_match(
     typ,
     paste0(
-      "let spicy_spans = ((0, 0, 0, [Variable]), ",
+      "let spicy_spans = (",
       "(1, 2, 0, [Employeurs]), (3, 4, 0, [Participants]), ",
-      "(5, 6, 0, [Etudiants]), (7, 8, 0, [Total]), (9, 9, 0, [p]), ",
-      "(10, 10, 0, [V]),)"
+      "(5, 6, 0, [Etudiants]), (7, 8, 0, [Total]),)"
     ),
     fixed = TRUE
   )
@@ -815,10 +814,11 @@ test_that("LaTeX output sets the characters spicy writes in every engine", {
   tex <- .pt_latex(.pt_mr())
   expect_match(tex, "\\ensuremath{\\chi^{2}}(", fixed = TRUE)
   expect_no_match(tex, cp(0x03C7), fixed = TRUE)
-  # The figure space of the decimal alignment, as a phantom digit.
+  # The padding of the decimal alignment, as a phantom of the characters
+  # it stands for (R/cells_rich.R), never a figure space.
   fit <- stats::lm(wellbeing_score ~ age + sex, data = d)
   tex <- .pt_latex(table_regression(fit, output = "tinytable"))
-  expect_match(tex, "\\hphantom{0}", fixed = TRUE)
+  expect_match(tex, "\\phantom{", fixed = TRUE)
   expect_no_match(tex, cp(0x2007), fixed = TRUE)
   # The Delta of the linear-model family's difference column.
   tex <- .pt_latex(table_continuous_lm(
@@ -975,11 +975,13 @@ test_that("Typst indents a level row by its cell, not by spaces", {
   expect_match(typ, "\n[None], ", fixed = TRUE)
   expect_no_match(typ, paste0("[", nbsp4), fixed = TRUE)
   expect_identical(.pt_typst_indent_rows(typ), which(lv > 0L) + 1L)
+  # The groups on the top row of the header, the labels on the bottom one.
   expect_match(
     typ,
-    "\n[Variable], table.cell(colspan: 2, align: center)[A], ",
+    "\n[ ], table.cell(colspan: 2, align: center)[A], ",
     fixed = TRUE
   )
+  expect_match(typ, "\n[Variable], [n], ", fixed = TRUE)
   expect_match(typ, "text(size: 0.9em, [#emph[Note.]", fixed = TRUE)
   # The natural widths are measured with the same indent: each cell at
   # its place, under the header row of groups, where the rule pads it;
@@ -1497,7 +1499,12 @@ test_that("Typst and LaTeX print a negative statistic with the minus sign", {
     paste0("\n[y], [4.83], [4.75], [", minus, "0.08], [", minus, "0.61], "),
     fixed = TRUE
   )
-  expect_match(typ, paste0("\n    ([], [", minus, "0.08]),"), fixed = TRUE)
+  # The difference heads its own column, at the bottom of the header.
+  expect_match(
+    typ,
+    paste0("\n    ([\u0394], [", minus, "0.08]),"),
+    fixed = TRUE
+  )
   expect_match(typ, paste0("\n    ([LL], [", minus, "0.61]),"), fixed = TRUE)
   cells <- c(
     .pt_typst_lines(typ, "cell content after", "footer after"),

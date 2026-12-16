@@ -1410,20 +1410,19 @@
 #'   printed ASCII table and in the `tinytable`, `gt`, `flextable`,
 #'   `word`, and `clipboard` outputs. The first column (`Variable`)
 #'   is always left-aligned. One of:
-#'   - `"decimal"` (default): align numeric columns on the decimal
-#'     mark, the standard scientific-publication convention used by
-#'     SPSS, SAS, and LaTeX `siunitx`. Numeric cells are pre-padded
-#'     with figure-spaces (U+2007, digit-width) so every string in a
-#'     column has the same width with the decimal mark at the same
-#'     internal position; centering those uniform-width strings then
-#'     stacks the decimal points vertically. The same pad-then-center
-#'     strategy is applied on every rendering engine (`gt`,
-#'     `tinytable`, `flextable`, `word`, ASCII print) for a
-#'     homogeneous rendering, matching `table_regression()` and
-#'     `table_continuous_lm()`. The `clipboard` output is delimited
-#'     text meant to be parsed rather than read at a fixed width, so
-#'     its cells travel unpadded (a padded number pastes as text
-#'     next to an unpadded number).
+#'   - `"decimal"` (default): align numeric columns on the decimal mark, the
+#'     standard scientific-publication convention used by SPSS, SAS, and
+#'     LaTeX `siunitx`. Numeric cells are padded to one width with the
+#'     decimal mark at the same place, then centered. The console pads with
+#'     figure spaces (U+2007, digit-width). `gt` and `tinytable` (HTML,
+#'     LaTeX, Typst) pad with an invisible copy of the missing characters,
+#'     outside parentheses and brackets, so the marks line up in any font;
+#'     `flextable` pads with figure spaces; `word` sets each column on a
+#'     decimal tab stop, a cell of several statistics flush left. The rule is
+#'     that of [table_regression()] and of the panels of [table_stack()]. The
+#'     `clipboard` output is delimited text meant to be parsed rather than
+#'     read at a fixed width, so its cells travel unpadded (a padded number
+#'     pastes as text next to an unpadded number).
 #'   - `"center"`: center-align all numeric columns.
 #'   - `"right"`: right-align all numeric columns.
 #'
@@ -3002,7 +3001,13 @@ table_categorical <- function(
   # and `table_continuous_lm()`. The first column is the variable /
   # level label and is left untouched. No-op unless
   # `align == "decimal"`.
-  pad_decimal_cols <- function(df) {
+  #
+  # `marks = TRUE` (the rich engines: tinytable, gt, flextable, Word)
+  # turns the padding into phantoms of the characters it stands for
+  # (`.desc_cell_marks()`, R/cells_rich.R), as a panel of a stacked table
+  # pads the same cells; the groups of the Word tab stops are in the
+  # attribute `spicy_cell_groups`.
+  pad_decimal_cols <- function(df, marks = FALSE) {
     if (!identical(align, "decimal") || ncol(df) < 2L) {
       return(df)
     }
@@ -3012,6 +3017,9 @@ table_categorical <- function(
         decimal_mark = decimal_mark,
         pad_char = "\u2007"
       )
+    }
+    if (marks) {
+      df <- .desc_cell_marks(df, seq_along(df)[-1])
     }
     df
   }
@@ -3495,7 +3503,8 @@ table_categorical <- function(
       # `style_tt(align = "d")` centers each cell on its own value
       # rather than on the decimal mark, which is inconsistent with
       # the rendering used by the other engines.
-      dat_tt <- pad_decimal_cols(dat_tt)
+      dat_tt <- pad_decimal_cols(dat_tt, marks = TRUE)
+      attr(dat_tt, "spicy_cell_groups") <- NULL
       mod_rows <- .categorical_level_rows_typed(structured)
       # Rule above the first row of each variable block (the console
       # draws the same dashed separator between blocks).
@@ -3520,6 +3529,8 @@ table_categorical <- function(
       # User data reaches the cells (level labels, variable labels):
       # escape it, like every other engine of the family does.
       tt <- .spicy_tt_escape(tt)
+      # The phantoms of the padding, in the markup of the output.
+      tt <- .spicy_tt_add_cell_marks(tt)
       tt <- tinytable::style_tt(tt, j = 1, align = "l")
       tt_align <- switch(
         align,
@@ -3597,7 +3608,8 @@ table_categorical <- function(
       # table_continuous_lm()). gt's native `cols_align_decimal()`
       # renders visually right-aligned, which is inconsistent with
       # the rendering used by the other engines.
-      dat_gt <- pad_decimal_cols(dat_gt)
+      dat_gt <- pad_decimal_cols(dat_gt, marks = TRUE)
+      attr(dat_gt, "spicy_cell_groups") <- NULL
       mod_rows <- .categorical_level_rows_typed(structured)
       # Same light rule the console and the other engines draw between
       # variable blocks, from the same typed geometry.
@@ -3610,6 +3622,8 @@ table_categorical <- function(
       }
       names(dat_gt) <- c(.CAT_KEY_VARIABLE, "n", "pct")
       tbl <- .spicy_gt(dat_gt)
+      # The phantoms of the padding, written for each output gt renders.
+      tbl <- .spicy_gt_cell_marks(tbl, decimal_mark)
       # "Variable", not a blanked corner: the console, tinytable and
       # flextable all label the first column, and gt was the last
       # dissenter (lot B incident).
@@ -3708,7 +3722,8 @@ table_categorical <- function(
         sprintf("`output = \"%s\"`", output),
         call = rlang::caller_env()
       )
-      df <- pad_decimal_cols(df)
+      df <- pad_decimal_cols(df, marks = TRUE)
+      groups <- attr(df, "spicy_cell_groups")
       # Level rows carry the console's indent inside the label cell
       # and the engine indents them again below (`padding.left`). One
       # indentation is the design; two is an artifact of reading a
@@ -3727,7 +3742,14 @@ table_categorical <- function(
         )
       }
       df <- .apply_minus_sign(df, decimal_mark = decimal_mark)
+      # The phantoms as figure spaces in the table, the cells with their
+      # marks kept for the Word tab stops (`.spicy_ft_cell_marks()`).
+      marked <- df
+      attr(marked, "spicy_cell_groups") <- groups
+      df[] <- lapply(df, .cell_marks_flat)
+      attr(df, "spicy_cell_groups") <- NULL
       ft <- flextable::flextable(df)
+      ft <- .spicy_ft_cell_marks(ft, marked, decimal_mark)
       map <- data.frame(
         col_keys = names(df),
         label = unname(report_labels[names(df)]),
@@ -3817,7 +3839,8 @@ table_categorical <- function(
     if (output == "word") {
       .check_output_path(word_path, output)
       validate_logical_scalar(word_append, "word_append")
-      ft <- build_flextable_oneway(report_wide_char)
+      # The cells on the decimal tab stops of Word (`.spicy_ft_word_tabs()`).
+      ft <- .spicy_ft_word_tabs(build_flextable_oneway(report_wide_char))
       # Same title the console prints, from the same helper: a table
       # that names itself on screen names itself in the document too.
       ft <- .spicy_ft_word_caption(ft, .categorical_title(NULL))
@@ -5594,7 +5617,8 @@ table_categorical <- function(
     # `style_tt(align = "d")` centers each cell on its own value
     # rather than on the decimal mark, which is inconsistent with
     # the rendering used by the other engines.
-    dat_tt <- pad_decimal_cols(dat_tt)
+    dat_tt <- pad_decimal_cols(dat_tt, marks = TRUE)
+    attr(dat_tt, "spicy_cell_groups") <- NULL
 
     mod_rows <- .categorical_level_rows_typed(structured)
     # Rule above the first row of each variable block (the console
@@ -5607,37 +5631,28 @@ table_categorical <- function(
       )
     }
 
+    # The labels of one line ("Variable", "n", "%", "p", the measure, the
+    # SMD) sit in the column-labels row, the lowest of the header, as in
+    # a panel of a stacked table; the spanner row above carries the
+    # groups only.
     colnames(dat_tt) <- c(
-      "",
+      spicy_str("header_variable"),
       rep(
         c(spicy_str("header_n_lower"), spicy_str("header_percent_symbol")),
         times = length(group_levels)
       ),
-      rep("", n_stat_cols_merged)
+      if (p_value) spicy_str("header_p"),
+      if (show_assoc) measure_label_merged,
+      if (do_smd) smd_label
     )
 
     # Spanners. A `group_tt()` spec is indexed BY its label, so two equal
     # labels would silently merge into one entry and drop a column from
     # the header -- already reachable with two homonymous `by` levels.
-    gspec <- c(
-      setNames(list(1), spicy_str("header_variable")),
-      setNames(
-        lapply(seq_along(group_levels), function(i) c(2 * i, 2 * i + 1)),
-        group_labels
-      ),
-      if (p_value) {
-        setNames(
-          list(ncol(dat_tt) - n_stat_cols_merged + 1L),
-          spicy_str("header_p")
-        )
-      }
+    gspec <- setNames(
+      lapply(seq_along(group_levels), function(i) c(2 * i, 2 * i + 1)),
+      group_labels
     )
-    if (show_assoc) {
-      gspec[[measure_label_merged]] <- ncol(dat_tt) - as.integer(do_smd)
-    }
-    if (do_smd) {
-      gspec[[smd_label]] <- ncol(dat_tt)
-    }
 
     tt <- tinytable::tt(
       dat_tt,
@@ -5652,6 +5667,8 @@ table_categorical <- function(
     # User data reaches the cells (level labels, variable labels):
     # escape it, like every other engine of the family does.
     tt <- .spicy_tt_escape(tt)
+    # The phantoms of the padding, in the markup of the output.
+    tt <- .spicy_tt_add_cell_marks(tt)
 
     # Alignment. Honor the `align` argument: "decimal" centers
     # uniform-width pre-padded strings (same strategy as
@@ -5771,7 +5788,8 @@ table_categorical <- function(
     # table_continuous_lm()). gt's native `cols_align_decimal()`
     # renders visually right-aligned, which is inconsistent with
     # the rendering used by the other engines.
-    dat_gt <- pad_decimal_cols(dat_gt)
+    dat_gt <- pad_decimal_cols(dat_gt, marks = TRUE)
+    attr(dat_gt, "spicy_cell_groups") <- NULL
 
     # Same light rule the console and the other engines draw between
     # variable blocks, from the same typed geometry.
@@ -5813,31 +5831,37 @@ table_categorical <- function(
     names(dat_gt) <- col_ids
 
     tbl <- .spicy_gt(dat_gt)
+    # The phantoms of the padding, written for each output gt renders.
+    tbl <- .spicy_gt_cell_marks(tbl, decimal_mark)
 
-    # Column labels: n / % under each group; empty for single-col spanners
+    # Column labels: n / % under each group, and the labels of one line
+    # ("Variable", "p", the measure, the SMD) in the same row, the lowest
+    # of the header, as in a panel of a stacked table.
     label_list <- list()
-    label_list[[.CAT_KEY_VARIABLE]] <- ""
+    label_list[[.CAT_KEY_VARIABLE]] <- spicy_str("header_variable")
     for (gi in seq_along(group_levels)) {
       label_list[[grp_id_n[gi]]] <- spicy_str("header_n_lower")
       label_list[[grp_id_pct[gi]]] <- spicy_str("header_percent_symbol")
     }
     if (p_value) {
-      label_list[[.CAT_KEY_P]] <- ""
+      label_list[[.CAT_KEY_P]] <- spicy_str("header_p")
     }
     if (show_assoc) {
-      label_list[["assoc_col"]] <- ""
+      label_list[["assoc_col"]] <- measure_label_merged
     }
     if (do_smd) {
-      label_list[["smd_col"]] <- ""
+      label_list[["smd_col"]] <- smd_label
     }
     tbl <- gt::cols_label(tbl, .list = label_list)
 
-    # Spanners: group names over n/% pairs, single-col for Variable/p/V.
-    # `columns =` addresses the machine ids built above; only `label =`
-    # takes a header.
+    # Spanners: group names over n/% pairs; over Variable / p / V / SMD a
+    # blank one-column spanner (a no-break space), so that the spanner
+    # row and its top rule reach every column. `columns =` addresses the
+    # machine ids built above; only `label =` takes a header.
+    blank <- intToUtf8(0xA0L)
     tbl <- gt::tab_spanner(
       tbl,
-      label = spicy_str("header_variable"),
+      label = blank,
       columns = .CAT_KEY_VARIABLE,
       id = "spn_variable"
     )
@@ -5857,7 +5881,7 @@ table_categorical <- function(
     if (p_value) {
       tbl <- gt::tab_spanner(
         tbl,
-        label = spicy_str("header_p"),
+        label = blank,
         columns = .CAT_KEY_P,
         id = "spn_p"
       )
@@ -5865,7 +5889,7 @@ table_categorical <- function(
     if (show_assoc) {
       tbl <- gt::tab_spanner(
         tbl,
-        label = measure_label_merged,
+        label = blank,
         columns = "assoc_col",
         id = "spn_v"
       )
@@ -5873,7 +5897,7 @@ table_categorical <- function(
     if (do_smd) {
       tbl <- gt::tab_spanner(
         tbl,
-        label = smd_label,
+        label = blank,
         columns = "smd_col",
         id = "spn_smd"
       )
@@ -6056,7 +6080,8 @@ table_categorical <- function(
       sprintf("`output = \"%s\"`", output),
       call = rlang::caller_env()
     )
-    df <- pad_decimal_cols(df)
+    df <- pad_decimal_cols(df, marks = TRUE)
+    groups <- attr(df, "spicy_cell_groups")
     # Level rows carry the console's indent inside the label cell and
     # the engine indents them again below (`padding.left`). One
     # indentation is the design; two is an artifact of reading a
@@ -6072,17 +6097,31 @@ table_categorical <- function(
       df[[1L]][id_mod] <- substring(df[[1L]][id_mod], nchar(indent_text) + 1L)
     }
     df <- .apply_minus_sign(df, decimal_mark = decimal_mark)
+    # The phantoms as figure spaces in the table, the cells with their
+    # marks kept for the Word tab stops (`.spicy_ft_cell_marks()`).
+    marked <- df
+    attr(marked, "spicy_cell_groups") <- groups
+    df[] <- lapply(df, .cell_marks_flat)
+    attr(df, "spicy_cell_groups") <- NULL
     ft <- flextable::flextable(df)
+    ft <- .spicy_ft_cell_marks(ft, marked, decimal_mark)
 
+    # The labels of one line sit in the bottom row of the header, as in a
+    # panel of a stacked table; the top row carries the groups only.
+    alone <- !nzchar(bot_header)
+    ft_top <- top_header_span
+    ft_bot <- bot_header
+    ft_bot[alone] <- top_header_span[alone]
+    ft_top[alone] <- ""
     map <- data.frame(
       col_keys = names(df),
-      top = top_header_span,
-      bottom = bot_header,
+      top = ft_top,
+      bottom = ft_bot,
       stringsAsFactors = FALSE,
       check.names = FALSE
     )
     ft <- flextable::set_header_df(ft, mapping = map, key = "col_keys")
-    ft <- .ft_merge_header_spanners(ft, list(top_header_span, bot_header))
+    ft <- .ft_merge_header_spanners(ft, list(ft_top, ft_bot))
 
     bd <- spicy_fp_border(color = "black", width = 1)
 
@@ -6173,7 +6212,10 @@ table_categorical <- function(
   if (output == "word") {
     .check_output_path(word_path, output)
     validate_logical_scalar(word_append, "word_append")
-    ft <- build_flextable(merge_ci_inline(report_wide_char))
+    # The cells on the decimal tab stops of Word (`.spicy_ft_word_tabs()`).
+    ft <- .spicy_ft_word_tabs(build_flextable(merge_ci_inline(
+      report_wide_char
+    )))
     ft <- .spicy_ft_word_caption(ft, .categorical_title(by_note))
     return(.spicy_save_docx(ft, word_path, word_template, word_append))
   }

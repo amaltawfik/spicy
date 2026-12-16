@@ -1493,6 +1493,16 @@
 #'   keep its `variable` and `level`, with an empty `label`, and their
 #'   `.row_role` is `"below_se"` or `"below_ci"`. Set on a table that shows
 #'   no standard error, it is ignored with a warning.
+#'
+#'   In every rich output the parentheses and brackets stay against
+#'   their number, and what a shorter number lacks is filled outside them.
+#'   In `gt` and `tinytable` (HTML, LaTeX, Typst) the filler is an
+#'   invisible copy of the missing characters, so that the decimal marks
+#'   line up in any font. `flextable` fills with figure spaces, as wide as
+#'   a digit but not as every sign. In `word` (and a `flextable` knitted
+#'   to Word) a decimal tab lines the marks up, except in a cell that holds
+#'   more than one statistic (`"inline"`), set to the left with figure
+#'   spaces.
 #' @param add_rows `NULL` (default) or a data frame of rows to add at the
 #'   bottom of the table, above the fit statistics (alone in that block
 #'   when they go to the note): the first column holds the label of each

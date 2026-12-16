@@ -174,11 +174,10 @@ test_that("smd = TRUE adds exactly one column, headed SMD, on every engine", {
     ]],
     "SMD"
   )
-  # A lone column spans itself: its header cell is the same on both
-  # header rows of the two-row layout, i.e. the column is not left
-  # under a neighbor's spanner.
+  # A lone column is not left under a neighbor's spanner: its label sits
+  # at the bottom of the two-row header, blank above it.
   hdr <- ft_con_on$header$dataset
-  expect_identical(hdr[[ncol(hdr)]][[1L]], "SMD")
+  expect_identical(hdr[[ncol(hdr)]], c("", "SMD"))
 
   ft_cat_off <- table_categorical(
     d,
@@ -198,7 +197,8 @@ test_that("smd = TRUE adds exactly one column, headed SMD, on every engine", {
     ncol(ft_cat_off$body$dataset) + 1L
   )
   hdr_cat <- ft_cat_on$header$dataset
-  expect_identical(hdr_cat[[ncol(hdr_cat)]][[1L]], "SMD")
+  # A label of one line, on the bottom row of the header.
+  expect_identical(hdr_cat[[ncol(hdr_cat)]][[nrow(hdr_cat)]], "SMD")
 
   if (requireNamespace("gt", quietly = TRUE)) {
     html_con <- as.character(gt::as_raw_html(table_continuous(

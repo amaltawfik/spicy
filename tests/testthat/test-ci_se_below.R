@@ -217,7 +217,8 @@ test_that("three layouts in each rich engine", {
   # plain, spaces squeezed, a number at two decimals (Excel's).
   grid <- function(df) {
     g <- as.matrix(as.data.frame(lapply(df, function(z) {
-      z <- as.character(z)
+      # The phantoms of the rich engines (R/cells_rich.R) as blanks.
+      z <- spicy:::.cell_marks_flat(as.character(z))
       z[is.na(z)] <- ""
       z
     })))

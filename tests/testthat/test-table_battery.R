@@ -1606,7 +1606,8 @@ test_that("every engine keeps the statistic under a group of one column", {
   expect_identical(unname(unlist(hd[1L, 2:3])), c("Female", "Male"))
   expect_identical(unname(unlist(hd[2L, 2:3])), c(stat, stat))
   g <- one("gt")
-  expect_identical(g[["_spanners"]]$spanner_label[2:3], list("Female", "Male"))
+  # The groups are the only spanners: the label column has none.
+  expect_identical(g[["_spanners"]]$spanner_label, list("Female", "Male"))
   expect_identical(unlist(g[["_boxhead"]]$column_label)[2:3], c(stat, stat))
   expect_identical(one("tinytable")@names[2:3], c(stat, stat))
   path <- withr::local_tempfile(fileext = ".xlsx")

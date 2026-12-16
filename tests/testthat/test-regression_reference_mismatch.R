@@ -172,7 +172,8 @@ test_that("tinytable and Excel print the mark in the estimate cell", {
 
   skip_if_not_installed("tinytable")
   tt <- table_regression(list(g1, g2), output = "tinytable")
-  dat <- tt@data
+  # The phantoms of the cells (R/cells_rich.R) as padding.
+  dat <- as.data.frame(lapply(tt@data, spicy:::.cell_marks_flat))
   a <- unlist(dat[trimws(dat[[1L]]) == "A", , drop = TRUE])
   b <- unlist(dat[trimws(dat[[1L]]) == "B", , drop = TRUE])
   # The string engines pad a numeric column to align its decimals.

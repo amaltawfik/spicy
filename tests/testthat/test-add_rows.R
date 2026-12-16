@@ -139,8 +139,9 @@ test_that("add_rows: the rich engines print the cells", {
   skip_if_not_installed("tinytable")
   skip_if_not_installed("flextable", "0.9.10")
   skip_if_not_installed("gt")
-  # The engines pad a cell with figure spaces to align it.
-  bare <- function(x) gsub("[^[:alnum:]]", "", x)
+  # The engines pad a cell to align it, with phantoms of the characters
+  # of the other cells (R/cells_rich.R) set as figure spaces here.
+  bare <- function(x) gsub("[^[:alnum:]]", "", spicy:::.cell_marks_flat(x))
   tt <- table_regression(list(m1, m2), add_rows = ar, output = "tinytable")
   expect_identical(bare(tt@data[4L, 2L]), "Yes")
   expect_identical(bare(tt@data[5L, 5L]), "12")

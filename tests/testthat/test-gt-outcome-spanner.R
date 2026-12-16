@@ -199,8 +199,11 @@ test_that("the knitted LaTeX sets the header of column 1 flush left", {
     lines <- strsplit(tex, "\n", fixed = TRUE)[[1L]]
     head <- lines[seq_len(grep("^\\\\midrule", lines)[1L] - 1L)]
     expect_false(any(startsWith(head, "\\multicolumn{1}{l}")))
+    # "Variable" is a spanner of column 1, or its column label on the bottom
+    # row, whose plain cell takes the `@{}l` of the preamble: flush left
+    # either way.
     expect_true(any(grepl(
-      "^\\\\multicolumn\\{1\\}\\{@\\{\\}l\\}\\{\\{(\\\\mdseries )?Variable\\}\\}",
+      "^(\\\\multicolumn\\{1\\}\\{@\\{\\}l\\}\\{)?\\{(\\\\mdseries )?Variable\\}",
       head
     )))
     # The labels of the other columns keep the cells gt writes.

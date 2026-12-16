@@ -774,7 +774,17 @@ coefficient keeps its dash alone, and an undefined SE or interval
 leaves its place blank. In \code{data.frame}, the rows below an estimate
 keep its \code{variable} and \code{level}, with an empty \code{label}, and their
 \code{.row_role} is \code{"below_se"} or \code{"below_ci"}. Set on a table that shows
-no standard error, it is ignored with a warning.}
+no standard error, it is ignored with a warning.
+
+In every rich output the parentheses and brackets stay against
+their number, and what a shorter number lacks is filled outside them.
+In \code{gt} and \code{tinytable} (HTML, LaTeX, Typst) the filler is an
+invisible copy of the missing characters, so that the decimal marks
+line up in any font. \code{flextable} fills with figure spaces, as wide as
+a digit but not as every sign. In \code{word} (and a \code{flextable} knitted
+to Word) a decimal tab lines the marks up, except in a cell that holds
+more than one statistic (\code{"inline"}), set to the left with figure
+spaces.}
 
 \item{add_rows}{\code{NULL} (default) or a data frame of rows to add at the
 bottom of the table, above the fit statistics (alone in that block

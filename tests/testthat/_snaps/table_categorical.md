@@ -50,15 +50,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([], [level], [low], [mid], [high], [Total]),
-          ([n], [  ], [10], [10], [16], [36]),
-          ([%], [    ], [38.5], [37.0], [59.3], [45.0]),
-          ([n], [  ], [16], [17], [11], [44]),
-          ([%], [    ], [61.5], [63.0], [40.7], [55.0]),
-          ([n], [  ], [26], [27], [27], [80]),
-          ([%], [     ], [100.0], [100.0], [100.0], [100.0]),
-          ([], [.186], [    ], [    ], [    ], [    ]),
-          ([], [.20], [   ], [   ], [   ], [   ]),
+          ([Variable], [level], [low], [mid], [high], [Total]),
+          ([n], [], [10], [10], [16], [36]),
+          ([%], [], [38.5], [37.0], [59.3], [45.0]),
+          ([n], [], [16], [17], [11], [44]),
+          ([%], [], [61.5], [63.0], [40.7], [55.0]),
+          ([n], [], [26], [27], [27], [80]),
+          ([%], [], [100.0], [100.0], [100.0], [100.0]),
+          ([p], [.186], [], [], [], []),
+          ([V], [.20], [], [], [], []),
         )
       
         #context layout(size => {
@@ -76,7 +76,7 @@
           }
           let tinytable-naturals = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_width(spicy_x, spicy_col, false))
           // spicy: a column-group label wider than its columns widens them
-          let spicy_spans = ((0, 0, 0, [Variable]), (1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]), (7, 7, 0, [p]), (8, 8, 0, [V]),)
+          let spicy_spans = ((1, 2, 0, [A]), (3, 4, 0, [B]), (5, 6, 0, [Total]),)
           let spicy_span_width(spicy_from, spicy_to, spicy_row, spicy_label, spicy_least) = {
             let spicy_span = spicy_to - spicy_from + 1
             let spicy_t = table(columns: spicy_n, stroke: none, table.cell(x: spicy_from, y: spicy_row, colspan: spicy_span, spicy_label))
@@ -233,17 +233,17 @@
           // tinytable header start
           table.header(
             repeat: true,
-      [Variable], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [p], [V],
-      [], [n], [%], [n], [%], [n], [%], [], [],
+      [ ], table.cell(colspan: 2, align: center)[A], table.cell(colspan: 2, align: center)[B], table.cell(colspan: 2, align: center)[Total], [ ], [ ],
+      [Variable], [n], [%], [n], [%], [n], [%], [p], [V],
           ),
           // tinytable header end
       
           // tinytable cell content after
       table.cell(colspan: 7)[level], [.186], [.20],
-      [low], [10], [38.5], [16], [61.5], [26], [100.0], [    ], [   ],
-      [mid], [10], [37.0], [17], [63.0], [27], [100.0], [    ], [   ],
-      [high], [16], [59.3], [11], [40.7], [27], [100.0], [    ], [   ],
-      [Total], [36], [45.0], [44], [55.0], [80], [100.0], [    ], [   ],
+      [low], [10], [38.5], [16], [61.5], [26], [100.0], [], [],
+      [mid], [10], [37.0], [17], [63.0], [27], [100.0], [], [],
+      [high], [16], [59.3], [11], [40.7], [27], [100.0], [], [],
+      [Total], [36], [45.0], [44], [55.0], [80], [100.0], [], [],
       
           // tinytable footer after
       

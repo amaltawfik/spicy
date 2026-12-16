@@ -2627,8 +2627,13 @@ test_that("table_continuous gt has spanners for all columns", {
   skip_on_cran()
   skip_if_not_installed("gt")
   out <- table_continuous(iris, select = c(Sepal.Length), output = "gt")
+  # A label of one line is a column label, at the bottom of the header;
+  # a group of several columns is a spanner. Both are headers.
   spanners <- out[["_spanners"]]
-  labels <- unlist(spanners$spanner_label)
+  labels <- c(
+    unlist(spanners$spanner_label),
+    unlist(out[["_boxhead"]]$column_label)
+  )
   expect_true("Variable" %in% labels)
   expect_true("M" %in% labels)
   expect_true("SD" %in% labels)
@@ -2646,8 +2651,13 @@ test_that("table_continuous gt with p_value only has p spanner but not Test", {
     p_value = TRUE,
     output = "gt"
   )
+  # A label of one line is a column label, at the bottom of the header;
+  # a group of several columns is a spanner. Both are headers.
   spanners <- out[["_spanners"]]
-  labels <- unlist(spanners$spanner_label)
+  labels <- c(
+    unlist(spanners$spanner_label),
+    unlist(out[["_boxhead"]]$column_label)
+  )
   expect_true("p" %in% labels)
   # Positive control: the same table WITH `statistic` does carry a
   # "Test" spanner, so the negative below is about the toggle and not
@@ -2660,7 +2670,7 @@ test_that("table_continuous gt with p_value only has p spanner but not Test", {
     statistic = TRUE,
     output = "gt"
   )
-  expect_true("Test" %in% unlist(with_stat[["_spanners"]]$spanner_label))
+  expect_true("Test" %in% unlist(with_stat[["_boxhead"]]$column_label))
   expect_false("Test" %in% labels)
 })
 
@@ -2675,8 +2685,13 @@ test_that("table_continuous gt with p_value + statistic has both spanners", {
     statistic = TRUE,
     output = "gt"
   )
+  # A label of one line is a column label, at the bottom of the header;
+  # a group of several columns is a spanner. Both are headers.
   spanners <- out[["_spanners"]]
-  labels <- unlist(spanners$spanner_label)
+  labels <- c(
+    unlist(spanners$spanner_label),
+    unlist(out[["_boxhead"]]$column_label)
+  )
   expect_true("p" %in% labels)
   expect_true("Test" %in% labels)
 })
@@ -3260,8 +3275,13 @@ test_that("table_continuous gt with effect_size has ES spanner", {
     effect_size = "auto",
     output = "gt"
   )
+  # A label of one line is a column label, at the bottom of the header;
+  # a group of several columns is a spanner. Both are headers.
   spanners <- out[["_spanners"]]
-  labels <- unlist(spanners$spanner_label)
+  labels <- c(
+    unlist(spanners$spanner_label),
+    unlist(out[["_boxhead"]]$column_label)
+  )
   expect_true("ES" %in% labels)
 })
 

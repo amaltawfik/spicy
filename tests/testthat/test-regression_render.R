@@ -377,8 +377,9 @@ test_that("column_labels replaces the header of its token in every engine", {
     column_labels = lab,
     output = "tinytable"
   )
-  # The headers sit in the group row above the bounds.
-  hdr_tt <- unlist(tt@group_data_j)
+  # The interval's header sits in the group row above the bounds, a
+  # label of one line on the bottom row, with the bounds.
+  hdr_tt <- c(unlist(tt@group_data_j), tt@names)
   expect_true(all(c("Odds ratio", "95% interval") %in% hdr_tt))
   skip_if_not_installed("gt")
   g <- table_regression(
@@ -388,7 +389,11 @@ test_that("column_labels replaces the header of its token in every engine", {
     output = "gt"
   )
   expect_true(all(
-    c("Odds ratio", "95% interval") %in% unlist(g[["_spanners"]]$spanner_label)
+    c("Odds ratio", "95% interval") %in%
+      c(
+        unlist(g[["_spanners"]]$spanner_label),
+        unlist(lapply(g[["_boxhead"]]$column_label, as.character))
+      )
   ))
   skip_if_not_installed("flextable", "0.9.10")
   ft <- table_regression(

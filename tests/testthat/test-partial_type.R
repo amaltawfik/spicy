@@ -816,6 +816,7 @@ test_that("the Type III cells and note reach the rich outputs, in English and Fr
   }
   row_cell <- function(df, row) {
     df <- as.data.frame(df, stringsAsFactors = FALSE)
+    df[] <- lapply(df, function(z) spicy:::.cell_marks_flat(as.character(z)))
     cell(df[[3L]][cell(df[[1L]]) == row])
   }
   check <- function(en) {

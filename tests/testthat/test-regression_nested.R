@@ -1061,7 +1061,9 @@ test_that("snapshot - Wald change rows, lm HC3 and glm HC0, English and French",
 # Engines pad with figure spaces and print the minus as U+2212; the
 # content is what is compared.
 .sg_norm <- function(x) {
-  x <- gsub("−", "-", as.character(x), fixed = TRUE)
+  # The phantoms of the rich engines (R/cells_rich.R) as padding.
+  x <- spicy:::.cell_marks_flat(as.character(x))
+  x <- gsub("−", "-", x, fixed = TRUE)
   pad <- paste0("[ \t", intToUtf8(c(0x2007L, 0x00A0L)), "]+")
   gsub(paste0("^", pad, "|", pad, "$"), "", x)
 }
@@ -1969,7 +1971,8 @@ test_that("change df: a table or a fit-stat row without df gives none", {
 # the end of its integer part when it has none; the df after a test are
 # not read, and a cell without a digit (blank, en-dash) has none.
 .cd_anchor <- function(x, mark = ".") {
-  x <- gsub("\u2007", " ", as.character(x), fixed = TRUE)
+  x <- spicy:::.cell_marks_flat(as.character(x))
+  x <- gsub("\u2007", " ", x, fixed = TRUE)
   core <- sub(" +$", "", sub(" \\([^()]*\\) *$", "", x))
   pos <- regexpr(mark, core, fixed = TRUE)
   out <- ifelse(pos > 0L, pos, nchar(core) + 1L)

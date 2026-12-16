@@ -113,9 +113,11 @@ test_that("a knit to Typst writes no row of empty column labels", {
   expect_length(labels, 4L)
   expect_true(all(grepl("border-top-width: 1px", labels, fixed = TRUE)))
   expect_true(all(grepl("border-bottom-width: 1px", labels, fixed = TRUE)))
-  # A CI keeps its LL and UL row, and the spanners above them.
+  # A CI keeps its LL and UL row, the "95% CI" spanner above them, and
+  # the labels of the other columns on the row of LL and UL.
   ci <- .gtq_knit(table_regression(fits["A"], output = "gt"), "typst")
-  expect_match(ci, "id=\"col_span_1_Variable\"", fixed = TRUE)
+  expect_match(ci, "95% CI", fixed = TRUE)
+  expect_no_match(ci, "id=\"col_span_1_Variable\"", fixed = TRUE)
   # HTML is untouched.
   html <- .gtq_knit(
     table_regression(

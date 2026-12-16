@@ -470,11 +470,15 @@ output_tinytable <- function(rendered) {
   body <- .format_structured_to_string_body(struct)
   # The fit cells merged below are padded among themselves, per model.
   fit_specs <- .reg_fit_merge_specs(rendered, body, struct$spanners)
+  # The padding as phantoms, written in each output's markup when the
+  # table is built for it (`.spicy_tt_cell_marks()`, R/cells_rich.R).
   body <- .stack_stub_keep(
-    .pad_for_decimal_align(body, struct, skip = fit_specs),
+    .pad_for_decimal_align(body, struct, skip = fit_specs, phantom = TRUE),
     body,
     rendered
   )
+  # The groups serve the Word tab stops of flextable only.
+  attr(body, "spicy_cell_groups") <- NULL
   spanners <- struct$spanners
   ci_spanners <- struct$ci_pairs
   level_rows <- .struct_indent_rows(struct)
@@ -510,23 +514,16 @@ output_tinytable <- function(rendered) {
     body[[1L]][level_rows] <- sub("^[ \t]+", "", body[[1L]][level_rows])
   }
 
-  # Header labels. The per-column label can live in one of two rows:
-  #
-  #   * WITH a CI pair -- the labels move up into a spanner row so the
-  #     column-labels row is free to carry "LL" / "UL" under the
-  #     2-wide "95% CI" spanner. Rows, top to bottom: Model spanner
-  #     (multi-model only) | per-col + CI spanner | LL/UL.
-  #   * WITHOUT a CI pair -- nothing needs the lower row, so the
-  #     labels stay in the column-labels row where tinytable puts
-  #     them. Rows: Model spanner (multi-model only) | B SE p.
-  #
-  # Blanking the labels unconditionally (and covering EVERY column
-  # with a 1-wide spanner) left a wholly empty header strip under the
-  # labels of every table without a CI column, and pushed the header
-  # rules one row down: the top rule was drawn under the model names
-  # instead of above them. Deriving the layout from `has_ci_spanner`
-  # keeps the rule arithmetic below true by construction.
-  # (CI columns were already renamed to LL / UL above.)
+  # Header labels. Every per-column label sits in the column-labels row,
+  # the lowest row of the header, as in a stacked table: a label of one
+  # line is set at the bottom of the header, on the line of "LL" / "UL".
+  #   * WITH a CI pair -- a spanner row above carries the "95% CI" label
+  #     over its LL / UL pair, blank over the other columns. Rows, top to
+  #     bottom: Model spanner (multi-model only) | CI spanner | labels.
+  #   * WITHOUT a CI pair -- no spanner row. Rows: Model spanner
+  #     (multi-model only) | B SE p.
+  # The rule arithmetic below reads `has_ci_spanner` for the rows that
+  # exist. (CI columns were already renamed to LL / UL above.)
   col_label <- function(j) {
     # Column 1 is the label column: no `col_meta` entry, header from
     # the registry. Both callers below reach it -- the no-spanner
@@ -543,14 +540,8 @@ output_tinytable <- function(rendered) {
     struct$col_meta[[struct_col_names_orig[j]]]$display_label %||%
       body_names_orig[j]
   }
-  if (has_ci_spanner) {
-    for (j in seq_along(body_names_orig)) {
-      if (!(j %in% ci_cols_set)) {
-        names(body)[j] <- ""
-      }
-    }
-  } else {
-    for (j in seq_along(body_names_orig)) {
+  for (j in seq_along(body_names_orig)) {
+    if (!(j %in% ci_cols_set)) {
       names(body)[j] <- col_label(j)
     }
   }
@@ -562,20 +553,9 @@ output_tinytable <- function(rendered) {
     notes = if (!is.null(note)) note else NULL
   )
   gspec <- list()
-  if (has_ci_spanner) {
-    for (j in seq_along(body_names_orig)) {
-      # A column a stacked table leaves unlabeled at the top has no group:
-      # its header cell stays empty.
-      if (j %in% ci_cols_set || !nzchar(col_label(j))) {
-        next
-      }
-      gspec[[length(gspec) + 1L]] <- j
-      names(gspec)[length(gspec)] <- col_label(j)
-    }
-    for (cs in ci_spanners) {
-      gspec[[length(gspec) + 1L]] <- cs$cols
-      names(gspec)[length(gspec)] <- cs$label
-    }
+  for (cs in ci_spanners) {
+    gspec[[length(gspec) + 1L]] <- cs$cols
+    names(gspec)[length(gspec)] <- cs$label
   }
   # tinytable's `group_tt(j = list)` accesses entries via
   # `idx[[name]]` during sanitization, so when the named list has
@@ -634,6 +614,8 @@ output_tinytable <- function(rendered) {
   #   5. APA borders LAST.
   tt <- .spicy_tt_bare(tt, decimal_mark = struct$format_spec$decimal_mark)
   tt <- .spicy_tt_escape(tt)
+  # The phantoms and superscripts of the cells, after the minus sign.
+  tt@lazy_prepare <- c(tt@lazy_prepare, list(.spicy_tt_cell_marks))
 
   tt <- tinytable::style_tt(tt, j = 1L, align = "l")
   if (n_cols >= 2L) {
@@ -799,12 +781,16 @@ output_tinytable <- function(rendered) {
   # labels, so the rendered output is the same however many CIs (or
   # other identically-labeled spanners) were requested; see the
   # "tinytable's `group_tt(j = list)`..." comment above.
+  # The letters that mark significance, in superscript in the legend of
+  # the note as in the cells.
+  letters <- .cell_letter_marks(struct)
   tt <- tinytable::style_tt(tt, finalize = function(x) {
     # U+200B (zero-width space); intToUtf8() keeps this source ASCII.
     zwsp <- intToUtf8(0x200B)
     if (grepl(zwsp, x@table_string, fixed = TRUE)) {
       x@table_string <- gsub(zwsp, "", x@table_string, fixed = TRUE)
     }
+    x@table_string <- .cell_legend_sup(x@table_string, letters, x@output)
     x
   })
 
@@ -846,7 +832,15 @@ output_gt <- function(rendered) {
   # exact when the cells are center-aligned by their fixed width.
   struct <- .reg_engine_view(attr(rendered, "structured"))
   body <- .format_structured_to_string_body(struct)
-  body <- .stack_stub_keep(.pad_for_decimal_align(body, struct), body, rendered)
+  # The padding as phantoms, written for each output gt renders by the
+  # formatter of `.spicy_gt_cell_marks()` (R/cells_rich.R).
+  body <- .stack_stub_keep(
+    .pad_for_decimal_align(body, struct, phantom = TRUE),
+    body,
+    rendered
+  )
+  # The groups serve the Word tab stops of flextable only.
+  attr(body, "spicy_cell_groups") <- NULL
   spanners <- struct$spanners
   ci_spanners <- struct$ci_pairs
   level_rows <- .struct_indent_rows(struct)
@@ -922,20 +916,33 @@ output_gt <- function(rendered) {
       "th#outcome_span_stub { text-align: left !important; }"
     }
   )
+  tbl <- .spicy_gt_cell_marks(tbl, struct$format_spec$decimal_mark)
 
-  # Match table_continuous_lm header structure: actual column
-  # labels are blank for non-CI columns ("LL" / "UL" for CI
-  # columns); the displayed per-column labels (B, SE, p, ...) live
-  # in a `tab_spanner` row above the column labels. The "95% CI"
-  # 2-wide spanner sits next to those per-column spanners. This
-  # collapses the visual header to two rows (single-model: spanner
-  # row + LL/UL row) instead of three.
+  # Header structure: each column carries a one-column spanner (the
+  # label itself without a CI pair, a blank with one) and the "95% CI"
+  # 2-wide spanner sits next to them over "LL" / "UL". With a CI pair
+  # the labels (B, SE, p, ...) are the column labels, at the bottom of
+  # the header; without one, the spanner row is lifted into the column
+  # labels for Typst (`.spicy_gt_typst_labels()`).
   ci_cols_set <- unlist(lapply(ci_spanners, function(cs) cs$cols))
   label_list <- stats::setNames(as.list(rep("", n_cols)), gt_names)
   for (cs in ci_spanners) {
     if (length(cs$cols) >= 2L) {
       label_list[[gt_names[cs$cols[1L]]]] <- spicy_str("header_ci_ll")
       label_list[[gt_names[cs$cols[2L]]]] <- spicy_str("header_ci_ul")
+    }
+  }
+  # With a CI pair the header has two rows, and a label of one line sits
+  # in the lower one, on the line of "LL" / "UL", as in a stacked table:
+  # the column labels of the other columns carry it, their one-column
+  # spanners below are left blank.
+  if (has_ci_spanner) {
+    for (j in setdiff(seq_len(n_cols), ci_cols_set)) {
+      label_list[[gt_names[j]]] <- if (j == 1L) {
+        .reg_stub_header(struct)
+      } else {
+        struct$col_meta[[orig_names[j]]]$display_label %||% ""
+      }
     }
   }
   tbl <- gt::cols_label(tbl, .list = label_list)
@@ -981,7 +988,10 @@ output_gt <- function(rendered) {
     # legacy `strip_prefix` path for structured bodies without
     # `display_label`.
     lbl <- struct$col_meta[[orig_names[j]]]$display_label
-    bare <- if (j == 1L) {
+    bare <- if (has_ci_spanner) {
+      # The label is in the column labels (above): a blank spanner.
+      intToUtf8(0xA0L)
+    } else if (j == 1L) {
       .reg_stub_header(struct)
     } else if (identical(lbl, "")) {
       # A column a stacked table leaves unlabeled at the top: an empty
@@ -1311,7 +1321,8 @@ output_gt <- function(rendered) {
     decimal_mark = struct$format_spec$decimal_mark
   )
   if (!is.null(note) && nzchar(note)) {
-    tbl <- .spicy_gt_add_source_notes(tbl, note)
+    # The letters that mark significance in superscript in its legend.
+    tbl <- .spicy_gt_add_source_notes_sup(tbl, note, .cell_letter_marks(struct))
     attr(tbl, "spicy_note") <- note
     # The lead-in the note was built with, for the display methods, which
     # run after this call (`.note_lead_keys()`, R/i18n.R).
@@ -1526,7 +1537,9 @@ output_gt <- function(rendered) {
         own <- vapply(sp$vars, identical, NA, v)
         c(as.character(x[["_data"]][[v]]), lab, unlist(sp$spanner_label[own]))
       }
-      widest <- function(v) max(1, nchar(text(v), "width"), na.rm = TRUE)
+      widest <- function(v) {
+        max(1, nchar(.cell_marks_flat(text(v)), "width"), na.rm = TRUE)
+      }
       # Two characters for the insets of the cell.
       w <- vapply(vars, widest, 1) + 2
       share <- sprintf("%.2f%%", 100 * w / sum(w))
@@ -1631,14 +1644,26 @@ output_gt <- function(rendered) {
     at <- amp[[minus$stub]]
     lines[i] <- paste0(
       substring(lines[i], 1L, at),
-      .spicy_minus_sign(
+      .spicy_gt_phantom_minus(.spicy_minus_sign(
         substring(lines[i], at + 1L),
         "latex",
         minus$decimal_mark
-      )
+      ))
     )
   }
   paste(lines, collapse = "\n")
+}
+
+
+# The hyphens of the phantoms gt writes in LaTeX (`\phantom{}`, from the
+# cells of `.spicy_gt_cell_marks()`) as minus signs: a phantom holds the
+# characters of the other cells, whose hyphens took the sign.
+.spicy_gt_phantom_minus <- function(x) {
+  m <- gregexpr("\\\\phantom\\{[^{}]*\\}", x, perl = TRUE)
+  regmatches(x, m) <- lapply(regmatches(x, m), function(p) {
+    gsub("-", intToUtf8(0x2212), p, fixed = TRUE)
+  })
+  x
 }
 
 #' @exportS3Method knitr::knit_print spicy_gt
@@ -1736,7 +1761,7 @@ output_flextable <- function(rendered) {
   # The fit cells merged below are padded among themselves, per model.
   fit_specs <- .reg_fit_merge_specs(rendered, body, struct$spanners)
   body <- .stack_stub_keep(
-    .pad_for_decimal_align(body, struct, skip = fit_specs),
+    .pad_for_decimal_align(body, struct, skip = fit_specs, phantom = TRUE),
     body,
     rendered
   )
@@ -1746,6 +1771,12 @@ output_flextable <- function(rendered) {
     body,
     decimal_mark = struct$format_spec$decimal_mark
   )
+  # The phantoms as figure spaces in the table, the cells with their marks
+  # kept for the superscripts and the Word tab stops
+  # (`.spicy_ft_cell_marks()`, R/cells_rich.R).
+  marked <- body
+  body[] <- lapply(body, .cell_marks_flat)
+  attr(body, "spicy_cell_groups") <- NULL
   spanners <- struct$spanners
   ci_spanners <- struct$ci_pairs
   level_rows <- .struct_indent_rows(struct)
@@ -1781,26 +1812,21 @@ output_flextable <- function(rendered) {
   # font and the size of `flextable::set_flextable_defaults()`, as the
   # descriptive tables do.
   ft <- flextable::flextable(body)
+  ft <- .spicy_ft_cell_marks(ft, marked, struct$format_spec$decimal_mark)
 
   # ---- Header structure (matches gt / tinytable convention) -------------
-  # The per-column label ("B", "SE", "p") can live in one of two rows:
+  # The per-column label ("B", "SE", "p") sits in the column-labels row,
+  # the lowest row of the header, as in a stacked table:
   #
-  #   * WITH a CI pair -- the labels move up into their own spanner
-  #     row (1-wide spanners, the gt::tab_spanner() pattern of
-  #     output_gt) so the column-labels row is free to carry the bare
-  #     "LL" / "UL" under the 2-wide "95% CI" spanner. Rows, top to
-  #     bottom: Model spanner (multi-model only) | per-col + CI
-  #     spanner | LL/UL.
-  #   * WITHOUT a CI pair -- nothing needs the lower row, so the
-  #     labels stay in the column-labels row flextable already has.
-  #     Rows: Model spanner (multi-model only) | Variable B SE p.
+  #   * WITH a CI pair -- a spanner row above carries the 2-wide
+  #     "95% CI" label over its LL / UL pair, blank elsewhere. Rows, top
+  #     to bottom: Model spanner (multi-model only) | CI spanner |
+  #     Variable B SE LL UL p.
+  #   * WITHOUT a CI pair -- Rows: Model spanner (multi-model only) |
+  #     Variable B SE p.
   #
-  # Blanking the labels unconditionally left a wholly empty header
-  # strip under the labels of every table without a CI column (in the
-  # HTML and in the .docx alike) and pushed the rules one row down.
-  # Deriving the layout from `has_ci_spanner` keeps the rule
-  # arithmetic below true by construction -- same rule as
-  # `output_tinytable()`.
+  # The rule arithmetic below reads `has_ci_spanner` for the rows that
+  # exist -- same rule as `output_tinytable()`.
   ci_col_set <- if (has_ci_spanner) {
     unlist(lapply(ci_spanners, function(cs) cs$cols))
   } else {
@@ -1841,24 +1867,20 @@ output_flextable <- function(rendered) {
     }
   }
 
-  # Column-labels row (bottom-most header row). With a CI pair it
-  # carries only the bare "LL" / "UL" and is blank elsewhere (the
-  # labels live in the spanner row built below); without one it
-  # carries the labels themselves.
+  # Column-labels row (bottom-most header row): the labels of the
+  # columns, and the bare "LL" / "UL" under a CI pair. A label of one line
+  # sits on the line of "LL" / "UL", at the bottom of the header, as in a
+  # stacked table; the spanner row built below carries only the CI label.
   display_labels <- as.list(orig_names)
   names(display_labels) <- orig_names
-  display_labels[[orig_names[1L]]] <- if (has_ci_spanner) {
-    ""
-  } else {
-    .reg_stub_header(struct)
-  }
+  display_labels[[orig_names[1L]]] <- .reg_stub_header(struct)
   for (j in seq_len(n_cols)) {
     if (j == 1L) {
       next
     }
-    if (!has_ci_spanner) {
+    if (!(j %in% ci_col_set)) {
       display_labels[[orig_names[j]]] <- col_label(j)
-    } else if (j %in% ci_col_set) {
+    } else {
       for (cs in ci_spanners) {
         if (identical(cs$cols[1L], j)) {
           display_labels[[orig_names[j]]] <- spicy_str("header_ci_ll")
@@ -1869,8 +1891,6 @@ output_flextable <- function(rendered) {
           break
         }
       }
-    } else {
-      display_labels[[orig_names[j]]] <- ""
     }
   }
   ft <- do.call(flextable::set_header_labels, c(list(x = ft), display_labels))
@@ -1906,16 +1926,13 @@ output_flextable <- function(rendered) {
   }
 
   if (has_ci_spanner) {
-    # Per-col + CI spanner row: "Variable" on col 1, the column's bare
-    # token ("B" / "SE" / "p" / ...) on non-CI numeric cols, the CI
-    # label ("95% CI") on each LL/UL pair. Only a CI pair may span:
-    # every other column keys on its own index.
+    # CI spanner row: the CI label ("95% CI") on each LL/UL pair, blank
+    # over the other columns, whose labels sit in the row below. Only a
+    # CI pair may span: every other column keys on its own index.
     sub_label_at_col <- character(n_cols)
     sub_key_at_col <- paste0("col", seq_len(n_cols))
     for (j in seq_len(n_cols)) {
-      if (j == 1L) {
-        sub_label_at_col[j] <- .reg_stub_header(struct)
-      } else if (j %in% ci_col_set) {
+      if (j %in% ci_col_set) {
         for (k in seq_along(ci_spanners)) {
           if (j %in% ci_spanners[[k]]$cols) {
             sub_label_at_col[j] <- ci_spanners[[k]]$label
@@ -1923,8 +1940,6 @@ output_flextable <- function(rendered) {
             break
           }
         }
-      } else {
-        sub_label_at_col[j] <- col_label(j)
       }
     }
     rs <- build_run_spec(sub_label_at_col, sub_key_at_col)
@@ -2147,11 +2162,16 @@ output_flextable <- function(rendered) {
       para <- note_lines[[1L]]
     }
     ft <- flextable::add_footer_lines(ft, top = FALSE, values = para)
-    if (length(note_lines) > 1L) {
+    # The letters that mark significance in superscript in the legend,
+    # in the font of the footer (the flextable defaults).
+    letters <- .cell_letter_marks(struct)
+    for (line in note_lines[-1L]) {
       ft <- flextable::add_footer_lines(
         ft,
         top = FALSE,
-        values = note_lines[-1L]
+        values = .spicy_ft_sup_paragraph(
+          .cell_legend_sup(line, letters, "marks")
+        )
       )
     }
   }
@@ -2382,6 +2402,10 @@ knit_print.spicy_flextable <- function(x, ...) {
     # on the false premise that pandoc dropped such blocks; the
     # measurement was counting the literal string "<w:tbl>" and
     # missing "<w:tbl xmlns...>". Do not mutate the fragment.)
+    # Word: the cells on its decimal tab stops (`.spicy_ft_word_tabs()`).
+    if (identical(pandoc_to, "docx")) {
+      x <- .spicy_ft_word_tabs(x)
+    }
     out <- knitr::knit_print(x, ...)
     # LaTeX: flextable writes the characters spicy puts in a table as
     # they are, and pdflatex stopped on the figure space of the decimal
@@ -3292,7 +3316,8 @@ output_word <- function(
       class = "spicy_invalid_input"
     )
   }
-  ft <- output_flextable(rendered)
+  # The cells on Word's decimal tab stops (`.spicy_ft_word_tabs()`).
+  ft <- .spicy_ft_word_tabs(output_flextable(rendered))
 
   # --- APA auto-numbered caption (overrides the plain caption set by
   # output_flextable). Shared with the descriptive families through

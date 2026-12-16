@@ -428,19 +428,19 @@
 #'   ASCII table and in the `tinytable`, `gt`, `flextable`, `word`, and
 #'   `clipboard` outputs. The first column (`Variable`) is always
 #'   left-aligned. One of:
-#'   - `"decimal"` (default): align numeric columns on the decimal
-#'     mark, the standard scientific-publication convention used by
-#'     SPSS, SAS, and LaTeX `siunitx`. Numeric cells are pre-padded
-#'     with figure-spaces (U+2007, digit-width) so every string in a
-#'     column has the same width with the decimal mark at the same
-#'     internal position; centering those uniform-width strings then
-#'     stacks the decimal points vertically. The same pad-then-center
-#'     strategy is applied on every rendering engine (`gt`,
-#'     `tinytable`, `flextable`, `word`, ASCII print) for a
-#'     homogeneous rendering, matching `table_regression()`. The
-#'     `clipboard` output is delimited text meant to be parsed rather
-#'     than read at a fixed width, so its cells travel unpadded (a
-#'     padded number pastes as text next to an unpadded number).
+#'   - `"decimal"` (default): align numeric columns on the decimal mark, the
+#'     standard scientific-publication convention used by SPSS, SAS, and
+#'     LaTeX `siunitx`. Numeric cells are padded to one width with the
+#'     decimal mark at the same place, then centered. The console pads with
+#'     figure spaces (U+2007, digit-width). `gt` and `tinytable` (HTML,
+#'     LaTeX, Typst) pad with an invisible copy of the missing characters,
+#'     outside parentheses and brackets, so the marks line up in any font;
+#'     `flextable` pads with figure spaces; `word` sets each column on a
+#'     decimal tab stop, a cell of several statistics flush left. The rule is
+#'     that of [table_regression()]. The `clipboard` output is delimited text
+#'     meant to be parsed rather than read at a fixed width, so its cells
+#'     travel unpadded (a padded number pastes as text next to an unpadded
+#'     number).
 #'   - `"center"`: center-align all numeric columns.
 #'   - `"right"`: right-align all numeric columns.
 #'

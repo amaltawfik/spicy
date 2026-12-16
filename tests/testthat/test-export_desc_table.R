@@ -94,15 +94,17 @@ test_that("stub_keys drives the gt stub, by name", {
   boxh <- tbl[["_boxhead"]]
   left <- boxh$var[vapply(boxh$column_align, identical, logical(1), "left")]
   expect_setequal(left, keys)
-  # The left SPANNERS are addressed by id, built from the same keys.
-  expect_setequal(.edt_left_spanners(tbl), paste0("spn_", keys))
+  # The stub labels are column labels, at the bottom of the header: no
+  # spanner of one column over them.
+  expect_length(.edt_left_spanners(tbl), 0L)
+  expect_false(any(paste0("spn_", keys) %in% tbl[["_spanners"]]$spanner_id))
 })
 
 test_that("a one-column stub leaves the group column to the numbers", {
   # The other half of the same property: with one stub key, the second
   # column is a value column -- centered with the rest, and absent from
-  # the LEFT-ALIGNED spanner ids. It still has a spanner of its own:
-  # every column does. See `.edt_left_spanners()` above.
+  # the left-aligned columns. Only a group of several columns has a
+  # spanner: the labels of the others sit at the bottom of the header.
   skip_if_not_installed("gt")
   df <- .edt_frame()
   tbl <- export_desc_table(
@@ -119,10 +121,7 @@ test_that("a one-column stub leaves the group column to the numbers", {
   boxh <- tbl[["_boxhead"]]
   left <- boxh$var[vapply(boxh$column_align, identical, logical(1), "left")]
   expect_identical(left, .CON_KEY_VARIABLE)
-  expect_identical(
-    .edt_left_spanners(tbl),
-    paste0("spn_", .CON_KEY_VARIABLE)
-  )
+  expect_length(.edt_left_spanners(tbl), 0L)
 })
 
 test_that("indent_rows is inert when empty and indents when given", {

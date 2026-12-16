@@ -214,7 +214,8 @@ test_that("every engine prints the console's df cells", {
     )
   }
   norm <- function(x) {
-    x <- gsub("\u2212", "-", as.character(x), fixed = TRUE)
+    x <- spicy:::.cell_marks_flat(as.character(x))
+    x <- gsub("\u2212", "-", x, fixed = TRUE)
     trimws(gsub("\u2007", " ", x, fixed = TRUE))
   }
   console <- norm(.dfc_char(build("default"))$df)
@@ -366,7 +367,8 @@ test_that("the stacked layout and table_stack() carry each panel's df", {
   # keep their precision.
   if (requireNamespace("tinytable", quietly = TRUE)) {
     tt <- table_stack(A = ta, B = tb, output = "tinytable")
-    cells <- trimws(gsub("\u2007", " ", tt@data$df, fixed = TRUE))
+    cells <- spicy:::.cell_marks_flat(tt@data$df)
+    cells <- trimws(gsub("\u2007", " ", cells, fixed = TRUE))
     expect_true(all(c(sprintf("%.1f", oracle), "29") %in% cells))
   }
   if (requireNamespace("openxlsx2", quietly = TRUE)) {

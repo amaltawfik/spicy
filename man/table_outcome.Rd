@@ -237,20 +237,19 @@ ASCII table and in the \code{tinytable}, \code{gt}, \code{flextable}, \code{word
 \code{excel}, and \code{clipboard} outputs. The first column (\code{Variable}) and
 \code{Group} (when present) are always left-aligned. One of:
 \itemize{
-\item \code{"decimal"} (default): align numeric columns on the decimal
-mark, the standard scientific-publication convention used by
-SPSS, SAS, and LaTeX \code{siunitx}. Numeric cells are pre-padded
-with figure-spaces (U+2007, digit-width) so every string in a
-column has the same width with the decimal mark at the same
-internal position; centering those uniform-width strings then
-stacks the decimal points vertically. The same pad-then-center
-strategy is applied on every rendering engine (\code{gt},
-\code{tinytable}, \code{flextable}, \code{word}, ASCII print) for a
-homogeneous rendering, matching \code{table_regression()} and
-\code{table_continuous_lm()}. The \code{clipboard} output is delimited
-text meant to be parsed rather than read at a fixed width, so
-its cells travel unpadded (a padded number pastes as text
-next to an unpadded number).
+\item \code{"decimal"} (default): align numeric columns on the decimal mark, the
+standard scientific-publication convention used by SPSS, SAS, and
+LaTeX \code{siunitx}. Numeric cells are padded to one width with the
+decimal mark at the same place, then centered. The console pads with
+figure spaces (U+2007, digit-width). \code{gt} and \code{tinytable} (HTML,
+LaTeX, Typst) pad with an invisible copy of the missing characters,
+outside parentheses and brackets, so the marks line up in any font;
+\code{flextable} pads with figure spaces; \code{word} sets each column on a
+decimal tab stop, a cell of several statistics flush left. The rule is
+that of \code{\link[=table_regression]{table_regression()}} and of the panels of \code{\link[=table_stack]{table_stack()}}. The
+\code{clipboard} output is delimited text meant to be parsed rather than
+read at a fixed width, so its cells travel unpadded (a padded number
+pastes as text next to an unpadded number).
 \item \code{"center"}: center-align all numeric columns.
 \item \code{"right"}: right-align all numeric columns.
 }

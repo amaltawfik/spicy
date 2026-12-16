@@ -1246,13 +1246,14 @@ test_that("assoc_ci shows inline CI in rendered formats", {
       )
   )
   expect_false(any(c("CI lower", "95% CI LL") %in% names(dat)))
-  # The header of the merged cell states the level of the interval.
-  spanners <- vapply(
-    gt_out[["_spanners"]]$spanner_label,
+  # The header of the merged cell states the level of the interval; a
+  # label of one line, on the bottom row of the header.
+  labels <- vapply(
+    gt_out[["_boxhead"]]$column_label,
     function(z) paste(as.character(z), collapse = ""),
     character(1)
   )
-  expect_true(any(endsWith(spanners, " [95% CI]")))
+  expect_true(any(endsWith(labels, " [95% CI]")))
 })
 
 test_that("the console shows the association interval as the rich engines do", {
@@ -6125,10 +6126,14 @@ test_that("p_value = FALSE removes the p column from every rendered engine", {
     ncol(.pv_tbl(output = "tinytable")@data) - 1L
   )
   md <- strsplit(tinytable::save_tt(tt, output = "markdown"), "\n")[[1L]]
-  top <- md[grepl("Variable", md, fixed = TRUE)][[1L]]
-  expect_match(top, "Female", fixed = TRUE)
-  expect_match(top, "Total", fixed = TRUE)
-  expect_false(grepl("| p ", top, fixed = TRUE))
+  # The groups head the top row, the labels of one line the bottom one.
+  head <- paste(
+    md[seq_len(which(grepl("Variable", md, fixed = TRUE))[[1L]])],
+    collapse = "\n"
+  )
+  expect_match(head, "Female", fixed = TRUE)
+  expect_match(head, "Total", fixed = TRUE)
+  expect_false(grepl("| p ", head, fixed = TRUE))
 
   g <- .pv_tbl(p_value = FALSE, output = "gt")
   g_ref <- .pv_tbl(output = "gt")
@@ -8567,7 +8572,10 @@ test_that("the test and the measure read the observed levels only", {
   expect_identical(nrow(gtd), 5L)
   expect_match(gtd[[1L]][[5L]], "Doctorate", fixed = TRUE)
   expect_identical(
-    unname(trimws(unlist(gtd[5L, 2:7]), whitespace = "\\h")),
+    unname(trimws(
+      spicy:::.cell_marks_flat(unlist(gtd[5L, 2:7])),
+      whitespace = "\\h"
+    )),
     rep(c("0", "0.0"), 3L)
   )
   xl <- tempfile(fileext = ".xlsx")
@@ -8789,7 +8797,11 @@ test_that("the console heads the groups of `by` above their columns", {
     by = sex,
     output = "tinytable"
   )
-  expect_identical(names(tt@data), c("", "n", "%", "n", "%", "n", "%", "", ""))
+  # The labels of one line sit on the bottom row, with "n" and "%".
+  expect_identical(
+    names(tt@data),
+    c("Variable", "n", "%", "n", "%", "n", "%", "p", "\u03c6")
+  )
 })
 
 test_that("a narrow console never splits a group of `by` across panels", {

@@ -21,8 +21,14 @@
 # engine pads differently on purpose, so parity is on the content. The
 # minus sign (U+2212) of the printed engines is the console's hyphen.
 .ep_norm <- function(x) {
-  x <- gsub("\u2212", "-", as.character(x), fixed = TRUE)
-  trimws(gsub(" ", " ", x))
+  # The phantoms of the rich engines (R/cells_rich.R) as blanks: they
+  # sit outside the brackets, where the console pads inside them.
+  x <- spicy:::.cell_marks_flat(as.character(x))
+  x <- gsub("\u2212", "-", x, fixed = TRUE)
+  x <- gsub("[\u2007\u2008 ]+", " ", x)
+  x <- gsub("([(\\[]) ", "\\1", x)
+  x <- gsub(" ([)\\]])", "\\1", x)
+  trimws(x)
 }
 
 .ep_df <- function(x) {

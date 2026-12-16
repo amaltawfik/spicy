@@ -728,7 +728,10 @@
   )
   # The replacement is UTF-8, which runs PCRE in UTF mode: `\p{L}` is
   # any letter, an accented one included.
-  gsub(pattern, intToUtf8(0x2212), x, perl = TRUE)
+  x <- gsub(pattern, intToUtf8(0x2212), x, perl = TRUE)
+  # A phantom stands for the signs of the other cells
+  # (`.reg_phantom_cells()`), so a hyphen in it takes the minus sign too.
+  .cell_marks_minus(x, hyphen)
 }
 
 # The minus sign of a printed table, for the engines that print one:

@@ -257,8 +257,9 @@ test_that("the rich engines carry the grouped, aligned counts", {
   gt_tab <- table_categorical(d, g, style = comma, output = "gt")
   gt_n <- gt_tab[["_data"]]$n
   expect_true("2,600" %in% gt_n)
-  # 12 under 2,600: two figure spaces and a punctuation space.
-  expect_true("\u2007\u2007\u200812" %in% gt_n)
+  # 12 under 1,488 and 2,600: a phantom of the digits and the separator
+  # it lacks.
+  expect_true(any(grepl("^\uE000[0-9],[0-9]\uE00112$", gt_n, perl = TRUE)))
   ft <- table_categorical(d, g, style = comma, output = "flextable")
   expect_true("2,600" %in% ft$body$dataset$n)
   tt_cat <- table_categorical(d, g, style = comma, output = "tinytable")

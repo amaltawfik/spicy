@@ -79,8 +79,9 @@ test_that("one model: the fit value spans every column after the label", {
     expect_match(html, sprintf("spanCell(%d, 2, 1, 5)", r), fixed = TRUE)
   }
   typ <- tinytable::save_tt(.mf_tt(m), output = "typst")
-  # n is padded to the width of R2 ("0.75"), with which it aligns.
-  n_cell <- paste0("1280", strrep(intToUtf8(0x2007), 3L))
+  # n is padded to the width of R2 ("0.75"), with which it aligns: the
+  # padding as a phantom of the characters of R2 (R/cells_rich.R).
+  n_cell <- "1280#hide[.75];"
   expect_match(
     typ,
     sprintf("[n], table.cell(colspan: 5)[%s],", n_cell),
@@ -107,13 +108,13 @@ test_that("Typst: the fit cells are table.cell(colspan: 3)", {
   skip_if_not_installed("tinytable")
   ms <- .mf_models()
   typ <- tinytable::save_tt(.mf_tt(ms), output = "typst")
-  n_cell <- paste0("1280", strrep(intToUtf8(0x2007), 3L))
+  # The padding as a phantom of the characters of each model's R2
+  # (R/cells_rich.R).
   expect_match(
     typ,
-    sprintf(
-      "[n], table.cell(colspan: 3)[%s], table.cell(colspan: 3)[%s],",
-      n_cell,
-      n_cell
+    paste0(
+      "[n], table.cell(colspan: 3)[1280#hide[.75];], ",
+      "table.cell(colspan: 3)[1280#hide[.83];],"
     ),
     fixed = TRUE
   )
@@ -130,7 +131,8 @@ test_that("markdown: no merge, the value stays in the first column of its model"
   expect_length(n_line, 1L)
   cells <- trimws(strsplit(n_line, "|", fixed = TRUE)[[1L]])[-1L]
   # The values are padded among themselves (n to the width of R2), not
-  # with the coefficients of the column.
+  # with the coefficients of the column; markdown has no phantom, its
+  # padding is figure spaces.
   n_cell <- paste0("1280", strrep(intToUtf8(0x2007), 3L))
   expect_identical(cells[1:7], c("n", n_cell, "", "", n_cell, "", ""))
 })
@@ -187,6 +189,8 @@ test_that("a stacked table merges the fit rows of its merged panels only", {
 
 # The merged cells of one model: one display width, one mark offset.
 .mf_expect_aligned <- function(cells) {
+  # The phantoms of the cells (R/cells_rich.R) as padding.
+  cells <- spicy:::.cell_marks_flat(cells)
   expect_gt(length(cells), 1L)
   expect_length(unique(nchar(cells)), 1L)
   expect_length(unique(.mf_mark_at(cells)), 1L)
@@ -201,7 +205,7 @@ test_that("padding: merged fit cells align among themselves, the B column on its
   b_cols <- c(2L, 5L)
   body_of <- function(layout) {
     tt <- .mf_tt(ms, layout)
-    tt@data
+    as.data.frame(lapply(tt@data, spicy:::.cell_marks_flat))
   }
   merged <- body_of("merged")
   first <- body_of("first_col")

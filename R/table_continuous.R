@@ -271,20 +271,19 @@
 #'   ASCII table and in the `tinytable`, `gt`, `flextable`, `word`,
 #'   `excel`, and `clipboard` outputs. The first column (`Variable`) and
 #'   `Group` (when present) are always left-aligned. One of:
-#'   - `"decimal"` (default): align numeric columns on the decimal
-#'     mark, the standard scientific-publication convention used by
-#'     SPSS, SAS, and LaTeX `siunitx`. Numeric cells are pre-padded
-#'     with figure-spaces (U+2007, digit-width) so every string in a
-#'     column has the same width with the decimal mark at the same
-#'     internal position; centering those uniform-width strings then
-#'     stacks the decimal points vertically. The same pad-then-center
-#'     strategy is applied on every rendering engine (`gt`,
-#'     `tinytable`, `flextable`, `word`, ASCII print) for a
-#'     homogeneous rendering, matching `table_regression()` and
-#'     `table_continuous_lm()`. The `clipboard` output is delimited
-#'     text meant to be parsed rather than read at a fixed width, so
-#'     its cells travel unpadded (a padded number pastes as text
-#'     next to an unpadded number).
+#'   - `"decimal"` (default): align numeric columns on the decimal mark, the
+#'     standard scientific-publication convention used by SPSS, SAS, and
+#'     LaTeX `siunitx`. Numeric cells are padded to one width with the
+#'     decimal mark at the same place, then centered. The console pads with
+#'     figure spaces (U+2007, digit-width). `gt` and `tinytable` (HTML,
+#'     LaTeX, Typst) pad with an invisible copy of the missing characters,
+#'     outside parentheses and brackets, so the marks line up in any font;
+#'     `flextable` pads with figure spaces; `word` sets each column on a
+#'     decimal tab stop, a cell of several statistics flush left. The rule is
+#'     that of [table_regression()] and of the panels of [table_stack()]. The
+#'     `clipboard` output is delimited text meant to be parsed rather than
+#'     read at a fixed width, so its cells travel unpadded (a padded number
+#'     pastes as text next to an unpadded number).
 #'   - `"center"`: center-align all numeric columns.
 #'   - `"right"`: right-align all numeric columns.
 #'
@@ -4148,18 +4147,27 @@ desc_spanner_groups <- function(
 # `spanned` is FALSE when no spanner covers more than one column (or
 # keeps the header of its one column, `.spans_columns()`): the engines
 # then print `top` as the one header row, with no empty second row under
-# it.
+# it. With a spanner, the label of every other column is on the bottom
+# row, the row of the bounds, and the top row is blank over it: a label
+# of one line sits at the bottom of the header, as in a panel of
+# `table_stack()` and in the console (`ascii_group_header()`).
 build_header_rows_from <- function(col_keys, labels_fn, spanners_fn) {
   nc <- length(col_keys)
   top <- labels_fn(col_keys)
   bot <- rep("", nc)
   spanned <- FALSE
+  under <- logical(nc)
   for (g in spanners_fn(col_keys)) {
     top[g$cols] <- g$label
     if (.spans_columns(g)) {
       bot[g$cols] <- g$bounds
+      under[g$cols] <- TRUE
       spanned <- TRUE
     }
+  }
+  if (spanned) {
+    bot[!under] <- top[!under]
+    top[!under] <- ""
   }
   list(top = top, bottom = bot, spanned = spanned)
 }
@@ -4309,6 +4317,12 @@ export_desc_table <- function(
   needs_padding_engine <- output %in%
     c("flextable", "word", "gt", "tinytable")
 
+  # The padding then becomes phantoms of the characters it stands for,
+  # as in a panel of `table_stack()` (`.desc_cell_marks()`,
+  # R/cells_rich.R): each engine writes them in its markup, flextable as
+  # figure spaces, Word on a decimal tab stop. The groups of cells serve
+  # the Word tab stops only, and stay off the frame the engines read.
+  cell_groups <- NULL
   if (use_decimal && needs_padding_engine) {
     left_skip <- length(stub_keys)
     numeric_cols <- setdiff(seq_along(display_df), seq_len(left_skip))
@@ -4319,6 +4333,9 @@ export_desc_table <- function(
         pad_char = "\u2007"
       )
     }
+    display_df <- .desc_cell_marks(display_df, numeric_cols)
+    cell_groups <- attr(display_df, "spicy_cell_groups")
+    attr(display_df, "spicy_cell_groups") <- NULL
   }
 
   # ---- tinytable ----
@@ -4364,7 +4381,7 @@ export_desc_table <- function(
     # collapse into one entry and a column disappears from the header.
     # Same hazard as A10 in the categorical family.
     gspec <- list()
-    for (g in groups_spec) {
+    for (g in Filter(.spans_columns, groups_spec)) {
       gspec[[g$label]] <- g$cols
     }
 
@@ -4384,6 +4401,8 @@ export_desc_table <- function(
     # User data reaches the cells (level labels, variable labels):
     # escape it, like every other engine of the family does.
     tt <- .spicy_tt_escape(tt)
+    # The phantoms of the cells, after the escape and the minus sign.
+    tt <- .spicy_tt_add_cell_marks(tt)
 
     # Body alignment. The first column ("Variable") and "Group" (when
     # present) are always left-aligned; numeric columns honor the
@@ -4513,6 +4532,7 @@ export_desc_table <- function(
     }
     names(display_df) <- gt_col_ids
     tbl <- .spicy_gt(display_df)
+    tbl <- .spicy_gt_cell_marks(tbl, decimal_mark)
 
     # Sub-row labels: empty for single-col spanners, LL/UL under each
     # CI spanner. With no spanner at all, the labels are the column
@@ -4525,7 +4545,9 @@ export_desc_table <- function(
       groups_spec <- list()
     }
 
-    for (g in groups_spec) {
+    # A spanner over the groups of several columns only: the label of a
+    # column of its own is its column label, at the bottom of the header.
+    for (g in Filter(.spans_columns, groups_spec)) {
       tbl <- gt::tab_spanner(
         tbl,
         label = g$label,
@@ -4557,14 +4579,8 @@ export_desc_table <- function(
       tbl <- gt::cols_align(tbl, align = "right", columns = numeric_cols)
     }
 
-    if (gt_hdrs$spanned) {
-      left_spanners <- paste0("spn_", stub_keys)
-      tbl <- gt::tab_style(
-        tbl,
-        style = gt::cell_text(align = "left"),
-        locations = gt::cells_column_spanners(spanners = left_spanners)
-      )
-    }
+    # The stub columns carry no spanner (their labels are column labels,
+    # left-aligned by `cols_align()` above).
 
     # APA borders
     rule <- gt::cell_borders(
@@ -4745,7 +4761,14 @@ export_desc_table <- function(
       decimal_mark = decimal_mark,
       stub = length(stub_keys)
     )
+    # The phantoms as figure spaces in the table, the cells with their
+    # marks kept for the superscripts and the Word tab stops
+    # (`.spicy_ft_cell_marks()`, R/cells_rich.R).
+    marked <- display_df
+    attr(marked, "spicy_cell_groups") <- cell_groups
+    display_df[] <- lapply(display_df, .cell_marks_flat)
     ft <- flextable::flextable(display_df)
+    ft <- .spicy_ft_cell_marks(ft, marked, decimal_mark)
     ft <- flextable::set_header_df(ft, mapping = map, key = "col_keys")
     # Spanner geometry by equality of TEXT: neighboring header cells
     # holding the same non-empty string are merged, and `map$top` carries
@@ -4848,6 +4871,8 @@ export_desc_table <- function(
     ft <- .spicy_ft_attach_note(ft, note)
 
     if (output == "word") {
+      # Word aligns the cells on its decimal tab stops.
+      ft <- .spicy_ft_word_tabs(ft)
       # Same title the console prints, from the same helper.
       ft <- .spicy_ft_word_caption(ft, title)
       return(.spicy_save_docx(

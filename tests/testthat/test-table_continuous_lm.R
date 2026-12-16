@@ -1026,8 +1026,9 @@ test_that("table_continuous_lm low-level formatting helpers behave as expected",
     class = "spicy_internal_invariant"
   )
   hdr <- spicy:::build_header_rows_lm(c("Variable", "LL", "UL"), "95% CI")
-  expect_equal(hdr$top, c("Variable", "95% CI", "95% CI"))
-  expect_equal(hdr$bottom, c("", "LL", "UL"))
+  # A label of one line sits at the bottom of the header.
+  expect_equal(hdr$top, c("", "95% CI", "95% CI"))
+  expect_equal(hdr$bottom, c("Variable", "LL", "UL"))
   # The headers of the means come under one spanner, and the order of the
   # contrast is a sentence of the note.
   hdr <- spicy:::build_header_rows_lm(
@@ -1036,8 +1037,8 @@ test_that("table_continuous_lm low-level formatting helpers behave as expected",
     labels = c(`M (a)` = "a", `M (b)` = "b"),
     mean_keys = c("M (a)", "M (b)")
   )
-  expect_equal(hdr$top, c("Variable", "M", "M", "95% CI", "95% CI"))
-  expect_equal(hdr$bottom, c("", "a", "b", "LL", "UL"))
+  expect_equal(hdr$top, c("", "M", "M", "95% CI", "95% CI"))
+  expect_equal(hdr$bottom, c("Variable", "a", "b", "LL", "UL"))
   expect_identical(
     spicy:::.tclm_delta_note(spicy:::.lm_column_spec(block)),
     nb("\u0394 = versicolor \u2212 setosa.")
@@ -1155,7 +1156,8 @@ test_that("the console and every engine print the registry header, not the key",
     function(z) as.character(z)[[1L]],
     character(1)
   )
-  expect_true("<Variable>" %in% spanners)
+  # A label of one line is a column label, at the bottom of the header.
+  expect_false("<Variable>" %in% spanners)
   expect_true("<M>" %in% spanners)
   heads <- vapply(
     g_tbl[["_boxhead"]]$column_label,
@@ -1163,6 +1165,7 @@ test_that("the console and every engine print the registry header, not the key",
     character(1)
   )
   expect_true("<a>" %in% heads)
+  expect_true("<Variable>" %in% heads)
   # The gt column ids stay on the frozen keys: only the labels moved.
   expect_true("Variable" %in% as.data.frame(g_tbl[["_boxhead"]])$var)
 
@@ -1171,9 +1174,10 @@ test_that("the console and every engine print the registry header, not the key",
   # `group_tt()` stores the spanner texts as the row of `group_data_j`;
   # the names it keeps are the heads under the spanners.
   spans <- unlist(tt@group_data_j, use.names = FALSE)
-  expect_true(any(grepl("<Variable>", spans, fixed = TRUE)))
+  expect_false(any(grepl("<Variable>", spans, fixed = TRUE)))
   expect_true(any(grepl("<M>", spans, fixed = TRUE)))
   expect_true("<a>" %in% tt@names)
+  expect_true("<Variable>" %in% tt@names)
 })
 
 # ---- decked heads -----------------------------------------------------------
@@ -1226,7 +1230,8 @@ test_that("a categorical by decks its headers in the console, Typst, Word and th
   expect_gt(m_at, regexpr("Never smoker", txt[[at]], fixed = TRUE))
   expect_lt(m_at, regexpr("Current smoker", txt[[at]], fixed = TRUE) + 14L)
 
-  # Typst: the spanners on the first row, the heads under them.
+  # Typst: the spanners on the first row, the heads under them, a label
+  # of one line on the bottom row.
   skip_if_not_installed("tinytable")
   typ <- tinytable::save_tt(
     table_continuous_lm(d, select = c(y, z), by = g, output = "tinytable"),
@@ -1235,10 +1240,10 @@ test_that("a categorical by decks its headers in the console, Typst, Word and th
   expect_match(
     typ,
     paste0(
-      "\n[Variable], table.cell(colspan: 2, align: center)[M], [\u0394], ",
-      "table.cell(colspan: 2, align: center)[95% CI], [p], [R\u00b2], ",
-      "[n],\n",
-      "[], [Never smoker], [Current smoker], [], [LL], [UL], [], [], [],\n"
+      "\n[ ], table.cell(colspan: 2, align: center)[M], [ ], ",
+      "table.cell(colspan: 2, align: center)[95% CI], [ ], [ ], [ ],\n",
+      "[Variable], [Never smoker], [Current smoker], [\u0394], [LL], [UL], ",
+      "[p], [R\u00b2], [n],\n"
     ),
     fixed = TRUE
   )
@@ -1258,13 +1263,23 @@ test_that("a categorical by decks its headers in the console, Typst, Word and th
   cells <- cells[cells$content_type %in% "table cell", ]
   expect_identical(
     cells$text[cells$row_id == 1L],
-    c("Variable", "M", "\u0394", "95% CI", "p", "R\u00b2", "n")
+    c("", "M", "", "95% CI", "", "", "")
   )
-  # The blank cells of p, R2 and n stay apart: an empty cell is not a
-  # spanner.
+  # The blank cells of the top row stay apart: an empty cell is not a
+  # spanner. The labels of one line are on the bottom row.
   expect_identical(
     cells$text[cells$row_id == 2L],
-    c("", "Never smoker", "Current smoker", "", "LL", "UL", "", "", "")
+    c(
+      "Variable",
+      "Never smoker",
+      "Current smoker",
+      "\u0394",
+      "LL",
+      "UL",
+      "p",
+      "R\u00b2",
+      "n"
+    )
   )
 
   # The typed view: each mean headed by its group (its `level` too), the
@@ -1405,8 +1420,8 @@ test_that("a numeric by has no mean spanner and states no subtraction", {
   expect_match(
     typ,
     paste0(
-      "\n[Variable], [B], table.cell(colspan: 2, align: center)[95% CI], ",
-      "[p], [R\u00b2], [n],\n[], [], [LL], [UL], [], [], [],\n"
+      "\n[ ], [ ], table.cell(colspan: 2, align: center)[95% CI], ",
+      "[ ], [ ], [ ],\n[Variable], [B], [LL], [UL], [p], [R\u00b2], [n],\n"
     ),
     fixed = TRUE
   )
@@ -4248,11 +4263,12 @@ test_that("table_continuous_lm clipboard output can be exercised with a mocked w
 
   expect_s3_class(out, "data.frame")
   expect_true(is.character(captured))
+  # The spanners on the first row, the labels of one line on the second.
+  expect_match(captured, ";M;M;;95% CI;95% CI;;;;", fixed = TRUE)
   expect_match(
     captured,
-    "Variable;M;M;\u0394;95% CI;95% CI;t;p;R²;n"
+    "Variable;Female;Male;\u0394;LL;UL;t;p;R²;n"
   )
-  expect_match(captured, ";Female;Male;;LL;UL;;;;", fixed = TRUE)
   expect_match(
     captured,
     nb("\u0394 = Male \u2212 Female."),

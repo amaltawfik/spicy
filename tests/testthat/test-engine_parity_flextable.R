@@ -123,8 +123,9 @@ test_that("the CI header keeps its spanner row and its LL/UL row", {
     output = "flextable"
   )))
   expect_length(rows, 2L)
-  expect_identical(rows[1L], "[Variable][B][95% CI x2][p]")
-  expect_identical(rows[2L], "[][][LL][UL][]")
+  # A label of one line sits on the bottom row, with "LL" and "UL".
+  expect_identical(rows[1L], "[][][95% CI x2][]")
+  expect_identical(rows[2L], "[Variable][B][LL][UL][p]")
   # Multi-model: the model row sits on top of those two.
   m2 <- stats::lm(wellbeing_score ~ age + educ, data = d)
   rows2 <- .pf_thead(.pf_html(table_regression(
@@ -134,7 +135,7 @@ test_that("the CI header keeps its spanner row and its LL/UL row", {
   )))
   expect_length(rows2, 3L)
   expect_identical(rows2[1L], "[][M1 x4][M2 x4]")
-  expect_identical(rows2[3L], "[][][LL][UL][][][LL][UL][]")
+  expect_identical(rows2[3L], "[Variable][B][LL][UL][p][B][LL][UL][p]")
 })
 
 test_that("the CI spanner is a real merge, in the object and the .docx", {
@@ -178,7 +179,7 @@ test_that("a header cell never straddles two models", {
     show_columns = "ci",
     output = "flextable"
   )))
-  expect_identical(rows[2L], "[Variable][95% CI x2][95% CI x2]")
+  expect_identical(rows[2L], "[][95% CI x2][95% CI x2]")
   expect_false(grepl("95% CI x4", rows[2L], fixed = TRUE))
   # Same for a shared 1-wide label.
   rows_b <- .pf_thead(.pf_html(table_regression(

@@ -916,6 +916,8 @@ test_that("a residual df of 1000 or more prints without a separator", {
 # The cell of the row labelled `row` in column `col` of an engine's data.
 .pf_engine_cell <- function(df, row, col) {
   df <- as.data.frame(df, stringsAsFactors = FALSE)
+  # The phantoms of the cells (R/cells_rich.R) as padding.
+  df[] <- lapply(df, function(z) spicy:::.cell_marks_flat(as.character(z)))
   .pf_norm(df[[col]][sub(" :$", ":", .pf_norm(df[[1L]])) == row])
 }
 
@@ -1186,7 +1188,8 @@ test_that("the test column stays aligned on its decimal mark, digits 2 or 0", {
   # The column of the decimal mark of each cell, or the end of its integer
   # part; the df after the statistic are not read.
   anchor <- function(x) {
-    x <- gsub("\u2007", " ", as.character(x), fixed = TRUE)
+    x <- spicy:::.cell_marks_flat(as.character(x))
+    x <- gsub("\u2007", " ", x, fixed = TRUE)
     core <- sub(" \\([^()]*\\) *$", "", x)
     core <- sub(" +$", "", core)
     pos <- regexpr(".", core, fixed = TRUE)

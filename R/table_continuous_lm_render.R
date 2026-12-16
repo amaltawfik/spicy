@@ -810,6 +810,12 @@ export_continuous_lm_table <- function(
   # pastes as text beside an unpadded number).
   needs_padding_engine <- output %in%
     c("flextable", "word", "gt", "tinytable")
+  # The padding then becomes phantoms of the characters it stands for,
+  # as in a panel of `table_stack()` (`.desc_cell_marks()`,
+  # R/cells_rich.R): each engine writes them in its markup, flextable as
+  # figure spaces, Word on a decimal tab stop. The groups of cells serve
+  # the Word tab stops only, and stay off the frame the engines read.
+  cell_groups <- NULL
   if (use_decimal && needs_padding_engine) {
     # Pad with U+2007 FIGURE SPACE so the padding survives HTML
     # whitespace collapsing and markdown-table cell-edge trimming.
@@ -823,6 +829,9 @@ export_continuous_lm_table <- function(
         pad_char = "\u2007"
       )
     }
+    display_df <- .desc_cell_marks(display_df, numeric_cols)
+    cell_groups <- attr(display_df, "spicy_cell_groups")
+    attr(display_df, "spicy_cell_groups") <- NULL
   }
 
   if (identical(output, "tinytable")) {
@@ -838,16 +847,13 @@ export_continuous_lm_table <- function(
     ul_pos <- if (has_ci) which(col_keys == .LM_KEY_CI_UL) else integer(0)
     mean_pos <- which(col_keys %in% mean_keys)
 
-    sub_labels <- rep("", nc)
-    if (decked) {
-      sub_labels[mean_pos] <- lab(col_keys[mean_pos])
-      if (has_ci) {
-        sub_labels[ll_pos] <- lab(.LM_KEY_CI_LL)
-        sub_labels[ul_pos] <- lab(.LM_KEY_CI_UL)
-      }
-    } else {
-      # No spanner: the labels are the column names, one header row.
-      sub_labels <- lab(col_keys)
+    # The labels are the column names, at the bottom of the header (a
+    # label of one line sits on the line of the means and of LL / UL);
+    # the spanner row above carries the mean and CI spanners only.
+    sub_labels <- lab(col_keys)
+    if (decked && has_ci) {
+      sub_labels[ll_pos] <- lab(.LM_KEY_CI_LL)
+      sub_labels[ul_pos] <- lab(.LM_KEY_CI_UL)
     }
     colnames(display_df) <- sub_labels
     top_i <- if (decked) -1 else 0
@@ -857,12 +863,6 @@ export_continuous_lm_table <- function(
     # headers read the same would merge and one would vanish from the
     # header. Inherent to the upstream API, not a choice made here.
     gspec <- list()
-    for (j in seq_along(col_keys)) {
-      if (j %in% c(ll_pos, ul_pos, mean_pos)) {
-        next
-      }
-      gspec[[lab(col_keys[j])]] <- j
-    }
     if (has_mean) {
       gspec[[mean_spanner_label]] <- mean_pos
     }
@@ -886,6 +886,8 @@ export_continuous_lm_table <- function(
     # User data reaches the cells (level labels, variable labels):
     # escape it, like every other engine of the family does.
     tt <- .spicy_tt_escape(tt)
+    # The phantoms of the cells, after the escape and the minus sign.
+    tt <- .spicy_tt_add_cell_marks(tt)
     tt <- tinytable::style_tt(tt, j = 1, align = "l")
     if (ncol(display_df) > 1L) {
       numeric_j <- setdiff(seq_len(nc), 1L)
@@ -983,6 +985,7 @@ export_continuous_lm_table <- function(
     gt_ids <- .gt_safe_ids(col_keys)
     names(display_df) <- unname(gt_ids)
     tbl <- .spicy_gt(display_df)
+    tbl <- .spicy_gt_cell_marks(tbl, decimal_mark)
 
     # The columns under a spanner, headed on the second row: the means,
     # then the bounds of the interval.
@@ -990,11 +993,9 @@ export_continuous_lm_table <- function(
       mean_keys,
       if (has_ci) intersect(c(.LM_KEY_CI_LL, .LM_KEY_CI_UL), col_keys)
     )
-    # No spanner: the labels are the column labels, one header row.
-    label_list <- stats::setNames(
-      as.list(if (decked) rep("", length(col_keys)) else lab(col_keys)),
-      unname(gt_ids)
-    )
+    # The labels are the column labels, at the bottom of the header: a
+    # label of one line sits on the line of the means and of LL / UL.
+    label_list <- stats::setNames(as.list(lab(col_keys)), unname(gt_ids))
     for (key in spanned) {
       label_list[[gt_ids[[key]]]] <- lab(key)
     }
@@ -1011,15 +1012,6 @@ export_continuous_lm_table <- function(
     # reason. The other two descriptive families already name every
     # spanner.
     span_ids <- .lm_spanner_ids(c(single_cols, .LM_KEY_CI, .LM_KEY_MEAN))
-    # One-column spanners only above another spanner's row.
-    for (col in if (decked) single_cols else character(0)) {
-      tbl <- gt::tab_spanner(
-        tbl,
-        label = lab(col),
-        columns = gt_ids[[col]],
-        id = span_ids[[col]]
-      )
-    }
     if (has_mean) {
       tbl <- gt::tab_spanner(
         tbl,
@@ -1118,15 +1110,6 @@ export_continuous_lm_table <- function(
         locations = gt::cells_column_labels(columns = non_variable_cols)
       )
     }
-    if (decked) {
-      tbl <- gt::tab_style(
-        tbl,
-        style = gt::cell_text(align = "left"),
-        locations = gt::cells_column_spanners(
-          spanners = span_ids[[.LM_KEY_VARIABLE]]
-        )
-      )
-    }
 
     # Interpolated into a CSS attribute selector: the ids come from the
     # frozen keys, never from a display label, and a mean's key holds its
@@ -1218,6 +1201,12 @@ export_continuous_lm_table <- function(
     # The minus sign of the style in force, in the cells after the label
     # column and in the numbers of the note (`.apply_minus_sign()`).
     display_df <- .apply_minus_sign(display_df, decimal_mark = decimal_mark)
+    # The phantoms as figure spaces in the table, the cells with their
+    # marks kept for the Word tab stops (`.spicy_ft_cell_marks()`,
+    # R/cells_rich.R).
+    marked <- display_df
+    attr(marked, "spicy_cell_groups") <- cell_groups
+    display_df[] <- lapply(display_df, .cell_marks_flat)
     # A raw note is printed as typed: flextable has no markup.
     note_signed <- .note_plain(.apply_minus_sign(
       note,
@@ -1225,6 +1214,7 @@ export_continuous_lm_table <- function(
       decimal_mark = decimal_mark
     ))
     ft <- flextable::flextable(display_df)
+    ft <- .spicy_ft_cell_marks(ft, marked, decimal_mark)
     ft <- flextable::set_header_df(ft, mapping = map, key = "col_keys")
     # ADJACENT header cells carrying the same non-empty TEXT are merged:
     # the geometry of the CI spanner is born of a string equality, not
@@ -1333,7 +1323,8 @@ export_continuous_lm_table <- function(
       # keeps the in-table footer for docx fidelity). The title the
       # console prints becomes the Word caption -- for a by-table it
       # names the grouping variable, which nothing else in the
-      # document states.
+      # document states. Word aligns the cells on its decimal tab stops.
+      ft <- .spicy_ft_word_tabs(ft)
       ft <- .spicy_ft_word_caption(ft, title)
       return(.spicy_save_docx(
         ft,
@@ -1621,9 +1612,18 @@ build_header_rows_lm <- function(
   is_mean <- col_keys %in% mean_keys
   bottom[is_mean] <- top[is_mean]
   top[is_mean] <- .lm_labels(.LM_KEY_MEAN, labels)
-  top[col_keys %in% c(.LM_KEY_CI_LL, .LM_KEY_CI_UL)] <- ci_spanner_label
+  is_ci <- col_keys %in% c(.LM_KEY_CI_LL, .LM_KEY_CI_UL)
+  top[is_ci] <- ci_spanner_label
   bottom[col_keys == .LM_KEY_CI_LL] <- .lm_labels(.LM_KEY_CI_LL, labels)
   bottom[col_keys == .LM_KEY_CI_UL] <- .lm_labels(.LM_KEY_CI_UL, labels)
+  # With a spanner, the label of every other column is on the bottom
+  # row, the top row blank over it: a label of one line sits at the
+  # bottom of the header, as in a panel of `table_stack()`.
+  lone <- !is_mean & !is_ci
+  if (any(is_mean | is_ci)) {
+    bottom[lone] <- top[lone]
+    top[lone] <- ""
+  }
   list(top = top, bottom = bottom)
 }
 

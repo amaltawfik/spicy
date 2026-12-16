@@ -21,8 +21,10 @@
 # Figure spaces (U+2007) are the decimal padding; non-breaking spaces
 # (U+00A0) are the HTML indentation. Parity is on the content: the
 # minus sign (U+2212) of the printed engines is the console's hyphen.
+# The phantoms of the rich engines are padding too, flattened first.
 .tor_norm <- function(x) {
-  x <- gsub("\u2212", "-", as.character(x), fixed = TRUE)
+  x <- spicy:::.cell_marks_flat(as.character(x))
+  x <- gsub("\u2212", "-", x, fixed = TRUE)
   trimws(gsub("[  ]", " ", x))
 }
 

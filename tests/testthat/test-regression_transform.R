@@ -877,7 +877,8 @@ test_that("p_adj shows the adjusted p beside the raw one in every engine", {
   adj <- stats::p.adjust(raw, "holm")
   cols <- c("b", "p", "p_adj")
   # The cells pad with a figure space; the digits are compared.
-  digits_of <- function(x) gsub("[^0-9.<]", "", x)
+  # The phantoms of the cells (R/cells_rich.R) as padding.
+  digits_of <- function(x) gsub("[^0-9.<]", "", spicy:::.cell_marks_flat(x))
   df <- table_regression(
     fit,
     p_adjust = "holm",
