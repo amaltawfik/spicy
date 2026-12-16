@@ -1227,8 +1227,15 @@ build_below_footer_block <- function(struct, ci_text, column_labels = NULL) {
     )
     .join_note_vars(unique(ifelse(is.na(lab), default, lab)))
   }
-  with_se <- Filter(function(g) !is.null(g$se), groups)
-  with_ci <- Filter(function(g) !is.null(g$ci), groups)
+  # A statistic no row below holds (every estimate dropped or hidden) is
+  # not named.
+  role <- struct$body[[".row_role"]]
+  with_se <- Filter(function(g) !is.null(g$se), groups)[
+    any(role == "below_se")
+  ]
+  with_ci <- Filter(function(g) !is.null(g$ci), groups)[
+    any(role == "below_ci")
+  ]
   se_txt <- named(
     unlist(lapply(with_se, `[[`, "se")),
     spicy_str("note_below_se_name")

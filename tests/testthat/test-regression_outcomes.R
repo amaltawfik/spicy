@@ -264,7 +264,7 @@ test_that("an ordered exposure keeps its trends, and names them once", {
     unname(stats::coef(f)[c("education.L", "education.Q")]),
     tolerance = 1e-10
   )
-  expect_match(.oc_note(tbl), "Ordered factor `education`:", fixed = TRUE)
+  expect_match(.oc_note(tbl), "Ordered factor education:", fixed = TRUE)
 })
 
 test_that("a logical exposure is a block with its reference", {

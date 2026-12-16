@@ -479,7 +479,7 @@ test_that("a table of AME alone keeps the sentence only where it governs them", 
     ),
     df = list(
       run(lm(mpg ~ wt + hp, data = mtcars), df = 30),
-      "P-values: t distribution with 30 df (set in `df`).",
+      "P-values: t distribution with 30 df (set by the df argument).",
       "t30"
     )
   )

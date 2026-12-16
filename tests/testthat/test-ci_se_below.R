@@ -711,7 +711,8 @@ test_that("the note names each statistic as its header does", {
       ),
       SE = list(token = "se"),
       LL = list(token = "ci")
-    )
+    ),
+    body = list(.row_role = c("term", "below_se", "below_ci"))
   )
   expect_identical(
     spicy:::build_below_footer_block(

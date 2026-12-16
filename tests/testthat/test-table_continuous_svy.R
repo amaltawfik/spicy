@@ -1055,7 +1055,7 @@ test_that("`df` moves the intervals, and only the intervals", {
   )
   expect_match(
     note,
-    "Confidence intervals use 3 degrees of freedom (supplied in `df`); the tests use the design's own.",
+    "Confidence intervals use 3 degrees of freedom (supplied by the df argument); the tests use the design's own.",
     fixed = TRUE
   )
   expect_match(

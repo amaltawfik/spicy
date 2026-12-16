@@ -5817,7 +5817,9 @@ build_polynomial_contrasts_footer_block_from_frames <- function(
   }
   inform_polynomial_pedagogy()
 
-  vars_str <- paste0("`", poly_vars, "`", collapse = ", ")
+  # Bare, as the other notes name a variable: a backtick is code, and
+  # LaTeX prints it as an opening quote.
+  vars_str <- paste(poly_vars, collapse = ", ")
   plural <- length(poly_vars) > 1L
 
   suffix_rank <- function(s) {

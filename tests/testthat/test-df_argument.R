@@ -610,8 +610,8 @@ test_that("the screens hand df to each fit", {
     df = "residual"
   ))
   note <- attr(uv, "note")
-  expect_match(note, "198 residual df (set in `df`)", fixed = TRUE)
-  expect_match(note, "197 residual df (set in `df`)", fixed = TRUE)
+  expect_match(note, "198 residual df (set by the df argument)", fixed = TRUE)
+  expect_match(note, "197 residual df (set by the df argument)", fixed = TRUE)
   oc <- suppressWarnings(table_regression_outcomes(
     d,
     outcomes = c(y, y2),
@@ -621,7 +621,7 @@ test_that("the screens hand df to each fit", {
   ))
   expect_match(
     attr(oc, "note"),
-    "normal distribution (set in `df`)",
+    "normal distribution (set by the df argument)",
     fixed = TRUE
   )
 })
@@ -775,17 +775,17 @@ test_that("the note says the distribution was set by df, in English and French",
   note <- function(...) attr(suppressWarnings(table_regression(...)), "note")
   expect_match(
     note(fg, df = Inf),
-    "P-values and CIs: normal distribution (set in `df`).",
+    "P-values and CIs: normal distribution (set by the df argument).",
     fixed = TRUE
   )
   expect_match(
     note(fl, df = "residual"),
-    "t distribution with 197 residual df (set in `df`).",
+    "t distribution with 197 residual df (set by the df argument).",
     fixed = TRUE
   )
   expect_match(
     note(fg, vcov = "CR1", cluster = d$cl, df = "clusters"),
-    "G\u00a0\u2212\u00a01\u00a0=\u00a024 df (set in `df`).",
+    "G\u00a0\u2212\u00a01\u00a0=\u00a024 df (set by the df argument).",
     fixed = TRUE
   )
   expect_match(
@@ -817,7 +817,7 @@ test_that("the note says the distribution was set by df, in English and French",
   withr::local_options(spicy.language = "fr")
   expect_match(
     note(fg, df = Inf),
-    "loi normale (fix\u00e9e par `df`).",
+    "loi normale (fix\u00e9e par l'argument df).",
     fixed = TRUE
   )
   expect_match(
@@ -1206,7 +1206,7 @@ test_that("a screen whose fits differ in df says so: G - 1 and residual df", {
   )
   expect_match(
     n_res,
-    "t distribution with the residual df of each model (set in `df`)",
+    "t distribution with the residual df of each model (set by the df argument)",
     fixed = TRUE
   )
   n_cl <- note(

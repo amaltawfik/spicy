@@ -2241,7 +2241,7 @@ test_that("AUDIT B7: ordered factor with poly contrasts -- grouped under header"
   expect_match(
     attr(out, "note"),
     nb(
-      "Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic)."
+      "Ordered factor education: polynomial trends (.L = linear, .Q = quadratic)."
     ),
     fixed = TRUE
   )

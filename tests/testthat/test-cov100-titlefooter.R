@@ -346,7 +346,7 @@ test_that("polynomial legend passes non-canonical suffixes through as-is", {
       list(list(coefs = coefs))
     )
   )
-  expect_match(out, "Ordered factor `g`", fixed = TRUE)
+  expect_match(out, "Ordered factor g", fixed = TRUE)
   expect_match(out, nb("^4 = quartic"), fixed = TRUE) # integer degree -> word
   expect_match(out, nb("^x = ^x"), fixed = TRUE) # non-integer caret arm
   expect_match(out, nb(".b = .b"), fixed = TRUE) # non-poly dot suffix arm

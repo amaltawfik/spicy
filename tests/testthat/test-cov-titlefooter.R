@@ -885,7 +885,7 @@ test_that("polynomial contrasts footer labels higher-degree ^k suffixes", {
   expect_identical(
     out,
     paste0(
-      nb("Ordered factor `g`: polynomial trends (.L = linear, "),
+      nb("Ordered factor g: polynomial trends (.L = linear, "),
       nb(".Q = quadratic, .C = cubic, ^4 = quartic, ^5 = quintic).")
     )
   )

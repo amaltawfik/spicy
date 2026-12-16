@@ -1236,7 +1236,7 @@ test_that("`df` overrides the design df, and the footer changes with it", {
   # `%d`, and reading it with `spicy_str()` shipped the hole itself.
   expect_match(
     note,
-    "Confidence intervals use 100 degrees of freedom (supplied in `df`)",
+    "Confidence intervals use 100 degrees of freedom (supplied by the df argument)",
     fixed = TRUE
   )
   expect_false(grepl("%d", note, fixed = TRUE))

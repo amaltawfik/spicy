@@ -848,7 +848,11 @@ test_that("`df` moves the intervals, not the tests, and the note says so", {
   )
   expect_equal(out$p.value[[2L]], ref$p.value[[2L]], tolerance = 1e-12)
   note <- attr(table_outcome_svy(d, api00, select = stype, df = 30), "note")
-  expect_match(note, "30 degrees of freedom (supplied in `df`)", fixed = TRUE)
+  expect_match(
+    note,
+    "30 degrees of freedom (supplied by the df argument)",
+    fixed = TRUE
+  )
 })
 
 test_that("`p_adjust` adjusts the p-values of the blocks", {

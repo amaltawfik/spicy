@@ -1937,7 +1937,7 @@ test_that("ordered factor – grouped under header, poly-order, auto footer note
   expect_match(
     note,
     nb(
-      "Ordered factor `edu`: polynomial trends (.L = linear, .Q = quadratic, .C = cubic)."
+      "Ordered factor edu: polynomial trends (.L = linear, .Q = quadratic, .C = cubic)."
     ),
     fixed = TRUE
   )

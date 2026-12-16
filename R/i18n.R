@@ -1593,7 +1593,7 @@
   # and `svyranktest()` have no `df` argument, so the tests keep the
   # design's own. Promising both put three different numbers in one
   # note -- the supplied df, the domain's, and the one the cell showed.
-  note_design_df_supplied = "Confidence intervals use %d degrees of freedom (supplied in `df`); the tests use the design's own.",
+  note_design_df_supplied = "Confidence intervals use %d degrees of freedom (supplied by the df argument); the tests use the design's own.",
   # The group comparison runs on the observed groups only, so its
   # domain can carry degrees of freedom none of the displayed rows
   # does. Said only when the two really differ. One hole: the number, or,
@@ -1874,12 +1874,12 @@
   # set when the table shows others.
   note_df_scope_coefs = " of the coefficients",
   note_df_scope_coefs_ame = " of the coefficients and AME",
-  note_dist_df_normal = "normal distribution (set in `df`)",
-  note_dist_df_t = "t distribution with %s df (set in `df`)",
-  note_dist_df_t_clusters = "t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set in `df`)",
-  note_dist_df_t_clusters_each = "t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set in `df`)",
-  note_dist_df_t_residual = "t distribution with %s residual df (set in `df`)",
-  note_dist_df_t_residual_each = "t distribution with the residual df of each model (set in `df`)",
+  note_dist_df_normal = "normal distribution (set by the df argument)",
+  note_dist_df_t = "t distribution with %s df (set by the df argument)",
+  note_dist_df_t_clusters = "t distribution with G\u00A0\u2212\u00A01\u00A0=\u00A0%s df (set by the df argument)",
+  note_dist_df_t_clusters_each = "t distribution with G\u00A0\u2212\u00A01 df, G the number of clusters of each model (set by the df argument)",
+  note_dist_df_t_residual = "t distribution with %s residual df (set by the df argument)",
+  note_dist_df_t_residual_each = "t distribution with the residual df of each model (set by the df argument)",
   note_ci_profile = "%s%% CIs: profile likelihood.",
   note_ci_bootstrap_percentile = "%s%% CIs: bootstrap percentile.",
   # The p-values and intervals of a logistf, flic or flac fit, those the

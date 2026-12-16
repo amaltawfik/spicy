@@ -1811,7 +1811,7 @@ test_that("the polynomial-trend legend follows the language", {
   expect_match(
     note(mpg ~ gear_o),
     nb(
-      "Ordered factor `gear_o`: polynomial trends (.L = linear, .Q = quadratic)."
+      "Ordered factor gear_o: polynomial trends (.L = linear, .Q = quadratic)."
     ),
     fixed = TRUE
   )
@@ -1819,7 +1819,7 @@ test_that("the polynomial-trend legend follows the language", {
   expect_match(
     note(mpg ~ carb_o),
     paste0(
-      "Facteur ordonn\u00E9 `carb_o`\u00A0: tendances polynomiales ",
+      "Facteur ordonn\u00E9 carb_o\u00A0: tendances polynomiales ",
       nb(
         "(.L = lin\u00E9aire, .Q = quadratique, .C = cubique, ^4 = quartique, "
       ),
@@ -1829,7 +1829,7 @@ test_that("the polynomial-trend legend follows the language", {
   )
   expect_match(
     note(mpg ~ gear_o + carb_o),
-    "Facteurs ordonn\u00E9s `gear_o`, `carb_o`\u00A0: tendances polynomiales (",
+    "Facteurs ordonn\u00E9s gear_o, carb_o\u00A0: tendances polynomiales (",
     fixed = TRUE
   )
   expect_identical(spicy:::ordinal_label(7), "degr\u00E9 7")
