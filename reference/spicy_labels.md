@@ -29,7 +29,12 @@ A named character vector, one element per key, in registry order.
   the whole document – its labels and the typography its numbers are
   written in. Two sets ship: `"en"` (the default) and `"fr"`. The
   language of a report is a property of the report, so this is set once
-  in a setup chunk rather than passed to each table.
+  in a setup chunk rather than passed to each table. A table keeps the
+  language in force when it is built: printed later under another
+  language, its title, headers, cells and note stay in the language it
+  was built in, in the console as in the rich outputs knitted later and
+  the exports of
+  [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md).
 
 - **`options(spicy.labels = list(<key> = "<label>"))`** A per-label
   override, for the case where one word has to change and a language
@@ -113,11 +118,13 @@ p-value keeps its locale zero;
 [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
 documents that lever).
 
-Two timing notes. Figures are frozen when a table is BUILT, like every
-formatting argument, while words resolve when it is printed – so set the
-language once, at the top of the document. And in an Excel export the
-numbers stay numbers, which show the decimal separator of the reader's
-Excel: the comma reaches the text cells only (*Excel output* in
+Two timing notes. A table is written in the language in force when it is
+BUILT, its words and its figures alike: its title, its headers, its
+cells and its note. Printed later under another language, it keeps its
+own, so set the language once, at the top of the document. And in an
+Excel export the numbers stay numbers, which show the decimal separator
+of the reader's Excel: the comma reaches the text cells only (*Excel
+output* in
 [spicy-package](https://amaltawfik.github.io/spicy/reference/spicy-package.md)).
 
 Some French notes quote a name between guillemets, which the default

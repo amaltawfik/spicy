@@ -787,14 +787,14 @@ guidelines:
 table_categorical(sochealth, select = smoking, by = sex, style = "jama")
 #> Categorical table by sex
 #> 
-#>                Female (n = 620)  Male (n = 580)  Total (n = 1200)           
-#>                ────────────────  ──────────────  ────────────────           
-#>  Variable    │    n        %       n       %        n        %      p    φ  
-#> ─────────────┼──────────────────────────────────────────────────────────────
-#>  smoking     │                                                     .71  .01 
-#>    No        │   475     78.4     451     79.3     926     78.8             
-#>    Yes       │   131     21.6     118     20.7     249     21.2             
-#>    (Missing) │    14               11               25                      
+#>                Female (n = 620)  Male (n = 580)  Total (n = 1200)            
+#>                ────────────────  ──────────────  ────────────────            
+#>  Variable    │    n        %       n       %        n        %      p    φ   
+#> ─────────────┼───────────────────────────────────────────────────────────────
+#>  smoking     │                                                     .71  0.01 
+#>    No        │   475     78.4     451     79.3     926     78.8              
+#>    Yes       │   131     21.6     118     20.7     249     21.2              
+#>    (Missing) │    14               11               25                       
 #> 
 #> Abbreviation: φ, phi coefficient.
 #> N = 1200. Percentages are column percentages. P-value: Pearson chi-squared test.
@@ -1044,7 +1044,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_2n6b9u64yxoa38wgmr63 .table
+Categorical table by education {#tinytable_z7xapvy1ojeseb2avavs .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

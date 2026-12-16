@@ -534,7 +534,9 @@ table_regression(
 #>  R²              │    0.02                              
 #>  Adj. R²         │    0.02                              
 #> 
-#> Note. Linear regression models. Wellbeing: rows with missing values removed: 25. BMI: rows with missing values removed: 37. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
+#> Wellbeing: rows with missing values removed: 25.
+#> BMI: rows with missing values removed: 37.
 ```
 
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
@@ -583,7 +585,9 @@ table_stack(
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1421.8                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: The (Intercept) row estimates the baseline odds. BMI: rows with missing values removed: 37. Dentist: rows with missing values removed: 25. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. CI = confidence interval; AIC = Akaike information criterion.
+#> BMI: linear regression. Rows with missing values removed: 37. Std. errors: classical (OLS).
+#> Dentist: logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: classical (Fisher information).
 ```
 
 The notes of the panels are merged as the note of the same models side
@@ -1688,7 +1692,10 @@ table_stack(
 #>  SD:      │                       
 #>  income_k │ 0.098  [0.079, 0.118] 
 #> 
-#> Note. Logistic regression models. Std. errors: classical (Fisher information). Slope: AME of a continuous predictor: average slope (dY/dX). Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase. SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase. AME = average marginal effect; CI = confidence interval.
+#> Note. Logistic regression models. Std. errors: classical (Fisher information). AME = average marginal effect; CI = confidence interval.
+#> Slope: AME of a continuous predictor: average slope (dY/dX).
+#> Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase.
+#> SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase.
 ```
 
 The slope says the probability rises at a rate of 0.080 per thousand
@@ -2056,13 +2063,17 @@ broom::tidy(out)
 #> #   factor_term <chr>, factor_level <chr>, partial_type <chr>,
 #> #   exponentiated <lgl>
 broom::glance(out)
-#> # A tibble: 1 × 18
+#> # A tibble: 1 × 41
 #>   model_id outcome       nobs weighted_nobs r.squared adj.r.squared omega2 sigma
 #>   <chr>    <chr>        <int>         <dbl>     <dbl>         <dbl>  <dbl> <dbl>
 #> 1 M1       wellbeing_s…  1175            NA    0.0190        0.0165 0.0165  15.5
-#> # ℹ 10 more variables: rmse <dbl>, f2 <dbl>, AIC <dbl>, AICc <dbl>, BIC <dbl>,
+#> # ℹ 33 more variables: rmse <dbl>, f2 <dbl>, AIC <dbl>, AICc <dbl>, BIC <dbl>,
 #> #   deviance <dbl>, df.residual <dbl>, logLik <dbl>, concordance <dbl>,
-#> #   std.error.concordance <dbl>
+#> #   std.error.concordance <dbl>, nevent <dbl>, pseudo.r.squared.mcfadden <dbl>,
+#> #   pseudo.r.squared.nagelkerke <dbl>, pseudo.r.squared.tjur <dbl>,
+#> #   pseudo.r.squared.ferrari <dbl>, r.squared.deviance <dbl>,
+#> #   within.r.squared <dbl>, r.squared.marginal <dbl>,
+#> #   r.squared.conditional <dbl>, r.squared.bayes <dbl>, icc <dbl>, …
 ```
 
 The long format is the right entry point when the table is one step in a

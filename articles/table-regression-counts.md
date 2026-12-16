@@ -490,7 +490,10 @@ table_stack(
 #>  kid5     │ -0.22  [-0.31, -0.13] 
 #>  ment     │  0.47  [ 0.39,  0.55] 
 #> 
-#> Note. Poisson regression models. Std. errors: classical (Fisher information). Slope: AME of a continuous predictor: average slope (dY/dX). Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase. SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase. AME = average marginal effect; CI = confidence interval.
+#> Note. Poisson regression models. Std. errors: classical (Fisher information). AME = average marginal effect; CI = confidence interval.
+#> Slope: AME of a continuous predictor: average slope (dY/dX).
+#> Unit: AME of a continuous predictor: average change in the prediction for a one-unit increase.
+#> SD: AME of a continuous predictor: average change in the prediction for a one-standard-deviation increase.
 ```
 
 In a Poisson model without interactions the three have closed forms. For

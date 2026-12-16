@@ -373,9 +373,10 @@ table_multiresponse(
   before it and no period after it. It closes the general note, after
   the definitions of the abbreviations and before the legend of the
   stars, in every output and in `attr(x, "note")`. With a string in
-  `note`, it follows that string and the sentences of `note_add`. An
-  `NA` or an empty string is an error, and so is `note_source` with
-  `note = FALSE`.
+  `note`, it follows that string and the sentences of `note_add`.
+  `spicy_style(source_place = "last")` sets it on a line of its own
+  instead, the last of the note. An `NA` or an empty string is an error,
+  and so is `note_source` with `note = FALSE`.
 
 - output:
 
@@ -398,6 +399,9 @@ table_multiresponse(
   - `"clipboard"` (requires `clipr`)
 
   - `"word"` (requires `flextable` and `officer`)
+
+  gt's Word output does not keep the layout of the table: for a `.docx`,
+  use `"word"`, or `"flextable"` in a document knitted to Word.
 
 - excel_path:
 

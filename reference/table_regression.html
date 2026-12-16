@@ -944,7 +944,16 @@ coefficient keeps its dash alone, and an undefined SE or interval
 leaves its place blank. In <code>data.frame</code>, the rows below an estimate
 keep its <code>variable</code> and <code>level</code>, with an empty <code>label</code>, and their
 <code>.row_role</code> is <code>"below_se"</code> or <code>"below_ci"</code>. Set on a table that shows
-no standard error, it is ignored with a warning.</p></dd>
+no standard error, it is ignored with a warning.</p>
+<p>In every rich output the parentheses and brackets stay against
+their number, and what a shorter number lacks is filled outside them.
+In <code>gt</code> and <code>tinytable</code> (HTML, LaTeX, Typst) the filler is an
+invisible copy of the missing characters, so that the decimal marks
+line up in any font. <code>flextable</code> fills with figure spaces, as wide as
+a digit but not as every sign. In <code>word</code> (and a <code>flextable</code> knitted
+to Word) a decimal tab lines the marks up, except in a cell that holds
+more than one statistic (<code>"inline"</code>), set to the left with figure
+spaces.</p></dd>
 
 
 <dt id="arg-add-rows">add_rows<a class="anchor" aria-label="anchor" href="#arg-add-rows"></a></dt>
@@ -1322,8 +1331,9 @@ with no word added before it and no period after it. It closes the
 general note, after the definitions of the abbreviations and before
 the legend of the stars, in every output and in <code>attr(x, "note")</code>.
 With a string in <code>note</code>, it follows that string and the sentences of
-<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
-<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
+<code>note_add</code>. <code>spicy_style(source_place = "last")</code> sets it on a line of
+its own instead, the last of the note. An <code>NA</code> or an empty string is
+an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -1333,7 +1343,9 @@ with its numbers); <code>"long"</code> (one row per coefficient, broom's
 names); <code>"tinytable"</code> / <code>"gt"</code> / <code>"flextable"</code> (rich-format
 tables); <code>"excel"</code> (writes to <code>excel_path</code>); <code>"clipboard"</code>
 (copies to system clipboard); <code>"word"</code> (writes flextable to
-<code>word_path</code>).</p></dd>
+<code>word_path</code>). gt's Word output does not keep the layout of the
+table: for a <code>.docx</code>, use <code>"word"</code>, or <code>"flextable"</code> in a document
+knitted to Word.</p></dd>
 
 
 <dt id="arg-excel-path">excel_path<a class="anchor" aria-label="anchor" href="#arg-excel-path"></a></dt>
@@ -1404,7 +1416,8 @@ with borders and alignment pre-applied, use
 <dd><p>File path for <code>output = "word"</code>, ending in
 <code>".docx"</code>, in a directory that exists. Default
 <code>NULL</code> (required when <code>output = "word"</code>). The Word table inherits
-the flextable styling (Calibri font, APA borders, decimal-aligned
+the flextable styling (the font of
+<code><a href="https://davidgohel.github.io/flextable/reference/set_flextable_defaults.html" class="external-link">flextable::set_flextable_defaults()</a></code>, APA borders, decimal-aligned
 numerics) and adds Word-specific features: an auto-numbered
 caption ("Table 1: ...", "Table 2: ...") via Word's <code>SEQ</code>
 field so multiple <code>table_regression()</code> calls in one document
@@ -2163,13 +2176,25 @@ columns, numeric, each interval split into its two bounds.</p></li>
 <code>(model_id, term, estimate_type)</code>, with broom's column names.</p></li>
 <li><p><code>"tinytable"</code> / <code>"gt"</code> / <code>"flextable"</code> – rich-format
 HTML / Word / PDF tables (require the corresponding
-Suggests package). In a PDF, a <code>"flextable"</code> table wider than
+Suggests package). In a Quarto document, the title of a
+<code>"flextable"</code> table is set above it, unnumbered, when the block
+has no <code>tbl-cap</code> option; a <code>tbl-cap</code> replaces it. In a PDF, a
+<code>"flextable"</code> table wider than
 the page can be fitted with <code><a href="https://davidgohel.github.io/flextable/reference/fit_to_width.html" class="external-link">flextable::fit_to_width()</a></code>. In
 Typst, a <code>"tinytable"</code> table that has a note and is wider than
 the text block narrows its label columns first and never sets
 a column narrower than its numbers. As a last resort it
 hyphenates its headers, and when even that does not fit it runs
-past the right margin, without a warning.</p></li>
+past the right margin, without a warning. A <code>"tinytable"</code> table
+taller than the page stays in one block and runs off its bottom,
+as tinytable sets it by default. To let it continue on the next
+page with its header repeated, set
+<code>options(tinytable_typst_multipage = TRUE)</code> for Typst, or
+<code>options(tinytable_latex_multipage = TRUE, tinytable_latex_rowhead = 1)</code> for LaTeX (<code>rowhead</code> is the number
+of header rows repeated), in the setup chunk of the document.
+gt's Word output does not keep the layout of the table: for a
+<code>.docx</code>, use <code>"word"</code>, or <code>"flextable"</code> in a document knitted to
+Word.</p></li>
 <li><p><code>"excel"</code> – writes to <code>excel_path</code> via
 <code><a href="https://janmarvin.github.io/openxlsx2/reference/wb_save.html" class="external-link">openxlsx2::wb_save()</a></code> and returns the path invisibly.</p></li>
 <li><p><code>"word"</code> – writes to <code>word_path</code> via
@@ -2224,7 +2249,9 @@ extract them automatically.</p>
     </div>
     <div class="section level2">
     <h2 id="internationalization">Internationalization<a class="anchor" aria-label="anchor" href="#internationalization"></a></h2>
-    <p>Output follows <code>options(spicy.language)</code> (see <code><a href="spicy_labels.html">spicy_labels()</a></code>); the
+    <p>Output follows <code>options(spicy.language)</code> (see <code><a href="spicy_labels.html">spicy_labels()</a></code>) as it
+is when the table is built: printed later under another language, the
+table keeps its own. The
 column names of <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and <code><a href="as_structured.html">as_structured()</a></code> stay English
 in every language. Override user-facing strings via
 <code>reference_label</code>, <code>model_labels</code>, <code>outcome_labels</code>, and
@@ -2679,7 +2706,7 @@ broom integration:
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (McFadden)   <span style="color: #9E9E9E;">│</span>    0.00                            </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 1218.5                             </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set in `df`). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set by the df argument). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span><span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>

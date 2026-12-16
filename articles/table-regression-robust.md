@@ -394,7 +394,7 @@ table_regression(
 #>  R² (McFadden) │     0.23                         0.23                         0.23                    
 #>  AIC           │ 17931.8                      17931.8                      17931.8                     
 #> 
-#> Note. Poisson regression models. Offset: log(pop). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust (CR1), clusters by state. Satterthwaite: p-values: t distribution with cluster-robust Satterthwaite df. Normal: p-values: normal distribution (set in `df`). t(G - 1): p-values: t distribution with G − 1 = 47 df (set in `df`). IRR = incidence rate ratio; AIC = Akaike information criterion.
+#> Note. Poisson regression models. Offset: log(pop). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust (CR1), clusters by state. Satterthwaite: p-values: t distribution with cluster-robust Satterthwaite df. Normal: p-values: normal distribution (set by the df argument). t(G - 1): p-values: t distribution with G − 1 = 47 df (set by the df argument). IRR = incidence rate ratio; AIC = Akaike information criterion.
 ```
 
 The three columns share the rate ratio and its standard error. The
@@ -545,7 +545,7 @@ table_regression(
 #>  R² (McFadden) │    0.32                                    0.32                                
 #>  AIC           │ 1541.0                                  1541.0                                 
 #> 
-#> Note. Logistic regression models. Std. errors: cluster-robust (CR1), clusters by school_id. Normal: p-values and CIs: normal distribution (set in `df`). Satterthwaite: AME inference: t distribution with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Std. errors: cluster-robust (CR1), clusters by school_id. Normal: p-values and CIs: normal distribution (set by the df argument). Satterthwaite: AME inference: t distribution with Satterthwaite df (delta-method contrast). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 The estimate and the standard error are those of the first table. The
@@ -1061,10 +1061,10 @@ table_regression(
 #>  Variable        │    B       AME          95% CI        
 #> ─────────────────┼───────────────────────────────────────
 #>  (Intercept)     │  965.31                               
-#>  education       │   80.65    80.65  [   38.35,  122.95] 
+#>  education       │   80.65    80.65  [   38.34,  122.95] 
 #>  experience      │  131.56    91.93  [   76.26,  107.60] 
 #>  I(experience^2) │   -1.86                               
-#>  youngkids       │ -894.02  -894.02  [-1113.30, -674.75] 
+#>  youngkids       │ -894.02  -894.02  [-1113.32, -674.73] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n               │  753                                  
 #>  σ̂               │ 1122.02                               
@@ -1213,7 +1213,7 @@ table_regression(
 #>                ─────────────────────────────────────  ───────────────────────────────────── 
 #>  Variable    │    B      SE        95% CI        p       B      SE        95% CI        p   
 #> ─────────────┼──────────────────────────────────────────────────────────────────────────────
-#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.353, 1.955]  <.001 
+#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.352, 1.955]  <.001 
 #>  beertax     │   0.424  0.060  [0.306, 0.542]  <.001    0.424  0.202  [0.028, 0.820]   .036 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n           │ 336                                    336                                   

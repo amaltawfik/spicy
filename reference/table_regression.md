@@ -900,6 +900,15 @@ table_regression(
   `.row_role` is `"below_se"` or `"below_ci"`. Set on a table that shows
   no standard error, it is ignored with a warning.
 
+  In every rich output the parentheses and brackets stay against their
+  number, and what a shorter number lacks is filled outside them. In
+  `gt` and `tinytable` (HTML, LaTeX, Typst) the filler is an invisible
+  copy of the missing characters, so that the decimal marks line up in
+  any font. `flextable` fills with figure spaces, as wide as a digit but
+  not as every sign. In `word` (and a `flextable` knitted to Word) a
+  decimal tab lines the marks up, except in a cell that holds more than
+  one statistic (`"inline"`), set to the left with figure spaces.
+
 - add_rows:
 
   `NULL` (default) or a data frame of rows to add at the bottom of the
@@ -1286,9 +1295,10 @@ table_regression(
   before it and no period after it. It closes the general note, after
   the definitions of the abbreviations and before the legend of the
   stars, in every output and in `attr(x, "note")`. With a string in
-  `note`, it follows that string and the sentences of `note_add`. An
-  `NA` or an empty string is an error, and so is `note_source` with
-  `note = FALSE`.
+  `note`, it follows that string and the sentences of `note_add`.
+  `spicy_style(source_place = "last")` sets it on a line of its own
+  instead, the last of the note. An `NA` or an empty string is an error,
+  and so is `note_source` with `note = FALSE`.
 
 - output:
 
@@ -1297,7 +1307,9 @@ table_regression(
   row per coefficient, broom's names); `"tinytable"` / `"gt"` /
   `"flextable"` (rich-format tables); `"excel"` (writes to
   `excel_path`); `"clipboard"` (copies to system clipboard); `"word"`
-  (writes flextable to `word_path`).
+  (writes flextable to `word_path`). gt's Word output does not keep the
+  layout of the table: for a `.docx`, use `"word"`, or `"flextable"` in
+  a document knitted to Word.
 
 - excel_path:
 
@@ -1364,14 +1376,15 @@ table_regression(
 
   File path for `output = "word"`, ending in `".docx"`, in a directory
   that exists. Default `NULL` (required when `output = "word"`). The
-  Word table inherits the flextable styling (Calibri font, APA borders,
-  decimal-aligned numerics) and adds Word-specific features: an
-  auto-numbered caption ("Table 1: ...", "Table 2: ...") via Word's
-  `SEQ` field so multiple `table_regression()` calls in one document
-  number consecutively; a re-printed header row on each page break; row
-  split prevention so a single coefficient row never wraps across two
-  pages; and an APA-styled note line (`*Note.*` italic prefix per APA
-  Manual 7 §7.14).
+  Word table inherits the flextable styling (the font of
+  [`flextable::set_flextable_defaults()`](https://davidgohel.github.io/flextable/reference/set_flextable_defaults.html),
+  APA borders, decimal-aligned numerics) and adds Word-specific
+  features: an auto-numbered caption ("Table 1: ...", "Table 2: ...")
+  via Word's `SEQ` field so multiple `table_regression()` calls in one
+  document number consecutively; a re-printed header row on each page
+  break; row split prevention so a single coefficient row never wraps
+  across two pages; and an APA-styled note line (`*Note.*` italic prefix
+  per APA Manual 7 §7.14).
 
   **R Markdown / Quarto:** for embedded use, prefer
   `output = "flextable"` (returns the flextable object that knits to
@@ -2290,14 +2303,25 @@ must not change the inferential family.
   `(model_id, term, estimate_type)`, with broom's column names.
 
 - `"tinytable"` / `"gt"` / `"flextable"` – rich-format HTML / Word / PDF
-  tables (require the corresponding Suggests package). In a PDF, a
-  `"flextable"` table wider than the page can be fitted with
+  tables (require the corresponding Suggests package). In a Quarto
+  document, the title of a `"flextable"` table is set above it,
+  unnumbered, when the block has no `tbl-cap` option; a `tbl-cap`
+  replaces it. In a PDF, a `"flextable"` table wider than the page can
+  be fitted with
   [`flextable::fit_to_width()`](https://davidgohel.github.io/flextable/reference/fit_to_width.html).
   In Typst, a `"tinytable"` table that has a note and is wider than the
   text block narrows its label columns first and never sets a column
   narrower than its numbers. As a last resort it hyphenates its headers,
   and when even that does not fit it runs past the right margin, without
-  a warning.
+  a warning. A `"tinytable"` table taller than the page stays in one
+  block and runs off its bottom, as tinytable sets it by default. To let
+  it continue on the next page with its header repeated, set
+  `options(tinytable_typst_multipage = TRUE)` for Typst, or
+  `options(tinytable_latex_multipage = TRUE, tinytable_latex_rowhead = 1)`
+  for LaTeX (`rowhead` is the number of header rows repeated), in the
+  setup chunk of the document. gt's Word output does not keep the layout
+  of the table: for a `.docx`, use `"word"`, or `"flextable"` in a
+  document knitted to Word.
 
 - `"excel"` – writes to `excel_path` via
   [`openxlsx2::wb_save()`](https://janmarvin.github.io/openxlsx2/reference/wb_save.html)
@@ -2372,8 +2396,9 @@ automatically.
 ## Internationalization
 
 Output follows `options(spicy.language)` (see
-[`spicy_labels()`](https://amaltawfik.github.io/spicy/reference/spicy_labels.md));
-the column names of
+[`spicy_labels()`](https://amaltawfik.github.io/spicy/reference/spicy_labels.md))
+as it is when the table is built: printed later under another language,
+the table keeps its own. The column names of
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) and
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
 stay English in every language. Override user-facing strings via
@@ -2874,7 +2899,7 @@ if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #>  R² (McFadden)   │    0.00                            
 #>  AIC             │ 1218.5                             
 #> 
-#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set in `df`). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: cluster-robust (CR1), clusters by region. P-values and CIs: normal distribution (set by the df argument). CI = confidence interval; AIC = Akaike information criterion.
 # }
 
 # \donttest{

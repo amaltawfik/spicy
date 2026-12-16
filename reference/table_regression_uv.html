@@ -323,8 +323,9 @@ with no word added before it and no period after it. It closes the
 general note, after the definitions of the abbreviations and before
 the legend of the stars, in every output and in <code>attr(x, "note")</code>.
 With a string in <code>note</code>, it follows that string and the sentences of
-<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
-<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
+<code>note_add</code>. <code>spicy_style(source_place = "last")</code> sets it on a line of
+its own instead, the last of the note. An <code>NA</code> or an empty string is
+an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -482,7 +483,7 @@ gtsummary package. <em>The R Journal</em>, 13(1), 570-580.</p>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  R² (McFadden)   <span style="color: #9E9E9E;">│</span>    0.02                      </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>  AIC             <span style="color: #9E9E9E;">│</span> 1200.9                       </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: rows with missing values removed: 25. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.</span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> <span style="color: #9E9E9E;">Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: rows with missing values removed: 25. Std. errors: classical (Fisher information). Ordered factor education: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.</span></span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Linear screen with the share of variance each predictor</span></span></span>
 <span class="r-in"><span><span class="co"># explains on its own (the multivariable model reports its own</span></span></span>

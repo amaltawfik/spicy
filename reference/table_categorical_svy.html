@@ -444,8 +444,9 @@ with no word added before it and no period after it. It closes the
 general note, after the definitions of the abbreviations and before
 the legend of the stars, in every output and in <code>attr(x, "note")</code>.
 With a string in <code>note</code>, it follows that string and the sentences of
-<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
-<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
+<code>note_add</code>. <code>spicy_style(source_place = "last")</code> sets it on a line of
+its own instead, the last of the note. An <code>NA</code> or an empty string is
+an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>
@@ -810,6 +811,10 @@ American Psychological Association</em> (7th ed.).
 <p>Korn, E. L., &amp; Graubard, B. I. (1998). Confidence intervals for
 proportions with small expected number of positive counts estimated
 from survey data. <em>Survey Methodology</em>, 24(2), 193-201.</p>
+<p>Lumley, T. (2004). Analysis of complex survey samples. <em>Journal of
+Statistical Software</em>, 9(8), 1-19. <a href="https://doi.org/10.18637/jss.v009.i08" class="external-link">doi:10.18637/jss.v009.i08</a></p>
+<p>Lumley, T. (2010). <em>Complex surveys: A guide to analysis using R</em>.
+Wiley. <a href="https://doi.org/10.1002/9780470580066" class="external-link">doi:10.1002/9780470580066</a></p>
 <p>Parker, J. D., Talih, M., Malec, D. J., et al. (2017). <em>National Center
 for Health Statistics data presentation standards for proportions</em>.
 Vital and Health Statistics, Series 2, No. 175.</p>

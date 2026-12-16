@@ -129,6 +129,7 @@ institution.</p>
 <span>  note_label <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  abbreviations <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  sample_size <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  source_place <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  minus_sign <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  big_mark <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  punct_space <span class="op">=</span> <span class="cn">NULL</span>,</span>
@@ -279,6 +280,20 @@ themes set <code>"header"</code>; <code>spicy_style("jama", sample_size = "note"
 restores the note.</p></dd>
 
 
+<dt id="arg-source-place">source_place<a class="anchor" aria-label="anchor" href="#arg-source-place"></a></dt>
+<dd><p>Where the note gives the source of the data, the
+sentences of <code>note_source</code>. <code>"inline"</code> (the default) makes them the
+last sentence of the general note, after the abbreviations (APA
+Manual 7, section 7.14). <code>"last"</code> sets them on a line of their own,
+the last of the note, after the legend of the stars and without the
+lead-in "Note.": the source line at the bottom of a table of the
+official statistics (UNECE, <em>Making Data Meaningful</em>, part 2, 2009,
+p. 18). The sentences are printed as typed: write the word that opens
+them, "Source:" for instance. It applies to every table that takes
+<code>note_source</code> and to a <code><a href="table_stack.html">table_stack()</a></code>, whose panels must share it.
+No theme sets it.</p></dd>
+
+
 <dt id="arg-minus-sign">minus_sign<a class="anchor" aria-label="anchor" href="#arg-minus-sign"></a></dt>
 <dd><p>The sign of a negative number in the outputs that are
 printed: <code>output = "flextable"</code> and <code>"word"</code> (a flextable knitted into
@@ -420,7 +435,11 @@ d'un zéro" (BIPM, <em>Le Système international d'unités</em>, 9th
 edition, 2019, section 5.4.4, p. 38,
 <code>https://www.bipm.org/documents/20126/41483022/SI-Brochure-9.pdf</code>).
 <code>"en"</code> brings no locale, and nothing changes for anyone who sets
-no language. The locale reaches the exploration pair as well:
+no language. A table keeps the language in force when it is built:
+printed later under another language, its title, headers, cells and
+note stay in the language it was built in, in the console as in the
+rich outputs knitted later and the exports of <code><a href="table_stack.html">table_stack()</a></code>. The
+locale reaches the exploration pair as well:
 <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code> have no style layer, so the language
 sets the DEFAULT of their <code>decimal_mark</code> and nothing else. An
 argument you type still wins. The leading zero of a p-value works
@@ -470,6 +489,15 @@ reported to exact numbers to 2 digits past the decimal point,
 regardless of statistical significance. For values lower than
 .01, present the P value to 3 digits. Express any values lower
 than .001 as P&lt;.001."</p></li>
+<li><p>the leading zero dropped on p-values only: an association
+measure, its interval and the probability of direction keep it
+(<code>0.21 [0.15, 0.27]</code>). This is the rule of the <em>AMA Manual of
+Style</em>, 11th edition (2020), section 18.7.1, p. 971: "Place a zero
+before the decimal point in numbers less than 1, except when
+expressing the 3 values related to probability: P,
+\(\alpha\), and \(\beta\)" (its example for
+another statistic: "But: \(\kappa\) = 0.87"). The rule
+holds under a comma: P = ,16 in French.</p></li>
 <li><p>no lead-in word before the note under the table
 (<code>note_label = ""</code>) – the <em>AMA Manual of Style</em>, 11th edition
 (2020), section 4.1.4.10, gives table footnotes none: a footnote
@@ -716,6 +744,8 @@ Authors and Editors</em> (11th ed.). Oxford University Press.
 <p>American Psychological Association. (2020). <em>Publication manual of the
 American Psychological Association</em> (7th ed.).
 <a href="https://doi.org/10.1037/0000165-000" class="external-link">doi:10.1037/0000165-000</a></p>
+<p>United Nations Economic Commission for Europe. (2009). <em>Making data
+meaningful, part 2: A guide to presenting statistics</em>. United Nations.</p>
 <p>University of Chicago Press. (2024). <em>The Chicago Manual of Style</em>
 (18th ed.). University of Chicago Press.</p>
     </div>

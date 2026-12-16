@@ -77,7 +77,7 @@
 The descriptive tables from a
 [`survey::svydesign()`](https://rdrr.io/pkg/survey/man/svydesign.html)
 or replicate-weight design: design-based estimates, standard errors,
-degrees of freedom and tests, every number delegated to survey (Lumley).
+degrees of freedom and tests, all computed by the survey package.
 
 - [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
   : Categorical summary table from a survey design

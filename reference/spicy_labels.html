@@ -118,7 +118,11 @@ The language of the table, for the whole document – its labels and
 the typography its numbers are written in. Two sets ship:
 <code>"en"</code> (the default) and <code>"fr"</code>. The language of a report is a
 property of the report, so this is set once in a setup chunk rather
-than passed to each table.</p></li>
+than passed to each table.
+A table keeps the language in force when it is built: printed
+later under another language, its title, headers, cells and note
+stay in the language it was built in, in the console as in the rich
+outputs knitted later and the exports of <code><a href="table_stack.html">table_stack()</a></code>.</p></li>
 <li><p><strong><code>options(spicy.labels = list(&lt;key&gt; = "&lt;label&gt;"))</code></strong>
 A per-label override, for the case where one word has to change and
 a language does not: a named list (or named character vector) whose
@@ -188,9 +192,10 @@ journal's midline decimal point – and an argument you type outranks
 both, so <code>decimal_mark = "."</code> gives French words with a decimal
 point (the p-value keeps its locale zero; <code><a href="spicy_style.html">spicy_style()</a></code> documents
 that lever).</p>
-<p>Two timing notes. Figures are frozen when a table is BUILT, like
-every formatting argument, while words resolve when it is printed –
-so set the language once, at the top of the document. And in an Excel
+<p>Two timing notes. A table is written in the language in force when it
+is BUILT, its words and its figures alike: its title, its headers, its
+cells and its note. Printed later under another language, it keeps its
+own, so set the language once, at the top of the document. And in an Excel
 export the numbers stay numbers, which show the decimal separator of
 the reader's Excel: the comma reaches the text cells only (<em>Excel
 output</em> in <a href="spicy-package.html">spicy-package</a>).</p>

@@ -386,9 +386,10 @@ table_categorical_svy(
   before it and no period after it. It closes the general note, after
   the definitions of the abbreviations and before the legend of the
   stars, in every output and in `attr(x, "note")`. With a string in
-  `note`, it follows that string and the sentences of `note_add`. An
-  `NA` or an empty string is an error, and so is `note_source` with
-  `note = FALSE`.
+  `note`, it follows that string and the sentences of `note_add`.
+  `spicy_style(source_place = "last")` sets it on a line of its own
+  instead, the last of the note. An `NA` or an empty string is an error,
+  and so is `note_source` with `note = FALSE`.
 
 - output:
 
@@ -781,6 +782,14 @@ American Psychological Association* (7th ed.).
 Korn, E. L., & Graubard, B. I. (1998). Confidence intervals for
 proportions with small expected number of positive counts estimated from
 survey data. *Survey Methodology*, 24(2), 193-201.
+
+Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+Statistical Software*, 9(8), 1-19.
+[doi:10.18637/jss.v009.i08](https://doi.org/10.18637/jss.v009.i08)
+
+Lumley, T. (2010). *Complex surveys: A guide to analysis using R*.
+Wiley.
+[doi:10.1002/9780470580066](https://doi.org/10.1002/9780470580066)
 
 Parker, J. D., Talih, M., Malec, D. J., et al. (2017). *National Center
 for Health Statistics data presentation standards for proportions*.

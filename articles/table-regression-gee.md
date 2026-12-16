@@ -487,18 +487,18 @@ table_regression(
 )
 ```
 
-| Variable         | Events/total | OR   | 95% CI |       | p      |
+|                  |              |      | 95% CI |       |        |
 |------------------|--------------|------|--------|-------|--------|
-|                  |              |      | LL     | UL    |        |
-| (Intercept)      | 248/444      | 0.45 | 0.18   |  1.10 |  .080  |
+| Variable         | Events/total | OR   | LL     | UL    | p      |
+| (Intercept)      | 248/444      | 0.45 | 0.18   |  1.10 |  .080  |
 | treat:           |              |      |        |       |        |
-| P (ref.)         | 101/228      | –    | –      |  –    | –      |
-| A                | 147/216      | 3.44 | 1.81   |  6.54 | \<.001 |
-| age              | 248/444      | 0.99 | 0.97   |  1.01 |  .338  |
-| baseline         | 248/444      | 7.26 | 3.86   | 13.64 | \<.001 |
-| n                |     444      |      |        |       |        |
-| Groups (subject) |     111      |      |        |       |        |
-| Max cluster size |       4      |      |        |       |        |
+| P (ref.)         | 101/228      | –    | –      |  –    | –      |
+| A                | 147/216      | 3.44 | 1.81   |  6.54 | \<.001 |
+| age              | 248/444      | 0.99 | 0.97   |  1.01 |  .338  |
+| baseline         | 248/444      | 7.26 | 3.86   | 13.64 | \<.001 |
+| n                |     444      |      |        |       |        |
+| Groups (subject) |     111      |      |        |       |        |
+| Max cluster size |       4      |      |        |       |        |
 
 Population-averaged logistic regression (GEE): outcome {.table
 .cl-32f0d505 quarto-disable-processing="true"}

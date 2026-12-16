@@ -349,7 +349,9 @@ squared correlation between the linear predictor of the mean and
 the response on the scale of the mean link (Ferrari &amp;
 Cribari-Neto 2004), the value <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> reports.</p></li>
 <li><p>Residual scale: <code>"sigma"</code>, <code>"rmse"</code>. <code>"sigma"</code> is the lm
-\(\hat{\sigma}\). For glm and the GLM-like <code>fixest</code>
+\(\hat{\sigma}\), also for <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>,
+<code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code> and <code>ivreg</code>, where an IV fit takes the
+residuals of its structural equation. For glm and the GLM-like <code>fixest</code>
 fits, it is the square root of the dispersion (so a gaussian glm
 reads as lm), and 1 when the family fixes it (binomial, Poisson).
 For <code>survreg</code>, it is the scale \(\sigma\) of
@@ -554,9 +556,9 @@ tokens need
 <li><p><code>flac</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"pseudo_r2_tjur"</code>.</p></li>
 <li><p><code>rlm</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>nls</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
-</ul><p><strong>Robust, IV, quantile, panel</strong></p><ul><li><p><code>lm_robust</code>. Default: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"fixed_effects"</code> (with fixed_effects =), <code>"within_r2"</code> (with fixed_effects =), <code>"n_groups"</code> (with fixed_effects =).</p></li>
-<li><p><code>iv_robust</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>.</p></li>
-<li><p><code>ivreg</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>.</p></li>
+</ul><p><strong>Robust, IV, quantile, panel</strong></p><ul><li><p><code>lm_robust</code>. Default: <code>"fixed_effects"</code> (with fixed_effects =), <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"fixed_effects"</code> (with fixed_effects =), <code>"within_r2"</code> (with fixed_effects =), <code>"n_groups"</code> (with fixed_effects =), <code>"sigma"</code>.</p></li>
+<li><p><code>iv_robust</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"sigma"</code>.</p></li>
+<li><p><code>ivreg</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"sigma"</code>.</p></li>
 <li><p><code>tobit</code>. Default: <code>"nobs"</code>, <code>"sigma"</code> (Gaussian), <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>rq</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>fixest</code>. Default: <code>"fixed_effects"</code> (with fixed effects), <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"r2"</code> (feols, not IV), <code>"within_r2"</code> (feols with fixed effects, not IV), <code>"pseudo_r2_mcfadden"</code> (GLM family), <code>"aic"</code> (not IV). Available: <code>"nobs"</code>, <code>"r2"</code> (feols), <code>"adj_r2"</code> (feols), <code>"pseudo_r2_mcfadden"</code> (GLM family), <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"fixed_effects"</code> (with fixed effects), <code>"within_r2"</code> (feols with fixed effects), <code>"n_groups"</code> (with fixed effects), <code>"sigma"</code> (not negative binomial), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>

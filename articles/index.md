@@ -112,9 +112,9 @@
   supports, in one table: linear and generalized linear models, robust
   and IV estimators, mixed effects, ordinal and multinomial outcomes,
   two-part count models, survival models, survey-weighted and Bayesian
-  fits – with each family’s marginal-effects estimand, exponentiate
-  semantics and row blocks, plus the robust-variance backends and
-  standardized-coefficient support each family takes.
+  fits. For each family: the marginal-effects estimand, the exponentiate
+  semantics, the row blocks, the robust-variance backends and the
+  standardized-coefficient support.
 
 - [The structured view: programmatic access to spicy
   tables](https://amaltawfik.github.io/spicy/articles/as-structured.md):

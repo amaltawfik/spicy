@@ -298,18 +298,22 @@ refuses the token.
   [`summary()`](https://rdrr.io/r/base/summary.html) reports.
 
 - Residual scale: `"sigma"`, `"rmse"`. `"sigma"` is the lm
-  \\\hat{\sigma}\\. For glm and the GLM-like `fixest` fits, it is the
-  square root of the dispersion (so a gaussian glm reads as lm), and 1
-  when the family fixes it (binomial, Poisson). For `survreg`, it is the
-  scale \\\sigma\\ of \\\log T = X'\beta + \sigma W\\ for the
-  distributions fitted on \\\log T\\ (the standard deviation of \\\log
-  T\\ for the log-normal), and of \\T = X'\beta + \sigma W\\ for those
-  that model \\T\\ itself (gaussian, logistic, extreme value, t), blank
-  when strata give one scale per stratum. For `glmmTMB`, it is the same
-  square root for the gaussian, Gamma and Tweedie families, and the
-  fixed 1 of Poisson and binomial. It is blank for the negative-binomial
-  and beta fits below, whose dispersion has its own row, and for the
-  other `glmmTMB` families, whose
+  \\\hat{\sigma}\\, also for
+  [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
+  [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
+  and `ivreg`, where an IV fit takes the residuals of its structural
+  equation. For glm and the GLM-like `fixest` fits, it is the square
+  root of the dispersion (so a gaussian glm reads as lm), and 1 when the
+  family fixes it (binomial, Poisson). For `survreg`, it is the scale
+  \\\sigma\\ of \\\log T = X'\beta + \sigma W\\ for the distributions
+  fitted on \\\log T\\ (the standard deviation of \\\log T\\ for the
+  log-normal), and of \\T = X'\beta + \sigma W\\ for those that model
+  \\T\\ itself (gaussian, logistic, extreme value, t), blank when strata
+  give one scale per stratum. For `glmmTMB`, it is the same square root
+  for the gaussian, Gamma and Tweedie families, and the fixed 1 of
+  Poisson and binomial. It is blank for the negative-binomial and beta
+  fits below, whose dispersion has its own row, and for the other
+  `glmmTMB` families, whose
   [`sigma()`](https://rdrr.io/r/stats/sigma.html) is a family-specific
   parameter. For [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html)
   and `bam`, a glm family follows the glm rule; an extended family shows
@@ -565,12 +569,13 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 - `lm_robust`. Default: `"fixed_effects"` (with fixed_effects =),
   `"nobs"`, `"r2"`, `"adj_r2"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
   `"fixed_effects"` (with fixed_effects =), `"within_r2"` (with
-  fixed_effects =), `"n_groups"` (with fixed_effects =).
+  fixed_effects =), `"n_groups"` (with fixed_effects =), `"sigma"`.
 
 - `iv_robust`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`,
-  `"adj_r2"`.
+  `"adj_r2"`, `"sigma"`.
 
-- `ivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`.
+- `ivreg`. Default: `"nobs"`. Available: `"nobs"`, `"r2"`, `"adj_r2"`,
+  `"sigma"`.
 
 - `tobit`. Default: `"nobs"`, `"sigma"` (Gaussian), `"aic"`. Available:
   `"nobs"`, `"sigma"`, `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.

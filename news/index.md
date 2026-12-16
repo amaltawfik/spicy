@@ -256,10 +256,12 @@ averaged over its random effects.
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md).
   - A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
-- The AME of a predictor that enters the model through a threshold, as
-  in `I(x <= 120)` or `cut(x, 3)`, is left empty under
-  `ame_type = "slope"`, with a note and a warning: the prediction jumps
-  there, and an average slope does not summarize a jump.
+- A predictor that enters the model only through a threshold, as in
+  `I(x <= 120)`, `cut(x, 3)`, or
+  [`findInterval()`](https://rdrr.io/r/base/findInterval.html), has no
+  AME row under `ame_type = "slope"`: the prediction jumps there, and an
+  average slope does not summarize a jump. A predictor that also enters
+  the model another way keeps an empty AME, with a note and a warning.
   `ame_type = "unit"` gives the effect of one more unit.
 
 #### Regression tables: rows and machine outputs
@@ -416,6 +418,59 @@ averaged over its random effects.
   The previous table comes back with
   `spicy_style("jama", sample_size = "note")`.
 
+- The `jama` theme keeps the leading zero of association measures, of
+  their confidence limits, and of the probability of direction. Only
+  p-values drop it.
+
+- A table prints in the language it was built in: title, headers, cells,
+  and note. The descriptive tables,
+  [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md), and
+  [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  used to print their title and headers in the language in force when
+  they were printed.
+
+- [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
+  names its measure column after the measure when a single one is shown,
+  “φ” for instance, where it read “Effect size”.
+
+- When the p-values of several families are adjusted (coefficients, AME,
+  RMST, risk difference), the note names the families in one sentence.
+
+- The note of
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  defines an abbreviation only when the table shows it.
+
+- In French, a semicolon separates a statistic from the p-value or the
+  interval that follows it, “χ²(1) = 0,2 ; p = 0,659”, and the note
+  writes the horizon of an RMST with the decimal comma.
+
+#### Rich outputs
+
+- The flextable and Word tables of
+  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  take their font and size from
+  [`flextable::set_flextable_defaults()`](https://davidgohel.github.io/flextable/reference/set_flextable_defaults.html),
+  as the descriptive tables did. They were set in Calibri, with a
+  smaller note.
+
+- A Word table takes its alignment from
+  `flextable::set_flextable_defaults(table_align = )`, centered by
+  default, and its caption is aligned with it. The table was always
+  centered and its caption flush left.
+
+- In the rich outputs, the numbers of a column line up exactly on the
+  decimal mark, in any font. gt and tinytable fill a shorter number with
+  invisible characters set outside its parentheses and brackets, and
+  Word uses a decimal tab stop. The descriptive tables follow the same
+  rule.
+
+- A column label of one line sits on the bottom row of a two-row header
+  in every output, Excel and the clipboard included.
+
+- Significance markers made of letters, as under
+  `stars = c(a = 0.001, b = 0.01)`, are superscripts in gt, tinytable,
+  flextable, and Word, in the cells and in the note.
+
 #### Input checks
 
 - `excel_sheet` must be a single string that Excel accepts as a sheet
@@ -427,9 +482,8 @@ averaged over its random effects.
   required versions. Such a version used to fail later, inside that
   package. An outdated survey raised `spicy_unsupported`.
 
-- tinytable outputs need tinytable 0.17.0 or later. The Word output of
-  [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-  needs flextable 0.9.1, and the Excel file of
+- tinytable outputs need tinytable 0.17.0 or later. The flextable and
+  Word outputs need flextable 0.9.10, and the Excel file of
   [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
   needs openxlsx2 1.1.
 
@@ -471,8 +525,9 @@ output may still change.
 
 - New
   [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
-  stacks tables as the panels of one table and merges their notes. The
-  panels are regression tables, or the tables of
+  stacks tables as the panels of one table. Its note gives the sentences
+  the panels share once, then one line per panel. The panels are
+  regression tables, or the tables of
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
   and their survey twins for a descriptive “Table 1”. A stack holds one
@@ -499,6 +554,16 @@ output may still change.
   gains `df`, the reference distribution of its Wald tests: `Inf` for
   the normal, a number of degrees of freedom, `"clusters"` for G - 1, or
   `"residual"`. The note names it.
+
+- `show_fit_stats = "sigma"` covers
+  [`lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
+  [`iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html),
+  and [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) models.
+
+- [`glance()`](https://generics.r-lib.org/reference/glance.html) of a
+  regression table returns every fit statistic the table can show, one
+  `n.groups.<factor>` column per grouping factor and, under
+  `nested = TRUE`, the change statistics.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `ame_type`: the average slope of a continuous predictor
@@ -672,6 +737,10 @@ output may still change.
   to the output.
 
 - [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
+  gains `source_place`: `"last"` sets the source of the data
+  (`note_source`) on a line of its own at the end of the note.
+
+- [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   gains `big_mark`, a thousands separator for the numbers of four digits
   or more (“7,846”); `sample_size`, which moves the sample size from the
   note to the column headers of the groups, or drops it; and
@@ -747,7 +816,9 @@ output may still change.
   where “250000000” read “2e+08”.
 
 - A console table wider than the console breaks between groups of
-  columns or models and repeats the block headers in each panel.
+  columns or models and repeats the block headers in each panel. A group
+  that does not fit alone breaks between its own groups first, and the
+  two limits of a confidence interval stay together.
 
 - A table with a β, η², or χ² column no longer warns “unable to
   translate” in a locale that is not UTF-8.
@@ -767,6 +838,19 @@ output may still change.
 
 - In French, the Word caption reads “Tableau 1 :”.
 
+- In a Quarto document, an `output = "flextable"` table without
+  `tbl-cap` shows its title above the table in Word, Typst, and PDF.
+
+- In a Word document knitted with Quarto, a `"flextable"` table with a
+  caption or a label no longer gives a file that Word refuses to open.
+
+- A console table knitted to PDF draws its rules with ASCII characters,
+  spells out the Greek letters, “\<=”, and “\>=” that the monospaced
+  font lacks, and wraps its note at the width of the table.
+
+- In LaTeX, the note of a tinytable or gt table is set flush left,
+  without hyphenation.
+
 - `output = "tinytable"` writes no caption for a table without a title,
   where it wrote an empty one.
 
@@ -785,9 +869,9 @@ output may still change.
   flextable’s style sheet: its cells no longer take the font size and
   line height of the page, which ran a table off its slide.
 
-- A flextable table knitted to PDF compiles with pdflatex: the figure
-  space of the decimal alignment, the minus sign, and the narrow
-  no-break space are written as in the gt and tinytable outputs.
+- A flextable table knitted to PDF compiles with pdflatex, and sets a
+  negative number with the minus sign of the table’s font, as wide as a
+  digit.
 
 - In Typst, a tinytable table wider than the page wraps its label column
   first and never sets a column narrower than its numbers. The note
@@ -811,6 +895,10 @@ output may still change.
   [`gt::as_raw_html()`](https://gt.rstudio.com/reference/as_raw_html.html).
   They rule off the blocks of a regression table.
 
+- A gt table knitted to Typst indents its factor levels, and no longer
+  breaks a cell such as “g = 0.02” or a short label of a wide
+  descriptive table.
+
 - The Word table of
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   uses a fixed layout, so that LibreOffice places “95% CI” over its two
@@ -827,6 +915,16 @@ output may still change.
   `<.001`.
 
 #### Descriptive tables
+
+- [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
+  no longer names in its note a variable that `levels_keep` leaves
+  without any level.
+
+- The survey tables find a weight column whose name is not syntactic.
+
+- [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
+  accepts `model = "All"` under a renamed margin, and its error lists
+  the label the header shows.
 
 - [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
   accepts columns taken by position, as in `cross_tab(d[, 2], d[, 1])`,
@@ -886,6 +984,25 @@ output may still change.
 
 #### Regression tables
 
+- The random-effect LR test of a log-binomial or inverse-link
+  `glmmTMB()` model is computed, where its row was dropped with a
+  warning.
+
+- A `labels` key for an interaction that matches no row warns, where it
+  was ignored.
+
+- Interactions with an rms
+  [`rcs()`](https://rdrr.io/pkg/rms/man/rms.trans.html) spline or a
+  fixest [`i()`](https://lrberge.github.io/fixest/reference/i.html) term
+  are grouped under a header, as
+  [`lm()`](https://rdrr.io/r/stats/lm.html) interactions are, and their
+  `labels` key names it.
+  [`tidy()`](https://generics.r-lib.org/reference/tidy.html) keeps the
+  engine’s term names.
+
+- The notes no longer write a name between backticks, which LaTeX
+  printed as an opening quote.
+
 - A model that did not converge is disclosed for every class whose
   fitted object records it, among them
   [`glm()`](https://rdrr.io/r/stats/glm.html),
@@ -894,7 +1011,11 @@ output may still change.
   [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and
   [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html): a note under the
   table and a `spicy_nonconvergence` warning. Only `glmmTMB()` models
-  had them.
+  had them. The warning names the control argument that raises the
+  budget of the class, and the note says the fit statistics are computed
+  at the stopping point. For `glmmTMB()`, it reads the optimizer’s codes
+  9 and 10 as “function evaluation limit reached” and “iteration limit
+  reached”.
 
 - The note gives the rows each model removed for a missing value: “Rows
   with missing values removed: 12.”
@@ -1147,9 +1268,9 @@ output may still change.
   fitted with `subset =`. They were refused.
 
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model with
-  frequency weights is refused under a cluster-robust `vcov` with its
-  reason and what to do, where the message named a wrong length of
-  `cluster`. A `cluster` vector given with a
+  frequency weights gets the cluster-robust variance of the expanded
+  data, one row per observation, where the message named a wrong length
+  of `cluster`. A `cluster` vector given with a
   [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) model is
   ignored with a warning, as for the other survey-design fits.
 

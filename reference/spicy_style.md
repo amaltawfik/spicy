@@ -33,6 +33,7 @@ spicy_style(
   note_label = NULL,
   abbreviations = NULL,
   sample_size = NULL,
+  source_place = NULL,
   minus_sign = NULL,
   big_mark = NULL,
   punct_space = NULL,
@@ -187,6 +188,20 @@ spicy_style_names()
   `"jama"` and `"lancet"` themes set `"header"`;
   `spicy_style("jama", sample_size = "note")` restores the note.
 
+- source_place:
+
+  Where the note gives the source of the data, the sentences of
+  `note_source`. `"inline"` (the default) makes them the last sentence
+  of the general note, after the abbreviations (APA Manual 7, section
+  7.14). `"last"` sets them on a line of their own, the last of the
+  note, after the legend of the stars and without the lead-in "Note.":
+  the source line at the bottom of a table of the official statistics
+  (UNECE, *Making Data Meaningful*, part 2, 2009, p. 18). The sentences
+  are printed as typed: write the word that opens them, "Source:" for
+  instance. It applies to every table that takes `note_source` and to a
+  [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md),
+  whose panels must share it. No theme sets it.
+
 - minus_sign:
 
   The sign of a negative number in the outputs that are printed:
@@ -339,7 +354,12 @@ French edition 2022, point 6.5, p. 110,
 Système international d'unités*, 9th edition, 2019, section 5.4.4, p.
 38, `https://www.bipm.org/documents/20126/41483022/SI-Brochure-9.pdf`).
 `"en"` brings no locale, and nothing changes for anyone who sets no
-language. The locale reaches the exploration pair as well:
+language. A table keeps the language in force when it is built: printed
+later under another language, its title, headers, cells and note stay in
+the language it was built in, in the console as in the rich outputs
+knitted later and the exports of
+[`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md).
+The locale reaches the exploration pair as well:
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) and
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
 have no style layer, so the language sets the DEFAULT of their
@@ -393,6 +413,15 @@ Encoded:
   2 digits past the decimal point, regardless of statistical
   significance. For values lower than .01, present the P value to 3
   digits. Express any values lower than .001 as P\<.001."
+
+- the leading zero dropped on p-values only: an association measure, its
+  interval and the probability of direction keep it
+  (`0.21 [0.15, 0.27]`). This is the rule of the *AMA Manual of Style*,
+  11th edition (2020), section 18.7.1, p. 971: "Place a zero before the
+  decimal point in numbers less than 1, except when expressing the 3
+  values related to probability: P, \\\alpha\\, and \\\beta\\" (its
+  example for another statistic: "But: \\\kappa\\ = 0.87"). The rule
+  holds under a comma: P = ,16 in French.
 
 - no lead-in word before the note under the table (`note_label = ""`) –
   the *AMA Manual of Style*, 11th edition (2020), section 4.1.4.10,
@@ -649,6 +678,9 @@ Authors and Editors* (11th ed.). Oxford University Press.
 American Psychological Association. (2020). *Publication manual of the
 American Psychological Association* (7th ed.).
 [doi:10.1037/0000165-000](https://doi.org/10.1037/0000165-000)
+
+United Nations Economic Commission for Europe. (2009). *Making data
+meaningful, part 2: A guide to presenting statistics*. United Nations.
 
 University of Chicago Press. (2024). *The Chicago Manual of Style* (18th
 ed.). University of Chicago Press.

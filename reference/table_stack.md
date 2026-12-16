@@ -96,8 +96,10 @@ table_stack(
 - note_source:
 
   The source of the data, the last sentence of the general note, after
-  the sources of the panels. [`I()`](https://rdrr.io/r/base/AsIs.html)
-  as for `note`.
+  the source every panel gives (the source of one panel alone stays on
+  the line of that panel), or on a line of its own under
+  `spicy_style(source_place = "last")`.
+  [`I()`](https://rdrr.io/r/base/AsIs.html) as for `note`.
 
 - output:
 
@@ -174,10 +176,11 @@ table_stack(
 
   File path for `output = "word"`, ending in `".docx"`, in a directory
   that exists. Default `NULL` (required when `output = "word"`). The
-  Word table inherits the flextable styling (Calibri font, APA borders,
-  decimal-aligned numerics) and adds Word-specific features: an
-  auto-numbered caption ("Table 1: ...", "Table 2: ...") via Word's
-  `SEQ` field so multiple
+  Word table inherits the flextable styling (the font of
+  [`flextable::set_flextable_defaults()`](https://davidgohel.github.io/flextable/reference/set_flextable_defaults.html),
+  APA borders, decimal-aligned numerics) and adds Word-specific
+  features: an auto-numbered caption ("Table 1: ...", "Table 2: ...")
+  via Word's `SEQ` field so multiple
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   calls in one document number consecutively; a re-printed header row on
   each page break; row split prevention so a single coefficient row
@@ -336,21 +339,23 @@ regression." (in another language, a type without a translation gives
 each panel its own sentence, as below), and "Std. errors: classical
 (OLS)." or one estimator per panel. So is an adjustment of the p-values
 ("P-values adjusted within each model ..."). Any other sentence that
-every panel carries is printed once, first; one that only some panels
-carry follows, opening with their labels ("Women, Men: ..."), panel
-after panel. The abbreviations are defined once. The legend of the stars
-is printed once, and when panels have different legends, each opens with
-the labels of its panels. A panel built with `note = FALSE` contributes
-no sentence, and one built with a typed `note` contributes that note.
+every panel carries is printed once, in the general note, with the
+definitions of the abbreviations. The sentences of a panel that not
+every panel carries follow, on a line of the panel opened by its label,
+written once ("Women: rows with missing values removed: 18."), panel
+after panel. The legend of the stars is printed once, and when panels
+have different legends, each opens with the labels of its panels. A
+panel built with `note = FALSE` contributes no sentence, and one built
+with a typed `note` contributes that note, on its line.
 
 The notes of descriptive panels merge the same way: a sentence every
-panel carries ("N = 1200.") is printed once, the others open with the
-labels of their panels. Each table adjusts its p-values within its own
-family of tests, and the stack says so: when every panel with p-values
-adjusted them by one method, one sentence gives the method and the
-number of tests in each panel ("P-values adjusted within each panel for
-2 tests (Holm method)."); otherwise each panel keeps its own sentence.
-No adjustment spans the panels.
+panel carries ("N = 1200.") is printed once, the others go on the line
+of their panel. Each table adjusts its p-values within its own family of
+tests, and the stack says so: when every panel with p-values adjusted
+them by one method, one sentence gives the method and the number of
+tests in each panel ("P-values adjusted within each panel for 2 tests
+(Holm method)."); otherwise each panel keeps its own sentence. No
+adjustment spans the panels.
 
 ## Compatibility
 
@@ -440,7 +445,9 @@ table_stack(
 #>  R²          │   0.02                              
 #>  Adj. R²     │   0.02                              
 #> 
-#> Note. Linear regression models. Women: rows with missing values removed: 18. Men: rows with missing values removed: 19. Std. errors: classical (OLS). CI = confidence interval.
+#> Note. Linear regression models. Std. errors: classical (OLS). CI = confidence interval.
+#> Women: rows with missing values removed: 18.
+#> Men: rows with missing values removed: 19.
 
 # Panels with their own columns: the second opens with its header.
 fit_bmi <- lm(bmi ~ age + sex, data = sochealth)
@@ -477,7 +484,9 @@ table_stack(
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1457.7                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. Dentist: coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Dentist: The (Intercept) row estimates the baseline odds. BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. CI = confidence interval; AIC = Akaike information criterion.
+#> BMI: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).
+#> Dentist: logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Std. errors: classical (Fisher information).
 
 # One panel per model.
 table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
@@ -509,7 +518,9 @@ table_regression(list(BMI = fit_bmi, Dentist = fit_dentist),
 #>  R² (McFadden)   │    0.00                              
 #>  AIC             │ 1457.7                               
 #> 
-#> Note. BMI: linear regression; Dentist: logistic regression. BMI: rows with missing values removed: 12. Std. errors: BMI: classical (OLS), Dentist: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. CI = confidence interval; AIC = Akaike information criterion.
+#> BMI: linear regression. Rows with missing values removed: 12. Std. errors: classical (OLS).
+#> Dentist: logistic regression. Std. errors: classical (Fisher information).
 
 # A descriptive "Table 1": categorical and continuous variables by sex.
 table_stack(
@@ -551,5 +562,7 @@ table_stack(
 #>  age            │   75.00    48.20    50.55    620    .780 
 #>                 │   75.00    47.96    50.32    580         
 #> 
-#> Note. N = 1200: Female (n = 620), Male (n = 580). Categorical: Percentages are column percentages. Categorical: p-value: Pearson chi-squared test. Continuous: p-value: Welch t-test. CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Note. N = 1200: Female (n = 620), Male (n = 580). CI = confidence interval of the mean; LL = lower limit; UL = upper limit.
+#> Categorical: Percentages are column percentages. P-value: Pearson chi-squared test.
+#> Continuous: p-value: Welch t-test.
 ```

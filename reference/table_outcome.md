@@ -302,16 +302,17 @@ table_outcome(
 
   - `"decimal"` (default): align numeric columns on the decimal mark,
     the standard scientific-publication convention used by SPSS, SAS,
-    and LaTeX `siunitx`. Numeric cells are pre-padded with figure-spaces
-    (U+2007, digit-width) so every string in a column has the same width
-    with the decimal mark at the same internal position; centering those
-    uniform-width strings then stacks the decimal points vertically. The
-    same pad-then-center strategy is applied on every rendering engine
-    (`gt`, `tinytable`, `flextable`, `word`, ASCII print) for a
-    homogeneous rendering, matching
+    and LaTeX `siunitx`. Numeric cells are padded to one width with the
+    decimal mark at the same place, then centered. The console pads with
+    figure spaces (U+2007, digit-width). `gt` and `tinytable` (HTML,
+    LaTeX, Typst) pad with an invisible copy of the missing characters,
+    outside parentheses and brackets, so the marks line up in any font;
+    `flextable` pads with figure spaces; `word` sets each column on a
+    decimal tab stop, a cell of several statistics flush left. The rule
+    is that of
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-    and
-    [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md).
+    and of the panels of
+    [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md).
     The `clipboard` output is delimited text meant to be parsed rather
     than read at a fixed width, so its cells travel unpadded (a padded
     number pastes as text next to an unpadded number).
@@ -379,9 +380,10 @@ table_outcome(
   before it and no period after it. It closes the general note, after
   the definitions of the abbreviations and before the legend of the
   stars, in every output and in `attr(x, "note")`. With a string in
-  `note`, it follows that string and the sentences of `note_add`. An
-  `NA` or an empty string is an error, and so is `note_source` with
-  `note = FALSE`.
+  `note`, it follows that string and the sentences of `note_add`.
+  `spicy_style(source_place = "last")` sets it on a line of its own
+  instead, the last of the note. An `NA` or an empty string is an error,
+  and so is `note_source` with `note = FALSE`.
 
 - output:
 

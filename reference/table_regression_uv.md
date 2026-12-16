@@ -244,9 +244,10 @@ table_regression_uv(
   before it and no period after it. It closes the general note, after
   the definitions of the abbreviations and before the legend of the
   stars, in every output and in `attr(x, "note")`. With a string in
-  `note`, it follows that string and the sentences of `note_add`. An
-  `NA` or an empty string is an error, and so is `note_source` with
-  `note = FALSE`.
+  `note`, it follows that string and the sentences of `note_add`.
+  `spicy_style(source_place = "last")` sets it on a line of its own
+  instead, the last of the note. An `NA` or an empty string is an error,
+  and so is `note_source` with `note = FALSE`.
 
 ## Value
 
@@ -421,7 +422,7 @@ table_regression_uv(
 #>  R² (McFadden)   │    0.02                      
 #>  AIC             │ 1200.9                       
 #> 
-#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: rows with missing values removed: 25. Std. errors: classical (Fisher information). Ordered factor `education`: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: rows with missing values removed: 25. Std. errors: classical (Fisher information). Ordered factor education: polynomial trends (.L = linear, .Q = quadratic). CI = confidence interval; AIC = Akaike information criterion.
 
 # Linear screen with the share of variance each predictor
 # explains on its own (the multivariable model reports its own

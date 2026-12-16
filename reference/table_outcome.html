@@ -376,20 +376,19 @@ output</em> in <a href="spicy-package.html">spicy-package</a>).</p></dd>
 <dd><p>Horizontal alignment of numeric columns in the printed
 ASCII table and in the <code>tinytable</code>, <code>gt</code>, <code>flextable</code>, <code>word</code>,
 <code>excel</code>, and <code>clipboard</code> outputs. The first column (<code>Variable</code>) and
-<code>Group</code> (when present) are always left-aligned. One of:</p><ul><li><p><code>"decimal"</code> (default): align numeric columns on the decimal
-mark, the standard scientific-publication convention used by
-SPSS, SAS, and LaTeX <code>siunitx</code>. Numeric cells are pre-padded
-with figure-spaces (U+2007, digit-width) so every string in a
-column has the same width with the decimal mark at the same
-internal position; centering those uniform-width strings then
-stacks the decimal points vertically. The same pad-then-center
-strategy is applied on every rendering engine (<code>gt</code>,
-<code>tinytable</code>, <code>flextable</code>, <code>word</code>, ASCII print) for a
-homogeneous rendering, matching <code><a href="table_regression.html">table_regression()</a></code> and
-<code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>. The <code>clipboard</code> output is delimited
-text meant to be parsed rather than read at a fixed width, so
-its cells travel unpadded (a padded number pastes as text
-next to an unpadded number).</p></li>
+<code>Group</code> (when present) are always left-aligned. One of:</p><ul><li><p><code>"decimal"</code> (default): align numeric columns on the decimal mark, the
+standard scientific-publication convention used by SPSS, SAS, and
+LaTeX <code>siunitx</code>. Numeric cells are padded to one width with the
+decimal mark at the same place, then centered. The console pads with
+figure spaces (U+2007, digit-width). <code>gt</code> and <code>tinytable</code> (HTML,
+LaTeX, Typst) pad with an invisible copy of the missing characters,
+outside parentheses and brackets, so the marks line up in any font;
+<code>flextable</code> pads with figure spaces; <code>word</code> sets each column on a
+decimal tab stop, a cell of several statistics flush left. The rule is
+that of <code><a href="table_regression.html">table_regression()</a></code> and of the panels of <code><a href="table_stack.html">table_stack()</a></code>. The
+<code>clipboard</code> output is delimited text meant to be parsed rather than
+read at a fixed width, so its cells travel unpadded (a padded number
+pastes as text next to an unpadded number).</p></li>
 <li><p><code>"center"</code>: center-align all numeric columns.</p></li>
 <li><p><code>"right"</code>: right-align all numeric columns.</p></li>
 </ul><p><code>"center"</code> and <code>"right"</code> reach the <code>excel</code> output too. <code>"decimal"</code>
@@ -445,8 +444,9 @@ with no word added before it and no period after it. It closes the
 general note, after the definitions of the abbreviations and before
 the legend of the stars, in every output and in <code>attr(x, "note")</code>.
 With a string in <code>note</code>, it follows that string and the sentences of
-<code>note_add</code>. An <code>NA</code> or an empty string is an error, and so is
-<code>note_source</code> with <code>note = FALSE</code>.</p></dd>
+<code>note_add</code>. <code>spicy_style(source_place = "last")</code> sets it on a line of
+its own instead, the last of the note. An <code>NA</code> or an empty string is
+an error, and so is <code>note_source</code> with <code>note = FALSE</code>.</p></dd>
 
 
 <dt id="arg-output">output<a class="anchor" aria-label="anchor" href="#arg-output"></a></dt>

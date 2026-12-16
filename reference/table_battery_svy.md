@@ -338,9 +338,10 @@ table_battery_svy(
   before it and no period after it. It closes the general note, after
   the definitions of the abbreviations and before the legend of the
   stars, in every output and in `attr(x, "note")`. With a string in
-  `note`, it follows that string and the sentences of `note_add`. An
-  `NA` or an empty string is an error, and so is `note_source` with
-  `note = FALSE`.
+  `note`, it follows that string and the sentences of `note_add`.
+  `spicy_style(source_place = "last")` sets it on a line of its own
+  instead, the last of the note. An `NA` or an empty string is an error,
+  and so is `note_source` with `note = FALSE`.
 
 - output:
 
@@ -363,6 +364,9 @@ table_battery_svy(
   - `"clipboard"` (requires `clipr`)
 
   - `"word"` (requires `flextable` and `officer`)
+
+  gt's Word output does not keep the layout of the table: for a `.docx`,
+  use `"word"`, or `"flextable"` in a document knitted to Word.
 
 - excel_path:
 
@@ -584,6 +588,14 @@ as 2.67499999999999982 and prints as `2.67` under either rule.
 American Psychological Association. (2020). *Publication manual of the
 American Psychological Association* (7th ed.).
 [doi:10.1037/0000165-000](https://doi.org/10.1037/0000165-000)
+
+Lumley, T. (2004). Analysis of complex survey samples. *Journal of
+Statistical Software*, 9(8), 1-19.
+[doi:10.18637/jss.v009.i08](https://doi.org/10.18637/jss.v009.i08)
+
+Lumley, T. (2010). *Complex surveys: A guide to analysis using R*.
+Wiley.
+[doi:10.1002/9780470580066](https://doi.org/10.1002/9780470580066)
 
 ## See also
 
