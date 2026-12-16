@@ -107,8 +107,9 @@ spicy's `rmst` and `risk_diff` columns give covariate-adjusted
 differences in restricted mean survival time (RMST) and in cumulative
 incidence, by g-computation. A reader can act on these absolute,
 time-anchored quantities. They are available for `coxph()` and
-`survreg()` fits, in single tables and in the univariable screen of
-`table_regression_uv()`. `flexsurvreg()` fits refuse them.
+`survreg()` fits in a single table, and for `coxph()` in the
+univariable screen of `table_regression_uv()`. `flexsurvreg()` fits
+refuse them.
 
 And when you fit something the guide does not cover: if the class is
 supported, the registry below renders it; if it is not, spicy
