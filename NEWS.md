@@ -163,10 +163,11 @@ effects.
   * A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
 
-* The AME of a predictor that enters the model through a threshold, as
-  in `I(x <= 120)` or `cut(x, 3)`, is left empty under
-  `ame_type = "slope"`, with a note and a warning: the prediction jumps
-  there, and an average slope does not summarize a jump.
+* A predictor that enters the model only through a threshold, as in
+  `I(x <= 120)`, `cut(x, 3)`, or `findInterval()`, has no AME row under
+  `ame_type = "slope"`: the prediction jumps there, and an average slope
+  does not summarize a jump. A predictor that also enters the model
+  another way keeps an empty AME, with a note and a warning.
   `ame_type = "unit"` gives the effect of one more unit.
 
 ### Regression tables: rows and machine outputs
@@ -349,6 +350,13 @@ output may still change.
 * `table_regression()` gains `df`, the reference distribution of its
   Wald tests: `Inf` for the normal, a number of degrees of freedom,
   `"clusters"` for G - 1, or `"residual"`. The note names it.
+
+* `show_fit_stats = "sigma"` covers `lm_robust()`, `iv_robust()`, and
+  `ivreg()` models.
+
+* `glance()` of a regression table returns every fit statistic the
+  table can show, one `n.groups.<factor>` column per grouping factor
+  and, under `nested = TRUE`, the change statistics.
 
 * `table_regression()` gains `ame_type`: the average slope of a
   continuous predictor (`"slope"`, default), or the average change in
@@ -677,13 +685,22 @@ output may still change.
 * A `labels` key for an interaction that matches no row warns, where it
   was ignored.
 
+* Interactions with an rms `rcs()` spline or a fixest `i()` term are
+  grouped under a header, as `lm()` interactions are, and their
+  `labels` key names it. `tidy()` keeps the engine's term names.
+
 * The notes no longer write a name between backticks, which LaTeX
   printed as an opening quote.
 
 * A model that did not converge is disclosed for every class whose
   fitted object records it, among them `glm()`, `polr()`, `multinom()`,
   `clm()`, `lmer()` and `gam()`: a note under the table and a
-  `spicy_nonconvergence` warning. Only `glmmTMB()` models had them.
+  `spicy_nonconvergence` warning. Only `glmmTMB()` models had them. The
+  warning names the control argument that raises the budget of the
+  class, and the note says the fit statistics are computed at the
+  stopping point. For `glmmTMB()`, it reads the optimizer's codes 9 and
+  10 as "function evaluation limit reached" and "iteration limit
+  reached".
 
 * The note gives the rows each model removed for a missing value: "Rows
   with missing values removed: 12."
@@ -867,8 +884,8 @@ output may still change.
 * The RMST and risk-difference columns work for a `coxph()` or
   `survreg()` model fitted with `subset =`. They were refused.
 
-* A `polr()` model with frequency weights is refused under a
-  cluster-robust `vcov` with its reason and what to do, where the
+* A `polr()` model with frequency weights gets the cluster-robust
+  variance of the expanded data, one row per observation, where the
   message named a wrong length of `cluster`. A `cluster` vector given
   with a `svyolr()` model is ignored with a warning, as for the other
   survey-design fits.
