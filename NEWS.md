@@ -682,6 +682,10 @@ output may still change.
   deck, and an R Markdown `html_document`, and under `gt::gtsave()` and
   `gt::as_raw_html()`. They rule off the blocks of a regression table.
 
+* A gt table knitted to Typst indents its factor levels, and no longer
+  breaks a cell such as "g = 0.02" or a short label of a wide
+  descriptive table.
+
 * The Word table of `table_regression()` uses a fixed layout, so that
   LibreOffice places "95% CI" over its two columns.
 
