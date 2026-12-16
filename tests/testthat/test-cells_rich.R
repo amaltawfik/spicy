@@ -404,3 +404,49 @@ test_that("the delimiters of a cell move its phantoms at the edges too", {
   expect_identical(nchar(spicy:::.cell_marks_flat(out)), nchar(x))
   expect_true(spicy:::.cell_marks_has(out[[2L]]))
 })
+
+test_that("a cell of an estimate, its standard error and its interval keeps each delimiter against its number", {
+  skip_on_cran()
+  skip_if_not_installed("flextable")
+  mt <- transform(mtcars, wt_k = wt / 100)
+  fit <- lm(mpg ~ wt_k + hp, data = mt)
+  ft <- table_regression(
+    fit,
+    se_layout = "inline",
+    ci_layout = "inline",
+    output = "flextable"
+  )
+  cells <- gsub("\u2212", "-", attr(ft, "spicy_cells")$marked$B[1:3])
+  # The widest cell, "-387.78 (63.27) [-517.19, -258.37]", has no phantom.
+  # In the cell of the intercept, the phantom in the parenthesis goes
+  # before it, and the interval after it moves its own phantoms out of
+  # its brackets.
+  expect_identical(
+    cells[[1L]],
+    paste0(
+      ph_open,
+      "-3",
+      ph_close,
+      "37.23",
+      fig,
+      ph_open,
+      "6",
+      ph_close,
+      "(1.60)",
+      fig,
+      ph_open,
+      "-5",
+      ph_close,
+      "[33.96, 40.50]",
+      ph_open,
+      "-2",
+      ph_close
+    )
+  )
+  expect_false(spicy:::.cell_marks_has(cells[[2L]]))
+  # Every cell keeps the width of the widest.
+  expect_identical(
+    nchar(spicy:::.cell_marks_flat(cells)),
+    rep(nchar(cells[[2L]]), 3L)
+  )
+})

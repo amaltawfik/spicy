@@ -1073,60 +1073,31 @@ table_stack <- function(
       paste(c(own, raw), collapse = " ")
     )
   }
-  # The legends of the stars (`merge_kind()`), when they differ: each
-  # opens with the labels of its panels. A list with the sentences of each
-  # panel (NULL for a panel that contributes none). The sentences every panel carries come first;
-  # then the others, each opening with the labels of its panels, in the
-  # order of the first panel that carries it. A panel built with
-  # `note = FALSE` carries none: the sentences of the others keep their
-  # labels. After a label, a sentence spicy wrote goes on in lower case, as
-  # side by side, unless it opens with a label of its panels
-  # (`.case_after_label()`); a sentence the user typed (`lower = FALSE`)
-  # keeps its case. With `positional`, a sentence first takes its place in
-  # the panels' own paragraph (the inference sentence before the
-  # random-effects sentence, as in each panel), the rule above deciding
-  # among sentences of the same place.
-  merge_kind <- function(by_panel, lower = TRUE, positional = FALSE) {
+  # The legends of the stars when they differ: `by_panel` holds the legend
+  # of each panel, NULL for a panel without one or built with
+  # `note = FALSE` (a panel carries one legend at most,
+  # `build_stars_footer_block()`). Each legend opens with the labels of the
+  # panels that carry it, in the order of the first of them, and goes on
+  # in lower case after the label, as side by side, unless it opens with a
+  # label of its panels (`.case_after_label()`).
+  merge_kind <- function(by_panel) {
     s <- unique(unlist(by_panel[live], use.names = FALSE))
-    if (!length(s)) {
-      return(character(0))
-    }
     has <- lapply(s, function(x) {
       live & vapply(by_panel, function(b) x %in% b, logical(1))
     })
-    shared <- vapply(has, all, logical(1))
     first <- vapply(has, function(h) which(h)[[1L]], integer(1))
-    pos <- if (positional) {
-      vapply(
-        s,
-        function(x) {
-          min(unlist(lapply(by_panel[live], match, x = x)), na.rm = TRUE)
-        },
-        numeric(1)
-      )
-    } else {
-      numeric(length(s))
-    }
     vapply(
-      order(pos, !shared, ifelse(shared, 0L, first)),
+      order(first),
       function(i) {
-        if (shared[[i]]) {
-          s[[i]]
-        } else {
-          spicy_fmt(
-            "note_model_line",
-            paste(panel_labels[has[[i]]], collapse = sep),
-            if (lower) {
-              .case_after_label(
-                s[[i]],
-                unlist(lapply(parts[has[[i]]], `[[`, "heads")),
-                headers = unlist(lapply(parts[has[[i]]], `[[`, "headers"))
-              )
-            } else {
-              s[[i]]
-            }
+        spicy_fmt(
+          "note_model_line",
+          paste(panel_labels[has[[i]]], collapse = sep),
+          .case_after_label(
+            s[[i]],
+            unlist(lapply(parts[has[[i]]], `[[`, "heads")),
+            headers = unlist(lapply(parts[has[[i]]], `[[`, "headers"))
           )
-        }
+        )
       },
       character(1)
     )

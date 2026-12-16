@@ -241,8 +241,10 @@
     x <- stats::model.matrix(fit)
     td <- .type3_terms_data(fit)
     k <- match(term_label, attr(td$terms, "term.labels"))
+    # Defensive: .check_partial_type() refuses a fit with an aliased
+    # coefficient under Type III before any frame is built.
     if (anyNA(b)) {
-      return(NULL)
+      return(NULL) # nocov
     }
     if (is.na(k)) {
       return(.type3_unbuilt)

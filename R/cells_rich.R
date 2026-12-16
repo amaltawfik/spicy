@@ -750,27 +750,18 @@
 }
 
 # A paragraph of flextable from a text whose superscripts are marked (3
-# and 4): a chunk for each run, the marked runs as superscripts; `props`
-# the text properties of every chunk (`officer::fp_text()`), NULL for
-# those of the cell.
-.spicy_ft_sup_paragraph <- function(text, props = NULL) {
+# and 4): a chunk for each run, the marked runs as superscripts, every
+# chunk in the text properties of the cell.
+.spicy_ft_sup_paragraph <- function(text) {
   up <- .cell_mark(3L)
   down <- .cell_mark(4L)
   pat <- paste0(up, "[^", down, "]*", down, "|[^", up, down, "]+")
   bits <- regmatches(text, gregexpr(pat, text, perl = TRUE))[[1L]]
   chunks <- lapply(bits, function(b) {
     if (startsWith(b, up)) {
-      sup <- substr(b, 2L, nchar(b) - 1L)
-      if (is.null(props)) {
-        flextable::as_sup(sup)
-      } else {
-        flextable::as_chunk(
-          sup,
-          props = stats::update(props, vertical.align = "superscript")
-        )
-      }
+      flextable::as_sup(substr(b, 2L, nchar(b) - 1L))
     } else {
-      flextable::as_chunk(b, props = props)
+      flextable::as_chunk(b)
     }
   })
   do.call(flextable::as_paragraph, chunks)
