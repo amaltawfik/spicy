@@ -47,7 +47,9 @@ tel quel (test au bit près).
 Balayage de `grep -n "BIC(" R/` : lm (logLik.lm écarte déjà les poids
 nuls), multinom (`nnet:::logLik.multinom` prend `nobs = sum(weights)`,
 égal des deux côtés), betareg, polr, clm, clmm, pscl, nls, rlm et lmrob
-sont égaux dans le balayage du test. rms et rq sont refusés. Les autres
+sont égaux dans le balayage du test. ols, lrm et rq sont refusés. Un Glm
+de rms prend le BIC de son jumeau glm sur le n du tableau (point 7). Les
+autres
 sites (`regression_frame_mgcv.R`, `_flexsurv_selection.R`,
 `_survival.R`, `_svyglm.R`) relèvent de classes dont le moteur compte
 les lignes (gam, selection) ou refuse les poids nuls (survie), ou dont
@@ -102,12 +104,24 @@ du cadre, avec le compte des lignes, la raison et le remède. Option
 écartée : recalculer SE et AIC sur les lignes positives, ce qui
 reviendrait à réécrire `summary.rq()` pour cinq méthodes de variance.
 
-### 7. rms (ols, lrm, Glm) refusés
+### 7. rms : ols et lrm refusés, Glm tabulé
 
 Même constat, exécuté avec rms appelé seul : coefficients égaux, mais
 n = 189, Model L.R. d'ols 7,016 au lieu de 6,719, BIC de lrm 451,73 au
 lieu de 451,60, SE de `robcov()` différentes de 4 à 30 %. Refus à
-l'entrée des trois cadres. `cph` refuse les poids nuls lui-même.
+l'entrée des cadres d'ols et de lrm. `cph` refuse les poids nuls
+lui-même.
+
+Un Glm était d'abord refusé avec eux. Mesuré à l'intégration des lots
+(carData::Mroz, 6 lignes de poids 0, binomiale et Poisson, code poussé) :
+il est le glm qu'il est aussi, et seuls n (753 au lieu de 747) et le BIC
+(975,695 au lieu de 975,663) comptaient ces lignes. Coefficients,
+erreurs types, pseudo-R², AIC, log-vraisemblance et déviance sont ceux
+du réajustement, comme sa matrice groupée et son AME (fiches des lots
+grappes et AME). Le refus est levé pour cette classe : `.rms_nobs()`
+compte les lignes de poids positif et le BIC passe par `.bic_on_n()`.
+L'indice `g` de `fit$stats` compte aussi ces lignes, mais le tableau ne
+le lit pas.
 
 ### 8. QIC et QICu d'un GEE
 
@@ -158,7 +172,8 @@ Fichier `tests/testthat/test-rows_zero_weights_counts.R` :
   lm_robust, iv_robust, feols, feglm, fepois, glmer (binomiale,
   Poisson), glmmTMB (gaussienne, Poisson, binomiale), geeglm
   independence (trois familles), clmm, polr, clm, multinom, zeroinfl et
-  hurdle Poisson, hurdle binomiale négative.
+  hurdle Poisson, hurdle binomiale négative, Glm de rms (binomiale,
+  Poisson, Gamma).
 - Le moteur compte ces lignes : lmer, gam, rlm `inv.var`, geeglm
   exchangeable, selection, zeroinfl binomiale négative. Pour ce dernier,
   le gradient de theta de `gradNegBin()` (pscl 1.5.9) somme son terme
@@ -166,8 +181,8 @@ Fichier `tests/testthat/test-rows_zero_weights_counts.R` :
   estimations diffèrent de 1e-3.
 - Refusé en amont : glmrob, tobit, coxph, survreg, cph, flexsurvreg,
   mmrm.
-- Refusé par spicy : rq, ols, lrm (binaire et ordinal), Glm, plm (tout
-  plm pondéré).
+- Refusé par spicy : rq, ols, lrm (binaire et ordinal), plm (tout plm
+  pondéré).
 - Hors case, rapporté : mlogit. `mlogit()` normalise les poids par
   `weights / mean(weights)` sur toutes les lignes, nulles comprises, et
   compte ces lignes dans `nobs()` et la vraisemblance : coefficients

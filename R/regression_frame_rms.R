@@ -266,7 +266,6 @@ as_regression_frame.Glm <- function(
   ...
 ) {
   .check_rms_available()
-  .refuse_rms_zero_weights(fit)
 
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = TRUE)
   # CR* -> rms::robcov() cluster sandwich (Wald z); a no-op for the default.
@@ -325,13 +324,17 @@ as_regression_frame.Glm <- function(
 
 # ---- Internal helpers -----------------------------------------------------
 
-# An ols, lrm or Glm fit with rows of prior weight 0. Its estimates are
+# An ols or lrm fit with rows of prior weight 0. Its estimates are
 # those of the fit without these rows, but rms counts them: n, the
 # statistics of `fit$stats` (Model L.R. of ols, g, gr, gp), the BIC and
 # the cluster sandwich of robcov() are those of a larger sample (ols
 # Model L.R. 7.016 against 6.719, lrm BIC 451.73 against 451.60 on
 # MASS::birthwt with 8 such rows, 2026-12-17). Refused, with the remedy.
-# cph refuses these weights itself.
+# cph refuses these weights itself. A Glm is tabulated: it is the glm
+# it also is, and only its n and its BIC counted these rows (753
+# against 747, BIC 975.695 against 975.663 on carData::Mroz with 6 such
+# rows); both are read over the rows of positive weight (.rms_nobs(),
+# .rms_fit_stats()).
 .refuse_rms_zero_weights <- function(fit) {
   n0 <- sum((fit$prior.weights %||% fit$weights) == 0, na.rm = TRUE)
   if (n0 == 0L) {
@@ -1173,8 +1176,8 @@ as_regression_frame.Glm <- function(
 
 
 # nobs for rms fits. fit$stats carries the sample count under "Obs"
-# (lrm / cph) or "n" (ols). Fall back to length(fit$residuals) for
-# Glm.
+# (lrm / cph) or "n" (ols). A Glm keeps neither: its rows are counted
+# as nobs() counts those of a glm, without the rows of prior weight 0.
 .rms_nobs <- function(fit, rms_class) {
   st <- fit$stats
   if (!is.null(st)) {
@@ -1184,7 +1187,8 @@ as_regression_frame.Glm <- function(
     if ("n" %in% names(st)) return(as.integer(st[["n"]]))
   }
   if (!is.null(fit$residuals)) {
-    return(length(fit$residuals))
+    pos <- .positive_weight_rows(fit$prior.weights)
+    return(if (is.null(pos)) length(fit$residuals) else sum(pos))
   }
   NA_integer_ # nocov
 }
@@ -1278,8 +1282,11 @@ as_regression_frame.Glm <- function(
   } else {
     # Glm: the pseudo-R2, AIC, BIC and log-likelihood of its glm twin,
     # computed on the glm it also is (rms's logLik() is -deviance / 2).
+    # n and the BIC leave out the rows of prior weight 0, as for a glm.
     fit_glm <- .rms_as_glm(fit)
     pr2 <- compute_pseudo_r2_glm(fit_glm)
+    n_fit <- .rms_nobs(fit, rms_class)
+    has_zero <- !is.null(.positive_weight_rows(fit$prior.weights))
     list(
       r_squared = NA_real_,
       adj_r_squared = NA_real_,
@@ -1289,7 +1296,10 @@ as_regression_frame.Glm <- function(
       pseudo_r2_tjur = pr2$tjur,
       r2_deviance = pr2$r2_deviance,
       aic = tryCatch(stats::AIC(fit_glm), error = function(e) NA_real_),
-      bic = tryCatch(stats::BIC(fit_glm), error = function(e) NA_real_),
+      bic = tryCatch(
+        .bic_on_n(fit_glm, if (has_zero) n_fit),
+        error = function(e) NA_real_
+      ),
       log_lik = tryCatch(
         as.numeric(stats::logLik(fit_glm)),
         error = function(e) {
@@ -1301,7 +1311,7 @@ as_regression_frame.Glm <- function(
         error = function(e) NA_real_
       ),
       sigma = NA_real_,
-      nobs = as.integer(length(fit$residuals) %||% NA_integer_)
+      nobs = as.integer(n_fit)
     )
   }
 }

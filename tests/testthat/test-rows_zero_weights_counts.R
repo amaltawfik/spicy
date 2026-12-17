@@ -193,6 +193,45 @@
       )
     }
   ),
+  # An rms Glm is the glm it also is: rms counts every row of the model
+  # frame, and n and the BIC are read over the rows of positive weight.
+  list(
+    name = "Glm binomial",
+    case = "equal",
+    pkgs = "rms",
+    tol = 1e-7,
+    fit = function(d) {
+      rms::Glm(
+        low ~ age * smoke + lwt,
+        family = binomial,
+        data = d,
+        weights = w
+      )
+    }
+  ),
+  list(
+    name = "Glm Poisson",
+    case = "equal",
+    pkgs = "rms",
+    tol = 1e-7,
+    fit = function(d) {
+      rms::Glm(ftv ~ age + smoke + lwt, family = poisson, data = d, weights = w)
+    }
+  ),
+  list(
+    name = "Glm Gamma",
+    case = "equal",
+    pkgs = "rms",
+    tol = 1e-7,
+    fit = function(d) {
+      rms::Glm(
+        bwt ~ age + smoke + lwt,
+        family = Gamma(link = "log"),
+        data = d,
+        weights = w
+      )
+    }
+  ),
   list(
     name = "negbin",
     case = "equal",
@@ -699,16 +738,6 @@
     msg = "An `lrm` fit with zero weights is not supported",
     fit = function(d) rms::lrm(ord ~ age + smoke + lwt, data = d, weights = w)
   ),
-  list(
-    name = "Glm",
-    case = "spicy",
-    pkgs = "rms",
-    class = "spicy_unsupported",
-    msg = "An `Glm` fit with zero weights is not supported",
-    fit = function(d) {
-      rms::Glm(ftv ~ age + smoke + lwt, family = poisson, data = d, weights = w)
-    }
-  ),
   # Every weighted plm is refused, zero weights or not.
   list(
     name = "plm",
@@ -956,7 +985,39 @@ test_that("zero weights: adjusted R2 of ivreg on nobs()", {
   expect_gt(abs(got - sm$adj.r.squared), 0.01)
 })
 
-test_that("zero weights: rq and rms refused, the estimates being those without the rows", {
+test_that("zero weights: n and BIC of an rms Glm on the rows of positive weight", {
+  skip_on_cran()
+  skip_if_not_installed("rms")
+  d <- .zw_data()
+  f <- rms::Glm(
+    ftv ~ age + smoke + lwt,
+    family = poisson,
+    data = d,
+    weights = w
+  )
+  # rms keeps every row of the model frame, the 12 of weight 0 included.
+  expect_identical(length(f$residuals), 189L)
+  fr <- as_regression_frame(f)
+  expect_identical(as.integer(fr$info$n_obs), 177L)
+  expect_identical(as.integer(fr$info$fit_stats$nobs), 177L)
+  # -2 logLik + 4 log(177), from glm() on the 177 rows of positive weight
+  # (stats alone, 2026-12-17); with log(189) the value is 874.5074426653.
+  expect_equal(fr$info$fit_stats$bic, 874.2450535354, tolerance = 1e-10)
+  # Without a weight of 0 the BIC is that of the glm twin, to the bit.
+  d1 <- d
+  d1$w[d1$w == 0] <- 1
+  f1 <- rms::Glm(
+    ftv ~ age + smoke + lwt,
+    family = poisson,
+    data = d1,
+    weights = w
+  )
+  g1 <- glm(ftv ~ age + smoke + lwt, family = poisson, data = d1, weights = w)
+  expect_identical(as_regression_frame(f1)$info$fit_stats$bic, stats::BIC(g1))
+  expect_identical(as.integer(as_regression_frame(f1)$info$n_obs), 189L)
+})
+
+test_that("zero weights: rq and ols refused, the estimates being those without the rows", {
   skip_on_cran()
   skip_if_not_installed("quantreg")
   skip_if_not_installed("rms")
