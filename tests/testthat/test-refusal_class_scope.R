@@ -396,3 +396,35 @@ test_that("r2 column: a fit outside the registry is told it has no R2", {
   expect_match(msg, "This class has no R\u00B2 in spicy", fixed = TRUE)
   expect_match(msg, "Drop the token.", fixed = TRUE)
 })
+
+# ---- Variance-explained tokens on glm fits ---------------------------------
+
+test_that("partial_eta2: two glm fits whose partial chi-square tests differ are told neither", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  ml <- glm(am ~ wt, data = mtcars, family = binomial)
+  br <- glm(
+    am ~ wt,
+    data = mtcars,
+    family = binomial,
+    method = brglm2::brglmFit
+  )
+  refusal <- function(models) {
+    rcs_msg(
+      table_regression(models, show_columns = c("b", "partial_eta2")),
+      "spicy_invalid_input"
+    )
+  }
+  # Alone, each fit is told the test its partial chi-square is.
+  expect_match(
+    refusal(ml),
+    "partial likelihood-ratio chi-square",
+    fixed = TRUE
+  )
+  expect_match(refusal(br), "partial Wald chi-square", fixed = TRUE)
+  # Side by side the column would hold both tests: the message names none.
+  both <- refusal(list(ml, br))
+  expect_match(both, "(Type-II partial chi-square;", fixed = TRUE)
+  expect_no_match(both, "Wald", fixed = TRUE)
+  expect_no_match(both, "likelihood-ratio", fixed = TRUE)
+})
