@@ -134,6 +134,18 @@ effects.
   maximize: its AIC and its McFadden and Nagelkerke R-squared rows are
   gone. Tjur's R-squared is on request, and `nested = TRUE` is refused.
 
+* A row of zero weight is not an observation of the model, and the table
+  is that of the model fitted without these rows. This changes n and
+  the number of groups or clusters (`multinom()`, `glmer()`, glmmTMB,
+  `geeglm()`, rms `Glm()`), the RMSE of `lm()` and `glm()` fits, the BIC
+  of `glm()`, `glm.nb()`, `glmer()`, and glmmTMB fits, the adjusted
+  R-squared of `ivreg()`, and the Nakagawa R2 of `glmer()` and glmmTMB
+  fits.
+
+* The QIC and QICu of a `geeglm()` model are computed with its weights,
+  and with the quasi-likelihood of its family for a Gamma model. They
+  differ from `geepack::QIC()` for a weighted or a Gamma model.
+
 ### Regression tables: models and requests now refused
 
 * `table_regression()` now refuses:
@@ -153,9 +165,12 @@ effects.
   * The RMST and risk difference of a `tobit()` model and of a `coxph()`
     model with a `frailty()` term.
   * `vcov = "CR1"` for negative-binomial `zeroinfl()` and `hurdle()`
-    models, the HC types for an `lm()` or `glm()` with rows of zero
-    weight, a cluster-robust type for an `lme()` model with contrasts of
+    models, a cluster-robust type for an `lme()` model with contrasts of
     its own, and a single cluster.
+  * With rows of zero weight: an `rq()`, `ols()`, `lrm()`, or `mlogit()`
+    model, whose statistics or standard errors count these rows, the HC
+    types for an `lm()` or `glm()`, and a cluster-robust type for a
+    `glm()`, `glm.nb()`, or `gam()`. Drop these rows and refit.
   * A token that no model can fill: `show_fit_stats = "icc"` without a
     mixed model, `"r2_change"` without `nested = TRUE`, a
     pseudo-R-squared for a survey-design model, `show_columns = "n"`,
@@ -855,6 +870,8 @@ output may still change.
     `robcov()` or `bootcov()` fit starts from its model-based variance.
   * glmmTMB binomial models with a `cbind()` response: the AME are
     weighted by the trials whatever the glmmTMB version.
+  * A weighted `ols()` or `Glm()` model with missing values: the AME are
+    weighted.
 
 * fixest models:
   * The AME sit on the rows of their coefficients, one per level of a
@@ -868,6 +885,9 @@ output may still change.
     likelihood-ratio test of their `glm()` twins.
   * `femlm()` models, and `feglm()` models with a Gaussian, Gamma, or
     quasi family, no longer fail.
+  * The AME of a model fitted with `subset`, or with rows of zero
+    weight, are averaged over the rows of the fit. They ran over every
+    row of the data.
 
 * The fit statistics of `lrm()`, `Glm()`, and `cph()` models are those
   of their `glm()`, `polr()`, or `coxph()` twins.
@@ -906,6 +926,20 @@ output may still change.
   about function calls in the formula. For an offset written in the
   formula, the warning now says to give it through the `offset`
   argument.
+
+* `standardized = "refit"` keeps the variance and correlation structure
+  of an `lme()` model. The covariate of `varPower()`, `varConstPower()`,
+  `varFixed()`, or `corExp()` was standardized with the predictors,
+  which changed the coefficients. The refit also works with
+  `corAR1(form = ~ visit)` and a numeric `subset`, where it failed. A
+  `varPower()` without `form` is refused: its covariate is the fitted
+  values.
+
+* Standardized coefficients leave out the rows of zero weight. For every
+  `standardized` method, the standard deviations of an `lm()`, `glm()`,
+  `glm.nb()`, or rstanarm model are taken on the rows of positive
+  weight, and the coefficients are those of the model fitted without
+  these rows.
 
 * `table_regression_uv(method = "glm", ci_method = "profile")` gives
   profile-likelihood intervals. It was refused.
@@ -1005,6 +1039,20 @@ output may still change.
   `re_test = "lrt"` for `lme()` and glmmTMB models, and the ICC of a
   `glmer()` count model, whose row was left out.
 
+* A model fitted with `na.action = na.exclude` gives the table of the
+  same model fitted with `na.omit`. For such a fit, partial effect
+  sizes, cluster-robust variances, the bootstrap, or the jackknife
+  failed. The RMSE, omega-squared, the pseudo-R-squared rows of a
+  `glm()`, and the deviance of a mixed model were left out, a `coxph()`
+  under `vcov = "CR0"` showed dashes, and `standardized = "refit"` gave
+  the post-hoc coefficients of a `glm()`.
+
+* An `lme()` model is read on the rows it used. Fitted with `subset` and
+  missing values, or with `na.exclude`, its standardized coefficients
+  came from other rows and the likelihood-ratio test of its random
+  effects was empty. Fitted on data with missing values, it refused
+  `vcov = "CR2"` with a `cluster` name for its length.
+
 * `table_regression()` no longer fails on `se_type = "none"` under
   estimatr 2.1.0, or on a formula `cluster` when the fit used `subset`
   or a `coxph()` dropped incomplete rows.
@@ -1013,6 +1061,19 @@ output may still change.
   the rows the model kept when it dropped rows with missing values. It
   was refused for its length. A `cluster` column name also works for a
   `polr()` model whose non-integer weights sum to its number of rows.
+
+* With rows of zero weight, a cluster-robust type takes a `cluster`
+  given by name or with one value per row of the data. It was refused
+  for its length for `lm()`, and for `betareg()`, `zeroinfl()`, and
+  `hurdle()` under `"CR1"`. The CR1 variance of a `multinom()` model,
+  the jackknife, and the bootstrap leave these rows out.
+
+* `vcov = "CR1"` works for a weighted `clm()` model, and a
+  cluster-robust type for an `ols()`, `lrm()`, `cph()`, or `Glm()` model
+  that dropped rows. They were refused.
+
+* The bootstrap and the jackknife no longer warn that the cluster vector
+  is ignored when it is used.
 
 * A `polr()`, `clm()`, or `clmm()` model whose weights sum to its number
   of rows shows that number as its n. When the sum fell short by a
