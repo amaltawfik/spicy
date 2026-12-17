@@ -120,6 +120,14 @@
       "OR / IRR (link)",
       "-"
     ),
+    c(
+      "Robust, IV, quantile, panel",
+      "plm",
+      "plm::plm()",
+      "yes (no for an IV fit)",
+      "-",
+      paste0(.REG_BLOCK_RE, " (random-effects model)")
+    ),
     c("Mixed effects", "lmerMod", "lme4::lmer()", "yes", "-", .REG_BLOCK_RE),
     c(
       "Mixed effects",
@@ -388,6 +396,10 @@
   tobit = "classical, CR1",
   rq = "classical (= nid), nid, iid, ker, rank, bootstrap",
   fixest = "classical (the fit's own)",
+  plm = paste0(
+    "classical, CR0-CR3, CR1S (classical only for a between model, ",
+    "no CR2 or CR3 for an IV fit)"
+  ),
   lmerMod = "classical, CR0-CR3",
   glmerMod = "classical",
   glmmTMB = "classical, CR0, CR1 (classical only for REML or the ordinal family)",
@@ -432,7 +444,8 @@
   ols = function(fit) .rms_lacks_xy(fit),
   lrm = function(fit) .rms_lacks_xy(fit),
   Glm = function(fit) .rms_lacks_xy(fit),
-  gam = function(fit) .mgcv_no_sandwich(fit)
+  gam = function(fit) .mgcv_no_sandwich(fit),
+  plm = function(fit) identical(.plm_model(fit), "between")
 )
 
 # The `vcov` values of a registry class: without `fit`, every value of its
@@ -443,8 +456,19 @@
   if (!is.null(fit) && !is.null(only) && isTRUE(only(fit))) {
     return("classical")
   }
-  .reg_cell_tokens(.REG_VCOV[[class]])
+  vals <- .reg_cell_tokens(.REG_VCOV[[class]])
+  drop <- .REG_VCOV_FIT_REFUSED[[class]]
+  if (!is.null(fit) && !is.null(drop)) {
+    vals <- setdiff(vals, drop(fit))
+  }
+  vals
 }
+
+# The values of a class cell that some of its fits refuse while keeping
+# the others, as a function of the fit: the parenthesis of the cell.
+.REG_VCOV_FIT_REFUSED <- list(
+  plm = function(fit) if (.plm_is_iv(fit)) c("CR2", "CR3")
+)
 
 # The `df` values each class takes, one string per registry class: the
 # column `df` of the registry, read by validate_df_arg() (R/regression_df.R).
@@ -484,6 +508,7 @@
     "residual (vcov other than rank), clusters (vcov by clusters)"
   ),
   fixest = .REG_DF_OWN,
+  plm = .REG_DF_OPEN,
   lmerMod = .REG_DF_OPEN,
   glmerMod = "Inf, number, residual",
   glmmTMB = .REG_DF_OPEN,
@@ -536,7 +561,8 @@
 # when it does not hold ("vcov by clusters" has a message of its own).
 .REG_DF_CONDITIONS <- list(
   "vcov by clusters" = function(vcov, cluster, fit = NULL) {
-    !is.null(cluster) &&
+    # A panel model clusters on its individuals without `cluster`.
+    (!is.null(cluster) || inherits(fit, "plm")) &&
       is.character(vcov) &&
       (startsWith(vcov, "CR") || vcov %in% c("bootstrap", "jackknife"))
   },
@@ -613,6 +639,7 @@
   tobit = "-",
   rq = "-",
   fixest = "-",
+  plm = "-",
   lmerMod = .REG_AME_RE_MIXED,
   glmerMod = .REG_AME_RE_MIXED,
   glmmTMB = paste(
@@ -724,6 +751,13 @@
     "within_r2 (feols with fixed effects, not IV),",
     "pseudo_r2_mcfadden (GLM family), aic (not IV)"
   ),
+  plm = paste(
+    "fixed_effects (within), nobs, n_groups,",
+    "r2 (pooling, fd or between, not IV),",
+    "adj_r2 (pooling, fd or between, not IV),",
+    "within_r2 (within, not IV), overall_r2 (random, not IV),",
+    "icc (random, one-way, not IV)"
+  ),
   lmerMod = "nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic",
   glmerMod = paste(
     "nobs, n_groups, theta (negative binomial),",
@@ -824,6 +858,13 @@
     "fixed_effects (with fixed effects),",
     "within_r2 (feols with fixed effects), n_groups (with fixed effects),",
     "sigma (not negative binomial), aic, aicc, bic, deviance, log_lik"
+  ),
+  plm = paste(
+    "nobs, r2 (not random, not IV), adj_r2 (pooling, fd or between, not IV),",
+    "fixed_effects (within), within_r2 (within or random or between, not IV),",
+    "between_r2 (within or random or between),",
+    "overall_r2 (within or random or between), n_groups,",
+    "icc (random, one-way), sigma"
   ),
   lmerMod = paste(
     "nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc,",
@@ -973,6 +1014,36 @@
       !.fixest_is_iv_second_stage(fit)
   },
   "not IV" = function(fit) !.fixest_is_iv_second_stage(fit),
+  # plm: the estimator (`model`), its effects and its instruments
+  # (R/regression_frame_plm.R).
+  "within" = function(fit) identical(.plm_model(fit), "within"),
+  "pooling, fd or between, not IV" = function(fit) {
+    .plm_model(fit) %in% c("pooling", "fd", "between") && !.plm_is_iv(fit)
+  },
+  "within, not IV" = function(fit) {
+    identical(.plm_model(fit), "within") && !.plm_is_iv(fit)
+  },
+  "random, not IV" = function(fit) {
+    identical(.plm_model(fit), "random") && !.plm_is_iv(fit)
+  },
+  "random, one-way" = function(fit) {
+    identical(.plm_model(fit), "random") &&
+      !identical(.plm_effect(fit), "twoways")
+  },
+  "random, one-way, not IV" = function(fit) {
+    identical(.plm_model(fit), "random") &&
+      !identical(.plm_effect(fit), "twoways") &&
+      !.plm_is_iv(fit)
+  },
+  "not random, not IV" = function(fit) {
+    !identical(.plm_model(fit), "random") && !.plm_is_iv(fit)
+  },
+  "within or random or between" = function(fit) {
+    .plm_model(fit) %in% c("within", "random", "between")
+  },
+  "within or random or between, not IV" = function(fit) {
+    .plm_model(fit) %in% c("within", "random", "between") && !.plm_is_iv(fit)
+  },
   "GLM family" = function(fit) !is.null(fit$family),
   "negative binomial" = function(fit) .is_nb2_fit(fit),
   "not negative binomial" = function(fit) !.is_nb2_fit(fit),
@@ -1527,7 +1598,7 @@
 #'     fits.
 #'   \item [table_regression_bayesian]: `stanreg` and `brmsfit` fits.
 #'   \item [table_regression_robust]: `lm_robust`, `iv_robust`, `ivreg`,
-#'     `tobit`, `rq` and `fixest` fits.
+#'     `tobit`, `rq`, `fixest` and `plm` fits.
 #' }
 #' The linear and generalized linear models are documented on
 #' [table_regression()] itself. GEE fits are described below. The

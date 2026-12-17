@@ -3630,6 +3630,14 @@ fit_stat_label <- function(token) {
       "fitstat_r2_qualified",
       spicy_str("label_r2_within")
     ),
+    between_r2 = spicy_fmt(
+      "fitstat_r2_qualified",
+      spicy_str("label_r2_between")
+    ),
+    overall_r2 = spicy_fmt(
+      "fitstat_r2_qualified",
+      spicy_str("label_r2_overall")
+    ),
     phi = spicy_str("fitstat_phi"),
     qic = spicy_str("fitstat_qic"),
     qicu = spicy_str("fitstat_qicu"),
@@ -3734,6 +3742,8 @@ format_fit_stat_value <- function(
     alpha = fit_digits,
     delta = fit_digits,
     within_r2 = fit_digits,
+    between_r2 = fit_digits,
+    overall_r2 = fit_digits,
     phi = fit_digits,
     scale = fit_digits,
     max_cluster_size = 0L, # nocov -- a count, returned above

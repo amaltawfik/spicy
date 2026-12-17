@@ -453,6 +453,9 @@ as_regression_frame.glm <- function(fit, ...) {
       fs[["within_r2"]] %||%
         fs[["pseudo_r2"]][["within_r2"]]
     ),
+    # plm: Stata's between and overall R-squared of a panel model.
+    between_r2 = .scalar_or_na(fs[["between_r2"]]),
+    overall_r2 = .scalar_or_na(fs[["overall_r2"]]),
     r2_marginal = .scalar_or_na(fs[["r2_marginal"]]),
     r2_conditional = .scalar_or_na(fs[["r2_conditional"]]),
     # Mixed-effects group structure. icc is a numeric scalar rendered

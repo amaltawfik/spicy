@@ -43,6 +43,11 @@ ag_conditional <- list(
     cell = "or an IV fit without exogenous regressor",
     why = "fixest's predict() leaves the endogenous regressor out"
   ),
+  plm_iv = list(
+    expect = "refused",
+    cell = "no for an IV fit",
+    why = "marginaleffects fails on an instrumented plm fit"
+  ),
   lrm_ordinal = list(
     expect = "per",
     cell = "per category for an ordinal outcome",
@@ -72,7 +77,8 @@ ag_refusal <- c(
   fenegbin = "error",
   glmmTMB_ordinal = "error",
   glmmTMB_reml = "error",
-  feols_iv = "error"
+  feols_iv = "error",
+  plm_iv = "error"
 )
 
 # The predictors of a fixture when they are not `x` alone.
@@ -338,6 +344,15 @@ ag_oracles <- list(
   }),
   feols = ag_identity(~ x - 1),
   feols_nofe = ag_identity(~x),
+  # A linear panel model: the AME is the slope, on the coefficients and
+  # the covariance matrix of the fit (no intercept after the within
+  # transformation).
+  plm_within = ag_identity(~ x - 1),
+  plm_twoways = ag_identity(~ x - 1),
+  plm_random = ag_identity(~x),
+  plm_pooling = ag_identity(~x),
+  plm_fd = ag_identity(~x),
+  plm_between = ag_identity(~x),
   fepois_nofe = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
   lmer = ag_identity(~x, ag_fixef_merMod, ag_vcov_merMod),
   lmer_ml = ag_identity(~x, ag_fixef_merMod, ag_vcov_merMod),

@@ -96,6 +96,7 @@ Suggests:
     parameters,
     pdftools,
     performance (>= 0.12.1),
+    plm (>= 2.6-6),
     rmarkdown,
     spelling,
     testthat (>= 3.0.0),

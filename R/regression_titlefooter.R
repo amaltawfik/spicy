@@ -559,6 +559,7 @@ build_regression_footer_from_frames <- function(
         re_se_ci_shown = re_se_ci_shown
       ),
       build_icc_omitted_footer_block_from_frames(each_frames, show_fit_stats),
+      build_panel_footer_block_from_frames(each_frames),
       if (coef_note) {
         build_reference_outcome_footer_block_from_frames(each_frames)
       },
@@ -2743,6 +2744,8 @@ build_abbreviations_footer_block_from_frames <- function(
     r2 = ,
     r2_robust = ,
     within_r2 = ,
+    between_r2 = ,
+    overall_r2 = ,
     r2_deviance = ,
     r2_marginal = ,
     r2_conditional = list("r2"),
@@ -4066,6 +4069,11 @@ build_nested_gam_footer_block_from_frames <- function(
   ) {
     return(dist("note_dist_t_satterthwaite_cr"))
   }
+  # A least-squares panel model (plm) is tested so too; a random-effects
+  # or instrumented one keeps its z (R/regression_frame_plm.R).
+  if (cls == "plm" && isTRUE(frame$info$extras$cr_satterthwaite)) {
+    return(dist("note_dist_t_satterthwaite_cr"))
+  }
   # estimatr computes the same df under its CR2 (Bell-McCaffrey, per
   # coefficient: `fit$df` fractional); under CR0 and "stata" it tests on
   # G - 1, which the sentence of a t gives under CR0 (`t_df`, merged as
@@ -4694,8 +4702,9 @@ build_singular_footer_block_from_frames <- function(
   flags <- vapply(
     frames,
     function(f) {
-      isTRUE(f$info$extras$has_singular) ||
-        (.is_mixed_frame(f) && .frame_has_dropped_coefs(f))
+      (isTRUE(f$info$extras$has_singular) ||
+        (.is_mixed_frame(f) && .frame_has_dropped_coefs(f))) &&
+        !.plm_drops_explained(f)
     },
     logical(1)
   )
@@ -4862,7 +4871,8 @@ build_re_se_unavailable_footer_block_from_frames <- function(frames) {
       reason,
       dispersion = "note_re_se_unavailable_dispersion",
       hessian = "note_re_se_unavailable_hessian",
-      structure = "note_re_se_unavailable_structure"
+      structure = "note_re_se_unavailable_structure",
+      moments = "note_re_se_unavailable_moments"
     ))
   }
   if (

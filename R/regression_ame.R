@@ -1990,6 +1990,8 @@ extract_ame_glm <- function(
 #   stored in the fit (.design_ame_inputs());
 # * mlogit, whose data hold one row per alternative of each choice
 #   situation and its predictions one row per situation;
+# * plm, whose predict() without data returns one value per individual
+#   for a within model;
 # * any fit whose predict() fails on its data or returns no numeric
 #   prediction per row (.ame_data_predict()): iv_robust, clmm,
 #   flexsurvreg and selection among the fits of the registry.
@@ -2000,7 +2002,9 @@ extract_ame_glm <- function(
 # offset out of a prediction on data and not of its fitted values (the
 # offset of their AME is handled by .ordinal_offset_ame()).
 .ame_data_check <- function(model, data) {
-  if (!is.data.frame(data) || inherits(model, "mlogit")) {
+  # plm: predict() without `newdata` returns one value per individual
+  # for a within model (plm 2.6-7), not one per row of its data.
+  if (!is.data.frame(data) || inherits(model, c("mlogit", "plm"))) {
     return(NULL)
   }
   p0 <- .ame_data_predict(model)
@@ -2317,6 +2321,20 @@ extract_ame_glm <- function(
       )
       if (is.data.frame(mf_gam)) {
         fit_ame <- marginaleffects::set_modeldata(fit, mf_gam)
+      }
+    }
+    # A panel model fitted on data local to a function: insight looks for
+    # the data in the workspace, then falls back on the model frame, from
+    # which a factor predictor cannot be predicted. Its data, read where
+    # its formula was written and reduced to the rows the fit used
+    # (.plm_used_data()), are attached instead.
+    if (
+      inherits(fit, "plm") &&
+        utils::packageVersion("marginaleffects") >= "1.0.0"
+    ) {
+      d_plm <- .plm_used_data(fit)
+      if (is.data.frame(d_plm)) {
+        fit_ame <- marginaleffects::set_modeldata(fit, d_plm)
       }
     }
     # NULL (marginaleffects' own data) but for a fixest fit whose i()

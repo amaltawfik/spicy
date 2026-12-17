@@ -245,6 +245,16 @@ compute_model_vcov <- function(
   if (inherits(fit, "rq")) {
     return(.rq_vcov(fit, type = type, cluster = cluster, boot_n = boot_n)$cov)
   }
+  # A panel model: its own cluster-robust variances, aligned with the
+  # rows plm used (R/regression_frame_plm.R). sandwich::vcovHC() would
+  # hand any HC type to plm's Arellano variance clustered by individual,
+  # under an HC label.
+  if (inherits(fit, "plm")) {
+    if (identical(type, "classical")) {
+      return(stats::vcov(fit))
+    }
+    return(.plm_robust_vcov(fit, type, cluster)$V)
+  }
   # Survey-design guard: for a design fit the DESIGN is the variance
   # authority, so every estimator that re-derives a variance from the
   # working model is refused here -- BEFORE the branches below, which all
@@ -1253,6 +1263,16 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   cell <- .REG_VCOV[[cls]]
   others <- if (length(rest) > 0L) {
     why <- regmatches(cell, regexpr("classical only[^)]*", cell))
+    # A cell with two conditions (plm: "classical only for a between
+    # model, no CR2 or CR3 for an IV fit") cites the one that holds.
+    clauses <- strsplit(why, ", (?=no )", perl = TRUE)[[1L]]
+    if (length(clauses) > 1L) {
+      why <- if (identical(values, "classical")) {
+        clauses[[1L]]
+      } else {
+        clauses[grepl(rest[[1L]], clauses, fixed = TRUE)][1L]
+      }
+    }
     sprintf("%s (%s)", paste(rest, collapse = ", "), why)
   }
   list(values = values, others = others)
@@ -1686,6 +1706,13 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
       return(as.integer(n))
     }
     if (!is.null(fit$n)) return(as.integer(fit$n[length(fit$n)]))
+  }
+  # A panel model: one cluster per row it used, before any transformation
+  # (nobs() counts the differences of a first-difference model and the
+  # groups of a between model). resolve_cluster() aligns a vector given
+  # on the rows of the data with these rows (.plm_cluster_spec()).
+  if (inherits(fit, "plm")) {
+    return(as.integer(nrow(stats::model.frame(fit))))
   }
   if (inherits(fit, "mlogit")) {
     n <- tryCatch(NROW(sandwich::estfun(fit)), error = function(e) NA_integer_)

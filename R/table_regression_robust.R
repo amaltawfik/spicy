@@ -4,8 +4,9 @@
 #' [table_regression()] reads the fits of `estimatr::lm_robust()` and
 #' `estimatr::iv_robust()`, the instrumental-variable and censored models
 #' of `AER::ivreg()` and `AER::tobit()`, the quantile regressions of
-#' `quantreg::rq()`, and the fixed-effects estimators of `fixest`
-#' (`feols()`, `feglm()`, `fepois()`, `femlm()`, `fenegbin()`). The
+#' `quantreg::rq()`, the fixed-effects estimators of `fixest`
+#' (`feols()`, `feglm()`, `fepois()`, `femlm()`, `fenegbin()`), and the
+#' linear panel models of `plm::plm()` (see *Panel models (plm)*). The
 #' `estimatr` and `fixest` fits carry the variance they were computed
 #' with, and the table reports it unchanged. `quantreg::rq()` has an
 #' estimator family of its own, chosen through `vcov`. Absorbed fixed
@@ -69,7 +70,9 @@
 #'   \item{`vcov`, `cluster`}{`estimatr` and `fixest`: `"classical"`
 #'     only, the variance the fit carries. `ivreg`: `"classical"`,
 #'     `"HC0"`, `"HC1"`, `"CR0"`-`"CR3"` and `"CR1S"`. `tobit`: `"classical"` and `"CR1"`, as for
-#'     `survreg`. `rq`: its own estimator family. See *Standard errors,
+#'     `survreg`. `rq`: its own estimator family. `plm`: `"classical"`,
+#'     `"CR0"`-`"CR3"` and `"CR1S"`, clustered on the individuals without
+#'     `cluster`; see *Panel models (plm)*. See *Standard errors,
 #'     degrees of freedom and intervals*.}
 #'   \item{`show_fit_stats`}{The defaults of each class, and the
 #'     `"fixed_effects"`, `"within_r2"` and `"n_groups"` tokens; see *Fit
@@ -189,6 +192,65 @@
 #' `fixest` fit without `| fe` included. `"within_r2"` is refused too when
 #' no model of the table has a value for it (an IV `feols()`, a GLM-family
 #' `fixest` fit).
+#'
+#' @section Panel models (plm):
+#' `plm::plm()` fits with `model = "pooling"`, `"within"` (individual,
+#' time or two-way effects), `"random"` (`random.method` `"swar"`, the
+#' default, `"amemiya"`, `"walhus"` or `"nerlove"`), `"fd"` and
+#' `"between"`, with or without instruments in a two-part formula
+#' (`y ~ x | z`; `inst.method = "bvk"` or `"baltagi"`).
+#' \itemize{
+#'   \item The tests are those of `summary.plm()`: t on the residual df
+#'     for the least-squares estimators, z for a random-effects model and
+#'     for any model with instruments.
+#'   \item A within model has no constant, and its effects render in the
+#'     `Fixed effects:` block, on the rows of a `fixest` column. A
+#'     random-effects model shows its variance components in a `Random
+#'     effects:` block, without standard errors (they are
+#'     method-of-moments estimates), and the ICC, Stata's rho. The note
+#'     names the method. Stata's default `xtreg, re` estimates the
+#'     variance of the individual effects otherwise in an unbalanced
+#'     panel: the two agree in a balanced panel only.
+#'   \item `n` counts the observations, the between model included, and
+#'     `"n_groups"` (a default) the individuals and periods of the
+#'     effects.
+#'   \item The R-squared of each model is the one Stata prints: that of
+#'     the regression fitted for pooled, first-difference and between
+#'     models, `"within_r2"` for a within model, `"overall_r2"` for a
+#'     random-effects model. `"within_r2"`, `"between_r2"` and
+#'     `"overall_r2"` are Stata's three R-squared of a within,
+#'     random-effects or between model, and `"r2"` of a within model is
+#'     that of the model with the fixed effects as dummies, as fixest's.
+#'     A random-effects or instrumented model has no `"r2"`, a within
+#'     model no `"adj_r2"`.
+#'   \item `"CR0"` is the Arellano sandwich, `"CR1"` scales it by
+#'     \eqn{G/(G-1)}{G/(G-1)}, and `"CR1S"` by
+#'     \eqn{G/(G-1) \cdot (N-1)/(N-K)}{G/(G-1) (N-1)/(N-K)}, `K` counted
+#'     as Stata's `xtreg, fe vce(cluster)` and fixest's default count it:
+#'     the constant Stata reports, and the effects not nested in the
+#'     clusters. `"CR2"` and `"CR3"` are those of clubSandwich. The
+#'     least-squares estimators test on `t(G - 1)` under `"CR1S"` and on
+#'     Satterthwaite's df under the others. `cluster` takes the index
+#'     variables, a variable the individuals are nested in, or a vector
+#'     on the rows of the data.
+#'   \item A regressor the transformation removes (constant within an
+#'     individual for a within or first-difference model) is shown with a
+#'     dash and named in the note, with a warning. A first-difference
+#'     model on a panel with gaps in time is said to difference across
+#'     the gaps.
+#'   \item The AME uses the variance matrix of the table, and is refused
+#'     for a model with instruments.
+#' }
+#' Refused, each by name: `"HC0"`-`"HC5"` (the heteroskedasticity-robust
+#' variance of a panel is the cluster-robust variance by individual;
+#' use `"CR1S"`), `"bootstrap"` and `"jackknife"`, any robust variance of
+#' a between model or of a model with random individual and time
+#' effects, `"CR2"` and `"CR3"` and clusters other than the index for a
+#' model with instruments, clustering on two variables, `re_test`,
+#' `re_ci = "profile"`, `standardized`, `nested = TRUE`, weighted fits,
+#' Hausman-Taylor models, `plm::pldv()`, nested effects, three-part
+#' formulas, and the other estimators of plm (`pgmm()`, `pvcm()`,
+#' `pggls()`, `pcce()`, `pmg()`).
 #'
 #' @section What is refused, and why:
 #' \itemize{

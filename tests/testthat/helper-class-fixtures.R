@@ -92,6 +92,13 @@ if (isNamespaceLoaded("formula.tools")) {
   d
 }
 
+# The shared data as a panel: `id` and its period `tt`, first in the
+# columns, the index plm reads by default.
+.plm_fixture_data <- function(d) {
+  d$tt <- stats::ave(d$id, d$id, FUN = seq_along)
+  d[c("id", "tt", setdiff(names(d), c("id", "tt")))]
+}
+
 .svy_des <- function(d) {
   survey::svydesign(id = ~1, weights = ~w, data = d)
 }
@@ -163,6 +170,59 @@ if (isNamespaceLoaded("formula.tools")) {
     "fixest",
     function(d) fixest::fenegbin(cnb ~ x | g, d),
     "fixest"
+  ),
+  # plm: a panel of 60 individuals (`id`) observed 4 times (`tt`). Its
+  # cluster-robust variances cluster on the individuals by default.
+  plm_within = .cf(
+    "plm",
+    function(d) plm::plm(y ~ x, .plm_fixture_data(d), model = "within"),
+    c(plm = "2.6-6"),
+    NULL
+  ),
+  plm_twoways = .cf(
+    "plm",
+    function(d) {
+      plm::plm(
+        y ~ x,
+        .plm_fixture_data(d),
+        model = "within",
+        effect = "twoways"
+      )
+    },
+    c(plm = "2.6-6"),
+    NULL
+  ),
+  plm_random = .cf(
+    "plm",
+    function(d) plm::plm(y ~ x, .plm_fixture_data(d), model = "random"),
+    c(plm = "2.6-6"),
+    NULL
+  ),
+  plm_pooling = .cf(
+    "plm",
+    function(d) plm::plm(y ~ x, .plm_fixture_data(d), model = "pooling"),
+    c(plm = "2.6-6"),
+    NULL
+  ),
+  plm_fd = .cf(
+    "plm",
+    function(d) plm::plm(y ~ x, .plm_fixture_data(d), model = "fd"),
+    c(plm = "2.6-6"),
+    NULL
+  ),
+  plm_between = .cf(
+    "plm",
+    function(d) plm::plm(y ~ x, .plm_fixture_data(d), model = "between"),
+    c(plm = "2.6-6"),
+    NULL
+  ),
+  plm_iv = .cf(
+    "plm",
+    function(d) {
+      plm::plm(yiv ~ xen | inst, .plm_fixture_data(d), model = "within")
+    },
+    c(plm = "2.6-6"),
+    NULL
   ),
   lmer = .cf(
     "lmerMod",

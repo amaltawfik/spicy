@@ -55,6 +55,7 @@ test_that("every df cell parses to known tokens and conditions", {
       "ivreg",
       "rq",
       "fixest",
+      "plm",
       "lmerMod",
       "glmerMod",
       "glmmTMB",

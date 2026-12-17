@@ -76,7 +76,8 @@
 #' where the model has none: `nevent` (`"n_events"`),
 #' `r.squared.robust`, `adj.r.squared.robust`, `pseudo.r.squared.mcfadden`, `pseudo.r.squared.nagelkerke`,
 #' `pseudo.r.squared.tjur`, `pseudo.r.squared.ferrari`,
-#' `r.squared.deviance`, `within.r.squared`, `r.squared.marginal`,
+#' `r.squared.deviance`, `within.r.squared`, `between.r.squared`,
+#' `overall.r.squared`, `r.squared.marginal`,
 #' `r.squared.conditional`, `r.squared.bayes`, `icc`, `theta`, `alpha`,
 #' `delta`, `phi`, `scale`, `max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`,
 #' `elpd_loo`, `looic` and `waic`. A model with grouping factors (random
@@ -244,6 +245,8 @@ glance.spicy_regression_table <- function(x, ...) {
   pseudo.r.squared.ferrari = "pseudo_r2_ferrari",
   r.squared.deviance = "r2_deviance",
   within.r.squared = "within_r2",
+  between.r.squared = "between_r2",
+  overall.r.squared = "overall_r2",
   r.squared.marginal = "r2_marginal",
   r.squared.conditional = "r2_conditional",
   r.squared.bayes = "r2_bayes",

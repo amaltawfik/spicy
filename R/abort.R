@@ -778,6 +778,12 @@ resolve_cluster <- function(
       return(cluster)
     }
   }
+  # A panel model reads its clusters in the index of the panel or the
+  # data it was called on, and aligns them with the rows it used, which
+  # plm sorts by individual and period (.plm_cluster_spec()).
+  if (inherits(fit, "plm")) {
+    return(.plm_resolve_cluster(cluster, fit, arg_label, call))
+  }
   if (inherits(cluster, "formula")) {
     vars <- all.vars(cluster)
     if (length(vars) == 0L) {

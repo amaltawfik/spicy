@@ -399,7 +399,12 @@
 #'     for `estimatr`;
 #'     GLM-family fixest fits report fixest's McFadden `pr2`
 #'     instead). Both tokens are refused when no model in the table
-#'     absorbs fixed effects.
+#'     absorbs fixed effects, `"within_r2"` except beside a panel model.
+#'   \item Panel models (`plm`): `"within_r2"`, `"between_r2"` and
+#'     `"overall_r2"` are the three R-squared Stata prints for a within,
+#'     random-effects or between model, the squared correlations of the
+#'     linear prediction with the outcome deviated from the group means,
+#'     on the group means, and as they are; see [table_regression_robust].
 #'   \item Effect size: `"f2"`.
 #'   \item Information criteria: `"aic"`, `"aicc"`, `"bic"`,
 #'     `"deviance"` (lowercase like every other token; the rendered

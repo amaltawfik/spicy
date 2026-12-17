@@ -21,6 +21,27 @@ test_that("2SLS fits never ride the likelihood path", {
   expect_false(has_usable_loglik(ir))
 })
 
+# performance registers logLik.plm() too: plm defines no likelihood for
+# its panel estimators, and the frame of a plm fit has no nested test.
+test_that("a plm fit never rides the likelihood path", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("performance")
+  loadNamespace("performance")
+  e <- new.env()
+  utils::data("Grunfeld", package = "plm", envir = e)
+  fit <- plm::plm(inv ~ value + capital, data = e$Grunfeld, model = "pooling")
+  # The method exists once performance is loaded, and is not consulted.
+  expect_true(is.finite(as.numeric(stats::logLik(fit))))
+  expect_false(has_usable_loglik(fit))
+  expect_false(all_likelihood_path(list(fit)))
+  err <- expect_error(
+    table_regression(fit, show_fit_stats = "r2_change"),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "needs `nested = TRUE`", fixed = TRUE)
+})
+
 test_that("the refusal is the same in a fresh session with and without performance", {
   skip_on_cran()
   skip_if_not_installed("AER")

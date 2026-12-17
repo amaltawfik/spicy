@@ -69,6 +69,7 @@ renders whichever defensible model you fit.
 | Time-to-event | a parametric survival-time model | `survival::survreg()` | time ratios (TR) via `exponentiate` |
 | Any of the above | clustered or repeated measures | `lme4::lmer()` / `glmer()` **or** `geepack::geeglm()` | *the distinction below matters* |
 | Any of the above | many absorbed fixed effects (panel) | `fixest::feols()` / `feglm()` | the absorbed factors render as a Yes/No block |
+| Continuous | a panel: fixed or random effects, first differences, between | `plm::plm()` | the within effects render as a Yes/No block, random effects as variance components |
 | Any of the above | a complex survey design | `survey::svyglm()` | design-based SEs are the inference |
 | Any of the above | smooth non-linear terms | `mgcv::gam()` / `bam()` | smooth terms render as a labeled block (edf and test) |
 | Any of the above | a Bayesian analysis | `rstanarm::stan_glm()` / `brms::brm()` | posterior median, MAD SD, credible intervals, probability of direction on request |
@@ -287,7 +288,11 @@ models without the concept in a mixed table. The opt-in
 `"n_groups"` token adds per-factor `Groups (<factor>)` counts, and
 `"within_r2"` the within R-squared (a `fixest` default). `"sigma"`
 adds the residual standard error of `lm_robust()`, `iv_robust()` and
-`ivreg()` fits. See
+`ivreg()` fits. `plm::plm()` fits the linear panel estimators
+(pooled, within, random effects, first differences, between, with or
+without instruments): the table counts the individuals and periods
+under `n`, reports the R-squared Stata prints for each estimator, and
+clusters a cluster-robust variance on the individuals by default. See
 [*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 
 **Mixed effects.** `lmer` (z for a `lme4::lmer()` fit, Satterthwaite

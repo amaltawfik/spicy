@@ -143,6 +143,9 @@
     # (one row per factor) and the within (FE-partialled) R-squared.
     "fixed_effects",
     "within_r2",
+    # plm only: Stata's between and overall R-squared of a panel model.
+    "between_r2",
+    "overall_r2",
     # Bayesian fits only: posterior-median Bayesian R^2 (Gelman et
     # al. 2019), and PSIS-LOO elpd / LOOIC (Vehtari et al. 2017).
     "r2_bayes",
@@ -407,6 +410,9 @@ validate_models_input <- function(
   }
   if (inherits(fit, "gam")) {
     .gam_refuse_multi_formula(fit)
+  }
+  if (inherits(fit, "plm")) {
+    .plm_scope_refusal(fit)
   }
   .refuse_inherited_subclass(fit)
   invisible(NULL)
@@ -765,6 +771,12 @@ classify_unsupported_lm_class <- function(fit, position = NULL) {
   # Accept any class that has a registered as_regression_frame method.
   if (.has_as_regression_frame_method(fit)) {
     return(NULL)
+  }
+  # The other estimators of plm carry its class "panelmodel": named, so
+  # that the refusal says which fits of the package are supported.
+  plm_reason <- .plm_relative_reason(fit)
+  if (!is.null(plm_reason)) {
+    return(paste0(pos_prefix, plm_reason))
   }
   paste0(
     pos_prefix,
@@ -1322,6 +1334,12 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
   for (i in seq_len(n_models)) {
     vt <- vcov_per_model[[i]]
     supported <- .robust_vcov_support(models[[i]])
+    # A panel model says why it refuses a value, the cell's own ones
+    # included when the fit cannot take them (an instrumented fit, a
+    # two-way random-effects fit): R/regression_frame_plm.R.
+    if (inherits(models[[i]], "plm") && !identical(vt, "classical")) {
+      .plm_refuse_vcov(models[[i]], vt, call = call)
+    }
     if (!vt %in% supported) {
       # Bayesian fits are refused on principle, not because support is
       # pending: a posterior has no sandwich analog. The generic list
@@ -1872,8 +1890,13 @@ validate_cluster_lists <- function(
 
     is_cr <- startsWith(v_i, "CR")
     # A glmmTMB fit clusters by default on its top-level grouping factor;
-    # R/vcov_glmmTMB.R says so, or why there is none.
-    if (is_cr && is.null(c_i) && !inherits(models[[i]], "glmmTMB")) {
+    # R/vcov_glmmTMB.R says so, or why there is none. A panel model on
+    # its individuals (.plm_cluster_spec()), and its note says so.
+    if (
+      is_cr &&
+        is.null(c_i) &&
+        !inherits(models[[i]], c("glmmTMB", "plm"))
+    ) {
       spicy_abort(
         c(
           sprintf(
@@ -2210,7 +2233,8 @@ validate_show_columns <- function(
 # (which sets `fes`). A pre-frame class sniff, like its callers.
 absorbs_fixed_effects <- function(model) {
   inherits(model, "fixest") ||
-    (inherits(model, c("lm_robust", "iv_robust")) && isTRUE(model$fes))
+    (inherits(model, c("lm_robust", "iv_robust")) && isTRUE(model$fes)) ||
+    (inherits(model, "plm") && identical(.plm_model(model), "within"))
 }
 
 
@@ -3598,6 +3622,10 @@ validate_class_appropriate_tokens <- function(
   # fixest table is exactly where it is most useful -- columns without
   # the concept render blank cells.
   fixest_tokens <- intersect(show_fit_stats, c("fixed_effects", "within_r2"))
+  # A panel model reports Stata's within R-squared whatever its estimator.
+  if (any(vapply(models, inherits, logical(1), "plm"))) {
+    fixest_tokens <- setdiff(fixest_tokens, "within_r2")
+  }
   if (length(fixest_tokens) > 0L) {
     any_fe <- length(models) > 0L &&
       any(vapply(models, absorbs_fixed_effects, logical(1)))
@@ -3607,8 +3635,8 @@ validate_class_appropriate_tokens <- function(
           .token_msg(
             paste0(
               "{Tokens} in `show_fit_stats` {are} defined only for fits ",
-              "that absorb fixed effects (fixest, or estimatr with ",
-              "`fixed_effects =`)."
+              "that absorb fixed effects (fixest, estimatr with ",
+              "`fixed_effects =`, or a within panel model)."
             ),
             fixest_tokens
           ),

@@ -332,6 +332,8 @@
   # One hole: a translatable qualifier.
   fitstat_r2_qualified = "R\u00B2 (%s)",
   label_r2_within = "within",
+  label_r2_between = "between",
+  label_r2_overall = "overall",
   label_r2_marginal = "marginal",
   label_r2_conditional = "conditional",
   # The deviance R2 of a glm, 1 - D / D0 (Cameron & Windmeijer 1997).
@@ -594,6 +596,15 @@
   note_re_se_unavailable_dispersion = "SE and CI of the random-effect variance components unavailable: the model has an estimated dispersion parameter.",
   note_re_se_unavailable_hessian = "SE and CI of the random-effect variance components unavailable: the Hessian of the deviance is not positive definite.",
   note_re_se_unavailable_structure = "SE and CI of the random-effect variance components unavailable: they are not computed for this covariance structure.",
+  # A random-effects panel model (plm): the components are estimated by
+  # the method of moments the note names.
+  note_re_se_unavailable_moments = "SE and CI of the random-effect variance components unavailable: they are method-of-moments estimates.",
+  # A panel model (plm): the regressors its transformation removes (one
+  # hole for the index they do not vary within, one for the names), and
+  # the first differences of a panel with gaps in time (one hole: the
+  # individual index).
+  note_plm_omitted = "Coefficients not estimated (no variation within %s): %s.",
+  note_plm_fd_gaps = "First differences taken between successive observed periods: the panel has gaps in time within %s.",
   # A mixed fit on the boundary of its parameter space.
   note_singular_mixed = "Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of \u00B11); the Wald SE and CI of the variance components are omitted.",
   # The same fact in a table of fit statistics, which shows no variance
@@ -1847,6 +1858,13 @@
   # does not ship (an identifier).
   note_vcov_classical_wls = "classical (WLS)",
   note_vcov_classical_2sls = "classical (2SLS)",
+  # The panel models of plm: a random-effects model is fitted by feasible
+  # GLS on the variance components, and its instrumented forms by the
+  # generalized 2SLS of Balestra & Varadharajan-Krishnakumar (G2SLS) or
+  # the error-components 2SLS of Baltagi (EC2SLS).
+  note_vcov_classical_fgls = "classical (FGLS)",
+  note_vcov_classical_g2sls = "classical (G2SLS)",
+  note_vcov_classical_ec2sls = "classical (EC2SLS)",
   # A two-step selection fit (sampleSelection::heckit()): Heckman's
   # corrected covariance of the two-step estimates.
   note_vcov_classical_two_step = "classical (two-step)",

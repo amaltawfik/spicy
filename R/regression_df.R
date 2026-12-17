@@ -285,6 +285,11 @@ validate_df_arg <- function(
 # by), or the residual df of the fit.
 .resolve_df_value <- function(value, fit, cluster) {
   if (identical(value, "clusters")) {
+    # A panel model: the individuals without `cluster` (D4), among the
+    # rows of its sandwich.
+    if (inherits(fit, "plm")) {
+      return(.plm_cluster_count(fit, cluster) - 1)
+    }
     g <- if (is.null(cluster)) {
       .fit_cluster_count(fit)
     } else {
@@ -479,6 +484,11 @@ validate_df_arg <- function(
   # The lm / glm label is derived at render time from `df_set`; the other
   # classes carry theirs.
   if (identical(vcov, "CR1S") && !frame$info$class %in% c("lm", "glm")) {
+    # A panel model names the variable its clusters are those of, the
+    # individual index by default.
+    if (identical(frame$info$class, "plm")) {
+      cluster_name <- frame$info$extras$cluster_name
+    }
     frame$info$vcov_label <- .robust_vcov_label(
       "CR1S",
       cluster_name %||% NA_character_,

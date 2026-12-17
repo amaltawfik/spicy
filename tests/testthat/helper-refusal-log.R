@@ -161,6 +161,10 @@
   )
   env$d <- .class_fixture_data()
   env$.svy_des <- .svy_des
+  # The data builders some fixtures call in their `data` argument: under
+  # test_check() the helpers are not on the search path.
+  env$.cf_mmrm_data <- .cf_mmrm_data
+  env$.plm_fixture_data <- .plm_fixture_data
   tryCatch(
     suppressWarnings(suppressMessages(
       eval(stats::update(fit, . ~ . - x, evaluate = FALSE), env)

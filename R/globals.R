@@ -38,6 +38,9 @@ NULL
   nlme = "3.1-160",
   ordinal = "2022.11",
   performance = "0.12.1",
+  # plm: 2.6-6 fixed the model frame predict.plm() builds on a
+  # pdata.frame (plm issue 67), which the AME of a panel model reaches.
+  plm = "2.6-6",
   posterior = "1.5.0",
   pscl = "1.5",
   quantreg = "5.86",

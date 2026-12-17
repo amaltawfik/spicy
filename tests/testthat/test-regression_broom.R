@@ -398,6 +398,8 @@ test_that("tidy/glance column sets are frozen (stabilizing contract)", {
       "pseudo.r.squared.ferrari",
       "r.squared.deviance",
       "within.r.squared",
+      "between.r.squared",
+      "overall.r.squared",
       "r.squared.marginal",
       "r.squared.conditional",
       "r.squared.bayes",
@@ -556,6 +558,8 @@ test_that("glance – exact documented column vector on a fitted model", {
       "pseudo.r.squared.ferrari",
       "r.squared.deviance",
       "within.r.squared",
+      "between.r.squared",
+      "overall.r.squared",
       "r.squared.marginal",
       "r.squared.conditional",
       "r.squared.bayes",
@@ -807,7 +811,7 @@ test_that("glance – every statistic a row can show, under broom's names", {
   # Columns after those of 0.14.1, in a fixed order.
   g0 <- broom::glance(table_regression(lm(mpg ~ wt, data = mt)))
   expect_identical(
-    names(g0)[19:44],
+    names(g0)[19:46],
     c(
       "nevent",
       "r.squared.robust",
@@ -818,6 +822,8 @@ test_that("glance – every statistic a row can show, under broom's names", {
       "pseudo.r.squared.ferrari",
       "r.squared.deviance",
       "within.r.squared",
+      "between.r.squared",
+      "overall.r.squared",
       "r.squared.marginal",
       "r.squared.conditional",
       "r.squared.bayes",

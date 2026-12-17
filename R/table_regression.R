@@ -2919,6 +2919,34 @@ table_regression <- function(
         if (any_fixest_not_iv) "aic"
       )
     }
+    # Panel models (plm): n and the groups of the panel, then the
+    # R-squared each estimator is reported with (Stata's xtreg header):
+    # the R-squared of the regression it fits for a pooling,
+    # first-difference or between model, the within R-squared for a
+    # within model, the overall one for a random-effects model, beside
+    # its ICC (Stata's rho). An instrumented model has none of the first
+    # three (dev/decisions/2026-12-17-plm.md, D9).
+    plm_kind <- unlist(lapply(models, function(m) {
+      if (inherits(m, "plm")) {
+        if (.plm_is_iv(m)) "iv" else .plm_model(m)
+      }
+    }))
+    if (length(plm_kind)) {
+      show_fit_stats <- c(
+        show_fit_stats,
+        if (!"nobs" %in% show_fit_stats) "nobs",
+        "n_groups",
+        if (any(plm_kind %in% c("pooling", "fd", "between"))) {
+          c("r2", "adj_r2")
+        },
+        if ("within" %in% plm_kind) "within_r2",
+        if ("random" %in% plm_kind) c("overall_r2", "icc")
+      )
+      # The groups right after n, as in the header of Stata's xtreg,
+      # whichever branch queued n.
+      rest <- setdiff(unique(show_fit_stats), "n_groups")
+      show_fit_stats <- append(rest, "n_groups", after = match("nobs", rest))
+    }
     # Survey-design fits: the observed count AND the population it
     # describes, because a table that shows one `n` under a design does
     # not say which of the two it is -- the twins' header has said both
@@ -3395,6 +3423,7 @@ table_regression <- function(
     }
   }
   re_ci_val <- .validate_re_ci(re_ci, models)
+  .plm_refuse_re_args(models, re_test_val, re_ci_val)
   if (identical(re_ci_val, "profile") && !isTRUE(show_re)) {
     spicy_abort(
       c(
@@ -4300,6 +4329,14 @@ table_regression <- function(
               fixest_glm_hint
             )
           }
+        )
+      } else if (all(classes == "plm")) {
+        # Every plm frame refuses the AME for an instrumented fit alone
+        # (supports$ame of R/regression_frame_plm.R).
+        paste0(
+          "The AME of a panel model with instruments is not computed: ",
+          "marginaleffects, which computes it, fails on an instrumented ",
+          "`plm` fit."
         )
       } else if (all(classes == "flic")) {
         c(
@@ -6169,7 +6206,39 @@ table_regression <- function(
     n_events = if (!any_of(c("coxph", "cph"))) {
       "`\"n_events\"` counts the events of a Cox model."
     },
-    icc = ,
+    # A panel model (plm): the R-squared each estimator reports
+    # (.plm_fit_stats()).
+    r2 = if (any_of("plm")) {
+      paste0(
+        "A random-effects or instrumented panel model has no R\u00B2 of ",
+        "its own: the R\u00B2 plm reports for a random-effects model is ",
+        "that of the quasi-demeaned regression, where Stata reports the ",
+        "within, between and overall R\u00B2.",
+        .plm_r2_remedy(models)
+      )
+    },
+    adj_r2 = if (any_of("plm")) {
+      paste0(
+        "A within, random-effects or instrumented panel model has no ",
+        "adjusted R\u00B2: plm's adjustment of the within R\u00B2 counts ",
+        "the fixed effects as parameters.",
+        .plm_r2_remedy(models)
+      )
+    },
+    between_r2 = ,
+    overall_r2 = sprintf(
+      paste0(
+        "`\"%s\"` is an R\u00B2 of a panel model (plm) fitted by the ",
+        "within, random-effects or between estimator."
+      ),
+      tk
+    ),
+    icc = if (!any_of(c(mixed, "plm"))) {
+      paste0(
+        "`\"icc\"` is computed for the mixed models of lme4, glmmTMB and ",
+        "nlme, and for a panel model with one random effect."
+      )
+    },
     r2_marginal = ,
     r2_conditional = if (!any_of(mixed)) {
       sprintf(
@@ -6177,11 +6246,13 @@ table_regression <- function(
         tk
       )
     },
-    n_groups = if (!any_of(c(mixed, "clmm", "geeglm", "fixest", "mmrm"))) {
+    n_groups = if (
+      !any_of(c(mixed, "clmm", "geeglm", "fixest", "mmrm", "plm"))
+    ) {
       paste0(
-        "`\"n_groups\"` counts the groups of a mixed model or a GEE, or the ",
-        "fixed effects absorbed by a fixest model or by an estimatr model ",
-        "with `fixed_effects =`."
+        "`\"n_groups\"` counts the groups of a mixed model, a GEE or a ",
+        "panel model, or the fixed effects absorbed by a fixest model or ",
+        "by an estimatr model with `fixed_effects =`."
       )
     },
     # validate_class_appropriate_tokens() has refused a table without a

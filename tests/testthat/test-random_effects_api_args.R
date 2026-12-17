@@ -400,7 +400,8 @@ test_that("show_columns = \"none\" names the re_* arguments in its own warning o
 
 # The criterion is the structure of each fit: the fixtures whose fit has
 # random effects (lme4, glmmTMB, nlme, and clmm and the ordinal glmmTMB
-# outside that family) are silent, every other one warns.
+# outside that family, and a random-effects panel model) are silent,
+# every other one warns.
 re_fixtures <- c(
   "lmer",
   "lmer_ml",
@@ -417,7 +418,8 @@ re_fixtures <- c(
   "glmmTMB_beta",
   "lme",
   "lme_contrasts",
-  "clmm"
+  "clmm",
+  "plm_random"
 )
 for (id in names(.CLASS_FIXTURES)) {
   local({

@@ -21,7 +21,9 @@ nl_refused <- list(
   lrm_ordinal = "CR0",
   rms_Glm = "CR0",
   rms_Glm_logit = "CR0",
-  gam_betar = "CR1"
+  gam_betar = "CR1",
+  plm_between = c("CR0", "CR1", "CR2", "CR3", "CR1S"),
+  plm_iv = c("CR2", "CR3")
 )
 
 # One robust value per family keeps the sweep short: HC1 and HC3 stand for
@@ -85,8 +87,9 @@ nl_acronyms <- function(s, lang) {
     fr <- c(OLS = "MCO", CIs = "IC")
     tok <- ifelse(tok %in% names(fr), fr[tok], tok)
     # Spelled out in French ("moindres carres ponderes", "doubles
-    # moindres carres").
-    tok <- tok[!tok %in% c("WLS", "2SLS")]
+    # moindres carres", and the generalized least squares of a panel
+    # model).
+    tok <- tok[!tok %in% c("WLS", "2SLS", "FGLS", "G2SLS", "EC2SLS")]
   }
   sort(as.character(unname(tok)))
 }

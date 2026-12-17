@@ -2261,6 +2261,8 @@ build_structured_body <- function(
       "phi",
       "scale",
       "within_r2",
+      "between_r2",
+      "overall_r2",
       "r2_bayes",
       "r2_marginal",
       "r2_conditional",

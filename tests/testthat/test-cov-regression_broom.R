@@ -101,6 +101,8 @@ test_that("glance – zero-row fit-stats attr → empty broom-shaped tibble", {
       "pseudo.r.squared.ferrari",
       "r.squared.deviance",
       "within.r.squared",
+      "between.r.squared",
+      "overall.r.squared",
       "r.squared.marginal",
       "r.squared.conditional",
       "r.squared.bayes",
