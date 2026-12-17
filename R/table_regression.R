@@ -3106,40 +3106,55 @@ table_regression <- function(
   # which have a genuine profile-likelihood CI (confint.glm / confint.polr /
   # confint.clm). It is rejected for lm, where Wald CIs are exact under the
   # normal-error assumption so a profile path would just be Wald with extra
-  # cost. (Other classes silently keep Wald -- the frame method ignores the
-  # request when it has no profile path.)
+  # cost. Every other class is refused here, by the class of its fit.
   if (identical(ci_method, "profile")) {
     # Profile-likelihood CIs are genuine only where confint() profiles the
     # coefficients: plain `glm` (MASS::confint.glm), `polr` (confint.polr) and
     # `clm` (confint.clm). class(f)[1] pins the PLAIN glm and excludes glm
     # subclasses whose confint() is not profile (svyglm design-based, gam).
     # Any other class is rejected rather than silently returning Wald.
+    # A univariable screen is judged by the fits it wraps.
+    profile_fits <- unlist(
+      lapply(models, function(m) {
+        if (inherits(m, "spicy_screen")) m$fits else list(m)
+      }),
+      recursive = FALSE
+    )
     supports_profile <- vapply(
-      models,
+      profile_fits,
       function(f) {
         class(f)[1] %in% c("glm", "polr", "clm")
       },
       logical(1)
     )
     if (!all(supports_profile)) {
-      offending <- class(models[[which(!supports_profile)[1]]])[1]
+      off_fit <- profile_fits[[which(!supports_profile)[1]]]
+      offending <- class(off_fit)[1]
+      # The other variances this fit takes, read from the registry: a
+      # class with the classical variance alone (rlm, lmrob, mmrm) is
+      # offered nothing else.
+      other_vcov <- setdiff(.vcov_cited(off_fit)$values, "classical")
       spicy_abort(
         c(
-          paste0(
-            "`ci_method = \"profile\"` is available only for `glm` and ",
-            "ordinal (`polr` / `clm`) fits."
-          ),
-          "x" = sprintf(
-            paste0(
-              "`%s` has no profile-likelihood path; its CIs ",
-              "would silently fall back to Wald."
-            ),
+          sprintf(
+            "`ci_method = \"profile\"` is not available for `%s` fits.",
             offending
           ),
-          "i" = paste0(
-            "Use `ci_method = \"wald\"` (default), or a robust ",
-            "`vcov` for robust (Wald) CIs."
-          )
+          "x" = paste0(
+            "This class has no profile-likelihood interval; its CIs ",
+            "would silently fall back to Wald."
+          ),
+          "i" = if (length(other_vcov) > 0L) {
+            sprintf(
+              paste0(
+                "Use `ci_method = \"wald\"` (default), with the classical ",
+                "variance or another `vcov` this fit takes: %s."
+              ),
+              .fmt_and(.quote_val(other_vcov), conj = "or")
+            )
+          } else {
+            "Use `ci_method = \"wald\"` (default)."
+          }
         ),
         class = "spicy_invalid_input"
       )

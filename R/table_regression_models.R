@@ -581,9 +581,25 @@
   }
 )
 .REG_DF_CONDITION_WHY <- list(
-  "fit by clusters" = c(
-    "G, the number of clusters, is known when the fit computed its variance by clusters (the `clusters` of estimatr, the `cluster` of fixest, an Empirical `vcov` of mmrm).",
-    "Refit by clusters, or give the df as a number."
+  # One reason per class whose fit may not be computed by clusters (a GEE
+  # always is): each names the argument of its own fitting function.
+  "fit by clusters" = list(
+    lm_robust = c(
+      "G, the number of clusters, is known when the fit computed its variance by clusters, with its `clusters` argument.",
+      "Refit with `clusters = <variable>`, or give the df as a number."
+    ),
+    iv_robust = c(
+      "G, the number of clusters, is known when the fit computed its variance by clusters, with its `clusters` argument.",
+      "Refit with `clusters = <variable>`, or give the df as a number."
+    ),
+    fixest = c(
+      "G, the number of clusters, is known when the fit computed its variance by clusters, with its `cluster` or `vcov` argument.",
+      "Refit with `cluster = ~<variable>`, or give the df as a number."
+    ),
+    mmrm = c(
+      "G, the number of subjects, is known when the fit computed an empirical variance by subject, with its `vcov` argument.",
+      "Refit with `vcov = \"Empirical\"` (or one of its variants), or give the df as a number."
+    )
   ),
   "vcov other than rank" = c(
     "`vcov = \"rank\"` gives rank-inversion intervals, without a standard error to test.",
@@ -1567,10 +1583,15 @@
 #' without being that model. These are refused by name: `clogit`,
 #' multi-state `coxph`, `coxph` with a `pspline()` or a non-sparse
 #' `frailty()` term, `svysurvreg`, `mlm` (an `lm()` with a matrix
-#' response), `aov`, `nlme`, `gnls`, `glmmPQL`, `nlrob`, the classes of
-#' mclogit (`mblogit`, `mclogit` and their random-effect variants), the
-#' `lme` and `gam` parts of a `mgcv::gamm()` fit, and the `rms::Rq()` and
-#' `rms::Gls()` wrappers.
+#' response), `aov`, `nlme`, `gnls`, `glmmPQL`, `nlrob`, `gee::gee()`,
+#' the classes of mclogit (`mblogit`, `mclogit` and their random-effect
+#' variants), `brglm2::brmultinom()` and `brglm2::bracl()`,
+#' `brglm2::brnb()` with a bias-reducing `type`, the tobit-5 (switching
+#' regression) `selection` fit, the `lme` and `gam` parts of a
+#' `mgcv::gamm()` fit, and the `rms::Rq()`, `rms::Gls()` and `rms::psm()`
+#' wrappers. The low-level `mmrm::fit_mmrm()` fit and the other
+#' estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`, `pmg`) are
+#' refused by name too.
 #'
 #' @section Supported classes:
 #'

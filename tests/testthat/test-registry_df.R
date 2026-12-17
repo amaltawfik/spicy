@@ -118,6 +118,28 @@ test_that("df = \"clusters\" follows the vcov column of the registry", {
   expect_identical(actual, derived)
 })
 
+# The refusal of "fit by clusters" names the argument of the class of the
+# fit: one reason per class whose fit may not be computed by clusters,
+# every class of the condition but geeglm, whose fit always is.
+test_that("each class of \"fit by clusters\" has a reason of its own", {
+  skip_on_cran()
+  classes <- names(.REG_DF)[vapply(
+    names(.REG_DF),
+    function(cl) {
+      identical(.reg_df_condition(cl, "clusters"), "fit by clusters")
+    },
+    logical(1)
+  )]
+  expect_identical(
+    sort(names(.REG_DF_CONDITION_WHY[["fit by clusters"]])),
+    sort(setdiff(classes, "geeglm"))
+  )
+  for (why in .REG_DF_CONDITION_WHY[["fit by clusters"]]) {
+    expect_length(why, 2L)
+    expect_match(why[[2L]], "or give the df as a number.", fixed = TRUE)
+  }
+})
+
 .refusal_reset("df")
 
 # What the sweep below did: the fixtures it ran, those that accepted a

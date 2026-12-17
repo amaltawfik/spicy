@@ -3271,7 +3271,19 @@ validate_class_appropriate_tokens <- function(
     }
     if (!any_ols) {
       eff_classes <- unique(vapply(eff_fits, function(f) class(f)[1L], ""))
-      any_glm_eff <- any(vapply(eff_fits, inherits, logical(1), "glm"))
+      # The R-squared rows the registry offers these fits (every token of
+      # the vocabulary of fit statistics that names an R-squared), the
+      # analog the refusal proposes; none, and it asks to drop the token.
+      r2_rows <- unique(unlist(lapply(eff_fits, function(f) {
+        cl <- .reg_registry_class(f)
+        if (is.na(cl)) {
+          return(character())
+        }
+        toks <- grep("r2", .reg_cell_tokens(.REG_FIT_STATS[[cl]]), value = TRUE)
+        Filter(function(tk) .reg_offers(f, tk), toks)
+      })))
+      # The pseudo-R-squared sentence is said only to fits that have one.
+      any_pseudo <- any(startsWith(r2_rows, "pseudo_"))
       spicy_abort(
         c(
           sprintf(
@@ -3283,30 +3295,45 @@ validate_class_appropriate_tokens <- function(
           ),
           "i" = paste0(
             "The column reports the classical R\u00B2 of the ",
-            "least-squares variance partition. Outside it only ",
-            "pseudo-R\u00B2 measures exist (McFadden 1974, Cox & Snell ",
-            "1989, Nagelkerke 1991, Tjur 2009); they disagree with one ",
-            "another, so spicy does not print one under an R\u00B2 ",
-            "header without naming it."
+            "least-squares variance partition, fit by fit.",
+            if (any_pseudo) {
+              paste0(
+                " Outside it only pseudo-R\u00B2 measures exist (McFadden ",
+                "1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they ",
+                "disagree with one another, so spicy does not print one ",
+                "under an R\u00B2 header without naming it."
+              )
+            }
           ),
-          "i" = if (
-            any(vapply(eff_fits, inherits, logical(1), c("lmrob", "glmrob")))
-          ) {
-            paste0(
-              "A robust fit has no variance partition: for `lmrob`, ask for ",
-              "its robust R\u00B2 as a fit-statistics row, ",
-              "`show_fit_stats = c(\"nobs\", \"r2_robust\")`; `glmrob` has none."
+          "i" = if (length(r2_rows) == 1L) {
+            sprintf(
+              "Ask for the R\u00B2 of the fit as a fit-statistics row: `show_fit_stats = c(\"nobs\", %s)`.",
+              .quote_val(r2_rows)
             )
-          } else if (any_glm_eff) {
-            paste0(
-              "Name the one you want as a fit-statistics row, e.g. ",
-              "`show_fit_stats = c(\"nobs\", \"pseudo_r2_mcfadden\")`."
+          } else if (length(r2_rows) > 1L) {
+            sprintf(
+              "Name the R\u00B2 you want as a fit-statistics row in `show_fit_stats`: %s.",
+              .fmt_tokens(r2_rows, conj = "or")
             )
           } else {
             paste0(
-              "Report the model's own summary instead (for `coxph`, the ",
-              "likelihood-ratio test, and the concordance, a row with ",
-              "`show_fit_stats = \"concordance\"`)."
+              if (length(eff_classes) > 1L) {
+                "These classes have"
+              } else {
+                "This class has"
+              },
+              " no R\u00B2 in spicy",
+              if (
+                any(vapply(eff_fits, .reg_offers, logical(1), "concordance"))
+              ) {
+                paste0(
+                  if (length(eff_classes) > 1L) ". The" else ". Its",
+                  " concordance is a fit-statistics row: ",
+                  "`show_fit_stats = \"concordance\"`."
+                )
+              } else {
+                " (see ?table_regression_models). Drop the token."
+              }
             )
           }
         ),

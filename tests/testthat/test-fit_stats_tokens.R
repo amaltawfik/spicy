@@ -720,7 +720,7 @@ test_that("the Cox hint names the concordance row", {
   )
   expect_match(
     conditionMessage(err),
-    "the concordance, a row with `show_fit_stats = \"concordance\"`",
+    "concordance is a fit-statistics row: `show_fit_stats = \"concordance\"`",
     fixed = TRUE
   )
 })

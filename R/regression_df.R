@@ -218,18 +218,29 @@ validate_df_arg <- function(
         call = call
       )
     }
-    failed <- unlist(lapply(fits, function(f) {
-      cond <- .reg_df_condition(.reg_vcov_class(f), token)
-      holds <- is.null(cond) ||
-        .REG_DF_CONDITIONS[[cond]](vcov_list[[i]], cl_list[[i]], f)
-      if (!holds) cond
-    }))
+    # The condition each fit fails, with the registry class of that fit:
+    # the reason of "fit by clusters" names the argument of its class.
+    failing <- Filter(
+      Negate(is.null),
+      lapply(fits, function(f) {
+        cls_f <- .reg_vcov_class(f)
+        cond <- .reg_df_condition(cls_f, token)
+        holds <- is.null(cond) ||
+          .REG_DF_CONDITIONS[[cond]](vcov_list[[i]], cl_list[[i]], f)
+        if (!holds) list(cond = cond, cls = cls_f)
+      })
+    )
+    failed <- vapply(failing, `[[`, character(1), "cond")
     if (length(failed) && failed[[1L]] != "vcov by clusters") {
+      why <- .REG_DF_CONDITION_WHY[[failed[[1L]]]]
+      if (is.list(why)) {
+        why <- why[[failing[[1L]]$cls]]
+      }
       spicy_abort(
         c(
           sprintf("%s is not available for %s.", shown, tag),
-          "i" = .REG_DF_CONDITION_WHY[[failed[[1L]]]][[1L]],
-          "i" = .REG_DF_CONDITION_WHY[[failed[[1L]]]][[2L]]
+          "i" = why[[1L]],
+          "i" = why[[2L]]
         ),
         class = "spicy_unsupported",
         call = call
@@ -241,6 +252,51 @@ validate_df_arg <- function(
       # the message must not call it classical.
       own <- is.null(cl_list[[i]]) &&
         any(vapply(fits, .fit_own_robust_vcov, logical(1)))
+      # The variances by clusters this fit takes, read from the registry:
+      # the CR* values, and a bootstrap or jackknife by `cluster`. Whether
+      # `cluster` is needed is the condition of "clusters" itself, asked
+      # without one (a panel model clusters on its individuals).
+      by_cl <- .vcov_cited(m)$values
+      by_cl <- by_cl[
+        startsWith(by_cl, "CR") | by_cl %in% c("bootstrap", "jackknife")
+      ]
+      listed <- .fmt_and(.quote_val(by_cl), conj = "or")
+      hint <- if (length(by_cl) == 0L) {
+        c(
+          "i" = "This fit takes no variance computed by clusters: give the df as a number."
+        )
+      } else if (
+        all(vapply(
+          fits,
+          function(f) {
+            .REG_DF_CONDITIONS[["vcov by clusters"]](by_cl[[1L]], NULL, f)
+          },
+          logical(1)
+        ))
+      ) {
+        c(
+          "i" = sprintf(
+            paste0(
+              "G, the number of clusters, is known for a variance computed ",
+              "by clusters: %s. Without `cluster`, the clusters are the ",
+              "groups the model is defined on."
+            ),
+            listed
+          ),
+          "i" = "Set `vcov` to one of these, or give the df as a number."
+        )
+      } else {
+        c(
+          "i" = sprintf(
+            paste0(
+              "G, the number of clusters, is known for a variance computed ",
+              "by clusters, with `cluster`: %s."
+            ),
+            listed
+          ),
+          "i" = "Pass `cluster` with one of these `vcov`, or give the df as a number."
+        )
+      }
       spicy_abort(
         c(
           if (own) {
@@ -256,12 +312,7 @@ validate_df_arg <- function(
               if (is.null(cl_list[[i]])) " without `cluster`" else ""
             )
           },
-          "i" = paste0(
-            "G, the number of clusters, is known for a cluster-robust ",
-            "variance (\"CR0\" to \"CR3\", \"CR1S\") or a bootstrap or ",
-            "jackknife by clusters, with `cluster`."
-          ),
-          "i" = "Pass `cluster` with such a `vcov`, or give the df as a number."
+          hint
         ),
         class = "spicy_unsupported",
         call = call
