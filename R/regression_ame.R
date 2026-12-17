@@ -314,10 +314,12 @@ extract_ame_satterthwaite <- function(
   # directly -- we compute them from (Est, SE, df) since the
   # transformation is closed-form: t = Est/SE, p = 2 * P(|t| > t_obs)
   # under the t distribution with df_Satt.
+  # The matrix is formed again here, from the type: the cluster goes on
+  # the rows of clubSandwich's design (.cluster_on_positive_rows()).
   test_result <- clubSandwich::linear_contrast(
     fit,
     vcov = vcov_type,
-    cluster = cluster,
+    cluster = .cluster_on_positive_rows(cluster, fit),
     contrasts = contrast_mat,
     test = test,
     level = ci_level

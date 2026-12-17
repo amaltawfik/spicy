@@ -825,10 +825,19 @@ resolve_cluster <- function(
         call = call
       )
     }
-    if (length(vars) == 1L) {
-      return(src$df[[vars]])
+    vec <- if (length(vars) == 1L) {
+      src$df[[vars]]
+    } else {
+      interaction(src$df[, vars, drop = FALSE], drop = TRUE)
     }
-    return(interaction(src$df[, vars, drop = FALSE], drop = TRUE))
+    vec <- .cluster_on_weighted_rows(vec, fit)
+    .check_read_cluster_length(
+      fit,
+      vec,
+      sprintf("`%s = %s`", arg_label, paste(deparse(cluster), collapse = " ")),
+      call
+    )
+    return(vec)
   }
   if (is.character(cluster) && length(cluster) == 1L) {
     src <- cluster_lookup_data(fit, cluster)
@@ -854,10 +863,52 @@ resolve_cluster <- function(
         call = call
       )
     }
-    return(src$df[[cluster]])
+    vec <- .cluster_on_weighted_rows(src$df[[cluster]], fit)
+    .check_read_cluster_length(
+      fit,
+      vec,
+      sprintf("`%s = \"%s\"`", arg_label, cluster),
+      call
+    )
+    return(vec)
   }
   # Treat as a vector (validation downstream checks length etc.).
-  .align_cluster_to_fit(cluster, fit)
+  .cluster_on_weighted_rows(.align_cluster_to_fit(cluster, fit), fit)
+}
+
+# A cluster column read in the data of the model, whose length is not the
+# number of rows the model used. The column is read on the rows the fit
+# records (cluster_lookup_data()), so the length differs only when those
+# rows can no longer be found in the data: the data have changed since
+# the model was fitted. The advice of .check_cluster_length(), to give the
+# column name, does not apply to a column name. mlogit is left to that
+# check: its clusters are choice situations, its model frame the rows of
+# the long format.
+.check_read_cluster_length <- function(fit, cluster, what, call) {
+  n_exp <- .expected_cluster_length(fit)
+  if (is.na(n_exp) || length(cluster) == n_exp || inherits(fit, "mlogit")) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "%s gives %d values, read in the data of the model, but the model used %d rows.",
+        what,
+        length(cluster),
+        n_exp
+      ),
+      "x" = paste0(
+        "The rows of the model could not be found in these data: they ",
+        "have changed since the model was fitted."
+      ),
+      "i" = paste0(
+        "Refit the model on the current data, or give `cluster` as a ",
+        "vector with one value per row the model used."
+      )
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
 }
 
 
@@ -902,6 +953,10 @@ resolve_cluster <- function(
 # zeroinfl and hurdle, `$frame` of glmmTMB). NULL when none is found.
 .fit_na_action <- function(fit) {
   na <- tryCatch(stats::na.action(fit), error = function(e) NULL)
+  # rms keeps a list of class "delete", whose `omit` holds the rows.
+  if (inherits(na, "delete")) {
+    return(na$omit)
+  }
   if (length(na) || isS4(fit) || !is.list(fit)) {
     return(na)
   }
@@ -942,6 +997,15 @@ cluster_lookup_data <- function(fit, vars) {
     }
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  # The rows the fit used, by their names in the data: those of the model
+  # frame, or, for an rms fit whose model frame cannot be rebuilt (a cph
+  # that dropped rows: survival's model.frame.coxph() expects the indices
+  # rms does not keep), those of its design matrix.
+  rn <- if (!is.null(mf)) {
+    rownames(mf)
+  } else if (inherits(fit, .RMS_CR_CLASSES) && !is.null(fit[["x"]])) {
+    rownames(fit[["x"]])
+  }
   if (!is.null(mf) && all(vars %in% names(mf))) {
     return(list(
       df = mf,
@@ -963,37 +1027,26 @@ cluster_lookup_data <- function(fit, vars) {
     error = function(e) NULL
   )
   if (!is.null(orig) && is.data.frame(orig)) {
-    # .spicy_nobs, not stats::nobs: classes without a registered nobs
-    # method (rq, multinom) would return NA here and silently skip the
-    # na.action subsetting below -- the cluster vector then keeps the
-    # original row count and the length gate rejects the model's own
-    # blessed cluster route (caught for rq by the 2026-07 review). A
-    # coxph's nobs() counts its events; its cluster has one value per
-    # row of the model data (.expected_cluster_length()).
-    n_fit <- if (inherits(fit, "coxph") && !inherits(fit, "cph")) {
-      .expected_cluster_length(fit)
-    } else if (inherits(fit, "polr")) {
-      # nobs() of a polr is the sum of its weights, a float that need not
-      # equal its rows: count the rows.
-      NROW(fit$fitted.values)
-    } else {
-      tryCatch(.spicy_nobs(fit), error = function(e) NA_integer_)
-    }
+    # The rows the cluster needs, those of the length check
+    # (.expected_cluster_length()), not nobs(): it has no method for rq,
+    # multinom or an rms Glm, counts the events of a coxph and the sum of
+    # the weights of a polr or a clm, and leaves out the rows of zero
+    # weight. With NA, the na.action subsetting below was skipped and the
+    # length gate refused the column the model used.
+    n_fit <- .expected_cluster_length(fit)
     # Many fits drop rows via NA-handling; sandwich / clubSandwich
     # require the cluster vector to have length nobs(fit). When the
     # original data has more rows, subset using the model frame's
     # `na.action` attribute (the standard R idiom for "rows the
     # model actually used").
-    # n_fit is NA when the class registers no nobs method (e.g.
-    # nnet::multinom, pscl zeroinfl/hurdle): skip the subsetting --
+    # n_fit is NA when no count of rows is known: skip the subsetting --
     # downstream length validation / capability gates handle the rest.
-    if (!is.na(n_fit) && nrow(orig) != n_fit && !is.null(mf)) {
-      na_action <- attr(mf, "na.action")
+    if (!is.na(n_fit) && nrow(orig) != n_fit && !is.null(rn)) {
+      na_action <- if (is.null(mf)) NULL else attr(mf, "na.action")
       # The model frame keeps the row names of the rows the fit used,
       # those left by `subset` and by the NA handling.
-      rn <- rownames(mf)
       if (
-        nrow(mf) == n_fit &&
+        length(rn) == n_fit &&
           all(rn %in% rownames(orig)) &&
           !any(names(na_action) %in% rn)
       ) {

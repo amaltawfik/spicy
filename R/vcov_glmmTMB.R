@@ -225,8 +225,15 @@
   )
   cl <- .glmmTMB_cluster(fit, cluster, type)$cluster
   # The clusters used (factor() has dropped the unused levels); at least
-  # two (see the header).
-  G <- nlevels(cl)
+  # two (see the header). A cluster whose rows all have a weight of zero
+  # holds no observation and is not counted: G/(G-1) is that of the fit
+  # without those rows (R/vcov.R, .zero_weight_rows()).
+  zw <- .zero_weight_rows(fit)
+  G <- if (is.null(zw) || length(zw) != length(cl)) {
+    nlevels(cl)
+  } else {
+    length(unique(cl[!zw]))
+  }
   if (G < 2L) {
     .abort_single_cluster(type)
   }

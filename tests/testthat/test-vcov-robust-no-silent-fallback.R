@@ -129,13 +129,13 @@ test_that("a polr whose weights do not sum to its rows takes the variance of the
   f_n <- suppressWarnings(
     MASS::polr(Sat ~ Infl + Type + Cont, data = hs, weights = w, Hess = TRUE)
   )
-  expect_null(spicy:::.polr_weighted_cluster_vcov(f_n, hs$cl))
+  expect_null(spicy:::.weighted_cluster_vcov(f_n, hs$cl))
   expect_equal(
     compute_model_vcov(f_n, type = "CR1", cluster = hs$cl),
     sandwich::vcovCL(f_n, cluster = hs$cl, type = "HC0", cadjust = TRUE),
     tolerance = 1e-12
   )
-  expect_null(spicy:::.polr_weighted_cluster_vcov(stats::lm(mpg ~ wt, mtcars)))
+  expect_null(spicy:::.weighted_cluster_vcov(stats::lm(mpg ~ wt, mtcars)))
 })
 
 test_that("the classical estimator still returns the model variance", {
@@ -367,7 +367,7 @@ test_that("HC* is refused for an lm with zero prior weights", {
     expect_error(
       table_regression(fit, vcov = ty),
       "zero weights",
-      class = "spicy_invalid_input"
+      class = "spicy_unsupported_vcov"
     )
   }
   expect_no_error(table_regression(drop, vcov = "HC3"))
@@ -382,7 +382,7 @@ test_that("HC* is refused for a glm with zero prior weights", {
     expect_error(
       table_regression(fit, vcov = ty),
       "zero weights",
-      class = "spicy_invalid_input"
+      class = "spicy_unsupported_vcov"
     )
   }
   expect_no_error(table_regression(drop, vcov = "HC3"))

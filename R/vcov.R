@@ -124,43 +124,223 @@
   )
 }
 
-# An lm or glm with zero prior weights under an HC* estimator.
-# sandwich::vcovHC() counts the zero-weight rows in n, while the fit's
-# bread and lm.influence() leave them out: every HC* matrix is wrong.
-# HC0 and HC1 are scaled by (n - n0) / n in the standard error, and the
-# hat-based HC2 to HC5 recycle the residuals against hat values that are
-# n0 shorter. Measured with sandwich 3.1.3 on lm(mpg ~ wt + hp, mtcars)
-# with three zero weights: SE(wt) 0.545 (HC0) and 0.691 (HC3), against
-# 0.602 and 0.757 for the fit without those rows, which equals the
-# sandwich computed by hand on the weighted fit.
-.refuse_hc_zero_weights <- function(fit, type) {
-  if (!inherits(fit, c("lm", "glm")) || inherits(fit, "gam")) {
+# ---- Rows of zero prior weight under a robust variance ---------------------
+#
+# A row of zero prior weight stays in the data of the fit without being an
+# observation: the estimates are those of the same model fitted without
+# it, and that fit is the reference of its robust variance. Measured on
+# MASS::birthwt with 5 zero weights out of 189 and 40 clusters
+# (2026-12-17, sandwich 3.1.3, clubSandwich 0.7.1):
+#   * exact: clubSandwich::vcovCR() of an lm or an ivreg, CR0 to CR3 and
+#     CR1S (difference 0); the form D M D of .weighted_cluster_vcov() on
+#     the rows of positive weight for polr, multinom, betareg, zeroinfl and
+#     hurdle (1e-14); glmmTMB (R/vcov_glmmTMB.R); rms::robcov() of a Glm;
+#   * wrong: sandwich::vcovHC() of an lm, glm or ivreg (HC0 and HC1 scaled
+#     by 184/189, HC2 to HC5 recycled against shorter hat values);
+#     sandwich::vcovCL() of the vcovCL classes (184/189, and 7 % for
+#     multinom); rms::robcov() of an ols (4.5 %) or an lrm (2.1 %); the
+#     scores of a clm, which ordinal recycles against its weights;
+#     mlogit (0.1 %);
+#   * not formed: clubSandwich on a glm or a glm.nb ("the leading minor
+#     of order 1 is not positive");
+#   * a gam builds its smooths and chooses their smoothing parameters on
+#     every row, those of zero weight included: the fit is not the fit
+#     without them (coefficients 2.5 apart on that model), so it has no
+#     reference at all.
+# survreg, tobit, coxph and cph refuse a zero weight at the fit.
+
+# The registry classes whose cluster-robust variance under zero weights
+# equals that of the fit without those rows. Every other class that admits
+# a cluster-robust or HC type is refused (.refuse_zero_weights_robust()).
+.ZERO_WEIGHT_CR_EXACT <- c(
+  "lm",
+  "ivreg",
+  "polr",
+  "multinom",
+  "betareg",
+  "zeroinfl",
+  "hurdle",
+  "glmmTMB",
+  "Glm"
+)
+
+# The prior weights of a fit, one per row of the fit (the rows of its model
+# frame, those of zero weight included), for the classes that admit an HC
+# or a cluster-robust type; NULL for the other classes and for a fit
+# without weights. A glm keeps its working weights in `$weights` (an rms
+# lrm, which inherits "glm", its prior weights), and polr, clm, mlogit and
+# glmmTMB keep the prior weights in their model frame only. A merMod is left to clubSandwich, which refuses any prior weight.
+.fit_prior_weights <- function(fit) {
+  cls <- .reg_vcov_class(fit)
+  if (is.na(cls) || isS4(fit) || !is.list(fit)) {
+    return(NULL)
+  }
+  w <- if (
+    cls %in%
+      c(
+        "lm",
+        "ivreg",
+        "multinom",
+        "betareg",
+        "zeroinfl",
+        "hurdle",
+        "ols",
+        "lrm"
+      )
+  ) {
+    fit$weights
+  } else if (inherits(fit, "glm")) {
+    fit$prior.weights
+  } else if (cls %in% c("polr", "clm", "mlogit", "glmmTMB")) {
+    mf <- if (inherits(fit, "glmmTMB")) fit$frame else fit$model
+    if (is.data.frame(mf)) {
+      w <- mf[["(weights)"]]
+      # mlogit: one weight per choice situation, repeated on the rows of
+      # its alternatives in the long format.
+      if (inherits(fit, "mlogit") && !is.null(w)) {
+        w <- w[!duplicated(mlogit::idx(mf)[[1L]])]
+      }
+      w
+    }
+  }
+  if (!is.numeric(w) || length(w) == 0L) NULL else w
+}
+
+# The rows of zero prior weight of a fit, as a logical vector over its
+# rows, NULL when there are none (or no weights to read).
+.zero_weight_rows <- function(fit) {
+  w <- .fit_prior_weights(fit)
+  if (is.null(w)) {
+    return(NULL)
+  }
+  z <- !is.na(w) & w == 0
+  if (any(z)) z else NULL
+}
+
+# An HC or cluster-robust type on a fit with zero weights, refused unless
+# its matrix equals that of the fit without those rows (see above).
+# Called by the public gate before the cluster is looked up, and by
+# compute_model_vcov() before any length check.
+.refuse_zero_weights_robust <- function(
+  fit,
+  type,
+  call = rlang::caller_env()
+) {
+  if (!is.character(type) || !grepl("^(HC|CR)", type)) {
     return(invisible(NULL))
   }
-  n0 <- sum(stats::weights(fit) == 0, na.rm = TRUE)
-  if (n0 == 0L) {
+  zw <- .zero_weight_rows(fit)
+  if (is.null(zw)) {
     return(invisible(NULL))
   }
-  spicy_abort(
+  if (
+    startsWith(type, "CR") && .reg_vcov_class(fit) %in% .ZERO_WEIGHT_CR_EXACT
+  ) {
+    return(invisible(NULL))
+  }
+  n0 <- sum(zw)
+  why <- if (inherits(fit, "gam")) {
     c(
-      sprintf(
-        "`vcov = \"%s\"` is not available for a fit with zero weights.",
-        type
-      ),
       "x" = sprintf(
         paste0(
-          "%d row(s) have a prior weight of 0, and `sandwich::vcovHC()` ",
-          "counts them in the sample size: its matrix would be wrong."
+          "%d row(s) have a prior weight of 0. The smooth terms are built ",
+          "and their smoothing parameters chosen on every row, those of zero ",
+          "weight included, so the fit differs from the fit without them."
         ),
         n0
       ),
       "i" = paste0(
         "Drop the rows of zero weight from the data and refit: the ",
-        "estimates are the same, and every HC estimator is then exact."
+        "robust variance is then available."
       )
+    )
+  } else {
+    c(
+      "x" = sprintf(
+        paste0(
+          "%d row(s) have a prior weight of 0. They stay in the data of the ",
+          "fit without being observations, and the %s estimator of this ",
+          "class does not leave them out: its matrix would be wrong."
+        ),
+        n0,
+        if (startsWith(type, "HC")) "HC" else "cluster-robust"
+      ),
+      "i" = paste0(
+        "Drop the rows of zero weight from the data and refit: the ",
+        "estimates are the same, and the estimator is then computed on ",
+        "the observations alone."
+      )
+    )
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "`vcov = \"%s\"` is not available for a `%s` fit with zero weights.",
+        type,
+        class(fit)[1L]
+      ),
+      why
     ),
-    class = "spicy_invalid_input"
+    class = "spicy_unsupported_vcov",
+    call = call
   )
+}
+
+# A cluster vector on the rows of a fit with zero weights, put on the
+# convention of the computation: one value per row of the fit. A vector
+# with one value per row of positive weight (the rows nobs() counts) is
+# expanded. A row of zero weight contributes nothing to any score, but a
+# cluster made of such rows alone is not a cluster, while every count of
+# clusters (G/(G-1), the t on G - 1 df of CR1S and of `df = "clusters"`,
+# the clusters a resampler draws) reads the vector. Such a row whose
+# value no row of positive weight carries, or whose value is missing,
+# takes the value of the first row of positive weight; the others keep
+# theirs, so a random-effect group stays within its cluster. Any other
+# vector is returned as it is.
+.cluster_on_weighted_rows <- function(cluster, fit) {
+  if (is.null(cluster) || !is.atomic(cluster)) {
+    return(cluster)
+  }
+  zw <- .zero_weight_rows(fit)
+  if (is.null(zw)) {
+    return(cluster)
+  }
+  keep <- !zw
+  if (length(cluster) == sum(keep) && sum(keep) < length(zw)) {
+    full <- cluster[rep.int(1L, length(zw))]
+    full[keep] <- cluster
+    cluster <- full
+  }
+  if (length(cluster) != length(zw)) {
+    return(cluster)
+  }
+  fill <- cluster[keep & !is.na(cluster)][1L]
+  orphan <- zw & (is.na(cluster) | !(cluster %in% cluster[keep]))
+  if (length(fill) == 1L && !is.na(fill) && any(orphan)) {
+    cluster[orphan] <- fill
+  }
+  if (is.factor(cluster)) droplevels(cluster) else cluster
+}
+
+# The same vector for clubSandwich, on the rows of its design: those of
+# positive weight. clubSandwich::vcovCR() takes a vector of that length
+# as it is. Any other length goes through its handle_vectors(), which
+# reads a vector of the data of the call: it drops the positions of
+# na.action(), then the rows of zero weight. A vector that is already on
+# the rows of the fit has no such positions. With zero weights and rows
+# lost to missing values, the call stopped on missing values the vector
+# does not have, and, where the rows of zero weight close the data, it
+# went through on shifted clusters, without a message.
+.cluster_on_positive_rows <- function(cluster, fit) {
+  if (is.null(cluster) || !is.atomic(cluster)) {
+    return(cluster)
+  }
+  zw <- .zero_weight_rows(fit)
+  if (is.null(zw) || length(cluster) != length(zw)) {
+    return(cluster)
+  }
+  cluster <- cluster[!zw]
+  if (is.factor(cluster)) droplevels(cluster) else cluster
 }
 
 .abort_vcov_failed <- function(type, cnd, callee) {
@@ -367,7 +547,7 @@ compute_model_vcov <- function(
   }
 
   if (startsWith(type, "HC")) {
-    .refuse_hc_zero_weights(fit, type)
+    .refuse_zero_weights_robust(fit, type)
     # mgcv fits: spicy supplies the score, the bread and the hat values
     # (R/vcov_mgcv.R); sandwich's own route is wrong for them.
     hc_fit <- if (inherits(fit, "gam")) .mgcv_sandwich_wrap(fit) else fit
@@ -391,6 +571,9 @@ compute_model_vcov <- function(
     # validator already checks it, but a direct/internal caller bypasses that),
     # BEFORE sandwich/clubSandwich so a wrong length never surfaces their
     # locale-dependent internal error. Shared single source of truth.
+    # Zero weights first: a refusal gives its reason, never a length.
+    .refuse_zero_weights_robust(fit, type)
+    cluster <- .cluster_on_weighted_rows(cluster, fit)
     .check_cluster_length(fit, cluster)
     .check_cluster_no_na(fit, cluster)
     # Cluster-robust backend by class. The CR0..CR3 bias-reduction variants are
@@ -431,9 +614,9 @@ compute_model_vcov <- function(
       if (length(unique(cluster)) < 2L) {
         .abort_single_cluster(type)
       }
-      # A polr whose weights do not sum to its rows: the variance of the
-      # expanded data (.polr_weighted_cluster_vcov()).
-      vc_w <- .polr_weighted_cluster_vcov(fit, cluster)
+      # A polr whose weights do not sum to its rows, or a fit with zero
+      # weights: the form D M D (.weighted_cluster_vcov()).
+      vc_w <- .weighted_cluster_vcov(fit, cluster)
       if (!is.null(vc_w)) {
         return(vc_w)
       }
@@ -459,7 +642,11 @@ compute_model_vcov <- function(
     )
     .refuse_cr_nlme_contrasts(fit, type)
     return(tryCatch(
-      clubSandwich::vcovCR(fit, type = type, cluster = cluster),
+      clubSandwich::vcovCR(
+        fit,
+        type = type,
+        cluster = .cluster_on_positive_rows(cluster, fit)
+      ),
       error = function(e) .abort_vcov_failed(type, e, "clubSandwich::vcovCR()")
     ))
   }
@@ -559,6 +746,13 @@ compute_resample_vcov_bootstrap <- function(
     resp <- cv$y
     weights <- cv$wt
   }
+  pos <- .resample_rows(mm, resp, off, weights, cluster)
+  mm <- pos$mm
+  resp <- pos$resp
+  off <- pos$off
+  weights <- pos$weights
+  cluster <- pos$cluster
+  n_obs <- nrow(mm)
   refit_coefs <- function(boot_idx) {
     x_b <- mm[boot_idx, , drop = FALSE]
     w_b <- if (is.null(weights)) {
@@ -671,6 +865,40 @@ compute_resample_vcov_bootstrap <- function(
   vc
 }
 
+# The rows a resampler draws from or leaves out: those of positive
+# weight. A row of zero weight is not an observation: the jackknife made
+# one replicate per row of the model frame, those rows included (SE(lwt)
+# 1.7464682 on MASS::birthwt with 8 zero weights, against 1.7462629 for
+# the fit without them and for the leave-one-out by hand on its 181
+# rows), and the bootstrap drew among them. On these rows, with the same
+# seed, both draw what they draw for the fit without those rows. A
+# cluster of the length of the rows is cut the same way, so the clusters
+# drawn are those with an observation.
+.resample_rows <- function(mm, resp, off, weights, cluster) {
+  keep <- if (length(weights) == nrow(mm)) {
+    which(!is.na(weights) & weights > 0)
+  }
+  if (is.null(keep) || length(keep) == nrow(mm)) {
+    return(list(
+      mm = mm,
+      resp = resp,
+      off = off,
+      weights = weights,
+      cluster = cluster
+    ))
+  }
+  if (!is.null(cluster) && length(cluster) == nrow(mm)) {
+    cluster <- cluster[keep]
+  }
+  list(
+    mm = mm[keep, , drop = FALSE],
+    resp = resp[keep],
+    off = if (is.null(off)) NULL else off[keep],
+    weights = weights[keep],
+    cluster = cluster
+  )
+}
+
 # Internal: leave-one-out (or leave-one-cluster-out) jackknife
 # variance-covariance matrix of the coefficient vector. References:
 # Quenouille (1956) and Tukey (1958) for the original jackknife;
@@ -712,6 +940,13 @@ compute_resample_vcov_jackknife <- function(
     resp <- cv$y
     weights <- cv$wt
   }
+  pos <- .resample_rows(mm, resp, off, weights, cluster)
+  mm <- pos$mm
+  resp <- pos$resp
+  off <- pos$off
+  weights <- pos$weights
+  cluster <- pos$cluster
+  n_obs <- nrow(mm)
   refit_coefs <- function(jack_idx) {
     x_g <- mm[jack_idx, , drop = FALSE]
     w_g <- if (is.null(weights)) {
@@ -1714,14 +1949,22 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (inherits(fit, "plm")) {
     return(as.integer(nrow(stats::model.frame(fit))))
   }
+  # A fit with rows of zero prior weight: one cluster per row of the fit,
+  # those rows included, where nobs() leaves them out. A vector with one
+  # value per row of positive weight is expanded before the check
+  # (.cluster_on_weighted_rows()).
+  zw <- .zero_weight_rows(fit)
+  if (!is.null(zw)) {
+    return(length(zw))
+  }
   if (inherits(fit, "mlogit")) {
     n <- tryCatch(NROW(sandwich::estfun(fit)), error = function(e) NA_integer_)
     if (is.finite(n)) return(as.integer(n))
   }
   # nnet::multinom: stats::nobs() has no method (returns NA); estfun()
-  # has one row per OBSERVATION, matching fit$fitted.values. A polr:
-  # nobs() is the sum of its weights, and the clusters go by row.
-  if (inherits(fit, c("multinom", "polr"))) {
+  # has one row per OBSERVATION, matching fit$fitted.values. A polr or a
+  # clm: nobs() is the sum of its weights, and the clusters go by row.
+  if (inherits(fit, c("multinom", "polr", "clm"))) {
     n <- NROW(fit$fitted.values)
     if (is.finite(n) && n > 0L) return(as.integer(n))
   }
@@ -1747,8 +1990,7 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (is.null(n) || !is.finite(n)) {
     return(NA_integer_)
   }
-  # Rounded: nobs() of a polr or a clm is the sum of its weights, which
-  # can fall short of the number of rows by a rounding error.
+  # Rounded: a nobs() that sums the weights of the fit is a float.
   as.integer(round(n))
 }
 
@@ -1807,33 +2049,61 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   )
 }
 
-# The cluster-robust variance of a polr whose weights do not sum to its
-# number of rows. MASS counts such a fit by the sum of its weights
-# (nobs()), and sandwich::vcovCL() pairs a bread scaled by that sum with
-# one score per row: on MASS::housing (72 rows, weights summing to 1681)
-# it gave standard errors of 12.7 to 16.9 where the expanded data give
-# 0.096 to 0.153 (2026-12-09). The variance is formed here as vcovCL()
-# forms it on the expanded data, CR1: V = D M D, D the model variance
-# (the inverse of the weighted Hessian, that of the expanded data) and
-# M = G/(G-1) times the cross-product of the cluster sums of the scores,
-# each row's score weighted by its weight (sandwich::estfun()). That is
-# Stata's rule for frequency weights under vce(cluster): "the same
-# results as unweighted observations duplicated the appropriate number
-# of times" ([P] _robust, Methods and formulas, p. 23, Stata 19), each
-# copy of a row in the cluster of the row. NULL for any other fit, which
-# takes vcovCL().
-.polr_weighted_cluster_vcov <- function(fit, cluster) {
-  if (!inherits(fit, "polr")) {
-    return(NULL)
+# The cluster-robust variance in the form D M D, CR1: D the model variance
+# and M = G/(G-1) times the cross-product of the cluster sums of the
+# scores, each row's score weighted by its weight (sandwich::estfun()).
+# It is the matrix sandwich::vcovCL() forms on an unweighted fit, for a
+# class whose bread is n times its variance, and it counts no rows. Two
+# fits take it:
+#   * a polr whose weights do not sum to its number of rows. MASS counts
+#     such a fit by the sum of its weights (nobs()), and vcovCL() pairs a
+#     bread scaled by that sum with one score per row: on MASS::housing
+#     (72 rows, weights summing to 1681) it gave standard errors of 12.7
+#     to 16.9 where the expanded data give 0.096 to 0.153 (2026-12-09).
+#     D M D is the variance of the expanded data, Stata's rule for
+#     frequency weights under vce(cluster): "the same results as
+#     unweighted observations duplicated the appropriate number of times"
+#     ([P] _robust, Methods and formulas, p. 23, Stata 19), each copy of a
+#     row in the cluster of the row;
+#   * a polr, multinom, betareg, zeroinfl or hurdle fit with rows of zero
+#     weight. vcovCL() counts them in n, against a model variance that
+#     leaves them out (184/189 on the measure written above
+#     .ZERO_WEIGHT_CR_EXACT, 7 % for multinom); D M D on the rows of
+#     positive weight,
+#     the clusters counted there, equals the matrix of the fit without
+#     those rows (1e-14).
+# NULL for any other fit, which takes vcovCL().
+.weighted_cluster_vcov <- function(fit, cluster) {
+  zw <- .zero_weight_rows(fit)
+  if (is.null(zw)) {
+    if (!inherits(fit, "polr")) {
+      return(NULL)
+    }
+    n_rows <- NROW(fit$fitted.values)
+    n_w <- suppressWarnings(tryCatch(stats::nobs(fit), error = function(e) NA))
+    if (!is.finite(n_w) || n_rows == 0L || abs(n_w - n_rows) < 1e-8 * n_rows) {
+      return(NULL)
+    }
+    keep <- rep.int(TRUE, length(cluster))
+  } else {
+    if (
+      !.reg_vcov_class(fit) %in%
+        c("polr", "multinom", "betareg", "zeroinfl", "hurdle")
+    ) {
+      # The other classes are refused under zero weights before any
+      # computation (.refuse_zero_weights_robust()).
+      return(NULL) # nocov
+    }
+    keep <- !zw
   }
-  n_rows <- NROW(fit$fitted.values)
-  n_w <- suppressWarnings(tryCatch(stats::nobs(fit), error = function(e) NA))
-  if (!is.finite(n_w) || n_rows == 0L || abs(n_w - n_rows) < 1e-8 * n_rows) {
-    return(NULL)
-  }
-  u <- rowsum(sandwich::estfun(fit), as.character(cluster), reorder = FALSE)
+  ef <- sandwich::estfun(fit)[keep, , drop = FALSE]
+  u <- rowsum(ef, as.character(cluster[keep]), reorder = FALSE)
   g <- nrow(u)
   d <- stats::vcov(fit)
+  nm <- colnames(ef)
+  if (!is.null(nm) && all(nm %in% rownames(d))) {
+    d <- d[nm, nm, drop = FALSE]
+  }
   d %*% (g / (g - 1) * crossprod(u)) %*% d
 }
 
@@ -1861,6 +2131,16 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     paste0(
       "Cox cluster-robust SE need one `cluster` value per subject (row of ",
       "the model data), not per event."
+    )
+  } else if (!is.null(zw <- .zero_weight_rows(fit))) {
+    sprintf(
+      paste0(
+        "Supply one `cluster` value per row of the fit (%d, the %d rows of ",
+        "zero weight included) or per row of positive weight (%d)."
+      ),
+      length(zw),
+      sum(zw),
+      sum(!zw)
     )
   } else {
     "Supply one `cluster` value per observation."
@@ -1970,6 +2250,28 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     if (inherits(fit, "ols") && is.null(fit[["B"]])) {
       fit$var <- fit$var * sum(fit$residuals^2) / fit$df.residual
     }
+  }
+  # The user gives one cluster per row the model used (or per row of the
+  # data, aligned by resolve_cluster()). rms::robcov() wants, for ols, lrm
+  # and cph, one per row of the data before the rows with missing values
+  # were deleted: its help (rms 8.3.0) assumes that naresid() restores
+  # them "so that the rows of the score matrix coincide with cluster",
+  # and it refuses one per row kept ("length of cluster (747) does not
+  # match number of observations used in fit (753)"). A Glm takes one per
+  # row kept. The rows `na.action$omit` lists (positions in the data after
+  # `subset`) take a filler value: robcov() leaves them out again, and
+  # refuses an NA there. Equal to robcov() on the fit without those rows
+  # (2026-12-17, difference 0).
+  omit <- .fit_na_action(fit)
+  if (
+    !inherits(fit, "Glm") &&
+      is.numeric(omit) &&
+      length(omit) > 0L &&
+      length(cluster) == NROW(fit[["x"]])
+  ) {
+    full <- cluster[rep.int(1L, length(cluster) + length(omit))]
+    full[-as.integer(omit)] <- cluster
+    cluster <- full
   }
   V <- as.matrix(rms::robcov(fit, cluster = cluster)$var)
   nm <- .rms_normalise_names(names(stats::coef(fit)))

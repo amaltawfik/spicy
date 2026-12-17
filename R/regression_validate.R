@@ -1823,6 +1823,10 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
         call = call
       )
     }
+    # Rows of zero weight: a type the class supports is refused where its
+    # matrix would not be that of the fit without those rows, before the
+    # cluster is looked up and its length checked (R/vcov.R).
+    .refuse_zero_weights_robust(models[[i]], vt, call = call)
   }
   invisible(NULL)
 }
@@ -1977,8 +1981,12 @@ validate_cluster_lists <- function(
     }
 
     # Cluster supplied but vcov is not CR* -- silent ignore would be a
-    # forgotten-vcov mistake. Warn explicitly so the user notices.
-    if (!is.null(c_i) && !is_cr) {
+    # forgotten-vcov mistake. Warn explicitly so the user notices. The
+    # resamplers use the cluster (cluster bootstrap, leave-one-cluster-out
+    # jackknife, R/vcov.R): no warning there, it said "ignored" of a
+    # cluster the variance was computed by. The class refusing a
+    # resampler was answered by validate_vcov_arg().
+    if (!is.null(c_i) && !is_cr && !v_i %in% c("bootstrap", "jackknife")) {
       # Own-estimator classes get their own route, like the rq carve-out
       # above. The generic "set `vcov` to CR0-CR3" advice would send an
       # estimatr / fixest / survey user straight into the hard refusal
