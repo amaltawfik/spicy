@@ -46,6 +46,8 @@
 # ---- SAS PROC MIXED ---------------------------------------------------------
 
 test_that("the intervals of an us fit reproduce SAS PROC MIXED, REML and ML", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   reml <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   ml <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID), reml = FALSE)
   ci <- function(fit) {
@@ -71,6 +73,8 @@ test_that("the intervals of an us fit reproduce SAS PROC MIXED, REML and ML", {
 })
 
 test_that("the intervals of an ar1 fit reproduce SAS PROC MIXED", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + ar1(AVISIT | USUBJID))
   fr <- as_regression_frame(fit)
   b <- fr$coefs[fr$coefs$estimate_type == "B" & !fr$coefs$is_ref, ]
@@ -87,6 +91,8 @@ test_that("the intervals of an ar1 fit reproduce SAS PROC MIXED", {
 })
 
 test_that("Kenward-Roger SE and df reproduce SAS (KR, KR-Linear)", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   kr <- function(cov, vcov) {
     fit <- .mmrm_fit(
       stats::as.formula(sprintf("FEV1 ~ ARMCD + %s(AVISIT | USUBJID)", cov)),
@@ -116,6 +122,8 @@ test_that("Kenward-Roger SE and df reproduce SAS (KR, KR-Linear)", {
 })
 
 test_that("the Empirical variance reproduces SAS, with the residual df", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(
     FEV1 ~ ARMCD + ar1(AVISIT | USUBJID),
     vcov = "Empirical",
@@ -138,6 +146,8 @@ test_that("the Empirical variance reproduces SAS, with the residual df", {
 })
 
 test_that("Type III partial chi-squared equals the SAS Type III F", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD * FEV1_BL + ar1(AVISIT | USUBJID))
   # mmrm tests/testthat/test-interop-car.R lines 372-399, SAS Type III F
   # of one df each, so F = chi-squared.
@@ -152,6 +162,8 @@ test_that("Type III partial chi-squared equals the SAS Type III F", {
 # ---- Equivalent models ------------------------------------------------------
 
 test_that("a cs fit equals nlme::gls and lmerTest on the same rows", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   skip_if_not_installed("nlme")
   skip_if_not_installed("lmerTest")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + cs(AVISIT | USUBJID))
@@ -186,6 +198,8 @@ test_that("a cs fit equals nlme::gls and lmerTest on the same rows", {
 })
 
 test_that("Empirical, Bias-Reduced and Jackknife are CR0, CR2 and CR3 by subject", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   skip_if_not_installed("nlme")
   skip_if_not_installed("clubSandwich")
   dat <- .mmrm_fev_complete()
@@ -227,6 +241,8 @@ test_that("Empirical, Bias-Reduced and Jackknife are CR0, CR2 and CR3 by subject
 # ---- The frame --------------------------------------------------------------
 
 test_that("the frame: class, counts, references and the fit's own df", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   fr <- as_regression_frame(fit)
   expect_invisible(validate_regression_frame(fr))
@@ -251,6 +267,8 @@ test_that("the frame: class, counts, references and the fit's own df", {
 })
 
 test_that("the fit statistics: AIC and BIC on the likelihood's own count", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   reml <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   ml <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID), reml = FALSE)
   fs <- as_regression_frame(reml)$info$fit_stats
@@ -274,6 +292,8 @@ test_that("the fit statistics: AIC and BIC on the likelihood's own count", {
 })
 
 test_that("the default fit statistics: n, subjects, AIC and BIC", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   df <- table_regression(fit, output = "data.frame")
   expect_identical(
@@ -312,6 +332,8 @@ test_that("the response label is read from the data of the fit", {
 # ---- The note -------------------------------------------------------------
 
 test_that("the covariance line names the structure, its count and REML or ML", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   line <- function(fit) .format_mmrm_cov_for_frame(as_regression_frame(fit))
   us <- .mmrm_fit(FEV1 ~ ARMCD + us(AVISIT | USUBJID))
   expect_identical(
@@ -382,6 +404,8 @@ test_that("the covariance line names the structure, its count and REML or ML", {
 })
 
 test_that("the note names the variance and the df of each method", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   pair <- function(...) {
     fr <- as_regression_frame(.mmrm_fit(
       FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID),
@@ -420,6 +444,8 @@ test_that("the note names the variance and the df of each method", {
 })
 
 test_that("the note in French", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   withr::local_options(spicy.language = "fr")
   note <- attr(table_regression(fit), "note")
@@ -435,6 +461,8 @@ test_that("the note in French", {
 # ---- Refusals ---------------------------------------------------------------
 
 test_that("spicy's vcov values, cluster and standardized are refused", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   for (v in c("CR0", "CR2", "CR3", "HC3", "bootstrap")) {
     expect_error(
@@ -470,6 +498,8 @@ test_that("spicy's vcov values, cluster and standardized are refused", {
 })
 
 test_that("the refusal of a vcov value names the refit that gives it", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + us(AVISIT | USUBJID))
   cnd <- rlang::catch_cnd(
     table_regression(fit, vcov = "CR3"),
@@ -482,6 +512,8 @@ test_that("the refusal of a vcov value names the refit that gives it", {
 })
 
 test_that("sigma, R-squared and ICC are refused with their reason", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + us(AVISIT | USUBJID))
   for (tk in c("sigma", "icc", "r2_marginal", "r2")) {
     cnd <- rlang::catch_cnd(
@@ -498,6 +530,8 @@ test_that("sigma, R-squared and ICC are refused with their reason", {
 })
 
 test_that("partial_f is refused, exponentiate and ame_re are ignored", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + us(AVISIT | USUBJID))
   expect_error(
     table_regression(fit, show_columns = c("b", "partial_f")),
@@ -529,6 +563,8 @@ test_that("a low-level fit_mmrm() fit is refused", {
 # ---- df -----------------------------------------------------------------
 
 test_that("df: residual is n - p, clusters needs an Empirical fit", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   fr <- as_regression_frame_validated(fit, df = "residual")
   expect_identical(unique(.mmrm_row(fr, "ARMCDTRT")$df), 534)
@@ -548,6 +584,8 @@ test_that("df: residual is n - p, clusters needs an Empirical fit", {
 # ---- AME and term tests ---------------------------------------------------
 
 test_that("the AME of a linear mmrm equals marginaleffects called alone", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   skip_if_not_installed("marginaleffects")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + FEV1_BL + us(AVISIT | USUBJID))
   fr <- as_regression_frame(fit, show_columns = c("b", "ame", "ame_se"))
@@ -567,6 +605,8 @@ test_that("the AME of a linear mmrm equals marginaleffects called alone", {
 })
 
 test_that("Type II partial chi-squared follows car on the equivalent gls", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   skip_if_not_installed("nlme")
   skip_if_not_installed("car")
   fit <- .mmrm_fit(FEV1 ~ ARMCD * AVISIT + FEV1_BL + cs(AVISIT | USUBJID))
@@ -588,6 +628,8 @@ test_that("Type II partial chi-squared follows car on the equivalent gls", {
 # ---- Nested -----------------------------------------------------------------
 
 test_that("nested ML fits: the LR test of anova.mmrm()", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   m0 <- .mmrm_fit(FEV1 ~ ARMCD + us(AVISIT | USUBJID), reml = FALSE)
   m1 <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID), reml = FALSE)
   df <- table_regression(
@@ -606,6 +648,8 @@ test_that("nested ML fits: the LR test of anova.mmrm()", {
 })
 
 test_that("nested: REML across fixed effects, Empirical, mixed classes, rows", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   r0 <- .mmrm_fit(FEV1 ~ ARMCD + us(AVISIT | USUBJID))
   r1 <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   expect_error(
@@ -665,6 +709,8 @@ test_that("nested: REML across fixed effects, Empirical, mixed classes, rows", {
 # ---- Side by side, engines ------------------------------------------------
 
 test_that("beside an lmer and a gls, the rows align", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   skip_if_not_installed("nlme")
   skip_if_not_installed("lme4")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
@@ -689,6 +735,8 @@ test_that("beside an lmer and a gls, the rows align", {
 })
 
 test_that("the rich engines build an mmrm table", {
+  skip_on_cran()
+  skip_if_not_installed("mmrm", "0.3.16")
   fit <- .mmrm_fit(FEV1 ~ ARMCD + SEX + us(AVISIT | USUBJID))
   skip_if_not_installed("gt")
   expect_s3_class(table_regression(fit, output = "gt"), "gt_tbl")

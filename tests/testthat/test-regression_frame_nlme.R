@@ -339,6 +339,7 @@ test_that("gls with corCompSymm: vcov_label names the structure in words", {
 })
 
 test_that("gls: each nlme correlation class has its words, a user class its name", {
+  skip_on_cran()
   words <- c(
     corSymm = "note_gee_structure_unstructured",
     corNatural = "note_gee_structure_unstructured",
