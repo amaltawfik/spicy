@@ -895,11 +895,17 @@ output may still change.
   argument of `lm()` or `glm()`. The model was refitted without it, and
   the standardized coefficients were those of the model without offset.
 
+* `standardized = "refit"` refits a mixed model fitted with `subset` on
+  the rows the model used. A condition on a numeric variable of the
+  model was applied a second time, to the standardized values: the
+  coefficients came from the rows that passed it, without a warning.
+
 * `standardized = "refit"` gives the standardized coefficients of a
-  mixed model fitted with `weights`, `subset`, or an `offset` argument.
-  They were left out, with a warning about function calls in the
-  formula. For an offset written in the formula, the warning now says to
-  give it through the `offset` argument.
+  mixed model fitted with `weights`, an `offset` argument, or a `subset`
+  on a variable outside the model. They were left out, with a warning
+  about function calls in the formula. For an offset written in the
+  formula, the warning now says to give it through the `offset`
+  argument.
 
 * `table_regression_uv(method = "glm", ci_method = "profile")` gives
   profile-likelihood intervals. It was refused.
