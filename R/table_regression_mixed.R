@@ -269,10 +269,19 @@
 #' their own intervals and tests.
 #' The confidence interval uses the same reference distribution as the
 #' test. The AME rows take the variance matrix of the coefficient rows,
-#' model-based or robust, and are tested by Wald z. Beside the t rows of
-#' an `lmerTest` or `lme` fit, or of a `CR*` variance, an identity-link
-#' AME can therefore carry another p-value than the B of the same row;
-#' read it as a large-sample approximation.
+#' model-based or robust, and their reference distribution. Where the
+#' coefficients are tested by z, so is the AME: a `glmer` or `glmmTMB`
+#' fit, and an `lmer` fit without `lmerTest` under its model-based
+#' variance. Elsewhere the AME is tested by t, on the smallest df among
+#' the coefficients of the terms that contain its predictor: the
+#' Satterthwaite df of `lmerTest` or of a `CR*` variance, the
+#' containment df of `lme`, the residual df of `gls`, the df of the
+#' `mmrm` fit. In a linear model without interactions, the AME of a
+#' continuous predictor or of a two-level factor therefore has the test
+#' of its B row. The levels of a factor with more than two levels share
+#' the smallest df of the factor's coefficients, so their p-values can
+#' differ slightly from those of the B rows. When the df differ between
+#' coefficients, the note states the rule.
 #'
 #' For a mixed model with a non-identity link, the AME is by default the
 #' population-averaged effect: each prediction is integrated over the
