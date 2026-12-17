@@ -1205,3 +1205,48 @@ test_that("GEE with zero weights: clusters counted on the rows of positive weigh
   expect_identical(info$fit_stats$max_cluster_size, 5L)
   expect_identical(info$n_obs, 177L)
 })
+
+test_that("GEE with zero weights: `df = \"clusters\"` takes the clusters of the table", {
+  skip_on_cran()
+  skip_if_not_installed("geepack")
+  d <- .zw_data()
+  gee <- function(d) {
+    geepack::geeglm(
+      low ~ age + smoke + lwt,
+      id = id,
+      family = binomial,
+      data = d,
+      weights = w
+    )
+  }
+  long <- function(f) {
+    as.data.frame(table_regression(f, df = "clusters", output = "long"))
+  }
+  p_lwt <- function(l) l$p.value[l$estimate_type == "B" & l$term == "lwt"]
+  # The p-value of lwt on t(df), from the coefficients geepack prints.
+  by_hand <- function(f, df) {
+    cf <- summary(f)$coefficients
+    2 * stats::pt(-abs(cf["lwt", 1L] / cf["lwt", 2L]), df)
+  }
+  fz <- gee(d)
+  lz <- long(fz)
+  ld <- long(gee(.zw_drop(d)))
+  num <- names(lz)[vapply(lz, is.numeric, logical(1))]
+  for (col in num) {
+    expect_equal(lz[[col]], ld[[col]], tolerance = 1e-6, info = col)
+  }
+  # 39 clusters with an observation: t(38). geepack keeps the 40 clusters
+  # of the data, and t(39) gave 0.007255744.
+  expect_length(fz$geese$clusz, 40L)
+  expect_equal(p_lwt(lz), by_hand(fz, 38), tolerance = 1e-10)
+  expect_equal(p_lwt(lz), 0.007332957175, tolerance = 1e-8)
+  # Ids that are not sorted: geepack takes each run of ids for a cluster,
+  # the table shows these clusters and the law follows them.
+  du <- .zw_drop(d)
+  du <- du[order(du$age, du$lwt), ]
+  fu <- gee(du)
+  runs <- length(fu$geese$clusz)
+  expect_gt(runs, 39L)
+  expect_identical(unname(as_regression_frame(fu)$info$n_groups), runs)
+  expect_equal(p_lwt(long(fu)), by_hand(fu, runs - 1), tolerance = 1e-10)
+})

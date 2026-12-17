@@ -396,12 +396,14 @@ validate_df_arg <- function(
 }
 
 # G, the clusters a fit computed its own variance by, for the classes whose
-# "clusters" holds "fit by clusters": the ids of a GEE, the `clusters` of
-# an estimatr fit, the subjects of an mmrm fit, and for fixest the G of its
-# own t test (the smallest G of a multiway clustering).
+# "clusters" holds "fit by clusters": the clusters of a GEE, the `clusters`
+# of an estimatr fit, the subjects of an mmrm fit, and for fixest the G of
+# its own t test (the smallest G of a multiway clustering). The clusters of
+# a GEE are the runs of ids geepack computed its sandwich over, without
+# those whose rows all weigh 0: the count of the table's cluster row.
 .fit_cluster_count <- function(fit) {
   if (inherits(fit, "geeglm")) {
-    return(length(unique(fit$id)))
+    return(length(.geeglm_cluster_sizes(fit)))
   }
   if (inherits(fit, "mmrm")) {
     return(.mmrm_n_subjects(fit))

@@ -142,6 +142,13 @@ statistiques avec un avertissement. Le nombre de grappes et la plus
 grande grappe comptent les lignes de poids positif de chaque série
 (`.geeglm_cluster_sizes()`), 40 → 39.
 
+`df = "clusters"` lit ce même compte (`.fit_cluster_count()`). Il prenait
+`length(unique(fit$id))` : t(39) au lieu de t(38) sur ce cas (p de lwt
+0,007255744 au lieu de 0,007332957, valeur du modèle ajusté sans ces
+lignes), et sur des identifiants non triés un nombre de grappes qui
+n'était pas celui du sandwich de geepack ni celui de la ligne du tableau
+(39 au lieu de 173 séries). Trouvé par le rejeu croisé des lots.
+
 Ce changement touche aussi les GEE pondérés sans poids nul et tous les
 GEE Gamma : c'est voulu, la valeur d'amont y est fausse.
 
