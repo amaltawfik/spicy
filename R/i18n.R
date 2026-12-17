@@ -275,6 +275,10 @@
   # The adjusted p-value beside the raw one (`show_columns = "p_adj"`).
   header_p_adj = "p adj.",
   header_df = "df",
+  # The statistic column of a model read by `fallback = "broom"`: the
+  # tidier names neither the test nor its distribution, so neither glyph
+  # `symbol_t` nor `symbol_z` heads it.
+  header_statistic = "Statistic",
   header_pd = "pd",
   header_rhat = "R-hat",
   header_ess_bulk = "ESS (bulk)",

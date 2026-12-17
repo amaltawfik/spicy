@@ -178,6 +178,10 @@
     return(NA_character_)
   }
   cls <- .reg_registry_class(fit)
+  # A class outside the registry, read by `fallback`, has no AME either.
+  if (is.na(cls)) {
+    return(NA_character_)
+  }
   values <- .reg_ame_re_values(cls, fit)
   # A class without AME (clmm): nothing to choose.
   if (length(values) == 0L) {

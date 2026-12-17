@@ -514,6 +514,18 @@ as_regression_frame.brmsfit <- function(
             paste(.quote_val(unmatched), collapse = ", "),
             "."
           ),
+          # Before insight 1.8.0, get_modelmatrix() left out the columns
+          # of an interaction or a transformed term of a brmsfit; 1.8.0
+          # rebuilds them (measured 2026-12-17).
+          "i" = if (spicy_pkg_version("insight") < "1.8.0") {
+            paste0(
+              "insight ",
+              format(spicy_pkg_version("insight")),
+              " is installed; insight 1.8.0 recovers the columns of ",
+              "interactions and transformed terms. Update with ",
+              "`install.packages(\"insight\")`."
+            )
+          },
           "i" = paste0(
             "Standardize predictors before fitting ",
             "(Gelman, Hill & Vehtari 2020, ch. 12) to ",

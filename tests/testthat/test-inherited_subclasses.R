@@ -135,6 +135,83 @@ test_that("rms::Rq() and rms::Gls() are refused", {
   .expect_inherited_refusal(rms::Gls(mpg ~ wt, data = mtcars), "Gls")
 })
 
+test_that("MASS::glmmPQL() is refused, and stays refused under fallback", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nlme")
+  # A logistic fit: the lme table gave it the linear title, residual SD,
+  # ICC and R-squared of its working response.
+  fit <- suppressMessages(MASS::glmmPQL(
+    y ~ trt + I(week > 2),
+    random = ~ 1 | ID,
+    family = stats::binomial,
+    data = MASS::bacteria,
+    verbose = FALSE
+  ))
+  .expect_inherited_refusal(fit, "glmmPQL")
+  expect_error(
+    table_regression(fit),
+    "`lme4::glmer()` or `glmmTMB::glmmTMB()`",
+    fixed = TRUE,
+    class = "spicy_unsupported_class"
+  )
+  # The refusal, not the warning that `fallback` is ignored.
+  expect_no_warning(expect_error(
+    table_regression(fit, fallback = "parameters"),
+    "working response",
+    class = "spicy_unsupported_class"
+  ))
+})
+
+test_that("the classes of mclogit are refused by name", {
+  skip_on_cran()
+  # Their classes, as mclogit 0.9.15 sets them: an lm frame once failed
+  # inside on them ("missing value where TRUE/FALSE needed"). The real
+  # fits were checked on 2026-12-17 (dev/decisions/2026-12-17-refus.md);
+  # mclogit is not a dependency.
+  fake <- function(cls) structure(list(), class = c(cls, "lm"))
+  mb <- fake(c("mblogit", "mclogit"))
+  .expect_inherited_refusal(mb, "mblogit")
+  expect_error(
+    table_regression(mb),
+    "Fit the model with `nnet::multinom()`",
+    fixed = TRUE,
+    class = "spicy_unsupported_class"
+  )
+  expect_no_warning(expect_error(
+    table_regression(mb, fallback = "broom"),
+    class = "spicy_unsupported_class"
+  ))
+  mmb <- fake(c("mmblogit", "mblogit", "mmclogit", "mclogit"))
+  .expect_inherited_refusal(mmb, "mmblogit")
+  expect_error(
+    table_regression(mmb),
+    "random-effect models of mclogit.*Without random effects, fit",
+    class = "spicy_unsupported_class"
+  )
+  mc <- fake("mclogit")
+  .expect_inherited_refusal(mc, "mclogit")
+  err <- expect_error(table_regression(mc), class = "spicy_unsupported_class")
+  expect_match(conditionMessage(err), "conditional logit model", fixed = TRUE)
+  expect_no_match(conditionMessage(err), "multinom", fixed = TRUE)
+  .expect_inherited_refusal(fake(c("mmclogit", "mclogit")), "mmclogit")
+})
+
+test_that("robustbase::nlrob() is refused by name", {
+  skip_on_cran()
+  # Its classes, c("nlrob", "nls"): the nls table gave it the title, note
+  # and Gaussian AIC of nonlinear least squares. robustbase is not a
+  # dependency of this test.
+  fit <- structure(list(), class = c("nlrob", "nls"))
+  .expect_inherited_refusal(fit, "nlrob")
+  expect_error(
+    table_regression(fit),
+    "a robust nonlinear regression",
+    fixed = TRUE,
+    class = "spicy_unsupported_class"
+  )
+})
+
 test_that("a refused object in a list of models is refused", {
   expect_error(
     table_regression(list(

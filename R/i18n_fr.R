@@ -168,6 +168,7 @@
   header_estimate = "Estimation",
   label_outcome_measure = "%s (%s)",
   header_df = "ddl",
+  header_statistic = "Statistique",
 
   # -- table_regression(): fit-statistic row labels -------------------------
   fitstat_adj_r2 = "R\u00B2 ajust\u00E9",

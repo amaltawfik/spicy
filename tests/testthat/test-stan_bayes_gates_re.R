@@ -725,6 +725,49 @@ test_that("loo tokens without the loo package are refused upfront (CI-runnable)"
 })
 
 
+test_that("a brms design without a coefficient's column names insight 1.8.0 when older", {
+  skip_on_cran()
+  skip_if_not_installed("insight")
+  # A brmsfit whose recovered design matrix lacks the column of an
+  # interaction: insight 1.7.0 left it out, 1.8.0 rebuilds it (measured
+  # 2026-12-17 on a refitted model, dev/decisions/2026-12-17-refus.md).
+  fake <- structure(list(), class = "brmsfit")
+  mm <- cbind("(Intercept)" = 1, x = c(0.1, 0.4, 0.9))
+  local_mocked_bindings(
+    get_modelmatrix = function(x, ...) mm,
+    .package = "insight"
+  )
+  local_mocked_bindings(.brms_factor_design_cols = function(fit, mm) integer(0))
+  insight_at <- function(v) {
+    function(pkg) {
+      if (identical(pkg, "insight")) {
+        as.package_version(v)
+      } else {
+        as.package_version(getNamespaceVersion(pkg))
+      }
+    }
+  }
+  call <- function() {
+    spicy:::.stan_beta_scale_factors(
+      fake,
+      c("(Intercept)", "x", "x:z"),
+      "posthoc"
+    )
+  }
+  local_mocked_bindings(spicy_pkg_version = insight_at("1.7.0"))
+  err <- expect_error(call(), class = "spicy_unsupported_standardized")
+  expect_match(conditionMessage(err), "does not carry column", fixed = TRUE)
+  expect_match(
+    conditionMessage(err),
+    "insight 1.7.0 is installed; insight 1.8.0 recovers the columns",
+    fixed = TRUE
+  )
+  local_mocked_bindings(spicy_pkg_version = insight_at("1.8.0"))
+  err <- expect_error(call(), class = "spicy_unsupported_standardized")
+  expect_no_match(conditionMessage(err), "insight 1.8.0", fixed = TRUE)
+})
+
+
 test_that("ci_method = 'hdi' reaches the random-effects block", {
   fit <- .tiny_stan_glmer()
   dr <- posterior::as_draws_matrix(fit)

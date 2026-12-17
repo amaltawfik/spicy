@@ -520,6 +520,46 @@ validate_models_input <- function(
       )
     ))
   }
+  # mclogit fits carry the class "lm" and failed inside the lm frame. The
+  # random-effect variants (mmblogit, mmclogit) are fitted by PQL, whose
+  # variance components were not validated (study of 2026-12-17).
+  if (inherits(fit, "mclogit")) {
+    mixed <- inherits(fit, "mmclogit")
+    fn <- if (inherits(fit, "mblogit")) "mblogit" else "mclogit"
+    return(out(
+      class(fit)[1L],
+      paste0(
+        "A `mclogit::",
+        fn,
+        "()` fit",
+        if (mixed) " with random effects" else "",
+        " is a ",
+        if (mixed) "mixed " else "",
+        if (fn == "mblogit") {
+          "baseline-category multinomial logit model"
+        } else {
+          "conditional logit model"
+        },
+        ", not the linear model its class `lm` names",
+        if (mixed) {
+          paste0(
+            ". The random-effect models of mclogit, fitted by penalized ",
+            "quasi-likelihood, are not supported."
+          )
+        } else {
+          "."
+        }
+      ),
+      if (fn == "mblogit") {
+        paste0(
+          if (mixed) "Without random effects, fit" else "Fit",
+          " the model with `nnet::multinom()`, which is supported."
+        )
+      } else {
+        NA_character_
+      }
+    ))
+  }
   # A brglm2::brnb() fit carries the classes "negbin" and "glm". Fitted
   # with a bias-reducing `type` (the default), its log-likelihood, AIC and
   # tests of a likelihood are not those of maximum likelihood.
@@ -564,6 +604,24 @@ validate_models_input <- function(
         "ANOVA table, not a table of coefficients."
       ),
       "Fit the same model with `lm()` for a table of coefficients."
+    ))
+  }
+  # A glmmPQL fit is an "lme" of the working response of its last PQL
+  # iteration: the lme table gave a logistic fit a linear title, residual
+  # SD, ICC and R-squared.
+  if (inherits(fit, "glmmPQL")) {
+    return(out(
+      "glmmPQL",
+      paste0(
+        "A `MASS::glmmPQL()` fit is a generalized linear mixed model fitted ",
+        "by penalized quasi-likelihood: the `lme` table would describe the ",
+        "linear model of its working response, with a residual SD, an ICC ",
+        "and an R-squared that are not those of the model."
+      ),
+      paste0(
+        "Fit the model with `lme4::glmer()` or `glmmTMB::glmmTMB()`, which ",
+        "are supported."
+      )
     ))
   }
   if (inherits(fit, "nlme")) {
@@ -620,6 +678,16 @@ validate_models_input <- function(
       paste0(
         "An `nlme::gnls()` fit is a nonlinear model fitted by generalized ",
         "least squares, not the linear one the `gls` table describes."
+      )
+    ))
+  }
+  if (inherits(fit, "nlrob")) {
+    return(out(
+      "nlrob",
+      paste0(
+        "A `robustbase::nlrob()` fit is a robust nonlinear regression: the ",
+        "`nls` table would give it the title, note and Gaussian AIC of ",
+        "nonlinear least squares."
       )
     ))
   }

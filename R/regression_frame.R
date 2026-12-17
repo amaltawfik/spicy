@@ -1903,7 +1903,10 @@ validate_regression_frame <- function(frame) {
   #     branch, pi^2 / (3 * mean trials), whatever the dispersion; at
   #     dispersion 0.2, 1 and 2.72 the distribution variance stays
   #     0.2188 (measured 2026-12-08, insight 1.7.0, glmmTMB 1.1.15.2).
-  # The rows stay empty, as for an ordinal family.
+  # The rows stay empty, as for an ordinal family. insight 1.8.0 takes the
+  # delta method for the beta families with a logit link: the measures
+  # above are those of 1.7.0, and lifting the exclusion waits for a new
+  # measure under 1.8.0.
   fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
   if (isTRUE(fam %in% c("beta", "ordbeta", "betabinomial", "combinomial"))) {
     return(.nakagawa_na())
@@ -1936,10 +1939,12 @@ validate_regression_frame <- function(frame) {
   }
   # Installed but older than the floor: `null_model` below may not exist.
   .spicy_require("performance", "The Nakagawa R\u00B2 of this mixed model")
-  # With an offset, performance's own null model keeps it, and the mean of
-  # the distribution variance becomes the rate at an exposure of 1: the R^2
-  # would change with the unit of the exposure. It gets the null model of
-  # the native path instead, without the offset (.nakagawa_null_fit()).
+  # With an offset, performance's own null model keeps it. Before insight
+  # 1.8.0 the mean of the distribution variance was then the rate at an
+  # exposure of 1, and the R^2 changed with the unit of the exposure;
+  # 1.8.0 no longer depends on that unit. The null model of the native
+  # Poisson path, without the offset (.nakagawa_null_fit()), is kept: it is
+  # our definition of the R^2 of a fit with an offset.
   null_model <- NULL
   if (!is.null(.fit_cond_offset(fit))) {
     null_model <- .nakagawa_null_fit(fit)

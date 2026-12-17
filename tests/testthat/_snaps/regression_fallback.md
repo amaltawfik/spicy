@@ -16,12 +16,12 @@
     Output
       Regression
       
-       Variable    │   B     SE      95% CI      t     p   
-      ─────────────┼───────────────────────────────────────
-       (Intercept) │  1.00  0.20  [0.60, 1.40]  5.00  .001 
-       x           │  0.50  0.10  [0.30, 0.70]  5.00  .002 
-      ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
-       n           │ 20                                    
+       Variable    │   B     SE      95% CI     Statistic   p   
+      ─────────────┼────────────────────────────────────────────
+       (Intercept) │  1.00  0.20  [0.60, 1.40]       5.00  .001 
+       x           │  0.50  0.10  [0.30, 0.70]       5.00  .002 
+      ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+       n           │ 20                                         
       
       Note. Regression. Estimates, standard errors, tests and intervals as returned by broom::tidy(). CI = confidence interval.
 

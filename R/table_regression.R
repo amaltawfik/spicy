@@ -6228,6 +6228,15 @@ table_regression <- function(
   tk <- tk[!has_df][[1L]]
   all_bayes <- length(models) > 0L &&
     all(vapply(models, inherits, logical(1), c("stanreg", "brmsfit")))
+  # Models read by `fallback = "broom"`: broom::tidy() gives neither the
+  # degrees of freedom nor the distribution of its tests.
+  tidier <- .FALLBACK_TIDIERS[["broom"]]
+  all_fallback <- length(frames) > 0L &&
+    all(vapply(
+      frames,
+      function(fr) identical(fr$info$extras$fallback, tidier),
+      logical(1)
+    ))
   head <- sprintf(
     "Token `\"%s\"` in `show_columns` has no value for any model in the table: ",
     tk
@@ -6236,6 +6245,8 @@ table_regression <- function(
     c(
       if (all_bayes) {
         paste0(head, "a posterior has no test.")
+      } else if (all_fallback) {
+        paste0(head, sprintf("`%s` returns no degrees of freedom.", tidier))
       } else {
         paste0(head, "its tests are z tests, which have no degrees of freedom.")
       },

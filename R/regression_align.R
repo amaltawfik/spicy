@@ -557,6 +557,10 @@ align_frames <- function(
           z = spicy_str("symbol_z"),
           X2 = spicy_str("symbol_chi_sq_lr")
         )
+      } else if (length(tt) == 0L && !is.null(f$info$extras$fallback)) {
+        # broom::tidy() returns a `statistic` column without its test:
+        # the header says no more than the tidier.
+        spicy_str("header_statistic")
       } else {
         NA_character_
       }

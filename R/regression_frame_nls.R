@@ -38,6 +38,7 @@ as_regression_frame.nls <- function(
   model_id = "M1",
   ...
 ) {
+  .refuse_inherited_subclass(fit)
   coefs <- .nls_coefs(fit, ci_level = ci_level)
   info <- .nls_info(
     fit,

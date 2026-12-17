@@ -232,6 +232,73 @@ test_that("the requests that need to know the model are refused", {
   )
 })
 
+test_that("broom's statistic is headed as broom gives it, without t or z", {
+  skip_on_cran()
+  .local_fake_methods()
+  fit <- .fake_fit()
+  # broom::tidy() returns `statistic` without its test: neither glyph.
+  tb <- table_regression(fit, fallback = "broom", show_columns = c("b", "t"))
+  out <- capture.output(print(tb))
+  expect_true(any(grepl("Statistic", out, fixed = TRUE)))
+  expect_false(any(grepl("\\bt\\b", out[grepl("Variable", out)])))
+  withr::with_options(list(spicy.language = "fr"), {
+    out_fr <- capture.output(print(table_regression(
+      fit,
+      fallback = "broom",
+      show_columns = c("b", "t")
+    )))
+  })
+  expect_true(any(grepl("Statistique", out_fr, fixed = TRUE)))
+  # The numbers are broom's, not recomputed under another distribution.
+  td <- broom::tidy(tb)
+  expect_equal(td$statistic, c(5, 5))
+  expect_equal(td$p.value, c(0.001, 0.002))
+  # Without degrees of freedom from broom, the df column is refused with
+  # that reason, not as a table of z tests.
+  err <- expect_error(
+    table_regression(fit, fallback = "broom", show_columns = c("b", "df")),
+    class = "spicy_invalid_input"
+  )
+  expect_match(
+    conditionMessage(err),
+    "`broom::tidy()` returns no degrees of freedom.",
+    fixed = TRUE
+  )
+  expect_no_match(conditionMessage(err), "z tests", fixed = TRUE)
+  # parameters names its test: its "z" heads the column, as it says.
+  rows <- data.frame(
+    Parameter = c("a", "b"),
+    Coefficient = c(1, 2),
+    SE = c(0.5, 0.5),
+    z = c(2, 4),
+    p = c(0.0455, 0.0001)
+  )
+  tp <- table_regression(
+    .fake_fit(rows),
+    fallback = "parameters",
+    show_columns = c("b", "t", "p")
+  )
+  head_line <- grep("Variable", capture.output(print(tp)), value = TRUE)
+  expect_match(head_line, " z ", fixed = TRUE)
+  expect_no_match(head_line, "Statistic", fixed = TRUE)
+})
+
+test_that("a class outside the registry that insight calls mixed is read", {
+  skip_on_cran()
+  skip_if_not_installed("insight")
+  .local_fake_methods()
+  # mmrm fits: insight::is_mixed_model() is TRUE, and .ame_re_resolve()
+  # indexed the AME registry by the class it does not hold ("subscript
+  # out of bounds").
+  local_mocked_bindings(is_mixed_model = function(x) TRUE, .package = "insight")
+  expect_true(spicy:::.ame_re_has_re(.fake_fit()))
+  expect_identical(spicy:::.ame_re_resolve(.fake_fit(), NULL), NA_character_)
+  tb <- table_regression(.fake_fit(), fallback = "broom")
+  expect_equal(broom::tidy(tb)$estimate, c(1, 0.5))
+  tp <- table_regression(.fake_fit(), fallback = "parameters")
+  expect_s3_class(tp, "spicy_table")
+})
+
 test_that("a supported class ignores fallback, and warns when no model needs it", {
   fit <- lm(mpg ~ wt, data = mtcars)
   expect_warning(
