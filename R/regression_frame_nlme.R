@@ -458,7 +458,10 @@ as_regression_frame.gls <- function(
   default_vcov_label <- if (is.null(corr_label)) {
     spicy_str("note_vcov_classical_model")
   } else {
-    spicy_fmt("note_vcov_classical_model_corr", corr_label)
+    spicy_fmt(
+      "note_vcov_classical_model_corr",
+      .gls_corstruct_words(corr_label)
+    )
   }
 
   extras <- list(
@@ -1143,6 +1146,28 @@ as_regression_frame.gls <- function(
     return(NULL)
   }
   class(cs)[1L]
+}
+
+# The words a note gives a correlation class of nlme: the method, never
+# the class name, with the keys of the mmrm structures. A class nlme does
+# not ship (a user's corStruct) keeps its name, an identifier.
+.gls_corstruct_words <- function(cls) {
+  key <- switch(
+    cls,
+    corSymm = ,
+    corNatural = "note_gee_structure_unstructured",
+    corCompSymm = "note_cov_structure_cs",
+    corAR1 = "note_cov_structure_ar1",
+    corCAR1 = "note_cov_structure_car1",
+    corARMA = "note_cov_structure_arma",
+    corExp = "note_cov_structure_sp_exp",
+    corGaus = "note_cov_structure_sp_gau",
+    corLin = "note_cov_structure_lin",
+    corRatio = "note_cov_structure_ratio",
+    corSpher = "note_cov_structure_spher",
+    NULL
+  )
+  if (is.null(key)) cls else spicy_str(key)
 }
 
 

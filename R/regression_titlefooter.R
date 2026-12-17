@@ -948,7 +948,9 @@ build_ame_quantity_footer_block_from_frames <- function(
     !has_ame ||
       is.null(fit) ||
       !requireNamespace("insight", quietly = TRUE) ||
-      !isTRUE(insight::is_mixed_model(fit))
+      !isTRUE(insight::is_mixed_model(fit)) ||
+      # insight calls an mmrm fit mixed; it has no random effect.
+      inherits(fit, "mmrm")
   ) {
     return(NA_character_)
   }
@@ -3242,7 +3244,8 @@ build_gee_footer_block_from_frames <- function(frames, decimal_mark = ".") {
 
   per_model <- lapply(seq_along(frames), function(i) {
     f <- frames[[i]]
-    txt <- .format_gee_for_frame(f, decimal_mark)
+    txt <- .format_gee_for_frame(f, decimal_mark) %||%
+      .format_mmrm_cov_for_frame(f)
     if (is.null(txt)) NULL else list(idx = i, text = txt)
   })
   per_model <- Filter(Negate(is.null), per_model)
@@ -3294,6 +3297,52 @@ build_gee_footer_block_from_frames <- function(frames, decimal_mark = ".") {
     return(spicy_fmt("note_gee_corstr_params", corstr, length(alpha)))
   }
   spicy_fmt("note_gee_corstr_plain", corstr)
+}
+
+# The within-subject covariance of an mmrm fit: its structure in words,
+# its parameter count, REML or ML, the subject variable, and the group
+# variable of a structure estimated separately for each of its levels.
+.format_mmrm_cov_for_frame <- function(frame) {
+  cv <- frame$info$extras$mmrm_cov
+  if (!identical(frame$info$class, "mmrm") || is.null(cv)) {
+    return(NULL)
+  }
+  # The keys are written out, so that each one is found in the sources; a
+  # structure a later mmrm adds keeps its own abbreviation.
+  key <- switch(
+    cv$type,
+    us = "note_gee_structure_unstructured",
+    toep = "note_cov_structure_toep",
+    toeph = "note_cov_structure_toeph",
+    ar1 = "note_cov_structure_ar1",
+    ar1h = "note_cov_structure_ar1h",
+    ad = "note_cov_structure_ad",
+    adh = "note_cov_structure_adh",
+    cs = "note_cov_structure_cs",
+    csh = "note_cov_structure_csh",
+    sp_exp = "note_cov_structure_sp_exp",
+    sp_gau = "note_cov_structure_sp_gau",
+    NULL
+  )
+  structure <- if (is.null(key)) cv$type else spicy_str(key)
+  params <- if (cv$n_theta == 1L) {
+    spicy_str("note_cov_param_one")
+  } else {
+    spicy_fmt("note_cov_params", cv$n_theta)
+  }
+  est <- if (isTRUE(cv$reml)) "REML" else "ML"
+  if (length(cv$group)) {
+    spicy_fmt(
+      "note_mmrm_cov_grouped",
+      cv$subject,
+      structure,
+      params,
+      est,
+      cv$group
+    )
+  } else {
+    spicy_fmt("note_mmrm_cov", cv$subject, structure, params, est)
+  }
 }
 
 # The name a note gives geepack's `corstr` value. geepack completes a
@@ -3955,6 +4004,23 @@ build_nested_gam_footer_block_from_frames <- function(
   # the label carries (`t_df`) for the builder to merge.
   if (cls == "selection" && isTRUE(is.finite(frame$info$extras$selection_df))) {
     return(t_df(frame$info$extras$selection_df))
+  }
+  # An mmrm fit tests on the df of its own `method =`; the residual df
+  # (n - rank(X)) are one number, which the label carries.
+  if (cls == "mmrm") {
+    ex <- frame$info$extras
+    b <- frame$coefs[frame$coefs$estimate_type %in% "B", , drop = FALSE]
+    return(switch(
+      ex$mmrm_method %||% "Satterthwaite",
+      "Kenward-Roger" = dist("note_dist_t_kenward_roger"),
+      "Between-Within" = dist("note_dist_t_between_within"),
+      "Residual" = t_df(unique(b$df[is.finite(b$df)])[1L]),
+      if (startsWith(ex$mmrm_vcov %||% "", "Empirical")) {
+        dist("note_dist_t_satterthwaite_cr")
+      } else {
+        dist("note_dist_t_satterthwaite")
+      }
+    ))
   }
   switch(
     cls,

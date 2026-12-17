@@ -342,6 +342,25 @@
   note_gee_structure_unstructured = "non structur\u00E9e",
   note_gee_structure_fixed = "fix\u00E9e",
   note_gee_structure_userdefined = "d\u00E9finie par l'utilisateur",
+  note_mmrm_cov = "Covariance intra-individuelle (%s)\u00A0: %s, %s, %s.",
+  note_mmrm_cov_grouped = "Covariance intra-individuelle (%s)\u00A0: %s, %s, %s, distincte pour chaque modalit\u00E9 de %s.",
+  note_cov_params = "%d param\u00E8tres",
+  note_cov_param_one = "1 param\u00E8tre",
+  note_cov_structure_toep = "de Toeplitz",
+  note_cov_structure_toeph = "de Toeplitz h\u00E9t\u00E9rog\u00E8ne",
+  note_cov_structure_ar1 = "autor\u00E9gressive de premier ordre",
+  note_cov_structure_ar1h = "autor\u00E9gressive de premier ordre h\u00E9t\u00E9rog\u00E8ne",
+  note_cov_structure_ad = "d'ant\u00E9d\u00E9pendance",
+  note_cov_structure_adh = "d'ant\u00E9d\u00E9pendance h\u00E9t\u00E9rog\u00E8ne",
+  note_cov_structure_cs = "\u00E0 sym\u00E9trie compos\u00E9e",
+  note_cov_structure_csh = "\u00E0 sym\u00E9trie compos\u00E9e h\u00E9t\u00E9rog\u00E8ne",
+  note_cov_structure_sp_exp = "exponentielle spatiale",
+  note_cov_structure_sp_gau = "gaussienne spatiale",
+  note_cov_structure_car1 = "autor\u00E9gressive de premier ordre en temps continu",
+  note_cov_structure_arma = "autor\u00E9gressive \u00E0 moyenne mobile",
+  note_cov_structure_lin = "lin\u00E9aire spatiale",
+  note_cov_structure_ratio = "quadratique rationnelle spatiale",
+  note_cov_structure_spher = "sph\u00E9rique spatiale",
   note_survival_concordance_se = "Concordance C\u00A0=\u00A0%s (erreur standard\u00A0=\u00A0%s)",
   note_survival_concordance = "Concordance C\u00A0=\u00A0%s",
   note_survival_distribution = "Distribution\u00A0: %s",
@@ -752,7 +771,9 @@
   note_vcov_classical_nls = "classiques (moindres carr\u00E9s non lin\u00E9aires)",
   note_vcov_classical_m = "classiques (M-estimation)",
   note_vcov_classical_model = "classiques (fond\u00E9es sur le mod\u00E8le)",
-  note_vcov_classical_model_corr = "classiques (fond\u00E9es sur le mod\u00E8le, %s)",
+  note_vcov_classical_model_corr = "classiques (fond\u00E9es sur le mod\u00E8le, corr\u00E9lation %s)",
+  note_vcov_kenward_roger = "ajust\u00E9es selon Kenward-Roger",
+  note_vcov_kenward_roger_linear = "ajust\u00E9es selon Kenward-Roger (approximation lin\u00E9aire)",
   note_vcov_robust_plain = "robustes (%s)",
   note_vcov_none_plain = "aucune (se_type = \"none\")",
   note_vcov_fixest_hetero = "robustes \u00E0 l'h\u00E9t\u00E9rosc\u00E9dasticit\u00E9",
@@ -803,6 +824,8 @@
   note_dist_t_satterthwaite = "loi t aux degr\u00E9s de libert\u00E9 de Satterthwaite",
   note_dist_normal_large = "loi normale, approximation pour grands \u00E9chantillons",
   note_dist_t_containment = "loi t, degr\u00E9s de libert\u00E9 \u00AB\u00A0containment\u00A0\u00BB",
+  note_dist_t_kenward_roger = "loi t aux degr\u00E9s de libert\u00E9 de Kenward-Roger",
+  note_dist_t_between_within = "loi t aux degr\u00E9s de libert\u00E9 inter-intra",
   note_dist_t_df = "loi t \u00E0 %s degr\u00E9s de libert\u00E9",
   note_dist_t_df_models = "loi t, degr\u00E9s de libert\u00E9\u00A0: %s",
   note_dist_t_df_item = "%s (%s)",
@@ -1436,6 +1459,7 @@
   "Heckman selection model (binary outcome)" = "Mod\u00E8le de s\u00E9lection de Heckman (r\u00E9sultat binaire)",
   "Treatment-effects model" = "Mod\u00E8le \u00E0 effet de traitement",
   "Generalized least squares" = "Moindres carr\u00E9s g\u00E9n\u00E9ralis\u00E9s",
+  "Mixed model for repeated measures" = "Mod\u00E8le mixte pour mesures r\u00E9p\u00E9t\u00E9es",
   "Discrete-choice multinomial logit" = "Logit multinomial de choix discret",
   "Multinomial logistic regression" = "R\u00E9gression logistique multinomiale"
 )
@@ -1445,7 +1469,8 @@
 .FR_TITLE_PLURALS <- c(
   "Heckman selection model" = "Mod\u00E8les de s\u00E9lection de Heckman",
   "Heckman selection model (binary outcome)" = "Mod\u00E8les de s\u00E9lection de Heckman (r\u00E9sultat binaire)",
-  "Treatment-effects model" = "Mod\u00E8les \u00E0 effet de traitement"
+  "Treatment-effects model" = "Mod\u00E8les \u00E0 effet de traitement",
+  "Mixed model for repeated measures" = "Mod\u00E8les mixtes pour mesures r\u00E9p\u00E9t\u00E9es"
 )
 
 # ---- Les lois des notes de survie ------------------------------------------

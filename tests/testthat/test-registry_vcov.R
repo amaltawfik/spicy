@@ -200,7 +200,7 @@ vc_args_cases <- function(fit, id) {
   list(
     "cluster with vcov = \"classical\"" = list(
       cluster = if (is.null(clu)) {
-        rep(1:2, length.out = stats::nobs(fit))
+        rep(1:2, length.out = .spicy_nobs(fit))
       } else if (is.function(clu)) {
         clu(fit)
       } else {

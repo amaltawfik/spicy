@@ -1278,7 +1278,7 @@ test_that("the model-based Wald line of lmer, lme and gls follows the language",
     se_lines(),
     c(
       rep("Std. errors: classical (model-based).", 3L),
-      "Std. errors: classical (model-based, corAR1)."
+      "Std. errors: classical (model-based, first-order autoregressive correlation)."
     )
   )
   withr::local_options(spicy.language = "fr")
@@ -1289,7 +1289,7 @@ test_that("the model-based Wald line of lmer, lme and gls follows the language",
         "Erreurs standards\u00A0: classiques (fond\u00E9es sur le mod\u00E8le).",
         3L
       ),
-      "Erreurs standards\u00A0: classiques (fond\u00E9es sur le mod\u00E8le, corAR1)."
+      "Erreurs standards\u00A0: classiques (fond\u00E9es sur le mod\u00E8le, corr\u00E9lation autor\u00E9gressive de premier ordre)."
     )
   )
 })

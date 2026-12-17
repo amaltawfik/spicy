@@ -31,6 +31,10 @@ NULL
   merDeriv = "0.2.6",
   mgcv = "1.9",
   mlogit = "1.1",
+  # vcov() returns the matrix of the fit (Kenward-Roger, Empirical) since
+  # 0.3.16; before, always the asymptotic one, which spicy would have
+  # labeled as the fit's choice.
+  mmrm = "0.3.16",
   nlme = "3.1-160",
   ordinal = "2022.11",
   performance = "0.12.1",

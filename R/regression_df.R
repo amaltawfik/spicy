@@ -302,13 +302,20 @@ validate_df_arg <- function(
 # fixed part, the `dfmethod(residual)` of Stata's `mixed` and the
 # DDFM=RESIDUAL of SAS: their df.residual() also takes away the variance
 # parameters. rq, fixest and selection take the df their own summary uses;
-# the other classes their df.residual().
-.DF_MIXED <- c("lmerMod", "glmerMod", "glmmTMB", "lme", "gls")
+# the other classes their df.residual(). An mmrm fit has no nobs(): its
+# rows used are its own count, and n - rank(X) is its `method =
+# "Residual"`.
+.DF_MIXED <- c("lmerMod", "glmerMod", "glmmTMB", "lme", "gls", "mmrm")
 .df_residual <- function(fit) {
   cls <- .reg_vcov_class(fit)
   d <- switch(
     if (cls %in% .DF_MIXED) "mixed" else cls,
-    mixed = stats::nobs(fit) - length(.df_fixed_coefs(fit)),
+    mixed = (if (inherits(fit, "mmrm")) {
+      .mmrm_n_obs(fit)
+    } else {
+      stats::nobs(fit)
+    }) -
+      length(.df_fixed_coefs(fit)),
     rq = length(fit$residuals) - length(stats::coef(fit)),
     fixest = fixest::degrees_freedom(fit, "resid"),
     selection = .selection_df(fit),
@@ -324,7 +331,7 @@ validate_df_arg <- function(
     glmmTMB::fixef(fit)$cond
   } else if (inherits(fit, "lme")) {
     nlme::fixef(fit)
-  } else if (inherits(fit, "gls")) {
+  } else if (inherits(fit, c("gls", "mmrm"))) {
     stats::coef(fit)
   } else {
     lme4::fixef(fit)
@@ -334,11 +341,14 @@ validate_df_arg <- function(
 
 # G, the clusters a fit computed its own variance by, for the classes whose
 # "clusters" holds "fit by clusters": the ids of a GEE, the `clusters` of
-# an estimatr fit, and for fixest the G of its own t test (the smallest G
-# of a multiway clustering).
+# an estimatr fit, the subjects of an mmrm fit, and for fixest the G of its
+# own t test (the smallest G of a multiway clustering).
 .fit_cluster_count <- function(fit) {
   if (inherits(fit, "geeglm")) {
     return(length(unique(fit$id)))
+  }
+  if (inherits(fit, "mmrm")) {
+    return(.mmrm_n_subjects(fit))
   }
   if (inherits(fit, c("lm_robust", "iv_robust"))) {
     return(as.numeric(fit$nclusters))

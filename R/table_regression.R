@@ -29,8 +29,8 @@
 #' is on the page of that family:
 #'
 #' \itemize{
-#'   \item [table_regression_mixed]: `lmer`, `glmer`, `glmmTMB`, `lme`
-#'     and `gls` fits.
+#'   \item [table_regression_mixed]: `lmer`, `glmer`, `glmmTMB`, `lme`,
+#'     `gls` and `mmrm` fits.
 #'   \item [table_regression_survival]: `coxph`, `survreg`, `cph` and
 #'     `flexsurvreg` fits, the RMST and risk-difference columns.
 #'   \item [table_regression_ordinal]: `polr`, `clm` and `clmm` fits.
@@ -444,7 +444,10 @@
 #' own sandwich (or jackknife) standard errors, chosen by geeglm's
 #' `std.err =` option and clustered on its `id =`, are the displayed
 #' inference. `HC*`, `CR*` and `cluster` are refused with a pointer to
-#' those fit options.
+#' those fit options. An `mmrm::mmrm()` fit keeps the variance it was
+#' fitted with in the same way: its empirical variances (CR0, CR2, CR3 by
+#' subject) are chosen by the `vcov` argument of `mmrm()`, and `HC*`,
+#' `CR*` and `cluster` are refused with the refit to run.
 #'
 #' Cluster-robust backends differ by class but are each cross-validated
 #' to the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
@@ -929,10 +932,11 @@
 #'       `cluster`) or of a fit that carries its own clusters (the `id`
 #'       of a `geepack::geeglm()`, the `clusters` of an estimatr fit, the
 #'       `cluster` of a fixest fit, whose `G` is the smallest of a
-#'       multiway clustering).
+#'       multiway clustering, the subjects of an `mmrm::mmrm()` fit under
+#'       an empirical variance).
 #'     \item `"residual"`: the t distribution with the residual df of the
 #'       model, those of `stats::df.residual()`. A mixed model (lme4,
-#'       glmmTMB, nlme) takes `n - rank(X)`, the observations less the
+#'       glmmTMB, nlme, mmrm) takes `n - rank(X)`, the observations less the
 #'       coefficients of its fixed part (those of the conditional model
 #'       for a glmmTMB fit), as `dfmethod(residual)` of Stata's `mixed`
 #'       and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
@@ -2785,6 +2789,18 @@ table_regression <- function(
         if (!any_lm_only && !any_glm && !any_mixed && !any_ordinal) "nobs",
         "n_groups",
         "max_cluster_size"
+      )
+    }
+    # mmrm: n, the subjects, AIC and BIC, the mixed default without the
+    # R-squared and ICC rows, which a covariance structure without random
+    # effects does not define.
+    if (any(vapply(models, inherits, logical(1), "mmrm"))) {
+      show_fit_stats <- c(
+        show_fit_stats,
+        if (!"nobs" %in% show_fit_stats) "nobs",
+        "n_groups",
+        "aic",
+        "bic"
       )
     }
     if (any(is_bayes)) {
@@ -6011,6 +6027,29 @@ table_regression <- function(
   "r2_deviance"
 )
 
+# The fit statistics an mmrm fit does not define, and why.
+.MMRM_NO_PARTITION <- paste0(
+  "An mmrm fit models the covariance of the repeated measures without ",
+  "random effects: its variance has no fixed and random parts for an ",
+  "R-squared or an ICC to divide."
+)
+.MMRM_REFUSED_STATS <- list(
+  sigma = paste0(
+    "An mmrm fit has no single residual standard deviation: its covariance ",
+    "structure gives each visit its variance, and `sigma()` of the fit ",
+    "returns a number without that meaning."
+  ),
+  r2 = .MMRM_NO_PARTITION,
+  adj_r2 = .MMRM_NO_PARTITION,
+  r2_marginal = .MMRM_NO_PARTITION,
+  r2_conditional = .MMRM_NO_PARTITION,
+  icc = .MMRM_NO_PARTITION,
+  weighted_nobs = paste0(
+    "The weights of an mmrm fit are precision weights, whose sum is not a ",
+    "number of observations."
+  )
+)
+
 .reg_token_domain_reason <- function(tk, models) {
   any_of <- function(cls) any(vapply(models, inherits, logical(1), cls))
   mixed <- c("merMod", "glmmTMB", "lme")
@@ -6031,6 +6070,14 @@ table_regression <- function(
         )
       }
     ))
+  }
+  # An mmrm fit: no residual SD, no variance partition, precision weights.
+  if (
+    length(models) > 0L &&
+      all(vapply(models, inherits, logical(1), "mmrm")) &&
+      tk %in% names(.MMRM_REFUSED_STATS)
+  ) {
+    return(.MMRM_REFUSED_STATS[[tk]])
   }
   switch(
     tk,
@@ -6068,7 +6115,7 @@ table_regression <- function(
         tk
       )
     },
-    n_groups = if (!any_of(c(mixed, "clmm", "geeglm", "fixest"))) {
+    n_groups = if (!any_of(c(mixed, "clmm", "geeglm", "fixest", "mmrm"))) {
       paste0(
         "`\"n_groups\"` counts the groups of a mixed model or a GEE, or the ",
         "fixed effects absorbed by a fixest model or by an estimatr model ",

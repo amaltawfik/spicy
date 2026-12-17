@@ -705,6 +705,34 @@
   note_gee_structure_unstructured = "unstructured",
   note_gee_structure_fixed = "fixed",
   note_gee_structure_userdefined = "userdefined",
+  # The within-subject covariance of an mmrm fit, model-defining like the
+  # working correlation of a GEE. Holes: the subject variable, the
+  # structure (`note_cov_structure_*`), its parameter count
+  # (`note_cov_params`), the estimation (REML or ML, identifiers), and in
+  # `_grouped` the variable whose levels each have their own covariance.
+  note_mmrm_cov = "Within-subject covariance (%s): %s, %s, %s.",
+  note_mmrm_cov_grouped = "Within-subject covariance (%s): %s, %s, %s, separate for each level of %s.",
+  note_cov_params = "%d parameters",
+  note_cov_param_one = "1 parameter",
+  # The covariance or correlation structures, in words: those of mmrm by
+  # its codes (an unstructured matrix takes `note_gee_structure_unstructured`),
+  # and the correlation classes of nlme::gls() mapped onto them, plus the
+  # five nlme has alone. A word qualifies "covariance" or "correlation".
+  note_cov_structure_toep = "Toeplitz",
+  note_cov_structure_toeph = "heterogeneous Toeplitz",
+  note_cov_structure_ar1 = "first-order autoregressive",
+  note_cov_structure_ar1h = "heterogeneous first-order autoregressive",
+  note_cov_structure_ad = "ante-dependence",
+  note_cov_structure_adh = "heterogeneous ante-dependence",
+  note_cov_structure_cs = "compound symmetry",
+  note_cov_structure_csh = "heterogeneous compound symmetry",
+  note_cov_structure_sp_exp = "spatial exponential",
+  note_cov_structure_sp_gau = "spatial Gaussian",
+  note_cov_structure_car1 = "continuous-time first-order autoregressive",
+  note_cov_structure_arma = "autoregressive moving-average",
+  note_cov_structure_lin = "spatial linear",
+  note_cov_structure_ratio = "spatial rational quadratic",
+  note_cov_structure_spher = "spatial spherical",
   # The survival footer: the Cox concordance, the parametric
   # distribution (one hole: its display name) and the survreg scale,
   # joined by the separator.
@@ -1789,8 +1817,9 @@
   # parenthesis says what it rests on. A weighted lm, an IV fit (AER::ivreg,
   # estimatr::iv_robust, an instrumented feols), nls, MASS::rlm, and the
   # mixed models of lme4 and nlme whose variance is read off the fitted
-  # model. One hole in `_corr`: the correlation structure of a gls fit, its
-  # class name (an identifier).
+  # model. One hole in `_corr`: the correlation structure of a gls fit, in
+  # words (`note_cov_structure_*`), or the class name of a structure nlme
+  # does not ship (an identifier).
   note_vcov_classical_wls = "classical (WLS)",
   note_vcov_classical_2sls = "classical (2SLS)",
   # A two-step selection fit (sampleSelection::heckit()): Heckman's
@@ -1799,7 +1828,11 @@
   note_vcov_classical_nls = "classical (nonlinear least squares)",
   note_vcov_classical_m = "classical (M-estimation)",
   note_vcov_classical_model = "classical (model-based)",
-  note_vcov_classical_model_corr = "classical (model-based, %s)",
+  note_vcov_classical_model_corr = "classical (model-based, %s correlation)",
+  # The Kenward-Roger adjusted variance an mmrm fit carries (its `vcov =`
+  # "Kenward-Roger" or "Kenward-Roger-Linear").
+  note_vcov_kenward_roger = "Kenward-Roger adjusted",
+  note_vcov_kenward_roger_linear = "Kenward-Roger adjusted (linear approximation)",
   # The sandwich of an rms fit passed through robcov() without clusters.
   # One hole: its author ("Huber", "Lin-Wei") or "sandwich".
   note_vcov_robust_plain = "robust (%s)",
@@ -1892,6 +1925,10 @@
   note_dist_t_satterthwaite = "t distribution with Satterthwaite df",
   note_dist_normal_large = "normal distribution, large-sample approximation",
   note_dist_t_containment = "t distribution with containment df",
+  # The df methods of an mmrm fit other than Satterthwaite and the residual
+  # df (`note_dist_t_df`).
+  note_dist_t_kenward_roger = "t distribution with Kenward-Roger df",
+  note_dist_t_between_within = "t distribution with between-within df",
   # A selection model: summary() tests on a t with the residual df of the
   # fit, and the intervals use the same t. One hole: the df.
   note_dist_t_df = "t distribution with %s df",
@@ -2383,7 +2420,8 @@ spicy_fmt <- function(key, ...) {
     en = c(
       "Heckman selection model" = "Heckman selection models",
       "Heckman selection model (binary outcome)" = "Heckman selection models (binary outcome)",
-      "Treatment-effects model" = "Treatment-effects models"
+      "Treatment-effects model" = "Treatment-effects models",
+      "Mixed model for repeated measures" = "Mixed models for repeated measures"
     ),
     fr = .FR_TITLE_PLURALS
   )

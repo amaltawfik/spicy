@@ -325,11 +325,37 @@ test_that("gls: p-values match summary(fit)$tTable", {
 
 # ---- 10. gls: correlation structure label --------------------------------
 
-test_that("gls with corCompSymm: vcov_label names the structure", {
+test_that("gls with corCompSymm: vcov_label names the structure in words", {
   fit <- .fit_gls_corcs()
   fr <- as_regression_frame(fit, model_id = "M1")
-  expect_match(fr$info$vcov_label, "corCompSymm", fixed = TRUE)
+  expect_identical(
+    fr$info$vcov_label,
+    spicy_fmt(
+      "note_vcov_classical_model_corr",
+      spicy_str("note_cov_structure_cs")
+    )
+  )
   expect_identical(fr$info$extras$correlation_structure, "corCompSymm")
+})
+
+test_that("gls: each nlme correlation class has its words, a user class its name", {
+  words <- c(
+    corSymm = "note_gee_structure_unstructured",
+    corNatural = "note_gee_structure_unstructured",
+    corCompSymm = "note_cov_structure_cs",
+    corAR1 = "note_cov_structure_ar1",
+    corCAR1 = "note_cov_structure_car1",
+    corARMA = "note_cov_structure_arma",
+    corExp = "note_cov_structure_sp_exp",
+    corGaus = "note_cov_structure_sp_gau",
+    corLin = "note_cov_structure_lin",
+    corRatio = "note_cov_structure_ratio",
+    corSpher = "note_cov_structure_spher"
+  )
+  for (cl in names(words)) {
+    expect_identical(.gls_corstruct_words(cl), spicy_str(words[[cl]]))
+  }
+  expect_identical(.gls_corstruct_words("corMine"), "corMine")
 })
 
 test_that("gls without correlation structure: vcov_label is plain Wald", {

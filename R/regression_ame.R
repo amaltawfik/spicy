@@ -2140,7 +2140,12 @@ extract_ame_glm <- function(
   p <- tryCatch(
     suppressWarnings(suppressMessages(
       if (is.null(newdata)) {
-        if (is.null(type)) {
+        # predict() of an mmrm fit without data gives a conditional
+        # prediction for every row of its data, those without a
+        # response included; its fitted values are X b on the rows used.
+        if (inherits(model, "mmrm")) {
+          stats::fitted(model)
+        } else if (is.null(type)) {
           stats::predict(model)
         } else {
           stats::predict(model, type = type)

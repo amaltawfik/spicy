@@ -136,6 +136,7 @@
     ),
     c("Mixed effects", "lme", "nlme::lme()", "yes", "-", .REG_BLOCK_RE),
     c("Mixed effects", "gls", "nlme::gls()", "yes", "-", "-"),
+    c("Mixed effects", "mmrm", "mmrm::mmrm()", "yes", "-", "-"),
     c(
       "Ordinal",
       "polr",
@@ -374,6 +375,7 @@
   glmmTMB = "classical, CR0, CR1 (classical only for REML or the ordinal family)",
   lme = "classical, CR0-CR3 (classical only with contrasts other than the session's)",
   gls = "classical",
+  mmrm = "classical (the fit's own)",
   geeglm = "classical (the fit's own)",
   polr = "classical, CR1",
   clm = "classical, CR1 (classical only with scale or nominal terms)",
@@ -467,6 +469,7 @@
   glmmTMB = .REG_DF_OPEN,
   lme = .REG_DF_OPEN,
   gls = "Inf, number, residual",
+  mmrm = .REG_DF_OWN,
   geeglm = "Inf, number, clusters (fit by clusters)",
   polr = .REG_DF_NO_RESIDUAL,
   clm = .REG_DF_NO_RESIDUAL,
@@ -520,6 +523,7 @@
   "fit by clusters" = function(vcov, cluster, fit) {
     inherits(fit, "geeglm") ||
       isTRUE(fit$clustered) ||
+      (inherits(fit, "mmrm") && .mmrm_is_empirical(fit)) ||
       (inherits(fit, "fixest") &&
         startsWith(
           attr(fixest::coeftable(fit), "vcov_type") %||% "",
@@ -532,7 +536,7 @@
 )
 .REG_DF_CONDITION_WHY <- list(
   "fit by clusters" = c(
-    "G, the number of clusters, is known when the fit computed its variance by clusters (the `clusters` of estimatr, the `cluster` of fixest).",
+    "G, the number of clusters, is known when the fit computed its variance by clusters (the `clusters` of estimatr, the `cluster` of fixest, an Empirical `vcov` of mmrm).",
     "Refit by clusters, or give the df as a number."
   ),
   "vcov other than rank" = c(
@@ -595,6 +599,7 @@
   ),
   lme = .REG_AME_RE_MIXED,
   gls = "-",
+  mmrm = "-",
   geeglm = "-",
   polr = "-",
   clm = "-",
@@ -712,6 +717,7 @@
   ),
   lme = "nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic",
   gls = "nobs, aic",
+  mmrm = "nobs, n_groups, aic, bic",
   polr = "nobs, pseudo_r2_mcfadden, aic",
   clm = "nobs, pseudo_r2_mcfadden, aic",
   clmm = "nobs, n_groups, aic, bic",
@@ -821,6 +827,7 @@
     "bic, log_lik"
   ),
   gls = "nobs, sigma, aic, aicc, bic, log_lik",
+  mmrm = "nobs, n_groups, aic, aicc, bic, deviance, log_lik",
   polr = paste(
     "nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic,",
     "deviance, log_lik"
@@ -1482,8 +1489,8 @@
 #'
 #' @section Pages by model family:
 #' \itemize{
-#'   \item [table_regression_mixed]: `lmer`, `glmer`, `glmmTMB`, `lme`
-#'     and `gls` fits.
+#'   \item [table_regression_mixed]: `lmer`, `glmer`, `glmmTMB`, `lme`,
+#'     `gls` and `mmrm` fits.
 #'   \item [table_regression_survival]: `coxph`, `survreg`, `cph` and
 #'     `flexsurvreg` fits.
 #'   \item [table_regression_ordinal]: `polr`, `clm` and `clmm` fits.

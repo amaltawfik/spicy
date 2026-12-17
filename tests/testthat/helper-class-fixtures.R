@@ -85,6 +85,13 @@ if (isNamespaceLoaded("formula.tools")) {
   list(class = class, pkgs = pkgs, fit = fit, cluster = cluster, stan = stan)
 }
 
+# The shared data with the visit and the subject of an mmrm fit.
+.cf_mmrm_data <- function(d) {
+  d$visit <- factor(rep(1:4, length.out = nrow(d)))
+  d$subj <- factor(d$id)
+  d
+}
+
 .svy_des <- function(d) {
   survey::svydesign(id = ~1, weights = ~w, data = d)
 }
@@ -269,6 +276,26 @@ if (isNamespaceLoaded("formula.tools")) {
     "g"
   ),
   gls = .cf("gls", function(d) nlme::gls(y ~ x, data = d), "nlme"),
+  # Four visits per id; `cluster` is NULL: the subjects of the covariance
+  # term are the clusters of the class.
+  mmrm = .cf(
+    "mmrm",
+    function(d) mmrm::mmrm(y ~ x + cs(visit | subj), data = .cf_mmrm_data(d)),
+    c(mmrm = "0.3.16"),
+    NULL
+  ),
+  mmrm_empirical = .cf(
+    "mmrm",
+    function(d) {
+      mmrm::mmrm(
+        y ~ x + cs(visit | subj),
+        data = .cf_mmrm_data(d),
+        vcov = "Empirical"
+      )
+    },
+    c(mmrm = "0.3.16"),
+    NULL
+  ),
   polr = .cf(
     "polr",
     function(d) MASS::polr(ord ~ x, d, Hess = TRUE),

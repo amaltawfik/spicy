@@ -294,7 +294,11 @@ t when the model is fitted by `lmerTest::lmer()`), `glmer`,
 and `nlme::gls`. Random effects render as rows (SD, correlations,
 residual), deliberately without per-row p-values. The footer
 carries the boundary-correct chi-bar-squared test, and
-`re_test = "lrt"` / `"rlrt"` adds per-term tests. See
+`re_test = "lrt"` / `"rlrt"` adds per-term tests. Mixed models for
+repeated measures, `mmrm::mmrm()`, keep the degrees of freedom and the
+variance they were fitted with (Satterthwaite or Kenward-Roger,
+asymptotic or empirical), and the footer names the within-subject
+covariance structure and its number of parameters. See
 [*Mixed-effects regression tables*](table-regression-mixed.html).
 
 **Population-averaged (GEE).** `geepack::geeglm()`: marginal

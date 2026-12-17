@@ -843,6 +843,12 @@ validate_nested_alignment <- function(
     )
   }
 
+  # mmrm: compared with mmrm fits only, under the model-based variance, on
+  # the same rows, and by ML across mean models (.mmrm_check_nested()).
+  if (any(vapply(models, inherits, logical(1), "mmrm"))) {
+    .mmrm_check_nested(models, call)
+  }
+
   # Quantile regression pairs compare through anova.rq()'s Wald-type F
   # (compute_one_pair_rq). Two guards keep the comparison meaningful:
   # rq cannot mix with other classes (different loss functions -- the
@@ -1342,6 +1348,11 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       if (inherits(models[[i]], "geeglm")) {
         .gee_refuse_vcov(vt, call = call)
       }
+      # mmrm: the variance is chosen at fit time (`vcov =`, `method =` of
+      # mmrm()); the refusal names the refit that gives the estimator.
+      if (inherits(models[[i]], "mmrm")) {
+        .mmrm_refuse_vcov(vt, call = call)
+      }
       # Survey fits are refused on the same principle: the design-based
       # Taylor / replicate variance IS the robust variance, and clustering
       # belongs in the design (clubSandwich has no vcovCR.svyglm; the call
@@ -1781,6 +1792,10 @@ validate_cluster_lists <- function(
     if (inherits(models[[i]], "geeglm") && !is.null(c_i)) {
       .gee_refuse_cluster(model_index = i, call = call)
     }
+    # mmrm: the clusters are the subjects of the covariance term.
+    if (inherits(models[[i]], "mmrm") && !is.null(c_i)) {
+      .mmrm_refuse_cluster(model_index = i, call = call)
+    }
 
     # quantreg::rq has no analytic cluster-robust estimator; its one
     # defensible cluster route is the wild gradient cluster bootstrap
@@ -2216,7 +2231,7 @@ absorbs_fixed_effects <- function(model) {
             "tobit",
             "polr"
           )
-        glm_or_nb || inherits(f, c("merMod", "glmmTMB", "lme"))
+        glm_or_nb || inherits(f, c("merMod", "glmmTMB", "lme", "mmrm"))
       },
       logical(1)
     )

@@ -386,6 +386,10 @@ ag_oracles <- list(
     )
   },
   gls = ag_identity(~x),
+  # mmrm: the fixed part, with the variance the fit carries (model-based
+  # or empirical).
+  mmrm = ag_identity(~x),
+  mmrm_empirical = ag_identity(~x),
   polr = ag_ord(function(fit) c(fit$coefficients, fit$zeta)),
   clm = ag_ord(stats::coef),
   clm_scale = function(fit, d, vars) {

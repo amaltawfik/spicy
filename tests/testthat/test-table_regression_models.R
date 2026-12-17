@@ -42,9 +42,11 @@ test_that("the registry matches the as_regression_frame dispatch methods", {
     # user-fitted model class
     "spicy_outcomes_screen", # the same, built by
     # table_regression_outcomes()
-    "gee" # refusal stub: gee::gee fits inherit glm and would
+    "gee", # refusal stub: gee::gee fits inherit glm and would
     # otherwise silently get naive SEs; the method points at
     # geepack::geeglm (the supported, registry-listed engine)
+    "mmrm_tmb" # refusal stub: a bare mmrm::fit_mmrm() fit, which has
+    # no formula parts nor data; the method points at mmrm::mmrm()
   )
   expect_true(
     all(reg$class %in% dispatched),

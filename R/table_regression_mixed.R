@@ -2,8 +2,9 @@
 #'
 #' @description
 #' [table_regression()] reads the mixed-effects fits of `lme4::lmer()`,
-#' `lme4::glmer()`, `glmmTMB::glmmTMB()` and `nlme::lme()`, and the
-#' generalized least squares fits of `nlme::gls()`. The fixed effects fill
+#' `lme4::glmer()`, `glmmTMB::glmmTMB()` and `nlme::lme()`, the
+#' generalized least squares fits of `nlme::gls()` and the mixed models
+#' for repeated measures of `mmrm::mmrm()`. The fixed effects fill
 #' the coefficient rows. The variance components follow them as a
 #' `Random effects` block of rows, in the same columns. The number of
 #' groups, the ICC and the marginal and conditional R-squared of Nakagawa
@@ -11,7 +12,10 @@
 #' the whole random part. Cumulative-link mixed models (`ordinal::clmm()`,
 #' and `glmmTMB()` with `family = glmmTMB::ordinal()`) get the same block
 #' of rows; their other rules are those of the ordinal models, in
-#' [table_regression_ordinal].
+#' [table_regression_ordinal]. A `gls` or `mmrm` fit has no random
+#' effects: the dependence within a subject is carried by a correlation
+#' or covariance matrix, which the note names in words with its number of
+#' parameters (`mmrm`).
 #'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Mixed effects")`
@@ -48,8 +52,11 @@
 #' of the whole random part against the model without random effects, with
 #' its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
 #' & Lee 1994). For an `lme` fit the null model keeps the residual
-#' variance and correlation structure of the fit. A `gls` fit has no random
-#' effects and no block. `glmmTMB` zero-inflation, hurdle and dispersion
+#' variance and correlation structure of the fit. A `gls` or `mmrm` fit
+#' has no random effects and no block. The note of an `mmrm` fit gives
+#' the within-subject covariance instead: its structure, its number of
+#' parameters, the estimation method and, for a grouped structure, the
+#' factor it is estimated by. `glmmTMB` zero-inflation, hurdle and dispersion
 #' components render as further blocks, described in
 #' [table_regression_counts] (`show_components`).
 #'
@@ -192,8 +199,10 @@
 #' \describe{
 #'   \item{`vcov`, `cluster`}{`lmer` and `lme`: `"classical"` and `"CR0"`
 #'     to `"CR3"`. `glmmTMB`: `"classical"`, `"CR0"` and `"CR1"`. `glmer`
-#'     and `gls`: `"classical"` only. See *Standard errors, degrees of
-#'     freedom and intervals*.}
+#'     and `gls`: `"classical"` only. `mmrm`: `"classical"`, which keeps
+#'     the variance the fit was estimated with (its `vcov` argument), and
+#'     no `cluster`. See *Standard errors, degrees of freedom and
+#'     intervals*.}
 #'   \item{`ci_method`}{`"wald"` only. `"profile"` is defined for `glm` and
 #'     the ordinal models, and `"boot_percentile"` needs
 #'     `vcov = "bootstrap"`, which mixed models refuse. The intervals of
@@ -209,12 +218,18 @@
 #'     transform (`log(x)`, `poly()`) cannot be refitted: the
 #'     \eqn{\beta}{beta} rows are left out, with a warning; build the
 #'     transformed column in `data` before fitting. Refused for `glmmTMB`
-#'     with the ordinal family, whose outcome has no scale.}
+#'     with the ordinal family, whose outcome has no scale, and for
+#'     `mmrm`, whose covariance would have to be estimated again on the
+#'     z-scored data.}
 #'   \item{`show_columns`}{`"partial_chi2"` is the Wald chi-square of each
 #'     term, Type II by default and Type III under `partial_type = "III"`
 #'     (the type SAS PROC MIXED and `lmerTest` report; the two agree for a
 #'     model without interactions). It follows the robust `vcov` when one
-#'     is set. `"partial_f"` and the variance-explained partials
+#'     is set. For an `mmrm` fit the Type II test follows the convention of
+#'     `car::Anova()`: a main effect is tested without the interactions
+#'     that contain it. SAS computes its Type II otherwise, so the two
+#'     differ for a main effect that enters an interaction; the Type III
+#'     test reproduces the F of SAS PROC MIXED times its numerator df. `"partial_f"` and the variance-explained partials
 #'     (`"partial_f2"`, `"partial_eta2"`, `"partial_omega2"`) are not
 #'     defined. The AME tokens are available for every engine of the table
 #'     above except `glmmTMB` with the ordinal family or fitted by REML,
@@ -236,13 +251,20 @@
 #'   \item `glmer` and `glmmTMB`: Wald z.
 #'   \item `lme`: t with the containment degrees of freedom of `nlme`,
 #'     named in the note. `gls`: t on n minus the number of coefficients.
+#'   \item `mmrm`: t with the degrees of freedom and the variance of the
+#'     fit, as `summary()` prints them: Satterthwaite, Kenward-Roger,
+#'     residual or between-within (its `method` argument), on the
+#'     asymptotic, Kenward-Roger or empirical variance (its `vcov`
+#'     argument). The note names both. The empirical variances are the
+#'     `CR0`, `CR2` and `CR3` sandwiches by subject, and the note says so.
 #' }
 #' `show_columns = "df"` prints the degrees of freedom of each t test in
 #' a column, blank for a z test.
 #' `df` of [table_regression()] replaces these tests: `df = Inf` for z,
 #' a number for t on that many df, `df = "residual"` for t on
 #' `n - rank(X)` (Stata's `mixed, dfmethod(residual)`), and
-#' `df = "clusters"` for t on `G - 1` under a `CR*` variance. An ordinal
+#' `df = "clusters"` for t on `G - 1` under a `CR*` variance, or under
+#' the empirical variance of an `mmrm` fit (`G` subjects). An ordinal
 #' `clmm` fit takes `Inf` or a number only. The variance components keep
 #' their own intervals and tests.
 #' The confidence interval uses the same reference distribution as the
@@ -307,7 +329,17 @@
 #' `lmer`, `glmer`, `glmmTMB`, `lme` and `clmm` fits. A row of the default that no model of the table fills
 #' is left out. A token named in the call that no model fills is refused.
 #' A
-#' `gls` fit gets `n` and `AIC`.
+#' `gls` fit gets `n` and `AIC`. An `mmrm` fit gets `n` (observations),
+#' `Groups (<subject>)`, `AIC` and `BIC`; `"aicc"`, `"log_lik"` and
+#' `"deviance"` on request. Under REML its AIC counts the covariance
+#' parameters only, as `AIC()` of the fit. Under ML it counts the
+#' coefficients too, as `anova()` of two `mmrm` fits does, so that the AIC
+#' of the table is the one of the comparison. `nlme::gls()` counts the
+#' coefficients under REML as well: on the same model, the AIC of an
+#' `mmrm` fit by REML is lower than that of `gls` by twice the number of
+#' coefficients. BIC follows the same rule, with the number of subjects
+#' as its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
+#' `mmrm`: there is no single residual variance, and no random effect.
 #' \itemize{
 #'   \item `"n_groups"`: one `Groups (<group>)` row per grouping factor.
 #'   \item `"icc"`: the intraclass correlation of a model with one random
@@ -367,6 +399,11 @@
 #'     for it), and `"CR2"` and `"CR3"` for `glmmTMB` (its sandwich has one
 #'     score per cluster, with no residuals and no hat values). A robust
 #'     `vcov` for a `glmmTMB` fit by REML or with the ordinal family.
+#'   \item For `mmrm`: a `vcov` other than `"classical"` and a
+#'     `cluster`. The empirical variances are chosen when fitting, by
+#'     `mmrm(..., vcov = "Empirical")` (`CR0`), `"Empirical-Bias-Reduced"`
+#'     (`CR2`) or `"Empirical-Jackknife"` (`CR3`), and the error names the
+#'     refit. Its subjects are its clusters.
 #'   \item A Wald test of a variance component, on any engine: the null
 #'     value 0 lies on the boundary of the parameter space.
 #'   \item `re_ci = "profile"` outside lme4, and `re_test = "rlrt"`
@@ -374,11 +411,14 @@
 #'   \item Under `nested = TRUE`:
 #'     \itemize{
 #'       \item A REML pair whose fixed effects differ
-#'         (`nlme::lme(method = "REML")`, `glmmTMB(REML = TRUE)`). The
+#'         (`nlme::lme(method = "REML")`, `glmmTMB(REML = TRUE)`, `mmrm()`). The
 #'         restricted likelihood depends on the fixed-effects design, so
 #'         the likelihood-ratio test is not valid (Pinheiro & Bates 2000,
 #'         Section 2.4.2). Refit both by maximum likelihood. A REML pair
 #'         that differs only in its random structure stays valid.
+#'       \item An `mmrm` pair under an empirical variance, whose
+#'         likelihood-ratio test would ignore the variance of the table,
+#'         and an `mmrm` pair fitted on different rows.
 #'       \item Fits from different engines. No engine's `anova()` accepts
 #'         a fit of another; refit one with the other's engine.
 #'       \item The variance-explained change tokens (`"r2_change"`,

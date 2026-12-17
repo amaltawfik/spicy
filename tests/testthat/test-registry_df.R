@@ -59,6 +59,7 @@ test_that("every df cell parses to known tokens and conditions", {
       "glmmTMB",
       "lme",
       "gls",
+      "mmrm",
       "svyglm",
       "gam",
       "selection",
@@ -110,7 +111,7 @@ test_that("df = \"clusters\" follows the vcov column of the registry", {
   expect_gt(sum(derived %in% "vcov by clusters"), 20L)
   expect_identical(
     sort(classes[derived %in% "fit by clusters"]),
-    c("fixest", "geeglm", "iv_robust", "lm_robust")
+    c("fixest", "geeglm", "iv_robust", "lm_robust", "mmrm")
   )
   expect_identical(actual, derived)
 })
@@ -179,6 +180,10 @@ df_expected <- function(fit, id, value, with_cr) {
     if (!is.null(fixed)) {
       return(stats::nobs(fit) - sum(!is.na(fixed)))
     }
+    # mmrm has no nobs() method: its observations are a component.
+    if (identical(cl, "mmrm")) {
+      return(mmrm::component(fit, "n_obs") - sum(!is.na(stats::coef(fit))))
+    }
     return(as.numeric(switch(
       cl,
       rq = length(fit$residuals) - length(stats::coef(fit)),
@@ -190,6 +195,11 @@ df_expected <- function(fit, id, value, with_cr) {
   if (identical(value, "clusters")) {
     if (!with_cr && inherits(fit, "fixest")) {
       return(fixest::degrees_freedom(fit, "t"))
+    }
+    # The subjects of an mmrm fit are the clusters of its empirical
+    # variance.
+    if (!with_cr && inherits(fit, "mmrm")) {
+      return(mmrm::component(fit, "n_subjects") - 1)
     }
     clu <- if (with_cr) df_cluster(fit, id) else fit$id
     # A column name, looked up in the data of the fixtures.

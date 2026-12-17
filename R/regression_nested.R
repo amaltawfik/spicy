@@ -317,7 +317,9 @@ is_reml_glmmTMB_fit <- function(fit) {
 # refits by ML rather than refusing, and that refit is disclosed instead
 # (build_nested_ml_refit_footer_block_from_frames()).
 is_reml_pair_fit <- function(fit) {
-  is_reml_nlme_fit(fit) || is_reml_glmmTMB_fit(fit)
+  is_reml_nlme_fit(fit) ||
+    is_reml_glmmTMB_fit(fit) ||
+    (inherits(fit, "mmrm") && isTRUE(fit$reml))
 }
 
 # The FIXED-effects formula of a fit. gls / lme carry no random-effects
@@ -325,6 +327,11 @@ is_reml_pair_fit <- function(fit) {
 # what strips them -- the same helper the null-LRT refits already use, so
 # the two readings of "the fixed part" cannot drift apart.
 nested_fixed_formula <- function(fit) {
+  # The formula of an mmrm fit holds its covariance term; its terms do
+  # not.
+  if (inherits(fit, "mmrm")) {
+    return(stats::formula(stats::terms(fit)))
+  }
   if (inherits(fit, "glmmTMB")) {
     return(suppressWarnings(.re_nobars(
       stats::formula(fit, fixed.only = TRUE, component = "cond")
@@ -406,6 +413,8 @@ check_nested_reml_pair <- function(fit_prev, fit_curr) {
   # differently: `method = "ML"` for nlme, `REML = FALSE` for glmmTMB.
   refit_hint <- if (is_reml_glmmTMB_fit(fit_prev)) {
     "`update(m1, REML = FALSE)`"
+  } else if (inherits(fit_prev, "mmrm")) {
+    "`update(m1, reml = FALSE)`"
   } else {
     "`update(m1, method = \"ML\")`"
   }
@@ -426,8 +435,9 @@ check_nested_reml_pair <- function(fit_prev, fit_curr) {
         refit_hint
       ),
       "i" = paste0(
-        "REML comparisons stay valid when only the random structure ",
-        "differs."
+        "REML comparisons stay valid when only the ",
+        if (inherits(fit_prev, "mmrm")) "covariance" else "random",
+        " structure differs."
       )
     ),
     class = "spicy_invalid_input"
@@ -2168,6 +2178,10 @@ comparable_nobs <- function(fit_prev, fit_curr) {
   # was ever reached.
   if (inherits(fit, c("zeroinfl", "hurdle"))) {
     return(as.numeric(fit$n))
+  }
+  # mmrm registers no nobs() method; its rows used are its own count.
+  if (inherits(fit, "mmrm")) {
+    return(as.numeric(.mmrm_n_obs(fit)))
   }
   # survival's nobs.coxph() counts the events: the observations of a Cox
   # fit are its rows, fit$n, which the table's n row shows (rms::cph

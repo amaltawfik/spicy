@@ -66,6 +66,7 @@ Suggests:
     collapse,
     MASS,
     mgcv (>= 1.9),
+    mmrm (>= 0.3.16),
     nlme (>= 3.1-160),
     nnet,
     numDeriv,
