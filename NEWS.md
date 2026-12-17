@@ -141,7 +141,7 @@ effects.
     `coxph()`, `coxph()` with `pspline()` or a non-sparse `frailty()`,
     `svysurvreg()`, `nlme()`, `gnls()`, the `lme` part of `gamm()`, a
     tobit-5 `selection()`, `brglm2::bracl()`, a bias-reduced
-    `brglm2::brnb()`.
+    `brglm2::brnb()`, `MASS::glmmPQL()`, `robustbase::nlrob()`.
   * brms models with an ordinal, categorical, multinomial, or
     compositional family.
   * The AME of a REML `glmmTMB()` model, of an IV `feols()` model
@@ -257,6 +257,13 @@ effects.
   "cluster-robust". "Wald asymptotic (z)" is gone, and a `coxph()` or
   `survreg()` model fitted with `cluster` or `robust = TRUE` names its
   robust variance: "cluster-robust (Lin-Wei)", "robust (Huber)".
+
+* The note of a `gls()` model names its correlation structure in words,
+  "compound symmetry correlation", where it gave the nlme class,
+  `corCompSymm`.
+
+* The note of an `rlm()` model names its psi function, and the title of
+  `rlm(method = "MM")` says "MM-estimator", where it said "M-estimator".
 
 * The note names the weights and the offset of a model as its call wrote
   them ("Weights: w. Offset: log(t)."). It says what the intercept
@@ -443,6 +450,26 @@ output may still change.
 * The title and note of a `glm()` fitted with
   `method = brglm2::brglmFit` name its bias reduction, and its
   `"partial_chi2"` is the Wald test of each term.
+
+* `table_regression()` supports mixed models for repeated measures,
+  fitted by `mmrm::mmrm()`. The table keeps the degrees of freedom and
+  the variance the model was fitted with, Satterthwaite or
+  Kenward-Roger, model-based or empirical. The note names the
+  within-subject covariance structure and its number of parameters, and
+  `nested = TRUE` compares models by likelihood ratio.
+
+* `table_regression()` supports the linear panel models of
+  `plm::plm()`: pooled, fixed effects, random effects, first
+  differences, and between, with instruments in a two-part formula. The
+  cluster-robust variances cluster on the individual by default, and
+  the note names a regressor the model dropped because it does not vary
+  within an individual. `show_fit_stats` gains `"between_r2"` and
+  `"overall_r2"`.
+
+* `table_regression()` supports the robust estimators
+  `robustbase::lmrob()` and `robustbase::glmrob()`. The note names the
+  estimator, and `show_fit_stats` gains `"r2_robust"`,
+  `"adj_r2_robust"`, and `"n_outliers"` for an `lmrob()` model.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term
   with every other term in the model, interactions included. The default
@@ -717,6 +744,12 @@ output may still change.
 * `cross_tab()` writes `χ²(df) = …` in its note, where it wrote
   `Chi-2(df) = …`.
 
+* `cross_tab()` keeps a variable named `..spicy_w`. Its values were
+  replaced by the weights.
+
+* `table_continuous_lm()` keeps its weights when a covariate is named
+  `weights`. The covariate was taken for the weights.
+
 * Under `p_adjust`, `glance()` of `table_categorical()`,
   `table_continuous()`, `table_outcome()`, and their survey twins gains
   `p_unadjusted`, next to `p.value`.
@@ -756,6 +789,10 @@ output may still change.
   `glmmTMB()` model is computed, where its row was dropped with a
   warning.
 
+* A model of the mclogit package is refused by name, where it stopped
+  on an R error. The message for `mblogit()` points to
+  `nnet::multinom()`.
+
 * A `labels` key for an interaction that matches no row warns, where it
   was ignored.
 
@@ -792,6 +829,10 @@ output may still change.
 * With `show_re = FALSE`, the table of an lme4 model no longer computes
   the standard errors of its random effects: on a million rows it takes
   about 1.5 seconds, where it took 12 to 15.
+
+* The likelihood-ratio test of the random effects of a `glmer()` model
+  no longer takes a predictor named `w` for the weights of its null
+  model.
 
 * Average marginal effects:
   * The AME cells stay empty, with a warning, when the data changed
@@ -849,6 +890,23 @@ output may still change.
 * `standardized = "refit"` refits a `glm()` fitted with
   `method = brglm2::brglmFit` by its own bias reduction. It refitted by
   maximum likelihood.
+
+* `standardized = "refit"` keeps an offset given through the `offset`
+  argument of `lm()` or `glm()`. The model was refitted without it, and
+  the standardized coefficients were those of the model without offset.
+
+* `standardized = "refit"` gives the standardized coefficients of a
+  mixed model fitted with `weights`, `subset`, or an `offset` argument.
+  They were left out, with a warning about function calls in the
+  formula. For an offset written in the formula, the warning now says to
+  give it through the `offset` argument.
+
+* `table_regression_uv(method = "glm", ci_method = "profile")` gives
+  profile-likelihood intervals. It was refused.
+
+* The refusals of `ci_method = "profile"` and of the `"r2"` and
+  `"adj_r2"` columns name the class of the model and propose only what
+  that class takes.
 
 * `vcov = "CR1"` counts only the clusters present in the data for
   `survreg()`, `gam()`, `polr()`, `clm()`, `betareg()`, `mlogit()`,
