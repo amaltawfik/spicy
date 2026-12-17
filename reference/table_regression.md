@@ -5,7 +5,7 @@ models: linear and generalized linear models, robust,
 instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and two-part
 models, survival models, survey-design fits, additive, beta-regression
-and sample-selection models, and Bayesian fits, 43 model classes listed
+and sample-selection models, and Bayesian fits, 47 model classes listed
 by
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 Several fits, of one class or of several, go side by side in one table.
@@ -218,12 +218,15 @@ table_regression(
     a fit that carries its own clusters (the `id` of a
     [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html),
     the `clusters` of an estimatr fit, the `cluster` of a fixest fit,
-    whose `G` is the smallest of a multiway clustering).
+    whose `G` is the smallest of a multiway clustering, the subjects of
+    an
+    [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html)
+    fit under an empirical variance).
 
   - `"residual"`: the t distribution with the residual df of the model,
     those of
     [`stats::df.residual()`](https://rdrr.io/r/stats/df.residual.html).
-    A mixed model (lme4, glmmTMB, nlme) takes `n - rank(X)`, the
+    A mixed model (lme4, glmmTMB, nlme, mmrm) takes `n - rank(X)`, the
     observations less the coefficients of its fixed part (those of the
     conditional model for a glmmTMB fit), as `dfmethod(residual)` of
     Stata's `mixed` and `DDFM=RESIDUAL` of SAS PROC GLIMMIX do. A
@@ -265,13 +268,17 @@ table_regression(
   of the class tests on residual df, and refused elsewhere: ordinal,
   multinomial, zero-inflated and hurdle, survival, censored and beta
   models, [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
+  [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html),
   [`rms::lrm()`](https://rdrr.io/pkg/rms/man/lrm.html) and GEE fits.
-  `"clusters"` follows the `vcov` column, and a survey design refuses it
-  because its df are those of the design. A value that a model does not
-  take is an error of class `spicy_unsupported`, as is `df` for a
-  Bayesian fit, for a model read by `fallback`, with a
-  profile-likelihood or bootstrap-percentile interval, and for an `rq`
-  fit under `vcov = "rank"`, whose intervals have no standard error.
+  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+  takes it: its [`summary()`](https://rdrr.io/r/base/summary.html) tests
+  on t with the residual df, which is also its default. `"clusters"`
+  follows the `vcov` column, and a survey design refuses it because its
+  df are those of the design. A value that a model does not take is an
+  error of class `spicy_unsupported`, as is `df` for a Bayesian fit, for
+  a model read by `fallback`, with a profile-likelihood or
+  bootstrap-percentile interval, and for an `rq` fit under
+  `vcov = "rank"`, whose intervals have no standard error.
 
 - boot_n:
 
@@ -1498,7 +1505,7 @@ models (its own arguments and the values the shared ones take for it) is
 on the page of that family:
 
 - [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md):
-  `lmer`, `glmer`, `glmmTMB`, `lme` and `gls` fits.
+  `lmer`, `glmer`, `glmmTMB`, `lme`, `gls` and `mmrm` fits.
 
 - [table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md):
   `coxph`, `survreg`, `cph` and `flexsurvreg` fits, the RMST and
@@ -1574,6 +1581,40 @@ the same `type`.
 Under Firth's penalty the predicted probabilities are biased toward 0.5,
 and so is the AME: the note says so. FLIC and FLAC correct them. Firth
 (1993) and Heinze & Schemper (2002) give the method.
+
+## Robust regression
+
+[`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
+[`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+and
+[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html)
+fit estimators that resist outlying observations. The title names the
+estimator (M-, MM- or S-estimator for a linear model; "Robust Poisson
+regression" for a `glmrob()` fit) and the note names its psi function,
+with the efficiency and the breakdown point of an `lmrob()` fit under
+its default tuning constants, or the tuning constant of a `glmrob()`
+fit. The standard errors are those the fit carries: for `lmrob()` the
+asymptotic covariance of the MM estimate or the corrected covariance of
+Koller & Stahel (2011), as `control$cov` names it. The tests follow the
+software of each class: t on the residual df for `lmrob()`, as its
+[`summary()`](https://rdrr.io/r/base/summary.html), z for `rlm()` and
+`glmrob()`.
+
+An `lmrob()` fit shows by default n and the robust \\R^2\\ and adjusted
+\\R^2\\ of Renaud & Victoria-Feser (2010), read from its
+[`summary()`](https://rdrr.io/r/base/summary.html) (`"r2_robust"`,
+`"adj_r2_robust"`); the robust residual scale (`"sigma"`) and the number
+of observations whose robustness weight is below 0.1 / n
+(`"n_outliers"`) are given on request. A `glmrob()` fit shows n alone:
+it has no likelihood or deviance. The first step of `lmrob()` draws
+random subsamples, so fit it after
+[`set.seed()`](https://rdrr.io/r/base/Random.html); spicy never refits
+it. `setting = "KS2014"` is the setting robustbase recommends for
+routine use. For these classes a robust or resampled `vcov`, `cluster`,
+`standardized` and `nested` are refused, as are the AME of a
+Bianco-Yohai `glmrob()` fit (`method = "BY"` or `"WBY"`), which keeps no
+fitted values, and an `lmrob()` fit without standard errors, which did
+not converge.
 
 ## Classes without a table of their own
 
@@ -1934,6 +1975,8 @@ accepts, the `vcov` column of
 | Linear and generalized linear | `flic` | classical |
 | Linear and generalized linear | `flac` | classical |
 | Linear and generalized linear | `rlm` | classical |
+| Linear and generalized linear | `lmrob` | classical |
+| Linear and generalized linear | `glmrob` | classical |
 | Linear and generalized linear | `nls` | classical |
 | Robust, IV, quantile, panel | `lm_robust` | classical (the fit's own) |
 | Robust, IV, quantile, panel | `iv_robust` | classical (the fit's own) |
@@ -1941,11 +1984,13 @@ accepts, the `vcov` column of
 | Robust, IV, quantile, panel | `tobit` | classical, CR1 |
 | Robust, IV, quantile, panel | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Robust, IV, quantile, panel | `fixest` | classical (the fit's own) |
+| Robust, IV, quantile, panel | `plm` | classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) |
 | Mixed effects | `lmerMod` | classical, CR0-CR3 |
 | Mixed effects | `glmerMod` | classical |
 | Mixed effects | `glmmTMB` | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | Mixed effects | `lme` | classical, CR0-CR3 (classical only with contrasts other than the session's) |
 | Mixed effects | `gls` | classical |
+| Mixed effects | `mmrm` | classical (the fit's own) |
 | Ordinal | `polr` | classical, CR1 |
 | Ordinal | `clm` | classical, CR1 (classical only with scale or nominal terms) |
 | Ordinal | `clmm` | classical |
@@ -2000,7 +2045,12 @@ A GEE fit
 robust by construction: the fit's own sandwich (or jackknife) standard
 errors, chosen by geeglm's `std.err =` option and clustered on its
 `id =`, are the displayed inference. `HC*`, `CR*` and `cluster` are
-refused with a pointer to those fit options.
+refused with a pointer to those fit options. An
+[`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html)
+fit keeps the variance it was fitted with in the same way: its empirical
+variances (CR0, CR2, CR3 by subject) are chosen by the `vcov` argument
+of `mmrm()`, and `HC*`, `CR*` and `cluster` are refused with the refit
+to run.
 
 Cluster-robust backends differ by class but are each cross-validated to
 the field-standard oracle: `lm`/`glm`/`lmer`/`lme`/`ivreg` use
@@ -2095,7 +2145,10 @@ cells:
   [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html)); see
   [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
 
-- *A [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) hierarchy*.
+- *A hierarchy of robust fits*
+  ([`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
+  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+  [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html)).
   M-estimation minimizes a bounded loss on the scaled residuals: it
   partitions no sums of squares and it is not a likelihood, so there is
   neither a likelihood-ratio test nor a partial F to report. Every

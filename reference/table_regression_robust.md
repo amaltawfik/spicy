@@ -9,14 +9,24 @@ the instrumental-variable and censored models of
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) and
 [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), the quantile
 regressions of
-[`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html), and the
+[`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html), the
 fixed-effects estimators of `fixest` (`feols()`, `feglm()`, `fepois()`,
-`femlm()`, `fenegbin()`). The `estimatr` and `fixest` fits carry the
-variance they were computed with, and the table reports it unchanged.
+`femlm()`, `fenegbin()`), and the linear panel models of
+[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) (see *Panel models
+(plm)*). The `estimatr` and `fixest` fits carry the variance they were
+computed with, and the table reports it unchanged.
 [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) has an
 estimator family of its own, chosen through `vcov`. Absorbed fixed
 effects render as a `Fixed effects:` block at the top of the fit
 statistics.
+
+The estimators that resist outlying observations,
+[`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html),
+[`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+and
+[`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html),
+are linear and generalized linear models: they are documented on
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Usage
 
@@ -44,6 +54,7 @@ the values they take for these models are listed below.
 | `tobit` | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) | yes (latent outcome) | \- | \- | classical, CR1 |
 | `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
 | `fixest` | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) | yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) | OR / IRR (link) | \- | classical (the fit's own) |
+| `plm` | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | yes (no for an IV fit) | \- | Random effects (random-effects model) | classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) |
 
 AME: whether the average-marginal-effects columns are available.
 Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
@@ -91,7 +102,9 @@ otherwise. The block is on by default (`"fixed_effects"` in
   `estimatr` and `fixest`: `"classical"` only, the variance the fit
   carries. `ivreg`: `"classical"`, `"HC0"`, `"HC1"`, `"CR0"`-`"CR3"` and
   `"CR1S"`. `tobit`: `"classical"` and `"CR1"`, as for `survreg`. `rq`:
-  its own estimator family. See *Standard errors, degrees of freedom and
+  its own estimator family. `plm`: `"classical"`, `"CR0"`-`"CR3"` and
+  `"CR1S"`, clustered on the individuals without `cluster`; see *Panel
+  models (plm)*. See *Standard errors, degrees of freedom and
   intervals*.
 
 - `show_fit_stats`:
@@ -182,8 +195,9 @@ tests of Stata's `ivregress`, but not its standard errors: Stata's
 variance has no small-sample factor, so they are those of
 [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html) times
 \\\sqrt{(N-k)/N}\\. An estimatr fit with `clusters` takes
-`df = "clusters"`, `G - 1` on its own clusters; `rlm` takes `Inf` or a
-number only, and `rq` refuses `df` under `vcov = "rank"`.
+`df = "clusters"`, `G - 1` on its own clusters; `rlm` and `glmrob` take
+`Inf` or a number only, `lmrob` also `"residual"`, and `rq` refuses `df`
+under `vcov = "rank"`.
 
 **[`AER::tobit`](https://rdrr.io/pkg/AER/man/tobit.html).** A `tobit`
 fit is a `survreg` model, and takes the same estimator: `"CR1"` from
@@ -243,6 +257,69 @@ refused when no model of the table absorbs fixed effects, a `fixest` fit
 without `| fe` included. `"within_r2"` is refused too when no model of
 the table has a value for it (an IV `feols()`, a GLM-family `fixest`
 fit).
+
+## Panel models (plm)
+
+[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) fits with
+`model = "pooling"`, `"within"` (individual, time or two-way effects),
+`"random"` (`random.method` `"swar"`, the default, `"amemiya"`,
+`"walhus"` or `"nerlove"`), `"fd"` and `"between"`, with or without
+instruments in a two-part formula (`y ~ x | z`; `inst.method = "bvk"` or
+`"baltagi"`).
+
+- The tests are those of `summary.plm()`: t on the residual df for the
+  least-squares estimators, z for a random-effects model and for any
+  model with instruments.
+
+- A within model has no constant, and its effects render in the
+  `Fixed effects:` block, on the rows of a `fixest` column. A
+  random-effects model shows its variance components in a
+  `Random effects:` block, without standard errors (they are
+  method-of-moments estimates), and the ICC, Stata's rho. The note names
+  the method. Stata's default `xtreg, re` estimates the variance of the
+  individual effects otherwise in an unbalanced panel: the two agree in
+  a balanced panel only.
+
+- `n` counts the observations, the between model included, and
+  `"n_groups"` (a default) the individuals and periods of the effects.
+
+- The R-squared of each model is the one Stata prints: that of the
+  regression fitted for pooled, first-difference and between models,
+  `"within_r2"` for a within model, `"overall_r2"` for a random-effects
+  model. `"within_r2"`, `"between_r2"` and `"overall_r2"` are Stata's
+  three R-squared of a within, random-effects or between model, and
+  `"r2"` of a within model is that of the model with the fixed effects
+  as dummies, as fixest's. A random-effects or instrumented model has no
+  `"r2"`, a within model no `"adj_r2"`.
+
+- `"CR0"` is the Arellano sandwich, `"CR1"` scales it by \\G/(G-1)\\,
+  and `"CR1S"` by \\G/(G-1) \cdot (N-1)/(N-K)\\, `K` counted as Stata's
+  `xtreg, fe vce(cluster)` and fixest's default count it: the constant
+  Stata reports, and the effects not nested in the clusters. `"CR2"` and
+  `"CR3"` are those of clubSandwich. The least-squares estimators test
+  on `t(G - 1)` under `"CR1S"` and on Satterthwaite's df under the
+  others. `cluster` takes the index variables, a variable the
+  individuals are nested in, or a vector on the rows of the data.
+
+- A regressor the transformation removes (constant within an individual
+  for a within or first-difference model) is shown with a dash and named
+  in the note, with a warning. A first-difference model on a panel with
+  gaps in time is said to difference across the gaps.
+
+- The AME uses the variance matrix of the table, and is refused for a
+  model with instruments.
+
+Refused, each by name: `"HC0"`-`"HC5"` (the heteroskedasticity-robust
+variance of a panel is the cluster-robust variance by individual; use
+`"CR1S"`), `"bootstrap"` and `"jackknife"`, any robust variance of a
+between model or of a model with random individual and time effects,
+`"CR2"` and `"CR3"` and clusters other than the index for a model with
+instruments, clustering on two variables, `re_test`,
+`re_ci = "profile"`, `standardized`, `nested = TRUE`, weighted fits,
+Hausman-Taylor models,
+[`plm::pldv()`](https://rdrr.io/pkg/plm/man/pldv.html), nested effects,
+three-part formulas, and the other estimators of plm (`pgmm()`,
+`pvcm()`, `pggls()`, `pcce()`, `pmg()`).
 
 ## What is refused, and why
 

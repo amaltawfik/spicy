@@ -223,7 +223,9 @@ averaged over its random effects.
     [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
     [`brglm2::bracl()`](https://rdrr.io/pkg/brglm2/man/bracl.html), a
     bias-reduced
-    [`brglm2::brnb()`](https://rdrr.io/pkg/brglm2/man/brnb.html).
+    [`brglm2::brnb()`](https://rdrr.io/pkg/brglm2/man/brnb.html),
+    [`MASS::glmmPQL()`](https://rdrr.io/pkg/MASS/man/glmmPQL.html),
+    [`robustbase::nlrob()`](https://rdrr.io/pkg/robustbase/man/nlrob.html).
   - brms models with an ordinal, categorical, multinomial, or
     compositional family.
   - The AME of a REML `glmmTMB()` model, of an IV
@@ -384,6 +386,14 @@ averaged over its random effects.
   [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
   fitted with `cluster` or `robust = TRUE` names its robust variance:
   “cluster-robust (Lin-Wei)”, “robust (Huber)”.
+
+- The note of a [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html) model
+  names its correlation structure in words, “compound symmetry
+  correlation”, where it gave the nlme class, `corCompSymm`.
+
+- The note of an [`rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) model
+  names its psi function, and the title of `rlm(method = "MM")` says
+  “MM-estimator”, where it said “M-estimator”.
 
 - The note names the weights and the offset of a model as its call wrote
   them (“Weights: w. Offset: log(t).”). It says what the intercept
@@ -611,6 +621,33 @@ output may still change.
 - The title and note of a [`glm()`](https://rdrr.io/r/stats/glm.html)
   fitted with `method = brglm2::brglmFit` name its bias reduction, and
   its `"partial_chi2"` is the Wald test of each term.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  supports mixed models for repeated measures, fitted by
+  [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html).
+  The table keeps the degrees of freedom and the variance the model was
+  fitted with, Satterthwaite or Kenward-Roger, model-based or empirical.
+  The note names the within-subject covariance structure and its number
+  of parameters, and `nested = TRUE` compares models by likelihood
+  ratio.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  supports the linear panel models of
+  [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html): pooled, fixed
+  effects, random effects, first differences, and between, with
+  instruments in a two-part formula. The cluster-robust variances
+  cluster on the individual by default, and the note names a regressor
+  the model dropped because it does not vary within an individual.
+  `show_fit_stats` gains `"between_r2"` and `"overall_r2"`.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  supports the robust estimators
+  [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+  and
+  [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html).
+  The note names the estimator, and `show_fit_stats` gains
+  `"r2_robust"`, `"adj_r2_robust"`, and `"n_outliers"` for an `lmrob()`
+  model.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type`: `"III"` tests each term with every other term in
@@ -943,6 +980,14 @@ output may still change.
 - [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
   writes `χ²(df) = …` in its note, where it wrote `Chi-2(df) = …`.
 
+- [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
+  keeps a variable named `..spicy_w`. Its values were replaced by the
+  weights.
+
+- [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
+  keeps its weights when a covariate is named `weights`. The covariate
+  was taken for the weights.
+
 - Under `p_adjust`,
   [`glance()`](https://generics.r-lib.org/reference/glance.html) of
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
@@ -987,6 +1032,10 @@ output may still change.
 - The random-effect LR test of a log-binomial or inverse-link
   `glmmTMB()` model is computed, where its row was dropped with a
   warning.
+
+- A model of the mclogit package is refused by name, where it stopped on
+  an R error. The message for `mblogit()` points to
+  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html).
 
 - A `labels` key for an interaction that matches no row warns, where it
   was ignored.
@@ -1033,6 +1082,10 @@ output may still change.
 - With `show_re = FALSE`, the table of an lme4 model no longer computes
   the standard errors of its random effects: on a million rows it takes
   about 1.5 seconds, where it took 12 to 15.
+
+- The likelihood-ratio test of the random effects of a
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model no longer
+  takes a predictor named `w` for the weights of its null model.
 
 - Average marginal effects:
 
@@ -1127,6 +1180,25 @@ output may still change.
   [`glm()`](https://rdrr.io/r/stats/glm.html) fitted with
   `method = brglm2::brglmFit` by its own bias reduction. It refitted by
   maximum likelihood.
+
+- `standardized = "refit"` keeps an offset given through the `offset`
+  argument of [`lm()`](https://rdrr.io/r/stats/lm.html) or
+  [`glm()`](https://rdrr.io/r/stats/glm.html). The model was refitted
+  without it, and the standardized coefficients were those of the model
+  without offset.
+
+- `standardized = "refit"` gives the standardized coefficients of a
+  mixed model fitted with `weights`, `subset`, or an `offset` argument.
+  They were left out, with a warning about function calls in the
+  formula. For an offset written in the formula, the warning now says to
+  give it through the `offset` argument.
+
+- `table_regression_uv(method = "glm", ci_method = "profile")` gives
+  profile-likelihood intervals. It was refused.
+
+- The refusals of `ci_method = "profile"` and of the `"r2"` and
+  `"adj_r2"` columns name the class of the model and propose only what
+  that class takes.
 
 - `vcov = "CR1"` counts only the clusters present in the data for
   [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html),

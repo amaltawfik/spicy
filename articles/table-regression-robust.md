@@ -767,6 +767,134 @@ the clusters
 With `ssc(K.fixef = "full")` it returns the CR1S column. The four
 p-values lie between .08 and .13. The classical one was .001.
 
+## Panel models with plm
+
+[`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) fits the within
+estimator too, and the other estimators of a panel: pooled, random
+effects, first differences and between. The table reads the index of the
+panel. The Fixed effects block of a within model shares the rows of the
+fixest column, and the numbers of states and years go under `n`.
+
+``` r
+
+fe_plm <- plm::plm(
+  frate ~ beertax,
+  data = Fatalities, index = c("state", "year"),
+  model = "within", effect = "twoways"
+)
+re_plm <- plm::plm(
+  frate ~ beertax,
+  data = Fatalities, index = c("state", "year"), model = "random"
+)
+fd_plm <- plm::plm(
+  frate ~ beertax,
+  data = Fatalities, index = c("state", "year"), model = "fd"
+)
+
+table_regression(
+  list(
+    "Within (feols)" = within, "Within (plm)" = fe_plm,
+    "Random effects" = re_plm, "First differences" = fd_plm
+  ),
+  show_intercept = FALSE
+)
+#> Regression comparison: frate
+#> 
+#>                            Within (feols)        Within (plm)       Random effects     First differences  
+#>                          ───────────────────  ──────────────────  ───────────────────  ────────────────── 
+#>  Variable              │    B      SE    p      B      SE    p      B      SE     p      B      SE    p   
+#> ───────────────────────┼──────────────────────────────────────────────────────────────────────────────────
+#>  beertax               │   -0.64  0.20  .001   -0.64  0.20  .001   -0.05  0.12   .675    0.01  0.29  .962 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Random effects:       │                                                                                  
+#>    σ state (Intercept) │                                            0.52   –     –                        
+#>    σ (Residual)        │                                            0.19   –     –                        
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Fixed effects:        │                                                                                  
+#>    state               │    Yes                 Yes                                                       
+#>    year                │    Yes                 Yes                                                       
+#>  n                     │  336                 336                 336                  288                
+#>  Groups (state)        │   48                  48                  48                   48                
+#>  Groups (year)         │    7                   7                                                         
+#>  R²                    │    0.91                0.91                 –                   0.00             
+#>  R² (within)           │    0.04                0.04                0.04                  –               
+#>  AIC                   │ -118.1                  –                   –                    –               
+#>  Adj. R²               │    0.89                 –                   –                   0.00             
+#>  R² (overall)          │     –                  0.09                0.09                  –               
+#>  ICC                   │     –                   –                  0.88                  –               
+#> 
+#> Note. Within (feols), Within (plm): linear regression (fixed effects); Random effects: linear regression (random effects); First differences: linear regression (first differences). Std. errors: Within (feols), Within (plm), First differences: classical (OLS); Random effects: classical (FGLS). Random effects (Swamy-Arora). Random effects: SE and CI of the random-effect variance components unavailable: they are method-of-moments estimates. AIC = Akaike information criterion; ICC = intraclass correlation coefficient.
+```
+
+The two within columns agree. The random-effects model reports its
+variance components in a Random effects block, with the ICC, which Stata
+calls rho. The note names the method of moments that estimated them,
+Swamy-Arora by default. Stata’s `xtreg, re` estimates the variance of
+the individual effects another way in an unbalanced panel: the two agree
+in a balanced panel such as this one. Each model reports the R² Stata
+prints for it, the within R² for fixed effects, the overall R² for
+random effects, the R² of the regression on the differences for first
+differences. `"between_r2"` and `"overall_r2"` add the others.
+
+A cluster-robust variance clusters on the individuals when `cluster` is
+not given, the default of Stata’s `xtreg, vce(robust)`. CR1S reproduces
+`xtreg, fe vce(cluster)`: it counts the constant Stata reports and the
+time effects not nested in the clusters, as fixest does by default. The
+heteroskedasticity-robust estimators are refused for a panel model,
+since the cluster-robust variance by individual is the one that is also
+robust to serial correlation.
+
+``` r
+
+table_regression(
+  list("plm, CR1S" = fe_plm, "plm, CR2" = fe_plm, "feols, cluster" = within_cl),
+  vcov = list("CR1S", "CR2", "classical"),
+  show_columns = c("b", "se", "ci", "p"),
+  digits = 3
+)
+#> Linear regression (fixed effects) comparison: frate
+#> 
+#>                                 plm, CR1S                              plm, CR2                
+#>                   ─────────────────────────────────────  ───────────────────────────────────── 
+#>  Variable       │    B      SE        95% CI        p       B      SE        95% CI        p   
+#> ────────────────┼──────────────────────────────────────────────────────────────────────────────
+#>  beertax        │  -0.640  0.357  [-1.358, 0.078]  .080   -0.640  0.375  [-1.517, 0.237]  .129 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Fixed effects: │                                                                              
+#>    state        │   Yes                                    Yes                                 
+#>    year         │   Yes                                    Yes                                 
+#>  n              │ 336                                    336                                   
+#>  Groups (state) │  48                                     48                                   
+#>  Groups (year)  │   7                                      7                                   
+#>  R²             │   0.91                                   0.91                                
+#>  R² (within)    │   0.04                                   0.04                                
+#>  AIC            │    –                                      –                                  
+#> 
+#>                               feols, cluster             
+#>                   ────────────────────────────────────── 
+#>  Variable       │    B       SE        95% CI        p   
+#> ────────────────┼────────────────────────────────────────
+#>  beertax        │   -0.640  0.357  [-1.358, 0.078]  .080 
+#> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
+#>  Fixed effects: │                                        
+#>    state        │    Yes                                 
+#>    year         │    Yes                                 
+#>  n              │  336                                   
+#>  Groups (state) │   48                                   
+#>  Groups (year)  │    7                                   
+#>  R²             │    0.91                                
+#>  R² (within)    │    0.04                                
+#>  AIC            │ -118.1                                 
+#> 
+#> Note. Linear regression (fixed effects) models. Std. errors: plm, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; plm, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. plm, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
+```
+
+A random-effects or instrumented model keeps the z test of its
+[`summary()`](https://rdrr.io/r/base/summary.html) under a
+cluster-robust variance. A regressor that does not vary within a state
+has no within coefficient: plm drops it without a word, and the table
+shows its row with a dash and names it in the note.
+
 ## Fixed-effects count models
 
 Deaths are counts, and the population at risk differs widely between

@@ -156,11 +156,12 @@ likelihood (quasi families, survey designs, GEE, Bayesian fits).
 error, as in the note of the table; both are <code>NA</code> for other models.
 Then come the other statistics a fit-statistic row can show, <code>NA</code>
 where the model has none: <code>nevent</code> (<code>"n_events"</code>),
-<code>pseudo.r.squared.mcfadden</code>, <code>pseudo.r.squared.nagelkerke</code>,
+<code>r.squared.robust</code>, <code>adj.r.squared.robust</code>, <code>pseudo.r.squared.mcfadden</code>, <code>pseudo.r.squared.nagelkerke</code>,
 <code>pseudo.r.squared.tjur</code>, <code>pseudo.r.squared.ferrari</code>,
-<code>r.squared.deviance</code>, <code>within.r.squared</code>, <code>r.squared.marginal</code>,
+<code>r.squared.deviance</code>, <code>within.r.squared</code>, <code>between.r.squared</code>,
+<code>overall.r.squared</code>, <code>r.squared.marginal</code>,
 <code>r.squared.conditional</code>, <code>r.squared.bayes</code>, <code>icc</code>, <code>theta</code>, <code>alpha</code>,
-<code>delta</code>, <code>phi</code>, <code>scale</code>, <code>max.cluster.size</code>, <code>QIC</code>, <code>QICu</code>, <code>eff.p</code>,
+<code>delta</code>, <code>phi</code>, <code>scale</code>, <code>max.cluster.size</code>, <code>n.outliers</code>, <code>QIC</code>, <code>QICu</code>, <code>eff.p</code>,
 <code>elpd_loo</code>, <code>looic</code> and <code>waic</code>. A model with grouping factors (random
 effects, absorbed fixed effects, GEE clusters) adds one column
 <code>n.groups.&lt;factor&gt;</code> per factor, the count of its <code>"Groups"</code> row. A

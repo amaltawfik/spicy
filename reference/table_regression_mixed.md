@@ -5,18 +5,23 @@ reads the mixed-effects fits of
 [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
 [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html),
 [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) and
-[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), and the
-generalized least squares fits of
-[`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html). The fixed
-effects fill the coefficient rows. The variance components follow them
-as a `Random effects` block of rows, in the same columns. The number of
-groups, the ICC and the marginal and conditional R-squared of Nakagawa
-are fit-statistic rows, and the note gives the likelihood-ratio test of
-the whole random part. Cumulative-link mixed models
-([`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html), and
-`glmmTMB()` with `family = glmmTMB::ordinal()`) get the same block of
-rows; their other rules are those of the ordinal models, in
+[`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), the generalized
+least squares fits of
+[`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) and the mixed
+models for repeated measures of
+[`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html).
+The fixed effects fill the coefficient rows. The variance components
+follow them as a `Random effects` block of rows, in the same columns.
+The number of groups, the ICC and the marginal and conditional R-squared
+of Nakagawa are fit-statistic rows, and the note gives the
+likelihood-ratio test of the whole random part. Cumulative-link mixed
+models ([`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html),
+and `glmmTMB()` with `family = glmmTMB::ordinal()`) get the same block
+of rows; their other rules are those of the ordinal models, in
 [table_regression_ordinal](https://amaltawfik.github.io/spicy/reference/table_regression_ordinal.md).
+A `gls` or `mmrm` fit has no random effects: the dependence within a
+subject is carried by a correlation or covariance matrix, which the note
+names in words with its number of parameters (`mmrm`).
 
 ## Usage
 
@@ -45,6 +50,7 @@ the values they take for mixed models are listed below.
 | `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | `lme` | [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) | yes | \- | Random effects | classical, CR0-CR3 (classical only with contrasts other than the session's) |
 | `gls` | [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) | yes | \- | \- | classical |
+| `mmrm` | [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) | yes | \- | \- | classical (the fit's own) |
 
 AME: whether the average-marginal-effects columns are available.
 Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
@@ -73,9 +79,12 @@ gives the estimation method (REML or ML) and the likelihood-ratio test
 of the whole random part against the model without random effects, with
 its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
 & Lee 1994). For an `lme` fit the null model keeps the residual variance
-and correlation structure of the fit. A `gls` fit has no random effects
-and no block. `glmmTMB` zero-inflation, hurdle and dispersion components
-render as further blocks, described in
+and correlation structure of the fit. A `gls` or `mmrm` fit has no
+random effects and no block. The note of an `mmrm` fit gives the
+within-subject covariance instead: its structure, its number of
+parameters, the estimation method and, for a grouped structure, the
+factor it is estimated by. `glmmTMB` zero-inflation, hurdle and
+dispersion components render as further blocks, described in
 [table_regression_counts](https://amaltawfik.github.io/spicy/reference/table_regression_counts.md)
 (`show_components`).
 
@@ -231,7 +240,9 @@ models:
 
   `lmer` and `lme`: `"classical"` and `"CR0"` to `"CR3"`. `glmmTMB`:
   `"classical"`, `"CR0"` and `"CR1"`. `glmer` and `gls`: `"classical"`
-  only. See *Standard errors, degrees of freedom and intervals*.
+  only. `mmrm`: `"classical"`, which keeps the variance the fit was
+  estimated with (its `vcov` argument), and no `cluster`. See *Standard
+  errors, degrees of freedom and intervals*.
 
 - `ci_method`:
 
@@ -253,19 +264,26 @@ models:
   [`poly()`](https://rdrr.io/r/stats/poly.html)) cannot be refitted: the
   \\\beta\\ rows are left out, with a warning; build the transformed
   column in `data` before fitting. Refused for `glmmTMB` with the
-  ordinal family, whose outcome has no scale.
+  ordinal family, whose outcome has no scale, and for `mmrm`, whose
+  covariance would have to be estimated again on the z-scored data.
 
 - `show_columns`:
 
   `"partial_chi2"` is the Wald chi-square of each term, Type II by
   default and Type III under `partial_type = "III"` (the type SAS PROC
   MIXED and `lmerTest` report; the two agree for a model without
-  interactions). It follows the robust `vcov` when one is set.
-  `"partial_f"` and the variance-explained partials (`"partial_f2"`,
-  `"partial_eta2"`, `"partial_omega2"`) are not defined. The AME tokens
-  are available for every engine of the table above except `glmmTMB`
-  with the ordinal family or fitted by REML, whose fixed effects the AME
-  cannot perturb; no column token is reserved to mixed models.
+  interactions). It follows the robust `vcov` when one is set. For an
+  `mmrm` fit the Type II test follows the convention of
+  [`car::Anova()`](https://rdrr.io/pkg/car/man/Anova.html): a main
+  effect is tested without the interactions that contain it. SAS
+  computes its Type II otherwise, so the two differ for a main effect
+  that enters an interaction; the Type III test reproduces the F of SAS
+  PROC MIXED times its numerator df. `"partial_f"` and the
+  variance-explained partials (`"partial_f2"`, `"partial_eta2"`,
+  `"partial_omega2"`) are not defined. The AME tokens are available for
+  every engine of the table above except `glmmTMB` with the ordinal
+  family or fitted by REML, whose fixed effects the AME cannot perturb;
+  no column token is reserved to mixed models.
 
 - `show_fit_stats`:
 
@@ -291,20 +309,36 @@ The fixed effects are tested as each engine tests them:
 - `lme`: t with the containment degrees of freedom of `nlme`, named in
   the note. `gls`: t on n minus the number of coefficients.
 
+- `mmrm`: t with the degrees of freedom and the variance of the fit, as
+  [`summary()`](https://rdrr.io/r/base/summary.html) prints them:
+  Satterthwaite, Kenward-Roger, residual or between-within (its `method`
+  argument), on the asymptotic, Kenward-Roger or empirical variance (its
+  `vcov` argument). The note names both. The empirical variances are the
+  `CR0`, `CR2` and `CR3` sandwiches by subject, and the note says so.
+
 `show_columns = "df"` prints the degrees of freedom of each t test in a
 column, blank for a z test. `df` of
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 replaces these tests: `df = Inf` for z, a number for t on that many df,
 `df = "residual"` for t on `n - rank(X)` (Stata's
 `mixed, dfmethod(residual)`), and `df = "clusters"` for t on `G - 1`
-under a `CR*` variance. An ordinal `clmm` fit takes `Inf` or a number
-only. The variance components keep their own intervals and tests. The
-confidence interval uses the same reference distribution as the test.
-The AME rows take the variance matrix of the coefficient rows,
-model-based or robust, and are tested by Wald z. Beside the t rows of an
-`lmerTest` or `lme` fit, or of a `CR*` variance, an identity-link AME
-can therefore carry another p-value than the B of the same row; read it
-as a large-sample approximation.
+under a `CR*` variance, or under the empirical variance of an `mmrm` fit
+(`G` subjects). An ordinal `clmm` fit takes `Inf` or a number only. The
+variance components keep their own intervals and tests. The confidence
+interval uses the same reference distribution as the test. The AME rows
+take the variance matrix of the coefficient rows, model-based or robust,
+and their reference distribution. Where the coefficients are tested by
+z, so is the AME: a `glmer` or `glmmTMB` fit, and an `lmer` fit without
+`lmerTest` under its model-based variance. Elsewhere the AME is tested
+by t, on the smallest df among the coefficients of the terms that
+contain its predictor: the Satterthwaite df of `lmerTest` or of a `CR*`
+variance, the containment df of `lme`, the residual df of `gls`, the df
+of the `mmrm` fit. In a linear model without interactions, the AME of a
+continuous predictor or of a two-level factor therefore has the test of
+its B row. The levels of a factor with more than two levels share the
+smallest df of the factor's coefficients, so their p-values can differ
+slightly from those of the B rows. When the df differ between
+coefficients, the note states the rule.
 
 For a mixed model with a non-identity link, the AME is by default the
 population-averaged effect: each prediction is integrated over the
@@ -367,6 +401,19 @@ By default,
 for `lmer`, `glmer`, `glmmTMB`, `lme` and `clmm` fits. A row of the
 default that no model of the table fills is left out. A token named in
 the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
+An `mmrm` fit gets `n` (observations), `Groups (<subject>)`, `AIC` and
+`BIC`; `"aicc"`, `"log_lik"` and `"deviance"` on request. Under REML its
+AIC counts the covariance parameters only, as
+[`AIC()`](https://rdrr.io/r/stats/AIC.html) of the fit. Under ML it
+counts the coefficients too, as
+[`anova()`](https://rdrr.io/r/stats/anova.html) of two `mmrm` fits does,
+so that the AIC of the table is the one of the comparison.
+[`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) counts the
+coefficients under REML as well: on the same model, the AIC of an `mmrm`
+fit by REML is lower than that of `gls` by twice the number of
+coefficients. BIC follows the same rule, with the number of subjects as
+its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
+`mmrm`: there is no single residual variance, and no random effect.
 
 - `"n_groups"`: one `Groups (<group>)` row per grouping factor.
 
@@ -433,6 +480,12 @@ the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
   cluster, with no residuals and no hat values). A robust `vcov` for a
   `glmmTMB` fit by REML or with the ordinal family.
 
+- For `mmrm`: a `vcov` other than `"classical"` and a `cluster`. The
+  empirical variances are chosen when fitting, by
+  `mmrm(..., vcov = "Empirical")` (`CR0`), `"Empirical-Bias-Reduced"`
+  (`CR2`) or `"Empirical-Jackknife"` (`CR3`), and the error names the
+  refit. Its subjects are its clusters.
+
 - A Wald test of a variance component, on any engine: the null value 0
   lies on the boundary of the parameter space.
 
@@ -442,11 +495,15 @@ the call that no model fills is refused. A `gls` fit gets `n` and `AIC`.
 - Under `nested = TRUE`:
 
   - A REML pair whose fixed effects differ
-    (`nlme::lme(method = "REML")`, `glmmTMB(REML = TRUE)`). The
-    restricted likelihood depends on the fixed-effects design, so the
-    likelihood-ratio test is not valid (Pinheiro & Bates 2000, Section
-    2.4.2). Refit both by maximum likelihood. A REML pair that differs
-    only in its random structure stays valid.
+    (`nlme::lme(method = "REML")`, `glmmTMB(REML = TRUE)`, `mmrm()`).
+    The restricted likelihood depends on the fixed-effects design, so
+    the likelihood-ratio test is not valid (Pinheiro & Bates 2000,
+    Section 2.4.2). Refit both by maximum likelihood. A REML pair that
+    differs only in its random structure stays valid.
+
+  - An `mmrm` pair under an empirical variance, whose likelihood-ratio
+    test would ignore the variance of the table, and an `mmrm` pair
+    fitted on different rows.
 
   - Fits from different engines. No engine's
     [`anova()`](https://rdrr.io/r/stats/anova.html) accepts a fit of

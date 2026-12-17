@@ -2,7 +2,7 @@
 
 spicy is an R package for publication-ready tables: frequency tables and
 cross-tabulations, association measures, categorical and continuous
-summary tables, regression tables for 43 model classes, and labelled
+summary tables, regression tables for 47 model classes, and labelled
 survey data workflows.
 
 ## Features
@@ -79,7 +79,7 @@ extraction, and row-wise summaries.
   (`emmeans` style) marginal means, and weighted comparisons.
 - **Regression tables** with
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-  for one or more fitted models side by side, across 43 model classes in
+  for one or more fitted models side by side, across 47 model classes in
   12 families (see *Supported models* below): classical /
   heteroskedasticity-robust / cluster-robust / bootstrap / jackknife
   variance with each class’s field-standard backend, standardized
@@ -181,9 +181,9 @@ renders them with the conventions of each model family:
 
 | Family | Engines |
 |----|----|
-| Linear and generalized linear | [`stats::lm()`](https://rdrr.io/r/stats/lm.html), [`stats::glm()`](https://rdrr.io/r/stats/glm.html), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `stats::glm(method = brglm2::brglmFit)`, [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html), [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html), [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html), [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html), [`stats::nls()`](https://rdrr.io/r/stats/nls.html) |
-| Robust, IV, quantile, panel | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html), [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html), [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) |
-| Mixed effects | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html), [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) |
+| Linear and generalized linear | [`stats::lm()`](https://rdrr.io/r/stats/lm.html), [`stats::glm()`](https://rdrr.io/r/stats/glm.html), [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `stats::glm(method = brglm2::brglmFit)`, [`logistf::logistf()`](https://rdrr.io/pkg/logistf/man/logistf.html), [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html), [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html), [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html), [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html), [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html), [`stats::nls()`](https://rdrr.io/r/stats/nls.html) |
+| Robust, IV, quantile, panel | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html), [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html), [`AER::ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html), [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html), [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html), [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) |
+| Mixed effects | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html), [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html), [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html), [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) |
 | Ordinal | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html), [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) (incl. partial proportional odds), [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (ordinal family) |
 | Categorical | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) |
 | Counts, two-part | [`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html), [`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html), [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) (zero-inflation, hurdle and dispersion components) |
@@ -561,7 +561,7 @@ table_regression(fit)
 #> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
-Regression tables cover 43 model classes with the conventions of each
+Regression tables cover 47 model classes with the conventions of each
 family. A mixed-effects fit, for example, reports its random effects as
 rows (SD, correlation, residual – each with SE and CI), the ICC and
 group sizes as fit statistics, and the likelihood-ratio test of the

@@ -83,20 +83,22 @@ designs, GEE, Bayesian fits). `concordance` is Harrell's C of a
 model and `std.error.concordance` its standard error, as in the note of
 the table; both are `NA` for other models. Then come the other
 statistics a fit-statistic row can show, `NA` where the model has none:
-`nevent` (`"n_events"`), `pseudo.r.squared.mcfadden`,
-`pseudo.r.squared.nagelkerke`, `pseudo.r.squared.tjur`,
-`pseudo.r.squared.ferrari`, `r.squared.deviance`, `within.r.squared`,
-`r.squared.marginal`, `r.squared.conditional`, `r.squared.bayes`, `icc`,
-`theta`, `alpha`, `delta`, `phi`, `scale`, `max.cluster.size`, `QIC`,
-`QICu`, `eff.p`, `elpd_loo`, `looic` and `waic`. A model with grouping
-factors (random effects, absorbed fixed effects, GEE clusters) adds one
-column `n.groups.<factor>` per factor, the count of its `"Groups"` row.
-A table with `nested = TRUE` adds, on the row of each model compared
-with the one before it, the change statistics it prints:
-`r.squared.change`, `adj.r.squared.change`, `F.change`, `df1.change`,
-`df2.change`, `f2.change`, `chisq.change`, `p.value.change`,
-`AIC.change`, `AICc.change`, `BIC.change`, `deviance.change`, and the
-Wald test under a robust `vcov` (`wald.F.change`, `wald.chisq.change`,
+`nevent` (`"n_events"`), `r.squared.robust`, `adj.r.squared.robust`,
+`pseudo.r.squared.mcfadden`, `pseudo.r.squared.nagelkerke`,
+`pseudo.r.squared.tjur`, `pseudo.r.squared.ferrari`,
+`r.squared.deviance`, `within.r.squared`, `between.r.squared`,
+`overall.r.squared`, `r.squared.marginal`, `r.squared.conditional`,
+`r.squared.bayes`, `icc`, `theta`, `alpha`, `delta`, `phi`, `scale`,
+`max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`, `elpd_loo`,
+`looic` and `waic`. A model with grouping factors (random effects,
+absorbed fixed effects, GEE clusters) adds one column
+`n.groups.<factor>` per factor, the count of its `"Groups"` row. A table
+with `nested = TRUE` adds, on the row of each model compared with the
+one before it, the change statistics it prints: `r.squared.change`,
+`adj.r.squared.change`, `F.change`, `df1.change`, `df2.change`,
+`f2.change`, `chisq.change`, `p.value.change`, `AIC.change`,
+`AICc.change`, `BIC.change`, `deviance.change`, and the Wald test under
+a robust `vcov` (`wald.F.change`, `wald.chisq.change`,
 `wald.df1.change`, `wald.df2.change`), each only when the table has it.
 Where broom names the same statistic, the column takes broom's name
 (`nevent`, `within.r.squared`, `max.cluster.size`).

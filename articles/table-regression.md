@@ -2063,17 +2063,17 @@ broom::tidy(out)
 #> #   factor_term <chr>, factor_level <chr>, partial_type <chr>,
 #> #   exponentiated <lgl>
 broom::glance(out)
-#> # A tibble: 1 × 41
+#> # A tibble: 1 × 46
 #>   model_id outcome       nobs weighted_nobs r.squared adj.r.squared omega2 sigma
 #>   <chr>    <chr>        <int>         <dbl>     <dbl>         <dbl>  <dbl> <dbl>
 #> 1 M1       wellbeing_s…  1175            NA    0.0190        0.0165 0.0165  15.5
-#> # ℹ 33 more variables: rmse <dbl>, f2 <dbl>, AIC <dbl>, AICc <dbl>, BIC <dbl>,
+#> # ℹ 38 more variables: rmse <dbl>, f2 <dbl>, AIC <dbl>, AICc <dbl>, BIC <dbl>,
 #> #   deviance <dbl>, df.residual <dbl>, logLik <dbl>, concordance <dbl>,
-#> #   std.error.concordance <dbl>, nevent <dbl>, pseudo.r.squared.mcfadden <dbl>,
+#> #   std.error.concordance <dbl>, nevent <dbl>, r.squared.robust <dbl>,
+#> #   adj.r.squared.robust <dbl>, pseudo.r.squared.mcfadden <dbl>,
 #> #   pseudo.r.squared.nagelkerke <dbl>, pseudo.r.squared.tjur <dbl>,
 #> #   pseudo.r.squared.ferrari <dbl>, r.squared.deviance <dbl>,
-#> #   within.r.squared <dbl>, r.squared.marginal <dbl>,
-#> #   r.squared.conditional <dbl>, r.squared.bayes <dbl>, icc <dbl>, …
+#> #   within.r.squared <dbl>, between.r.squared <dbl>, overall.r.squared <dbl>, …
 ```
 
 The long format is the right entry point when the table is one step in a

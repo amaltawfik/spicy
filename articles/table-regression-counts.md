@@ -646,8 +646,8 @@ table_regression(fit_mix, exponentiate = TRUE)
 #>  n                    │  644                               
 #>  Groups (site)        │   23                               
 #>  θ (dispersion)       │    0.97                            
-#>  R² (marginal)        │    0.44                            
-#>  R² (conditional)     │    0.56                            
+#>  R² (marginal)        │    0.32                            
+#>  R² (conditional)     │    0.40                            
 #>  AIC                  │ 1741.4                             
 #>  BIC                  │ 1768.2                             
 #> 

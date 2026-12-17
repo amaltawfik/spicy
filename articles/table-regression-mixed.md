@@ -1175,8 +1175,8 @@ table_regression(zfit, exponentiate = TRUE)
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n                    │  644                               
 #>  Groups (site)        │   23                               
-#>  R² (marginal)        │    0.29                            
-#>  R² (conditional)     │    0.36                            
+#>  R² (marginal)        │    0.27                            
+#>  R² (conditional)     │    0.34                            
 #>  AIC                  │ 1908.5                             
 #>  BIC                  │ 1930.8                             
 #> 

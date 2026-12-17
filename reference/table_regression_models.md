@@ -23,10 +23,21 @@ without being that model. These are refused by name: `clogit`,
 multi-state `coxph`, `coxph` with a `pspline()` or a non-sparse
 `frailty()` term, `svysurvreg`, `mlm` (an
 [`lm()`](https://rdrr.io/r/stats/lm.html) with a matrix response),
-`aov`, `nlme`, `gnls`, the `lme` and `gam` parts of a
+`aov`, `nlme`, `gnls`, `glmmPQL`, `nlrob`, `gee::gee()`, the classes of
+mclogit (`mblogit`, `mclogit` and their random-effect variants),
+[`brglm2::brmultinom()`](https://rdrr.io/pkg/brglm2/man/brmultinom.html)
+and [`brglm2::bracl()`](https://rdrr.io/pkg/brglm2/man/bracl.html),
+[`brglm2::brnb()`](https://rdrr.io/pkg/brglm2/man/brnb.html) with a
+bias-reducing `type`, the tobit-5 (switching regression) `selection`
+fit, the `lme` and `gam` parts of a
 [`mgcv::gamm()`](https://rdrr.io/pkg/mgcv/man/gamm.html) fit, and the
-[`rms::Rq()`](https://rdrr.io/pkg/rms/man/Rq.html) and
-[`rms::Gls()`](https://rdrr.io/pkg/rms/man/Gls.html) wrappers.
+[`rms::Rq()`](https://rdrr.io/pkg/rms/man/Rq.html),
+[`rms::Gls()`](https://rdrr.io/pkg/rms/man/Gls.html) and
+[`rms::psm()`](https://rdrr.io/pkg/rms/man/psm.html) wrappers. The
+low-level
+[`mmrm::fit_mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/fit_mmrm.html)
+fit and the other estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`,
+`pmg`) are refused by name too.
 
 ## Usage
 
@@ -61,6 +72,8 @@ fits an item is limited to.
 | Linear and generalized linear | `flic` | [`logistf::flic()`](https://rdrr.io/pkg/logistf/man/flic.html) | no | OR | \- | classical |
 | Linear and generalized linear | `flac` | [`logistf::flac()`](https://rdrr.io/pkg/logistf/man/flac.html) | yes | OR | \- | classical |
 | Linear and generalized linear | `rlm` | [`MASS::rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) | yes | \- | \- | classical |
+| Linear and generalized linear | `lmrob` | [`robustbase::lmrob()`](https://rdrr.io/pkg/robustbase/man/lmrob.html) | yes | \- | \- | classical |
+| Linear and generalized linear | `glmrob` | [`robustbase::glmrob()`](https://rdrr.io/pkg/robustbase/man/glmrob.html) | yes (no for the BY and WBY methods) | OR / IRR / MR (link) | \- | classical |
 | Linear and generalized linear | `nls` | [`stats::nls()`](https://rdrr.io/r/stats/nls.html) | no | \- | \- | classical |
 | Robust, IV, quantile, panel | `lm_robust` | [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html) | yes | \- | \- | classical (the fit's own) |
 | Robust, IV, quantile, panel | `iv_robust` | [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html) | yes | \- | \- | classical (the fit's own) |
@@ -68,11 +81,13 @@ fits an item is limited to.
 | Robust, IV, quantile, panel | `tobit` | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) | yes (latent outcome) | \- | \- | classical, CR1 |
 | Robust, IV, quantile, panel | `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Robust, IV, quantile, panel | `fixest` | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) | yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) | OR / IRR (link) | \- | classical (the fit's own) |
+| Robust, IV, quantile, panel | `plm` | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | yes (no for an IV fit) | \- | Random effects (random-effects model) | classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) |
 | Mixed effects | `lmerMod` | [`lme4::lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) | yes | \- | Random effects | classical, CR0-CR3 |
 | Mixed effects | `glmerMod` | [`lme4::glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) | yes | OR / IRR (link) | Random effects | classical |
 | Mixed effects | `glmmTMB` | [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html) | yes (no for the ordinal family or a REML fit) | link-dependent (IRR for count families, OR for ordinal logit) | Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) | classical, CR0, CR1 (classical only for REML or the ordinal family) |
 | Mixed effects | `lme` | [`nlme::lme()`](https://rdrr.io/pkg/nlme/man/lme.html) | yes | \- | Random effects | classical, CR0-CR3 (classical only with contrasts other than the session's) |
 | Mixed effects | `gls` | [`nlme::gls()`](https://rdrr.io/pkg/nlme/man/gls.html) | yes | \- | \- | classical |
+| Mixed effects | `mmrm` | [`mmrm::mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html) | yes | \- | \- | classical (the fit's own) |
 | Ordinal | `polr` | [`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html) | per category | OR (logit) | Thresholds | classical, CR1 |
 | Ordinal | `clm` | [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) | per category | OR (logit) | Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) | classical, CR1 (classical only with scale or nominal terms) |
 | Ordinal | `clmm` | [`ordinal::clmm()`](https://rdrr.io/pkg/ordinal/man/clmm.html) | no | OR (logit) | Thresholds; Random effects | classical |
@@ -108,7 +123,7 @@ accepts; see *Robust SE availability by model class* in
 ## Pages by model family
 
 - [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md):
-  `lmer`, `glmer`, `glmmTMB`, `lme` and `gls` fits.
+  `lmer`, `glmer`, `glmmTMB`, `lme`, `gls` and `mmrm` fits.
 
 - [table_regression_survival](https://amaltawfik.github.io/spicy/reference/table_regression_survival.md):
   `coxph`, `survreg`, `cph` and `flexsurvreg` fits.
@@ -130,7 +145,8 @@ accepts; see *Robust SE availability by model class* in
   `stanreg` and `brmsfit` fits.
 
 - [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md):
-  `lm_robust`, `iv_robust`, `ivreg`, `tobit`, `rq` and `fixest` fits.
+  `lm_robust`, `iv_robust`, `ivreg`, `tobit`, `rq`, `fixest` and `plm`
+  fits.
 
 The linear and generalized linear models are documented on
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
@@ -239,41 +255,45 @@ table_regression_models()
 #> 6     Linear and generalized linear        flic
 #> 7     Linear and generalized linear        flac
 #> 8     Linear and generalized linear         rlm
-#> 9     Linear and generalized linear         nls
-#> 10      Robust, IV, quantile, panel   lm_robust
-#> 11      Robust, IV, quantile, panel   iv_robust
-#> 12      Robust, IV, quantile, panel       ivreg
-#> 13      Robust, IV, quantile, panel       tobit
-#> 14      Robust, IV, quantile, panel          rq
-#> 15      Robust, IV, quantile, panel      fixest
-#> 16                    Mixed effects     lmerMod
-#> 17                    Mixed effects    glmerMod
-#> 18                    Mixed effects     glmmTMB
-#> 19                    Mixed effects         lme
-#> 20                    Mixed effects         gls
-#> 21                          Ordinal        polr
-#> 22                          Ordinal         clm
-#> 23                          Ordinal        clmm
-#> 24                      Categorical    multinom
-#> 25                      Categorical      mlogit
-#> 26                 Counts, two-part    zeroinfl
-#> 27                 Counts, two-part      hurdle
-#> 28                         Survival       coxph
-#> 29                         Survival     survreg
-#> 30                         Survival         cph
-#> 31                         Survival flexsurvreg
-#> 32                  Survey-weighted      svyglm
-#> 33                  Survey-weighted      svyolr
-#> 34                  Survey-weighted    svycoxph
-#> 35        Population-averaged (GEE)      geeglm
-#> 36 Additive, proportions, selection         gam
-#> 37 Additive, proportions, selection     betareg
-#> 38 Additive, proportions, selection   selection
-#> 39                              rms         ols
-#> 40                              rms         lrm
-#> 41                              rms         Glm
-#> 42                         Bayesian     stanreg
-#> 43                         Bayesian     brmsfit
+#> 9     Linear and generalized linear       lmrob
+#> 10    Linear and generalized linear      glmrob
+#> 11    Linear and generalized linear         nls
+#> 12      Robust, IV, quantile, panel   lm_robust
+#> 13      Robust, IV, quantile, panel   iv_robust
+#> 14      Robust, IV, quantile, panel       ivreg
+#> 15      Robust, IV, quantile, panel       tobit
+#> 16      Robust, IV, quantile, panel          rq
+#> 17      Robust, IV, quantile, panel      fixest
+#> 18      Robust, IV, quantile, panel         plm
+#> 19                    Mixed effects     lmerMod
+#> 20                    Mixed effects    glmerMod
+#> 21                    Mixed effects     glmmTMB
+#> 22                    Mixed effects         lme
+#> 23                    Mixed effects         gls
+#> 24                    Mixed effects        mmrm
+#> 25                          Ordinal        polr
+#> 26                          Ordinal         clm
+#> 27                          Ordinal        clmm
+#> 28                      Categorical    multinom
+#> 29                      Categorical      mlogit
+#> 30                 Counts, two-part    zeroinfl
+#> 31                 Counts, two-part      hurdle
+#> 32                         Survival       coxph
+#> 33                         Survival     survreg
+#> 34                         Survival         cph
+#> 35                         Survival flexsurvreg
+#> 36                  Survey-weighted      svyglm
+#> 37                  Survey-weighted      svyolr
+#> 38                  Survey-weighted    svycoxph
+#> 39        Population-averaged (GEE)      geeglm
+#> 40 Additive, proportions, selection         gam
+#> 41 Additive, proportions, selection     betareg
+#> 42 Additive, proportions, selection   selection
+#> 43                              rms         ols
+#> 44                              rms         lrm
+#> 45                              rms         Glm
+#> 46                         Bayesian     stanreg
+#> 47                         Bayesian     brmsfit
 #>                                                                                     engine
 #> 1                                                                              stats::lm()
 #> 2                                                                             stats::glm()
@@ -283,41 +303,45 @@ table_regression_models()
 #> 6                                                                          logistf::flic()
 #> 7                                                                          logistf::flac()
 #> 8                                                                              MASS::rlm()
-#> 9                                                                             stats::nls()
-#> 10                                                                   estimatr::lm_robust()
-#> 11                                                                   estimatr::iv_robust()
-#> 12                                                                            AER::ivreg()
-#> 13                                                                            AER::tobit()
-#> 14                                                                          quantreg::rq()
-#> 15 fixest::feols(), fixest::feglm(), fixest::fepois(), fixest::femlm(), fixest::fenegbin()
-#> 16                                                                            lme4::lmer()
-#> 17                                                                           lme4::glmer()
-#> 18                                                                      glmmTMB::glmmTMB()
-#> 19                                                                             nlme::lme()
-#> 20                                                                             nlme::gls()
-#> 21                                                                            MASS::polr()
-#> 22                                                                          ordinal::clm()
-#> 23                                                                         ordinal::clmm()
-#> 24                                                                        nnet::multinom()
-#> 25                                                                        mlogit::mlogit()
-#> 26                                                                        pscl::zeroinfl()
-#> 27                                                                          pscl::hurdle()
-#> 28                                                                       survival::coxph()
-#> 29                                                                     survival::survreg()
-#> 30                                                                              rms::cph()
-#> 31                                                                 flexsurv::flexsurvreg()
-#> 32                                                                        survey::svyglm()
-#> 33                                                                        survey::svyolr()
-#> 34                                                                      survey::svycoxph()
-#> 35                                                                       geepack::geeglm()
-#> 36                                                                mgcv::gam(), mgcv::bam()
-#> 37                                                                      betareg::betareg()
-#> 38    sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()
-#> 39                                                                              rms::ols()
-#> 40                                                                              rms::lrm()
-#> 41                                                                              rms::Glm()
-#> 42                                            rstanarm::stan_glm(), rstanarm::stan_glmer()
-#> 43                                                                             brms::brm()
+#> 9                                                                      robustbase::lmrob()
+#> 10                                                                    robustbase::glmrob()
+#> 11                                                                            stats::nls()
+#> 12                                                                   estimatr::lm_robust()
+#> 13                                                                   estimatr::iv_robust()
+#> 14                                                                            AER::ivreg()
+#> 15                                                                            AER::tobit()
+#> 16                                                                          quantreg::rq()
+#> 17 fixest::feols(), fixest::feglm(), fixest::fepois(), fixest::femlm(), fixest::fenegbin()
+#> 18                                                                              plm::plm()
+#> 19                                                                            lme4::lmer()
+#> 20                                                                           lme4::glmer()
+#> 21                                                                      glmmTMB::glmmTMB()
+#> 22                                                                             nlme::lme()
+#> 23                                                                             nlme::gls()
+#> 24                                                                            mmrm::mmrm()
+#> 25                                                                            MASS::polr()
+#> 26                                                                          ordinal::clm()
+#> 27                                                                         ordinal::clmm()
+#> 28                                                                        nnet::multinom()
+#> 29                                                                        mlogit::mlogit()
+#> 30                                                                        pscl::zeroinfl()
+#> 31                                                                          pscl::hurdle()
+#> 32                                                                       survival::coxph()
+#> 33                                                                     survival::survreg()
+#> 34                                                                              rms::cph()
+#> 35                                                                 flexsurv::flexsurvreg()
+#> 36                                                                        survey::svyglm()
+#> 37                                                                        survey::svyolr()
+#> 38                                                                      survey::svycoxph()
+#> 39                                                                       geepack::geeglm()
+#> 40                                                                mgcv::gam(), mgcv::bam()
+#> 41                                                                      betareg::betareg()
+#> 42    sampleSelection::selection(), sampleSelection::heckit(), sampleSelection::treatReg()
+#> 43                                                                              rms::ols()
+#> 44                                                                              rms::lrm()
+#> 45                                                                              rms::Glm()
+#> 46                                            rstanarm::stan_glm(), rstanarm::stan_glmer()
+#> 47                                                                             brms::brm()
 #>                                                                               ame
 #> 1                                                                             yes
 #> 2                                                                             yes
@@ -327,41 +351,45 @@ table_regression_models()
 #> 6                                                                              no
 #> 7                                                                             yes
 #> 8                                                                             yes
-#> 9                                                                              no
-#> 10                                                                            yes
-#> 11                                                                            yes
+#> 9                                                                             yes
+#> 10                                            yes (no for the BY and WBY methods)
+#> 11                                                                             no
 #> 12                                                                            yes
-#> 13                                                           yes (latent outcome)
+#> 13                                                                            yes
 #> 14                                                                            yes
-#> 15 yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)
+#> 15                                                           yes (latent outcome)
 #> 16                                                                            yes
-#> 17                                                                            yes
-#> 18                                  yes (no for the ordinal family or a REML fit)
+#> 17 yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)
+#> 18                                                         yes (no for an IV fit)
 #> 19                                                                            yes
 #> 20                                                                            yes
-#> 21                                                                   per category
-#> 22                                                                   per category
-#> 23                                                                             no
-#> 24                                                                    per outcome
-#> 25                                                                             no
-#> 26                                                        yes (combined response)
-#> 27                                                        yes (combined response)
-#> 28                                                               RMST / risk diff
-#> 29                                                         yes + RMST / risk diff
-#> 30                                                                             no
-#> 31                                                                             no
-#> 32                                                             yes (design-based)
-#> 33                                                    per category (design-based)
+#> 21                                  yes (no for the ordinal family or a REML fit)
+#> 22                                                                            yes
+#> 23                                                                            yes
+#> 24                                                                            yes
+#> 25                                                                   per category
+#> 26                                                                   per category
+#> 27                                                                             no
+#> 28                                                                    per outcome
+#> 29                                                                             no
+#> 30                                                        yes (combined response)
+#> 31                                                        yes (combined response)
+#> 32                                                               RMST / risk diff
+#> 33                                                         yes + RMST / risk diff
 #> 34                                                                             no
-#> 35                                                                            yes
-#> 36                                                                            yes
-#> 37                                                                            yes
+#> 35                                                                             no
+#> 36                                                             yes (design-based)
+#> 37                                                    per category (design-based)
 #> 38                                                                             no
 #> 39                                                                            yes
-#> 40                                      yes (per category for an ordinal outcome)
+#> 40                                                                            yes
 #> 41                                                                            yes
-#> 42                                                                    yes (draws)
-#> 43                                                                    yes (draws)
+#> 42                                                                             no
+#> 43                                                                            yes
+#> 44                                      yes (per category for an ordinal outcome)
+#> 45                                                                            yes
+#> 46                                                                    yes (draws)
+#> 47                                                                    yes (draws)
 #>                                                     exponentiate
 #> 1                                                              -
 #> 2                                 OR / IRR / RR / MR / HR (link)
@@ -372,40 +400,44 @@ table_regression_models()
 #> 7                                                             OR
 #> 8                                                              -
 #> 9                                                              -
-#> 10                                                             -
+#> 10                                          OR / IRR / MR (link)
 #> 11                                                             -
 #> 12                                                             -
 #> 13                                                             -
 #> 14                                                             -
-#> 15                                               OR / IRR (link)
+#> 15                                                             -
 #> 16                                                             -
 #> 17                                               OR / IRR (link)
-#> 18 link-dependent (IRR for count families, OR for ordinal logit)
+#> 18                                                             -
 #> 19                                                             -
-#> 20                                                             -
-#> 21                                                    OR (logit)
-#> 22                                                    OR (logit)
-#> 23                                                    OR (logit)
-#> 24                                                            OR
-#> 25                                                            OR
-#> 26                            IRR (count) + OR (logit zero part)
-#> 27                            IRR (count) + OR (logit zero part)
-#> 28                                                            HR
-#> 29                                  TR (log-scale distributions)
-#> 30                                                            HR
-#> 31                                                TR / HR (dist)
-#> 32                                                      OR / IRR
-#> 33                                                    OR (logit)
+#> 20                                               OR / IRR (link)
+#> 21 link-dependent (IRR for count families, OR for ordinal logit)
+#> 22                                                             -
+#> 23                                                             -
+#> 24                                                             -
+#> 25                                                    OR (logit)
+#> 26                                                    OR (logit)
+#> 27                                                    OR (logit)
+#> 28                                                            OR
+#> 29                                                            OR
+#> 30                            IRR (count) + OR (logit zero part)
+#> 31                            IRR (count) + OR (logit zero part)
+#> 32                                                            HR
+#> 33                                  TR (log-scale distributions)
 #> 34                                                            HR
-#> 35                                OR / IRR / RR / MR / HR (link)
-#> 36                                               OR / IRR (link)
-#> 37                                                OR (mean link)
-#> 38                                                             -
-#> 39                                                             -
-#> 40                                                            OR
-#> 41                                                link-dependent
-#> 42                                                link-dependent
-#> 43                                                link-dependent
+#> 35                                                TR / HR (dist)
+#> 36                                                      OR / IRR
+#> 37                                                    OR (logit)
+#> 38                                                            HR
+#> 39                                OR / IRR / RR / MR / HR (link)
+#> 40                                               OR / IRR (link)
+#> 41                                                OR (mean link)
+#> 42                                                             -
+#> 43                                                             -
+#> 44                                                            OR
+#> 45                                                link-dependent
+#> 46                                                link-dependent
+#> 47                                                link-dependent
 #>                                                                                                                                                                                                                              blocks
 #> 1                                                                                                                                                                                                                                 -
 #> 2                                                                                                                                                                                                                                 -
@@ -422,78 +454,86 @@ table_regression_models()
 #> 13                                                                                                                                                                                                                                -
 #> 14                                                                                                                                                                                                                                -
 #> 15                                                                                                                                                                                                                                -
-#> 16                                                                                                                                                                                                                   Random effects
-#> 17                                                                                                                                                                                                                   Random effects
-#> 18 Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)
+#> 16                                                                                                                                                                                                                                -
+#> 17                                                                                                                                                                                                                                -
+#> 18                                                                                                                                                                                            Random effects (random-effects model)
 #> 19                                                                                                                                                                                                                   Random effects
-#> 20                                                                                                                                                                                                                                -
-#> 21                                                                                                                                                                                                                       Thresholds
-#> 22                                                                                                                                                        Thresholds; Non-proportional effects (nominal =); Scale effects (scale =)
-#> 23                                                                                                                                                                                                       Thresholds; Random effects
-#> 24                                                                                                                                                                                                               per-outcome blocks
-#> 25                                                                                                                                                                                                             per-alternative rows
-#> 26                                                                                                                                                                                                                   Zero-inflation
-#> 27                                                                                                                                                                                                                      Zero hurdle
-#> 28                                                                                                                                                                                                                                -
-#> 29                                                                                                                                                                                                                                -
-#> 30                                                                                                                                                                                                                                -
-#> 31                                                                                                                                                                                                          distribution parameters
+#> 20                                                                                                                                                                                                                   Random effects
+#> 21 Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)
+#> 22                                                                                                                                                                                                                   Random effects
+#> 23                                                                                                                                                                                                                                -
+#> 24                                                                                                                                                                                                                                -
+#> 25                                                                                                                                                                                                                       Thresholds
+#> 26                                                                                                                                                        Thresholds; Non-proportional effects (nominal =); Scale effects (scale =)
+#> 27                                                                                                                                                                                                       Thresholds; Random effects
+#> 28                                                                                                                                                                                                               per-outcome blocks
+#> 29                                                                                                                                                                                                             per-alternative rows
+#> 30                                                                                                                                                                                                                   Zero-inflation
+#> 31                                                                                                                                                                                                                      Zero hurdle
 #> 32                                                                                                                                                                                                                                -
-#> 33                                                                                                                                                                                                                       Thresholds
+#> 33                                                                                                                                                                                                                                -
 #> 34                                                                                                                                                                                                                                -
-#> 35                                                                                                                                                                                                                                -
-#> 36                                                                                                                                                                                                                     Smooth terms
-#> 37                                                                                                                                                                                                            Precision (y ~ x | z)
-#> 38                                                                                                                                                                                                                      Error terms
+#> 35                                                                                                                                                                                                          distribution parameters
+#> 36                                                                                                                                                                                                                                -
+#> 37                                                                                                                                                                                                                       Thresholds
+#> 38                                                                                                                                                                                                                                -
 #> 39                                                                                                                                                                                                                                -
-#> 40                                                                                                                                                                                                     Thresholds (ordinal outcome)
-#> 41                                                                                                                                                                                                                                -
-#> 42                                                                                                                                                                                                   Random effects (if multilevel)
-#> 43                                                                                                                                                                                                   Random effects (if multilevel)
-#>                                                                           vcov
-#> 1                      classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife
-#> 2                            classical, HC0-HC5, CR0-CR3, bootstrap, jackknife
-#> 3                            classical, HC0-HC5, CR0-CR3, bootstrap, jackknife
-#> 4                                                                    classical
-#> 5                                                                    classical
-#> 6                                                                    classical
-#> 7                                                                    classical
-#> 8                                                                    classical
-#> 9                                                                    classical
-#> 10                                                   classical (the fit's own)
-#> 11                                                   classical (the fit's own)
-#> 12                                          classical, HC0, HC1, CR0-CR3, CR1S
-#> 13                                                              classical, CR1
-#> 14                           classical (= nid), nid, iid, ker, rank, bootstrap
-#> 15                                                   classical (the fit's own)
-#> 16                                                          classical, CR0-CR3
-#> 17                                                                   classical
-#> 18         classical, CR0, CR1 (classical only for REML or the ordinal family)
-#> 19 classical, CR0-CR3 (classical only with contrasts other than the session's)
-#> 20                                                                   classical
-#> 21                                                              classical, CR1
-#> 22                 classical, CR1 (classical only with scale or nominal terms)
-#> 23                                                                   classical
-#> 24                                                              classical, CR1
-#> 25                                                              classical, CR1
-#> 26                classical, CR1 (classical only for a negative-binomial part)
-#> 27                classical, CR1 (classical only for a negative-binomial part)
-#> 28                                                              classical, CR0
-#> 29                                                              classical, CR1
-#> 30                  classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 31                                                                   classical
-#> 32                                                    classical (design-based)
-#> 33                                                    classical (design-based)
-#> 34                                                    classical (design-based)
-#> 35                                                   classical (the fit's own)
-#> 36   classical, CR1 (classical only for an mgcv extended family other than nb)
-#> 37                                                              classical, CR1
-#> 38                                                                   classical
-#> 39                  classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 40                  classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 41                  classical, CR0 (classical only without x = TRUE, y = TRUE)
-#> 42                                                   classical (the posterior)
-#> 43                                                   classical (the posterior)
+#> 40                                                                                                                                                                                                                     Smooth terms
+#> 41                                                                                                                                                                                                            Precision (y ~ x | z)
+#> 42                                                                                                                                                                                                                      Error terms
+#> 43                                                                                                                                                                                                                                -
+#> 44                                                                                                                                                                                                     Thresholds (ordinal outcome)
+#> 45                                                                                                                                                                                                                                -
+#> 46                                                                                                                                                                                                   Random effects (if multilevel)
+#> 47                                                                                                                                                                                                   Random effects (if multilevel)
+#>                                                                                          vcov
+#> 1                                     classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife
+#> 2                                           classical, HC0-HC5, CR0-CR3, bootstrap, jackknife
+#> 3                                           classical, HC0-HC5, CR0-CR3, bootstrap, jackknife
+#> 4                                                                                   classical
+#> 5                                                                                   classical
+#> 6                                                                                   classical
+#> 7                                                                                   classical
+#> 8                                                                                   classical
+#> 9                                                                                   classical
+#> 10                                                                                  classical
+#> 11                                                                                  classical
+#> 12                                                                  classical (the fit's own)
+#> 13                                                                  classical (the fit's own)
+#> 14                                                         classical, HC0, HC1, CR0-CR3, CR1S
+#> 15                                                                             classical, CR1
+#> 16                                          classical (= nid), nid, iid, ker, rank, bootstrap
+#> 17                                                                  classical (the fit's own)
+#> 18 classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit)
+#> 19                                                                         classical, CR0-CR3
+#> 20                                                                                  classical
+#> 21                        classical, CR0, CR1 (classical only for REML or the ordinal family)
+#> 22                classical, CR0-CR3 (classical only with contrasts other than the session's)
+#> 23                                                                                  classical
+#> 24                                                                  classical (the fit's own)
+#> 25                                                                             classical, CR1
+#> 26                                classical, CR1 (classical only with scale or nominal terms)
+#> 27                                                                                  classical
+#> 28                                                                             classical, CR1
+#> 29                                                                             classical, CR1
+#> 30                               classical, CR1 (classical only for a negative-binomial part)
+#> 31                               classical, CR1 (classical only for a negative-binomial part)
+#> 32                                                                             classical, CR0
+#> 33                                                                             classical, CR1
+#> 34                                 classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 35                                                                                  classical
+#> 36                                                                   classical (design-based)
+#> 37                                                                   classical (design-based)
+#> 38                                                                   classical (design-based)
+#> 39                                                                  classical (the fit's own)
+#> 40                  classical, CR1 (classical only for an mgcv extended family other than nb)
+#> 41                                                                             classical, CR1
+#> 42                                                                                  classical
+#> 43                                 classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 44                                 classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 45                                 classical, CR0 (classical only without x = TRUE, y = TRUE)
+#> 46                                                                  classical (the posterior)
+#> 47                                                                  classical (the posterior)
 #>                                                                                                                         df
 #> 1                                                                       Inf, number, residual, clusters (vcov by clusters)
 #> 2                                                                       Inf, number, residual, clusters (vcov by clusters)
@@ -504,40 +544,44 @@ table_regression_models()
 #> 7                                                          none (the tests are those of the fit, profile tests without df)
 #> 8                                                                                                              Inf, number
 #> 9                                                                                                    Inf, number, residual
-#> 10                                                                       Inf, number, residual, clusters (fit by clusters)
-#> 11                                                                       Inf, number, residual, clusters (fit by clusters)
-#> 12                                                                      Inf, number, residual, clusters (vcov by clusters)
-#> 13                                                                                Inf, number, clusters (vcov by clusters)
-#> 14 Inf (vcov other than rank), number (vcov other than rank), residual (vcov other than rank), clusters (vcov by clusters)
-#> 15                                                                       Inf, number, residual, clusters (fit by clusters)
-#> 16                                                                      Inf, number, residual, clusters (vcov by clusters)
-#> 17                                                                                                   Inf, number, residual
+#> 10                                                                                                             Inf, number
+#> 11                                                                                                   Inf, number, residual
+#> 12                                                                       Inf, number, residual, clusters (fit by clusters)
+#> 13                                                                       Inf, number, residual, clusters (fit by clusters)
+#> 14                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 15                                                                                Inf, number, clusters (vcov by clusters)
+#> 16 Inf (vcov other than rank), number (vcov other than rank), residual (vcov other than rank), clusters (vcov by clusters)
+#> 17                                                                       Inf, number, residual, clusters (fit by clusters)
 #> 18                                                                      Inf, number, residual, clusters (vcov by clusters)
 #> 19                                                                      Inf, number, residual, clusters (vcov by clusters)
 #> 20                                                                                                   Inf, number, residual
-#> 21                                                                                Inf, number, clusters (vcov by clusters)
-#> 22                                                                                Inf, number, clusters (vcov by clusters)
-#> 23                                                                                                             Inf, number
-#> 24                                                                                Inf, number, clusters (vcov by clusters)
+#> 21                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 22                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 23                                                                                                   Inf, number, residual
+#> 24                                                                       Inf, number, residual, clusters (fit by clusters)
 #> 25                                                                                Inf, number, clusters (vcov by clusters)
 #> 26                                                                                Inf, number, clusters (vcov by clusters)
-#> 27                                                                                Inf, number, clusters (vcov by clusters)
+#> 27                                                                                                             Inf, number
 #> 28                                                                                Inf, number, clusters (vcov by clusters)
 #> 29                                                                                Inf, number, clusters (vcov by clusters)
 #> 30                                                                                Inf, number, clusters (vcov by clusters)
-#> 31                                                                                                             Inf, number
-#> 32                                                                                                   Inf, number, residual
-#> 33                                                                                                             Inf, number
-#> 34                                                                                                             Inf, number
-#> 35                                                                                 Inf, number, clusters (fit by clusters)
-#> 36                                                                      Inf, number, residual, clusters (vcov by clusters)
-#> 37                                                                                Inf, number, clusters (vcov by clusters)
-#> 38                                                                                                   Inf, number, residual
-#> 39                                                                      Inf, number, residual, clusters (vcov by clusters)
-#> 40                                                                                Inf, number, clusters (vcov by clusters)
-#> 41                                                                      Inf, number, residual, clusters (vcov by clusters)
-#> 42                                                                                     none (a posterior has no Wald test)
-#> 43                                                                                     none (a posterior has no Wald test)
+#> 31                                                                                Inf, number, clusters (vcov by clusters)
+#> 32                                                                                Inf, number, clusters (vcov by clusters)
+#> 33                                                                                Inf, number, clusters (vcov by clusters)
+#> 34                                                                                Inf, number, clusters (vcov by clusters)
+#> 35                                                                                                             Inf, number
+#> 36                                                                                                   Inf, number, residual
+#> 37                                                                                                             Inf, number
+#> 38                                                                                                             Inf, number
+#> 39                                                                                 Inf, number, clusters (fit by clusters)
+#> 40                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 41                                                                                Inf, number, clusters (vcov by clusters)
+#> 42                                                                                                   Inf, number, residual
+#> 43                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 44                                                                                Inf, number, clusters (vcov by clusters)
+#> 45                                                                      Inf, number, residual, clusters (vcov by clusters)
+#> 46                                                                                     none (a posterior has no Wald test)
+#> 47                                                                                     none (a posterior has no Wald test)
 #>                                                                                  ame_re
 #> 1                                                                                     -
 #> 2                                                                                     -
@@ -554,13 +598,13 @@ table_regression_models()
 #> 13                                                                                    -
 #> 14                                                                                    -
 #> 15                                                                                    -
-#> 16                                                          marginal, conditional, zero
-#> 17                                                          marginal, conditional, zero
-#> 18 marginal (no zero-inflation, hurdle, truncated or ordered family), conditional, zero
+#> 16                                                                                    -
+#> 17                                                                                    -
+#> 18                                                                                    -
 #> 19                                                          marginal, conditional, zero
-#> 20                                                                                    -
-#> 21                                                                                    -
-#> 22                                                                                    -
+#> 20                                                          marginal, conditional, zero
+#> 21 marginal (no zero-inflation, hurdle, truncated or ordered family), conditional, zero
+#> 22                                                          marginal, conditional, zero
 #> 23                                                                                    -
 #> 24                                                                                    -
 #> 25                                                                                    -
@@ -580,8 +624,12 @@ table_regression_models()
 #> 39                                                                                    -
 #> 40                                                                                    -
 #> 41                                                                                    -
-#> 42                                                                          conditional
-#> 43                                                                          conditional
+#> 42                                                                                    -
+#> 43                                                                                    -
+#> 44                                                                                    -
+#> 45                                                                                    -
+#> 46                                                                          conditional
+#> 47                                                                          conditional
 #>                                                                                                                                                                                                                                                                                                                                                              fit_stats_default
 #> 1                                                                                                                                                                                                                                                                                                                                                             nobs, r2, adj_r2
 #> 2                                                                                                                                                                                                                                nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic (not quasi)
@@ -591,41 +639,45 @@ table_regression_models()
 #> 6                                                                                                                                                                                                                                                                                                                                                                         nobs
 #> 7                                                                                                                                                                                                                                                                                                                                                                         nobs
 #> 8                                                                                                                                                                                                                                                                                                                                                                         nobs
-#> 9                                                                                                                                                                                                                                                                                                                                                                    nobs, aic
-#> 10                                                                                                                                                                                                                                                                                                                      fixed_effects (with fixed_effects =), nobs, r2, adj_r2
-#> 11                                                                                                                                                                                                                                                                                                                                                                        nobs
-#> 12                                                                                                                                                                                                                                                                                                                                                                        nobs
-#> 13                                                                                                                                                                                                                                                                                                                                                 nobs, sigma (Gaussian), aic
-#> 14                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 15                                                                                                                                                                                        fixed_effects (with fixed effects), nobs, theta (negative binomial), r2 (feols, not IV), within_r2 (feols with fixed effects, not IV), pseudo_r2_mcfadden (GLM family), aic (not IV)
-#> 16                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
-#> 17                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic
-#> 18 nobs, n_groups, theta (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), icc (Gaussian, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), aic, bic
+#> 9                                                                                                                                                                                                                                                                                                                                               nobs, r2_robust, adj_r2_robust
+#> 10                                                                                                                                                                                                                                                                                                                                                                        nobs
+#> 11                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 12                                                                                                                                                                                                                                                                                                                      fixed_effects (with fixed_effects =), nobs, r2, adj_r2
+#> 13                                                                                                                                                                                                                                                                                                                                                                        nobs
+#> 14                                                                                                                                                                                                                                                                                                                                                                        nobs
+#> 15                                                                                                                                                                                                                                                                                                                                                 nobs, sigma (Gaussian), aic
+#> 16                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 17                                                                                                                                                                                        fixed_effects (with fixed effects), nobs, theta (negative binomial), r2 (feols, not IV), within_r2 (feols with fixed effects, not IV), pseudo_r2_mcfadden (GLM family), aic (not IV)
+#> 18                                                                                                                                                                fixed_effects (within), nobs, n_groups, r2 (pooling, fd or between, not IV), adj_r2 (pooling, fd or between, not IV), within_r2 (within, not IV), overall_r2 (random, not IV), icc (random, one-way, not IV)
 #> 19                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
-#> 20                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 21                                                                                                                                                                                                                                                                                                                                               nobs, pseudo_r2_mcfadden, aic
-#> 22                                                                                                                                                                                                                                                                                                                                               nobs, pseudo_r2_mcfadden, aic
-#> 23                                                                                                                                                                                                                                                                                                                                                    nobs, n_groups, aic, bic
-#> 24                                                                                                                                                                                                                                                                                                                                               nobs, pseudo_r2_mcfadden, aic
-#> 25                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 26                                                                                                                                                                                                                                                                                                                                        nobs, theta (negative binomial), aic
-#> 27                                                                                                                                                                                                                                                                                                                                        nobs, theta (negative binomial), aic
-#> 28                                                                                                                                                                                                                                                                                                                                                         nobs, n_events, aic
+#> 20                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic
+#> 21 nobs, n_groups, theta (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), icc (Gaussian, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), aic, bic
+#> 22                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
+#> 23                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 24                                                                                                                                                                                                                                                                                                                                                    nobs, n_groups, aic, bic
+#> 25                                                                                                                                                                                                                                                                                                                                               nobs, pseudo_r2_mcfadden, aic
+#> 26                                                                                                                                                                                                                                                                                                                                               nobs, pseudo_r2_mcfadden, aic
+#> 27                                                                                                                                                                                                                                                                                                                                                    nobs, n_groups, aic, bic
+#> 28                                                                                                                                                                                                                                                                                                                                               nobs, pseudo_r2_mcfadden, aic
 #> 29                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 30                                                                                                                                                                                                                                                                                                                                                         nobs, n_events, aic
-#> 31                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 32                                                                                                                                                                                                                                                                                                                                                    nobs, weighted_nobs, aic
-#> 33                                                                                                                                                                                                                                                                                                                                                         nobs, weighted_nobs
-#> 34                                                                                                                                                                                                                                                                                                                                               nobs, weighted_nobs, n_events
-#> 35                                                                                                                                                                                                                                                                                                                                            nobs, n_groups, max_cluster_size
-#> 36                                                                                                                                                                      nobs, theta (nb()), phi (betar()), pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma, Tweedie), aic (not quasi)
-#> 37                                                                                                                                                                                                                                                                                                                                         nobs, phi (constant precision), aic
-#> 38                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 39                                                                                                                                                                                                                                                                                                                                                                    nobs, r2
-#> 40                                                                                                                                                                                                                                                                                                              nobs, pseudo_r2_tjur (binary outcome), pseudo_r2_mcfadden, aic
-#> 41                                                                                                                                                                                                                                           nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic
-#> 42                                                                                                                                                                                                                                                                                                                                                              nobs, r2_bayes
-#> 43                                                                                                                                                                                                                                                                                                                                                              nobs, r2_bayes
+#> 30                                                                                                                                                                                                                                                                                                                                        nobs, theta (negative binomial), aic
+#> 31                                                                                                                                                                                                                                                                                                                                        nobs, theta (negative binomial), aic
+#> 32                                                                                                                                                                                                                                                                                                                                                         nobs, n_events, aic
+#> 33                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 34                                                                                                                                                                                                                                                                                                                                                         nobs, n_events, aic
+#> 35                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 36                                                                                                                                                                                                                                                                                                                                                    nobs, weighted_nobs, aic
+#> 37                                                                                                                                                                                                                                                                                                                                                         nobs, weighted_nobs
+#> 38                                                                                                                                                                                                                                                                                                                                               nobs, weighted_nobs, n_events
+#> 39                                                                                                                                                                                                                                                                                                                                            nobs, n_groups, max_cluster_size
+#> 40                                                                                                                                                                      nobs, theta (nb()), phi (betar()), pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma, Tweedie), aic (not quasi)
+#> 41                                                                                                                                                                                                                                                                                                                                         nobs, phi (constant precision), aic
+#> 42                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 43                                                                                                                                                                                                                                                                                                                                                                    nobs, r2
+#> 44                                                                                                                                                                                                                                                                                                              nobs, pseudo_r2_tjur (binary outcome), pseudo_r2_mcfadden, aic
+#> 45                                                                                                                                                                                                                                           nobs, pseudo_r2_tjur (binomial logit, binary outcome), pseudo_r2_mcfadden (binomial, Poisson), r2_deviance (Gaussian, Gamma), aic
+#> 46                                                                                                                                                                                                                                                                                                                                                              nobs, r2_bayes
+#> 47                                                                                                                                                                                                                                                                                                                                                              nobs, r2_bayes
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      fit_stats
 #> 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                   nobs, weighted_nobs (weighted fit), r2, adj_r2, omega2, sigma, rmse, f2, aic, aicc, bic, deviance, log_lik
 #> 2                                                                                                                                                                                                                                                                                                                                nobs, pseudo_r2_mcfadden (binomial, Poisson), pseudo_r2_nagelkerke (binomial, Poisson), pseudo_r2_tjur (binomial), r2_deviance (not binomial), sigma, rmse, aic (not quasi), aicc (not quasi), bic (not quasi), deviance, log_lik (not quasi)
@@ -635,96 +687,109 @@ table_regression_models()
 #> 6                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, pseudo_r2_tjur
 #> 7                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, pseudo_r2_tjur
 #> 8                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, sigma, aic, aicc, bic, log_lik
-#> 9                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, sigma, aic, aicc, bic, deviance, log_lik
-#> 10                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2, adj_r2, fixed_effects (with fixed_effects =), within_r2 (with fixed_effects =), n_groups (with fixed_effects =), sigma
-#> 11                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2, adj_r2, sigma
-#> 12                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2, adj_r2, sigma
-#> 13                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
-#> 14                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    nobs, aic, aicc, log_lik
-#> 15                                                                                                                                                                                                                                                                          nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (GLM family), theta (negative binomial), alpha (negative binomial), fixed_effects (with fixed effects), within_r2 (feols with fixed effects), n_groups (with fixed effects), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
-#> 16                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, deviance, log_lik
-#> 17                                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), alpha (negative binomial), r2_marginal, r2_conditional, n_groups, icc (binomial or Poisson family), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
-#> 18 nobs, theta (NB2 family, no dispersion formula), alpha (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), n_groups, icc (Gaussian, no dispersion formula), sigma (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), aic, aicc, bic, deviance (no ordinal, truncated or beta family), log_lik
-#> 19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, log_lik
-#> 20                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
-#> 21                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic, deviance, log_lik
-#> 22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic, log_lik
-#> 23                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, n_groups, aic, aicc, bic, deviance, log_lik
-#> 24                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic, deviance, log_lik
-#> 25                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, aic, aicc, bic, log_lik
-#> 26                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, theta (negative binomial), alpha (negative binomial), aic, aicc, bic, log_lik
-#> 27                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, theta (negative binomial), alpha (negative binomial), aic, aicc, bic, log_lik
-#> 28                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, n_events, aic, aicc, bic, log_lik, concordance
-#> 29                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, sigma (no strata), aic, aicc, bic, log_lik
-#> 30                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, n_events, aic, aicc, bic, log_lik
-#> 31                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, aic, aicc, bic, log_lik
-#> 32                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             nobs, weighted_nobs, aic, eff_p
-#> 33                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, weighted_nobs
-#> 34                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, weighted_nobs, n_events, concordance
-#> 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, qic, qicu, scale, max_cluster_size, n_groups
-#> 36                                                                                                                                                                                                                                   nobs, adj_r2, pseudo_r2_mcfadden (binomial, Poisson, negative binomial), pseudo_r2_nagelkerke (binomial, Poisson, negative binomial), pseudo_r2_tjur (binomial), r2_deviance (nb() or tw() or a glm family other than binomial), theta (nb()), alpha (nb()), phi (betar()), sigma (glm family or tw()), aic, aicc, bic, deviance, log_lik
-#> 37                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, pseudo_r2_ferrari, phi, aic, aicc, bic, log_lik
-#> 38                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, aic, aicc, bic, log_lik
-#> 39                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, r2, sigma, aic, aicc, bic, deviance, log_lik
-#> 40                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, pseudo_r2_tjur (binary outcome), aic, aicc, bic, deviance, log_lik
-#> 41                                                                                                                                                                                                                                                                                                                                                                                            nobs, pseudo_r2_mcfadden (binomial, Poisson), pseudo_r2_nagelkerke (binomial, Poisson), pseudo_r2_tjur (binomial), r2_deviance (not binomial), aic, aicc, bic, deviance, log_lik
-#> 42                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, r2_bayes, elpd_loo, looic, waic
-#> 43                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, r2_bayes, elpd_loo, looic, waic
+#> 9                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_robust, adj_r2_robust, sigma, n_outliers
+#> 10                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs
+#> 11                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              nobs, sigma, aic, aicc, bic, deviance, log_lik
+#> 12                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2, adj_r2, fixed_effects (with fixed_effects =), within_r2 (with fixed_effects =), n_groups (with fixed_effects =), sigma
+#> 13                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2, adj_r2, sigma
+#> 14                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2, adj_r2, sigma
+#> 15                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
+#> 16                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    nobs, aic, aicc, log_lik
+#> 17                                                                                                                                                                                                                                                                          nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (GLM family), theta (negative binomial), alpha (negative binomial), fixed_effects (with fixed effects), within_r2 (feols with fixed effects), n_groups (with fixed effects), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
+#> 18                                                                                                                                                                                                                                                                                                 nobs, r2 (not random, not IV), adj_r2 (pooling, fd or between, not IV), fixed_effects (within), within_r2 (within or random or between, not IV), between_r2 (within or random or between), overall_r2 (within or random or between), n_groups, icc (random, one-way), sigma
+#> 19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, deviance, log_lik
+#> 20                                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), alpha (negative binomial), r2_marginal, r2_conditional, n_groups, icc (binomial or Poisson family), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
+#> 21 nobs, theta (NB2 family, no dispersion formula), alpha (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), n_groups, icc (Gaussian, no dispersion formula), sigma (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), aic, aicc, bic, deviance (no ordinal, truncated or beta family), log_lik
+#> 22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, log_lik
+#> 23                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
+#> 24                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, n_groups, aic, aicc, bic, deviance, log_lik
+#> 25                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic, deviance, log_lik
+#> 26                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic, log_lik
+#> 27                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, n_groups, aic, aicc, bic, deviance, log_lik
+#> 28                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic, deviance, log_lik
+#> 29                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, aic, aicc, bic, log_lik
+#> 30                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, theta (negative binomial), alpha (negative binomial), aic, aicc, bic, log_lik
+#> 31                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, theta (negative binomial), alpha (negative binomial), aic, aicc, bic, log_lik
+#> 32                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, n_events, aic, aicc, bic, log_lik, concordance
+#> 33                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, sigma (no strata), aic, aicc, bic, log_lik
+#> 34                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, n_events, aic, aicc, bic, log_lik
+#> 35                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, aic, aicc, bic, log_lik
+#> 36                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             nobs, weighted_nobs, aic, eff_p
+#> 37                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         nobs, weighted_nobs
+#> 38                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, weighted_nobs, n_events, concordance
+#> 39                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, qic, qicu, scale, max_cluster_size, n_groups
+#> 40                                                                                                                                                                                                                                   nobs, adj_r2, pseudo_r2_mcfadden (binomial, Poisson, negative binomial), pseudo_r2_nagelkerke (binomial, Poisson, negative binomial), pseudo_r2_tjur (binomial), r2_deviance (nb() or tw() or a glm family other than binomial), theta (nb()), alpha (nb()), phi (betar()), sigma (glm family or tw()), aic, aicc, bic, deviance, log_lik
+#> 41                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, pseudo_r2_ferrari, phi, aic, aicc, bic, log_lik
+#> 42                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               nobs, aic, aicc, bic, log_lik
+#> 43                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, r2, sigma, aic, aicc, bic, deviance, log_lik
+#> 44                                                                                                                                                                                                                                                                                                                                                                                                                                                          nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, pseudo_r2_tjur (binary outcome), aic, aicc, bic, deviance, log_lik
+#> 45                                                                                                                                                                                                                                                                                                                                                                                            nobs, pseudo_r2_mcfadden (binomial, Poisson), pseudo_r2_nagelkerke (binomial, Poisson), pseudo_r2_tjur (binomial), r2_deviance (not binomial), aic, aicc, bic, deviance, log_lik
+#> 46                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, r2_bayes, elpd_loo, looic, waic
+#> 47                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       nobs, r2_bayes, elpd_loo, looic, waic
 
 # All engines of one family:
 subset(table_regression_models(), family == "Mixed effects")
 #>           family    class             engine
-#> 16 Mixed effects  lmerMod       lme4::lmer()
-#> 17 Mixed effects glmerMod      lme4::glmer()
-#> 18 Mixed effects  glmmTMB glmmTMB::glmmTMB()
-#> 19 Mixed effects      lme        nlme::lme()
-#> 20 Mixed effects      gls        nlme::gls()
+#> 19 Mixed effects  lmerMod       lme4::lmer()
+#> 20 Mixed effects glmerMod      lme4::glmer()
+#> 21 Mixed effects  glmmTMB glmmTMB::glmmTMB()
+#> 22 Mixed effects      lme        nlme::lme()
+#> 23 Mixed effects      gls        nlme::gls()
+#> 24 Mixed effects     mmrm       mmrm::mmrm()
 #>                                              ame
-#> 16                                           yes
-#> 17                                           yes
-#> 18 yes (no for the ordinal family or a REML fit)
 #> 19                                           yes
 #> 20                                           yes
+#> 21 yes (no for the ordinal family or a REML fit)
+#> 22                                           yes
+#> 23                                           yes
+#> 24                                           yes
 #>                                                     exponentiate
-#> 16                                                             -
-#> 17                                               OR / IRR (link)
-#> 18 link-dependent (IRR for count families, OR for ordinal logit)
 #> 19                                                             -
-#> 20                                                             -
+#> 20                                               OR / IRR (link)
+#> 21 link-dependent (IRR for count families, OR for ordinal logit)
+#> 22                                                             -
+#> 23                                                             -
+#> 24                                                             -
 #>                                                                                                                                                                                                                              blocks
-#> 16                                                                                                                                                                                                                   Random effects
-#> 17                                                                                                                                                                                                                   Random effects
-#> 18 Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)
 #> 19                                                                                                                                                                                                                   Random effects
-#> 20                                                                                                                                                                                                                                -
+#> 20                                                                                                                                                                                                                   Random effects
+#> 21 Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family)
+#> 22                                                                                                                                                                                                                   Random effects
+#> 23                                                                                                                                                                                                                                -
+#> 24                                                                                                                                                                                                                                -
 #>                                                                           vcov
-#> 16                                                          classical, CR0-CR3
-#> 17                                                                   classical
-#> 18         classical, CR0, CR1 (classical only for REML or the ordinal family)
-#> 19 classical, CR0-CR3 (classical only with contrasts other than the session's)
+#> 19                                                          classical, CR0-CR3
 #> 20                                                                   classical
+#> 21         classical, CR0, CR1 (classical only for REML or the ordinal family)
+#> 22 classical, CR0-CR3 (classical only with contrasts other than the session's)
+#> 23                                                                   classical
+#> 24                                                   classical (the fit's own)
 #>                                                    df
-#> 16 Inf, number, residual, clusters (vcov by clusters)
-#> 17                              Inf, number, residual
-#> 18 Inf, number, residual, clusters (vcov by clusters)
 #> 19 Inf, number, residual, clusters (vcov by clusters)
 #> 20                              Inf, number, residual
+#> 21 Inf, number, residual, clusters (vcov by clusters)
+#> 22 Inf, number, residual, clusters (vcov by clusters)
+#> 23                              Inf, number, residual
+#> 24  Inf, number, residual, clusters (fit by clusters)
 #>                                                                                  ame_re
-#> 16                                                          marginal, conditional, zero
-#> 17                                                          marginal, conditional, zero
-#> 18 marginal (no zero-inflation, hurdle, truncated or ordered family), conditional, zero
 #> 19                                                          marginal, conditional, zero
-#> 20                                                                                    -
+#> 20                                                          marginal, conditional, zero
+#> 21 marginal (no zero-inflation, hurdle, truncated or ordered family), conditional, zero
+#> 22                                                          marginal, conditional, zero
+#> 23                                                                                    -
+#> 24                                                                                    -
 #>                                                                                                                                                                                                                                                                                                                                                              fit_stats_default
-#> 16                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
-#> 17                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic
-#> 18 nobs, n_groups, theta (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), icc (Gaussian, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), aic, bic
 #> 19                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
-#> 20                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 20                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic
+#> 21 nobs, n_groups, theta (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), icc (Gaussian, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), aic, bic
+#> 22                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
+#> 23                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
+#> 24                                                                                                                                                                                                                                                                                                                                                    nobs, n_groups, aic, bic
 #>                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      fit_stats
-#> 16                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, deviance, log_lik
-#> 17                                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), alpha (negative binomial), r2_marginal, r2_conditional, n_groups, icc (binomial or Poisson family), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
-#> 18 nobs, theta (NB2 family, no dispersion formula), alpha (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), n_groups, icc (Gaussian, no dispersion formula), sigma (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), aic, aicc, bic, deviance (no ordinal, truncated or beta family), log_lik
-#> 19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, log_lik
-#> 20                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
+#> 19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, deviance, log_lik
+#> 20                                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), alpha (negative binomial), r2_marginal, r2_conditional, n_groups, icc (binomial or Poisson family), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
+#> 21 nobs, theta (NB2 family, no dispersion formula), alpha (NB2 family, no dispersion formula), delta (NB1 family, no dispersion formula), phi (beta family, no dispersion formula), r2_marginal (no ordinal or beta family, zero-inflation or dispersion formula), r2_conditional (no ordinal, beta or truncated family, zero-inflation or dispersion formula), n_groups, icc (Gaussian, no dispersion formula), sigma (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), aic, aicc, bic, deviance (no ordinal, truncated or beta family), log_lik
+#> 22                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, log_lik
+#> 23                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
+#> 24                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           nobs, n_groups, aic, aicc, bic, deviance, log_lik
 ```

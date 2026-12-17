@@ -290,6 +290,14 @@ refuses the token.
   categorical models* in
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
+- Robust \\R^2\\ of an MM-estimator
+  ([`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+  only, in its default): `"r2_robust"` and `"adj_r2_robust"`, the
+  weighted coefficient of determination of Renaud &
+  Victoria-Feser (2010) and its adjusted form, the values
+  [`summary()`](https://rdrr.io/r/base/summary.html) reports. They are
+  not the least-squares `"r2"`.
+
 - Pseudo-\\R^2\\ of a beta regression
   ([`betareg::betareg`](https://rdrr.io/pkg/betareg/man/betareg.html)
   only, on request): `"pseudo_r2_ferrari"`, the squared correlation
@@ -319,7 +327,17 @@ refuses the token.
   and `bam`, a glm family follows the glm rule; an extended family shows
   the square root of its scale only when the GAM estimates one (`tw()`),
   and is blank otherwise (an estimated `nb()`, `betar()`, `scat()`,
-  `ziP()`, `ocat()`): mgcv fixes their scale at 1.
+  `ziP()`, `ocat()`): mgcv fixes their scale at 1. For
+  [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
+  [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
+  it is the robust scale of the residuals the fit estimated.
+
+- Outliers
+  ([`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
+  only, on request): `"n_outliers"`, the number of observations whose
+  robustness weight is below 0.1 / n, the rule
+  [`summary()`](https://rdrr.io/r/base/summary.html) of the fit reports
+  them by.
 
 - Survey designs
   ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html) only):
@@ -415,7 +433,15 @@ refuses the token.
   otherwise. `"within_r2"` is the FE-partialed within R-squared (a
   default for `feols`, except an IV one; opt-in for `estimatr`;
   GLM-family fixest fits report fixest's McFadden `pr2` instead). Both
-  tokens are refused when no model in the table absorbs fixed effects.
+  tokens are refused when no model in the table absorbs fixed effects,
+  `"within_r2"` except beside a panel model.
+
+- Panel models (`plm`): `"within_r2"`, `"between_r2"` and `"overall_r2"`
+  are the three R-squared Stata prints for a within, random-effects or
+  between model, the squared correlations of the linear prediction with
+  the outcome deviated from the group means, on the group means, and as
+  they are; see
+  [table_regression_robust](https://amaltawfik.github.io/spicy/reference/table_regression_robust.md).
 
 - Effect size: `"f2"`.
 
@@ -561,6 +587,12 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 - `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`, `"aic"`,
   `"aicc"`, `"bic"`, `"log_lik"`.
 
+- `lmrob`. Default: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
+  Available: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`, `"sigma"`,
+  `"n_outliers"`.
+
+- `glmrob`. Default: `"nobs"`. Available: `"nobs"`.
+
 - `nls`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"sigma"`,
   `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
@@ -592,6 +624,16 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   (with fixed effects), `"within_r2"` (feols with fixed effects),
   `"n_groups"` (with fixed effects), `"sigma"` (not negative binomial),
   `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+
+- `plm`. Default: `"fixed_effects"` (within), `"nobs"`, `"n_groups"`,
+  `"r2"` (pooling, fd or between, not IV), `"adj_r2"` (pooling, fd or
+  between, not IV), `"within_r2"` (within, not IV), `"overall_r2"`
+  (random, not IV), `"icc"` (random, one-way, not IV). Available:
+  `"nobs"`, `"r2"` (not random, not IV), `"adj_r2"` (pooling, fd or
+  between, not IV), `"fixed_effects"` (within), `"within_r2"` (within or
+  random or between, not IV), `"between_r2"` (within or random or
+  between), `"overall_r2"` (within or random or between), `"n_groups"`,
+  `"icc"` (random, one-way), `"sigma"`.
 
 **Mixed effects**
 
@@ -632,6 +674,10 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `gls`. Default: `"nobs"`, `"aic"`. Available: `"nobs"`, `"sigma"`,
   `"aic"`, `"aicc"`, `"bic"`, `"log_lik"`.
+
+- `mmrm`. Default: `"nobs"`, `"n_groups"`, `"aic"`, `"bic"`. Available:
+  `"nobs"`, `"n_groups"`, `"aic"`, `"aicc"`, `"bic"`, `"deviance"`,
+  `"log_lik"`.
 
 **Ordinal**
 
