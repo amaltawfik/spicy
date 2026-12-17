@@ -48,14 +48,23 @@
 # function of the column, so the direction never depends on the option
 # `marginaleffects_contrast_direction` (a numeric gap follows it), and
 # not marginaleffects' "sd" shortcut, which sets every unit to the mean
-# minus and plus half a standard deviation.
-.ame_gap_size <- function(x, ame_type) {
-  if (identical(ame_type, "sd")) stats::sd(x, na.rm = TRUE) else 1
+# minus and plus half a standard deviation. `w`, the weights of the
+# fit on the same rows: a row of zero weight is not an observation of
+# the model, and its value stays out of the standard deviation.
+.ame_gap_size <- function(x, ame_type, w = NULL) {
+  if (!identical(ame_type, "sd")) {
+    return(1)
+  }
+  if (is.numeric(w) && length(w) == length(x)) {
+    x <- x[w > 0]
+  }
+  stats::sd(x, na.rm = TRUE)
 }
 
-.ame_gap <- function(ame_type) {
+.ame_gap <- function(ame_type, w = NULL) {
   force(ame_type)
-  function(x) data.frame(lo = x, hi = x + .ame_gap_size(x, ame_type))
+  force(w)
+  function(x) data.frame(lo = x, hi = x + .ame_gap_size(x, ame_type, w))
 }
 
 # The AME table of `model`, in marginaleffects' shape: avg_slopes() under
@@ -101,7 +110,7 @@
     return(slopes)
   }
   variables <- stats::setNames(rep(list(NULL), length(terms)), terms)
-  variables[cont] <- list(.ame_gap(ame_type))
+  variables[cont] <- list(.ame_gap(ame_type, args$wts))
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
 }
 
@@ -145,12 +154,22 @@ extract_ame_rows <- function(
   # (marginaleffects, or expand.model.frame() for a transformed
   # predictor of Path A): they must still be those of the fit.
   md <- .ame_model_data(fit)
-  why <- .ame_data_check(fit, md)
+  why <- .ame_data_check(fit, md) %||%
+    .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
   if (!is.null(why)) {
     .warn_ame_data_check(fit, why)
     return(empty_coefs_long())
   }
   newdata <- .ame_drop_empty_levels(fit, md)
+  # The rows of zero weight are not observations of the model
+  # (.ame_positive_data()).
+  newdata <- .ame_positive_data(fit, newdata %||% md) %||% newdata
+  if (
+    !is.null(attr(newdata, "spicy_positive")) &&
+      utils::packageVersion("marginaleffects") >= "1.0.0"
+  ) {
+    fit <- marginaleffects::set_modeldata(fit, newdata)
+  }
   # A predictor whose prediction jumps has no slope (.ame_guard_step()).
   step_data <- newdata %||% md
   if (inherits(fit, "glm")) {
@@ -470,7 +489,8 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     # A 0/1 predictor is a contrast of its two values under every
     # `ame_type`, as marginaleffects reports it.
     binary <- all(x %in% c(0, 1))
-    gap <- if (binary) 1 else .ame_gap_size(x, ame_type)
+    w <- .spicy_ame_fit_wts(fit)
+    gap <- if (binary) 1 else .ame_gap_size(x, ame_type, w)
     return(list(list(
       term_id = col,
       vector = build_numeric_ame_contrast(
@@ -577,8 +597,14 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
 # otherwise.
 .ame_contrast_row_average <- function(m, fit) {
   w <- .spicy_ame_fit_wts(fit)
-  if (is.null(w) || length(w) != nrow(m)) {
+  if (is.null(w)) {
     return(colMeans(m))
+  }
+  # Defensive: the entry of the AME checks that the weights of the fit
+  # cover the rows it is averaged over (.ame_wts_unaligned()). Never an
+  # unweighted average in their place.
+  if (length(w) != nrow(m)) {
+    stop("the weights do not match the rows of the model.") # nocov
   }
   colSums(m * w) / sum(w)
 }
@@ -594,17 +620,20 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
 #
 # Returns the prior-weights vector (aligned on the estimation rows)
 # or NULL when:
-#   * the fit carries no weights, or non-numeric / non-finite ones
-#     (nlme's varFunc "weights" are a structure, not case weights);
+#   * the fit carries no weights, or non-numeric ones (nlme's varFunc
+#     "weights" are a structure, not case weights);
 #   * the weights are constant (a constant-weight average equals the
 #     unweighted average).
+# Weights that vary but cannot be aligned on the estimation rows signal
+# the condition `spicy_ame_wts_unaligned` (.ame_wts_unaligned()): never
+# an average with equal weights in their place.
 #
 # Two alignment quirks are handled here so the vector always matches
 # the estimation rows:
-#   * under `na.action = na.exclude`, stats::weights() returns the
-#     naresid-PADDED vector (NA at each dropped row); the padding is
-#     stripped via the fit's na.action so na.omit and na.exclude give
-#     the same weighted AME;
+#   * under `na.action = na.exclude`, and for any rms fit with a missing
+#     value, stats::weights() returns a PADDED vector (NA at each
+#     dropped row); the padding is stripped via the fit's na.action so
+#     na.omit and na.exclude give the same weighted AME;
 #   * MASS::polr stores no weights component (stats::weights() is
 #     empty), so the frequency/case weights are recovered from the
 #     model frame's "(weights)" column, which is already
@@ -628,36 +657,87 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
     return(.design_analytic_weights(fit, n_obs))
   }
   # fixest: weights() pads the rows dropped for NA with NA, while
-  # fit$weights holds the estimation-sample weights.
+  # fit$weights holds the estimation-sample weights (the rows of
+  # fixest::obs(), those the AME is averaged over: .fixest_ame_rows()).
+  # Otherwise weights(), which for a binomial glm with a cbind()
+  # response holds the trials too, without the rows the na.action of
+  # the fit lists, whatever its class: `"exclude"` pads weights() with
+  # NA at those rows, and so does rms, whose `"delete"` list keeps them
+  # in `$omit`.
   w <- if (inherits(fit, "fixest")) {
     fit$weights
   } else {
     .glmmTMB_binomial_trials(fit) %||%
       tryCatch(stats::weights(fit), error = function(e) NULL)
   }
-  if (is.numeric(w) && length(w) > 0L && anyNA(w)) {
+  if (is.numeric(w) && anyNA(w)) {
     na_act <- tryCatch(stats::na.action(fit), error = function(e) NULL)
-    if (
-      inherits(na_act, "exclude") &&
-        length(na_act) > 0L &&
-        all(na_act >= 1L & na_act <= length(w))
-    ) {
+    if (is.list(na_act)) {
+      na_act <- na_act$omit
+    }
+    if (length(na_act) > 0L && all(na_act >= 1L & na_act <= length(w))) {
       w <- w[-na_act]
     }
   }
-  if (!is.numeric(w) || length(w) == 0L) {
-    w <- tryCatch(
-      stats::model.frame(fit)[["(weights)"]],
+  # MASS::polr stores no weights (weights() is empty), and weights()
+  # still padded: the "(weights)" column of the model frame, one value
+  # per row of the model by construction.
+  if (!is.numeric(w) || length(w) == 0L || anyNA(w)) {
+    w_mf <- tryCatch(
+      suppressWarnings(stats::model.frame(fit))[["(weights)"]],
       error = function(e) NULL
     )
+    if (is.numeric(w_mf) && length(w_mf) > 0L) {
+      w <- w_mf
+    }
   }
-  if (!is.numeric(w) || length(w) == 0L || !all(is.finite(w))) {
+  # No weights, or not case weights (nlme's varFunc is a variance
+  # structure).
+  if (!is.numeric(w) || length(w) == 0L) {
     return(NULL)
   }
-  if (all(w == w[1L])) {
+  ok <- w[is.finite(w)]
+  if (length(ok) == 0L || all(ok == ok[1L])) {
     return(NULL)
+  }
+  # Weights that vary but cannot be brought back to the rows of the
+  # model: no AME, rather than an average with equal weights
+  # (.ame_wts_unaligned()).
+  if (length(ok) != length(w)) {
+    stop(structure(
+      class = c("spicy_ame_wts_unaligned", "error", "condition"),
+      list(
+        message = "weights not aligned with the rows of the model",
+        call = NULL
+      )
+    ))
   }
   as.numeric(w)
+}
+
+# The reason the weights of a fit cannot weight its AME
+# (.spicy_ame_fit_wts()), for .warn_ame_data_check(); NULL when they can,
+# or when the fit has none. `n`, the rows of the data the AME is
+# averaged over, when they are known: a weight for each.
+.ame_wts_unaligned <- function(fit, n = NULL) {
+  why <- "its weights could not be aligned with the rows of the model."
+  w <- tryCatch(
+    .spicy_ame_fit_wts(fit),
+    spicy_ame_wts_unaligned = function(e) e
+  )
+  if (
+    !inherits(w, "spicy_ame_wts_unaligned") &&
+      (is.null(w) || is.null(n) || length(w) == n)
+  ) {
+    return(NULL)
+  }
+  structure(
+    why,
+    hint = paste0(
+      "Fit the model on the rows it uses, with a weight for each, ",
+      "to obtain its AME."
+    )
+  )
 }
 
 
@@ -740,7 +820,7 @@ extract_ame_marginaleffects <- function(
       df = df_arg,
       # Weighted fit: the AME is the weighted average of the unit-level
       # slopes (Rd Weights section); equal weights otherwise.
-      wts = .spicy_ame_fit_wts(fit) %||% FALSE,
+      wts = .ame_wts_on(fit, newdata) %||% FALSE,
       newdata = newdata
     ),
     error = function(e) {
@@ -939,7 +1019,7 @@ extract_ame_glm <- function(
       df = ame_df,
       # Weighted fit: the AME is the weighted average of the unit-level
       # slopes (Rd Weights section); equal weights otherwise.
-      wts = .spicy_ame_fit_wts(fit) %||% FALSE,
+      wts = .ame_wts_on(fit, newdata) %||% FALSE,
       newdata = newdata
     ),
     error = function(e) {
@@ -1671,7 +1751,7 @@ extract_ame_glm <- function(
         hi[[v]] <- x + h / 2
       } else {
         h <- 1
-        hi[[v]] <- x + .ame_gap_size(x, ame_type)
+        hi[[v]] <- x + .ame_gap_size(x, ame_type, w)
       }
     } else {
       lv <- if (is.factor(x)) {
@@ -2011,7 +2091,11 @@ extract_ame_glm <- function(
   if (is.null(p0)) {
     return(NULL)
   }
-  if (nrow(data) != nrow(p0)) {
+  # A fit that keeps no prediction for its rows of zero weight (ordinal
+  # clm): those rows are not observations of the model, and they weigh
+  # nothing in the AME. The predictions are compared on the others.
+  pos <- if (nrow(data) != nrow(p0)) .ame_positive_rows(model, nrow(data))
+  if (nrow(data) != nrow(p0) && sum(pos) != nrow(p0)) {
     return(sprintf(
       paste0(
         "the data of the fit are no longer those it was fitted on ",
@@ -2050,6 +2134,9 @@ extract_ame_glm <- function(
     ))
   }
   p1 <- .ame_data_predict(model, data)
+  if (!is.null(pos) && identical(nrow(p1), nrow(data))) {
+    p1 <- p1[pos, , drop = FALSE]
+  }
   if (is.null(p1) || !identical(dim(p1), dim(p0))) {
     return(NULL)
   }
@@ -2121,6 +2208,37 @@ extract_ame_glm <- function(
       "). Drop them with `droplevels()` before fitting the model."
     )
   )
+}
+
+# The rows of positive weight of a fit whose weights cover the `n` rows
+# of its data and give some of them zero weight; NULL otherwise.
+.ame_positive_rows <- function(model, n) {
+  w <- tryCatch(.spicy_ame_fit_wts(model), error = function(e) NULL)
+  if (is.numeric(w) && length(w) == n && any(w == 0)) w > 0
+}
+
+# The data the AME is averaged over without their rows of zero weight,
+# which are not observations of the model: the AME is that of the model
+# fitted without them, its standard deviation under `ame_type = "sd"`
+# too, and marginaleffects takes its numerical derivative on the same
+# rows. The rows kept are in the attribute "spicy_positive", which
+# .ame_wts_on() reads. NULL when no row has zero weight.
+.ame_positive_data <- function(fit, data) {
+  pos <- if (is.data.frame(data)) .ame_positive_rows(fit, nrow(data))
+  if (is.null(pos)) {
+    return(NULL)
+  }
+  out <- data[pos, , drop = FALSE]
+  attr(out, "spicy_positive") <- pos
+  out
+}
+
+# The weights of the fit (.spicy_ame_fit_wts()) on the rows of `newdata`:
+# without the rows of zero weight when .ame_positive_data() took them out.
+.ame_wts_on <- function(fit, newdata) {
+  w <- .spicy_ame_fit_wts(fit)
+  pos <- attr(newdata, "spicy_positive")
+  if (!is.null(w) && !is.null(pos)) w[pos] else w
 }
 
 # TRUE for a polr or rms fit (an rms::Glm reaches the AME as its glm
@@ -2206,6 +2324,49 @@ extract_ame_glm <- function(
     attr(data, "spicy_from_frame") <- TRUE
   }
   data
+}
+
+# The rows of its data a fixest fit used, `fixest::obs(fit)`: fixest
+# applies `subset` and drops the rows with a missing value and those of
+# zero weight, which insight::get_data() keeps. NULL when no row was
+# dropped, or when the data no longer have the rows of the fit (then
+# .ame_data_check() refuses the AME, the data having changed).
+.fixest_ame_rows <- function(fit) {
+  d <- tryCatch(
+    fixest::fixest_data(fit, sample = "original"),
+    error = function(e) NULL
+  )
+  rows <- tryCatch(fixest::obs(fit), error = function(e) NULL)
+  if (
+    !is.data.frame(d) ||
+      length(rows) == 0L ||
+      !identical(nrow(d), as.integer(fit$nobs_origin)) ||
+      length(rows) == nrow(d)
+  ) {
+    return(NULL)
+  }
+  d[rows, , drop = FALSE]
+}
+
+# The rows a logistf, flic or flac fit used, read off its model frame by
+# their names in the data of its call. logistf() takes no `subset`: one
+# given goes into `...`, the fit uses every row, and insight applies it.
+# NULL when the fit keeps no model frame, or when the data of its call
+# no longer hold its rows.
+.logistf_ame_rows <- function(fit) {
+  rn <- rownames(fit$model)
+  d <- tryCatch(
+    eval(fit$call$data, environment(fit$formula)),
+    error = function(e) NULL
+  )
+  if (!is.data.frame(d) || is.null(rn)) {
+    return(NULL)
+  }
+  i <- match(rn, rownames(d))
+  if (anyNA(i)) {
+    return(NULL)
+  }
+  d[i, , drop = FALSE]
 }
 
 .warn_ame_data_check <- function(fit, reason) {
@@ -2351,6 +2512,21 @@ extract_ame_glm <- function(
         fit_ame <- marginaleffects::set_modeldata(fit, d_nlme)
       }
     }
+    # insight reads every row of the data of a fixest fit, `subset`, the
+    # rows with a missing value and those of zero weight included; a
+    # logistf, flic or flac fit ignores `subset`, which insight applies.
+    # The rows the fit used are attached (.fixest_ame_rows(),
+    # .logistf_ame_rows()).
+    if (utils::packageVersion("marginaleffects") >= "1.0.0") {
+      d_rows <- if (inherits(fit, "fixest")) {
+        .fixest_ame_rows(fit)
+      } else if (inherits(fit, c("logistf", "flic", "flac"))) {
+        .logistf_ame_rows(fit)
+      }
+      if (is.data.frame(d_rows)) {
+        fit_ame <- marginaleffects::set_modeldata(fit, d_rows)
+      }
+    }
     # NULL (marginaleffects' own data) but for a fixest fit whose i()
     # factors take another reference than their first level.
     newdata <- if (inherits(fit, "fixest")) .fixest_ame_newdata(fit)
@@ -2379,7 +2555,10 @@ extract_ame_glm <- function(
     # (.ame_data_check()); a design fit carries its own.
     if (is.null(design_in)) {
       md <- newdata %||% .ame_model_data(fit_ame)
-      why <- .ame_data_check(fit_ame, md)
+      # The AME is weighted by the weights of the fit, one per row of
+      # these data, or not computed (.ame_wts_unaligned()).
+      why <- .ame_data_check(fit_ame, md) %||%
+        .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
       if (!is.null(why)) {
         .warn_ame_data_check(fit, why)
         return(NULL)
@@ -2402,6 +2581,21 @@ extract_ame_glm <- function(
         return(NULL)
       }
     }
+    # The rows of zero weight are not observations of the model
+    # (.ame_positive_data()); taken out after the prediction check,
+    # which matches the fitted values to every row. They are attached
+    # to the model too: marginaleffects sizes the step of its numerical
+    # derivative on the data of the model, not on `newdata`, and the
+    # standard error of a slope moved by up to 6e-4 (relative) with them.
+    if (is.null(design_in)) {
+      newdata <- .ame_positive_data(fit, newdata %||% md) %||% newdata
+      if (
+        !is.null(attr(newdata, "spicy_positive")) &&
+          utils::packageVersion("marginaleffects") >= "1.0.0"
+      ) {
+        fit_ame <- marginaleffects::set_modeldata(fit_ame, newdata)
+      }
+    }
     # The model and the data a jump of the prediction is sought on.
     step_fit <- fit_ame
     step_data <- newdata %||% if (is.null(design_in)) md
@@ -2417,7 +2611,7 @@ extract_ame_glm <- function(
         # Weighted fit: the AME is the weighted average of the
         # unit-level slopes (Rd Weights section) -- the fit's prior
         # weights, or the sampling weights of a design fit.
-        wts = .spicy_ame_fit_wts(fit) %||% FALSE,
+        wts = .ame_wts_on(fit, newdata) %||% FALSE,
         variables = .clm_nominal_ame_vars(fit)
       )
       suppressWarnings(suppressMessages(
@@ -3062,7 +3256,21 @@ extract_ame_glm <- function(
 .ame_rows_min_df <- function(ame_rows, fit, df_coef, ci_level) {
   dep <- tryCatch(
     if (isTRUE(insight::model_info(fit, verbose = FALSE)$is_linear)) {
-      X <- insight::get_modelmatrix(fit)
+      # The design of the fit first, from what the fit stores: insight
+      # reads the data again, and fails on a fit made in a function
+      # (ivreg, iv_robust), which left the rule on every coefficient.
+      # Only the "assign" attribute is read, which does not depend on
+      # the rows; it is kept when its columns name the coefficients.
+      X <- tryCatch(
+        suppressWarnings(stats::model.matrix(fit)),
+        error = function(e) NULL
+      )
+      if (
+        is.null(attr(X, "assign")) ||
+          !all(names(df_coef) %in% colnames(X))
+      ) {
+        X <- insight::get_modelmatrix(fit)
+      }
       fac <- attr(stats::terms(fit), "factors")
       vars <- lapply(rownames(fac), function(r) all.vars(str2lang(r)))
       stats::setNames(
