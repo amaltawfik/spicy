@@ -368,6 +368,14 @@ as_regression_frame.glmmTMB <- function(
   # $cond / $zi / $disp components, each a named integer vector.
   sm <- tryCatch(summary(fit), error = function(e) NULL)
   cond_ng <- sm$ngrps$cond
+  # A row of prior weight 0 is not an observation: n, the groups and the
+  # BIC count the rows of positive weight (nobs() and summary() count
+  # every row of the model frame).
+  pos <- .positive_weight_rows(fit$frame[["(weights)"]])
+  if (!is.null(pos) && length(cond_ng) > 0L) {
+    cond_ng <- .groups_on_rows(fit$modelInfo$reTrms$cond$flist, pos)
+  }
+  n_obs <- if (is.null(pos)) stats::nobs(fit) else sum(pos)
   n_groups <- if (!is.null(cond_ng) && length(cond_ng) > 0L) {
     setNames(as.integer(cond_ng), names(cond_ng))
   } else {
@@ -394,7 +402,7 @@ as_regression_frame.glmmTMB <- function(
   r2_ns <- if (nonconverged || is_ordinal) {
     list(marginal = NA_real_, conditional = NA_real_)
   } else {
-    .nakagawa_r2_shown(fit)
+    .nakagawa_r2_rows(fit, pos)
   }
   fit_stats <- list(
     r_squared = NA_real_,
@@ -403,7 +411,7 @@ as_regression_frame.glmmTMB <- function(
     r2_marginal = r2_ns$marginal,
     r2_conditional = r2_ns$conditional,
     aic = stats::AIC(fit),
-    bic = stats::BIC(fit),
+    bic = .bic_on_n(fit, if (!is.null(pos)) n_obs),
     log_lik = log_lik,
     deviance = tryCatch(
       suppressWarnings(stats::deviance(fit)),
@@ -414,7 +422,7 @@ as_regression_frame.glmmTMB <- function(
     alpha = disp$alpha,
     delta = disp$delta,
     phi = disp$phi,
-    nobs = as.integer(stats::nobs(fit))
+    nobs = as.integer(n_obs)
   )
 
   # Wald z uniformly: the experimental Satterthwaite / Kenward-Roger df
@@ -559,7 +567,7 @@ as_regression_frame.glmmTMB <- function(
     ),
     dv = dv,
     dv_label = dv_label,
-    n_obs = as.integer(stats::nobs(fit)),
+    n_obs = as.integer(n_obs),
     n_groups = n_groups,
     weights_kind = "none",
     random_effects = re,

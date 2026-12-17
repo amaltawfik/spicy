@@ -38,6 +38,7 @@ as_regression_frame.rq <- function(
   .check_quantreg_available()
   .refuse_inherited_subclass(fit)
   .check_rq_method_supported(fit)
+  .refuse_rq_zero_weights(fit)
 
   # `se` is the internal method-level override (tests, direct callers);
   # user-facing requests arrive as `vcov` tokens and resolve through
@@ -130,6 +131,36 @@ as_regression_frame.rq <- function(
     )
   }
   invisible(NULL)
+}
+
+
+# An rq fit with rows of prior weight 0. Its estimates are those of the
+# fit without these rows, but summary.rq() and logLik.rq() count them:
+# standard errors, residual df, n and AIC are those of a larger sample
+# (nid SE 2.111 against 2.221, df 184 against 173 on MASS::birthwt with
+# 11 such rows, 2026-12-17). Refused, with the remedy.
+.refuse_rq_zero_weights <- function(fit) {
+  n0 <- sum(fit$weights == 0, na.rm = TRUE)
+  if (n0 == 0L) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "An `rq` fit with zero weights is not supported.",
+      "x" = sprintf(
+        paste0(
+          "%d row(s) have a prior weight of 0, and the standard errors, ",
+          "the residual df, n and the AIC of the fit count them."
+        ),
+        n0
+      ),
+      "i" = paste0(
+        "Drop the rows of weight 0 from the data and refit: the ",
+        "estimates are the same."
+      )
+    ),
+    class = "spicy_unsupported"
+  )
 }
 
 
@@ -542,9 +573,19 @@ as_regression_frame.ivreg <- function(
   }
 
   sm <- summary(fit)
+  adj_r2 <- as.numeric(sm$adj.r.squared %||% NA_real_)
+  # summary.ivreg() takes n = NROW(residuals), the rows of prior weight 0
+  # included; nobs() and df.residual leave them out. The adjusted R^2 is
+  # recomputed on nobs(), with the same formula.
+  if (!is.null(.positive_weight_rows(fit$weights))) {
+    dfi <- as.numeric(isTRUE(attr(fit$terms$regressors, "intercept") == 1L))
+    adj_r2 <- 1 -
+      (1 - as.numeric(sm$r.squared)) *
+        ((stats::nobs(fit) - dfi) / fit$df.residual)
+  }
   fit_stats <- list(
     r_squared = as.numeric(sm$r.squared %||% NA_real_),
-    adj_r_squared = as.numeric(sm$adj.r.squared %||% NA_real_),
+    adj_r_squared = adj_r2,
     pseudo_r2 = NULL,
     aic = NA_real_,
     bic = NA_real_,

@@ -344,6 +344,14 @@ as_regression_frame.gee <- function(fit, ...) {
   if (is.null(cl) || length(cl) == 0L) {
     return(integer(0)) # nocov -- a valid geeglm always carries clusz
   }
+  # A row of prior weight 0 is not an observation, and a cluster whose
+  # rows all weigh 0 is not a cluster: the sizes count the rows of
+  # positive weight of each run.
+  pos <- .positive_weight_rows(fit$prior.weights)
+  if (!is.null(pos) && length(pos) == sum(cl)) {
+    cl <- tabulate(rep(seq_along(cl), cl)[pos], nbins = length(cl))
+    cl <- cl[cl > 0L]
+  }
   as.integer(cl)
 }
 
@@ -403,10 +411,7 @@ as_regression_frame.gee <- function(fit, ...) {
       environment(stats::formula(fit)) %||% parent.frame(),
       error = function(e) parent.frame()
     )
-    qic_vec <- tryCatch(
-      suppressWarnings(geepack::QIC(fit, env = qic_env)),
-      error = function(e) NULL
-    )
+    qic_vec <- .geeglm_qic(fit, qic_env)
   }
   # Scale (dispersion): geese$gamma -- but only when the fit
   # ESTIMATED it. With scale.fix = TRUE geepack itself prints
@@ -499,6 +504,62 @@ as_regression_frame.gee <- function(fit, ...) {
     ci_method = ci_method,
     supports = supports,
     extras = extras
+  )
+}
+
+
+# QIC and QICu of a geeglm fit (Pan 2001): QIC = -2 (Q - CIC),
+# QICu = -2 (Q - p). The trace term CIC is geepack::QIC()'s, from its
+# refit under independence. The quasi-likelihood Q is computed here,
+# because geepack's leaves out the prior weights (Q of a fit with integer
+# weights is then not that of the same fit on the expanded rows, 370.89
+# against 714.53 for a Poisson fit, 2026-12-17) and writes the Gamma term
+# -y / (mu - log(mu)) where the quasi-likelihood of V(mu) = mu^2 is
+# -y / mu - log(mu) (McCullagh and Nelder 1989, table 9.1). Weighted by
+# the prior weights, Q leaves out the rows of weight 0 and gives on
+# unweighted gaussian, binomial and Poisson fits geepack's value. NULL
+# when geepack::QIC() fails; NULL with a warning for another family.
+.geeglm_qic <- function(fit, env) {
+  fam <- stats::family(fit)$family
+  y <- fit$y
+  mu <- fit$fitted.values
+  q <- switch(
+    fam,
+    gaussian = ((y - mu)^2) / -2,
+    binomial = y * log(mu / (1 - mu)) + log(1 - mu),
+    poisson = (y * log(mu)) - mu,
+    Gamma = -y / mu - log(mu),
+    NULL
+  )
+  if (is.null(q)) {
+    spicy_warn(
+      c(
+        "QIC and QICu are left out of this GEE table.",
+        "x" = sprintf(
+          "The quasi-likelihood of the `%s` family is not implemented.",
+          fam
+        ),
+        "i" = "They are given for the gaussian, binomial, Poisson and Gamma families."
+      ),
+      class = "spicy_fallback"
+    )
+    return(NULL)
+  }
+  up <- tryCatch(
+    suppressWarnings(geepack::QIC(fit, env = env)),
+    error = function(e) NULL
+  )
+  if (is.null(up)) {
+    return(NULL)
+  }
+  # Over the rows of positive weight: a row of weight 0 has no part in
+  # the sum, whatever its own term is worth.
+  w <- fit$prior.weights %||% rep(1, length(q))
+  keep <- !is.na(w) & w != 0
+  quasi <- sum(w[keep] * q[keep])
+  c(
+    QIC = -2 * (quasi - up[["CIC"]]),
+    QICu = -2 * (quasi - up[["params"]])
   )
 }
 

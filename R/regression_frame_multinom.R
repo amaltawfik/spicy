@@ -321,8 +321,12 @@ as_regression_frame.multinom <- function(
   # nnet's nobs accessor is not registered. summary(fit)$n returns the
   # neural-network LAYER SIZES (e.g. c(2, 0, 3) for a 2-input / 0-hidden
   # / 3-output network), NOT the sample size. The sample count lives on
-  # fit$fitted.values (one row per observation).
-  n_obs <- as.integer(nrow(fit$fitted.values))
+  # fit$fitted.values (one row per observation), less the rows of prior
+  # weight 0, which are not observations.
+  pos <- .positive_weight_rows(fit$weights)
+  n_obs <- as.integer(
+    if (is.null(pos)) nrow(fit$fitted.values) else sum(pos)
+  )
 
   # Pseudo-R^2 against the intercept-only baseline-category logit. Its
   # log-likelihood has the same closed form as the ordinal null model's

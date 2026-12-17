@@ -59,6 +59,7 @@ as_regression_frame.ols <- function(
   ...
 ) {
   .check_rms_available()
+  .refuse_rms_zero_weights(fit)
 
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = FALSE)
   # CR* -> rms::robcov() cluster sandwich. ols keeps Wald t with df.residual
@@ -127,6 +128,7 @@ as_regression_frame.lrm <- function(
   ...
 ) {
   .check_rms_available()
+  .refuse_rms_zero_weights(fit)
   # rms::lrm.fit() returns class "lrm" without terms or formula (and rms
   # >= 8.2-0 sends intercept-only models there): nothing names the outcome
   # or the predictors, so refuse before any slot is read.
@@ -264,6 +266,7 @@ as_regression_frame.Glm <- function(
   ...
 ) {
   .check_rms_available()
+  .refuse_rms_zero_weights(fit)
 
   coefs <- .rms_coefs(fit, ci_level = ci_level, is_glm = TRUE)
   # CR* -> rms::robcov() cluster sandwich (Wald z); a no-op for the default.
@@ -321,6 +324,41 @@ as_regression_frame.Glm <- function(
 
 
 # ---- Internal helpers -----------------------------------------------------
+
+# An ols, lrm or Glm fit with rows of prior weight 0. Its estimates are
+# those of the fit without these rows, but rms counts them: n, the
+# statistics of `fit$stats` (Model L.R. of ols, g, gr, gp), the BIC and
+# the cluster sandwich of robcov() are those of a larger sample (ols
+# Model L.R. 7.016 against 6.719, lrm BIC 451.73 against 451.60 on
+# MASS::birthwt with 8 such rows, 2026-12-17). Refused, with the remedy.
+# cph refuses these weights itself.
+.refuse_rms_zero_weights <- function(fit) {
+  n0 <- sum((fit$prior.weights %||% fit$weights) == 0, na.rm = TRUE)
+  if (n0 == 0L) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "An `%s` fit with zero weights is not supported.",
+        class(fit)[1L]
+      ),
+      "x" = sprintf(
+        paste0(
+          "%d row(s) have a prior weight of 0, and n, the statistics ",
+          "of the model and the robust variance of the fit count them."
+        ),
+        n0
+      ),
+      "i" = paste0(
+        "Drop the rows of weight 0 from the data and refit: the ",
+        "estimates are the same."
+      )
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
 
 .check_rms_available <- function() {
   .spicy_require("rms", "An rms fit")

@@ -346,12 +346,15 @@ as_regression_frame.flac <- function(
   dv <- .fit_dv(fit)
   w <- fit$model[["(weights)"]]
   firth <- .logistf_is_firth(fit)
+  # The rows of positive weight: a row of weight 0 is not an observation.
+  pos <- .positive_weight_rows(w)
+  n_obs <- if (is.null(pos)) length(fit$linear.predictors) else sum(pos)
   info <- list(
     class = class(fit)[1L],
     family = list(family = "binomial", link = "logit"),
     dv = dv,
     dv_label = .extract_dv_label(fit, dv),
-    n_obs = length(fit$linear.predictors),
+    n_obs = n_obs,
     n_groups = NULL,
     weights_kind = if (.has_real_weights(w)) "case" else "none",
     random_effects = empty_random_effects(),
@@ -360,7 +363,7 @@ as_regression_frame.flac <- function(
     # R-squared, a difference of mean predicted probabilities, rests on
     # none and is given on request, as for a bias-reduced glm.
     fit_stats = list(
-      nobs = length(fit$linear.predictors),
+      nobs = n_obs,
       pseudo_r2_tjur = .logistf_tjur(fit, w)
     ),
     vcov_kind = "model",

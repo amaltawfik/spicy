@@ -52,6 +52,80 @@
   if (.has_real_weights(weights)) as.numeric(sum(weights)) else NA_real_
 }
 
+# ---- Weights of 0 ----------------------------------------------------------
+#
+# A row of prior weight 0 stays in the model frame without being an
+# observation: nobs() of lm and glm leaves it out, and the table of such
+# a fit is that of the same model refitted without these rows
+# (dev/decisions/2026-12-17-lignes-poids-nuls-effectifs.md).
+
+# The rows of positive weight, a logical vector over `w`; NULL when no
+# weight is 0, so that a fit without such rows takes the engine's values
+# unchanged.
+.positive_weight_rows <- function(w) {
+  if (is.null(w) || !any(w == 0, na.rm = TRUE)) {
+    return(NULL)
+  }
+  !is.na(w) & w != 0
+}
+
+# BIC = -2 logLik + df log(n), with `n` the count the table shows.
+# stats::BIC() takes the "nobs" attribute of logLik(), which counts the
+# rows of weight 0 for glm (stats:::logLik.glm), negbin
+# (MASS:::logLik.negbin) and lme4 (nrow of the model frame), where nobs()
+# and the AICc do not. With `n` NULL (no weight of 0), or equal to that
+# attribute, the value is stats::BIC()'s.
+.bic_on_n <- function(fit, n = NULL) {
+  if (is.null(n)) {
+    return(stats::BIC(fit))
+  }
+  ll <- stats::logLik(fit)
+  if (isTRUE(attr(ll, "nobs") == n)) {
+    return(stats::BIC(fit))
+  }
+  -2 * as.numeric(ll) + attr(ll, "df") * log(n)
+}
+
+# The levels of each grouping factor of a mixed fit that hold a row of
+# positive weight: lme4::ngrps() and the summary() of glmmTMB count every
+# level of the model frame, a group whose rows all weigh 0 included.
+.groups_on_rows <- function(flist, pos) {
+  vapply(flist, function(f) length(unique(f[pos])), integer(1))
+}
+
+# The Nakagawa R^2 of a glmer or glmmTMB fit with rows of weight 0. The
+# binomial family weights the variance of the fixed part by the trials
+# (.nakagawa_trials()), so these rows have no part in it; for the other
+# families that variance runs over every row of the model frame, and the
+# R^2 differs from that of the fit without these rows (Poisson glmer
+# 0.0982 against 0.0954, 2026-12-17). Left out, with the cause.
+.nakagawa_r2_rows <- function(fit, pos) {
+  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  if (is.null(pos) || identical(fam, "binomial")) {
+    return(.nakagawa_r2_shown(fit))
+  }
+  if (.fit_stat_shown(c("r2_marginal", "r2_conditional"))) {
+    spicy_warn(
+      c(
+        "The Nakagawa R² of this mixed model is left out.",
+        "x" = sprintf(
+          paste0(
+            "%d row(s) have a prior weight of 0, and the variance of ",
+            "the fixed part would count them."
+          ),
+          sum(!pos)
+        ),
+        "i" = paste0(
+          "Drop the rows of weight 0 from the data and refit: the ",
+          "estimates are the same, and the R² is then that of the fit."
+        )
+      ),
+      class = "spicy_fallback"
+    )
+  }
+  .nakagawa_na()
+}
+
 
 # ---- Public-internal entry point ------------------------------------------
 
@@ -1461,11 +1535,16 @@ extract_fit_stats <- function(fit, show_fit_stats, weights, model_id, outcome) {
   } else {
     stats::residuals(fit)
   }
+  # Over the rows nobs() counts: a row of weight 0 is not one.
+  pos <- .positive_weight_rows(stats::weights(fit))
+  if (!is.null(pos)) {
+    resid_response <- resid_response[pos]
+  }
   rmse <- sqrt(sum(resid_response^2) / stats::nobs(fit))
 
   # Information criteria -- defined for both lm and glm.
   AIC_v <- stats::AIC(fit)
-  BIC_v <- stats::BIC(fit)
+  BIC_v <- .bic_on_n(fit, if (!is.null(pos)) stats::nobs(fit))
   # AICc -- Hurvich & Tsai (1989). k = number of ESTIMATED parameters,
   # taken directly from the model's log-likelihood degrees of freedom
   # (`attr(logLik(fit), "df")`). This is exactly the count `MuMIn::AICc`

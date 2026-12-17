@@ -482,6 +482,14 @@ inform_lmertest_hint <- function() {
   # factor. Convert to a plain named list (frame schema in
   # design doc section 4 says: n_groups = NULL | named int list).
   ng <- tryCatch(lme4::ngrps(fit), error = function(e) NULL)
+  # A glmer row of prior weight 0 is not an observation: n, the groups
+  # and the BIC count the rows of positive weight. lmer is left as it is:
+  # its estimates change with these rows.
+  pos <- if (is_glm) .positive_weight_rows(stats::weights(fit))
+  if (!is.null(pos) && !is.null(ng)) {
+    ng <- .groups_on_rows(lme4::getME(fit, "flist"), pos)
+  }
+  n_obs <- if (is.null(pos)) stats::nobs(fit) else sum(pos)
   n_groups <- if (!is.null(ng) && length(ng) > 0L) {
     setNames(as.integer(ng), names(ng))
   } else {
@@ -498,7 +506,7 @@ inform_lmertest_hint <- function() {
   # the residual SD from lme4::sigma() (Inf for poisson glmer because
   # the dispersion is fixed at 1; in practice sigma() returns NaN).
   log_lik <- as.numeric(stats::logLik(fit))
-  r2_ns <- .nakagawa_r2_shown(fit)
+  r2_ns <- .nakagawa_r2_rows(fit, pos)
   fit_stats <- list(
     r_squared = NA_real_,
     adj_r_squared = NA_real_,
@@ -506,14 +514,14 @@ inform_lmertest_hint <- function() {
     r2_marginal = r2_ns$marginal,
     r2_conditional = r2_ns$conditional,
     aic = stats::AIC(fit),
-    bic = stats::BIC(fit),
+    bic = .bic_on_n(fit, if (!is.null(pos)) n_obs),
     log_lik = log_lik,
     deviance = tryCatch(
       suppressWarnings(stats::deviance(fit)),
       error = function(e) NA_real_
     ),
     sigma = tryCatch(stats::sigma(fit), error = function(e) NA_real_),
-    nobs = as.integer(stats::nobs(fit))
+    nobs = as.integer(n_obs)
   )
   # glmer.nb: the NB2 theta and alpha = 1/theta, the rows of glm.nb. Its
   # sigma() is the family's fixed 1, not a residual scale, and its
@@ -610,7 +618,7 @@ inform_lmertest_hint <- function() {
     family = list(family = fam$family, link = fam$link),
     dv = dv,
     dv_label = dv_label,
-    n_obs = as.integer(stats::nobs(fit)),
+    n_obs = as.integer(n_obs),
     n_groups = n_groups,
     weights_kind = "none",
     random_effects = re,
