@@ -1453,7 +1453,9 @@ lowercase_first <- function(s, lang = .spicy_language_code()) {
     "Nakagawa",
     "Tjur",
     "McFadden",
-    "Nagelkerke"
+    "Nagelkerke",
+    # A covariance structure that bears a name.
+    "Toeplitz"
   )
   word <- regmatches(
     s,
