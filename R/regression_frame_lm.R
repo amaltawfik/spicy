@@ -425,6 +425,9 @@ as_regression_frame.glm <- function(fit, ...) {
     r2 = .scalar_or_na(fs[["r2"]] %||% fs[["r_squared"]]),
     adj_r2 = .scalar_or_na(fs[["adj_r2"]] %||% fs[["adj_r_squared"]]),
     omega2 = .scalar_or_na(fs[["omega2"]]),
+    # The robust R-squared pair of an lmrob fit (summary.lmrob()).
+    r2_robust = .scalar_or_na(fs[["r2_robust"]]),
+    adj_r2_robust = .scalar_or_na(fs[["adj_r2_robust"]]),
     pseudo_r2_mcfadden = .scalar_or_na(fs[["pseudo_r2_mcfadden"]]),
     theta = .scalar_or_na(fs[["theta"]]),
     alpha = .scalar_or_na(fs[["alpha"]]),
@@ -461,6 +464,8 @@ as_regression_frame.glm <- function(fit, ...) {
     icc = .scalar_or_na(icc),
     n_groups = NA_character_,
     sigma = .scalar_or_na(fs[["sigma"]]),
+    # The outliers of an lmrob fit, by the rule of its summary().
+    n_outliers = .scalar_or_na(fs[["n_outliers"]]),
     rmse = .scalar_or_na(fs[["rmse"]]),
     f2 = .scalar_or_na(fs[["f2"]]),
     aic = .scalar_or_na(fs[["AIC"]] %||% fs[["aic"]]),

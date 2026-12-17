@@ -172,16 +172,19 @@
 
   # -- table_regression(): fit-statistic row labels -------------------------
   fitstat_adj_r2 = "R\u00B2 ajust\u00E9",
+  fitstat_adj_r2_qualified = "R\u00B2 ajust\u00E9 (%s)",
   fitstat_n_events = "Nombre d'\u00E9v\u00E9nements",
   fitstat_n_groups = "Groupes (%s)",
   label_weighted_n = "n pond\u00E9r\u00E9",
   label_r2_within = "intra",
   label_r2_conditional = "conditionnel",
   label_r2_deviance = "d\u00E9viance",
+  label_r2_robust = "robuste",
   fitstat_phi = "\u03C6 (pr\u00E9cision)",
   fitstat_delta = "\u03B4 (dispersion NB1)",
   fitstat_scale = "\u00C9chelle",
   fitstat_max_cluster_size = "Taille max. de grappe",
+  fitstat_n_outliers = "Valeurs aberrantes (poids\u00A0<\u00A00,1/n)",
   fitstat_deviance = "D\u00E9viance",
   fitstat_log_lik = "Log-vraisemblance",
   fitstat_concordance = "Concordance",
@@ -361,6 +364,19 @@
   note_cov_structure_lin = "lin\u00E9aire spatiale",
   note_cov_structure_ratio = "quadratique rationnelle spatiale",
   note_cov_structure_spher = "sph\u00E9rique spatiale",
+  note_robust_estimator = "Estimateur\u00A0: %s.",
+  note_robust_psi = "fonction psi %s",
+  note_robust_efficiency = "efficacit\u00E9 de %s",
+  note_robust_breakdown = "point de rupture de %s",
+  note_robust_tuning = "constante de r\u00E9glage %s",
+  note_robust_x_weights = "observations aussi pond\u00E9r\u00E9es dans l'espace des covariables",
+  psi_name_bisquare = "bicarr\u00E9e",
+  psi_name_lqq = "LQQ",
+  psi_name_optimal = "optimale",
+  psi_name_hampel = "de Hampel",
+  psi_name_ggw = "GGW",
+  psi_name_welsh = "de Welsh",
+  psi_name_huber = "de Huber",
   note_survival_concordance_se = "Concordance C\u00A0=\u00A0%s (erreur standard\u00A0=\u00A0%s)",
   note_survival_concordance = "Concordance C\u00A0=\u00A0%s",
   note_survival_distribution = "Distribution\u00A0: %s",
@@ -770,6 +786,13 @@
   note_vcov_classical_two_step = "classiques (deux \u00E9tapes)",
   note_vcov_classical_nls = "classiques (moindres carr\u00E9s non lin\u00E9aires)",
   note_vcov_classical_m = "classiques (M-estimation)",
+  note_vcov_classical_mm = "classiques (estimation MM)",
+  note_vcov_classical_mm_avar = "classiques (estimation MM, asymptotiques)",
+  note_vcov_classical_mm_ks = "classiques (estimation MM, Koller-Stahel)",
+  note_vcov_classical_s = "classiques (estimation S)",
+  note_vcov_classical_rql = "classiques (quasi-vraisemblance robuste)",
+  note_vcov_classical_by = "classiques (Bianco-Yohai)",
+  note_vcov_classical_mt = "classiques (estimation MT)",
   note_vcov_classical_model = "classiques (fond\u00E9es sur le mod\u00E8le)",
   note_vcov_classical_model_corr = "classiques (fond\u00E9es sur le mod\u00E8le, corr\u00E9lation %s)",
   note_vcov_kenward_roger = "ajust\u00E9es selon Kenward-Roger",
@@ -1208,6 +1231,20 @@
   .FR_GLM_HEADS,
   c("Quasi-binomial", "Quasi-Poisson", "Quasi-likelihood")
 )
+# glmrob ajuste les familles binomiale, de Poisson, gaussienne et gamma, et
+# refuse les familles quasi ("Robust GLM fitting not yet implemented").
+.FR_GLMROB_HEADS <- c(
+  "Linear",
+  "Logistic",
+  "Probit",
+  "Complementary log-log",
+  "Log-binomial",
+  "Binomial",
+  "Poisson",
+  "Gamma",
+  "Inverse-Gaussian",
+  "Gaussian"
+)
 # geeglm refuse les familles quasi ("variance invalid").
 .FR_GEE_HEADS <- setdiff(
   .FR_GLM_HEADS,
@@ -1282,6 +1319,14 @@
     form = "mid"
   ),
   "Population-averaged regression (GEE)" = "R\u00E9gression moyenn\u00E9e sur la population (GEE)",
+  # Les GLM robustes de robustbase::glmrob() (binomiale, Poisson, gaussienne,
+  # gamma).
+  .fr_title_set(
+    .FR_GLMROB_HEADS,
+    "Robust %s regression",
+    "R\u00E9gression %s robuste",
+    form = "mid"
+  ),
   .fr_title_set(
     .FR_BAYES_HEADS,
     "Bayesian %s regression",
@@ -1446,6 +1491,8 @@
   "IV regression (2SLS)" = "R\u00E9gression par variables instrumentales (doubles moindres carr\u00E9s)",
   "IV regression (2SLS, fixed effects)" = "R\u00E9gression par variables instrumentales (doubles moindres carr\u00E9s, effets fixes)",
   "Robust linear regression (M-estimator)" = "R\u00E9gression lin\u00E9aire robuste (estimateur M)",
+  "Robust linear regression (MM-estimator)" = "R\u00E9gression lin\u00E9aire robuste (estimateur MM)",
+  "Robust linear regression (S-estimator)" = "R\u00E9gression lin\u00E9aire robuste (estimateur S)",
   "Beta regression" = "R\u00E9gression b\u00EAta",
   "Probit beta regression" = "R\u00E9gression b\u00EAta probit",
   "Complementary log-log beta regression" = "R\u00E9gression b\u00EAta log-log compl\u00E9mentaire",

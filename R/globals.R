@@ -42,6 +42,11 @@ NULL
   pscl = "1.5",
   quantreg = "5.86",
   rms = "6.7",
+  # lmrob() and glmrob(): the version run when their support was written
+  # (2026-12-17). The NEWS of robustbase, which starts at 0.92-8, does not
+  # date summary.lmrob()'s robust R-squared, the MT method of glmrob() or
+  # the export of .Mpsi.tuning.default(), so no older floor is established.
+  robustbase = "0.99-7",
   rstanarm = "2.21",
   sampleSelection = "1.2",
   survey = "4.5",

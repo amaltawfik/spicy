@@ -48,6 +48,7 @@ test_that("every df cell parses to known tokens and conditions", {
       "glm",
       "negbin",
       "brglmFit",
+      "lmrob",
       "nls",
       "lm_robust",
       "iv_robust",

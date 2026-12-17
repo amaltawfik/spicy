@@ -575,6 +575,22 @@ test_that("rlm, polr and multinom read their iteration limit", {
   )
 })
 
+test_that("glmrob reads fit$converged", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  ep <- robustbase::epilepsy
+  .nc_pair(
+    robustbase::glmrob(Ysum ~ Age10 + Base4, family = poisson, data = ep),
+    .nc_quiet(robustbase::glmrob(
+      Ysum ~ Age10 + Base4,
+      family = poisson,
+      data = ep,
+      control = robustbase::glmrobMqle.control(maxit = 1)
+    )),
+    "note_nonconvergence_flag"
+  )
+})
+
 test_that("svyolr reads optim()'s code", {
   skip_on_cran()
   skip_if_not_installed("survey")
@@ -1150,6 +1166,8 @@ test_that("the warning gives the argument that raises the budget of the class", 
     "fixest",
     "betareg",
     "rlm",
+    "lmrob",
+    "glmrob",
     "nls",
     "geeglm",
     "gam",
@@ -1173,6 +1191,10 @@ test_that("the warning gives the argument that raises the budget of the class", 
   has("stats", "glm.control", "maxit")
   has("stats", "nls.control", "maxiter")
   has("MASS", "rlm.default", "maxit")
+  has("robustbase", "lmrob.control", "max.it")
+  has("robustbase", "glmrobMqle.control", "maxit")
+  has("robustbase", "glmrobMT.control", "maxit")
+  has("robustbase", "glmrobBY.control", "maxit")
   has("nnet", "nnet.default", "maxit")
   has("survival", "coxph.control", "iter.max")
   has("ordinal", "clm.control", "maxIter")

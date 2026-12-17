@@ -523,6 +523,10 @@ build_regression_footer_from_frames <- function(
         each_frames,
         decimal_mark = decimal_mark
       ),
+      build_robust_estimator_footer_block_from_frames(
+        each_frames,
+        decimal_mark = decimal_mark
+      ),
       build_survival_footer_block_from_frames(
         frames,
         decimal_mark = decimal_mark,
@@ -1996,7 +2000,9 @@ build_weights_offset_footer_block_from_frames <- function(frames) {
     tryCatch(.brms_weights_expr(fit), error = function(err) "")
   } else {
     cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-    if (is.call(cl)) cl$weights
+    # `[[` with `exact`: `$` partial-matches, and glmrob's `weights.on.x`
+    # read as weights.
+    if (is.call(cl)) cl[["weights", exact = TRUE]]
   }
   if (is.null(e)) {
     return(NA_character_)
@@ -2735,6 +2741,7 @@ build_abbreviations_footer_block_from_frames <- function(
   switch(
     tk,
     r2 = ,
+    r2_robust = ,
     within_r2 = ,
     r2_deviance = ,
     r2_marginal = ,
@@ -2747,7 +2754,8 @@ build_abbreviations_footer_block_from_frames <- function(
     pseudo_r2_tjur = ,
     pseudo_r2_ferrari = ,
     r2_bayes = list(.abbr("pseudo_r2", symbol = fit_stat_label(tk))),
-    adj_r2 = list(adj_r2),
+    adj_r2 = ,
+    adj_r2_robust = list(adj_r2),
     omega2 = list(.abbr(
       "omega2",
       symbol = spicy_str("symbol_omega_sq_global")
@@ -3343,6 +3351,83 @@ build_gee_footer_block_from_frames <- function(frames, decimal_mark = ".") {
   } else {
     spicy_fmt("note_mmrm_cov", cv$subject, structure, params, est)
   }
+}
+
+# The estimator of a robust fit (robustbase::lmrob(), the Mqle method of
+# robustbase::glmrob(), MASS::rlm()), one sentence per model: its psi
+# function, then what the frame knows of it -- the Gaussian efficiency and
+# the breakdown point (lmrob), the tuning constant and the weights in the
+# space of the covariates (glmrob). `extras$robust_estimator` holds them.
+build_robust_estimator_footer_block_from_frames <- function(
+  frames,
+  decimal_mark = "."
+) {
+  if (!is.list(frames) || length(frames) == 0L) {
+    return(NULL)
+  }
+  per_model <- lapply(seq_along(frames), function(i) {
+    txt <- .format_robust_estimator(frames[[i]], decimal_mark)
+    if (is.null(txt)) NULL else list(idx = i, text = txt)
+  })
+  per_model <- Filter(Negate(is.null), per_model)
+  if (length(per_model) == 0L) {
+    return(NULL)
+  }
+  if (length(per_model) == 1L) {
+    return(.lone_model_text(
+      frames,
+      per_model[[1L]]$idx,
+      per_model[[1L]]$text
+    ))
+  }
+  paste(
+    vapply(
+      per_model,
+      function(pm) .model_line(frames, pm$idx, pm$text),
+      character(1)
+    ),
+    collapse = "\n"
+  )
+}
+
+# The psi functions the note names: robustbase's and MASS's.
+.PSI_NAME_KEYS <- c(
+  bisquare = "psi_name_bisquare",
+  lqq = "psi_name_lqq",
+  optimal = "psi_name_optimal",
+  hampel = "psi_name_hampel",
+  ggw = "psi_name_ggw",
+  welsh = "psi_name_welsh",
+  huber = "psi_name_huber"
+)
+
+.format_robust_estimator <- function(frame, decimal_mark = ".") {
+  est <- frame$info$extras$robust_estimator
+  psi <- tolower(est$psi %||% NA_character_)
+  if (is.null(est) || is.na(psi) || !psi %in% names(.PSI_NAME_KEYS)) {
+    return(NULL)
+  }
+  key <- .PSI_NAME_KEYS[[psi]]
+  pct <- function(x) {
+    spicy_fmt("note_coverage_pct", .footer_num(100 * x, 0L, decimal_mark))
+  }
+  parts <- c(
+    spicy_fmt("note_robust_psi", spicy_str(key)),
+    if (isTRUE(is.finite(est$efficiency))) {
+      spicy_fmt("note_robust_efficiency", pct(est$efficiency))
+    },
+    if (isTRUE(is.finite(est$breakdown))) {
+      spicy_fmt("note_robust_breakdown", pct(est$breakdown))
+    },
+    if (isTRUE(is.finite(est$tuning))) {
+      spicy_fmt(
+        "note_robust_tuning",
+        chartr(".", decimal_mark %||% ".", format(signif(est$tuning, 4L)))
+      )
+    },
+    if (isTRUE(est$x_weights)) spicy_str("note_robust_x_weights")
+  )
+  spicy_fmt("note_robust_estimator", paste(parts, collapse = ", "))
 }
 
 # The name a note gives geepack's `corstr` value. geepack completes a

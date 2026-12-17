@@ -152,6 +152,12 @@
     # MASS:::rlm.default() warns "'rlm' failed to converge in %d steps"
     # and keeps fit$converged, FALSE only when maxit is reached.
     if (isFALSE(fit$converged)) list(.conv_problem("iterations"))
+  } else if (inherits(fit, "lmrob")) {
+    # robustbase::lmrob() warns when its M step or the refinements of its
+    # S step reach their iteration limit and keeps fit$converged. A fit
+    # whose variance is then missing is refused by its frame first
+    # (.lmrob_refuse_unestimated()).
+    if (isFALSE(fit$converged)) list(.conv_problem("flag"))
   } else if (inherits(fit, "nls")) {
     # stats::nls() returns a non-converged fit under warnOnly = TRUE,
     # with fit$convInfo$isConv FALSE.
@@ -174,6 +180,12 @@
         ))
       }
     )
+  } else if (inherits(fit, "glmrob")) {
+    # robustbase::glmrob() keeps fit$converged for the Mqle and MT methods
+    # and fit$convergence for the Bianco-Yohai methods (BY, WBY).
+    if (isFALSE(fit$converged) || isFALSE(fit$convergence)) {
+      list(.conv_problem("flag"))
+    }
   } else if (inherits(fit, "glm")) {
     # stats::glm.fit() warns "algorithm did not converge" and keeps
     # fit$converged; svyglm, rms::Glm and brglm2::brglmFit() keep the
@@ -223,6 +235,11 @@
     betareg = "Raise `maxit` in `control = betareg.control()`.",
     rlm = "Raise `maxit`.",
     nls = "Raise `maxiter` in `control = nls.control()`.",
+    lmrob = "Raise `max.it` in `control = lmrob.control()`.",
+    glmrob = paste0(
+      "Raise `maxit` in `control = glmrobMqle.control()` (`glmrobMT.control()` ",
+      "for the MT method, `glmrobBY.control()` for BY and WBY)."
+    ),
     geeglm = "Raise `maxit` in `control = geese.control()`.",
     gam = "Raise `maxit` in `control = gam.control()`.",
     glm = "Raise `maxit` in `control = glm.control()`."

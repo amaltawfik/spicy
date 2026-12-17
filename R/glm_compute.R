@@ -375,7 +375,9 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 # Nagelkerke reads it (an rms::Glm through its glm twin, an mgcv GAM
 # through its own family).
 .glm_is_continuous <- function(m) {
-  if (!inherits(m, "glm") || inherits(m, "lrm")) {
+  # A robust glm (glmrob) has no likelihood at all: its refusal is not
+  # about the unit of y.
+  if (!inherits(m, "glm") || inherits(m, c("lrm", "glmrob"))) {
     return(FALSE)
   }
   if (inherits(m, "Glm")) {
@@ -386,12 +388,13 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 
 # A fit whose frame carries the deviance R^2: a glm (an rms::Glm too) of
 # any family but the binomial. Not a design, GEE or Bayesian fit, which
-# inherit glm with frames of their own. An mgcv GAM carries it for the
+# inherit glm with frames of their own, nor a robust glm (glmrob), which
+# has no deviance. An mgcv GAM carries it for the
 # same families, nb() and tw() included (`.gam_pseudo_r2()`).
 .glm_carries_r2_deviance <- function(m) {
   if (
     !inherits(m, "glm") ||
-      inherits(m, c("lrm", "geeglm", "stanreg", "brmsfit")) ||
+      inherits(m, c("lrm", "geeglm", "stanreg", "brmsfit", "glmrob")) ||
       .is_design_fit(m)
   ) {
     return(FALSE)

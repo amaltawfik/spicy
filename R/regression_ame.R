@@ -2143,7 +2143,10 @@ extract_ame_glm <- function(
         # predict() of an mmrm fit without data gives a conditional
         # prediction for every row of its data, those without a
         # response included; its fitted values are X b on the rows used.
-        if (inherits(model, "mmrm")) {
+        # predict() of a weighted lmrob without data returns the fitted
+        # values times sqrt(weights), read off its weighted QR
+        # (robustbase 0.99-7); fitted() holds the predictions.
+        if (inherits(model, c("mmrm", "lmrob"))) {
           stats::fitted(model)
         } else if (is.null(type)) {
           stats::predict(model)

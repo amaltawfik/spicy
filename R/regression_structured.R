@@ -2224,7 +2224,8 @@ build_structured_body <- function(
   "weighted_nobs",
   "n_groups",
   "n_events",
-  "max_cluster_size"
+  "max_cluster_size",
+  "n_outliers"
 )
 
 .fit_stat_precision <- function(
@@ -2244,6 +2245,8 @@ build_structured_body <- function(
       "r2",
       "adj_r2",
       "omega2",
+      "r2_robust",
+      "adj_r2_robust",
       "f2",
       "sigma",
       "rmse",

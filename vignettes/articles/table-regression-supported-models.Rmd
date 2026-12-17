@@ -52,7 +52,8 @@ renders whichever defensible model you fit.
 | Continuous | roughly symmetric errors, independent observations | `lm()` | the default choice; `beta` for standardized effects |
 | Continuous | positive and right-skewed | `glm(family = Gamma("log"))` | `exponentiate = TRUE` gives mean ratios (MR) |
 | Continuous | censored at a bound (floor/ceiling) | `AER::tobit()` | |
-| Continuous | outlying responses distort the fit | `MASS::rlm()` | M-estimation: the estimates themselves resist outliers |
+| Continuous | outlying responses distort the fit | `robustbase::lmrob()` (`setting = "KS2014"`), or `MASS::rlm()` | MM-estimation: the estimates themselves resist outliers; fit `lmrob()` after `set.seed()`, its first step draws random subsamples |
+| Binary or count | a few observations distort the fit | `robustbase::glmrob()` | robust quasi-likelihood; OR or IRR via `exponentiate` |
 | Continuous | the median or another quantile is the estimand | `quantreg::rq()` | one model per quantile; effects are quantile-specific |
 | Binary | independent observations | `glm(family = binomial())` | OR via `exponentiate`; add `"ame"` for probability effects |
 | Binary | overdispersed grouped binomial data | `glm(family = quasibinomial())` | |
@@ -263,7 +264,9 @@ tables, which carry no p-values at all.
 
 **Linear and generalized linear.** The core engines: `lm`, `glm`
 (with profile CIs on request), `MASS::glm.nb` (its `theta` shown by
-default, `alpha` on request), `MASS::rlm`, `stats::nls`, and two
+default, `alpha` on request), the robust estimators `MASS::rlm`,
+`robustbase::lmrob` (with its robust R² by default) and
+`robustbase::glmrob`, `stats::nls`, and two
 engines of Firth's penalized logistic regression: `logistf::logistf()`
 with its `flic()` and `flac()` corrections, which keep the profile
 penalized-likelihood tests of the fit, and the bias-reduced glm of

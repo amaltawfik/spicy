@@ -74,11 +74,11 @@
 #' error, as in the note of the table; both are `NA` for other models.
 #' Then come the other statistics a fit-statistic row can show, `NA`
 #' where the model has none: `nevent` (`"n_events"`),
-#' `pseudo.r.squared.mcfadden`, `pseudo.r.squared.nagelkerke`,
+#' `r.squared.robust`, `adj.r.squared.robust`, `pseudo.r.squared.mcfadden`, `pseudo.r.squared.nagelkerke`,
 #' `pseudo.r.squared.tjur`, `pseudo.r.squared.ferrari`,
 #' `r.squared.deviance`, `within.r.squared`, `r.squared.marginal`,
 #' `r.squared.conditional`, `r.squared.bayes`, `icc`, `theta`, `alpha`,
-#' `delta`, `phi`, `scale`, `max.cluster.size`, `QIC`, `QICu`, `eff.p`,
+#' `delta`, `phi`, `scale`, `max.cluster.size`, `n.outliers`, `QIC`, `QICu`, `eff.p`,
 #' `elpd_loo`, `looic` and `waic`. A model with grouping factors (random
 #' effects, absorbed fixed effects, GEE clusters) adds one column
 #' `n.groups.<factor>` per factor, the count of its `"Groups"` row. A
@@ -236,6 +236,8 @@ glance.spicy_regression_table <- function(x, ...) {
 # own column here, the name followed by its author.
 .GLANCE_MORE_COLS <- c(
   nevent = "n_events",
+  r.squared.robust = "r2_robust",
+  adj.r.squared.robust = "adj_r2_robust",
   pseudo.r.squared.mcfadden = "pseudo_r2_mcfadden",
   pseudo.r.squared.nagelkerke = "pseudo_r2_nagelkerke",
   pseudo.r.squared.tjur = "pseudo_r2_tjur",
@@ -252,6 +254,7 @@ glance.spicy_regression_table <- function(x, ...) {
   phi = "phi",
   scale = "scale",
   max.cluster.size = "max_cluster_size",
+  n.outliers = "n_outliers",
   QIC = "qic",
   QICu = "qicu",
   eff.p = "eff_p",

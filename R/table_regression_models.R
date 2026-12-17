@@ -69,6 +69,22 @@
       "-"
     ),
     c("Linear and generalized linear", "rlm", "MASS::rlm()", "yes", "-", "-"),
+    c(
+      "Linear and generalized linear",
+      "lmrob",
+      "robustbase::lmrob()",
+      "yes",
+      "-",
+      "-"
+    ),
+    c(
+      "Linear and generalized linear",
+      "glmrob",
+      "robustbase::glmrob()",
+      "yes (no for the BY and WBY methods)",
+      "OR / IRR / MR (link)",
+      "-"
+    ),
     c("Linear and generalized linear", "nls", "stats::nls()", "no", "-", "-"),
     c(
       "Robust, IV, quantile, panel",
@@ -363,6 +379,8 @@
   flic = "classical",
   flac = "classical",
   rlm = "classical",
+  lmrob = "classical",
+  glmrob = "classical",
   nls = "classical",
   lm_robust = "classical (the fit's own)",
   iv_robust = "classical (the fit's own)",
@@ -454,6 +472,8 @@
   flic = "none (the tests are those of the fit, profile tests without df)",
   flac = "none (the tests are those of the fit, profile tests without df)",
   rlm = .REG_DF_NUMBER,
+  lmrob = "Inf, number, residual",
+  glmrob = .REG_DF_NUMBER,
   nls = "Inf, number, residual",
   lm_robust = .REG_DF_OWN,
   iv_robust = .REG_DF_OWN,
@@ -584,6 +604,8 @@
   flic = "-",
   flac = "-",
   rlm = "-",
+  lmrob = "-",
+  glmrob = "-",
   nls = "-",
   lm_robust = "-",
   iv_robust = "-",
@@ -688,6 +710,8 @@
   flic = "nobs",
   flac = "nobs",
   rlm = "nobs",
+  lmrob = "nobs, r2_robust, adj_r2_robust",
+  glmrob = "nobs",
   nls = "nobs, aic",
   lm_robust = "fixed_effects (with fixed_effects =), nobs, r2, adj_r2",
   iv_robust = "nobs",
@@ -782,6 +806,8 @@
   flic = "nobs, pseudo_r2_tjur",
   flac = "nobs, pseudo_r2_tjur",
   rlm = "nobs, sigma, aic, aicc, bic, log_lik",
+  lmrob = "nobs, r2_robust, adj_r2_robust, sigma, n_outliers",
+  glmrob = "nobs",
   nls = "nobs, sigma, aic, aicc, bic, deviance, log_lik",
   lm_robust = paste(
     "nobs, r2, adj_r2, fixed_effects (with fixed_effects =),",

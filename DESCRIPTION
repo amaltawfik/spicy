@@ -80,6 +80,7 @@ Suggests:
     RLRsim,
     reformulas,
     rms (>= 6.7),
+    robustbase (>= 0.99-7),
     sampleSelection (>= 1.2),
     posterior (>= 1.5.0),
     rstanarm (>= 2.21),

@@ -94,6 +94,34 @@
 #' 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
 #' Firth (1993) and Heinze & Schemper (2002) give the method.
 #'
+#' # Robust regression
+#'
+#' `MASS::rlm()`, `robustbase::lmrob()` and `robustbase::glmrob()` fit
+#' estimators that resist outlying observations. The title names the
+#' estimator (M-, MM- or S-estimator for a linear model; "Robust Poisson
+#' regression" for a `glmrob()` fit) and the note names its psi function,
+#' with the efficiency and the breakdown point of an `lmrob()` fit under
+#' its default tuning constants, or the tuning constant of a `glmrob()`
+#' fit. The standard errors are those the fit carries: for `lmrob()` the
+#' asymptotic covariance of the MM estimate or the corrected covariance of
+#' Koller & Stahel (2011), as `control$cov` names it. The tests follow the
+#' software of each class: t on the residual df for `lmrob()`, as its
+#' `summary()`, z for `rlm()` and `glmrob()`.
+#'
+#' An `lmrob()` fit shows by default n and the robust \eqn{R^2}{R^2} and
+#' adjusted \eqn{R^2}{R^2} of Renaud & Victoria-Feser (2010), read from
+#' its `summary()` (`"r2_robust"`, `"adj_r2_robust"`); the robust residual
+#' scale (`"sigma"`) and the number of observations whose robustness
+#' weight is below 0.1 / n (`"n_outliers"`) are given on request. A
+#' `glmrob()` fit shows n alone: it has no likelihood or deviance. The
+#' first step of `lmrob()` draws random subsamples, so fit it after
+#' `set.seed()`; spicy never refits it. `setting = "KS2014"` is the
+#' setting robustbase recommends for routine use. For these classes a
+#' robust or resampled `vcov`, `cluster`, `standardized` and `nested` are
+#' refused, as are the AME of a Bianco-Yohai `glmrob()` fit
+#' (`method = "BY"` or `"WBY"`), which keeps no fitted values, and an
+#' `lmrob()` fit without standard errors, which did not converge.
+#'
 #' # Classes without a table of their own
 #'
 #' A class that is not in [table_regression_models()] is refused by
@@ -539,7 +567,8 @@
 #'     effects*; see [table_regression_robust].
 #'   \item *Mixed-effects fits from different engines* (`lme4`,
 #'     `glmmTMB`, `nlme::lme`); see [table_regression_mixed].
-#'   \item *A `MASS::rlm` hierarchy*. M-estimation minimizes a
+#'   \item *A hierarchy of robust fits* (`MASS::rlm()`,
+#'     `robustbase::lmrob()`, `robustbase::glmrob()`). M-estimation minimizes a
 #'     bounded loss on the scaled residuals: it partitions no sums of
 #'     squares and it is not a likelihood, so there is neither a
 #'     likelihood-ratio test nor a partial F to report. Every change
@@ -975,7 +1004,9 @@
 #'   test. `"residual"` is open where the software of the class tests on
 #'   residual df, and refused elsewhere: ordinal, multinomial,
 #'   zero-inflated and hurdle, survival, censored and beta models,
-#'   `MASS::rlm()`, `rms::lrm()` and GEE fits. `"clusters"` follows the
+#'   `MASS::rlm()`, `robustbase::glmrob()`, `rms::lrm()` and GEE fits.
+#'   `robustbase::lmrob()` takes it: its `summary()` tests on t with the
+#'   residual df, which is also its default. `"clusters"` follows the
 #'   `vcov` column, and a survey design refuses it because its df are
 #'   those of the design. A value that a model does not take is an error
 #'   of class
@@ -2696,7 +2727,11 @@ table_regression <- function(
     # predicates that CONCATENATE, so an earlier one removes nothing.
     # Same idiom as is_bayes / is_gee.
     is_design <- vapply(models, .is_design_fit, logical(1))
+    # A robust glm (robustbase::glmrob) inherits "glm" but has no deviance
+    # or likelihood: n alone, from its own branch below.
+    is_glmrob <- vapply(models, inherits, logical(1), "glmrob")
     is_glm_default <- vapply(models, inherits, logical(1), "glm") &
+      !is_glmrob &
       !is_bayes &
       !is_gee &
       !is_design
@@ -2913,6 +2948,17 @@ table_regression <- function(
         rest,
         "weighted_nobs",
         after = match("nobs", rest)
+      )
+    }
+    # robustbase: an lmrob fit shows n and its robust R-squared pair
+    # (Renaud & Victoria-Feser 2010, read from summary()), a glmrob fit n
+    # alone -- no deviance, likelihood or pseudo-R-squared exists for it.
+    any_lmrob <- any(vapply(models, inherits, logical(1), "lmrob"))
+    if (any_lmrob || any(is_glmrob)) {
+      show_fit_stats <- c(
+        show_fit_stats,
+        "nobs",
+        if (any_lmrob) c("r2_robust", "adj_r2_robust")
       )
     }
     # Universal safety net: a class matched by none of the branches above
@@ -6079,6 +6125,22 @@ table_regression <- function(
   ) {
     return(.MMRM_REFUSED_STATS[[tk]])
   }
+  # A robust M-estimation fit (robustbase) has no likelihood, deviance or
+  # OLS R-squared: an lmrob fit has its robust R-squared instead.
+  robust <- any_of(c("lmrob", "glmrob"))
+  if (robust && tk %in% c(.FIRTH_REFUSED_STATS, "rmse")) {
+    return(paste0(
+      "A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded ",
+      "loss, not a likelihood or a sum of squares: no statistic of a ",
+      "likelihood, a deviance or a residual sum of squares exists for it."
+    ))
+  }
+  if (any_of("lmrob") && tk %in% c("r2", "adj_r2")) {
+    return(paste0(
+      "An `lmrob` fit has the robust R-squared of Renaud and ",
+      "Victoria-Feser instead: `\"r2_robust\"` and `\"adj_r2_robust\"`."
+    ))
+  }
   switch(
     tk,
     log_lik = paste0(
@@ -6130,6 +6192,11 @@ table_regression <- function(
       "`\"fixed_effects\"` lists the fixed effects a model absorbs, and no ",
       "model in the table absorbs any."
     ),
+    r2_robust = ,
+    adj_r2_robust = ,
+    n_outliers = if (!any_of("lmrob")) {
+      sprintf("`\"%s\"` is computed for `robustbase::lmrob()` fits.", tk)
+    },
     eff_p = if (!any_of("svyglm")) {
       "`\"eff_p\"` is the effective number of parameters of a `svyglm()` design."
     },

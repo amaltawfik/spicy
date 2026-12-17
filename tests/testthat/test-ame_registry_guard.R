@@ -324,6 +324,8 @@ ag_oracles <- list(
     ag_link(~ x + z, stats::plogis, V = ag_logistf_V(fit))(fit, d, v)
   },
   rlm = ag_identity(~x),
+  lmrob = ag_identity(~x),
+  glmrob = function(fit, d, v) ag_link(~x, stats::plogis)(fit, d, v),
   lm_robust = ag_identity(~x),
   lm_robust_fe = ag_identity(~ x - 1),
   iv_robust = ag_identity(~xen),

@@ -3607,6 +3607,11 @@ fit_stat_label <- function(token) {
     r2 = spicy_str("symbol_r2"),
     adj_r2 = spicy_str("fitstat_adj_r2"),
     omega2 = spicy_str("symbol_omega_sq_global"),
+    r2_robust = spicy_fmt("fitstat_r2_qualified", spicy_str("label_r2_robust")),
+    adj_r2_robust = spicy_fmt(
+      "fitstat_adj_r2_qualified",
+      spicy_str("label_r2_robust")
+    ),
     pseudo_r2_mcfadden = spicy_fmt("fitstat_pseudo_r2", "McFadden"),
     pseudo_r2_nagelkerke = spicy_fmt("fitstat_pseudo_r2", "Nagelkerke"),
     pseudo_r2_tjur = spicy_fmt("fitstat_pseudo_r2", "Tjur"),
@@ -3647,6 +3652,7 @@ fit_stat_label <- function(token) {
     # "Groups (<factor>)" rows inside both fit-stat builders and never
     # reaches this label map)
     sigma = spicy_str("symbol_sigma_hat"),
+    n_outliers = spicy_str("fitstat_n_outliers"),
     rmse = spicy_str("fitstat_rmse"),
     f2 = spicy_str("symbol_f2_global"),
     aic = spicy_str("fitstat_aic"),
@@ -3720,6 +3726,9 @@ format_fit_stat_value <- function(
     r2 = fit_digits,
     adj_r2 = fit_digits,
     omega2 = fit_digits,
+    r2_robust = fit_digits,
+    adj_r2_robust = fit_digits,
+    n_outliers = 0L, # nocov -- a count, returned above
     pseudo_r2_mcfadden = fit_digits,
     theta = fit_digits,
     alpha = fit_digits,

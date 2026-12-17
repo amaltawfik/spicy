@@ -110,6 +110,20 @@ if (isNamespaceLoaded("formula.tools")) {
   }),
   glm.nb = .cf("negbin", function(d) MASS::glm.nb(cnb ~ x, d), "MASS"),
   rlm = .cf("rlm", function(d) MASS::rlm(y ~ x, d), "MASS"),
+  # set.seed(): the S step of lmrob() draws random subsamples.
+  lmrob = .cf(
+    "lmrob",
+    function(d) {
+      set.seed(0)
+      robustbase::lmrob(y ~ x, d)
+    },
+    c(robustbase = "0.99-7")
+  ),
+  glmrob = .cf(
+    "glmrob",
+    function(d) robustbase::glmrob(yb ~ x, binomial, d),
+    c(robustbase = "0.99-7")
+  ),
   lm_robust = .cf(
     "lm_robust",
     function(d) estimatr::lm_robust(y ~ x, data = d),

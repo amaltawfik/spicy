@@ -324,6 +324,8 @@
   fitstat_n_events = "Events",
   label_weighted_n = "Weighted n",
   fitstat_adj_r2 = "Adj. R\u00B2",
+  # One hole: a translatable qualifier, as `fitstat_r2_qualified`.
+  fitstat_adj_r2_qualified = "Adj. R\u00B2 (%s)",
   # One hole: a PROPER NAME (McFadden / Nagelkerke / Tjur / Bayes), never
   # translated.
   fitstat_pseudo_r2 = "R\u00B2 (%s)",
@@ -334,6 +336,8 @@
   label_r2_conditional = "conditional",
   # The deviance R2 of a glm, 1 - D / D0 (Cameron & Windmeijer 1997).
   label_r2_deviance = "deviance",
+  # The robust R2 of an MM-estimator (Renaud & Victoria-Feser 2010).
+  label_r2_robust = "robust",
   fitstat_theta = "\u03B8 (dispersion)",
   fitstat_alpha = "\u03B1 (=\u00A01/\u03B8)",
   # The NB1 dispersion of glmmTMB's nbinom1, V = mu(1 + delta): Stata's
@@ -344,6 +348,9 @@
   fitstat_qicu = "QICu",
   fitstat_scale = "Scale",
   fitstat_max_cluster_size = "Max cluster size",
+  # The observations an lmrob fit weights below 0.1 / n, the outlier rule
+  # of its summary().
+  fitstat_n_outliers = "Outliers (weight < 0.1/n)",
   fitstat_elpd_loo = "ELPD (LOO)",
   fitstat_looic = "LOOIC",
   fitstat_waic = "WAIC",
@@ -733,6 +740,24 @@
   note_cov_structure_lin = "spatial linear",
   note_cov_structure_ratio = "spatial rational quadratic",
   note_cov_structure_spher = "spatial spherical",
+  # The estimator of a robust fit (lmrob, glmrob Mqle, rlm): one sentence,
+  # its parts joined by ", ": the psi function (one hole, its name from
+  # `psi_name_*`), the Gaussian efficiency and the breakdown point (one
+  # hole each, a percentage), the tuning constant, and the weights a
+  # glmrob fit also gives in the space of the covariates.
+  note_robust_estimator = "Estimator: %s.",
+  note_robust_psi = "%s psi",
+  note_robust_efficiency = "%s efficiency",
+  note_robust_breakdown = "%s breakdown point",
+  note_robust_tuning = "tuning constant %s",
+  note_robust_x_weights = "observations also weighted in the covariate space",
+  psi_name_bisquare = "bisquare",
+  psi_name_lqq = "LQQ",
+  psi_name_optimal = "optimal",
+  psi_name_hampel = "Hampel",
+  psi_name_ggw = "GGW",
+  psi_name_welsh = "Welsh",
+  psi_name_huber = "Huber",
   # The survival footer: the Cox concordance, the parametric
   # distribution (one hole: its display name) and the survreg scale,
   # joined by the separator.
@@ -1827,6 +1852,17 @@
   note_vcov_classical_two_step = "classical (two-step)",
   note_vcov_classical_nls = "classical (nonlinear least squares)",
   note_vcov_classical_m = "classical (M-estimation)",
+  # The variances a robustbase fit carries: lmrob's asymptotic covariance
+  # of an MM estimate (.vcov.avar1) or the corrected covariance of Koller
+  # & Stahel (2011) (.vcov.w), that of an S-estimator; glmrob's for each
+  # method (robust quasi-likelihood, Bianco-Yohai, MT).
+  note_vcov_classical_mm = "classical (MM-estimation)",
+  note_vcov_classical_mm_avar = "classical (MM-estimation, asymptotic)",
+  note_vcov_classical_mm_ks = "classical (MM-estimation, Koller-Stahel)",
+  note_vcov_classical_s = "classical (S-estimation)",
+  note_vcov_classical_rql = "classical (robust quasi-likelihood)",
+  note_vcov_classical_by = "classical (Bianco-Yohai)",
+  note_vcov_classical_mt = "classical (MT-estimation)",
   note_vcov_classical_model = "classical (model-based)",
   note_vcov_classical_model_corr = "classical (model-based, %s correlation)",
   # The Kenward-Roger adjusted variance an mmrm fit carries (its `vcov =`

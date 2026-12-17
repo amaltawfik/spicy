@@ -276,10 +276,20 @@ as_regression_frame.rlm <- function(
     has_singular = FALSE,
     singular_terms = character(0),
     weighted_n = NA_real_,
-    title_prefix = "Robust linear regression (M-estimator)",
+    # `method = "MM"` starts from an S estimate and ends with an M step of
+    # Tukey's bisquare: an MM-estimator (Yohai 1987), as lmrob() names it.
+    title_prefix = if (identical(.rlm_method(fit), "MM")) {
+      "Robust linear regression (MM-estimator)"
+    } else {
+      "Robust linear regression (M-estimator)"
+    },
     exp_applied = FALSE,
     exp_header = NA_character_,
     psi_function = psi_label,
+    # The psi function, named in the note as for lmrob().
+    robust_estimator = if (!is.na(psi_label)) {
+      list(psi = tolower(psi_label), x_weights = FALSE)
+    },
     scale = as.numeric(fit$s %||% NA_real_)
   )
 
@@ -302,6 +312,13 @@ as_regression_frame.rlm <- function(
   )
 }
 
+
+# The `method` of an rlm fit, "M" (the default) or "MM", as its call gives
+# it; a method passed through a variable reads as the default.
+.rlm_method <- function(fit) {
+  m <- fit$call$method
+  if (is.character(m) && length(m) == 1L) m else "M"
+}
 
 # Friendly label for the psi (weight) function on an rlm fit. MASS
 # defaults to Huber; alternative options are bisquare and hampel.

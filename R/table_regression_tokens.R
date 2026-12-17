@@ -274,6 +274,11 @@
 #'     binomial). What each one computes, and which a family shows by
 #'     default, is in *R-squared of glm and categorical models* in
 #'     [table_regression()].
+#'   \item Robust \eqn{R^2}{R^2} of an MM-estimator
+#'     (`robustbase::lmrob` only, in its default): `"r2_robust"` and
+#'     `"adj_r2_robust"`, the weighted coefficient of determination of
+#'     Renaud & Victoria-Feser (2010) and its adjusted form, the values
+#'     `summary()` reports. They are not the least-squares `"r2"`.
 #'   \item Pseudo-\eqn{R^2}{R^2} of a beta regression
 #'     (`betareg::betareg` only, on request): `"pseudo_r2_ferrari"`, the
 #'     squared correlation between the linear predictor of the mean and
@@ -302,6 +307,11 @@
 #'     blank otherwise (an estimated `nb()`, `betar()`, `scat()`, `ziP()`,
 #'     `ocat()`):
 #'     mgcv fixes their scale at 1.
+#'     For `MASS::rlm` and `robustbase::lmrob`, it is the robust scale of
+#'     the residuals the fit estimated.
+#'   \item Outliers (`robustbase::lmrob` only, on request):
+#'     `"n_outliers"`, the number of observations whose robustness weight
+#'     is below 0.1 / n, the rule `summary()` of the fit reports them by.
 #'   \item Survey designs (`survey::svyglm` only): `"eff_p"`, the
 #'     effective number of parameters of the design (the first element
 #'     of survey's `extractAIC`, the sum of the Rao-Scott eigenvalues).

@@ -12,6 +12,10 @@
 #' effects render as a `Fixed effects:` block at the top of the fit
 #' statistics.
 #'
+#' The estimators that resist outlying observations, `MASS::rlm()`,
+#' `robustbase::lmrob()` and `robustbase::glmrob()`, are linear and
+#' generalized linear models: they are documented on [table_regression()].
+#'
 #' @section Usage:
 #' `r spicy:::.render_family_usage("Robust, IV, quantile, panel", c("vcov", "cluster", "show_fit_stats"))`
 #'
@@ -135,7 +139,8 @@
 #' are those of `AER::ivreg()` times
 #' \eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. An estimatr fit with
 #' `clusters` takes `df = "clusters"`, `G - 1` on its own clusters; `rlm`
-#' takes `Inf` or a number only, and `rq` refuses `df` under
+#' and `glmrob` take `Inf` or a number only, `lmrob` also `"residual"`,
+#' and `rq` refuses `df` under
 #' `vcov = "rank"`.
 #'
 #' **`AER::tobit`.** A `tobit` fit is a `survreg` model, and takes the

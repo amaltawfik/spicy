@@ -102,6 +102,11 @@
     "r2",
     "adj_r2",
     "omega2",
+    # Robust R\u00B2 and adjusted R\u00B2 of an MM-estimator
+    # (robustbase::lmrob only; Renaud & Victoria-Feser 2010), read from
+    # summary(): a weighted statistic, apart from the OLS r2.
+    "r2_robust",
+    "adj_r2_robust",
     # Pseudo-R\u00B2 family (glm only)
     "pseudo_r2_mcfadden",
     "pseudo_r2_nagelkerke",
@@ -156,6 +161,9 @@
     "n_groups",
     "icc",
     "sigma",
+    # The observations a robust fit gives a weight below 0.1 / n
+    # (robustbase::lmrob only, the rule of its summary()).
+    "n_outliers",
     "rmse",
     "f2",
     # Lowercase like every other token (the 0.13 rename; renders as
@@ -1409,7 +1417,7 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
       if (
         identical(vt, "CR1S") &&
           inherits(models[[i]], "glm") &&
-          !inherits(models[[i]], "gam")
+          !inherits(models[[i]], c("gam", "glmrob"))
       ) {
         spicy_abort(
           c(
@@ -1705,6 +1713,29 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
           paste0(
             "The bootstrap and the jackknife refit by least squares, not ",
             "by the M-estimator."
+          )
+        }
+      } else if (inherits(models[[i]], c("lmrob", "glmrob"))) {
+        # robustbase: sandwich has no estfun() or bread() method for
+        # either class, clubSandwich has no method and treats an lmrob fit
+        # as weighted least squares, and the S step of lmrob draws random
+        # subsamples, so a refit gives other estimates.
+        if (startsWith(vt, "HC")) {
+          paste0(
+            "sandwich has no score function for this robust estimator. ",
+            "The table shows the variance the fit computed."
+          )
+        } else if (startsWith(vt, "CR")) {
+          paste0(
+            "No cluster-robust variance is validated for this estimator: ",
+            "clubSandwich has no method for it and would compute the ",
+            "variance of a weighted least-squares fit."
+          )
+        } else if (vt %in% c("bootstrap", "jackknife")) {
+          paste0(
+            "spicy never refits a robustbase model: the S step of ",
+            "`lmrob()` draws random subsamples, so each refit would give ",
+            "other estimates."
           )
         }
       }
@@ -2641,14 +2672,14 @@ absorbs_fixed_effects <- function(model) {
 # chi-square, or the F test of the deviance change when the dispersion is
 # estimated; nothing for a table that mixes the two.
 .glm_nested_remedy <- function(models) {
-  # A design-based, a Bayesian or a bias-reduced glm has no nested test
-  # (the nested guard of table_regression()).
+  # A design-based, a Bayesian, a bias-reduced or a robust glm has no
+  # nested test (the nested guard of table_regression()).
   if (
     any(vapply(
       models,
       function(m) {
         .is_design_fit(m) ||
-          inherits(m, c("stanreg", "brmsfit")) ||
+          inherits(m, c("stanreg", "brmsfit", "glmrob")) ||
           .is_bias_reduced(m)
       },
       logical(1)
@@ -2810,6 +2841,17 @@ validate_class_appropriate_tokens <- function(
             "model fills its own column) or drop the token."
           )
         )
+      } else if (all(is.na(analog_tok))) {
+        # No model of the table carries a term-level test (glmrob, lrm).
+        c(
+          "i" = paste0(
+            "Variance-explained partition (R\u00B2 / partial f\u00B2 / \u03B7\u00B2 / \u03C9\u00B2) ",
+            "does not apply outside the least-squares framework, and this ",
+            "class has no term-level test in spicy (see ",
+            "?table_regression_models)."
+          ),
+          "i" = "Drop the token."
+        )
       } else if (identical(unique(stats::na.omit(analog_tok)), "partial_f")) {
         c(
           "i" = paste0(
@@ -2924,7 +2966,16 @@ validate_class_appropriate_tokens <- function(
               r2_deviance = "(1 - deviance / null deviance)"
             )
           ),
-          .glm_nested_remedy(eff_models)
+          .glm_nested_remedy(eff_models),
+          if (any(vapply(eff_models, inherits, logical(1), "glmrob"))) {
+            c(
+              "i" = paste0(
+                "A robust glm (`glmrob`) has no likelihood, no deviance and ",
+                "no variance partition: no R\u00B2 of any kind and no nested ",
+                "test exist for it."
+              )
+            )
+          }
         ),
         class = "spicy_invalid_input",
         call = call
@@ -3070,7 +3121,8 @@ validate_class_appropriate_tokens <- function(
     )
   }
 
-  # Robust M-estimation (MASS::rlm), which has no nested comparison of
+  # Robust M-estimation (MASS::rlm, robustbase::lmrob and glmrob, the
+  # classes of .ROBUST_M_CLASSES), which has no nested comparison of
   # ANY kind -- unlike rq, which at least owns a Wald-type F. The
   # objective is a bounded loss on the scaled residuals: it partitions no
   # sums of squares (summary()$r.squared is a logical NA and
@@ -3088,18 +3140,25 @@ validate_class_appropriate_tokens <- function(
   if (
     length(bad_rlm) > 0L &&
       length(eff_models) > 0L &&
-      all(vapply(eff_models, inherits, logical(1), "rlm"))
+      all(vapply(eff_models, inherits, logical(1), .ROBUST_M_CLASSES))
   ) {
     spicy_abort(
       c(
-        .token_msg(
-          "{Tokens} in `show_fit_stats` {are} not defined for `rlm` models.",
-          bad_rlm
+        sprintf(
+          .token_msg(
+            "{Tokens} in `show_fit_stats` {are} not defined for %s models.",
+            bad_rlm
+          ),
+          .fmt_and(paste0(
+            "`",
+            unique(vapply(eff_models, function(m) class(m)[1L], "")),
+            "`"
+          ))
         ),
         "i" = paste0(
           "M-estimation minimizes a bounded loss rather than a ",
-          "likelihood or a residual sum of squares, so an rlm ",
-          "hierarchy has neither a likelihood-ratio test nor a partial ",
+          "likelihood or a residual sum of squares, so a hierarchy of ",
+          "robust fits has neither a likelihood-ratio test nor a partial ",
           "F to report."
         ),
         # The remedy has to be something the caller has not already
@@ -3206,7 +3265,15 @@ validate_class_appropriate_tokens <- function(
             "another, so spicy does not print one under an R\u00B2 ",
             "header without naming it."
           ),
-          "i" = if (any_glm_eff) {
+          "i" = if (
+            any(vapply(eff_fits, inherits, logical(1), c("lmrob", "glmrob")))
+          ) {
+            paste0(
+              "A robust fit has no variance partition: for `lmrob`, ask for ",
+              "its robust R\u00B2 as a fit-statistics row, ",
+              "`show_fit_stats = c(\"nobs\", \"r2_robust\")`; `glmrob` has none."
+            )
+          } else if (any_glm_eff) {
             paste0(
               "Name the one you want as a fit-statistics row, e.g. ",
               "`show_fit_stats = c(\"nobs\", \"pseudo_r2_mcfadden\")`."
@@ -4070,11 +4137,30 @@ validate_class_appropriate_tokens <- function(
       function(m) {
         inherits(m, c("polr", "clm", "multinom", "lrm")) ||
           (inherits(m, "glm") &&
+            !inherits(m, "glmrob") &&
             !.is_bias_reduced(m) &&
             identical(.glm_r2_kind(m), "binomial"))
       },
       logical(1)
     ))
+    # A robust fit (robustbase): refused for the estimator, which has no
+    # deviance, whatever its family.
+    if (
+      !categorical &&
+        any(vapply(eff_models, inherits, logical(1), c("lmrob", "glmrob")))
+    ) {
+      spicy_abort(
+        c(
+          paste0(
+            "Token `\"r2_deviance\"` in `show_fit_stats` has no value for ",
+            "a robust fit."
+          ),
+          "i" = .reg_token_domain_reason("r2_deviance", eff_models)
+        ),
+        class = "spicy_invalid_input",
+        call = call
+      )
+    }
     # A bias-reduced glm of any family: refused for the estimator, which
     # maximizes no likelihood, not for its family.
     if (!categorical && any(vapply(eff_models, .is_bias_reduced, logical(1)))) {
