@@ -154,6 +154,25 @@ test_that("a logit glmmTMB gets the sentence too", {
   expect_match(am_note(fit), am_sentence, fixed = TRUE)
 })
 
+test_that("a glmmTMB with random effects in the zi part only: the conditional sentence", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("marginaleffects")
+  # No random effect in the conditional part: no `ame_re` is stored, and
+  # the note falls back on the conditional AME.
+  fit <- glmmTMB::glmmTMB(
+    TICKS ~ YEAR,
+    ziformula = ~ (1 | LOCATION),
+    family = poisson,
+    data = lme4::grouseticks
+  )
+  note <- am_note(fit, show_columns = c("b", "ame"), ame_re = NULL)
+  expect_match(note, am_sentence, fixed = TRUE)
+  expect_no_match(note, am_marginal, fixed = TRUE)
+  expect_no_match(note, am_zero, fixed = TRUE)
+})
+
 test_that("a multilevel brms fit: the sentence without the standard errors", {
   .skip_unless_local_stan()
   skip_if_not_installed("brms")
