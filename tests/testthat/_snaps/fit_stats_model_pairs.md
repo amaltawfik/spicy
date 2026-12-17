@@ -54,7 +54,7 @@
             rms_Glm_logit, svycoxph + svyglm_binomial, zeroinfl + hurdle_negbin
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"fixed_effects"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, or estimatr with `fixed_effects =`).
+        Token `"fixed_effects"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, estimatr with `fixed_effects =`, or a within panel model).
         i `"fixed_effects"` discloses the absorbed fixed effects (one Yes/No row per factor) and `"within_r2"` is the FE-partialed R<U+00B2>; other classes have neither.
       Received by 11:
         "fixed_effects": betareg + gam_betar, coxph + cph, gam + glmmTMB_beta,
@@ -213,7 +213,7 @@
         "within_r2": fepois + lm
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"within_r2"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, or estimatr with `fixed_effects =`).
+        Token `"within_r2"` in `show_fit_stats` is defined only for fits that absorb fixed effects (fixest, estimatr with `fixed_effects =`, or a within panel model).
         i `"fixed_effects"` discloses the absorbed fixed effects (one Yes/No row per factor) and `"within_r2"` is the FE-partialed R<U+00B2>; other classes have neither.
       Received by 11:
         "within_r2": betareg + gam_betar, coxph + cph, gam + glmmTMB_beta, geeglm

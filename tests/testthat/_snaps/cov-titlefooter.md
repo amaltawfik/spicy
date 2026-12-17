@@ -52,9 +52,11 @@
       en | Each | each
       en | Error | error
       en | Estimates, | estimates,
+      en | Estimator: | estimator:
       en | Exponential | exponential
       en | Extreme | extreme
       en | F-test | F-test
+      en | First | first
       en | Firth | Firth
       en | Fisher | Fisher
       en | Fit | fit
@@ -81,6 +83,7 @@
       en | Item | item
       en | Its | its
       en | Kendall's | Kendall's
+      en | Kenward-Roger | Kenward-Roger
       en | Korn-Graubard | Korn-Graubard
       en | Kruskal-Wallis | Kruskal-Wallis
       en | LOO | LOO
@@ -95,6 +98,7 @@
       en | Log-normal | log-normal
       en | Logistic | logistic
       en | Missing | missing
+      en | Mixed | mixed
       en | Model | model
       en | Multinomial | multinomial
       en | Multiple | multiple
@@ -167,6 +171,7 @@
       en | The | the
       en | Thresholds | thresholds
       en | Tobit | Tobit
+      en | Toeplitz | Toeplitz
       en | Treatment-effects | treatment-effects
       en | Tweedie | Tweedie
       en | Unadjusted. | unadjusted.
@@ -181,6 +186,7 @@
       en | Where | where
       en | Wilcoxon | Wilcoxon
       en | Wilson | Wilson
+      en | Within-subject | within-subject
       en | Yates | Yates
       en | Zero | zero
       en | Zero-inflated | zero-inflated
@@ -212,6 +218,7 @@
       fr | Conley | Conley
       fr | Correction | correction
       fr | Corrélation | corrélation
+      fr | Covariance | covariance
       fr | D | D
       fr | Dans | dans
       fr | Diagnostics | diagnostics
@@ -226,6 +233,7 @@
       fr | Ensemble | ensemble
       fr | Erreur | erreur
       fr | Erreurs | erreurs
+      fr | Estimateur | estimateur
       fr | Estimations | estimations
       fr | Estimations, | estimations,
       fr | F | F
@@ -264,6 +272,7 @@
       fr | Pondération | pondération
       fr | Pour | pour
       fr | Pourcentages | pourcentages
+      fr | Premières | premières
       fr | Problème | problème
       fr | Précision | précision
       fr | Quantiles | quantiles

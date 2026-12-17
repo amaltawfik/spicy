@@ -141,6 +141,13 @@
         vcov = "CR0": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `glmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR0": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -168,6 +175,13 @@
         vcov = "CR0": lm_robust, lm_robust_fe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `lmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR0": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -179,6 +193,13 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR0": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")` gives CR0; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "CR0": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `multinom` models.
@@ -297,6 +318,12 @@
         vcov = "CR0": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for this panel model (`plm`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "CR0": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `Glm` models.
         i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
         i This class supports: classical, CR0.
@@ -388,6 +415,13 @@
         vcov = "CR1": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `glmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -408,6 +442,13 @@
         vcov = "CR1": lm_robust, lm_robust_fe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `lmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -426,6 +467,13 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "CR1": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `nls` models.
@@ -521,6 +569,12 @@
         i Refit with `REML = FALSE` to use `vcov = "CR0"` or `"CR1"`.
       Received by 1:
         vcov = "CR1": glmmTMB_reml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for this panel model (`plm`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "CR1": plm_between
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is available for `lm` fits only.
@@ -644,6 +698,13 @@
         vcov = "CR1S": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `glmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1S": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -689,6 +750,13 @@
         vcov = "CR1S": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `lmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR1S": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -714,6 +782,13 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR1S": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "CR1S": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `multinom` models.
@@ -853,6 +928,12 @@
         vcov = "CR1S": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for this panel model (`plm`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "CR1S": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `Glm` models.
         i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
         i This class supports: classical, CR0.
@@ -972,6 +1053,13 @@
         vcov = "CR2": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `glmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR2": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -999,6 +1087,13 @@
         vcov = "CR2": lm_robust, lm_robust_fe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `lmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR2": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -1024,6 +1119,13 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR2": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical-Bias-Reduced")` gives CR2; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "CR2": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `multinom` models.
@@ -1164,6 +1266,19 @@
         vcov = "CR2": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for this panel model (`plm`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "CR2": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for this panel model (`plm`).
+        i The bias-reduced CR2 and CR3 are not computed for a panel model with instruments: the computation available for them (clubSandwich) misses the first stage.
+        i Use "CR0", "CR1" or "CR1S".
+      Received by 1:
+        vcov = "CR2": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `Glm` models.
         i spicy computes the cluster-robust variance of an rms fit with `rms::robcov()`, whose Huber estimator is CR0.
         i This class supports: classical, CR0.
@@ -1283,6 +1398,13 @@
         vcov = "CR3": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `glmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR3": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -1310,6 +1432,13 @@
         vcov = "CR3": lm_robust, lm_robust_fe
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `lmrob` models.
+        i No cluster-robust variance is validated for this estimator: clubSandwich has no method for it and would compute the variance of a weighted least-squares fit.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "CR3": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -1335,6 +1464,13 @@
         i This class supports: classical, CR1.
       Received by 1:
         vcov = "CR3": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical-Jackknife")` gives CR3; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "CR3": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `multinom` models.
@@ -1475,6 +1611,19 @@
         vcov = "CR3": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for this panel model (`plm`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "CR3": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for this panel model (`plm`).
+        i The bias-reduced CR2 and CR3 are not computed for a panel model with instruments: the computation available for them (clubSandwich) misses the first stage.
+        i Use "CR0", "CR1" or "CR1S".
+      Received by 1:
+        vcov = "CR3": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -1585,6 +1734,13 @@
         vcov = "HC0": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `glmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC0": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -1629,6 +1785,13 @@
         vcov = "HC0": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `lmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC0": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -1652,6 +1815,13 @@
         i Cluster-robust "CR1" with `cluster` is supported for this class.
       Received by 1:
         vcov = "HC0": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "HC0": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `multinom` models.
@@ -1786,6 +1956,14 @@
         vcov = "HC0": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
+      Received by 7:
+        vcov = "HC0": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -1896,6 +2074,13 @@
         vcov = "HC1": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `glmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC1": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -1940,6 +2125,13 @@
         vcov = "HC1": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `lmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC1": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -1963,6 +2155,13 @@
         i Cluster-robust "CR1" with `cluster` is supported for this class.
       Received by 1:
         vcov = "HC1": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "HC1": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `multinom` models.
@@ -2097,6 +2296,14 @@
         vcov = "HC1": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
+      Received by 7:
+        vcov = "HC1": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -2207,6 +2414,13 @@
         vcov = "HC2": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `glmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC2": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -2258,6 +2472,13 @@
         vcov = "HC2": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `lmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC2": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -2281,6 +2502,13 @@
         i Cluster-robust "CR1" with `cluster` is supported for this class.
       Received by 1:
         vcov = "HC2": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "HC2": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `multinom` models.
@@ -2415,6 +2643,14 @@
         vcov = "HC2": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
+      Received by 7:
+        vcov = "HC2": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -2525,6 +2761,13 @@
         vcov = "HC3": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `glmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC3": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -2576,6 +2819,13 @@
         vcov = "HC3": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `lmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC3": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -2599,6 +2849,13 @@
         i Cluster-robust "CR1" with `cluster` is supported for this class.
       Received by 1:
         vcov = "HC3": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "HC3": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `multinom` models.
@@ -2733,6 +2990,14 @@
         vcov = "HC3": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
+      Received by 7:
+        vcov = "HC3": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -2843,6 +3108,13 @@
         vcov = "HC4": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `glmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC4": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -2894,6 +3166,13 @@
         vcov = "HC4": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `lmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC4": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -2917,6 +3196,13 @@
         i Cluster-robust "CR1" with `cluster` is supported for this class.
       Received by 1:
         vcov = "HC4": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "HC4": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `multinom` models.
@@ -3051,6 +3337,14 @@
         vcov = "HC4": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
+      Received by 7:
+        vcov = "HC4": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -3161,6 +3455,13 @@
         vcov = "HC5": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `glmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC5": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -3212,6 +3513,13 @@
         vcov = "HC5": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `lmrob` models.
+        i sandwich has no score function for this robust estimator. The table shows the variance the fit computed.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "HC5": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -3235,6 +3543,13 @@
         i Cluster-robust "CR1" with `cluster` is supported for this class.
       Received by 1:
         vcov = "HC5": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "HC5": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `multinom` models.
@@ -3369,6 +3684,14 @@
         vcov = "HC5": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
+      Received by 7:
+        vcov = "HC5": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -3480,6 +3803,13 @@
         vcov = "bootstrap": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `glmrob` models.
+        i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "bootstrap": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -3537,6 +3867,13 @@
         vcov = "bootstrap": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `lmrob` models.
+        i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "bootstrap": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -3559,6 +3896,13 @@
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
         vcov = "bootstrap": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "bootstrap": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `multinom` models.
@@ -3674,6 +4018,14 @@
         i Refit with `REML = FALSE` to use `vcov = "CR0"` or `"CR1"`.
       Received by 1:
         vcov = "bootstrap": glmmTMB_reml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR0" to "CR3" or "CR1S".
+      Received by 7:
+        vcov = "bootstrap": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `Glm` models.
@@ -3793,6 +4145,12 @@
         vcov = "iid": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `glmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "iid": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -3855,6 +4213,12 @@
         vcov = "iid": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `lmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "iid": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -3877,6 +4241,13 @@
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
         vcov = "iid": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "iid": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `multinom` models.
@@ -3999,6 +4370,24 @@
         vcov = "iid": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for this panel model (`plm`).
+        i This class supports: classical, CR0, CR1, CR2, CR3, CR1S.
+      Received by 5:
+        vcov = "iid": plm_fd, plm_pooling, plm_random, plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for this panel model (`plm`).
+        i This fit supports: classical, CR0, CR1, CR1S. Its class also supports CR2, CR3 (no CR2 or CR3 for an IV fit).
+      Received by 1:
+        vcov = "iid": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for this panel model (`plm`).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+      Received by 1:
+        vcov = "iid": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -4110,6 +4499,13 @@
         vcov = "jackknife": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `glmrob` models.
+        i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "jackknife": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -4167,6 +4563,13 @@
         vcov = "jackknife": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `lmrob` models.
+        i spicy never refits a robustbase model: the S step of `lmrob()` draws random subsamples, so each refit would give other estimates.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "jackknife": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -4189,6 +4592,13 @@
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
         vcov = "jackknife": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "jackknife": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `multinom` models.
@@ -4313,6 +4723,14 @@
         vcov = "jackknife": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR0" to "CR3" or "CR1S".
+      Received by 7:
+        vcov = "jackknife": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -4430,6 +4848,12 @@
         vcov = "ker": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `glmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "ker": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -4492,6 +4916,12 @@
         vcov = "ker": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `lmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "ker": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -4514,6 +4944,13 @@
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
         vcov = "ker": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "ker": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `multinom` models.
@@ -4636,6 +5073,24 @@
         vcov = "ker": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for this panel model (`plm`).
+        i This class supports: classical, CR0, CR1, CR2, CR3, CR1S.
+      Received by 5:
+        vcov = "ker": plm_fd, plm_pooling, plm_random, plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for this panel model (`plm`).
+        i This fit supports: classical, CR0, CR1, CR1S. Its class also supports CR2, CR3 (no CR2 or CR3 for an IV fit).
+      Received by 1:
+        vcov = "ker": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for this panel model (`plm`).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+      Received by 1:
+        vcov = "ker": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -4753,6 +5208,12 @@
         vcov = "nid": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `glmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "nid": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -4815,6 +5276,12 @@
         vcov = "nid": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `lmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "nid": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -4837,6 +5304,13 @@
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
         vcov = "nid": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "nid": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `multinom` models.
@@ -4959,6 +5433,24 @@
         vcov = "nid": glmmTMB_reml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for this panel model (`plm`).
+        i This class supports: classical, CR0, CR1, CR2, CR3, CR1S.
+      Received by 5:
+        vcov = "nid": plm_fd, plm_pooling, plm_random, plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for this panel model (`plm`).
+        i This fit supports: classical, CR0, CR1, CR1S. Its class also supports CR2, CR3 (no CR2 or CR3 for an IV fit).
+      Received by 1:
+        vcov = "nid": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for this panel model (`plm`).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+      Received by 1:
+        vcov = "nid": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `Glm` models.
         i This class supports: classical, CR0. See ?table_regression.
       Received by 1:
@@ -5076,6 +5568,12 @@
         vcov = "rank": glmer, glmer_nb
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `glmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "rank": glmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `gls` models.
         i This class supports: classical. See ?table_regression_mixed.
       Received by 1:
@@ -5138,6 +5636,12 @@
         vcov = "rank": lmer, lmer_ml
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `lmrob` models.
+        i This class supports: classical. See ?table_regression.
+      Received by 1:
+        vcov = "rank": lmrob
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `logistf` models.
         i This class supports: classical. See ?table_regression.
       Received by 2:
@@ -5160,6 +5664,13 @@
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
         vcov = "rank": mlogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `mmrm` models.
+        i The variance of an mmrm fit is chosen when the model is fitted, and the table shows the one the fit carries.
+        i Refit the model: `mmrm(..., vcov = "Empirical")`, `"Empirical-Bias-Reduced"` or `"Empirical-Jackknife"` give the CR0, CR2 or CR3 sandwich by subject; `method = "Kenward-Roger"` gives the Kenward-Roger adjustment.
+      Received by 2:
+        vcov = "rank": mmrm, mmrm_empirical
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `multinom` models.
@@ -5280,6 +5791,24 @@
         i Refit with `REML = FALSE` to use `vcov = "CR0"` or `"CR1"`.
       Received by 1:
         vcov = "rank": glmmTMB_reml
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for this panel model (`plm`).
+        i This class supports: classical, CR0, CR1, CR2, CR3, CR1S.
+      Received by 5:
+        vcov = "rank": plm_fd, plm_pooling, plm_random, plm_twoways, plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for this panel model (`plm`).
+        i This fit supports: classical, CR0, CR1, CR1S. Its class also supports CR2, CR3 (no CR2 or CR3 for an IV fit).
+      Received by 1:
+        vcov = "rank": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for this panel model (`plm`).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+      Received by 1:
+        vcov = "rank": plm_between
 
 # the refusals of the vcov sweep keep their text and class: Stan
 
@@ -5539,6 +6068,13 @@
         cluster with vcov = "classical": geeglm
       ----
       error: spicy_invalid_input, spicy_error
+        Model 1: `cluster` is not used for `mmrm` models.
+        i The clusters of an mmrm fit are the subjects of its covariance term, `us(visit | subject)`.
+        i For a sandwich by subject, refit with `mmrm(..., vcov = "Empirical")`.
+      Received by 2:
+        cluster with vcov = "classical": mmrm, mmrm_empirical
+      ----
+      error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
         i Valid types for `Glm`: "classical", "CR0".
       Received by 1:
@@ -5674,6 +6210,12 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `glmrob`: "classical".
+      Received by 1:
+        vcov = "HC9": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `gls`: "classical".
       Received by 1:
         vcov = "HC9": gls
@@ -5734,6 +6276,12 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `lmrob`: "classical".
+      Received by 1:
+        vcov = "HC9": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `logistf`: "classical".
       Received by 2:
         vcov = "HC9": logistf, logistf_wald
@@ -5755,6 +6303,12 @@
         i Valid types for `mlogit`: "classical", "CR1".
       Received by 1:
         vcov = "HC9": mlogit
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `mmrm`: "classical".
+      Received by 2:
+        vcov = "HC9": mmrm, mmrm_empirical
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -5785,6 +6339,24 @@
         i Valid types for `ols`: "classical". Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 1:
         vcov = "HC9": ols
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `plm`: "classical", "CR0", "CR1", "CR1S". Its class also supports CR2, CR3 (no CR2 or CR3 for an IV fit).
+      Received by 1:
+        vcov = "HC9": plm_iv
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `plm`: "classical", "CR0", "CR1", "CR2", "CR3", "CR1S".
+      Received by 5:
+        vcov = "HC9": plm_fd, plm_pooling, plm_random, plm_twoways, plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
+        i Valid types for `plm`: "classical". Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+      Received by 1:
+        vcov = "HC9": plm_between
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
@@ -5852,6 +6424,18 @@
       Received by 1:
         vcov = "HC9": zeroinfl_negbin
       ----
+      error: spicy_invalid_input, spicy_error
+        `cluster` has length 180 but a panel model needs one value per row of its data (240 rows).
+        i plm reads its rows from the data, those with missing values included: give the vector on those rows, or the column name (`cluster = ~region`).
+      Received by 1:
+        cluster with vcov = "classical": plm_fd
+      ----
+      error: spicy_invalid_input, spicy_error
+        `cluster` has length 60 but a panel model needs one value per row of its data (240 rows).
+        i plm reads its rows from the data, those with missing values included: give the vector on those rows, or the column name (`cluster = ~region`).
+      Received by 1:
+        cluster with vcov = "classical": plm_between
+      ----
       error: spicy_unsupported_vcov, spicy_error
         Model 1: `cluster` with `vcov = "classical"` is not available for quantile regression.
         i rq has no analytic cluster-robust estimator; use `vcov = "bootstrap"` with `cluster =` (wild gradient cluster bootstrap).
@@ -5861,9 +6445,9 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR0"` or `"CR1"` to use the cluster vector for cluster-robust SE.
-      Received by 7:
+      Received by 8:
         cluster with vcov = "classical": glmmTMB, glmmTMB_beta, glmmTMB_disp,
-            glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_zi
+            glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_zi, plm_iv
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -5875,10 +6459,11 @@
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i Set `vcov` to `"CR0"`, `"CR1"`, `"CR2"`, or `"CR3"` to use the cluster vector for cluster-robust SE.
-      Received by 13:
+      Received by 17:
         cluster with vcov = "classical": glm.nb, glm_gamma, glm_gaussian,
             glm_logit, glm_poisson, glm_probit, glm_quasi, ivreg, lm,
-            lm_weighted, lme, lmer, lmer_ml
+            lm_weighted, lme, lmer, lmer_ml, plm_pooling, plm_random,
+            plm_twoways, plm_within
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
@@ -5970,9 +6555,21 @@
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `glmrob` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": glmrob
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
         i `gls` models have no cluster-robust `vcov`.
       Received by 1:
         cluster with vcov = "classical": gls
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `lmrob` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": lmrob
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

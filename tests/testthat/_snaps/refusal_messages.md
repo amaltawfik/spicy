@@ -325,6 +325,19 @@
         show_columns = "rmst_se": glmmTMB
       ----
       error: spicy_invalid_input, spicy_error
+        RMST / risk-difference columns are not available for this model class (`glmrob`).
+        i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
+      Received by 8:
+        show_columns = "risk_diff": glmrob
+        show_columns = "risk_diff_ci": glmrob
+        show_columns = "risk_diff_p": glmrob
+        show_columns = "risk_diff_se": glmrob
+        show_columns = "rmst": glmrob
+        show_columns = "rmst_ci": glmrob
+        show_columns = "rmst_p": glmrob
+        show_columns = "rmst_se": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`gls`).
         i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
       Received by 8:
@@ -429,6 +442,19 @@
         show_columns = "rmst_se": lmer
       ----
       error: spicy_invalid_input, spicy_error
+        RMST / risk-difference columns are not available for this model class (`lmrob`).
+        i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
+      Received by 8:
+        show_columns = "risk_diff": lmrob
+        show_columns = "risk_diff_ci": lmrob
+        show_columns = "risk_diff_p": lmrob
+        show_columns = "risk_diff_se": lmrob
+        show_columns = "rmst": lmrob
+        show_columns = "rmst_ci": lmrob
+        show_columns = "rmst_p": lmrob
+        show_columns = "rmst_se": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`logistf`).
         i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
       Received by 8:
@@ -466,6 +492,19 @@
         show_columns = "rmst_ci": mlogit
         show_columns = "rmst_p": mlogit
         show_columns = "rmst_se": mlogit
+      ----
+      error: spicy_invalid_input, spicy_error
+        RMST / risk-difference columns are not available for this model class (`mmrm`).
+        i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
+      Received by 8:
+        show_columns = "risk_diff": mmrm
+        show_columns = "risk_diff_ci": mmrm
+        show_columns = "risk_diff_p": mmrm
+        show_columns = "risk_diff_se": mmrm
+        show_columns = "rmst": mmrm
+        show_columns = "rmst_ci": mmrm
+        show_columns = "rmst_p": mmrm
+        show_columns = "rmst_se": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`multinom`).
@@ -518,6 +557,19 @@
         show_columns = "rmst_ci": ols
         show_columns = "rmst_p": ols
         show_columns = "rmst_se": ols
+      ----
+      error: spicy_invalid_input, spicy_error
+        RMST / risk-difference columns are not available for this model class (`plm`).
+        i They are computed by g-computation from a `survival::coxph` fit on right-censored single-record data, or a `survival::survreg` fit.
+      Received by 8:
+        show_columns = "risk_diff": plm_within
+        show_columns = "risk_diff_ci": plm_within
+        show_columns = "risk_diff_p": plm_within
+        show_columns = "risk_diff_se": plm_within
+        show_columns = "rmst": plm_within
+        show_columns = "rmst_ci": plm_within
+        show_columns = "rmst_p": plm_within
+        show_columns = "rmst_se": plm_within
       ----
       error: spicy_invalid_input, spicy_error
         RMST / risk-difference columns are not available for this model class (`polr`).
@@ -745,6 +797,15 @@
         show_columns = "partial_p": bam, gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_invalid_input, spicy_error
+        Term-level columns (`partial_*`) are not available for `glmrob`.
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i Drop the `partial_*` token(s) from `show_columns`.
+      Received by 3:
+        show_columns = "partial_chi2": glmrob
+        show_columns = "partial_f": glmrob
+        show_columns = "partial_p": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `gls`.
         i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
@@ -820,6 +881,21 @@
         show_columns = "partial_p": lm_robust
       ----
       error: spicy_invalid_input, spicy_error
+        Term-level columns (`partial_*`) are not available for `lmrob`.
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i Drop the `partial_*` token(s) from `show_columns`.
+      Received by 9:
+        show_columns = "partial_chi2": lmrob
+        show_columns = "partial_eta2": lmrob
+        show_columns = "partial_eta2_ci": lmrob
+        show_columns = "partial_f": lmrob
+        show_columns = "partial_f2": lmrob
+        show_columns = "partial_f2_ci": lmrob
+        show_columns = "partial_omega2": lmrob
+        show_columns = "partial_omega2_ci": lmrob
+        show_columns = "partial_p": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `lrm`.
         i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
         i Drop the `partial_*` token(s) from `show_columns`.
@@ -887,6 +963,21 @@
         show_columns = "partial_omega2": ols
         show_columns = "partial_omega2_ci": ols
         show_columns = "partial_p": ols
+      ----
+      error: spicy_invalid_input, spicy_error
+        Term-level columns (`partial_*`) are not available for `plm`.
+        i The partial effect sizes (`partial_f2`, `partial_eta2`, `partial_omega2`) are defined here for the least-squares families. The term-level tests are `partial_f` for `lm` and for a `glm` whose dispersion is estimated, and `partial_chi2` for `glm`, `logistf`, `coxph`, `survreg`, `polr` and the mixed-effects families. This class has neither (see ?table_regression_models).
+        i Drop the `partial_*` token(s) from `show_columns`.
+      Received by 9:
+        show_columns = "partial_chi2": plm_within
+        show_columns = "partial_eta2": plm_within
+        show_columns = "partial_eta2_ci": plm_within
+        show_columns = "partial_f": plm_within
+        show_columns = "partial_f2": plm_within
+        show_columns = "partial_f2_ci": plm_within
+        show_columns = "partial_omega2": plm_within
+        show_columns = "partial_omega2_ci": plm_within
+        show_columns = "partial_p": plm_within
       ----
       error: spicy_invalid_input, spicy_error
         Term-level columns (`partial_*`) are not available for `rlm`.
@@ -998,169 +1089,183 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `Glm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"` or `"r2_deviance"`.
       Received by 1:
         show_columns = "adj_r2": rms_Glm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `betareg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_ferrari")`.
       Received by 1:
         show_columns = "adj_r2": betareg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `brglmFit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "adj_r2": brglm_mean
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `clm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"` or `"pseudo_r2_nagelkerke"`.
       Received by 1:
         show_columns = "adj_r2": clm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `clmm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": clmm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `coxph` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy. Its concordance is a fit-statistics row: `show_fit_stats = "concordance"`.
       Received by 1:
         show_columns = "adj_r2": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `cph` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": cph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `fixest` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"`, `"adj_r2"` or `"within_r2"`.
       Received by 1:
         show_columns = "adj_r2": feols
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `flac` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "adj_r2": flac
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `flexsurvreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": flexsurvreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `flic` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "adj_r2": flic
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `geeglm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": geeglm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `glm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "r2_deviance")`.
       Received by 1:
         show_columns = "adj_r2": glm_gaussian
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `glmerMod` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "adj_r2": glmer
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `glmmTMB` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "adj_r2": glmmTMB
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"adj_r2"` in `show_columns` is not defined for `glmrob` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
+      Received by 1:
+        show_columns = "adj_r2": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `gls` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": gls
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `hurdle` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": hurdle
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `iv_robust` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
       Received by 1:
         show_columns = "adj_r2": iv_robust
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `ivreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
       Received by 1:
         show_columns = "adj_r2": ivreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `lm_robust` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
       Received by 1:
         show_columns = "adj_r2": lm_robust
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `lme` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "adj_r2": lme
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `lmerMod` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "adj_r2": lmer
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"adj_r2"` in `show_columns` is not defined for `lmrob` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_robust"` or `"adj_r2_robust"`.
+      Received by 1:
+        show_columns = "adj_r2": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `logistf` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "adj_r2": logistf
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `lrm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"` or `"pseudo_r2_tjur"`.
       Received by 1:
         show_columns = "adj_r2": lrm
       ----
@@ -1194,92 +1299,106 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `mlogit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": mlogit
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"adj_r2"` in `show_columns` is not defined for `mmrm` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
+      Received by 1:
+        show_columns = "adj_r2": mmrm
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `multinom` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"` or `"pseudo_r2_nagelkerke"`.
       Received by 1:
         show_columns = "adj_r2": multinom
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `negbin` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"` or `"r2_deviance"`.
       Received by 1:
         show_columns = "adj_r2": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `nls` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": nls
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"adj_r2"` in `show_columns` is not defined for `plm` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"`, `"within_r2"`, `"between_r2"` or `"overall_r2"`.
+      Received by 1:
+        show_columns = "adj_r2": plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `polr` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"` or `"pseudo_r2_nagelkerke"`.
       Received by 1:
         show_columns = "adj_r2": polr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `rq` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": rq
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `selection` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": selection
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `survreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": survreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `svycoxph` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy. Its concordance is a fit-statistics row: `show_fit_stats = "concordance"`.
       Received by 1:
         show_columns = "adj_r2": svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `svyglm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": svyglm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `svyolr` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `tobit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `zeroinfl` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "adj_r2": zeroinfl
       ----
@@ -1338,11 +1457,11 @@
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
         i The column gives the degrees of freedom of the t tests of the AME, those of a model whose coefficients are tested on a t distribution.
-      Received by 26:
+      Received by 27:
         show_columns = "ame_df": bam, betareg, brglm_mean, clm, flac, gam_betar,
             gam_logit, gam_nb, geeglm, glm.nb, glm_logit, glm_poisson,
-            glm_probit, glmer, glmmTMB, hurdle, lmer, logistf, lrm, multinom,
-            polr, rlm, rms_Glm, survreg, tobit, zeroinfl
+            glm_probit, glmer, glmmTMB, glmrob, hurdle, lmer, logistf, lrm,
+            multinom, polr, rlm, rms_Glm, survreg, tobit, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ame_df"` in `show_columns` is not available for `mlogit` models.
@@ -1425,58 +1544,61 @@
       error: spicy_invalid_input, spicy_error
         Token `"df"` in `show_columns` has no value for any model in the table: its tests are z tests, which have no degrees of freedom.
         i The column gives the degrees of freedom of t tests (`lm`, a `glm` whose dispersion is estimated, `nlme::lme`, a survey design, a cluster-robust `vcov = "CR2"`, ...).
-      Received by 30:
+      Received by 31:
         show_columns = "df": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             fepois, flexsurvreg, gam_betar, gam_logit, gam_nb, geeglm, glm.nb,
-            glm_logit, glm_poisson, glm_probit, glmer, glmmTMB, hurdle, lmer,
-            lrm, mlogit, multinom, polr, rlm, rms_Glm, survreg, tobit, zeroinfl
+            glm_logit, glm_poisson, glm_probit, glmer, glmmTMB, glmrob, hurdle,
+            lmer, lrm, mlogit, multinom, polr, rlm, rms_Glm, survreg, tobit,
+            zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ess_bulk"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 45:
+      Received by 49:
         show_columns = "ess_bulk": bam, betareg, brglm_mean, clm, clmm, coxph,
             cph, feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit,
-            gam_nb, geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle,
-            iv_robust, ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit,
-            multinom, nls, ols, polr, rlm, rms_Glm, rq, selection, survreg,
-            svycoxph, svyglm, svyolr, tobit, zeroinfl
+            gam_nb, geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls,
+            hurdle, iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf,
+            lrm, mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm,
+            rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr, tobit,
+            zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"ess_tail"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 45:
+      Received by 49:
         show_columns = "ess_tail": bam, betareg, brglm_mean, clm, clmm, coxph,
             cph, feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit,
-            gam_nb, geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle,
-            iv_robust, ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit,
-            multinom, nls, ols, polr, rlm, rms_Glm, rq, selection, survreg,
-            svycoxph, svyglm, svyolr, tobit, zeroinfl
+            gam_nb, geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls,
+            hurdle, iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf,
+            lrm, mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm,
+            rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr, tobit,
+            zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"mcse"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 45:
+      Received by 49:
         show_columns = "mcse": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
-            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle, iv_robust,
-            ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit, multinom, nls,
-            ols, polr, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, zeroinfl
+            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
+            iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
+            mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm, rms_Glm, rq,
+            selection, survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"n"` in `show_columns` has no value for any model in the table: the column gives the sample size of each univariable model of `table_regression_uv()`.
         i The sample size of a model is the fit statistic `"nobs"` of `show_fit_stats`, its number of events `"n_events"` there (Cox) or in `show_columns` (binary outcome).
-      Received by 45:
+      Received by 49:
         show_columns = "n": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
-            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle, iv_robust,
-            ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit, multinom, nls,
-            ols, polr, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, zeroinfl
+            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
+            iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
+            mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm, rms_Glm, rq,
+            selection, survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_chi2"` in `show_columns` is not defined for GEE fits (`geeglm`).
@@ -1520,8 +1642,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `Glm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2": rms_Glm
       ----
@@ -1554,6 +1676,13 @@
         show_columns = "partial_eta2": glm_gamma, glm_gaussian, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2"` in `show_columns` is not defined for `glmrob` models.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
+      Received by 1:
+        show_columns = "partial_eta2": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `logistf` models.
         i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
         i For the chi-square test of each term, use `"partial_chi2"`.
@@ -1562,8 +1691,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `lrm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2": lrm
       ----
@@ -1572,6 +1701,13 @@
         i spicy computes no term-level effect size or test for a GAM: `summary()` of the GAM gives the tests of its terms.
       Received by 5:
         show_columns = "partial_eta2": bam, gam, gam_betar, gam_logit, gam_nb
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2"` in `show_columns` is not defined for `mmrm` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `negbin` models.
@@ -1596,8 +1732,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `svyglm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2": svyglm
       ----
@@ -1629,8 +1765,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `Glm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": rms_Glm
       ----
@@ -1663,6 +1799,13 @@
         show_columns = "partial_eta2_ci": glm_gamma, glm_gaussian, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2_ci"` in `show_columns` is not defined for `glmrob` models.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
+      Received by 1:
+        show_columns = "partial_eta2_ci": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `logistf` models.
         i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
         i For the chi-square test of each term, use `"partial_chi2"`.
@@ -1671,8 +1814,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `lrm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": lrm
       ----
@@ -1681,6 +1824,13 @@
         i spicy computes no term-level effect size or test for a GAM: `summary()` of the GAM gives the tests of its terms.
       Received by 5:
         show_columns = "partial_eta2_ci": bam, gam, gam_betar, gam_logit, gam_nb
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_eta2_ci"` in `show_columns` is not defined for `mmrm` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_eta2_ci": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `negbin` models.
@@ -1705,8 +1855,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `svyglm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": svyglm
       ----
@@ -1800,6 +1950,13 @@
         show_columns = "partial_f": logistf
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_f"` in `show_columns` is not defined for this model class (`mmrm`).
+        i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
+        i Use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f": mmrm
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_f"` in `show_columns` is not defined for this model class (`negbin`, Negative Binomial).
         i `"partial_f"` is the partial F of an `lm` and of a `glm` whose dispersion is estimated (gaussian, Gamma, inverse Gaussian, Tweedie, `negative.binomial(theta)` fitted by `glm()`, the quasi families), the F that `anova(reduced, full, test = "F")` reports.
         i Use `"partial_chi2"`.
@@ -1835,8 +1992,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `Glm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2": rms_Glm
       ----
@@ -1869,6 +2026,13 @@
         show_columns = "partial_f2": glm_gamma, glm_gaussian, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_f2"` in `show_columns` is not defined for `glmrob` models.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
+      Received by 1:
+        show_columns = "partial_f2": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `logistf` models.
         i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
         i For the chi-square test of each term, use `"partial_chi2"`.
@@ -1877,8 +2041,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `lrm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2": lrm
       ----
@@ -1887,6 +2051,13 @@
         i spicy computes no term-level effect size or test for a GAM: `summary()` of the GAM gives the tests of its terms.
       Received by 5:
         show_columns = "partial_f2": bam, gam, gam_betar, gam_logit, gam_nb
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2"` in `show_columns` is not defined for `mmrm` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `negbin` models.
@@ -1911,8 +2082,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `svyglm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2": svyglm
       ----
@@ -1944,8 +2115,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `Glm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": rms_Glm
       ----
@@ -1978,6 +2149,13 @@
         show_columns = "partial_f2_ci": glm_gamma, glm_gaussian, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_f2_ci"` in `show_columns` is not defined for `glmrob` models.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
+      Received by 1:
+        show_columns = "partial_f2_ci": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `logistf` models.
         i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
         i For the chi-square test of each term, use `"partial_chi2"`.
@@ -1986,8 +2164,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `lrm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": lrm
       ----
@@ -1996,6 +2174,13 @@
         i spicy computes no term-level effect size or test for a GAM: `summary()` of the GAM gives the tests of its terms.
       Received by 5:
         show_columns = "partial_f2_ci": bam, gam, gam_betar, gam_logit, gam_nb
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_f2_ci"` in `show_columns` is not defined for `mmrm` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_f2_ci": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `negbin` models.
@@ -2020,8 +2205,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `svyglm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": svyglm
       ----
@@ -2053,8 +2238,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `Glm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2": rms_Glm
       ----
@@ -2087,6 +2272,13 @@
         show_columns = "partial_omega2": glm_gamma, glm_gaussian, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2"` in `show_columns` is not defined for `glmrob` models.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
+      Received by 1:
+        show_columns = "partial_omega2": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `logistf` models.
         i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
         i For the chi-square test of each term, use `"partial_chi2"`.
@@ -2095,8 +2287,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `lrm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2": lrm
       ----
@@ -2105,6 +2297,13 @@
         i spicy computes no term-level effect size or test for a GAM: `summary()` of the GAM gives the tests of its terms.
       Received by 5:
         show_columns = "partial_omega2": bam, gam, gam_betar, gam_logit, gam_nb
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2"` in `show_columns` is not defined for `mmrm` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `negbin` models.
@@ -2129,8 +2328,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `svyglm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2": svyglm
       ----
@@ -2162,8 +2361,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `Glm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": rms_Glm
       ----
@@ -2196,6 +2395,13 @@
         show_columns = "partial_omega2_ci": glm_gamma, glm_gaussian, glm_quasi
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2_ci"` in `show_columns` is not defined for `glmrob` models.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
+      Received by 1:
+        show_columns = "partial_omega2_ci": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `logistf` models.
         i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
         i For the chi-square test of each term, use `"partial_chi2"`.
@@ -2204,8 +2410,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `lrm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": lrm
       ----
@@ -2215,6 +2421,13 @@
       Received by 5:
         show_columns = "partial_omega2_ci": bam, gam, gam_betar, gam_logit,
             gam_nb
+      ----
+      error: spicy_invalid_input, spicy_error
+        Token `"partial_omega2_ci"` in `show_columns` is not defined for `mmrm` models.
+        i Variance-explained partials (partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) apply to least-squares models only.
+        i For the chi-square test of each term, use `"partial_chi2"`.
+      Received by 1:
+        show_columns = "partial_omega2_ci": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `negbin` models.
@@ -2239,8 +2452,8 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `svyglm` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": svyglm
       ----
@@ -2273,13 +2486,13 @@
       error: spicy_invalid_input, spicy_error
         Token `"pd"` in `show_columns` is defined only for Bayesian fits.
         i The probability of direction is a posterior-draw summary (share of draws on the dominant side of zero); frequentist fits have none.
-      Received by 45:
+      Received by 49:
         show_columns = "pd": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
-            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle, iv_robust,
-            ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit, multinom, nls,
-            ols, polr, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, zeroinfl
+            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
+            iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
+            mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm, rms_Glm, rq,
+            selection, survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` has no value for any model in the table: the column gives the R<U+00B2> of each univariable model of `table_regression_uv()`.
@@ -2289,169 +2502,183 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `Glm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"` or `"r2_deviance"`.
       Received by 1:
         show_columns = "r2": rms_Glm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `betareg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_ferrari")`.
       Received by 1:
         show_columns = "r2": betareg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `brglmFit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "r2": brglm_mean
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `clm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"` or `"pseudo_r2_nagelkerke"`.
       Received by 1:
         show_columns = "r2": clm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `clmm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": clmm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `coxph` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy. Its concordance is a fit-statistics row: `show_fit_stats = "concordance"`.
       Received by 1:
         show_columns = "r2": coxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `cph` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": cph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `fixest` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"`, `"adj_r2"` or `"within_r2"`.
       Received by 1:
         show_columns = "r2": feols
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `flac` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "r2": flac
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `flexsurvreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": flexsurvreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `flic` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "r2": flic
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `geeglm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": geeglm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `glm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "r2_deviance")`.
       Received by 1:
         show_columns = "r2": glm_gaussian
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `glmerMod` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "r2": glmer
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `glmmTMB` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "r2": glmmTMB
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"r2"` in `show_columns` is not defined for `glmrob` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
+      Received by 1:
+        show_columns = "r2": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `gls` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": gls
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `hurdle` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": hurdle
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `iv_robust` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
       Received by 1:
         show_columns = "r2": iv_robust
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `ivreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
       Received by 1:
         show_columns = "r2": ivreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `lm_robust` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"` or `"adj_r2"`.
       Received by 1:
         show_columns = "r2": lm_robust
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `lme` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "r2": lme
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `lmerMod` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_marginal"` or `"r2_conditional"`.
       Received by 1:
         show_columns = "r2": lmer
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"r2"` in `show_columns` is not defined for `lmrob` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2_robust"` or `"adj_r2_robust"`.
+      Received by 1:
+        show_columns = "r2": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `logistf` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "pseudo_r2_tjur")`.
       Received by 1:
         show_columns = "r2": logistf
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `lrm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"` or `"pseudo_r2_tjur"`.
       Received by 1:
         show_columns = "r2": lrm
       ----
@@ -2485,92 +2712,106 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `mlogit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": mlogit
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"r2"` in `show_columns` is not defined for `mmrm` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
+      Received by 1:
+        show_columns = "r2": mmrm
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `multinom` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"` or `"pseudo_r2_nagelkerke"`.
       Received by 1:
         show_columns = "r2": multinom
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `negbin` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"` or `"r2_deviance"`.
       Received by 1:
         show_columns = "r2": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `nls` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": nls
       ----
       error: spicy_invalid_input, spicy_error
+        Token `"r2"` in `show_columns` is not defined for `plm` models.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"r2"`, `"within_r2"`, `"between_r2"` or `"overall_r2"`.
+      Received by 1:
+        show_columns = "r2": plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `polr` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
+        i Name the R<U+00B2> you want as a fit-statistics row in `show_fit_stats`: `"pseudo_r2_mcfadden"` or `"pseudo_r2_nagelkerke"`.
       Received by 1:
         show_columns = "r2": polr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `rq` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": rq
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `selection` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": selection
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `survreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": survreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `svycoxph` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy. Its concordance is a fit-statistics row: `show_fit_stats = "concordance"`.
       Received by 1:
         show_columns = "r2": svycoxph
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `svyglm` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": svyglm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `svyolr` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": svyolr
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `tobit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": tobit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `zeroinfl` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i This class has no R<U+00B2> in spicy (see ?table_regression_models). Drop the token.
       Received by 1:
         show_columns = "r2": zeroinfl
       ----
@@ -2578,17 +2819,31 @@
         Token `"rhat"` in `show_columns` is shown only when every model is Bayesian.
         i R-hat, ESS and MCSE are sampler diagnostics of the posterior draws; frequentist fits have none.
         i In a mixed table the automatic convergence guard already reports sampler problems per model in the footer.
-      Received by 45:
+      Received by 49:
         show_columns = "rhat": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
-            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle, iv_robust,
-            ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit, multinom, nls,
-            ols, polr, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, zeroinfl
+            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
+            iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
+            mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm, rms_Glm, rq,
+            selection, survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
+      ----
+      error: spicy_invalid_input, spicy_error
+        Tokens `"lrt_change"` and `"p_change"` in `show_fit_stats` are not defined for `glmrob` models.
+        i M-estimation minimizes a bounded loss rather than a likelihood or a residual sum of squares, so a hierarchy of robust fits has neither a likelihood-ratio test nor a partial F to report.
+        i Drop the token, or compare the least-squares fits (`lm()`) if the hierarchy itself is the question.
+      Received by 1:
+        nested = TRUE: glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        Tokens `"r2_change"`, `"f_change"` and `"p_change"` in `show_fit_stats` are not defined for `lmrob` models.
+        i M-estimation minimizes a bounded loss rather than a likelihood or a residual sum of squares, so a hierarchy of robust fits has neither a likelihood-ratio test nor a partial F to report.
+        i Drop the token, or compare the least-squares fits (`lm()`) if the hierarchy itself is the question.
+      Received by 1:
+        nested = TRUE: lmrob
       ----
       error: spicy_invalid_input, spicy_error
         Tokens `"r2_change"`, `"f_change"` and `"p_change"` in `show_fit_stats` are not defined for `rlm` models.
-        i M-estimation minimizes a bounded loss rather than a likelihood or a residual sum of squares, so an rlm hierarchy has neither a likelihood-ratio test nor a partial F to report.
+        i M-estimation minimizes a bounded loss rather than a likelihood or a residual sum of squares, so a hierarchy of robust fits has neither a likelihood-ratio test nor a partial F to report.
         i Drop the token, or compare the least-squares fits (`lm()`) if the hierarchy itself is the question.
       Received by 1:
         nested = TRUE: rlm
@@ -2597,19 +2852,19 @@
         `"beta"` is in `show_columns` but `standardized = "none"`.
         i Set `standardized` to one of: "refit", "posthoc", "basic", "smart", "pseudo" ("pseudo" is `glm` only).
         i Or remove `"beta"` from `show_columns`.
-      Received by 45:
+      Received by 49:
         show_columns = "beta": bam, betareg, brglm_mean, clm, clmm, coxph, cph,
             feols, flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb,
-            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, gls, hurdle, iv_robust,
-            ivreg, lm, lm_robust, lme, lmer, logistf, lrm, mlogit, multinom, nls,
-            ols, polr, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm,
-            svyolr, tobit, zeroinfl
+            geeglm, glm.nb, glm_gaussian, glmer, glmmTMB, glmrob, gls, hurdle,
+            iv_robust, ivreg, lm, lm_robust, lme, lmer, lmrob, logistf, lrm,
+            mlogit, mmrm, multinom, nls, ols, plm_within, polr, rlm, rms_Glm, rq,
+            selection, survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "boot_percentile"` requires `vcov = "bootstrap"` for every model.
         i Percentile CIs are quantiles of the bootstrap replicates; they reuse the same resamples as the bootstrap SEs (no second resampling pass).
         i Set `vcov = "bootstrap"` (tune with `boot_n`), or drop `ci_method = "boot_percentile"`.
-      Received by 87:
+      Received by 98:
         ci_method = "boot_percentile": bam, betareg, brglm_mean, brglm_ml, clm,
             clm_nominal, clm_scale, clmm, coxph, coxph_cluster, coxph_strata,
             cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois,
@@ -2617,12 +2872,14 @@
             gam_nb, geeglm, glm.nb, glm_gamma, glm_gaussian, glm_logit,
             glm_poisson, glm_probit, glm_quasi, glmer, glmer_nb, glmmTMB,
             glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle, glmmTMB_nbinom1,
-            glmmTMB_nbinom2, glmmTMB_ordinal, glmmTMB_reml, glmmTMB_zi, gls,
-            hurdle, hurdle_negbin, iv_robust, ivreg, lm, lm_robust, lm_robust_fe,
-            lm_weighted, lme, lme_contrasts, lmer, lmer_ml, logistf,
-            logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mlogit, multinom,
-            nls, ols, ols_xy, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
-            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            glmmTMB_nbinom2, glmmTMB_ordinal, glmmTMB_reml, glmmTMB_zi, glmrob,
+            gls, hurdle, hurdle_negbin, iv_robust, ivreg, lm, lm_robust,
+            lm_robust_fe, lm_weighted, lme, lme_contrasts, lmer, lmer_ml, lmrob,
+            logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mlogit,
+            mmrm, mmrm_empirical, multinom, nls, ols, ols_xy, plm_between,
+            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_within,
+            polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
+            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
             svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
             zeroinfl_negbin
       ----
@@ -2751,6 +3008,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
+        x `glmrob` has no posterior draws to take a highest-density interval of.
+        i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
+      Received by 1:
+        ci_method = "hdi": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
         x `gls` has no posterior draws to take a highest-density interval of.
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
       Received by 1:
@@ -2807,6 +3071,13 @@
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
+        x `lmrob` has no posterior draws to take a highest-density interval of.
+        i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
+      Received by 1:
+        ci_method = "hdi": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
         x `logistf` has no posterior draws to take a highest-density interval of.
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
       Received by 2:
@@ -2825,6 +3096,13 @@
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
       Received by 1:
         ci_method = "hdi": mlogit
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
+        x `mmrm` has no posterior draws to take a highest-density interval of.
+        i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
+      Received by 2:
+        ci_method = "hdi": mmrm, mmrm_empirical
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -2853,6 +3131,14 @@
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
       Received by 2:
         ci_method = "hdi": ols, ols_xy
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
+        x `plm` has no posterior draws to take a highest-density interval of.
+        i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
+      Received by 7:
+        ci_method = "hdi": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
+            plm_twoways, plm_within
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -2925,280 +3211,385 @@
         ci_method = "hdi": zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `Glm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 3:
-        ci_method = "profile": rms_Glm, rms_Glm_logit, rms_Glm_xy
+        `ci_method = "profile"` is not available for `Glm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0".
+      Received by 1:
+        ci_method = "profile": rms_Glm_xy
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `bam` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `Glm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 2:
+        ci_method = "profile": rms_Glm, rms_Glm_logit
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `bam` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
       Received by 1:
         ci_method = "profile": bam
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `betareg` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `betareg` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
       Received by 1:
         ci_method = "profile": betareg
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `brglmFit` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `brglmFit` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 2:
         ci_method = "profile": brglm_mean, brglm_ml
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `clmm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `clmm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": clmm
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `coxph` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `coxph` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0".
       Received by 3:
         ci_method = "profile": coxph, coxph_cluster, coxph_strata
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `cph` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 2:
-        ci_method = "profile": cph, cph_xy
+        `ci_method = "profile"` is not available for `cph` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0".
+      Received by 1:
+        ci_method = "profile": cph_xy
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `fixest` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `cph` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": cph
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `fixest` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 6:
         ci_method = "profile": fenegbin, feols, feols_iv, feols_nofe, fepois,
             fepois_nofe
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `flac` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `flac` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": flac
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `flexsurvreg` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `flexsurvreg` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": flexsurvreg
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `flic` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `flic` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": flic
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `gam` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 4:
-        ci_method = "profile": gam, gam_betar, gam_logit, gam_nb
+        `ci_method = "profile"` is not available for `gam` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+      Received by 3:
+        ci_method = "profile": gam, gam_logit, gam_nb
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `geeglm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `gam` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": gam_betar
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `geeglm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": geeglm
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `glmerMod` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `glmerMod` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 2:
         ci_method = "profile": glmer, glmer_nb
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `glmmTMB` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 9:
+        `ci_method = "profile"` is not available for `glmmTMB` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0" or "CR1".
+      Received by 7:
         ci_method = "profile": glmmTMB, glmmTMB_beta, glmmTMB_disp,
-            glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_ordinal,
-            glmmTMB_reml, glmmTMB_zi
+            glmmTMB_hurdle, glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_zi
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `gls` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `glmmTMB` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 2:
+        ci_method = "profile": glmmTMB_ordinal, glmmTMB_reml
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `glmrob` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `gls` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": gls
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `hurdle` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 2:
-        ci_method = "profile": hurdle, hurdle_negbin
+        `ci_method = "profile"` is not available for `hurdle` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+      Received by 1:
+        ci_method = "profile": hurdle
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `iv_robust` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `hurdle` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": hurdle_negbin
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `iv_robust` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": iv_robust
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `ivreg` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `ivreg` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0", "HC1", "CR0", "CR1", "CR2", "CR3" or "CR1S".
       Received by 1:
         ci_method = "profile": ivreg
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `lm_robust` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `lm_robust` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 2:
         ci_method = "profile": lm_robust, lm_robust_fe
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `lm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `lm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0", "HC1", "HC2", "HC3", "HC4", "HC5", "CR0", "CR1", "CR2", "CR3", "CR1S", "bootstrap" or "jackknife".
       Received by 2:
         ci_method = "profile": lm, lm_weighted
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `lme` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 2:
-        ci_method = "profile": lme, lme_contrasts
+        `ci_method = "profile"` is not available for `lme` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0", "CR1", "CR2" or "CR3".
+      Received by 1:
+        ci_method = "profile": lme
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `lmerMod` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `lme` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": lme_contrasts
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `lmerMod` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0", "CR1", "CR2" or "CR3".
       Received by 2:
         ci_method = "profile": lmer, lmer_ml
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `logistf` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `lmrob` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `logistf` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 2:
         ci_method = "profile": logistf, logistf_wald
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `lrm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 4:
-        ci_method = "profile": lrm, lrm_ordinal, lrm_robcov, lrm_xy
+        `ci_method = "profile"` is not available for `lrm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0".
+      Received by 2:
+        ci_method = "profile": lrm_robcov, lrm_xy
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `mlogit` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `lrm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 2:
+        ci_method = "profile": lrm, lrm_ordinal
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `mlogit` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
       Received by 1:
         ci_method = "profile": mlogit
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `multinom` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `mmrm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 2:
+        ci_method = "profile": mmrm, mmrm_empirical
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `multinom` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
       Received by 1:
         ci_method = "profile": multinom
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `negbin` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `negbin` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "HC0", "HC1", "HC2", "HC3", "HC4", "HC5", "CR0", "CR1", "CR2", "CR3", "bootstrap" or "jackknife".
       Received by 1:
         ci_method = "profile": glm.nb
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `nls` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `nls` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": nls
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `ols` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 2:
-        ci_method = "profile": ols, ols_xy
+        `ci_method = "profile"` is not available for `ols` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0".
+      Received by 1:
+        ci_method = "profile": ols_xy
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `rlm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `ols` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": ols
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `plm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0", "CR1" or "CR1S".
+      Received by 1:
+        ci_method = "profile": plm_iv
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `plm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR0", "CR1", "CR2", "CR3" or "CR1S".
+      Received by 5:
+        ci_method = "profile": plm_fd, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `plm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": plm_between
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `rlm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": rlm
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `rq` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `rq` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "nid", "iid", "ker", "rank" or "bootstrap".
       Received by 1:
         ci_method = "profile": rq
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `selection` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `selection` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": selection
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `survreg` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `survreg` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
       Received by 3:
         ci_method = "profile": survreg, survreg_robust, survreg_strata
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `svycoxph` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `svycoxph` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": svycoxph
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `svyglm` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `svyglm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 3:
         ci_method = "profile": svyglm, svyglm_binomial, svyglm_quasibinomial
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `svyolr` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `svyolr` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
       Received by 1:
         ci_method = "profile": svyolr
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `tobit` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
+        `ci_method = "profile"` is not available for `tobit` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
       Received by 1:
         ci_method = "profile": tobit
       ----
       error: spicy_invalid_input, spicy_error
-        `ci_method = "profile"` is available only for `glm` and ordinal (`polr` / `clm`) fits.
-        x `zeroinfl` has no profile-likelihood path; its CIs would silently fall back to Wald.
-        i Use `ci_method = "wald"` (default), or a robust `vcov` for robust (Wald) CIs.
-      Received by 2:
-        ci_method = "profile": zeroinfl, zeroinfl_negbin
+        `ci_method = "profile"` is not available for `zeroinfl` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1".
+      Received by 1:
+        ci_method = "profile": zeroinfl
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `zeroinfl` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default).
+      Received by 1:
+        ci_method = "profile": zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         `exponentiate = TRUE` is not meaningful for a model with link "probit" (Model 1).
@@ -3223,6 +3614,14 @@
         i REML comparisons stay valid when only the random structure differs.
       Received by 3:
         nested = TRUE: gls, lme, lme_contrasts
+      ----
+      error: spicy_invalid_input, spicy_error
+        `nested = TRUE` cannot compare REML fits whose fixed effects differ.
+        i The restricted likelihood depends on the fixed-effects design matrix, so the two criteria are not on a common scale and the likelihood-ratio test is not valid (Pinheiro & Bates 2000, Section 2.4.2).
+        i Refit both models by maximum likelihood, e.g. `update(m1, reml = FALSE)`, then compare.
+        i REML comparisons stay valid when only the covariance structure differs.
+      Received by 1:
+        nested = TRUE: mmrm
       ----
       error: spicy_invalid_input, spicy_error
         `nested = TRUE` is not available for GEE fits (`geeglm`).
@@ -3281,6 +3680,13 @@
         nested = TRUE: logistf, logistf_wald
       ----
       error: spicy_invalid_input, spicy_error
+        `nested = TRUE` is not available for `plm`.
+        i The change statistics compare each model with the one before it, and this class has no test of two nested fits here. One model that cannot be compared removes the comparison for the whole table.
+        i Render the models side by side with `nested = FALSE`.
+      Received by 4:
+        nested = TRUE: plm_between, plm_fd, plm_iv, plm_pooling
+      ----
+      error: spicy_invalid_input, spicy_error
         `nested = TRUE` is not available for `svycoxph`.
         i The change statistics compare each model with the one before it, and this class has no test of two nested fits here. One model that cannot be compared removes the comparison for the whole table.
         i Render the models side by side with `nested = FALSE`.
@@ -3297,6 +3703,13 @@
         nested = TRUE: svyglm, svyglm_binomial, svyglm_quasibinomial
       ----
       error: spicy_invalid_input, spicy_error
+        `nested = TRUE` is not available for an mmrm fit with an Empirical `vcov` (Model 1 and Model 2).
+        i The likelihood-ratio test of two fits rests on the model-based variance and ignores the sandwich their coefficient rows show.
+        i Refit the models without `vcov = "Empirical"` to compare them, or use `nested = FALSE`.
+      Received by 1:
+        nested = TRUE: mmrm_empirical
+      ----
+      error: spicy_invalid_input, spicy_error
         `nested = TRUE`: Model 2 has no more parameters than Model 1 (3 and 3).
         i Each model must add terms to the previous one; with no added parameter there is no change to test. List the models from the smallest to the largest, or use `nested = FALSE`.
       Received by 1:
@@ -3308,6 +3721,27 @@
         i glmmTMB, nlme::lme and ordinal::clmm variance-component CIs already come from their own engines (TMB's sdreport; nlme's apVar; the clmm Hessian) under the default `re_ci = "wald"`.
       Received by 3:
         re_ci = "profile": clmm, glmmTMB, lme
+      ----
+      error: spicy_invalid_input, spicy_error
+        `re_ci = "profile"` is not available for a panel model (`plm`).
+        i Its variance components are method-of-moments estimates: there is no likelihood to compare or to profile.
+        i Test the random effect with `plm::plmtest()`, or fit the model with `lme4::lmer()`, which takes both arguments.
+      Received by 1:
+        re_ci = "profile": plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
+        `re_test = "lrt"` is not available for a panel model (`plm`).
+        i Its variance components are method-of-moments estimates: there is no likelihood to compare or to profile.
+        i Test the random effect with `plm::plmtest()`, or fit the model with `lme4::lmer()`, which takes both arguments.
+      Received by 1:
+        re_test = "lrt": plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
+        `re_test = "rlrt"` is not available for a panel model (`plm`).
+        i Its variance components are method-of-moments estimates: there is no likelihood to compare or to profile.
+        i Test the random effect with `plm::plmtest()`, or fit the model with `lme4::lmer()`, which takes both arguments.
+      Received by 1:
+        re_test = "rlrt": plm_within
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`Glm`).
@@ -3409,6 +3843,13 @@
         show_columns = "n_events": glmmTMB
       ----
       error: spicy_invalid_input, spicy_error
+        `show_columns = "n_events"` is not available for this model class (`glmrob`).
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
+      Received by 1:
+        show_columns = "n_events": glmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`gls`).
         i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
@@ -3465,6 +3906,13 @@
         show_columns = "n_events": lmer
       ----
       error: spicy_invalid_input, spicy_error
+        `show_columns = "n_events"` is not available for this model class (`lmrob`).
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
+      Received by 1:
+        show_columns = "n_events": lmrob
+      ----
+      error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`logistf`).
         i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
@@ -3484,6 +3932,13 @@
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": mlogit
+      ----
+      error: spicy_invalid_input, spicy_error
+        `show_columns = "n_events"` is not available for this model class (`mmrm`).
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
+      Received by 1:
+        show_columns = "n_events": mmrm
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`multinom`).
@@ -3512,6 +3967,13 @@
         i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
       Received by 1:
         show_columns = "n_events": ols
+      ----
+      error: spicy_invalid_input, spicy_error
+        `show_columns = "n_events"` is not available for this model class (`plm`).
+        i Outcome event counts need a binary (binomial family) outcome with an ungrouped 0/1, logical, or two-level factor response -- or a coxph fit on right-censored single-record data.
+        i The model-total event count is also available as a fit statistic for survival models: `show_fit_stats = c("nobs", "n_events")`.
+      Received by 1:
+        show_columns = "n_events": plm_within
       ----
       error: spicy_invalid_input, spicy_error
         `show_columns = "n_events"` is not available for this model class (`polr`).
@@ -3610,6 +4072,13 @@
         standardized = "basic" (with beta): geeglm
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "basic"` is not available for `mmrm` models.
+        i The response of a repeated-measures model has one SD per visit and no single scale to standardize on.
+        i Standardize the predictors before fitting to compare effect magnitudes.
+      Received by 1:
+        standardized = "basic" (with beta): mmrm
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not available for a `glmmTMB` fit with the ordinal family.
         i An ordinal outcome has no scale to standardize, as for `ordinal::clm()` and `ordinal::clmm()` fits.
       Received by 1:
@@ -3695,6 +4164,13 @@
         standardized = "basic" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "basic"` is not supported for this model class (`glmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "basic" (with beta): glmrob
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`gls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -3728,6 +4204,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): lm_robust
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "basic"` is not supported for this model class (`lmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "basic" (with beta): lmrob
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`logistf`).
@@ -3768,6 +4251,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "basic" (with beta): ols
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "basic"` is not supported for this model class (`plm`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "basic" (with beta): plm_within
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "basic"` is not supported for this model class (`polr`).
@@ -3843,6 +4333,13 @@
         i Standardize predictors before fitting to compare effect magnitudes.
       Received by 1:
         standardized = "posthoc" (with beta): geeglm
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "posthoc"` is not available for `mmrm` models.
+        i The response of a repeated-measures model has one SD per visit and no single scale to standardize on.
+        i Standardize the predictors before fitting to compare effect magnitudes.
+      Received by 1:
+        standardized = "posthoc" (with beta): mmrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not available for a `glmmTMB` fit with the ordinal family.
@@ -3930,6 +4427,13 @@
         standardized = "posthoc" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "posthoc"` is not supported for this model class (`glmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "posthoc" (with beta): glmrob
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`gls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -3963,6 +4467,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): lm_robust
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "posthoc"` is not supported for this model class (`lmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "posthoc" (with beta): lmrob
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`logistf`).
@@ -4003,6 +4514,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "posthoc" (with beta): ols
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "posthoc"` is not supported for this model class (`plm`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "posthoc" (with beta): plm_within
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "posthoc"` is not supported for this model class (`polr`).
@@ -4078,6 +4596,13 @@
         i Standardize predictors before fitting to compare effect magnitudes.
       Received by 1:
         standardized = "pseudo" (with beta): geeglm
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "pseudo"` is not available for `mmrm` models.
+        i The response of a repeated-measures model has one SD per visit and no single scale to standardize on.
+        i Standardize the predictors before fitting to compare effect magnitudes.
+      Received by 1:
+        standardized = "pseudo" (with beta): mmrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not available for a `glmmTMB` fit with the ordinal family.
@@ -4165,6 +4690,13 @@
         standardized = "pseudo" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "pseudo"` is not supported for this model class (`glmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "pseudo" (with beta): glmrob
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`gls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -4200,6 +4732,13 @@
         standardized = "pseudo" (with beta): lm_robust
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "pseudo"` is not supported for this model class (`lmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "pseudo" (with beta): lmrob
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`logistf`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -4231,6 +4770,13 @@
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
       Received by 1:
         standardized = "pseudo" (with beta): nls
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "pseudo"` is not supported for this model class (`plm`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "pseudo" (with beta): plm_within
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "pseudo"` is not supported for this model class (`polr`).
@@ -4299,6 +4845,13 @@
         i Standardize predictors before fitting to compare effect magnitudes.
       Received by 1:
         standardized = "refit" (with beta): geeglm
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "refit"` is not available for `mmrm` models.
+        i The response of a repeated-measures model has one SD per visit and no single scale to standardize on.
+        i Standardize the predictors before fitting to compare effect magnitudes.
+      Received by 1:
+        standardized = "refit" (with beta): mmrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not available for a `glmmTMB` fit with the ordinal family.
@@ -4386,6 +4939,13 @@
         standardized = "refit" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "refit"` is not supported for this model class (`glmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "refit" (with beta): glmrob
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`gls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -4419,6 +4979,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): lm_robust
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "refit"` is not supported for this model class (`lmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "refit" (with beta): lmrob
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`logistf`).
@@ -4459,6 +5026,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "refit" (with beta): ols
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "refit"` is not supported for this model class (`plm`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "refit" (with beta): plm_within
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "refit"` is not supported for this model class (`polr`).
@@ -4534,6 +5108,13 @@
         i Standardize predictors before fitting to compare effect magnitudes.
       Received by 1:
         standardized = "smart" (with beta): geeglm
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "smart"` is not available for `mmrm` models.
+        i The response of a repeated-measures model has one SD per visit and no single scale to standardize on.
+        i Standardize the predictors before fitting to compare effect magnitudes.
+      Received by 1:
+        standardized = "smart" (with beta): mmrm
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not available for a `glmmTMB` fit with the ordinal family.
@@ -4621,6 +5202,13 @@
         standardized = "smart" (with beta): gam, gam_betar, gam_logit, gam_nb
       ----
       error: spicy_unsupported_standardized, spicy_error
+        `standardized = "smart"` is not supported for this model class (`glmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "smart" (with beta): glmrob
+      ----
+      error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`gls`).
         i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
@@ -4654,6 +5242,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): lm_robust
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "smart"` is not supported for this model class (`lmrob`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "smart" (with beta): lmrob
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`logistf`).
@@ -4694,6 +5289,13 @@
         i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
       Received by 1:
         standardized = "smart" (with beta): ols
+      ----
+      error: spicy_unsupported_standardized, spicy_error
+        `standardized = "smart"` is not supported for this model class (`plm`).
+        i Standardized coefficients are available for `lm`, `glm` (incl. `MASS::glm.nb`), mixed models (`lmer` / `glmer` / `glmmTMB` / `nlme::lme`), and fixed-effects `stan_glm`-style and standard-formula `brm()` fits ("posthoc" / "basic" / "smart").
+        i To compare predictor effects, use average marginal effects: `show_columns = c("b", "ame")`.
+      Received by 1:
+        standardized = "smart" (with beta): plm_within
       ----
       error: spicy_unsupported_standardized, spicy_error
         `standardized = "smart"` is not supported for this model class (`polr`).
@@ -4782,12 +5384,6 @@
         nested = TRUE: glmer
       ----
       warning: spicy_caveat, spicy_warning
-        Singular fit (Model 2): the random-effect structure is estimated at or near the boundary of the parameter space -- a variance of 0, or a correlation of <U+00B1>1.
-        i Consider simplifying the random structure (drop the offending term), or test whether it belongs with `re_test = "lrt"`.
-      Received by 1:
-        nested = TRUE: glmmTMB_hurdle
-      ----
-      warning: spicy_caveat, spicy_warning
         `standardized = "pseudo"` (Menard fully-standardized) is defined for binomial families with logit / probit / cloglog / log links.
         i Family `Gamma` (link `log`) is outside this scope; <U+03B2> returned as NA.
         i For non-binomial glms, use `standardized = "refit"` (x-standardization, Long & Freese 2014 <U+00A7>4.7.2) or one of `"posthoc"` / `"basic"` / `"smart"` (X-only scaling).
@@ -4855,39 +5451,43 @@
       warning: spicy_ignored_arg, spicy_warning
         `exponentiate = TRUE` has no effect on identity-link fits.
         i exp() is only applied to fits whose coefficients are on a log / logit scale (odds, rate, risk, hazard, or time ratios). Drop the argument for identity-link (gaussian) fits.
-      Received by 17:
+      Received by 20:
         exponentiate = TRUE: feols, gam, glm_gaussian, glmmTMB, gls, iv_robust,
-            ivreg, lm, lm_robust, lme, lmer, nls, ols, rlm, rq, svyglm, tobit
+            ivreg, lm, lm_robust, lme, lmer, lmrob, mmrm, nls, ols, plm_within,
+            rlm, rq, svyglm, tobit
       ----
       warning: spicy_ignored_arg, spicy_warning
         `re_ci = "profile"` has no effect: no model in the table has random effects.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
-      Received by 40:
+      Received by 43:
         re_ci = "profile": bam, betareg, brglm_mean, clm, coxph, cph, feols,
             flac, flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm,
-            glm.nb, glm_gaussian, gls, hurdle, iv_robust, ivreg, lm, lm_robust,
-            logistf, lrm, mlogit, multinom, nls, ols, polr, rlm, rms_Glm, rq,
-            selection, survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
+            glm.nb, glm_gaussian, glmrob, gls, hurdle, iv_robust, ivreg, lm,
+            lm_robust, lmrob, logistf, lrm, mlogit, mmrm, multinom, nls, ols,
+            polr, rlm, rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr,
+            tobit, zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         `re_test = "lrt"` has no effect: no model in the table has random effects.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
-      Received by 40:
+      Received by 43:
         re_test = "lrt": bam, betareg, brglm_mean, clm, coxph, cph, feols, flac,
             flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm, glm.nb,
-            glm_gaussian, gls, hurdle, iv_robust, ivreg, lm, lm_robust, logistf,
-            lrm, mlogit, multinom, nls, ols, polr, rlm, rms_Glm, rq, selection,
-            survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
+            glm_gaussian, glmrob, gls, hurdle, iv_robust, ivreg, lm, lm_robust,
+            lmrob, logistf, lrm, mlogit, mmrm, multinom, nls, ols, polr, rlm,
+            rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr, tobit,
+            zeroinfl
       ----
       warning: spicy_ignored_arg, spicy_warning
         `re_test = "rlrt"` has no effect: no model in the table has random effects.
         i The `re_*` arguments act on the random-effects rows of mixed models. Drop it for this table.
-      Received by 40:
+      Received by 43:
         re_test = "rlrt": bam, betareg, brglm_mean, clm, coxph, cph, feols, flac,
             flexsurvreg, flic, gam, gam_betar, gam_logit, gam_nb, geeglm, glm.nb,
-            glm_gaussian, gls, hurdle, iv_robust, ivreg, lm, lm_robust, logistf,
-            lrm, mlogit, multinom, nls, ols, polr, rlm, rms_Glm, rq, selection,
-            survreg, svycoxph, svyglm, svyolr, tobit, zeroinfl
+            glm_gaussian, glmrob, gls, hurdle, iv_robust, ivreg, lm, lm_robust,
+            lmrob, logistf, lrm, mlogit, mmrm, multinom, nls, ols, polr, rlm,
+            rms_Glm, rq, selection, survreg, svycoxph, svyglm, svyolr, tobit,
+            zeroinfl
 
 # the refusals and warnings of the argument sweep keep their text and class: Stan
 
@@ -4947,15 +5547,15 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `brmsfit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "r2_bayes")`.
       Received by 1:
         show_columns = "adj_r2": brmsfit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"adj_r2"` in `show_columns` is not defined for `stanreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "r2_bayes")`.
       Received by 1:
         show_columns = "adj_r2": stanreg
       ----
@@ -4985,57 +5585,57 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_eta2_ci"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_eta2_ci": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_f2_ci"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_f2_ci": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"partial_omega2_ci"` in `show_columns` is not defined for `stanreg` models.
-        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework. The `glm`-appropriate analog is `"partial_chi2"` (Type-II partial chi-square; Long & Freese 2014 <U+00A7>3.2.2, <U+00A7>3.2.4).
-        i Replace with `"partial_chi2"` or drop the token.
+        i Variance-explained partition (R<U+00B2> / partial f<U+00B2> / <U+03B7><U+00B2> / <U+03C9><U+00B2>) does not apply outside the least-squares framework, and this class has no term-level test in spicy (see ?table_regression_models).
+        i Drop the token.
       Received by 1:
         show_columns = "partial_omega2_ci": stanreg
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `brmsfit` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Report the model's own summary instead (for `coxph`, the likelihood-ratio test, and the concordance, a row with `show_fit_stats = "concordance"`).
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "r2_bayes")`.
       Received by 1:
         show_columns = "r2": brmsfit
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2"` in `show_columns` is not defined for `stanreg` models.
-        i The column reports the classical R<U+00B2> of the least-squares variance partition. Outside it only pseudo-R<U+00B2> measures exist (McFadden 1974, Cox & Snell 1989, Nagelkerke 1991, Tjur 2009); they disagree with one another, so spicy does not print one under an R<U+00B2> header without naming it.
-        i Name the one you want as a fit-statistics row, e.g. `show_fit_stats = c("nobs", "pseudo_r2_mcfadden")`.
+        i The column reports the classical R<U+00B2> of the least-squares variance partition, fit by fit.
+        i Ask for the R<U+00B2> of the fit as a fit-statistics row: `show_fit_stats = c("nobs", "r2_bayes")`.
       Received by 1:
         show_columns = "r2": stanreg
       ----

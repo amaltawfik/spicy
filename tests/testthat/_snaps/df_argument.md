@@ -45,8 +45,8 @@
     Condition
       Error in `table_regression()`:
       ! `df = "clusters"` needs a variance computed by clusters, and this model class (`lm`) has `vcov = "classical"` without `cluster`.
-      i G, the number of clusters, is known for a cluster-robust variance ("CR0" to "CR3", "CR1S") or a bootstrap or jackknife by clusters, with `cluster`.
-      i Pass `cluster` with such a `vcov`, or give the df as a number.
+      i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0", "CR1", "CR2", "CR3", "CR1S", "bootstrap" or "jackknife".
+      i Pass `cluster` with one of these `vcov`, or give the df as a number.
     Code
       table_regression(fg, ci_method = "profile", df = Inf)
     Condition
