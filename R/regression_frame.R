@@ -1911,7 +1911,12 @@ validate_regression_frame <- function(frame) {
 # (`.fit_stat_shown()`): for a Poisson fit and for every family read by
 # performance it refits the null model, a second each on sound data and
 # minutes on a glmmTMB Tweedie fit whose variance collapses.
-.nakagawa_r2 <- function(fit) {
+#
+# `pos`: the rows of positive prior weight (.positive_weight_rows()), NULL
+# when no weight is 0. The variances then run over these rows only, so
+# that the R^2 is that of the fit without the rows of weight 0
+# (dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md).
+.nakagawa_r2 <- function(fit, pos = NULL) {
   # No R^2 for the glmmTMB beta, ordered beta and beta-binomial
   # families. The fallback below would take insight's distribution
   # variance for them, log1p((1 - mu) / (mu * (1 + phi))): the lognormal
@@ -1944,10 +1949,15 @@ validate_regression_frame <- function(frame) {
   # Nakagawa & Schielzeth (2013) / Nakagawa et al. (2017) and the
   # output matches `performance::r2_nakagawa()` to 1e-10 (oracle
   # cross-validation in tests/testthat/test-nakagawa_r2.R).
-  comps <- tryCatch(.nakagawa_components(fit), error = function(e) NULL)
+  comps <- tryCatch(.nakagawa_components(fit, pos), error = function(e) NULL)
   if (!is.null(comps)) {
     out <- .nakagawa_assemble(comps)
     if (is.finite(out$marginal) && is.finite(out$conditional)) return(out)
+  }
+  # performance runs its variances over every row of the fit: with rows of
+  # weight 0, it is given the fit without them.
+  if (!is.null(pos)) {
+    return(.nakagawa_r2_positive_refit(fit, pos))
   }
   # Fallback for cases we don't (yet) implement natively: negative
   # binomial / Gamma / Tweedie families, zero-inflation, dispersion
@@ -2009,6 +2019,104 @@ validate_regression_frame <- function(frame) {
 
 .nakagawa_na <- function() list(marginal = NA_real_, conditional = NA_real_)
 
+# The R^2 of a fit with rows of weight 0 whose family is read by
+# performance: that of the same model refitted on its model frame without
+# these rows. performance takes the variance of the fixed part and the
+# mean of the random part over every row of the fit (insight 1.8.0,
+# .compute_variance_fixed() and .compute_variance_random()). The refit is
+# used only when its fixed effects are those of `fit`: where the engine
+# counts the rows of weight 0 in its estimates, there is no fit without
+# them to give the R^2 of, and the R^2 is left out with the cause, as it
+# is when the refit fails.
+.nakagawa_r2_positive_refit <- function(fit, pos) {
+  refit <- .nakagawa_refit_on_rows(fit, pos)
+  same <- !is.null(refit) &&
+    isTRUE(all.equal(
+      .nakagawa_cond_fixef(refit),
+      .nakagawa_cond_fixef(fit),
+      tolerance = 1e-4
+    ))
+  if (!same) {
+    spicy_warn(
+      c(
+        "The Nakagawa R\u00B2 of this mixed model is left out.",
+        "x" = sprintf(
+          "%d row(s) have a prior weight of 0, and %s",
+          sum(!pos),
+          if (is.null(refit)) {
+            "the model could not be refitted without them."
+          } else {
+            "the estimates of the model change without them."
+          }
+        ),
+        "i" = paste0(
+          "Drop the rows of weight 0 from the data and refit: the R\u00B2 ",
+          "is then that of the fit."
+        )
+      ),
+      class = "spicy_fallback"
+    )
+    return(.nakagawa_na())
+  }
+  .nakagawa_r2(refit)
+}
+
+# The fixed effects of the conditional part of a mixed fit, without their
+# names: a term the refit reads off a column of the frame (`poly(age, 2)`)
+# is named with backticks.
+.nakagawa_cond_fixef <- function(fit) {
+  fe <- tryCatch(lme4::fixef(fit), error = function(e) NULL)
+  unname(if (inherits(fit, "glmmTMB")) fe$cond else fe)
+}
+
+# `fit` refitted on the rows `rows` of its model frame, as the null model
+# is (.nakagawa_null_on_frame()): the terms read off the frame, its
+# weights and its offset, the rest of the call kept. NULL when the refit
+# fails.
+.nakagawa_refit_on_rows <- function(fit, rows) {
+  tryCatch(
+    suppressWarnings(suppressMessages({
+      data <- stats::model.frame(fit)
+      resp <- .unused_column_name(".spicy_response.", names(data))
+      data[[resp]] <- stats::model.response(data)
+      data <- data[rows, , drop = FALSE]
+      f <- if (inherits(fit, "glmmTMB")) {
+        stats::formula(fit, component = "cond")
+      } else {
+        stats::formula(fit)
+      }
+      rhs <- .rhs_on_frame(f[[length(f)]], data)
+      cl <- stats::update(
+        fit,
+        stats::as.formula(paste(resp, "~", deparse1(rhs, backtick = TRUE))),
+        evaluate = FALSE
+      )
+      cl$data <- data
+      cl$weights <- stats::model.weights(data)
+      # An `offset =` argument is the "(offset)" column of the frame; an
+      # offset() term of the formula is a column of its own, kept by the
+      # rewritten formula.
+      cl$offset <- if (!"offset" %in% all.names(rhs)) {
+        stats::model.offset(data)
+      }
+      cl$subset <- NULL
+      if (inherits(fit, "glmmTMB")) {
+        forms <- fit$modelInfo$allForm
+        for (part in c("ziformula", "dispformula")) {
+          given <- cl[[part]]
+          if (!is.null(given) && !"." %in% all.vars(given)) {
+            g <- forms[[part]]
+            g[[length(g)]] <- .rhs_on_frame(g[[length(g)]], data)
+            cl[[part]] <- g
+          }
+        }
+      }
+      eval(cl, environment(stats::formula(fit)) %||% parent.frame())
+    })),
+    error = function(e) NULL
+  )
+}
+
 # The tokens of `show_fit_stats` of the table whose frames are being
 # built, set by as_regression_frame_validated() with on.exit(), as
 # `.df_state` carries `df` (R/regression_df.R). NULL outside a table: a
@@ -2030,9 +2138,11 @@ validate_regression_frame <- function(frame) {
 .re_rows_hidden <- function() isTRUE(.re_rows_state$hidden)
 
 # The R^2 of Nakagawa of a mixed frame, NA when the table does not show it.
-.nakagawa_r2_shown <- function(fit) {
+# `pos`: the rows of positive prior weight of a glmer or glmmTMB fit
+# (.nakagawa_r2()).
+.nakagawa_r2_shown <- function(fit, pos = NULL) {
   if (.fit_stat_shown(c("r2_marginal", "r2_conditional"))) {
-    .nakagawa_r2(fit)
+    .nakagawa_r2(fit, pos)
   } else {
     .nakagawa_na()
   }
@@ -2076,12 +2186,12 @@ validate_regression_frame <- function(frame) {
 # Engine dispatch. Returns NULL when no method applies, or a list
 # with the building blocks (var_f, var_g, family, link, sigma,
 # intercept_lp) consumed by .nakagawa_assemble().
-.nakagawa_components <- function(fit) {
+.nakagawa_components <- function(fit, pos = NULL) {
   if (inherits(fit, "glmmTMB")) {
-    return(.nakagawa_components_glmmTMB(fit))
+    return(.nakagawa_components_glmmTMB(fit, pos))
   }
   if (inherits(fit, "merMod")) {
-    return(.nakagawa_components_merMod(fit))
+    return(.nakagawa_components_merMod(fit, pos))
   }
   if (inherits(fit, "lme")) {
     return(.nakagawa_components_lme(fit))
@@ -2215,6 +2325,18 @@ validate_regression_frame <- function(frame) {
   if (length(w) == 0L || all(w == 1)) NULL else w
 }
 
+# The weight of each row in the variances of the fixed and random parts:
+# the trials of a binomial fit (.nakagawa_trials()), and 0 for a row of
+# prior weight 0 (`pos` FALSE), which is not an observation. NULL when
+# every row counts once.
+.nakagawa_row_weights <- function(fit, pos = NULL) {
+  w <- .nakagawa_trials(fit)
+  if (is.null(pos)) {
+    return(w)
+  }
+  (w %||% 1) * as.numeric(pos)
+}
+
 # The variance of `x` over the expanded rows: each value counted `w`
 # times, over sum(w) - 1 as stats::var() divides by n - 1.
 .nakagawa_wvar <- function(x, w = NULL) {
@@ -2235,7 +2357,7 @@ validate_regression_frame <- function(frame) {
 
 # ---- Engine-specific component extractors --------------------------------
 
-.nakagawa_components_merMod <- function(fit) {
+.nakagawa_components_merMod <- function(fit, pos = NULL) {
   if (!requireNamespace("lme4", quietly = TRUE)) {
     return(NULL)
   }
@@ -2244,6 +2366,19 @@ validate_regression_frame <- function(frame) {
   # (negbinom, custom families) -> NULL so the caller falls through to
   # performance::r2_nakagawa().
   if (!.nakagawa_supported_family(fit)) {
+    return(NULL)
+  }
+  # With rows of weight 0, only the binomial and Poisson families, whose
+  # deviance function is that of the fit without these rows (lme4 2.1.0,
+  # difference 0 at the same parameters). The other families go to the
+  # refit check of .nakagawa_r2_positive_refit(): lme4 gives a gaussian
+  # family with a link a log-likelihood of -Inf, counts these rows for a
+  # negative binomial one, and keeps the effect of a group left without an
+  # observation in a Gamma or inverse gaussian fit.
+  if (
+    !is.null(pos) &&
+      !stats::family(fit)$family %in% c("binomial", "poisson")
+  ) {
     return(NULL)
   }
 
@@ -2258,7 +2393,7 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp)) {
     return(NULL) # nocov -- the offset has a value per fitted row
   }
-  w <- .nakagawa_trials(fit)
+  w <- .nakagawa_row_weights(fit, pos)
   if (!is.null(w) && length(w) != length(fix_lp)) {
     return(NULL) # nocov -- the trials are those of the fitted rows
   }
@@ -2611,7 +2746,7 @@ validate_regression_frame <- function(frame) {
 # multi-level dispersion components are NOT included (Nakagawa et al.
 # 2017 only formalizes the standard one-level case); fits with active
 # zi / dispformula components return NA gracefully.
-.nakagawa_components_glmmTMB <- function(fit) {
+.nakagawa_components_glmmTMB <- function(fit, pos = NULL) {
   if (!requireNamespace("glmmTMB", quietly = TRUE)) {
     return(NULL)
   }
@@ -2661,7 +2796,7 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp)) {
     return(NULL) # nocov -- the offset has a value per fitted row
   }
-  w <- .nakagawa_trials(fit)
+  w <- .nakagawa_row_weights(fit, pos)
   if (!is.null(w) && length(w) != length(fix_lp)) {
     return(NULL) # nocov -- the trials are those of the fitted rows
   }

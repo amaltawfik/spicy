@@ -506,7 +506,7 @@ inform_lmertest_hint <- function() {
   # the residual SD from lme4::sigma() (Inf for poisson glmer because
   # the dispersion is fixed at 1; in practice sigma() returns NaN).
   log_lik <- as.numeric(stats::logLik(fit))
-  r2_ns <- .nakagawa_r2_rows(fit, pos)
+  r2_ns <- .nakagawa_r2_shown(fit, pos)
   fit_stats <- list(
     r_squared = NA_real_,
     adj_r_squared = NA_real_,

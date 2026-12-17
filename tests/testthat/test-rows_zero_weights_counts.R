@@ -54,7 +54,6 @@
 # same ones.
 .zw_tables <- function(fit, args) {
   spicy_cls <- character(0)
-  spicy_msg <- character(0)
   out <- withCallingHandlers(
     list(
       frame = do.call(as_regression_frame, c(list(fit), args)),
@@ -67,25 +66,16 @@
           c("spicy_warning", "rlang_warning", "warning", "condition")
         )
         spicy_cls <<- c(spicy_cls, cl[1L])
-        spicy_msg <<- c(spicy_msg, conditionMessage(w))
       }
       invokeRestart("muffleWarning")
     }
   )
-  c(out, list(warn_class = spicy_cls, warn_msg = spicy_msg))
+  c(out, list(warn_class = spicy_cls))
 }
 
-# Every number of two frames and of their long tables; the warnings of
-# spicy are the same, but for `warn`, given twice (frame and table) for
-# the fit with zero weights only.
-.zw_expect_same <- function(
-  fZ,
-  fD,
-  tol,
-  args = list(),
-  skip_stats = NULL,
-  warn = NULL
-) {
+# Every number of two frames and of their long tables, and the same
+# warnings of spicy on both sides.
+.zw_expect_same <- function(fZ, fD, tol, args = list()) {
   tz <- .zw_tables(fZ, args)
   td <- .zw_tables(fD, args)
   a <- tz$frame
@@ -99,7 +89,7 @@
   }
   fa <- unlist(a$info$fit_stats)
   fb <- unlist(b$info$fit_stats)
-  keep <- setdiff(intersect(names(fa), names(fb)), skip_stats)
+  keep <- intersect(names(fa), names(fb))
   keep <- keep[vapply(fb[keep], is.numeric, logical(1))]
   expect_equal(fa[keep], fb[keep], tolerance = tol)
   expect_identical(as.integer(a$info$n_obs), as.integer(b$info$n_obs))
@@ -114,21 +104,7 @@
   for (col in num) {
     expect_equal(la[[col]], lb[[col]], tolerance = tol, info = col)
   }
-  extra <- tz$warn_class == (warn %||% "")
-  expect_identical(sort(tz$warn_class[!extra]), sort(td$warn_class))
-  if (!is.null(warn)) {
-    expect_identical(sum(extra), 2L)
-    expect_match(
-      tz$warn_msg[extra],
-      "R\u00B2 of this mixed model is left out",
-      fixed = TRUE
-    )
-    expect_match(
-      tz$warn_msg[extra],
-      "12 row(s) have a prior weight of 0",
-      fixed = TRUE
-    )
-  }
+  expect_identical(sort(tz$warn_class), sort(td$warn_class))
   invisible(list(a = a, b = b))
 }
 
@@ -151,8 +127,7 @@
 
 # The table of the sweep. `tol`: 1e-8, or the tolerance of the optimizer
 # where the fit iterates (measured 2026-12-17, the gap of the two fits
-# well below it). `warn`: the class of a warning the fit with zero
-# weights gives, with `skip` the statistics it leaves out.
+# well below it).
 .zw_cases <- list(
   # ---- equal ----------------------------------------------------------
   list(
@@ -400,8 +375,6 @@
     case = "equal",
     pkgs = "lme4",
     tol = 1e-5,
-    warn = "spicy_fallback",
-    skip = c("r2_marginal", "r2_conditional"),
     fit = function(d) {
       lme4::glmer(
         ftv ~ age + lwt10 + (1 | id),
@@ -416,8 +389,6 @@
     case = "equal",
     pkgs = "glmmTMB",
     tol = 1e-5,
-    warn = "spicy_fallback",
-    skip = c("r2_marginal", "r2_conditional"),
     fit = function(d) {
       glmmTMB::glmmTMB(bwt ~ age + lwt10 + (1 | race), data = d, weights = w)
     }
@@ -427,8 +398,6 @@
     case = "equal",
     pkgs = "glmmTMB",
     tol = 1e-5,
-    warn = "spicy_fallback",
-    skip = c("r2_marginal", "r2_conditional"),
     fit = function(d) {
       glmmTMB::glmmTMB(
         ftv ~ age + lwt10 + (1 | id),
@@ -794,9 +763,7 @@ for (.zw_case in .zw_cases) {
         fZ,
         fD,
         tol = cs$tol %||% 1e-8,
-        args = cs$args %||% list(),
-        skip_stats = cs$skip,
-        warn = cs$warn
+        args = cs$args %||% list()
       )
     })
   })
@@ -902,29 +869,10 @@ test_that("zero weights: n, groups and BIC of glmer and glmmTMB", {
   )
 })
 
-test_that("zero weights: the Nakagawa R2 left out with the cause, binomial kept", {
+test_that("zero weights: the Nakagawa R2 of a binomial glmer", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   d <- .zw_data()
-  m <- lme4::glmer(
-    ftv ~ age + lwt10 + (1 | id),
-    family = poisson,
-    data = d,
-    weights = w
-  )
-  expect_warning(
-    fs <- as_regression_frame(m)$info$fit_stats,
-    "12 row(s) have a prior weight of 0, and the variance of the fixed part would count them",
-    fixed = TRUE,
-    class = "spicy_fallback"
-  )
-  expect_true(is.na(fs$r2_marginal))
-  expect_true(is.na(fs$r2_conditional))
-  # Not asked, not computed, no warning.
-  expect_no_warning(
-    table_regression(m, show_fit_stats = "nobs"),
-    class = "spicy_fallback"
-  )
   # Binomial: the trials weight the variance, the rows of weight 0 have
   # no part in it; the R2 is that of the fit without them.
   b <- suppressMessages(lme4::glmer(
@@ -940,7 +888,7 @@ test_that("zero weights: the Nakagawa R2 left out with the cause, binomial kept"
     weights = w
   ))
   expect_equal(
-    unlist(.nakagawa_r2_rows(b, .positive_weight_rows(stats::weights(b)))),
+    unlist(.nakagawa_r2(b, .positive_weight_rows(stats::weights(b)))),
     unlist(.nakagawa_r2(bD)),
     tolerance = 1e-6
   )

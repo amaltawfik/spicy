@@ -38,6 +38,7 @@ as_regression_frame.mlogit <- function(
   ...
 ) {
   .check_mlogit_available()
+  .refuse_mlogit_zero_weights(fit)
 
   # HC* is NUMERICALLY WRONG for mlogit via sandwich::vcovHC (see
   # .robust_vcov_support): the meat is scaled by nobs() long-format rows
@@ -103,6 +104,45 @@ as_regression_frame.mlogit <- function(
 
 .check_mlogit_available <- function() {
   .spicy_require("mlogit", "An mlogit fit")
+}
+
+# An mlogit fit with choice situations of weight 0 is refused. mlogit()
+# (2.0-0) divides the weights by their mean over every choice situation,
+# those of weight 0 included (R/mlogit.R, line 412), so the log-likelihood
+# is that of the fit without them times N / (N - n0); and the Hessian of
+# lnl.slogit() is not weighted (R/lnl.mlogit.R, lines 26-27), so these
+# situations count fully in the variance of the estimates. The estimates
+# are those of the fit without them; n, the log-likelihood, AIC, BIC and
+# the standard errors are not, and no known factor gives them back
+# (dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md). A choice
+# situation weighs the smallest weight of its rows, as in mlogit().
+.refuse_mlogit_zero_weights <- function(fit) {
+  w <- tryCatch(fit$model[["(weights)"]], error = function(e) NULL)
+  if (is.null(w) || !any(w == 0, na.rm = TRUE)) {
+    return(invisible(NULL))
+  }
+  # The first column of the index of the model frame is the choice
+  # situation.
+  chid <- fit$model[["idx"]][[1L]]
+  n0 <- sum(tapply(w, chid, min, na.rm = TRUE) == 0)
+  spicy_abort(
+    c(
+      "An `mlogit` fit with zero weights is not supported.",
+      "x" = sprintf(
+        paste0(
+          "%d choice situation(s) have a weight of 0, and n, the ",
+          "log-likelihood, the AIC, the BIC and the standard errors of the ",
+          "fit count them."
+        ),
+        n0
+      ),
+      "i" = paste0(
+        "Drop the choice situations of weight 0 from the data and refit: ",
+        "the estimates are the same."
+      )
+    ),
+    class = "spicy_unsupported"
+  )
 }
 
 

@@ -93,40 +93,6 @@
   vapply(flist, function(f) length(unique(f[pos])), integer(1))
 }
 
-# The Nakagawa R^2 of a glmer or glmmTMB fit with rows of weight 0. The
-# binomial family weights the variance of the fixed part by the trials
-# (.nakagawa_trials()), so these rows have no part in it; for the other
-# families that variance runs over every row of the model frame, and the
-# R^2 differs from that of the fit without these rows (Poisson glmer
-# 0.0982 against 0.0954, 2026-12-17). Left out, with the cause.
-.nakagawa_r2_rows <- function(fit, pos) {
-  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
-  if (is.null(pos) || identical(fam, "binomial")) {
-    return(.nakagawa_r2_shown(fit))
-  }
-  if (.fit_stat_shown(c("r2_marginal", "r2_conditional"))) {
-    spicy_warn(
-      c(
-        "The Nakagawa R² of this mixed model is left out.",
-        "x" = sprintf(
-          paste0(
-            "%d row(s) have a prior weight of 0, and the variance of ",
-            "the fixed part would count them."
-          ),
-          sum(!pos)
-        ),
-        "i" = paste0(
-          "Drop the rows of weight 0 from the data and refit: the ",
-          "estimates are the same, and the R² is then that of the fit."
-        )
-      ),
-      class = "spicy_fallback"
-    )
-  }
-  .nakagawa_na()
-}
-
-
 # ---- Public-internal entry point ------------------------------------------
 
 extract_lm_phase1 <- function(

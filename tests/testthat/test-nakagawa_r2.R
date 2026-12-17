@@ -583,7 +583,7 @@ test_that("the R^2 of Nakagawa is computed only when the table shows it", {
   skip_if_not_installed("lme4")
   fit <- .fit_lmer_ns()
   calls <- 0L
-  local_mocked_bindings(.nakagawa_r2 = function(fit) {
+  local_mocked_bindings(.nakagawa_r2 = function(fit, pos = NULL) {
     calls <<- calls + 1L
     list(marginal = 0.5, conditional = 0.6)
   })
