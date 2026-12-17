@@ -41,21 +41,12 @@ test_that("varlist_title() resolves the data arg of an anonymous-function call",
   expect_equal(varlist_title(expr), "vl: df*")
 })
 
-test_that("varlist_is_data_first() skips unloaded namespaces in the slow path", {
-  # The introspection loop `next`s past any of dplyr/tidyr/tibble that
-  # is not loaded. Force at least one to be unloaded by picking a
-  # namespace that is genuinely absent; if all three happen to be
-  # loaded we cannot observe the skip, so skip the test.
-  pkgs <- c("dplyr", "tidyr", "tibble")
-  loaded <- vapply(pkgs, isNamespaceLoaded, logical(1))
-  skip_if(
-    all(loaded),
-    "all of dplyr/tidyr/tibble are loaded; cannot hit `next`"
-  )
-
-  # A verb that is neither curated nor a real data-first function:
-  # every loaded namespace introspects (and rejects) it, every
-  # unloaded namespace is skipped via `next`, and the result is FALSE.
+test_that("varlist_is_data_first() reads the loaded namespaces only in the slow path", {
+  # A verb that is neither curated nor a real data-first function: each
+  # of dplyr, tidyr and tibble that is already loaded introspects (and
+  # rejects) it, none is loaded for the check, and the result is FALSE.
+  before <- loadedNamespaces()
   expect_false("zzz_unknown_cov_verb" %in% varlist_data_first_calls())
   expect_false(varlist_is_data_first("zzz_unknown_cov_verb"))
+  expect_setequal(loadedNamespaces(), before)
 })

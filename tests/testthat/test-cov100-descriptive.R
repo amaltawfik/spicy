@@ -228,65 +228,16 @@ test_that("export_continuous_lm_table renders a note without the Note. prefix as
   expect_true(grepl(note, html, fixed = TRUE))
 })
 
-# ---- varlist-title.R line 171: skip not-loaded namespaces in verb probe ----
+# ---- varlist-title.R: the verb probe reads the loaded namespaces only -------
 
-test_that("varlist_is_data_first skips not-loaded namespaces and rejects unknown verbs", {
+test_that("varlist_is_data_first rejects unknown verbs and loads no namespace", {
   # Curated fast path stays intact.
   expect_true(spicy:::varlist_is_data_first("count"))
 
-  probes <- c("dplyr", "tidyr", "tibble")
-  # The introspection loop only `next`s over a namespace that is not
-  # loaded; free tidyr up (dplyr/tibble are pinned by spicy's own import
-  # chain via labelled/haven). Suggests packages loaded earlier in the
-  # suite (e.g. officer imports tidyr) may hold it, so unload those
-  # importers first; everything unloaded is reloaded at the end.
-  unload_with_users <- function(pkg, depth = 3L) {
-    if (!isNamespaceLoaded(pkg)) {
-      return(TRUE)
-    }
-    if (depth <= 0L) {
-      return(FALSE)
-    }
-    ok <- tryCatch(
-      {
-        unloadNamespace(pkg)
-        TRUE
-      },
-      error = function(e) FALSE
-    )
-    if (ok) {
-      return(TRUE)
-    }
-    users <- Filter(
-      function(p) {
-        imp <- tryCatch(getNamespaceImports(p), error = function(e) NULL)
-        !is.null(imp) && pkg %in% names(imp)
-      },
-      loadedNamespaces()
-    )
-    for (u in users) {
-      unload_with_users(u, depth - 1L)
-    }
-    tryCatch(
-      {
-        unloadNamespace(pkg)
-        TRUE
-      },
-      error = function(e) FALSE
-    )
-  }
-  unloaded <- character()
-  if (all(vapply(probes, isNamespaceLoaded, logical(1)))) {
-    before <- loadedNamespaces()
-    unload_with_users("tidyr")
-    unloaded <- setdiff(before, loadedNamespaces())
-  }
-  skip_if(
-    all(vapply(probes, isNamespaceLoaded, logical(1))),
-    "all probe namespaces loaded and none can be unloaded"
-  )
+  # The introspection loop runs over those of dplyr, tidyr and tibble
+  # that are already loaded: an unknown verb is rejected and no
+  # namespace is loaded for the check.
+  before <- loadedNamespaces()
   expect_false(spicy:::varlist_is_data_first("no_such_data_verb_spicy"))
-  for (pkg in unloaded) {
-    requireNamespace(pkg, quietly = TRUE)
-  }
+  expect_setequal(loadedNamespaces(), before)
 })

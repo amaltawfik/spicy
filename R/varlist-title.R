@@ -211,17 +211,14 @@ varlist_data_first_calls <- function() {
 # catches future or rarely-used verbs (any function whose first
 # formal is `data` / `.data` / `.tbl` / `tbl`) without requiring
 # code changes here. We never force-load a package just for this
-# check (`isNamespaceLoaded()` short-circuit), so users who don't
-# touch the tidyverse pay zero cost.
+# check (only the namespaces already loaded are read), so users who
+# don't touch the tidyverse pay zero cost.
 varlist_is_data_first <- function(call_name) {
   if (call_name %in% varlist_data_first_calls()) {
     return(TRUE)
   }
 
-  for (pkg in c("dplyr", "tidyr", "tibble")) {
-    if (!isNamespaceLoaded(pkg)) {
-      next
-    }
+  for (pkg in intersect(c("dplyr", "tidyr", "tibble"), loadedNamespaces())) {
     f <- tryCatch(
       getExportedValue(asNamespace(pkg), call_name),
       error = function(e) NULL
