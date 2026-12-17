@@ -2337,6 +2337,20 @@ extract_ame_glm <- function(
         fit_ame <- marginaleffects::set_modeldata(fit, d_plm)
       }
     }
+    # An lme or gls: insight evaluates the call's `data` from the
+    # workspace, where an object of the same name may stand for the data of
+    # a fit made inside a function, and it does not apply a `subset`
+    # written as `~ expr`. The rows of the fit (.nlme_get_data()) are
+    # attached instead.
+    if (
+      inherits(fit, c("lme", "gls")) &&
+        utils::packageVersion("marginaleffects") >= "1.0.0"
+    ) {
+      d_nlme <- .nlme_get_data(fit)
+      if (is.data.frame(d_nlme)) {
+        fit_ame <- marginaleffects::set_modeldata(fit, d_nlme)
+      }
+    }
     # NULL (marginaleffects' own data) but for a fixest fit whose i()
     # factors take another reference than their first level.
     newdata <- if (inherits(fit, "fixest")) .fixest_ame_newdata(fit)

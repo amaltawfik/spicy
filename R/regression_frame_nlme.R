@@ -1171,29 +1171,126 @@ as_regression_frame.gls <- function(
 }
 
 
-# The data of an lme or gls. nlme::getData() evaluates the call's `data`
-# from its own frame, so it fails for a gls (or an lme fitted with
-# keep.data = FALSE) whose data exists only where the fit was made, as
-# inside a function. The terms keep the environment of that formula:
-# evaluate `data` there, and let getData() apply na.action and subset.
-# NULL when the data cannot be found. Every reader of the data of an lme
-# or gls goes through it (coefficient rows, R2, re_test, partial tests,
-# AME, standardization, the cluster-robust check).
+# The rows of an lme or gls, in the order of the fit. NULL when the data
+# cannot be found. Every reader of the data of an lme or gls goes through
+# it (coefficient rows, R2, re_test, partial tests, AME, standardization,
+# the cluster-robust check).
+#
+# The rows are read in the fit, never recomputed: an lme keeps the names
+# of the rows it used in rownames(fit$fitted), a gls in names(fit$fitted),
+# whatever `subset`, `na.action` or `keep.data`. nlme::getData() is not
+# used: it drops the positions of `na.action` from the whole data and only
+# then applies `subset`, while those positions count in the frame `subset`
+# has already restricted, so it returns rows the model did not use (nlme
+# 3.1-173), and with na.exclude it drops nothing.
 .nlme_get_data <- function(fit) {
-  # A call with `data = data` can make getData() find utils::data().
-  d <- tryCatch(nlme::getData(fit), error = function(e) NULL)
-  if (is.data.frame(d)) {
-    return(d)
+  used <- if (inherits(fit, "lme")) rownames(fit$fitted) else names(fit$fitted)
+  if (is.null(used)) {
+    return(NULL) # nocov (nlme fits always name their fitted values)
   }
-  env <- environment(fit$terms)
-  if (is.null(env) || is.null(fit$call$data)) {
-    return(NULL)
+  for (cand in .nlme_call_data(fit)) {
+    idx <- match(used, rownames(cand$data))
+    if (anyNA(idx)) {
+      next
+    }
+    # A fit on every row of its data, in their order, reads the data as
+    # they are, with their attributes.
+    rows <- if (identical(idx, seq_len(nrow(cand$data)))) {
+      cand$data
+    } else {
+      cand$data[idx, , drop = FALSE]
+    }
+    # Indexing drops the label of a plain column: give it back.
+    for (nm in names(rows)) {
+      lab <- attr(cand$data[[nm]], "label", exact = TRUE)
+      if (!is.null(lab) && is.null(attr(rows[[nm]], "label", exact = TRUE))) {
+        attr(rows[[nm]], "label") <- lab
+      }
+    }
+    if (cand$kept || .nlme_rows_match_fit(fit, rows)) {
+      return(rows)
+    }
   }
-  fit$data <- tryCatch(eval(fit$call$data, env), error = function(e) NULL)
-  if (!is.data.frame(fit$data)) {
-    return(NULL)
+  NULL
+}
+
+# The candidates for the data of the call of an lme or gls, in this order:
+# the copy an lme keeps (keep.data = TRUE), `data` evaluated in the
+# environment of the formula (where the fit was made, inside a function
+# too), then from nlme's namespace and the search path, as
+# nlme::getData() does. A list of list(data, kept).
+.nlme_call_data <- function(fit) {
+  out <- list()
+  if (is.data.frame(fit$data)) {
+    out[[1L]] <- list(data = fit$data, kept = TRUE)
   }
-  tryCatch(nlme::getData(fit), error = function(e) NULL)
+  expr <- fit$call$data
+  if (is.null(expr)) {
+    return(out)
+  }
+  # A call with `data = data` finds utils::data() from the namespace.
+  for (env in list(environment(fit$terms), asNamespace("nlme"))) {
+    if (is.null(env)) {
+      next # nocov (nlme fits always carry their terms)
+    }
+    d <- tryCatch(eval(expr, env), error = function(e) NULL)
+    if (is.data.frame(d)) {
+      out[[length(out) + 1L]] <- list(data = d, kept = FALSE)
+    }
+  }
+  out
+}
+
+# Are the rows of an evaluated candidate those of the fit? The response
+# evaluated on them must equal the response the fit holds (fitted plus
+# residuals), and the fixed part predicted on them must equal the fitted
+# values at level 0 (a predictor changed since the fit). A covariate read
+# only by the variance function or the correlation is not checked.
+.nlme_rows_match_fit <- function(fit, rows) {
+  if (inherits(fit, "lme")) {
+    y_fit <- fit$fitted[, 1L] + fit$residuals[, 1L]
+    fixed_fit <- fit$fitted[, 1L]
+  } else {
+    y_fit <- as.numeric(fit$fitted) + as.numeric(fit$residuals)
+    fixed_fit <- as.numeric(fit$fitted)
+  }
+  form <- stats::formula(fit)
+  y <- tryCatch(
+    eval(form[[2L]], rows, environment(form)),
+    error = function(e) NULL
+  )
+  if (
+    !is.numeric(y) ||
+      !isTRUE(all.equal(
+        as.numeric(y),
+        as.numeric(y_fit),
+        tolerance = 1e-8,
+        check.attributes = FALSE
+      ))
+  ) {
+    return(FALSE)
+  }
+  pred <- tryCatch(
+    if (inherits(fit, "lme")) {
+      stats::predict(fit, newdata = rows, level = 0)
+    } else {
+      stats::predict(fit, newdata = rows)
+    },
+    error = function(e) NULL
+  )
+  # A prediction that cannot be computed keeps the rows when every
+  # variable of the formula is still one of their columns: their names
+  # and their response already match the fit. A variable that is gone is
+  # data that changed.
+  if (is.null(pred)) {
+    return(all(all.vars(form) %in% names(rows)))
+  }
+  isTRUE(all.equal(
+    as.numeric(pred),
+    as.numeric(fixed_fit),
+    tolerance = 1e-6,
+    check.attributes = FALSE
+  ))
 }
 
 

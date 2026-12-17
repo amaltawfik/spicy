@@ -214,7 +214,11 @@
 #'     `"pseudo"` fall back to `"refit"` with a `spicy_fallback` warning.
 #'     The \eqn{\beta}{beta} rows take the reference distribution of their B
 #'     rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
-#'     `vcov` is applied to the refit too. A formula with an inline
+#'     `vcov` is applied to the refit too. The variables of the fixed and
+#'     random formulas are z-scored on the rows of the model. For `lme`, the
+#'     covariates of `weights` and `correlation` keep their raw values, and a
+#'     variance function of the fitted values (`varPower()` without `form`)
+#'     has no standardized refit. A formula with an inline
 #'     transform (`log(x)`, `poly()`) cannot be refitted: the
 #'     \eqn{\beta}{beta} rows are left out, with a warning; build the
 #'     transformed column in `data` before fitting. Refused for `glmmTMB`

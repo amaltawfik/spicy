@@ -691,10 +691,19 @@ extract_beta_rows <- function(
 # share of variance.
 #
 # Returns a list(coefs_beta = data.frame, used_method = "refit") or NULL
-# when the refit fails (e.g. formula contains an inline function call
-# that can't re-evaluate on z-scored data). Under a robust `vcov_type`
-# the refit gets the same estimator as the coefficient rows, as in the
-# lm refit path.
+# when the refit cannot be built; before returning NULL it signals the
+# reason as a `spicy_refit_declined` condition (.refit_declined()), which
+# .attach_beta_to_frame_coefs() turns into its warning. Under a robust
+# `vcov_type` the refit gets the same estimator as the coefficient rows,
+# as in the lm refit path.
+#
+# An lme is refitted as the same model in standardized units: the numeric
+# variables of its fixed and random formulas are z-scored, on the rows of
+# the model (.nlme_get_data()), and nothing else. A covariate of the
+# variance function or of the correlation keeps its raw values (a raw
+# copy when the mean model z-scores it), `weights` and `correlation` are
+# evaluated once where the model was fitted and passed by value, and
+# `subset` is dropped, the rows being already those of the model.
 .compute_beta_rows_for_mixed <- function(
   fit,
   ci_level = 0.95,
@@ -713,7 +722,7 @@ extract_beta_rows <- function(
     error = function(e) NULL
   )
   if (is.null(data)) {
-    return(NULL) # the data of the fit cannot be found
+    return(.refit_declined("data")) # the data of the fit cannot be found
   }
 
   # Identify the response variable -- non-Gaussian families (binomial,
@@ -728,9 +737,16 @@ extract_beta_rows <- function(
   )[1L]
   y_sd <- 1 # divides an `offset =` argument when the response is z-scored
 
+  # The model frame of lme4 and glmmTMB holds the variables of the model
+  # only. The data of an lme hold every column: z-score those of its mean
+  # model alone.
+  z_vars <- if (inherits(fit, "lme")) .lme_mean_vars(fit) else names(data)
+  raw_data <- data
+  z_done <- character(0)
   for (nm in names(data)) {
     if (
-      !is.numeric(data[[nm]]) ||
+      !(nm %in% z_vars) ||
+        !is.numeric(data[[nm]]) ||
         !is.null(dim(data[[nm]])) ||
         startsWith(nm, "(")
     ) {
@@ -742,6 +758,7 @@ extract_beta_rows <- function(
     sd_x <- stats::sd(data[[nm]], na.rm = TRUE)
     if (is.finite(sd_x) && sd_x > 0) {
       data[[nm]] <- as.numeric(scale(data[[nm]]))
+      z_done <- c(z_done, nm)
       if (identical(nm, response_var)) {
         y_sd <- sd_x
       }
@@ -758,8 +775,25 @@ extract_beta_rows <- function(
       error = function(e) NULL
     )
     if (is.null(vars) || !all(vapply(vars, is.symbol, logical(1)))) {
-      return(NULL)
+      return(.refit_declined("inline"))
     }
+  }
+
+  # The arguments of an lme by value, the covariates of its variance and
+  # correlation structures on the raw scale.
+  lme_structs <- NULL
+  if (inherits(fit, "lme")) {
+    lme_structs <- .lme_refit_structures(
+      fit,
+      data,
+      raw_data,
+      z_done,
+      fallback_env = parent.frame()
+    )
+    if (!is.null(lme_structs$reason)) {
+      return(.refit_declined(lme_structs$reason, lme_structs$detail))
+    }
+    data <- lme_structs$data
   }
 
   # Engine-specific refit, manually requalified so the call works in
@@ -772,6 +806,7 @@ extract_beta_rows <- function(
   # the *evaluated* terms, and an intact formula environment lets an
   # inline transform silently re-evaluate against the caller's raw
   # unscaled vectors instead of erroring into the warned fallback.
+  engine_error <- NULL
   fit_std <- tryCatch(
     {
       call_copy <- stats::getCall(fit)
@@ -800,7 +835,14 @@ extract_beta_rows <- function(
         # nocov end
       }
       call_copy$data <- data
-      if (!inherits(fit, "lme")) {
+      if (inherits(fit, "lme")) {
+        # The rows are those of the model already: `subset` would be
+        # applied a second time, on z-scored columns.
+        call_copy$subset <- NULL
+        for (arg in names(lme_structs$args)) {
+          call_copy[arg] <- list(lme_structs$args[[arg]])
+        }
+      } else {
         # The model frame already holds the rows, the weights and the
         # `offset =` argument of the fit: `subset` and the `weights` and
         # `offset` expressions would be evaluated on it, where their
@@ -817,10 +859,14 @@ extract_beta_rows <- function(
         envir = parent.frame()
       )))
     },
-    error = function(e) NULL
+    error = function(e) {
+      engine_error <<- conditionMessage(e)
+      NULL
+    }
   )
   if (is.null(fit_std)) {
-    return(NULL)
+    reason <- if (.mixed_formula_has_call(fit)) "inline" else "engine"
+    return(.refit_declined(reason, engine_error))
   }
 
   # Extract fixef + vcov from the refitted model (engine-aware), then
@@ -910,6 +956,212 @@ extract_beta_rows <- function(
 }
 
 
+# Why the refit of a mixed model was not built: signalled before
+# .compute_beta_rows_for_mixed() returns NULL, as a condition no one has to
+# catch, so that the function keeps its NULL and the caller can say the
+# cause. `reason` is one of "data", "inline", "fitted", "object",
+# "structure", "engine"; `detail` is the argument or the error message.
+.refit_declined <- function(reason, detail = NULL) {
+  signalCondition(structure(
+    class = c("spicy_refit_declined", "condition"),
+    list(message = reason, call = NULL, reason = reason, detail = detail)
+  ))
+  NULL
+}
+
+# Does the formula of a mixed model call a function other than the
+# operators of a formula (`log(x)`, `I(x^2)`, `offset(z)`, `poly(x, 2)`)?
+# The random part of an lme is read from its random structure.
+.mixed_formula_has_call <- function(fit) {
+  ops <- c("~", "+", "-", "*", "/", ":", "^", "|", "||", "(", "%in%")
+  forms <- tryCatch(
+    if (inherits(fit, "lme")) {
+      c(
+        list(stats::formula(fit)),
+        unlist(list(stats::formula(fit$modelStruct$reStruct)))
+      )
+    } else {
+      list(stats::formula(fit))
+    },
+    error = function(e) list()
+  )
+  calls <- function(x) {
+    if (!is.call(x)) {
+      return(character(0))
+    }
+    head <- as.character(x[[1L]])[1L]
+    c(head, unlist(lapply(as.list(x)[-1L], calls)))
+  }
+  any(!unlist(lapply(forms, calls)) %in% ops)
+}
+
+# The variables of the mean model of an lme: those of its fixed formula
+# and of the formulas of its random effects (not the grouping factors).
+.lme_mean_vars <- function(fit) {
+  rnd <- rapply(
+    list(stats::formula(fit$modelStruct$reStruct)),
+    all.vars,
+    how = "unlist"
+  )
+  unique(c(all.vars(stats::formula(fit)), unname(rnd)))
+}
+
+# The arguments of the call of an lme for its standardized refit, but
+# `fixed`, `data` and `subset`. Each is evaluated once where the model was
+# fitted (the environment of its formula, then `fallback_env`), so an
+# object made inside a function (`weights = vf`, `na.action = f`) is
+# found, and is passed by value. A covariate of the formula of `weights`
+# or `correlation` that the mean model z-scores is pointed at a raw copy
+# added to `data`, so the structure is the one of the fit. A variance
+# function of the fitted values has no counterpart on a z-scored
+# response, and a structure whose formula cannot be read could read a
+# z-scored column: both decline. Returns list(args, data) or
+# list(reason, detail).
+.lme_refit_structures <- function(fit, data, raw_data, z_cols, fallback_env) {
+  env <- environment(stats::formula(fit)) %||% fallback_env
+  raw_names <- character(0)
+  args <- list()
+  call_args <- setdiff(names(fit$call)[-1L], c("", "fixed", "data", "subset"))
+  for (arg in call_args) {
+    expr <- fit$call[[arg]]
+    value <- tryCatch(eval(expr, env), error = function(e) {
+      tryCatch(eval(expr, fallback_env), error = function(e2) e)
+    })
+    if (inherits(value, "error")) {
+      return(list(
+        reason = "object",
+        detail = c(arg, conditionMessage(value))
+      ))
+    }
+    if (is.null(value) || !(arg %in% c("weights", "correlation"))) {
+      args[arg] <- list(value)
+      next
+    }
+    out <- .nlme_struct_raw(value, z_cols, raw_names, names(data))
+    if (!is.null(out$reason)) {
+      return(list(reason = out$reason, detail = c(arg, out$detail)))
+    }
+    for (v in setdiff(names(out$raw_names), names(raw_names))) {
+      data[[out$raw_names[[v]]]] <- raw_data[[v]]
+    }
+    raw_names <- out$raw_names
+    args[[arg]] <- out$value
+  }
+  list(args = args, data = data)
+}
+
+# One variance function, correlation structure or one-sided `weights`
+# formula, its formula rewritten so that every variable of `z_cols` reads
+# a raw copy instead. `raw_names` maps a variable to the name of its copy
+# (chosen by .unused_column_name() against `columns`, those of the data,
+# and the copies already made). The components of a varComb are rewritten one by one.
+.nlme_struct_raw <- function(value, z_cols, raw_names, columns) {
+  if (inherits(value, "varComb")) {
+    for (k in seq_along(value)) {
+      out <- .nlme_struct_raw(value[[k]], z_cols, raw_names, columns)
+      if (!is.null(out$reason)) {
+        return(out)
+      }
+      value[[k]] <- out$value
+      raw_names <- out$raw_names
+    }
+    return(list(value = value, raw_names = raw_names))
+  }
+  form <- if (inherits(value, "formula")) {
+    value
+  } else if (inherits(value, c("varFunc", "corStruct"))) {
+    attr(value, "formula")
+  }
+  if (!inherits(form, "formula")) {
+    return(list(reason = "structure", detail = class(value)[1L]))
+  }
+  if (any(c("fitted", "resid", "residuals", ".") %in% all.names(form))) {
+    return(list(reason = "fitted", detail = class(value)[1L]))
+  }
+  vars <- intersect(all.vars(form), z_cols)
+  if (!length(vars)) {
+    return(list(value = value, raw_names = raw_names))
+  }
+  taken <- c(columns, unname(raw_names))
+  for (v in setdiff(vars, names(raw_names))) {
+    raw_names[[v]] <- .unused_column_name(paste0(v, "_raw"), taken)
+    taken <- c(taken, raw_names[[v]])
+  }
+  swap <- function(x) {
+    if (is.symbol(x) && as.character(x) %in% vars) {
+      return(as.name(raw_names[[as.character(x)]]))
+    }
+    if (is.call(x) && length(x) > 1L) {
+      for (i in 2:length(x)) {
+        x[[i]] <- swap(x[[i]])
+      }
+    }
+    x
+  }
+  form[[length(form)]] <- swap(form[[length(form)]])
+  if (inherits(value, "formula")) {
+    value <- form
+  } else {
+    attr(value, "formula") <- form
+  }
+  list(value = value, raw_names = raw_names)
+}
+
+# The lines of the warning that says why the standardized refit was not
+# built: the reason signalled by .compute_beta_rows_for_mixed().
+.refit_declined_lines <- function(reason, formula_offset) {
+  detail <- reason$detail
+  switch(
+    reason$reason %||% "",
+    inline = c(
+      "i" = paste0(
+        "Formulas with inline function calls (`log(x)`, `poly(x, 2)`, ",
+        "...) cannot be re-evaluated on z-scored data. Pre-build the ",
+        "transformed column in `data` before fitting."
+      ),
+      "i" = if (formula_offset) {
+        paste0(
+          "An offset written in the formula is not re-evaluated either: ",
+          "give it through the `offset` argument of the fitting function."
+        )
+      }
+    ),
+    fitted = c(
+      "i" = sprintf(
+        paste0(
+          "The variance function (`%s`) depends on the fitted values ",
+          "(`fitted(.)`, the default of `varPower()` without `form`): it ",
+          "has no counterpart on a z-scored response."
+        ),
+        detail[2L]
+      )
+    ),
+    object = c(
+      "i" = sprintf(
+        "The `%s` argument of the call cannot be evaluated: %s",
+        detail[1L],
+        detail[2L]
+      )
+    ),
+    structure = c(
+      "i" = sprintf(
+        paste0(
+          "The `%s` argument (class `%s`) does not give the formula of ",
+          "its covariates, so they cannot be kept on their raw scale."
+        ),
+        detail[1L],
+        detail[2L]
+      )
+    ),
+    data = c("i" = "The data of the fit cannot be found."),
+    engine = if (length(detail)) {
+      c("i" = paste0("The refit stopped with: ", detail[1L]))
+    },
+    NULL
+  )
+}
+
+
 # Attach standardized beta rows to a frame's coefs when `standardized
 # != "none"`. No-op otherwise (no token requested OR no compatible
 # engine). All four mixed-effects methods (lmer / glmer / glmmTMB /
@@ -946,11 +1198,15 @@ extract_beta_rows <- function(
       class = "spicy_fallback"
     )
   }
-  res <- .compute_beta_rows_for_mixed(
-    fit,
-    ci_level = ci_level,
-    vcov_type = vcov_type,
-    cluster = cluster
+  reason <- NULL
+  res <- withCallingHandlers(
+    .compute_beta_rows_for_mixed(
+      fit,
+      ci_level = ci_level,
+      vcov_type = vcov_type,
+      cluster = cluster
+    ),
+    spicy_refit_declined = function(cnd) reason <<- cnd
   )
   if (is.null(res)) {
     # An offset() term of the formula is one of these calls, and a column
@@ -965,17 +1221,7 @@ extract_beta_rows <- function(
           "Standardized coefficients unavailable: the refit on ",
           "z-scored data could not be built for this fit."
         ),
-        "i" = paste0(
-          "Formulas with inline function calls (`log(x)`, `poly(x, 2)`, ",
-          "...) cannot be re-evaluated on z-scored data. Pre-build the ",
-          "transformed column in `data` before fitting."
-        ),
-        "i" = if (formula_offset) {
-          paste0(
-            "An offset written in the formula is not re-evaluated either: ",
-            "give it through the `offset` argument of the fitting function."
-          )
-        },
+        .refit_declined_lines(reason, formula_offset),
         "i" = "The table shows unstandardized coefficients only."
       ),
       class = "spicy_fallback"

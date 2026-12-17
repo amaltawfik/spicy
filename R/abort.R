@@ -927,6 +927,20 @@ resolve_cluster <- function(
 #                    the error message.
 #   tried_original : whether we needed to fall back to fit$call$data.
 cluster_lookup_data <- function(fit, vars) {
+  # model.frame() of an lme or gls is its model structure, not data: the
+  # rows of the model come from .nlme_get_data(), `subset` and the NA
+  # handling applied.
+  if (inherits(fit, c("lme", "gls"))) {
+    d <- .nlme_get_data(fit)
+    if (!is.null(d)) {
+      return(list(
+        df = d,
+        missing = setdiff(vars, names(d)),
+        available = names(d),
+        tried_original = TRUE
+      ))
+    }
+  }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (!is.null(mf) && all(vars %in% names(mf))) {
     return(list(

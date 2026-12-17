@@ -4172,7 +4172,8 @@ table_regression <- function(
   }
 
   # An lme or gls whose data cannot be found (fitted without `data`, or
-  # that object no longer exists where the model was fitted): what is
+  # that object no longer exists where the model was fitted, or no longer
+  # holds the rows of the fit, .nlme_get_data()): what is
   # computed from the data is left out, once per table.
   no_data <- vapply(
     frames,
@@ -4184,7 +4185,7 @@ table_regression <- function(
     msg <- function(it) {
       c(
         sprintf(
-          "The data of %s cannot be found: the call has no `data`, or that object no longer exists where the model was fitted.",
+          "The data of %s cannot be found: the call has no `data`, or that object has changed or no longer exists where the model was fitted.",
           paste(it$names, collapse = ", ")
         ),
         "i" = paste0(

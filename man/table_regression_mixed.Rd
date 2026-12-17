@@ -243,7 +243,11 @@ decomposition across levels. \code{"posthoc"}, \code{"basic"}, \code{"smart"} an
 \code{"pseudo"} fall back to \code{"refit"} with a \code{spicy_fallback} warning.
 The \eqn{\beta}{beta} rows take the reference distribution of their B
 rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
-\code{vcov} is applied to the refit too. A formula with an inline
+\code{vcov} is applied to the refit too. The variables of the fixed and
+random formulas are z-scored on the rows of the model. For \code{lme}, the
+covariates of \code{weights} and \code{correlation} keep their raw values, and a
+variance function of the fitted values (\code{varPower()} without \code{form})
+has no standardized refit. A formula with an inline
 transform (\code{log(x)}, \code{poly()}) cannot be refitted: the
 \eqn{\beta}{beta} rows are left out, with a warning; build the
 transformed column in \code{data} before fitting. Refused for \code{glmmTMB}
