@@ -203,6 +203,12 @@ if (isNamespaceLoaded("formula.tools")) {
   glmmTMB_hurdle = .cf(
     "glmmTMB",
     function(d) {
+      # A group effect on the positive counts. Without one the random
+      # intercept is singular, and the Nakagawa R^2 of a singular
+      # hurdle fit depends on the version of insight (a marginal value
+      # before 1.8.0, none from 1.8.0): the refusals of the sweeps
+      # would change with it.
+      d$zcnt <- d$zcnt * (1L + (as.integer(d$g) > 3L))
       glmmTMB::glmmTMB(
         zcnt ~ x + (1 | g),
         d,
