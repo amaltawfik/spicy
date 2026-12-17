@@ -7,13 +7,18 @@
 \code{\link[=table_regression]{table_regression()}} reads the fits of \code{estimatr::lm_robust()} and
 \code{estimatr::iv_robust()}, the instrumental-variable and censored models
 of \code{AER::ivreg()} and \code{AER::tobit()}, the quantile regressions of
-\code{quantreg::rq()}, and the fixed-effects estimators of \code{fixest}
-(\code{feols()}, \code{feglm()}, \code{fepois()}, \code{femlm()}, \code{fenegbin()}). The
+\code{quantreg::rq()}, the fixed-effects estimators of \code{fixest}
+(\code{feols()}, \code{feglm()}, \code{fepois()}, \code{femlm()}, \code{fenegbin()}), and the
+linear panel models of \code{plm::plm()} (see \emph{Panel models (plm)}). The
 \code{estimatr} and \code{fixest} fits carry the variance they were computed
 with, and the table reports it unchanged. \code{quantreg::rq()} has an
 estimator family of its own, chosen through \code{vcov}. Absorbed fixed
 effects render as a \verb{Fixed effects:} block at the top of the fit
 statistics.
+
+The estimators that resist outlying observations, \code{MASS::rlm()},
+\code{robustbase::lmrob()} and \code{robustbase::glmrob()}, are linear and
+generalized linear models: they are documented on \code{\link[=table_regression]{table_regression()}}.
 }
 \section{Usage}{
 
@@ -41,6 +46,7 @@ models are listed below.
    \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
    \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
+   \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) \cr
 }
 
 
@@ -90,7 +96,9 @@ block is on by default (\code{"fixed_effects"} in \code{show_fit_stats}).
 \item{\code{vcov}, \code{cluster}}{\code{estimatr} and \code{fixest}: \code{"classical"}
 only, the variance the fit carries. \code{ivreg}: \code{"classical"},
 \code{"HC0"}, \code{"HC1"}, \code{"CR0"}-\code{"CR3"} and \code{"CR1S"}. \code{tobit}: \code{"classical"} and \code{"CR1"}, as for
-\code{survreg}. \code{rq}: its own estimator family. See \emph{Standard errors,
+\code{survreg}. \code{rq}: its own estimator family. \code{plm}: \code{"classical"},
+\code{"CR0"}-\code{"CR3"} and \code{"CR1S"}, clustered on the individuals without
+\code{cluster}; see \emph{Panel models (plm)}. See \emph{Standard errors,
 degrees of freedom and intervals}.}
 \item{\code{show_fit_stats}}{The defaults of each class, and the
 \code{"fixed_effects"}, \code{"within_r2"} and \code{"n_groups"} tokens; see \emph{Fit
@@ -162,7 +170,8 @@ standard errors: Stata's variance has no small-sample factor, so they
 are those of \code{AER::ivreg()} times
 \eqn{\sqrt{(N-k)/N}}{sqrt((N - k) / N)}. An estimatr fit with
 \code{clusters} takes \code{df = "clusters"}, \code{G - 1} on its own clusters; \code{rlm}
-takes \code{Inf} or a number only, and \code{rq} refuses \code{df} under
+and \code{glmrob} take \code{Inf} or a number only, \code{lmrob} also \code{"residual"},
+and \code{rq} refuses \code{df} under
 \code{vcov = "rank"}.
 
 \strong{\code{AER::tobit}.} A \code{tobit} fit is a \code{survreg} model, and takes the
@@ -213,6 +222,66 @@ are refused when no model of the table absorbs fixed effects, a
 \code{fixest} fit without \verb{| fe} included. \code{"within_r2"} is refused too when
 no model of the table has a value for it (an IV \code{feols()}, a GLM-family
 \code{fixest} fit).
+}
+
+\section{Panel models (plm)}{
+
+\code{plm::plm()} fits with \code{model = "pooling"}, \code{"within"} (individual,
+time or two-way effects), \code{"random"} (\code{random.method} \code{"swar"}, the
+default, \code{"amemiya"}, \code{"walhus"} or \code{"nerlove"}), \code{"fd"} and
+\code{"between"}, with or without instruments in a two-part formula
+(\code{y ~ x | z}; \code{inst.method = "bvk"} or \code{"baltagi"}).
+\itemize{
+\item The tests are those of \code{summary.plm()}: t on the residual df
+for the least-squares estimators, z for a random-effects model and
+for any model with instruments.
+\item A within model has no constant, and its effects render in the
+\verb{Fixed effects:} block, on the rows of a \code{fixest} column. A
+random-effects model shows its variance components in a \verb{Random effects:} block, without standard errors (they are
+method-of-moments estimates), and the ICC, Stata's rho. The note
+names the method. Stata's default \verb{xtreg, re} estimates the
+variance of the individual effects otherwise in an unbalanced
+panel: the two agree in a balanced panel only.
+\item \code{n} counts the observations, the between model included, and
+\code{"n_groups"} (a default) the individuals and periods of the
+effects.
+\item The R-squared of each model is the one Stata prints: that of
+the regression fitted for pooled, first-difference and between
+models, \code{"within_r2"} for a within model, \code{"overall_r2"} for a
+random-effects model. \code{"within_r2"}, \code{"between_r2"} and
+\code{"overall_r2"} are Stata's three R-squared of a within,
+random-effects or between model, and \code{"r2"} of a within model is
+that of the model with the fixed effects as dummies, as fixest's.
+A random-effects or instrumented model has no \code{"r2"}, a within
+model no \code{"adj_r2"}.
+\item \code{"CR0"} is the Arellano sandwich, \code{"CR1"} scales it by
+\eqn{G/(G-1)}{G/(G-1)}, and \code{"CR1S"} by
+\eqn{G/(G-1) \cdot (N-1)/(N-K)}{G/(G-1) (N-1)/(N-K)}, \code{K} counted
+as Stata's \verb{xtreg, fe vce(cluster)} and fixest's default count it:
+the constant Stata reports, and the effects not nested in the
+clusters. \code{"CR2"} and \code{"CR3"} are those of clubSandwich. The
+least-squares estimators test on \code{t(G - 1)} under \code{"CR1S"} and on
+Satterthwaite's df under the others. \code{cluster} takes the index
+variables, a variable the individuals are nested in, or a vector
+on the rows of the data.
+\item A regressor the transformation removes (constant within an
+individual for a within or first-difference model) is shown with a
+dash and named in the note, with a warning. A first-difference
+model on a panel with gaps in time is said to difference across
+the gaps.
+\item The AME uses the variance matrix of the table, and is refused
+for a model with instruments.
+}
+Refused, each by name: \code{"HC0"}-\code{"HC5"} (the heteroskedasticity-robust
+variance of a panel is the cluster-robust variance by individual;
+use \code{"CR1S"}), \code{"bootstrap"} and \code{"jackknife"}, any robust variance of
+a between model or of a model with random individual and time
+effects, \code{"CR2"} and \code{"CR3"} and clusters other than the index for a
+model with instruments, clustering on two variables, \code{re_test},
+\code{re_ci = "profile"}, \code{standardized}, \code{nested = TRUE}, weighted fits,
+Hausman-Taylor models, \code{plm::pldv()}, nested effects, three-part
+formulas, and the other estimators of plm (\code{pgmm()}, \code{pvcm()},
+\code{pggls()}, \code{pcce()}, \code{pmg()}).
 }
 
 \section{What is refused, and why}{

@@ -8,6 +8,8 @@ AME's
 AMEs
 APA
 APA's
+Arellano
+Arora
 ASA's
 ASE
 AStA
@@ -19,6 +21,7 @@ Angrist
 Arel
 BARG
 BFMI
+Bianco
 BIPM
 BIPM's
 BMC
@@ -102,6 +105,8 @@ Erlbaum
 Ervin
 Excel's
 Exponentiate
+fd
+Feser
 FLAC
 FLIC
 Fagerland
@@ -177,6 +182,7 @@ Kleiber
 Kliegl
 Koenker
 Kolesár
+Koller
 Korn
 Kraay
 Kristensen
@@ -212,6 +218,7 @@ Lydersen
 Lüdecke
 MASS's
 MCAR
+mclogit
 MCSE
 MEM
 MKL
@@ -229,6 +236,7 @@ Mdn
 Menard
 Menard's
 Mize
+mmrm
 Modèle
 Modélisation
 Moerbeek
@@ -263,6 +271,7 @@ ORCID
 ORs
 Olejnik
 Olkin
+plm
 PLoS
 PMLE
 POSIXct
@@ -292,8 +301,10 @@ QJE
 QMLE
 Quasipoisson
 Quenouille
+Renaud
 RLRT
 RMST
+robustbase
 ROR
 RStudio
 RTF
@@ -311,6 +322,7 @@ Royston
 Ruppert
 Régression
 SAMPL
+Satterthwaite's
 SDs
 SES
 SEs
@@ -338,12 +350,14 @@ Snijders
 Somers
 Souza
 Springer
+Stahel
 Stata
 Stata's
 StataCorp
 Steiger
 Stram
 Sturdivant
+Swamy
 Système
 TSL
 TSV
@@ -376,6 +390,7 @@ Venables
 Verbeke
 Vuong
 WAIC
+WBY
 WLS
 Wasserstein
 Watanabe
@@ -387,6 +402,7 @@ Wulff
 Yajima
 Yan
 Yao
+Yohai
 ZIP's
 Zarembka
 Zeger

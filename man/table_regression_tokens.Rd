@@ -271,6 +271,11 @@ binomial models only), \code{"pseudo_r2_mcfadden"} (McFadden 1974),
 binomial). What each one computes, and which a family shows by
 default, is in \emph{R-squared of glm and categorical models} in
 \code{\link[=table_regression]{table_regression()}}.
+\item Robust \eqn{R^2}{R^2} of an MM-estimator
+(\code{robustbase::lmrob} only, in its default): \code{"r2_robust"} and
+\code{"adj_r2_robust"}, the weighted coefficient of determination of
+Renaud & Victoria-Feser (2010) and its adjusted form, the values
+\code{summary()} reports. They are not the least-squares \code{"r2"}.
 \item Pseudo-\eqn{R^2}{R^2} of a beta regression
 (\code{betareg::betareg} only, on request): \code{"pseudo_r2_ferrari"}, the
 squared correlation between the linear predictor of the mean and
@@ -299,6 +304,11 @@ root of its scale only when the GAM estimates one (\code{tw()}), and is
 blank otherwise (an estimated \code{nb()}, \code{betar()}, \code{scat()}, \code{ziP()},
 \code{ocat()}):
 mgcv fixes their scale at 1.
+For \code{MASS::rlm} and \code{robustbase::lmrob}, it is the robust scale of
+the residuals the fit estimated.
+\item Outliers (\code{robustbase::lmrob} only, on request):
+\code{"n_outliers"}, the number of observations whose robustness weight
+is below 0.1 / n, the rule \code{summary()} of the fit reports them by.
 \item Survey designs (\code{survey::svyglm} only): \code{"eff_p"}, the
 effective number of parameters of the design (the first element
 of survey's \code{extractAIC}, the sum of the Rao-Scott eigenvalues).
@@ -386,7 +396,12 @@ R-squared (a default for \code{feols}, except an IV one; opt-in
 for \code{estimatr};
 GLM-family fixest fits report fixest's McFadden \code{pr2}
 instead). Both tokens are refused when no model in the table
-absorbs fixed effects.
+absorbs fixed effects, \code{"within_r2"} except beside a panel model.
+\item Panel models (\code{plm}): \code{"within_r2"}, \code{"between_r2"} and
+\code{"overall_r2"} are the three R-squared Stata prints for a within,
+random-effects or between model, the squared correlations of the
+linear prediction with the outcome deviated from the group means,
+on the group means, and as they are; see \link{table_regression_robust}.
 \item Effect size: \code{"f2"}.
 \item Information criteria: \code{"aic"}, \code{"aicc"}, \code{"bic"},
 \code{"deviance"} (lowercase like every other token; the rendered
@@ -489,6 +504,8 @@ tokens need
 \item \code{flic}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
 \item \code{flac}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
 \item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{lmrob}. Default: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}. Available: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}, \code{"sigma"}, \code{"n_outliers"}.
+\item \code{glmrob}. Default: \code{"nobs"}. Available: \code{"nobs"}.
 \item \code{nls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 }
 
@@ -500,6 +517,7 @@ tokens need
 \item \code{tobit}. Default: \code{"nobs"}, \code{"sigma"} (Gaussian), \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{rq}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"log_lik"}.
 \item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{plm}. Default: \code{"fixed_effects"} (within), \code{"nobs"}, \code{"n_groups"}, \code{"r2"} (pooling, fd or between, not IV), \code{"adj_r2"} (pooling, fd or between, not IV), \code{"within_r2"} (within, not IV), \code{"overall_r2"} (random, not IV), \code{"icc"} (random, one-way, not IV). Available: \code{"nobs"}, \code{"r2"} (not random, not IV), \code{"adj_r2"} (pooling, fd or between, not IV), \code{"fixed_effects"} (within), \code{"within_r2"} (within or random or between, not IV), \code{"between_r2"} (within or random or between), \code{"overall_r2"} (within or random or between), \code{"n_groups"}, \code{"icc"} (random, one-way), \code{"sigma"}.
 }
 
 \strong{Mixed effects}
@@ -509,6 +527,7 @@ tokens need
 \item \code{glmmTMB}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"icc"} (Gaussian, no dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"theta"} (NB2 family, no dispersion formula), \code{"alpha"} (NB2 family, no dispersion formula), \code{"delta"} (NB1 family, no dispersion formula), \code{"phi"} (beta family, no dispersion formula), \code{"r2_marginal"} (no ordinal or beta family, zero-inflation or dispersion formula), \code{"r2_conditional"} (no ordinal, beta or truncated family, zero-inflation or dispersion formula), \code{"n_groups"}, \code{"icc"} (Gaussian, no dispersion formula), \code{"sigma"} (Gaussian, Gamma, Poisson, binomial or Tweedie family, no dispersion formula), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"} (no ordinal, truncated or beta family), \code{"log_lik"}.
 \item \code{lme}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"icc"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"r2_marginal"}, \code{"r2_conditional"}, \code{"n_groups"}, \code{"icc"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{gls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{mmrm}. Default: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"bic"}. Available: \code{"nobs"}, \code{"n_groups"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 }
 
 \strong{Ordinal}

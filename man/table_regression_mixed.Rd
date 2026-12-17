@@ -5,8 +5,9 @@
 \title{Mixed-effects models in table_regression()}
 \description{
 \code{\link[=table_regression]{table_regression()}} reads the mixed-effects fits of \code{lme4::lmer()},
-\code{lme4::glmer()}, \code{glmmTMB::glmmTMB()} and \code{nlme::lme()}, and the
-generalized least squares fits of \code{nlme::gls()}. The fixed effects fill
+\code{lme4::glmer()}, \code{glmmTMB::glmmTMB()} and \code{nlme::lme()}, the
+generalized least squares fits of \code{nlme::gls()} and the mixed models
+for repeated measures of \code{mmrm::mmrm()}. The fixed effects fill
 the coefficient rows. The variance components follow them as a
 \verb{Random effects} block of rows, in the same columns. The number of
 groups, the ICC and the marginal and conditional R-squared of Nakagawa
@@ -14,7 +15,10 @@ are fit-statistic rows, and the note gives the likelihood-ratio test of
 the whole random part. Cumulative-link mixed models (\code{ordinal::clmm()},
 and \code{glmmTMB()} with \code{family = glmmTMB::ordinal()}) get the same block
 of rows; their other rules are those of the ordinal models, in
-\link{table_regression_ordinal}.
+\link{table_regression_ordinal}. A \code{gls} or \code{mmrm} fit has no random
+effects: the dependence within a subject is carried by a correlation
+or covariance matrix, which the note names in words with its number of
+parameters (\code{mmrm}).
 }
 \section{Usage}{
 
@@ -43,6 +47,7 @@ they take for mixed models are listed below.
    \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
    \code{gls} \tab \code{nlme::gls()} \tab yes \tab - \tab - \tab classical \cr
+   \code{mmrm} \tab \code{mmrm::mmrm()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
 }
 
 
@@ -74,8 +79,11 @@ gives the estimation method (REML or ML) and the likelihood-ratio test
 of the whole random part against the model without random effects, with
 its boundary-corrected chi-bar-squared p-value (Self & Liang 1987; Stram
 & Lee 1994). For an \code{lme} fit the null model keeps the residual
-variance and correlation structure of the fit. A \code{gls} fit has no random
-effects and no block. \code{glmmTMB} zero-inflation, hurdle and dispersion
+variance and correlation structure of the fit. A \code{gls} or \code{mmrm} fit
+has no random effects and no block. The note of an \code{mmrm} fit gives
+the within-subject covariance instead: its structure, its number of
+parameters, the estimation method and, for a grouped structure, the
+factor it is estimated by. \code{glmmTMB} zero-inflation, hurdle and dispersion
 components render as further blocks, described in
 \link{table_regression_counts} (\code{show_components}).
 
@@ -220,8 +228,10 @@ models:
 \describe{
 \item{\code{vcov}, \code{cluster}}{\code{lmer} and \code{lme}: \code{"classical"} and \code{"CR0"}
 to \code{"CR3"}. \code{glmmTMB}: \code{"classical"}, \code{"CR0"} and \code{"CR1"}. \code{glmer}
-and \code{gls}: \code{"classical"} only. See \emph{Standard errors, degrees of
-freedom and intervals}.}
+and \code{gls}: \code{"classical"} only. \code{mmrm}: \code{"classical"}, which keeps
+the variance the fit was estimated with (its \code{vcov} argument), and
+no \code{cluster}. See \emph{Standard errors, degrees of freedom and
+intervals}.}
 \item{\code{ci_method}}{\code{"wald"} only. \code{"profile"} is defined for \code{glm} and
 the ordinal models, and \code{"boot_percentile"} needs
 \code{vcov = "bootstrap"}, which mixed models refuse. The intervals of
@@ -237,12 +247,18 @@ rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
 transform (\code{log(x)}, \code{poly()}) cannot be refitted: the
 \eqn{\beta}{beta} rows are left out, with a warning; build the
 transformed column in \code{data} before fitting. Refused for \code{glmmTMB}
-with the ordinal family, whose outcome has no scale.}
+with the ordinal family, whose outcome has no scale, and for
+\code{mmrm}, whose covariance would have to be estimated again on the
+z-scored data.}
 \item{\code{show_columns}}{\code{"partial_chi2"} is the Wald chi-square of each
 term, Type II by default and Type III under \code{partial_type = "III"}
 (the type SAS PROC MIXED and \code{lmerTest} report; the two agree for a
 model without interactions). It follows the robust \code{vcov} when one
-is set. \code{"partial_f"} and the variance-explained partials
+is set. For an \code{mmrm} fit the Type II test follows the convention of
+\code{car::Anova()}: a main effect is tested without the interactions
+that contain it. SAS computes its Type II otherwise, so the two
+differ for a main effect that enters an interaction; the Type III
+test reproduces the F of SAS PROC MIXED times its numerator df. \code{"partial_f"} and the variance-explained partials
 (\code{"partial_f2"}, \code{"partial_eta2"}, \code{"partial_omega2"}) are not
 defined. The AME tokens are available for every engine of the table
 above except \code{glmmTMB} with the ordinal family or fitted by REML,
@@ -266,21 +282,37 @@ the method only.
 \item \code{glmer} and \code{glmmTMB}: Wald z.
 \item \code{lme}: t with the containment degrees of freedom of \code{nlme},
 named in the note. \code{gls}: t on n minus the number of coefficients.
+\item \code{mmrm}: t with the degrees of freedom and the variance of the
+fit, as \code{summary()} prints them: Satterthwaite, Kenward-Roger,
+residual or between-within (its \code{method} argument), on the
+asymptotic, Kenward-Roger or empirical variance (its \code{vcov}
+argument). The note names both. The empirical variances are the
+\code{CR0}, \code{CR2} and \code{CR3} sandwiches by subject, and the note says so.
 }
 \code{show_columns = "df"} prints the degrees of freedom of each t test in
 a column, blank for a z test.
 \code{df} of \code{\link[=table_regression]{table_regression()}} replaces these tests: \code{df = Inf} for z,
 a number for t on that many df, \code{df = "residual"} for t on
 \code{n - rank(X)} (Stata's \verb{mixed, dfmethod(residual)}), and
-\code{df = "clusters"} for t on \code{G - 1} under a \verb{CR*} variance. An ordinal
+\code{df = "clusters"} for t on \code{G - 1} under a \verb{CR*} variance, or under
+the empirical variance of an \code{mmrm} fit (\code{G} subjects). An ordinal
 \code{clmm} fit takes \code{Inf} or a number only. The variance components keep
 their own intervals and tests.
 The confidence interval uses the same reference distribution as the
 test. The AME rows take the variance matrix of the coefficient rows,
-model-based or robust, and are tested by Wald z. Beside the t rows of
-an \code{lmerTest} or \code{lme} fit, or of a \verb{CR*} variance, an identity-link
-AME can therefore carry another p-value than the B of the same row;
-read it as a large-sample approximation.
+model-based or robust, and their reference distribution. Where the
+coefficients are tested by z, so is the AME: a \code{glmer} or \code{glmmTMB}
+fit, and an \code{lmer} fit without \code{lmerTest} under its model-based
+variance. Elsewhere the AME is tested by t, on the smallest df among
+the coefficients of the terms that contain its predictor: the
+Satterthwaite df of \code{lmerTest} or of a \verb{CR*} variance, the
+containment df of \code{lme}, the residual df of \code{gls}, the df of the
+\code{mmrm} fit. In a linear model without interactions, the AME of a
+continuous predictor or of a two-level factor therefore has the test
+of its B row. The levels of a factor with more than two levels share
+the smallest df of the factor's coefficients, so their p-values can
+differ slightly from those of the B rows. When the df differ between
+coefficients, the note states the rule.
 
 For a mixed model with a non-identity link, the AME is by default the
 population-averaged effect: each prediction is integrated over the
@@ -339,7 +371,17 @@ By default, \code{c("nobs", "n_groups", "icc", "r2_marginal", "r2_conditional", 
 \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme} and \code{clmm} fits. A row of the default that no model of the table fills
 is left out. A token named in the call that no model fills is refused.
 A
-\code{gls} fit gets \code{n} and \code{AIC}.
+\code{gls} fit gets \code{n} and \code{AIC}. An \code{mmrm} fit gets \code{n} (observations),
+\verb{Groups (<subject>)}, \code{AIC} and \code{BIC}; \code{"aicc"}, \code{"log_lik"} and
+\code{"deviance"} on request. Under REML its AIC counts the covariance
+parameters only, as \code{AIC()} of the fit. Under ML it counts the
+coefficients too, as \code{anova()} of two \code{mmrm} fits does, so that the AIC
+of the table is the one of the comparison. \code{nlme::gls()} counts the
+coefficients under REML as well: on the same model, the AIC of an
+\code{mmrm} fit by REML is lower than that of \code{gls} by twice the number of
+coefficients. BIC follows the same rule, with the number of subjects
+as its n. \code{"sigma"}, the R-squared tokens and \code{"icc"} are refused for
+\code{mmrm}: there is no single residual variance, and no random effect.
 \itemize{
 \item \code{"n_groups"}: one \verb{Groups (<group>)} row per grouping factor.
 \item \code{"icc"}: the intraclass correlation of a model with one random
@@ -401,6 +443,11 @@ these estimators assume independent observations or refit \code{lm} and
 for it), and \code{"CR2"} and \code{"CR3"} for \code{glmmTMB} (its sandwich has one
 score per cluster, with no residuals and no hat values). A robust
 \code{vcov} for a \code{glmmTMB} fit by REML or with the ordinal family.
+\item For \code{mmrm}: a \code{vcov} other than \code{"classical"} and a
+\code{cluster}. The empirical variances are chosen when fitting, by
+\code{mmrm(..., vcov = "Empirical")} (\code{CR0}), \code{"Empirical-Bias-Reduced"}
+(\code{CR2}) or \code{"Empirical-Jackknife"} (\code{CR3}), and the error names the
+refit. Its subjects are its clusters.
 \item A Wald test of a variance component, on any engine: the null
 value 0 lies on the boundary of the parameter space.
 \item \code{re_ci = "profile"} outside lme4, and \code{re_test = "rlrt"}
@@ -408,11 +455,14 @@ outside a Gaussian fit with one variance component.
 \item Under \code{nested = TRUE}:
 \itemize{
 \item A REML pair whose fixed effects differ
-(\code{nlme::lme(method = "REML")}, \code{glmmTMB(REML = TRUE)}). The
+(\code{nlme::lme(method = "REML")}, \code{glmmTMB(REML = TRUE)}, \code{mmrm()}). The
 restricted likelihood depends on the fixed-effects design, so
 the likelihood-ratio test is not valid (Pinheiro & Bates 2000,
 Section 2.4.2). Refit both by maximum likelihood. A REML pair
 that differs only in its random structure stays valid.
+\item An \code{mmrm} pair under an empirical variance, whose
+likelihood-ratio test would ignore the variance of the table,
+and an \code{mmrm} pair fitted on different rows.
 \item Fits from different engines. No engine's \code{anova()} accepts
 a fit of another; refit one with the other's engine.
 \item The variance-explained change tokens (\code{"r2_change"},

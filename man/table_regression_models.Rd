@@ -41,10 +41,15 @@ A class listed here does not cover the objects that inherit from it
 without being that model. These are refused by name: \code{clogit},
 multi-state \code{coxph}, \code{coxph} with a \code{pspline()} or a non-sparse
 \code{frailty()} term, \code{svysurvreg}, \code{mlm} (an \code{lm()} with a matrix
-response), \code{aov}, \code{nlme}, \code{gnls}, \code{glmmPQL}, \code{nlrob}, the classes of
-mclogit (\code{mblogit}, \code{mclogit} and their random-effect variants), the
-\code{lme} and \code{gam} parts of a \code{mgcv::gamm()} fit, and the \code{rms::Rq()} and
-\code{rms::Gls()} wrappers.
+response), \code{aov}, \code{nlme}, \code{gnls}, \code{glmmPQL}, \code{nlrob}, \code{gee::gee()},
+the classes of mclogit (\code{mblogit}, \code{mclogit} and their random-effect
+variants), \code{brglm2::brmultinom()} and \code{brglm2::bracl()},
+\code{brglm2::brnb()} with a bias-reducing \code{type}, the tobit-5 (switching
+regression) \code{selection} fit, the \code{lme} and \code{gam} parts of a
+\code{mgcv::gamm()} fit, and the \code{rms::Rq()}, \code{rms::Gls()} and \code{rms::psm()}
+wrappers. The low-level \code{mmrm::fit_mmrm()} fit and the other
+estimators of plm (\code{pgmm}, \code{pvcm}, \code{pggls}, \code{pcce}, \code{pmg}) are
+refused by name too.
 }
 \section{Supported classes}{
 \tabular{lllllll}{
@@ -57,6 +62,8 @@ mclogit (\code{mblogit}, \code{mclogit} and their random-effect variants), the
    Linear and generalized linear \tab \code{flic} \tab \code{logistf::flic()} \tab no \tab OR \tab - \tab classical \cr
    Linear and generalized linear \tab \code{flac} \tab \code{logistf::flac()} \tab yes \tab OR \tab - \tab classical \cr
    Linear and generalized linear \tab \code{rlm} \tab \code{MASS::rlm()} \tab yes \tab - \tab - \tab classical \cr
+   Linear and generalized linear \tab \code{lmrob} \tab \code{robustbase::lmrob()} \tab yes \tab - \tab - \tab classical \cr
+   Linear and generalized linear \tab \code{glmrob} \tab \code{robustbase::glmrob()} \tab yes (no for the BY and WBY methods) \tab OR / IRR / MR (link) \tab - \tab classical \cr
    Linear and generalized linear \tab \code{nls} \tab \code{stats::nls()} \tab no \tab - \tab - \tab classical \cr
    Robust, IV, quantile, panel \tab \code{lm_robust} \tab \code{estimatr::lm_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{iv_robust} \tab \code{estimatr::iv_robust()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
@@ -64,11 +71,13 @@ mclogit (\code{mblogit}, \code{mclogit} and their random-effect variants), the
    Robust, IV, quantile, panel \tab \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
    Robust, IV, quantile, panel \tab \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Robust, IV, quantile, panel \tab \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
+   Robust, IV, quantile, panel \tab \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) \cr
    Mixed effects \tab \code{lmerMod} \tab \code{lme4::lmer()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 \cr
    Mixed effects \tab \code{glmerMod} \tab \code{lme4::glmer()} \tab yes \tab OR / IRR (link) \tab Random effects \tab classical \cr
    Mixed effects \tab \code{glmmTMB} \tab \code{glmmTMB::glmmTMB()} \tab yes (no for the ordinal family or a REML fit) \tab link-dependent (IRR for count families, OR for ordinal logit) \tab Random effects; Zero-inflation (ziformula); Zero hurdle, Pr(y = 0) for a zero-truncated family, ziGamma, lognormal or beta_family; Dispersion (dispformula); Precision (dispformula of beta_family); Thresholds (ordinal family) \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    Mixed effects \tab \code{lme} \tab \code{nlme::lme()} \tab yes \tab - \tab Random effects \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
    Mixed effects \tab \code{gls} \tab \code{nlme::gls()} \tab yes \tab - \tab - \tab classical \cr
+   Mixed effects \tab \code{mmrm} \tab \code{mmrm::mmrm()} \tab yes \tab - \tab - \tab classical (the fit's own) \cr
    Ordinal \tab \code{polr} \tab \code{MASS::polr()} \tab per category \tab OR (logit) \tab Thresholds \tab classical, CR1 \cr
    Ordinal \tab \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, CR1 (classical only with scale or nominal terms) \cr
    Ordinal \tab \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
@@ -107,8 +116,8 @@ accepts; see \emph{Robust SE availability by model class} in
 \section{Pages by model family}{
 
 \itemize{
-\item \link{table_regression_mixed}: \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme}
-and \code{gls} fits.
+\item \link{table_regression_mixed}: \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme},
+\code{gls} and \code{mmrm} fits.
 \item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and
 \code{flexsurvreg} fits.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
@@ -119,7 +128,7 @@ the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
 fits.
 \item \link{table_regression_bayesian}: \code{stanreg} and \code{brmsfit} fits.
 \item \link{table_regression_robust}: \code{lm_robust}, \code{iv_robust}, \code{ivreg},
-\code{tobit}, \code{rq} and \code{fixest} fits.
+\code{tobit}, \code{rq}, \code{fixest} and \code{plm} fits.
 }
 The linear and generalized linear models are documented on
 \code{\link[=table_regression]{table_regression()}} itself. GEE fits are described below. The

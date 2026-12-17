@@ -63,11 +63,12 @@ likelihood (quasi families, survey designs, GEE, Bayesian fits).
 error, as in the note of the table; both are \code{NA} for other models.
 Then come the other statistics a fit-statistic row can show, \code{NA}
 where the model has none: \code{nevent} (\code{"n_events"}),
-\code{pseudo.r.squared.mcfadden}, \code{pseudo.r.squared.nagelkerke},
+\code{r.squared.robust}, \code{adj.r.squared.robust}, \code{pseudo.r.squared.mcfadden}, \code{pseudo.r.squared.nagelkerke},
 \code{pseudo.r.squared.tjur}, \code{pseudo.r.squared.ferrari},
-\code{r.squared.deviance}, \code{within.r.squared}, \code{r.squared.marginal},
+\code{r.squared.deviance}, \code{within.r.squared}, \code{between.r.squared},
+\code{overall.r.squared}, \code{r.squared.marginal},
 \code{r.squared.conditional}, \code{r.squared.bayes}, \code{icc}, \code{theta}, \code{alpha},
-\code{delta}, \code{phi}, \code{scale}, \code{max.cluster.size}, \code{QIC}, \code{QICu}, \code{eff.p},
+\code{delta}, \code{phi}, \code{scale}, \code{max.cluster.size}, \code{n.outliers}, \code{QIC}, \code{QICu}, \code{eff.p},
 \code{elpd_loo}, \code{looic} and \code{waic}. A model with grouping factors (random
 effects, absorbed fixed effects, GEE clusters) adds one column
 \verb{n.groups.<factor>} per factor, the count of its \code{"Groups"} row. A

@@ -180,10 +180,11 @@ the number of clusters of a variance computed by clusters
 \code{cluster}) or of a fit that carries its own clusters (the \code{id}
 of a \code{geepack::geeglm()}, the \code{clusters} of an estimatr fit, the
 \code{cluster} of a fixest fit, whose \code{G} is the smallest of a
-multiway clustering).
+multiway clustering, the subjects of an \code{mmrm::mmrm()} fit under
+an empirical variance).
 \item \code{"residual"}: the t distribution with the residual df of the
 model, those of \code{stats::df.residual()}. A mixed model (lme4,
-glmmTMB, nlme) takes \code{n - rank(X)}, the observations less the
+glmmTMB, nlme, mmrm) takes \code{n - rank(X)}, the observations less the
 coefficients of its fixed part (those of the conditional model
 for a glmmTMB fit), as \code{dfmethod(residual)} of Stata's \code{mixed}
 and \code{DDFM=RESIDUAL} of SAS PROC GLIMMIX do. A
@@ -222,7 +223,9 @@ class takes. \code{Inf} and a number are open to every class with a Wald
 test. \code{"residual"} is open where the software of the class tests on
 residual df, and refused elsewhere: ordinal, multinomial,
 zero-inflated and hurdle, survival, censored and beta models,
-\code{MASS::rlm()}, \code{rms::lrm()} and GEE fits. \code{"clusters"} follows the
+\code{MASS::rlm()}, \code{robustbase::glmrob()}, \code{rms::lrm()} and GEE fits.
+\code{robustbase::lmrob()} takes it: its \code{summary()} tests on t with the
+residual df, which is also its default. \code{"clusters"} follows the
 \code{vcov} column, and a survey design refuses it because its df are
 those of the design. A value that a model does not take is an error
 of class
@@ -1309,7 +1312,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-43
+47
 model classes listed by \code{\link[=table_regression_models]{table_regression_models()}}. Several fits,
 of one class or of several, go side by side in one table. For \code{lm}
 and \code{glm}, it supports standardized coefficients
@@ -1329,8 +1332,8 @@ models (its own arguments and the values the shared ones take for it)
 is on the page of that family:
 
 \itemize{
-\item \link{table_regression_mixed}: \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme}
-and \code{gls} fits.
+\item \link{table_regression_mixed}: \code{lmer}, \code{glmer}, \code{glmmTMB}, \code{lme},
+\code{gls} and \code{mmrm} fits.
 \item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and
 \code{flexsurvreg} fits, the RMST and risk-difference columns.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
@@ -1393,6 +1396,34 @@ Nagelkerke's \eqn{R^2}{R^2}, the deviance \eqn{R^2}{R^2}, \code{nested},
 Under Firth's penalty the predicted probabilities are biased toward
 0.5, and so is the AME: the note says so. FLIC and FLAC correct them.
 Firth (1993) and Heinze & Schemper (2002) give the method.
+}
+
+\section{Robust regression}{
+\code{MASS::rlm()}, \code{robustbase::lmrob()} and \code{robustbase::glmrob()} fit
+estimators that resist outlying observations. The title names the
+estimator (M-, MM- or S-estimator for a linear model; "Robust Poisson
+regression" for a \code{glmrob()} fit) and the note names its psi function,
+with the efficiency and the breakdown point of an \code{lmrob()} fit under
+its default tuning constants, or the tuning constant of a \code{glmrob()}
+fit. The standard errors are those the fit carries: for \code{lmrob()} the
+asymptotic covariance of the MM estimate or the corrected covariance of
+Koller & Stahel (2011), as \code{control$cov} names it. The tests follow the
+software of each class: t on the residual df for \code{lmrob()}, as its
+\code{summary()}, z for \code{rlm()} and \code{glmrob()}.
+
+An \code{lmrob()} fit shows by default n and the robust \eqn{R^2}{R^2} and
+adjusted \eqn{R^2}{R^2} of Renaud & Victoria-Feser (2010), read from
+its \code{summary()} (\code{"r2_robust"}, \code{"adj_r2_robust"}); the robust residual
+scale (\code{"sigma"}) and the number of observations whose robustness
+weight is below 0.1 / n (\code{"n_outliers"}) are given on request. A
+\code{glmrob()} fit shows n alone: it has no likelihood or deviance. The
+first step of \code{lmrob()} draws random subsamples, so fit it after
+\code{set.seed()}; spicy never refits it. \code{setting = "KS2014"} is the
+setting robustbase recommends for routine use. For these classes a
+robust or resampled \code{vcov}, \code{cluster}, \code{standardized} and \code{nested} are
+refused, as are the AME of a Bianco-Yohai \code{glmrob()} fit
+(\code{method = "BY"} or \code{"WBY"}), which keeps no fitted values, and an
+\code{lmrob()} fit without standard errors, which did not converge.
 }
 
 \section{Classes without a table of their own}{
@@ -1721,6 +1752,8 @@ values each class accepts, the \code{vcov} column of
    Linear and generalized linear \tab \code{flic} \tab classical \cr
    Linear and generalized linear \tab \code{flac} \tab classical \cr
    Linear and generalized linear \tab \code{rlm} \tab classical \cr
+   Linear and generalized linear \tab \code{lmrob} \tab classical \cr
+   Linear and generalized linear \tab \code{glmrob} \tab classical \cr
    Linear and generalized linear \tab \code{nls} \tab classical \cr
    Robust, IV, quantile, panel \tab \code{lm_robust} \tab classical (the fit's own) \cr
    Robust, IV, quantile, panel \tab \code{iv_robust} \tab classical (the fit's own) \cr
@@ -1728,11 +1761,13 @@ values each class accepts, the \code{vcov} column of
    Robust, IV, quantile, panel \tab \code{tobit} \tab classical, CR1 \cr
    Robust, IV, quantile, panel \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Robust, IV, quantile, panel \tab \code{fixest} \tab classical (the fit's own) \cr
+   Robust, IV, quantile, panel \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) \cr
    Mixed effects \tab \code{lmerMod} \tab classical, CR0-CR3 \cr
    Mixed effects \tab \code{glmerMod} \tab classical \cr
    Mixed effects \tab \code{glmmTMB} \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr
    Mixed effects \tab \code{lme} \tab classical, CR0-CR3 (classical only with contrasts other than the session's) \cr
    Mixed effects \tab \code{gls} \tab classical \cr
+   Mixed effects \tab \code{mmrm} \tab classical (the fit's own) \cr
    Ordinal \tab \code{polr} \tab classical, CR1 \cr
    Ordinal \tab \code{clm} \tab classical, CR1 (classical only with scale or nominal terms) \cr
    Ordinal \tab \code{clmm} \tab classical \cr
@@ -1784,7 +1819,10 @@ A GEE fit (\code{geepack::geeglm}) is robust by construction: the fit's
 own sandwich (or jackknife) standard errors, chosen by geeglm's
 \verb{std.err =} option and clustered on its \verb{id =}, are the displayed
 inference. \verb{HC*}, \verb{CR*} and \code{cluster} are refused with a pointer to
-those fit options.
+those fit options. An \code{mmrm::mmrm()} fit keeps the variance it was
+fitted with in the same way: its empirical variances (CR0, CR2, CR3 by
+subject) are chosen by the \code{vcov} argument of \code{mmrm()}, and \verb{HC*},
+\verb{CR*} and \code{cluster} are refused with the refit to run.
 
 Cluster-robust backends differ by class but are each cross-validated
 to the field-standard oracle: \code{lm}/\code{glm}/\code{lmer}/\code{lme}/\code{ivreg} use
@@ -1878,7 +1916,8 @@ meaningless cells:
 effects}; see \link{table_regression_robust}.
 \item \emph{Mixed-effects fits from different engines} (\code{lme4},
 \code{glmmTMB}, \code{nlme::lme}); see \link{table_regression_mixed}.
-\item \emph{A \code{MASS::rlm} hierarchy}. M-estimation minimizes a
+\item \emph{A hierarchy of robust fits} (\code{MASS::rlm()},
+\code{robustbase::lmrob()}, \code{robustbase::glmrob()}). M-estimation minimizes a
 bounded loss on the scaled residuals: it partitions no sums of
 squares and it is not a likelihood, so there is neither a
 likelihood-ratio test nor a partial F to report. Every change
