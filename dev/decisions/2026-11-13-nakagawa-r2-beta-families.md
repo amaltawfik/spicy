@@ -112,3 +112,33 @@ envoyé).
 `tests/testthat/test-nakagawa_r2.R` : NA pour la bêta, la bêta ordonnée
 et la bêta-binomiale. Valeur de performance à 1e-10 près pour les
 glmmTMB gaussien, binomial, de Poisson, binomial négatif et Gamma.
+
+## Rejeu du 2026-12-17 sous insight 1.8.0
+
+Les mesures 1 à 4 ont été relancées avec insight 1.8.0 et, pour
+contrôle, avec insight 1.7.0 (performance 0.20.0 et glmmTMB 1.1.15.2
+dans les deux cas). Sous 1.7.0 le script redonne les valeurs de cette
+fiche à 0,03 près.
+
+- Bêta. Le R² conditionnel est le même pour y et pour 1 − y (0,613 et
+  0,613 à phi = 10, contre 0,730 et 0,987 sous 1.7.0). L'écart au
+  `lmer` sur logit(y) reste de 0,017 à 0,168 : la variance de
+  distribution par défaut est une approximation delta, qui sous-estime
+  d'un facteur 1,5 la variance de logit(y) à phi = 10. Avec la formule
+  trigamma, recalculée à la main à partir des composantes (insight la
+  propose par `approximation = "trigamma"`, non exécuté ici), le R²
+  moyen est de 0,514 pour un `lmer` à 0,517.
+- Bêta ordonnée. Rien n'a changé, les nombres sont les mêmes au dernier
+  chiffre (0,741 pour y contre 0,986 pour 1 − y à phi = 10).
+- Bêta-binomiale. La variance de distribution dépend du nombre d'essais
+  et rejoint celle du modèle binomial quand phi grandit. Le R² ne
+  dépasse plus celui du binomial que dans 3 des 27 jeux, contre 18.
+
+La décision est maintenue pour les trois familles. La bêta ordonnée
+n'est pas corrigée. Pour la bêta et la bêta-binomiale, les valeurs sont
+devenues cohérentes, mais aucune référence indépendante de ces formules
+n'a été lue, ce que la section précédente exige, et le défaut d'insight
+s'écarte encore du modèle gaussien de logit(y) à phi faible. Lever
+l'exclusion demanderait aussi d'exiger insight 1.8.0. Scripts, sorties
+et tableaux : `dev/_source/2026-12-17/rapports/beta_r2_replay.md`
+(local).
