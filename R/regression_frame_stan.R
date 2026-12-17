@@ -536,6 +536,30 @@ as_regression_frame.brmsfit <- function(
       )
     }
   }
+  # A row of prior weight 0 is not an observation: the SDs are taken on
+  # the other rows. The weights are those of the fit, row for row with
+  # its design: weights() of a stanreg, and for a brmsfit with a
+  # `weights()` term the weights it passed to Stan (standata()).
+  w <- if (!is_brms) {
+    stats::weights(fit)
+  } else if (!is.null(brms::brmsterms(fit$formula)$adforms$weights)) {
+    brms::standata(fit)$weights
+  }
+  rows <- .positive_weight_rows(as.numeric(w))
+  if (!is.null(rows)) {
+    if (length(rows) != nrow(mm)) {
+      # nocov start (the weights of a fit are one per row of its design)
+      spicy_abort(
+        paste0(
+          "Standardized coefficients: the prior weights of the fit do ",
+          "not match the rows of its design matrix."
+        ),
+        class = "spicy_unsupported_standardized"
+      )
+      # nocov end
+    }
+    mm <- mm[rows, , drop = FALSE]
+  }
   fam <- .stan_family(fit)
   sd_y_div <- if (identical(fam$family, "gaussian")) {
     y <- if (is_brms) {
@@ -572,6 +596,9 @@ as_regression_frame.brmsfit <- function(
         ),
         class = "spicy_unsupported_standardized"
       )
+    }
+    if (!is.null(rows)) {
+      y <- y[rows]
     }
     stats::sd(y)
   } else {

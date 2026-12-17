@@ -128,8 +128,10 @@ standardize_refit_glm <- function(
 
   # z-score numeric *predictors* only. The response stays on its
   # observed scale (the family / link is fixed and rescaling Y would
-  # change the model).
+  # change the model). Means and SDs are those of the rows of positive
+  # weight; the rows of weight 0 stay in the refit, where they weigh 0.
   resp_name <- all.vars(stats::formula(fit)[[2L]])[1L]
+  rows <- .std_obs_rows(fit)
   for (nm in names(mf)) {
     if (identical(nm, resp_name)) {
       next
@@ -139,7 +141,7 @@ standardize_refit_glm <- function(
     # corrupts the frame; the refit then declines into the algebraic
     # fallback instead of hard-crashing here.
     if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
-      mf[[nm]] <- as.numeric(scale(mf[[nm]]))
+      mf[[nm]] <- .z_on_rows(mf[[nm]], rows)$z
     }
   }
 
@@ -304,6 +306,11 @@ standardize_algebraic_glm <- function(
   names(se_b) <- names(b)
 
   mm <- stats::model.matrix(fit)
+  # The rows of weight 0 are not observations: SDs on the other rows.
+  rows <- .std_obs_rows(fit)
+  if (!is.null(rows)) {
+    mm <- mm[rows, , drop = FALSE]
+  }
   # Per-column scale factors from the shared single-source helper.
   scale_factor <- .algebraic_scale_factors(
     mm,
@@ -462,6 +469,11 @@ compute_menard_sd_y_star <- function(fit) {
   # its na.omit twin (.fit_as_omit()), so predict() does not pad.
   if (is.null(eta_hat)) {
     return(NA_real_) # nocov: NULL arm unreachable (see above).
+  }
+  # The rows of weight 0 are not observations.
+  rows <- .std_obs_rows(fit)
+  if (!is.null(rows)) {
+    eta_hat <- eta_hat[rows]
   }
   if (length(eta_hat) < 2L) {
     return(NA_real_)

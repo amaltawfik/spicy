@@ -36,6 +36,25 @@ strip_formula_env <- function(formula) {
   formula
 }
 
+# The rows of a fit that are observations, read from its prior weights:
+# NULL when no weight is 0 (.positive_weight_rows()), so that a fit
+# without such rows is standardized exactly as before. A row of weight 0
+# stays in the model frame without being an observation: the SDs of
+# every method are taken on the other rows, and the standardized table
+# is the one of the same model fitted without them.
+.std_obs_rows <- function(fit) {
+  .positive_weight_rows(stats::weights(fit))
+}
+
+# z-score a numeric vector with the mean and SD of the rows `rows` (all
+# rows when NULL), applied to every row. Returns the z-scores and the SD.
+.z_on_rows <- function(x, rows = NULL) {
+  z <- scale(if (is.null(rows)) x else x[rows])
+  ctr <- attr(z, "scaled:center")
+  s <- attr(z, "scaled:scale")
+  list(z = if (is.null(rows)) as.numeric(z) else (x - ctr) / s, sd = s)
+}
+
 
 # ---- Public-internal dispatch ---------------------------------------------
 
@@ -132,14 +151,16 @@ standardize_refit_lm <- function(
   # (`poly(x, 2)`, `splines::ns(x, 3)` bases, `cbind()` responses) are
   # left untouched: scaling them column-blind corrupts the frame, and
   # the refit below then declines into the posthoc fallback instead of
-  # hard-crashing here.
+  # hard-crashing here. Means and SDs are those of the rows of positive
+  # weight; the rows of weight 0 stay in the refit, where they weigh 0.
+  rows <- .std_obs_rows(fit)
   for (nm in names(mf)) {
     if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
-      z <- scale(mf[[nm]])
+      z <- .z_on_rows(mf[[nm]], rows)
       if (nm == names(mf)[1L]) {
-        y_sd <- attr(z, "scaled:scale") # the response is the first column
+        y_sd <- z$sd # the response is the first column
       }
-      mf[[nm]] <- as.numeric(z)
+      mf[[nm]] <- z$z
     }
   }
 
@@ -429,9 +450,15 @@ scale_and_rebuild <- function(
 
   mf <- stats::model.frame(fit)
   y <- stats::model.response(mf)
+  mm <- stats::model.matrix(fit)
+  # The rows of weight 0 are not observations: SDs on the other rows.
+  rows <- .std_obs_rows(fit)
+  if (!is.null(rows)) {
+    y <- y[rows]
+    mm <- mm[rows, , drop = FALSE]
+  }
   # Unweighted sd (matches effectsize default convention)
   sd_y <- stats::sd(y)
-  mm <- stats::model.matrix(fit)
 
   # Per-column scale factors from the shared single-source helper
   # (factor-derived columns routed via factor_treatment, binary
@@ -741,6 +768,12 @@ extract_beta_rows <- function(
   # only. The data of an lme hold every column: z-score those of its mean
   # model alone.
   z_vars <- if (inherits(fit, "lme")) .lme_mean_vars(fit) else names(data)
+  # glmer and glmmTMB give a row of prior weight 0 no weight: means and
+  # SDs are those of the other rows. lmer is left as it is, lme4 counting
+  # such a row in its estimates; lme has no prior weights.
+  rows <- if (inherits(fit, c("glmerMod", "glmmTMB"))) {
+    .positive_weight_rows(data[["(weights)"]])
+  }
   raw_data <- data
   z_done <- character(0)
   for (nm in names(data)) {
@@ -755,9 +788,12 @@ extract_beta_rows <- function(
     if (!is_gaussian && identical(nm, response_var)) {
       next
     } # skip y on glmm
-    sd_x <- stats::sd(data[[nm]], na.rm = TRUE)
+    sd_x <- stats::sd(
+      if (is.null(rows)) data[[nm]] else data[[nm]][rows],
+      na.rm = TRUE
+    )
     if (is.finite(sd_x) && sd_x > 0) {
-      data[[nm]] <- as.numeric(scale(data[[nm]]))
+      data[[nm]] <- .z_on_rows(data[[nm]], rows)$z
       z_done <- c(z_done, nm)
       if (identical(nm, response_var)) {
         y_sd <- sd_x
