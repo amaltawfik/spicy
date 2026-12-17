@@ -1124,12 +1124,13 @@ validate_regression_frame <- function(frame) {
     if (is.null(weights)) {
       nlme::gls(null_f, data = data, method = "REML")
     } else {
-      data[[".spicy_vw."]] <- 1 / weights
+      vw <- .unused_column_name(".spicy_vw.", names(data))
+      data[[vw]] <- 1 / weights
       nlme::gls(
         null_f,
         data = data,
         method = "REML",
-        weights = nlme::varFixed(~.spicy_vw.)
+        weights = nlme::varFixed(stats::as.formula(paste("~", vw)))
       )
     },
     error = function(e) NULL
@@ -1249,6 +1250,21 @@ validate_regression_frame <- function(frame) {
   } else {
     suppressWarnings(lme4::nobars(x)) # nocov
   }
+}
+
+
+# The name of a column added to a model frame for a refit: `base`, or
+# `base` followed by a number when a column of the frame already has it,
+# so that the added column can never take the place of a variable of the
+# model.
+.unused_column_name <- function(base, taken) {
+  nm <- base
+  k <- 0L
+  while (nm %in% taken) {
+    k <- k + 1L
+    nm <- paste0(base, k)
+  }
+  nm
 }
 
 
@@ -1376,11 +1392,13 @@ validate_regression_frame <- function(frame) {
   # the model frame only as its combined deparsed column, so re-evaluating
   # the original response expression there fails ("object 'incidence' not
   # found"). model.response() hands us the already-evaluated response.
-  data[[".spicy_response."]] <- stats::model.response(data)
+  resp <- .unused_column_name(".spicy_response.", names(data))
+  data[[resp]] <- stats::model.response(data)
   null_f <- tryCatch(
     stats::as.formula(
       paste(
-        ".spicy_response. ~",
+        resp,
+        "~",
         deparse1(
           .rhs_on_frame(no_re_formula[[3L]], data, offset = TRUE),
           backtick = TRUE
@@ -1396,12 +1414,18 @@ validate_regression_frame <- function(frame) {
   # refit must carry them or its likelihood is not comparable -- the
   # unweighted null inflated chi2 (e.g. 103.91 vs ranova's 102.05 on
   # weighted sleepstudy). NULL for unweighted fits (lm/glm accept it).
+  # Passed by value (do.call()): lm() and glm() look `weights` up in
+  # `data` first, where a variable of the model named `w` would stand in
+  # for the weights.
   w <- stats::model.weights(data)
   fit_null <- tryCatch(
     if (is_linear) {
-      stats::lm(null_f, data = data, weights = w)
+      do.call(stats::lm, list(null_f, data = data, weights = w))
     } else {
-      stats::glm(null_f, data = data, family = fam, weights = w)
+      do.call(
+        stats::glm,
+        list(null_f, data = data, family = fam, weights = w)
+      )
     },
     error = function(e) e
   )
@@ -1537,11 +1561,13 @@ validate_regression_frame <- function(frame) {
   # matrix response only exists in the model frame as its combined column).
   # The formula glmmTMB keeps already holds an `offset =` argument as an
   # offset() term: its `(offset)` column is not added again.
-  data[[".spicy_response."]] <- stats::model.response(data)
+  resp <- .unused_column_name(".spicy_response.", names(data))
+  data[[resp]] <- stats::model.response(data)
   null_f <- tryCatch(
     stats::as.formula(
       paste(
-        ".spicy_response. ~",
+        resp,
+        "~",
         deparse1(
           .rhs_on_frame(no_re_formula[[3L]], data),
           backtick = TRUE
@@ -1726,10 +1752,12 @@ validate_regression_frame <- function(frame) {
   }
   data <- stats::model.frame(fit)
   fixed <- suppressWarnings(.re_nobars(stats::formula(fit)))
-  data[[".spicy_response."]] <- stats::model.response(data)
+  resp <- .unused_column_name(".spicy_response.", names(data))
+  data[[resp]] <- stats::model.response(data)
   null_f <- stats::as.formula(
     paste(
-      ".spicy_response. ~",
+      resp,
+      "~",
       deparse1(
         .rhs_on_frame(fixed[[3L]], data, offset = TRUE),
         backtick = TRUE
@@ -2417,9 +2445,11 @@ validate_regression_frame <- function(frame) {
   tryCatch(
     suppressWarnings(suppressMessages({
       data <- stats::model.frame(fit)
-      data[[".spicy_response."]] <- stats::model.response(data)
+      resp <- .unused_column_name(".spicy_response.", names(data))
+      data[[resp]] <- stats::model.response(data)
       null_formula <- stats::as.formula(paste(
-        ".spicy_response. ~",
+        resp,
+        "~",
         deparse1(.rhs_on_frame(str2lang(null_rhs), data), backtick = TRUE)
       ))
       cl <- stats::update(fit, null_formula, evaluate = FALSE)

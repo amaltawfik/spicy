@@ -80,7 +80,7 @@
         n_data,
         n_fit
       ),
-      "i" = if (!is.null(fit$call$subset)) {
+      "i" = if (!is.null(fit$call[["subset"]])) {
         paste0(
           "Fit the model on the data already filtered (`data = ",
           "d[keep, ]`), without `subset =`."
@@ -104,7 +104,7 @@
 # logical of one value per row nor positions (the concordance check then
 # refuses). A `subset` that cannot be evaluated here is refused.
 .estimand_apply_subset <- function(fit, data) {
-  s <- fit$call$subset
+  s <- fit$call[["subset"]]
   if (is.null(s)) {
     return(data)
   }
@@ -132,7 +132,7 @@
           "RMST / risk-difference columns need the rows the fit kept, and ",
           "its `subset = %s` cannot be evaluated here."
         ),
-        deparse1(fit$call$subset)
+        deparse1(fit$call[["subset"]])
       ),
       "x" = conditionMessage(e),
       "i" = paste0(
@@ -158,12 +158,29 @@
 # (.estimand_boot_mode()). An unweighted fit, and one whose weights are
 # all 1, get no column and take the unweighted path unchanged.
 .estimand_keep_fitted_rows <- function(fit, data, fvars) {
+  # The weights ride the data under reserved names (.ESTIMAND_W, and
+  # `.spicy_boot_w.` in a replicate, which coxph() looks up in the data
+  # first): a column of the data with one of these names is refused,
+  # rather than overwritten or read as the weights.
+  taken <- intersect(names(data), c(.ESTIMAND_W, ".spicy_boot_w."))
+  if (length(taken) > 0L) {
+    spicy_abort(
+      c(
+        sprintf(
+          "RMST / risk-difference columns reserve the column name %s of the data.",
+          paste(.quote_val(taken), collapse = " and ")
+        ),
+        "i" = "Rename that column of the data, and refit the model."
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
   data <- .estimand_apply_subset(fit, data)
   keep <- stats::complete.cases(data[,
     intersect(fvars, names(data)),
     drop = FALSE
   ])
-  we <- fit$call$weights
+  we <- fit$call[["weights"]]
   if (is.null(we)) {
     return(data[keep, , drop = FALSE])
   }
@@ -243,7 +260,7 @@
   y <- tryCatch(
     stats::model.response(stats::model.frame(fit)),
     error = function(e) {
-      if (is.null(fit$call$subset)) {
+      if (is.null(fit$call[["subset"]])) {
         stop(e)
       }
       .estimand_abort_subset(fit, e)

@@ -944,7 +944,7 @@ as_regression_frame.fixest <- function(
   fam_name <- if (is.list(fit$family)) fit$family$family else fit$family
   k <- fit$nparams
   out <- function(ll, df) structure(as.numeric(ll), df = df)
-  weighted <- !is.null(fit$call$weights)
+  weighted <- !is.null(fit$call[["weights"]])
   w <- fit$weights %||% if (!weighted) 1
   is_ols <- identical(fit$method_type, "feols")
   if (is_ols && !.fixest_is_iv_second_stage(fit)) {

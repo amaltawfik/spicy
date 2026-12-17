@@ -164,6 +164,10 @@ resolve_cluster_argument <- function(
 }
 
 
+# The column of the case weights in the data of the fit of
+# table_continuous_lm(), a name no covariate may take.
+.LM_WEIGHTS_COL <- ".spicy_w."
+
 # Internal: resolve a `covariates` argument from a public function call
 # into a character vector of column names in `data`. Accepts:
 #   * NULL                       -> character(0) (no covariates)
@@ -337,8 +341,9 @@ resolve_covariates_argument <- function(
   # errors ("response appeared on the right-hand side and was
   # eliminated", "arguments inadequats" from the emmean math).
   # Reject up front with an actionable message; users can rename
-  # the offending column in `data` before calling.
-  reserved <- intersect(cov_names, c("x", "y"))
+  # the offending column in `data` before calling. The case weights
+  # ride the data of the fit as `.LM_WEIGHTS_COL`, reserved likewise.
+  reserved <- intersect(cov_names, c("x", "y", .LM_WEIGHTS_COL))
   if (length(reserved) > 0L) {
     spicy_abort(
       c(

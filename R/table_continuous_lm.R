@@ -2467,7 +2467,15 @@ fit_numeric_predictor_lm_rows <- function(
   fit <- if (is.null(weights)) {
     stats::lm(formula, data = model_df)
   } else {
-    stats::lm(formula, data = model_df, weights = weights)
+    # The weights ride `model_df` under a reserved name: lm() looks
+    # `weights` up in `data` first, where a covariate of that name would
+    # stand in for them.
+    model_df[[.LM_WEIGHTS_COL]] <- weights
+    eval(bquote(stats::lm(
+      formula,
+      data = model_df,
+      weights = .(as.name(.LM_WEIGHTS_COL))
+    )))
   }
 
   # The outcome an exact linear function of `by` (and the covariates),
@@ -2708,12 +2716,14 @@ fit_categorical_predictor_lm_rows <- function(
       contrasts = list(x = "contr.treatment")
     )
   } else {
-    stats::lm(
+    # The weights under a reserved name, as in the fit of each outcome.
+    model_df[[.LM_WEIGHTS_COL]] <- weights
+    eval(bquote(stats::lm(
       formula,
       data = model_df,
-      weights = weights,
+      weights = .(as.name(.LM_WEIGHTS_COL)),
       contrasts = list(x = "contr.treatment")
-    )
+    )))
   }
 
   # Each group constant on its own value, with residual degrees of freedom
@@ -2972,7 +2982,15 @@ fit_categorical_predictor_lm_rows <- function(
   fit <- if (is.null(weights)) {
     stats::lm(formula, data = model_df)
   } else {
-    stats::lm(formula, data = model_df, weights = weights)
+    # The weights ride `model_df` under a reserved name: lm() looks
+    # `weights` up in `data` first, where a covariate of that name would
+    # stand in for them.
+    model_df[[.LM_WEIGHTS_COL]] <- weights
+    eval(bquote(stats::lm(
+      formula,
+      data = model_df,
+      weights = .(as.name(.LM_WEIGHTS_COL))
+    )))
   }
   avg_row <- build_emmean_avg_row(
     fit,

@@ -878,7 +878,7 @@ resolve_cluster <- function(
     return(cluster)
   }
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  if (!is.null(cl$subset)) {
+  if (!is.null(cl[["subset"]])) {
     return(cluster)
   }
   na <- .fit_na_action(fit)
@@ -940,10 +940,10 @@ cluster_lookup_data <- function(fit, vars) {
   orig <- tryCatch(
     {
       cl <- fit$call
-      if (is.null(cl) || is.null(cl$data)) {
+      if (is.null(cl) || is.null(cl[["data"]])) {
         NULL
       } else {
-        eval(cl$data, environment(stats::formula(fit)))
+        eval(cl[["data"]], environment(stats::formula(fit)))
       }
     },
     error = function(e) NULL

@@ -782,6 +782,13 @@ extract_beta_rows <- function(
         # nocov end
       }
       call_copy$data <- data
+      if (!inherits(fit, "lme")) {
+        # The model frame already holds the rows and the weights of the
+        # fit: `subset` and the `weights` expression would be evaluated
+        # on it, where their variables are not (or are z-scored).
+        call_copy$subset <- NULL
+        call_copy$weights <- data[["(weights)"]]
+      }
       suppressMessages(suppressWarnings(eval(
         call_copy,
         envir = parent.frame()

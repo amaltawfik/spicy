@@ -659,7 +659,10 @@ cross_tab <- function(
     )
   }
 
-  data$`..spicy_w` <- w
+  # The weights ride the data under a name none of its columns holds,
+  # so that they never overwrite a variable of the table.
+  w_col <- .unused_column_name("..spicy_w", names(data))
+  data[[w_col]] <- w
 
   # Declared missing values (see the "Declared missing values" section
   # of ?freq): with `user_na = TRUE` declared codes become regular NA
@@ -766,7 +769,7 @@ cross_tab <- function(
     }
     x_val <- promote_na_level(resolve_user_na(x_val_raw))
     y_val <- promote_na_level(resolve_user_na(y_val_raw))
-    w_val <- df$`..spicy_w`
+    w_val <- df[[w_col]]
 
     df_sub <- data.frame(
       x_val = factor(x_val, levels = full_x_levels),
