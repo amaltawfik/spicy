@@ -267,3 +267,60 @@ without a value is still left out, and a dash still fills the cell of a
 model beside one that has the value. Change tokens need `nested = TRUE`.
 `tests/testthat/test-fit_stats_requested_rows.R` sweeps every token over
 one fit per class.
+
+## Addendum 2026-12-17: mmrm, plm, lmrob, glmrob
+
+Four classes added on 2026-12-17 (decision records
+`dev/decisions/2026-12-17-mmrm.md`, `-plm.md`, `-robustbase.md`). The
+cells are read from the registry (`R/table_regression_models.R`) and the
+frame code, and each was checked by execution on 2026-12-17 (`exponentiate = TRUE`
+warns and is ignored on the identity-link classes).
+
+**Section 1 (capabilities):**
+
+| Class | Package · function | AME | Exp. | Extra block |
+|---|---|---|---|---|
+| `mmrm` | `mmrm::mmrm` | ✅ | — | — (the covariance structure is in the note) |
+| `plm` | `plm::plm` | ✅ (❌ for an IV fit) | — | **Random effects** rows (random-effects model) |
+| `lmrob` | `robustbase::lmrob` | ✅ | — | — |
+| `glmrob` | `robustbase::glmrob` | ✅ (❌ for the BY and WBY methods) | OR / IRR / MR (link) | — |
+
+**Section 1b (arguments):**
+
+| Class | `vcov` backends | `ci_method` | `standardized` |
+|---|---|---|---|
+| `mmrm` | classical only: the variance the fit was estimated with (its `vcov` argument: asymptotic, Kenward-Roger or empirical); no `cluster` | wald | refused |
+| `plm` | classical, CR0-CR3, CR1S (classical only for a between model or random two-way effects; no CR2 / CR3 for an IV fit); HC*, bootstrap, jackknife refused | wald | refused |
+| `lmrob` | classical only | wald | refused |
+| `glmrob` | classical only | wald | refused |
+
+`df`: `mmrm` takes `Inf`, a number, `"residual"` and `"clusters"` (an
+empirical variance); `plm` `Inf`, a number, `"residual"` and
+`"clusters"` (a CR* variance, clusters = the individuals without
+`cluster`); `lmrob` `Inf`, a number and `"residual"`; `glmrob` `Inf`
+and a number.
+
+**Section 2 (fit statistics):**
+
+| Class(es) | Default | Notes |
+|---|---|---|
+| `mmrm` | `nobs, n_groups, aic, bic` | AIC and BIC as `mmrm` computes them; `aicc`, `deviance`, `log_lik` opt-in |
+| `plm` pooling, fd, between | `nobs, n_groups, r2, adj_r2` | not IV; `within_r2`, `between_r2` and `overall_r2` opt-in for a between model, `sigma` opt-in |
+| `plm` within | `fixed_effects, nobs, n_groups, within_r2` | `within_r2` and `r2` not IV; `r2`, `between_r2`, `overall_r2`, `sigma` opt-in |
+| `plm` random | `nobs, n_groups, overall_r2, icc` | `overall_r2` not IV, `icc` one-way and not IV; `within_r2`, `between_r2`, `sigma` opt-in |
+| `lmrob` | `nobs, r2_robust, adj_r2_robust` | robust R² of `summary.lmrob()`; `sigma`, `n_outliers` opt-in |
+| `glmrob` | `nobs` | no other token |
+
+## Stale rows noticed on 2026-12-17 (not rewritten)
+
+Listed here for a later refresh; the registry is the source of truth.
+Section 1 lacks most classes added since July (`rlm`, `gls`, `geeglm`,
+`clmm`, `tobit`, `ivreg`, `logistf`, `brglmFit`, `negbin`, `selection`,
+`flexsurvreg` AME, the survey engines' blocks); `orm` has no registry
+row; the smooth-terms, precision, RMST and fixed-effects cells marked
+🔶 have shipped; `glm` and `multinom` exponentiation labels differ
+from the registry. Section 1b gives `coxph` / `cph` all CR* and
+`polr` / `clm` CR0-CR3 where the registry lists CR0 and CR1 only.
+Section 2 gives the mixed models `nobs, r2_marginal, r2_conditional,
+AIC, BIC` where the registry adds `n_groups` and `icc`. Section 4
+predates most of the vocabulary.
