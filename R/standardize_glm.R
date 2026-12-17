@@ -121,6 +121,10 @@ standardize_refit_glm <- function(
 ) {
   mf <- stats::model.frame(fit)
   mf[["(weights)"]] <- NULL
+  # An `offset =` argument is taken by value from the "(offset)" column
+  # and kept as is: the response is not rescaled.
+  offset <- mf[["(offset)"]]
+  mf[["(offset)"]] <- NULL
 
   # z-score numeric *predictors* only. The response stays on its
   # observed scale (the family / link is fixed and rescaling Y would
@@ -164,6 +168,7 @@ standardize_refit_glm <- function(
   if (!is.null(weights)) {
     args$weights <- weights
   }
+  args$offset <- offset
   # A brglmFit fit is refitted by its own estimator: its method and the
   # settings of its control (the type of bias reduction among them).
   # The control it stores also holds derived entries (`Trans`, ...)

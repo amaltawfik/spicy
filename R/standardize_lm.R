@@ -118,6 +118,13 @@ standardize_refit_lm <- function(
   # Drop the auxiliary "(weights)" column that lm() injects when
   # weights are supplied -- passing it back as data confuses lm().
   mf[["(weights)"]] <- NULL
+  # An `offset =` argument lives in the "(offset)" column. It is taken
+  # by value and kept out of the z-scoring loop: on the z-scored
+  # response it is divided by the SD of the response, since
+  # (y - mean(y)) / sd(y) = (Xb - mean(y)) / sd(y) + offset / sd(y) + e / sd(y).
+  offset <- mf[["(offset)"]]
+  mf[["(offset)"]] <- NULL
+  y_sd <- 1
 
   # z-score numeric columns (response + numeric predictors). Factor
   # columns are kept as-is (their dummies stay 0/1 in the design
@@ -128,7 +135,11 @@ standardize_refit_lm <- function(
   # hard-crashing here.
   for (nm in names(mf)) {
     if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
-      mf[[nm]] <- as.numeric(scale(mf[[nm]]))
+      z <- scale(mf[[nm]])
+      if (nm == names(mf)[1L]) {
+        y_sd <- attr(z, "scaled:scale") # the response is the first column
+      }
+      mf[[nm]] <- as.numeric(z)
     }
   }
 
@@ -145,6 +156,9 @@ standardize_refit_lm <- function(
   args <- list(formula = formula, data = mf)
   if (!is.null(weights)) {
     args$weights <- weights
+  }
+  if (!is.null(offset)) {
+    args$offset <- offset / y_sd
   }
   fit_std <- tryCatch(
     suppressWarnings(do.call(stats::lm, args)),
@@ -712,6 +726,7 @@ extract_beta_rows <- function(
     as.character(stats::formula(fit)[[2L]]),
     error = function(e) NA_character_
   )[1L]
+  y_sd <- 1 # divides an `offset =` argument when the response is z-scored
 
   for (nm in names(data)) {
     if (
@@ -727,6 +742,9 @@ extract_beta_rows <- function(
     sd_x <- stats::sd(data[[nm]], na.rm = TRUE)
     if (is.finite(sd_x) && sd_x > 0) {
       data[[nm]] <- as.numeric(scale(data[[nm]]))
+      if (identical(nm, response_var)) {
+        y_sd <- sd_x
+      }
     }
   }
 
@@ -783,11 +801,16 @@ extract_beta_rows <- function(
       }
       call_copy$data <- data
       if (!inherits(fit, "lme")) {
-        # The model frame already holds the rows and the weights of the
-        # fit: `subset` and the `weights` expression would be evaluated
-        # on it, where their variables are not (or are z-scored).
+        # The model frame already holds the rows, the weights and the
+        # `offset =` argument of the fit: `subset` and the `weights` and
+        # `offset` expressions would be evaluated on it, where their
+        # variables are not (or are z-scored). The offset is divided by
+        # the SD of the response when the response was z-scored.
         call_copy$subset <- NULL
         call_copy$weights <- data[["(weights)"]]
+        if (!is.null(data[["(offset)"]])) {
+          call_copy$offset <- data[["(offset)"]] / y_sd
+        }
       }
       suppressMessages(suppressWarnings(eval(
         call_copy,
@@ -930,6 +953,12 @@ extract_beta_rows <- function(
     cluster = cluster
   )
   if (is.null(res)) {
+    # An offset() term of the formula is one of these calls, and a column
+    # built beforehand does not help it: the `offset` argument does.
+    formula_offset <- any(startsWith(
+      names(tryCatch(stats::model.frame(fit), error = function(e) NULL)),
+      "offset("
+    ))
     spicy_warn(
       c(
         paste0(
@@ -941,6 +970,12 @@ extract_beta_rows <- function(
           "...) cannot be re-evaluated on z-scored data. Pre-build the ",
           "transformed column in `data` before fitting."
         ),
+        "i" = if (formula_offset) {
+          paste0(
+            "An offset written in the formula is not re-evaluated either: ",
+            "give it through the `offset` argument of the fitting function."
+          )
+        },
         "i" = "The table shows unstandardized coefficients only."
       ),
       class = "spicy_fallback"
