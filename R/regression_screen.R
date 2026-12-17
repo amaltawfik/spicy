@@ -451,6 +451,9 @@
 # environment is this frame, which holds the `data` and `family` the
 # call of the fit names. `weights`, a column name, enters the call as
 # that name, so the fit's call reads `weights = w` as a typed one would.
+# The fit drops its rows by the session `na.action`: under na.exclude it
+# reads as its na.omit twin, as a fit passed to table_regression() does
+# (.fit_as_omit()).
 .screen_fit <- function(
   rhs_names,
   response,
@@ -470,7 +473,7 @@
   if (!is.null(weights)) {
     cl$weights <- as.name(weights)
   }
-  eval(cl)
+  .fit_as_omit(eval(cl))
 }
 
 # .screen_fit(), its failure refused with `failed` as the headline and

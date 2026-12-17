@@ -2200,8 +2200,7 @@ validate_regression_frame <- function(frame) {
 # R^2 of the expanded 0/1 rows, as the pseudo-R^2 of a glm does. NULL
 # when every row is one trial, and for any other family. glmer keeps the
 # trials as its prior weights, glmmTMB in its cbind() response or its
-# weights column. The NA of a na.exclude fit are dropped, as from its
-# linear predictor.
+# weights column.
 .nakagawa_trials <- function(fit) {
   fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
   if (!identical(fam, "binomial")) {
@@ -2212,7 +2211,7 @@ validate_regression_frame <- function(frame) {
   } else {
     stats::weights(fit)
   }
-  w <- as.numeric(w[!is.na(w)])
+  w <- as.numeric(w)
   if (length(w) == 0L || all(w == 1)) NULL else w
 }
 

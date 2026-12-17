@@ -12,11 +12,9 @@
 #   * line 319 : the non-binomial-link `var_link` -> NA early return inside
 #               compute_menard_sd_y_star() (binomial with a link outside
 #               logit/probit/cloglog/log, e.g. cauchit) -> pseudo returns all-NA
-#   * compute_menard_sd_y_star() under `na.action = na.exclude`: predict(
-#               type = "link") is padded with NA at the dropped rows, so the
-#               non-finite entries must be stripped before var(); the fit is a
-#               valid binomial glm and must yield a finite SD(Y*) (not the
-#               misleading "family outside scope" caveat).
+#   * pseudo standardization under `na.action = na.exclude`: the fit is
+#               read as its na.omit twin, so SD(Y*) is finite and the betas
+#               equal the twin's (no "family outside scope" caveat).
 #   * standardize_algebraic_glm() with an aliased predictor under a ROBUST
 #               vcov (HC3): the variance matrix drops the aliased row, so the
 #               standard errors must be re-aligned to the full coefficient
@@ -192,67 +190,51 @@ test_that("pseudo standardization on an unsupported binomial link returns all-NA
 })
 
 
-# ---- 5. Menard pseudo under na.exclude: strip NA-padded eta ---------------
+# ---- 5. Menard pseudo under na.exclude: the na.omit twin -----------------
 
-test_that("compute_menard_sd_y_star strips na.exclude NA padding (finite SD(Y*))", {
-  # A binomial glm fit with na.action = na.exclude on NA-containing data is a
-  # valid, supported fit. predict(type = "link") is padded back to the full
-  # data length via napredict() (NA at the dropped rows). Those NA must be
-  # stripped before var(), otherwise SD(Y*) would be NA and the function would
-  # misreport the (perfectly supported) binomial/logit family as out of scope.
+test_that("pseudo standardization of an na.exclude fit is that of its na.omit twin", {
+  # predict(type = "link") of a na.exclude fit is padded with NA at the
+  # dropped rows. table_regression() reads the fit as its na.omit twin
+  # (.fit_as_omit()), so SD(Y*) is taken over the rows the model used and
+  # the betas are finite, with no "family outside scope" caveat.
   d <- mtcars
   d$mpg[c(2, 5, 9)] <- NA
-  fit <- glm(am ~ mpg + wt, data = d, family = binomial, na.action = na.exclude)
+  fx <- glm(am ~ mpg + wt, data = d, family = binomial, na.action = na.exclude)
+  fo <- glm(am ~ mpg + wt, data = d, family = binomial, na.action = na.omit)
+  expect_true(anyNA(stats::predict(fx, type = "link"))) # the padding
 
-  eta <- as.numeric(stats::predict(fit, type = "link"))
-  expect_true(anyNA(eta)) # precondition: padding present
+  beta <- function(fit) {
+    long <- as.data.frame(attr(
+      withCallingHandlers(
+        table_regression(
+          fit,
+          standardized = "pseudo",
+          show_columns = c("b", "beta")
+        ),
+        spicy_caveat = function(w) {
+          stop("unexpected spicy_caveat: ", conditionMessage(w))
+        }
+      ),
+      "spicy_long"
+    ))
+    long[long$estimate_type == "beta", c("term", "estimate", "se")]
+  }
+  bx <- beta(fx)
+  expect_equal(bx, beta(fo), tolerance = 1e-10)
+  expect_true(all(is.finite(bx$estimate[bx$term %in% c("mpg", "wt")])))
 
-  sd_y_star <- spicy:::compute_menard_sd_y_star(fit)
-  expect_true(is.finite(sd_y_star))
-
-  # First principles: SD(Y*) = sqrt(var(eta over used rows) + pi^2/3) (logit).
-  eta_used <- eta[is.finite(eta)]
-  expected <- sqrt(stats::var(eta_used) + pi^2 / 3)
-  expect_equal(sd_y_star, expected)
-
-  # Equivalently, an na.omit fit (rows physically dropped) must give the same
-  # SD(Y*): the latent-variable SD is invariant to the NA-handling choice.
-  fit_omit <- glm(
-    am ~ mpg + wt,
-    data = d,
-    family = binomial,
-    na.action = na.omit
+  # First principles: SD(Y*) = sqrt(var(eta over the rows used) + pi^2/3)
+  # (logit), and beta_pseudo = b * sd(X) / SD(Y*).
+  eta <- stats::predict(fo, type = "link")
+  sd_y_star <- sqrt(stats::var(eta) + pi^2 / 3)
+  expect_equal(
+    spicy:::compute_menard_sd_y_star(spicy:::.fit_as_omit(fx)),
+    sd_y_star
   )
-  expect_equal(sd_y_star, spicy:::compute_menard_sd_y_star(fit_omit))
-})
-
-test_that("pseudo standardization on an na.exclude fit returns finite betas (no caveat)", {
-  d <- mtcars
-  d$mpg[c(2, 5, 9)] <- NA
-  fit <- glm(am ~ mpg + wt, data = d, family = binomial, na.action = na.exclude)
-
-  # No spicy_caveat: the family/link is supported, the only NA were padding.
-  res <- withCallingHandlers(
-    spicy:::standardize_glm(fit, method = "pseudo", weights = NULL),
-    spicy_caveat = function(w) {
-      stop("unexpected spicy_caveat: ", conditionMessage(w))
-    }
-  )
-
-  expect_true(is.finite(res$estimate[res$term == "mpg"]))
-  expect_true(is.finite(res$estimate[res$term == "wt"]))
-  expect_true(is.finite(res$se[res$term == "mpg"]))
-  expect_true(is.finite(res$se[res$term == "wt"]))
-  # Intercept is NA'd under algebraic scaling.
-  expect_true(is.na(res$estimate[res$term == "(Intercept)"]))
-
-  # Cross-check the slope against the algebraic definition:
-  # beta_pseudo = b * sd(X) / SD(Y*).
-  b <- stats::coef(fit)
-  mm <- stats::model.matrix(fit)
-  sd_y_star <- spicy:::compute_menard_sd_y_star(fit)
-  exp_wt <- unname(b["wt"]) * stats::sd(mm[, "wt"]) / sd_y_star
-  expect_equal(res$estimate[res$term == "wt"], exp_wt)
+  exp_wt <- unname(stats::coef(fo)["wt"]) *
+    stats::sd(stats::model.matrix(fo)[, "wt"]) /
+    sd_y_star
+  expect_equal(bx$estimate[bx$term == "wt"], exp_wt, tolerance = 1e-10)
 })
 
 

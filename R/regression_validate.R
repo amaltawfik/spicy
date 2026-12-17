@@ -390,7 +390,47 @@ validate_models_input <- function(
     )
   }
 
-  models
+  lapply(models, .fit_as_omit)
+}
+
+# The fit with every `na.action` of class "exclude" re-classed "omit", as
+# sandwich::sandwich() does on entry. Under `na.exclude`, residuals(),
+# fitted(), weights() and predict() pad the dropped rows with NA, and a
+# computation that expects one value per row of the model fails or goes
+# silent; re-classed, the fit reads as its `na.omit` twin. The indices
+# are kept (the note counts the same rows); only the padding goes. The
+# places are generic: the fit's own element (lm, glm, coxph, polr, lme,
+# ...), the attribute of its model frame (`$model`, `$frame` of glmmTMB)
+# and of the `frame` slot of an S4 fit (merMod). A copy is changed, never
+# the user's object, and a fit without "exclude" is returned as it is.
+.fit_as_omit <- function(fit) {
+  to_omit <- function(na) {
+    class(na)[class(na) == "exclude"] <- "omit"
+    na
+  }
+  is_exclude <- function(na) inherits(na, "exclude")
+  if (isS4(fit)) {
+    # merMod is the S4 fit read here: its model frame is the `frame` slot.
+    if (
+      inherits(fit, "merMod") &&
+        is_exclude(attr(fit@frame, "na.action"))
+    ) {
+      attr(fit@frame, "na.action") <- to_omit(attr(fit@frame, "na.action"))
+    }
+    return(fit)
+  }
+  if (!is.list(fit) || is.data.frame(fit)) {
+    return(fit)
+  }
+  if (is_exclude(fit[["na.action"]])) {
+    fit[["na.action"]] <- to_omit(fit[["na.action"]])
+  }
+  for (s in c("model", "frame")) {
+    if (is.data.frame(fit[[s]]) && is_exclude(attr(fit[[s]], "na.action"))) {
+      attr(fit[[s]], "na.action") <- to_omit(attr(fit[[s]], "na.action"))
+    }
+  }
+  fit
 }
 
 # The scope refusals of the model frames, run by table_regression() on

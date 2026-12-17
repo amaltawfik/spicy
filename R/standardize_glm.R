@@ -458,16 +458,11 @@ compute_menard_sd_y_star <- function(fit) {
     error = function(e) NULL # nocov: predict(type="link") cannot error on
     # a converged binomial glm; defensive only.
   )
-  # `predict(type = "link")` is padded back to the ORIGINAL data length
-  # when the fit used `na.action = na.exclude` (napredict() reinserts NA
-  # at the dropped rows). The latent-variable SD must be computed over
-  # the rows the model actually used, so strip those NA before taking the
-  # variance -- otherwise a perfectly valid binomial fit would yield
-  # SD(Y*) = NA and trigger the misleading "family outside scope" caveat.
+  # One value per row of the fit: a na.exclude fit reaches this point as
+  # its na.omit twin (.fit_as_omit()), so predict() does not pad.
   if (is.null(eta_hat)) {
     return(NA_real_) # nocov: NULL arm unreachable (see above).
   }
-  eta_hat <- eta_hat[is.finite(eta_hat)]
   if (length(eta_hat) < 2L) {
     return(NA_real_)
   }

@@ -87,15 +87,16 @@ test_that("somers_d(symmetric) returns 0 when both asymmetric d are zero", {
 
 # ---- standardize_glm.R line 346: SD(Y*) with < 2 finite linear predictors --
 
-test_that("compute_menard_sd_y_star returns NA with fewer than 2 finite eta", {
-  # na.exclude pads predict() back to the original length; only one row
-  # was fitted, so exactly one finite eta remains -> var() is undefined.
+test_that("compute_menard_sd_y_star returns NA with fewer than 2 eta", {
+  # One row fitted: one linear predictor, var() is undefined. The fit is
+  # read as table_regression() reads it, its na.exclude re-classed
+  # (.fit_as_omit()), so predict() does not pad.
   dg <- data.frame(y = c(1, NA))
-  fitg <- suppressWarnings(
+  fitg <- spicy:::.fit_as_omit(suppressWarnings(
     glm(y ~ 1, family = binomial(), data = dg, na.action = stats::na.exclude)
-  )
+  ))
   eta <- suppressWarnings(as.numeric(stats::predict(fitg, type = "link")))
-  expect_lt(sum(is.finite(eta)), 2)
+  expect_length(eta, 1L)
   expect_identical(spicy:::compute_menard_sd_y_star(fitg), NA_real_)
   # Contrast oracle: a regular binomial logit fit yields
   # sqrt(var(eta) + pi^2/3) (Menard 2011 / Long & Freese 2014).
