@@ -35,14 +35,14 @@ dans le cadre du modèle et se lit dans les données de l'appel :
 - **Un `subset` qui répète des lignes** nomme les copies par
   `make.unique()` (« 12.1 »). Un nom absent des données est recherché sans
   ce suffixe (`.cluster_rows_by_name()`). Ce cas était refusé à tort
-  (« the data have changed since the model was fitted ») ; il est égal
+  (« the data have changed since the model was fitted »). Il est égal
   au modèle réajusté sur les lignes répétées.
 - **Contrôle des valeurs** (`.cluster_rows_mismatch()`). Les variables
   du cadre du modèle sont réévaluées dans les données de l'appel, comme
   `model.frame()` les a évaluées pour l'ajustement (sur toutes les
   lignes, celles de l'ajustement prises ensuite), puis comparées au
   cadre gardé. Un terme transformé se compare donc comme les autres :
-  `log(x)`, `factor(x)`, et `poly(x, 2)` ou `scale(x)` par les
+  `log(x)`, `factor(x)` et `poly(x, 2)` ou `scale(x)` par les
   `predvars` du cadre. `log(wage) ~ log(exper) + factor(region)` n'a
   aucune colonne du nom d'une colonne des données, et la comparaison
   par les noms seuls le laissait sans contrôle. Quand les variables ne
@@ -72,8 +72,8 @@ dans le cadre du modèle et se lit dans les données de l'appel :
   ni sa réponse (`glm(model = FALSE, y = FALSE)`, `coxph(y = FALSE)`)
   ne permet aucun contrôle, et des données triées y donnaient des
   erreurs types fausses sans message. La colonne lue par son nom est
-  refusée (`spicy_invalid_input`), avec deux remèdes essayés : réajuster
-  en gardant le cadre ou la réponse, ou donner le vecteur. Avec leurs
+  refusée (`spicy_invalid_input`), avec deux remèdes essayés : soit réajuster
+  en gardant le cadre ou la réponse, soit donner le vecteur. Avec leurs
   réglages par défaut, toutes les classes qui admettent une variance en
   grappes gardent l'un ou l'autre. Dans la sonde de 131 ajustements sur
   données intactes, trois cas reçoivent ce refus, tous à réglage non par
@@ -94,13 +94,13 @@ dans le cadre du modèle et se lit dans les données de l'appel :
   (`.check_read_cluster_length()`) accusait alors les données (« they
   have changed since the model was fitted ») alors qu'elles étaient
   intactes. Il dit maintenant que l'ajustement ne garde pas son cadre et
-  donne le remède de la classe : `model = TRUE`, ou `x = TRUE, y = TRUE`
+  donne le remède de la classe : `model = TRUE` ou `x = TRUE, y = TRUE`
   pour rms.
 - **Refus** (`.abort_cluster_rows_changed()`, classe
   `spicy_invalid_input`) : la colonne lue dans les données du modèle,
   des lignes qui ne sont pas celles de l'ajustement, la première variable
-  qui diffère, et deux remèdes essayés : réajuster sur les données
-  actuelles, ou donner `cluster` en vecteur d'une valeur par ligne de
+  qui diffère et deux remèdes essayés : soit réajuster sur les données
+  actuelles, soit donner `cluster` en vecteur d'une valeur par ligne de
   l'ajustement, dans l'ordre des données d'ajustement. Les deux rendent
   le tableau de référence (test).
 
@@ -129,8 +129,8 @@ colonne caractère, noms non numériques, noms gardés après tri, `subset`
 qui les contrôle déjà (copie gardée par `keep.data`, sinon réponse et
 partie fixe) : un lme sur données triées après l'ajustement est égal à
 la référence. lmer : une colonne hors du modèle n'est pas cherchée dans
-les données (`fit$call` d'un objet S4 échoue, voir « Vu en passant ») ;
-une colonne du modèle se lit dans le cadre gardé, juste par
+les données (`fit$call` d'un objet S4 échoue, voir « Vu en passant »).
+Une colonne du modèle se lit dans le cadre gardé, juste par
 construction.
 
 Limites, écrites et non corrigées :
@@ -189,7 +189,7 @@ vecteur par situation donnent le même tableau, égal à `vcovCL()` seul.
 
 - **Poids nuls : un seul refus.** Mesuré sur l'arbre de base : le refus
   du cadre (`.refuse_mlogit_zero_weights()`, `spicy_unsupported`) ne
-  sortait que pour `classical` ; CR1 sortait par
+  sortait que pour `classical`. CR1 sortait par
   `.refuse_zero_weights_robust()` (`spicy_unsupported_vcov`), HC0, HC1,
   HC3, CR0, CR2, bootstrap et jackknife par le refus de type de la
   classe. Le refus du cadre est appelé en tête de la boucle par modèle de
@@ -199,7 +199,7 @@ vecteur par situation donnent le même tableau, égal à `vcovCL()` seul.
   maintenant ce refus. La ligne mlogit de `.refuse_zero_weights_robust()`
   reste, en défense pour un appel direct au calcul.
 - **`weights_kind`** : un mlogit à poids qui varient affiche `"case"`,
-  comme `.weights_kind_from_fit()` pour un lm ; des poids constants
+  comme `.weights_kind_from_fit()` pour un lm. Des poids constants
   restent `"none"` (mlogit les divise par leur moyenne, l'ajustement est
   celui sans poids). Le champ n'apparaît dans aucun texte du tableau d'un
   mlogit : la note dit déjà « Weights: w ».
@@ -208,17 +208,17 @@ vecteur par situation donnent le même tableau, égal à `vcovCL()` seul.
   situations répétées w fois) : coefficients égaux à 4e-7, logLik dans le
   rapport exact 2, erreurs types plus grandes d'un facteur 1,398 à 1,434
   (√2 = 1,414). C'est la normalisation des poids par mlogit (somme
-  ramenée à N) et son hessien non pondéré : à Amal, et pour un
+  ramenée à N) et son hessien non pondéré : à Amal et pour un
   signalement amont.
 
 ### 4. lme et gls
 
 - **lme avec `subset` et `NA`, CR1 ou CR2.** Exécuté :
   `clubSandwich::vcovCR()` seul échoue sur cet ajustement (« all
-  arguments must have the same length ») ; il passe avec `subset` seul
+  arguments must have the same length »). Il passe avec `subset` seul
   et avec les `NA` seuls. Le refus disait la vraie cause mais proposait
   `vcov = "classical"` ou un autre estimateur. `.abort_vcov_failed()`
-  prend un remède facultatif ; pour un lme qui a un `subset` et un
+  prend un remède facultatif. Pour un lme qui a un `subset` et un
   `na.action` non vide (`.lme_subset_na_remedy()`), il dit de réajuster
   sur les lignes utilisées, sans `subset`. Essayé : le réajustement a les
   mêmes coefficients et ses erreurs types CR2 égalent
@@ -236,12 +236,12 @@ Rejoué : un ivreg ajusté dans une fonction, formule écrite dans la
 fonction, accepte `cluster = ~st` et `"st"` (égal à la référence). Le
 défaut du rejeu venait d'une formule construite hors de la fonction :
 l'environnement de la formule est alors l'environnement global, les
-données locales sont parties avec l'appel, et aucune classe ne peut les
+données locales sont parties avec l'appel et aucune classe ne peut les
 retrouver (lm, polr, clm, rms le refusent de même). Rien ne les rend à
 la lecture commune. Le refus « unknown variable(s) » le dit maintenant
 (`.cluster_data_unfound_hint()`) : les données nommées dans l'appel ne se
-trouvent pas depuis l'environnement de la formule ; construire la
-formule dans la fonction, ou donner un vecteur. Les deux remèdes sont
+trouvent pas depuis l'environnement de la formule. Il propose de construire la
+formule dans la fonction ou de donner un vecteur. Les deux remèdes sont
 essayés (test).
 
 ### 6. coxph avec `tt()` : la variance en grappes est refusée avec sa cause
@@ -272,7 +272,7 @@ Fichier `tests/testthat/test-rows_cluster_data.R` :
 
 - Refus sur données triées et renumérotées (classe, trois phrases du
   texte), lm par nom et formule, tibble `dplyr::arrange()`, `subset` +
-  `NA`, poids nuls ; même refus pour glm, ivreg, polr, clm, multinom,
+  `NA`, poids nuls. Même refus pour glm, ivreg, polr, clm, multinom,
   glmmTMB, betareg, et leur tableau inchangé sur les données remises.
 - Deux remèdes égaux à la référence, et la référence égale à
   `clubSandwich::vcovCR()` seul (CR1 : 0,1526541887 ; 0,1137386126 ;
@@ -283,12 +283,12 @@ Fichier `tests/testthat/test-rows_cluster_data.R` :
   à répétitions, noms gardés après tri, noms non numériques.
 - lme sur données triées : égal (copie gardée).
 - mlogit : égalité avec le vecteur par situation et `vcovCL()` seul,
-  valeurs fixées ; interaction de deux colonnes ; données longues
-  réordonnées ; variable modifiée et index changé refusés ; colonne qui
-  varie dans une situation refusée (676 situations ; une valeur
-  manquante dans une situation compte) ; données larges, puis triées ;
-  poids nuls refusés par le cadre pour six variances ; remède (sans ces
-  situations, `~g`) égal à `vcovCL()` seul ; `weights_kind`.
+  valeurs fixées. Interaction de deux colonnes. Données longues
+  réordonnées. Variable modifiée et index changé refusés. Colonne qui
+  varie dans une situation refusée (676 situations, une valeur
+  manquante dans une situation compte). Données larges, puis triées.
+  Poids nuls refusés par le cadre pour six variances. Remède (sans ces
+  situations, `~g`) égal à `vcovCL()` seul. `weights_kind`.
 - lme avec `subset` et `NA` : remède écrit, essayé, égal à
   `clubSandwich::vcovCR()` seul.
 - Ajustements sans cadre gardé : glm à `model = FALSE` (réponse `$y`)
@@ -305,12 +305,12 @@ Fichier `tests/testthat/test-rows_cluster_data.R` :
   modèle retirée des données : les autres sont comparées.
 - Variables de petites valeurs (1e-9) : refusées sur données triées,
   avec et sans cadre gardé.
-- Ajustement sans cadre ni réponse (glm, coxph) : refus, et les deux
+- Ajustement sans cadre ni réponse (glm, coxph) : refus et les deux
   remèdes égaux à la référence.
 - mlogit de panel : `~id`, `"id"`, une colonne des données, l'index et
   une colonne ensemble.
 - coxph avec `tt()` : refus pour CR0 et CR1, par le nom et par le
-  vecteur ; remède égal à la variance robuste de l'ajustement.
+  vecteur. Remède égal à la variance robuste de l'ajustement.
 - cph de rms qui a écarté 14 lignes : égal à `rms::robcov()` seul (CR0 :
   0,0103134 ; 0,0065219 ; 0,0064599) et à la route du vecteur, refusé
   une fois les données triées et renommées, la réponse nommée. Sans sa
@@ -328,19 +328,19 @@ Fichier `tests/testthat/test-rows_cluster_data.R` :
 
 ## Relecture du 18.12
 
-La première version du lot comparait les colonnes de même nom, et la
+La première version du lot comparait les colonnes de même nom et la
 réponse `$y` à 1e-6 en écart absolu. Deux sondes indépendantes
 (`dev/_source/2026-12-18/sondes/grappes2_relecture/`), jouées sur la base
 et sur l'arbre, 131 ajustements sur données intactes et 24 sur données
 triées après l'ajustement, ont montré :
 
-- deux refus à tort sur données intactes, `glm(model = FALSE)` à réponse
-  facteur ou `cbind()` (la base les calculait) ;
-- un refus à tort de toute colonne des données d'un mlogit de panel ;
-- des erreurs types fausses sans message, sur données triées, pour un
+- Deux refus à tort sur données intactes, `glm(model = FALSE)` à réponse
+  facteur ou `cbind()` (la base les calculait).
+- Un refus à tort de toute colonne des données d'un mlogit de panel.
+- Des erreurs types fausses sans message, sur données triées, pour un
   modèle de termes transformés seuls, pour `lm(model = FALSE)`,
-  `glm(model = FALSE, y = FALSE)` et `coxph(y = FALSE)` ;
-- une cause fausse (« the data have been reordered ») pour un coxph avec
+  `glm(model = FALSE, y = FALSE)` et `coxph(y = FALSE)`.
+- Une cause fausse (« the data have been reordered ») pour un coxph avec
   `tt()`.
 
 Les points 1, 2 et 6 sont écrits dans leur état corrigé. Après
@@ -350,7 +350,7 @@ calculés, les deux ajustements sans cadre ni réponse refusés, le coxph
 avec `tt()` refusé avec sa cause). Des 24 cas triés, 19 rendaient sur la
 base un tableau changé sans message, 7 dans la première version du lot,
 aucun après correction. Rejoué sur la 0.14.1 : 17 tableaux changés sans
-message sur données triées, et l'erreur brute du coxph avec `tt()`.
+message sur données triées et l'erreur brute du coxph avec `tt()`.
 
 Une troisième sonde (`probe5.R`, `probe6.R`) porte sur 32 ajustements
 qui ont écarté des lignes pour valeurs manquantes, 9 de rms et 23
@@ -367,7 +367,7 @@ la route du vecteur ou refusé.
 - lmer : une colonne de grappe hors du modèle (`cluster = ~cl`) est
   refusée comme « unknown variable » alors qu'elle est dans les données :
   `fit$call` sur un objet S4 échoue, `cluster_lookup_data()` ne cherche
-  pas les données. `stats::getCall()` le permettrait ; non fait
+  pas les données. `stats::getCall()` le permettrait. Non fait
   (fonctionnalité nouvelle pour lmer, à proposer).
 - multinom sur une matrice de comptes (`cbind(a, b, c) ~ x`) : CR1
   refusé par la cause brute de sandwich (« invalid 'ncol' value (< 0) »).

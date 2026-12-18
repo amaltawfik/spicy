@@ -62,7 +62,7 @@ lme4 2.1.0 ne traite pas un poids nul comme une ligne absente. Le
 critère (`devCrit()`, lu) retranche `sum(log(weights(object)))` : la
 log-vraisemblance vaut −Inf. La variance résiduelle est profilée sur les
 `n` lignes du cadre. Mesuré : écart 0,353 (0,155 en épars), n 189 contre
-177, écart type de l'effet aléatoire 285,2 contre 0 (D singulier) ;
+177, écart type de l'effet aléatoire 285,2 contre 0 (D singulier).
 `sleepstudy` à 4 poids nuls : écart type de l'intercept 28,74 contre
 26,63, logLik −Inf contre −856,72, en REML comme en ML.
 
@@ -98,19 +98,19 @@ de groupe garde une ligne de poids positif. Tableau entier égal à D à
 sqrt avec groupe vidé). Refusés, avec leur cause, lue dans
 `src/glmFamily.cpp` de lme4 2.1-0 :
 
-- gaussienne à lien non identité : `GaussianDist::aic()` retranche
-  `wt.log().sum()`, −Inf (« its log-likelihood is infinite ») ;
-- binomiale négative : `negativeBinomialDist::aic()` multiplie par `wt`
+- Gaussienne à lien non identité : `GaussianDist::aic()` retranche
+  `wt.log().sum()`, −Inf (« its log-likelihood is infinite »).
+- Binomiale négative : `negativeBinomialDist::aic()` multiplie par `wt`
   le premier terme seulement. Les termes en `log(mu)`, `lgamma(y + 1)`,
   `lgamma(theta)` ne sont pas pondérés. Le défaut touche tout poids
   différent de 1, et le refus ne dépend donc pas des poids nuls (plus
-  bas) ;
+  bas).
 - Gamma ou inverse gaussienne avec un niveau vidé : son effet aléatoire
   reste dans la vraisemblance, déviance 0,03 plus basse (« the Gamma
   family keeps the random effects of 1 level(s) of `id` whose rows all
-  weigh 0 »). La cause exacte dans le code de lme4 n'est pas établie ;
-  le compte est mesuré ;
-- toute autre famille : non mesurée, refusée (« a `<famille>` family has
+  weigh 0 »). La cause exacte dans le code de lme4 n'est pas établie.
+  Le compte est mesuré.
+- Toute autre famille : non mesurée, refusée (« a `<famille>` family has
   not been checked to leave them out »). lme4 n'en ajuste pas d'autre
   aujourd'hui. Le test ajuste une Poisson renommée.
 
@@ -184,7 +184,7 @@ censure. Ces ajustements ne sont pas refusés (deux tests de
 MASS 7.3-66, `rlm.default()` (lu) : sous `"inv.var"` (le défaut), x et
 y sont multipliés par `sqrt(weights)`. Une ligne de poids nul devient
 une ligne de zéros qui reste dans l'ajustement, de résidu 0. L'échelle
-(MAD, ou proposal 2 sur n − p) est prise sur toutes les lignes. Mesuré :
+(MAD ou proposal 2 sur n − p) est prise sur toutes les lignes. Mesuré :
 écart 0,146, échelle 918,1 contre 991,3 (MM : 0,556). Sous `"case"`, les
 poids multiplient les poids IWLS, ces lignes n'en ont aucun : tableau
 égal à D (cas `"equal"` du balayage, inchangé).
@@ -204,7 +204,7 @@ Tranché à la relecture, sous délégation. Ce que la variable valait à
 l'ajustement ne se relit pas après coup (dans une boucle, elle garde sa
 dernière valeur) : aucune évaluation n'est sûre. Règle retenue
 (`.rlm_refuse_weights()`) : un rlm pondéré se tabule si son appel écrit
-`"case"` ou `"inv.var"` en toutes lettres, ou garde le défaut. Sinon
+`"case"` ou `"inv.var"` en toutes lettres ou garde le défaut. Sinon
 refus :
 
     A weighted `rlm` fit must write its `wt.method` in the call, in full.
@@ -297,7 +297,7 @@ des estimations qui ne sont pas celles du modèle pondéré.
     i Fit the model with `glmmTMB()` (`ziformula`, `family = nbinom2`),
       which weights its likelihood.
 
-Le remède a été essayé (le glmmTMB se tabule). Sans poids, ou à poids
+Le remède a été essayé (le glmmTMB se tabule). Sans poids ou à poids
 tous égaux à 1, l'ajustement se tabule comme avant. Le défaut est à
 signaler en amont. La sentinelle du test dira quand lever le refus.
 
@@ -396,28 +396,28 @@ Aucune n'est dans les fichiers de ce lot : rien n'est retiré.
 
 Fichier `tests/testthat/test-rows_zero_weights_engine.R` :
 
-- pour chaque classe refusée, le refus par le cadre et par
+- Pour chaque classe refusée, le refus par le cadre et par
   `table_regression()` (classe, titre, cause et nombre de lignes, aucun
   avertissement de spicy avant), le remède essayé (l'ajustement sans ces
-  lignes se tabule), et une sentinelle sur le moteur seul avec la mesure
-  du jour et la version du package en commentaire ;
-- la frontière : glmer Gamma et inverse gaussienne tabulés en épars
+  lignes se tabule) et une sentinelle sur le moteur seul avec la mesure
+  du jour et la version du package en commentaire.
+- La frontière : glmer Gamma et inverse gaussienne tabulés en épars
   (tableau égal à D à 1e-5, BIC = −2 logLik + ddl log(181), logLik
   de lme4, le même pour Z et D), refusés avec un niveau vidé. Binomiale probit et
   Poisson sqrt tabulés avec un niveau vidé. lmer sans poids nul et à
-  poids positifs tabulés ;
+  poids positifs tabulés.
 - rlm : `"case"` écrit tabulé et égal à D, `"inv.var"` écrit ou par
-  défaut refusé sous poids nuls ; méthode passée par une variable ou
-  abrégée refusée sous tout poids, avec son remède ; `"case"` écrit égal
-  aux lignes répétées à 1e-8 ; sentinelle sur `summary.rlm()` (0,75 %) ;
+  défaut refusé sous poids nuls. Méthode passée par une variable ou
+  abrégée refusée sous tout poids, avec son remède. `"case"` écrit égal
+  aux lignes répétées à 1e-8. Sentinelle sur `summary.rlm()` (0,75 %).
 - glmer binomiale négative : refusé sous poids nuls comme sous poids
   positifs, que theta soit fixé ou estimé. Tabulé sans poids. Remède
-  glmmTMB essayé. Sentinelle contre les lignes répétées (0,307) ;
+  glmmTMB essayé. Sentinelle contre les lignes répétées (0,307).
 - zeroinfl binomiale négative : refusé sous poids nuls, sous poids
-  positifs et pour un seul poids différent de 1 ; tabulé sans poids, à
-  poids égaux à 1, et en Poisson ou géométrique ; remède glmmTMB essayé ;
-  sentinelle sur `pscl::bioChemists` (0,83 %) ;
-- selection partie d'ailleurs et en deux étapes ; famille glmer non
+  positifs et pour un seul poids différent de 1. Tabulé sans poids, à
+  poids égaux à 1 et en Poisson ou géométrique. Remède glmmTMB essayé.
+  Sentinelle sur `pscl::bioChemists` (0,83 %).
+- selection partie d'ailleurs et en deux étapes. Famille glmer non
   mesurée (une Poisson renommée).
 
 `test-rows_zero_weights_counts.R` : le cas `"engine"` disparaît, ses six

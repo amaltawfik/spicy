@@ -55,7 +55,7 @@ Limite, rejouée : une formule écrite hors de la fonction (`fm <- y ~ x`
 dans l'espace de travail, `f <- function(d) ivreg(fm, data = d)`) a pour
 environnement l'espace de travail. Les données locales ne peuvent pas
 être retrouvées. Avec un objet global du même nom, l'avertissement dit
-maintenant les deux causes possibles (données modifiées, ou formule
+maintenant les deux causes possibles (données modifiées ou formule
 écrite hors de la fonction) et le remède : écrire la formule dans
 l'appel. Le remède a été essayé : l'AME est alors celle du modèle
 global.
@@ -94,7 +94,7 @@ La 0.14.1 avait les mêmes deux échecs, avec le même message d'amont.
 
 Exécuté : la 0.14.1 omettait la colonne avec l'avertissement d'amont.
 Le code d'aujourd'hui refuse l'appel (`spicy_invalid_input`) quand aucun
-modèle du tableau n'a d'AME, et laisse la colonne vide sans message
+modèle du tableau n'a d'AME et laisse la colonne vide sans message
 dans un tableau mixte (un feglm à effets fixes à côté d'un feglm sans
 effets fixes). C'est la convention de toutes les classes sans AME du
 registre (coxph, mlogit, glmmTMB REML, IV fixest sans régresseur
@@ -111,7 +111,7 @@ n'est changé. Le test nouveau fixe le refus sur CPS1985 et le tableau
 sans AME.
 
 Reste à Amal : la consigne pose qu'une sortie impossible est omise avec
-un avertissement quand le reste du tableau est juste, et qu'un refus se
+un avertissement quand le reste du tableau est juste et qu'un refus se
 justifie quand la demande n'a pas de sens. L'AME d'un feglm à effets
 fixes a un sens (marginaleffects ne sait pas en donner l'incertitude).
 La règle actuelle de toutes les classes est le refus. La colonne vide
@@ -121,7 +121,7 @@ sans message d'un tableau mixte vaut pour toutes ces classes.
 
 Constat, exécuté : la fonction relisait les données par
 `insight::get_data()` puis `complete.cases()` sur les variables des
-termes, et prenait les poids de toutes ces lignes. Avec des poids nuls
+termes et prenait les poids de toutes ces lignes. Avec des poids nuls
 sur la mère la plus âgée et la plus jeune, le pas de la pente
 (1e-4 fois l'étendue de `age`) était pris sur des lignes qui ne sont pas
 des observations : erreur type à 2,5e-7 (relatif) du modèle réajusté,
@@ -139,7 +139,7 @@ local est retrouvé par le point 1 (lignes du cadre du modèle par leur
 nom). Les deux cas donnent le tableau du modèle réajusté (écart 0).
 
 Vu en le rejouant : le même `subset` local touchait lm, glm et toute
-classe. lm et glm étaient refusés avec la fausse cause ; la 0.14.1
+classe. lm et glm étaient refusés avec la fausse cause. La 0.14.1
 moyennait l'AME sur toutes les lignes (1,2 % d'écart sur l'AME de `age`
 d'un lm à interaction, birthwt). betareg était déjà juste. lm et glm
 sont corrigés par la même voie, d'où l'appel à la seconde entrée.
@@ -164,7 +164,7 @@ aussi). Demander les jetons de changement donnait ensuite l'erreur
 générique « have no value for any model in the table ».
 
 Décidé : `nested_wald_change()` émet un avertissement `spicy_fallback`
-qui dit la paire, le nombre de coefficients ajoutés, le rang du bloc, et
+qui dit la paire, le nombre de coefficients ajoutés, le rang du bloc et
 le remède (plus de grappes ou un autre `vcov`, moins de coefficients
 ajoutés d'un modèle au suivant). Les deux remèdes ont été essayés : HC1
 donne le test, et un seul coefficient ajouté sous CR1 aussi.
@@ -183,7 +183,7 @@ sans valeur, sans avertissement (relecture du 18.12).
 
 Constat, exécuté sur une fixture nouvelle (`brms_gaussian_weights`,
 birthwt, poids 0,5 à 2) : `insight::find_response()` rend `bwt` et `w`,
-la lecture exigeait un seul nom, et les bêtas étaient refusés avec la
+la lecture exigeait un seul nom et les bêtas étaient refusés avec la
 cause « the numeric response … could not be recovered ». Même refus
 dans la 0.14.1.
 
@@ -199,7 +199,7 @@ pas touchés : le refus venait de `regression_frame_stan.R`.
 Dans `tests/testthat/test-rows_ame_followup.R`, sauf mention :
 
 - ivreg et iv_robust à interaction ajustés dans une fonction, objet
-  global du même nom : tableau égal au modèle global (1e-8) ; AME de
+  global du même nom : tableau égal au modèle global (1e-8). AME de
   `log(lwt)` 4,73574505182 et de `age` 8,29780167855, erreur type de
   l'AME de `age` 10,02478409948 (ivreg) et 12,30003395805 (iv_robust) :
   `marginaleffects::avg_slopes()` appelé seul sur le modèle global.
@@ -207,15 +207,15 @@ Dans `tests/testthat/test-rows_ame_followup.R`, sauf mention :
 - formule écrite dans l'espace de travail : avertissement qui nomme les
   deux causes, remède essayé.
 - ivreg et iv_robust locaux à instrument `I(tax / cpi)` (CigarettesSW) :
-  égaux au modèle global ; −0,0117324149180 et 0,0195484814464 par
+  égaux au modèle global, −0,0117324149180 et 0,0195484814464 par
   `avg_slopes()` seul.
 - lm_robust à grappes, formule hors de la fonction : avertissement à la
-  vraie cause, sans « newdata » ; remède égal au modèle global.
+  vraie cause, sans « newdata ». Remède égal au modèle global.
 - feglm et fepois à effets fixes : refus, tableau sans AME égal aux
   coefficients.
 - polr à offset, `subset`, `NA` dans le modèle et hors du modèle,
   `na.exclude`, poids nuls aux extrêmes de `age` : égal au modèle
-  réajusté, pente et écart type ; AME de `age` par la dérivée exacte
+  réajusté, pente et écart type. AME de `age` par la dérivée exacte
   des probabilités de catégorie, pondérée (1e-6, différence centrée).
 - polr avec et sans offset, `subset` par un vecteur local : égal au
   modèle sur les lignes filtrées.
@@ -223,6 +223,6 @@ Dans `tests/testthat/test-rows_ame_followup.R`, sauf mention :
   main.
 - `test-standardize_offset.R` : glmer et glmmTMB sous `subset` seul.
 - `test-regression_nested.R` : avertissement, rang 2, statistique vide,
-  remèdes ; Wald d'un coefficient sous CR1 égal à b² / V à la main.
+  remèdes. Wald d'un coefficient sous CR1 égal à b² / V à la main.
 - `test-regression_ame.R` : les appels directs de
   `.ordinal_offset_ame()` passent les données.
