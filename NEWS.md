@@ -169,10 +169,20 @@ effects.
   * `vcov = "CR1"` for negative-binomial `zeroinfl()` and `hurdle()`
     models, a cluster-robust type for an `lme()` model with contrasts of
     its own, and a single cluster.
-  * With rows of zero weight: an `rq()`, `ols()`, `lrm()`, or `mlogit()`
-    model, whose statistics or standard errors count these rows, the HC
-    types for an `lm()` or `glm()`, and a cluster-robust type for a
-    `glm()`, `glm.nb()`, or `gam()`. Drop these rows and refit.
+  * With rows of zero weight, a model whose estimates, statistics, or
+    standard errors count these rows: `rq()`, `ols()`, `lrm()`,
+    `mlogit()`, `lmer()`, `gam()`, `bam()`, `selection()`, `rlm()` under
+    `wt.method = "inv.var"`, `geeglm()` outside the independence
+    correlation, and `glmer()` outside the binomial and Poisson
+    families (a Gamma or inverse Gaussian model passes while every
+    group keeps a row of positive weight). Also the HC types for an
+    `lm()` or `glm()`, and a cluster-robust type for a `glm()` or
+    `glm.nb()`. Drop these rows and refit.
+  * A weighted negative-binomial `zeroinfl()`, `glmer()`, or
+    `glmer.nb()` model, whose estimates are not those of the weighted
+    model: fit it with `glmmTMB()`. A weighted `rlm()` model whose
+    `wt.method` is abbreviated or passed by a variable: write it in
+    full in the call.
   * A token that no model can fill: `show_fit_stats = "icc"` without a
     mixed model, `"r2_change"` without `nested = TRUE`, a
     pseudo-R-squared for a survey-design model, `show_columns = "n"`,
@@ -184,7 +194,9 @@ effects.
   data: other rows, another response, other weights, or other values of
   a variable they share. The change rows stay empty, with a warning that
   says what differs. Models with the same number of rows were compared
-  whatever their rows.
+  whatever their rows. A model with rows of zero weight is not compared
+  with the same model fitted without them: the warning says to drop
+  these rows and refit.
 
 * A predictor that enters the model only through a threshold, as in
   `I(x <= 120)`, `cut(x, 3)`, or `findInterval()`, has no AME row under
@@ -290,6 +302,9 @@ effects.
 * The note of an `rlm()` model names its psi function, and the title of
   `rlm(method = "MM")` says "MM-estimator", where it said "M-estimator".
 
+* In French, the titles and the note of `table_regression_uv()` say
+  "univariée" and "univarié", where they said "univariable".
+
 * The note names the weights and the offset of a model as its call wrote
   them ("Weights: w. Offset: log(t)."). It says what the intercept
   estimates under `exponentiate = TRUE` (the baseline odds, risk, rate,
@@ -382,7 +397,16 @@ effects.
 
 * tinytable outputs need tinytable 0.17.0 or later. The flextable and
   Word outputs need flextable 0.9.10, and the Excel file of
-  `code_book()` needs openxlsx2 1.1.
+  `code_book()` needs openxlsx2 1.1. What spicy reads through insight
+  needs insight 1.8.0: the AME column, the Nakagawa R-squared of a
+  negative-binomial, Gamma, Tweedie, or zero-inflated mixed model, and
+  the standardized coefficients of a brms model.
+
+* `cluster` given as a data frame is an error: give the column
+  (`cluster = data$region`) or a formula (`cluster = ~region`). An
+  `lm()` or `glm()` failed inside the variance computation, and a
+  `polr()` model took two columns as a two-way clustering, which was
+  not documented.
 
 ## New features
 
@@ -863,6 +887,12 @@ output may still change.
   * The AME cells stay empty, with a warning, when the data changed
     after the fit (rows dropped, values recoded). The AME were averaged
     over the new data.
+  * A model fitted inside a function: the AME are averaged over the
+    rows of the fit. Those of an `ivreg()`, `iv_robust()`, `zeroinfl()`,
+    or `hurdle()` model were averaged over a data frame of the same
+    name found in the workspace, and those of an `lm()`, `glm()`, or
+    `polr()` model whose `subset` is a variable of the function, over
+    every row of the data.
   * A variable that enters the model only through `offset()` no longer
     has an AME row.
   * `svyolr()`: the standard errors were several times too large or too
@@ -951,6 +981,9 @@ output may still change.
   weight, and the coefficients are those of the model fitted without
   these rows.
 
+* `standardized` works for a weighted Gaussian brms model
+  (`y | weights(w)`). It was refused.
+
 * `table_regression_uv(method = "glm", ci_method = "profile")` gives
   profile-likelihood intervals. It was refused.
 
@@ -1029,6 +1062,11 @@ output may still change.
   `subset` differently. Their change rows stayed empty without a
   warning. A comparison that fails now says why.
 
+* With `nested = TRUE` under a robust `vcov`, a warning says when the
+  Wald test of the added coefficients cannot be computed because their
+  variance is singular, as with fewer clusters than added coefficients,
+  or not finite. The statistic stayed empty without a message.
+
 * `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
   `survreg()` model with the extreme-value distribution as they are.
@@ -1079,6 +1117,20 @@ output may still change.
   the rows the model kept when it dropped rows with missing values. It
   was refused for its length. A `cluster` column name also works for a
   `polr()` model whose non-integer weights sum to its number of rows.
+
+* A `cluster` given by a name or a formula is read on the rows of the
+  model when the data were sorted after the fit. It was read by
+  position, and the standard errors were wrong without a message. Data
+  whose rows can no longer be matched to the model are refused, as is a
+  model that kept neither its model frame nor its response.
+
+* A `cluster` name works for an `mlogit()` model, with one value per
+  choice situation, and for a model whose `subset` repeats rows. Both
+  were refused for the length of the column.
+
+* A cluster-robust `vcov` for a `coxph()` model with `tt()` terms is
+  refused with its cause and its remedy. It stopped on "subscript out
+  of bounds".
 
 * With rows of zero weight, a cluster-robust type takes a `cluster`
   given by name or with one value per row of the data. It was refused
