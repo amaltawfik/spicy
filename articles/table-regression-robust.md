@@ -408,8 +408,8 @@ a [`glm()`](https://rdrr.io/r/stats/glm.html) as for an
 [`lm()`](https://rdrr.io/r/stats/lm.html). `df` sets another
 distribution and leaves the standard errors alone. `df = Inf` is the
 normal distribution, the convention of Stata’s `logit` and `poisson`
-under `vce(cluster)` (StataCorp, 2025b, p. 111), whose variance is this
-CR1 (StataCorp, 2025c, p. 289). `df = "clusters"` is a t distribution
+under `vce(cluster)` (StataCorp, 2025c, p. 111), whose variance is this
+CR1 (StataCorp, 2025d, p. 289). `df = "clusters"` is a t distribution
 with G − 1 degrees of freedom, the rule of Stata’s `regress` (StataCorp,
 2025a, p. 2551). A number gives a t distribution with that many degrees
 of freedom, and `"residual"` takes the residual degrees of freedom of
@@ -420,7 +420,7 @@ average marginal effects follow the same rule.
 The Stata manual grants that “t statistics are appropriate with the
 robust (linearization) variance estimator”, and that using z “yields a
 nontrivial difference only when there is a small number of clusters (\<
-50)” (StataCorp, 2025b, p. 111). With 48 states, a t distribution with
+50)” (StataCorp, 2025c, p. 111). With 48 states, a t distribution with
 47 degrees of freedom changes little indeed. The Satterthwaite degrees
 of freedom are far lower, 5.7 for 48 states, the situation the previous
 section describes.
@@ -829,12 +829,13 @@ table_regression(
 The two within columns agree. The random-effects model reports its
 variance components in a Random effects block, with the ICC, which Stata
 calls rho. The note names the method of moments that estimated them,
-Swamy-Arora by default. Stata’s `xtreg, re` estimates the variance of
-the individual effects another way in an unbalanced panel: the two agree
-in a balanced panel such as this one. Each model reports the R² Stata
-prints for it, the within R² for fixed effects, the overall R² for
-random effects, the R² of the regression on the differences for first
-differences. `"between_r2"` and `"overall_r2"` add the others.
+Swamy-Arora by default. Stata’s default `xtreg, re` estimates the
+variance of the individual effects another way in an unbalanced panel:
+the two agree in a balanced panel such as this one (StataCorp, 2025b,
+pp. 526–527). Each model reports the R² Stata prints for it, the within
+R² for fixed effects, the overall R² for random effects, the R² of the
+regression on the differences for first differences. `"between_r2"` and
+`"overall_r2"` add the others.
 
 A cluster-robust variance clusters on the individuals when `cluster` is
 not given, the default of Stata’s `xtreg, vce(robust)`. CR1S reproduces
@@ -1411,8 +1412,10 @@ pkgdown_dark_gt(
   effects models. *Journal of Business & Economic Statistics*, 36(4),
   672–683.
 - StataCorp. (2025a). *Stata 19 base reference manual*. Stata Press.
-- StataCorp. (2025b). *Stata 19 survey data reference manual*. Stata
+- StataCorp. (2025b). *Stata 19 longitudinal-data/panel-data reference
+  manual*. Stata Press.
+- StataCorp. (2025c). *Stata 19 survey data reference manual*. Stata
   Press.
-- StataCorp. (2025c). *Stata 19 user’s guide*. Stata Press.
+- StataCorp. (2025d). *Stata 19 user’s guide*. Stata Press.
 - Zeileis, A. (2004). Econometric computing with HC and HAC covariance
   matrix estimators. *Journal of Statistical Software*, 11(10), 1–17.
