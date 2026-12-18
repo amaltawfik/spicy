@@ -568,13 +568,12 @@ test_that("the robust types that would be wrong under zero weights are refused w
 test_that("an mlogit with zero weights counts its choice situations and is refused", {
   skip_on_cran()
   skip_if_not_installed("mlogit")
-  skip_if_not_installed("dfidx")
   data("Fishing", package = "mlogit", envir = environment())
   Fi <- Fishing
   Fi$w <- rep(c(1, 2, 3), length.out = nrow(Fi))
   Fi$w[c(3, 10, 40)] <- 0
   Fi$id <- factor(rep(1:30, length.out = nrow(Fi)))
-  Fd <- dfidx::dfidx(Fi, varying = 2:9, shape = "wide", choice = "mode")
+  Fd <- mlogit::dfidx(Fi, varying = 2:9, shape = "wide", choice = "mode")
   fit <- mlogit::mlogit(mode ~ price + catch, data = Fd, weights = w)
   expect_equal(sum(spicy:::.zero_weight_rows(fit)), 3L)
   err <- tryCatch(
