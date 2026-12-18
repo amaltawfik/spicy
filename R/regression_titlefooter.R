@@ -952,7 +952,7 @@ build_ame_quantity_footer_block_from_frames <- function(
   if (
     !has_ame ||
       is.null(fit) ||
-      !requireNamespace("insight", quietly = TRUE) ||
+      !.spicy_optional("insight", "The AME column") ||
       !isTRUE(insight::is_mixed_model(fit)) ||
       # insight calls an mmrm fit mixed; it has no random effect.
       inherits(fit, "mmrm")

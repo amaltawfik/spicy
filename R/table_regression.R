@@ -3711,11 +3711,15 @@ table_regression <- function(
     # What the note names the AME of a continuous predictor by.
     frames[[i]]$info$extras$ame_type <- ame_type
     frames[[i]]$info$extras$ame_step <- .ame_state$step
-    # The AME of a mixed model the note names (`ame_re`, resolved).
-    frames[[i]]$info$extras$ame_re <- .ame_re_effective(
-      models[[i]],
-      .ame_re_resolve(models[[i]], ame_re)
-    )
+    # The AME of a mixed model the note names (`ame_re`, resolved). A
+    # table without an AME column names none: whether the fit has random
+    # effects is not asked, and insight is not read.
+    if (any(.AME_COLUMN_TOKENS %in% show_columns)) {
+      frames[[i]]$info$extras$ame_re <- .ame_re_effective(
+        models[[i]],
+        .ame_re_resolve(models[[i]], ame_re)
+      )
+    }
     # What the note names the hypothesis of the partial statistics by.
     frames[[i]]$info$extras$partial_type <- partial_type
     # Truthfulness gate: `standardized` requires a class with a real

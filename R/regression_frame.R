@@ -1977,6 +1977,9 @@ validate_regression_frame <- function(frame) {
   }
   # Installed but older than the floor: `null_model` below may not exist.
   .spicy_require("performance", "The Nakagawa R\u00B2 of this mixed model")
+  # performance reads the variances in insight::get_variance(), whose
+  # values depend on the version (floor 1.8.0, R/globals.R).
+  .spicy_require("insight", "The Nakagawa R\u00B2 of this mixed model")
   # With an offset, performance's own null model keeps it. Before insight
   # 1.8.0 the mean of the distribution variance was then the rate at an
   # exposure of 1, and the R^2 changed with the unit of the exposure;

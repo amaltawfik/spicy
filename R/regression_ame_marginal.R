@@ -235,7 +235,7 @@
   if (inherits(fit, "mmrm")) {
     return(FALSE)
   }
-  requireNamespace("insight", quietly = TRUE) &&
+  .spicy_optional("insight", "The AME column") &&
     isTRUE(tryCatch(insight::is_mixed_model(fit), error = function(e) FALSE))
 }
 

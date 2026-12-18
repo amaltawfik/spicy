@@ -725,12 +725,14 @@ test_that("loo tokens without the loo package are refused upfront (CI-runnable)"
 })
 
 
-test_that("a brms design without a coefficient's column names insight 1.8.0 when older", {
+test_that("a brms design is read by insight 1.8.0 or later", {
   skip_on_cran()
   skip_if_not_installed("insight")
   # A brmsfit whose recovered design matrix lacks the column of an
   # interaction: insight 1.7.0 left it out, 1.8.0 rebuilds it (measured
   # 2026-12-17 on a refitted model, dev/decisions/2026-12-17-refus.md).
+  # The floor of insight is 1.8.0: an older one is refused at the door,
+  # with both versions, before the design is read.
   fake <- structure(list(), class = "brmsfit")
   mm <- cbind("(Intercept)" = 1, x = c(0.1, 0.4, 0.9))
   local_mocked_bindings(
@@ -755,15 +757,19 @@ test_that("a brms design without a coefficient's column names insight 1.8.0 when
     )
   }
   local_mocked_bindings(spicy_pkg_version = insight_at("1.7.0"))
-  err <- expect_error(call(), class = "spicy_unsupported_standardized")
-  expect_match(conditionMessage(err), "does not carry column", fixed = TRUE)
+  err <- expect_error(call(), class = "spicy_outdated_pkg")
   expect_match(
     conditionMessage(err),
-    "insight 1.7.0 is installed; insight 1.8.0 recovers the columns",
+    paste0(
+      "Standardized coefficients for a brmsfit requires insight >= 1.8.0; ",
+      "1.7.0 is installed."
+    ),
     fixed = TRUE
   )
+  # At the floor, a column that is still missing is refused for itself.
   local_mocked_bindings(spicy_pkg_version = insight_at("1.8.0"))
   err <- expect_error(call(), class = "spicy_unsupported_standardized")
+  expect_match(conditionMessage(err), "does not carry column", fixed = TRUE)
   expect_no_match(conditionMessage(err), "insight 1.8.0", fixed = TRUE)
 })
 

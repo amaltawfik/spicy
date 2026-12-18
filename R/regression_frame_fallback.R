@@ -119,6 +119,11 @@
   }
 }
 
+# What asks for insight in the frame of a fit read by its tidier: the
+# number of observations or the name of the outcome, when the fit gives
+# neither by itself.
+.fallback_insight_what <- "Reading the observations and the outcome of this fit"
+
 # The frame of a fit read by its tidier.
 .fallback_frame <- function(fit, fallback, ci_level = 0.95, ...) {
   label <- .FALLBACK_TIDIERS[[fallback]]
@@ -198,7 +203,7 @@
     if (length(x) == 1L && is.finite(x)) x else NA_real_
   }
   n_obs <- num_or_na(stats::nobs)
-  if (is.na(n_obs) && requireNamespace("insight", quietly = TRUE)) {
+  if (is.na(n_obs) && .spicy_optional("insight", .fallback_insight_what)) {
     n_obs <- num_or_na(insight::n_obs)
   }
   if (is.na(n_obs)) {
@@ -208,7 +213,7 @@
     fail("Its number of observations could not be read.")
   }
   dv <- tryCatch(.fit_dv(fit), error = function(e) NULL)
-  if (is.null(dv) && requireNamespace("insight", quietly = TRUE)) {
+  if (is.null(dv) && .spicy_optional("insight", .fallback_insight_what)) {
     dv <- tryCatch(insight::find_response(fit), error = function(e) NULL)
   }
   if (!(is.character(dv) && length(dv) == 1L && nzchar(dv))) {

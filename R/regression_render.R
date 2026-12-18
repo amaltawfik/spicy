@@ -3012,7 +3012,7 @@ resolve_label <- function(term, labels) {
 # The data of a fit as insight recovers it (insight is in Suggests), or
 # NULL.
 .reg_insight_data <- function(fit) {
-  if (!requireNamespace("insight", quietly = TRUE)) {
+  if (!.spicy_optional("insight", "Reading the variable labels in the data")) {
     return(NULL)
   }
   dat <- tryCatch(

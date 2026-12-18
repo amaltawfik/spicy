@@ -24,6 +24,12 @@ NULL
   flextable = "0.9.10",
   geepack = "1.3.9",
   glmmTMB = "1.1.7",
+  # insight: the Nakagawa R-squared of the families delegated to
+  # performance reads insight::get_variance(), whose values changed in
+  # 1.8.0 (a singular hurdle model, a model with an offset), and
+  # get_modelmatrix() of a brmsfit keeps the columns of an interaction or
+  # a transformed term since 1.8.0 (both measured 2026-12-17).
+  insight = "1.8.0",
   lme4 = "1.1-35",
   lmerTest = "3.1-3",
   loo = "2.6",

@@ -175,6 +175,108 @@ test_that("the Nakagawa R2 via performance checks its floor", {
   expect_match(conditionMessage(err), "performance >= 0.12.1", fixed = TRUE)
 })
 
+test_that("an optional reader of insight refuses a version under 1.8.0", {
+  skip_on_cran()
+  skip_if_not_installed("insight")
+  skip_if_not_installed("lme4")
+  at <- function(v) {
+    function(pkg) {
+      if (identical(pkg, "insight")) {
+        package_version(v)
+      } else {
+        package_version(getNamespaceVersion(pkg))
+      }
+    }
+  }
+  refused <- function(expr) {
+    err <- with_mocked_bindings(
+      expect_error(expr, class = "spicy_outdated_pkg"),
+      spicy_pkg_version = at("1.7.0"),
+      .package = "spicy"
+    )
+    expect_match(
+      conditionMessage(err),
+      "requires insight >= 1.8.0; 1.7.0 is installed.",
+      fixed = TRUE
+    )
+  }
+  fit <- stats::lm(mpg ~ wt, data = mtcars)
+  mixed <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  # Too old is not absent: an error, where a missing insight falls back.
+  refused(.spicy_optional("insight", "A reader"))
+  refused(.reg_insight_data(fit))
+  refused(.ame_re_has_re(mixed))
+  # At the floor the readers answer.
+  with_mocked_bindings(
+    {
+      expect_true(.spicy_optional("insight", "A reader"))
+      expect_s3_class(.reg_insight_data(fit), "data.frame")
+      expect_true(.ame_re_has_re(mixed))
+    },
+    spicy_pkg_version = at("1.8.0"),
+    .package = "spicy"
+  )
+  # Without insight they fall back.
+  with_mocked_bindings(
+    {
+      expect_false(.spicy_optional("insight", "A reader"))
+      expect_null(.reg_insight_data(fit))
+      expect_false(.ame_re_has_re(mixed))
+    },
+    spicy_pkg_available = function(pkg) !identical(pkg, "insight"),
+    .package = "spicy"
+  )
+})
+
+test_that("the AME column and the delegated Nakagawa R2 ask for insight 1.8.0", {
+  skip_on_cran()
+  skip_if_not_installed("insight")
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("performance")
+  old <- function(pkg) {
+    if (identical(pkg, "insight")) {
+      package_version("1.7.0")
+    } else {
+      package_version(getNamespaceVersion(pkg))
+    }
+  }
+  fit <- glm(am ~ wt, data = mtcars, family = binomial)
+  err <- with_mocked_bindings(
+    expect_error(
+      table_regression(fit, show_columns = c("b", "ame")),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = old,
+    .package = "spicy"
+  )
+  expect_match(
+    conditionMessage(err),
+    "AME extraction requires insight >= 1.8.0; 1.7.0 is installed.",
+    fixed = TRUE
+  )
+  # The table without the AME column reads no insight: it prints.
+  expect_no_error(
+    with_mocked_bindings(
+      table_regression(fit, output = "data.frame"),
+      spicy_pkg_version = old,
+      .package = "spicy"
+    )
+  )
+  err <- with_mocked_bindings(
+    expect_error(
+      .nakagawa_r2_via_performance(fit),
+      class = "spicy_outdated_pkg"
+    ),
+    spicy_pkg_version = old,
+    .package = "spicy"
+  )
+  expect_match(
+    conditionMessage(err),
+    "of this mixed model requires insight >= 1.8.0; 1.7.0 is installed.",
+    fixed = TRUE
+  )
+})
+
 test_that("floors set at their call: word_append, paginate(), fp_text_lite()", {
   skip_on_cran()
   skip_if_not_installed("officer")

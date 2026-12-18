@@ -808,6 +808,7 @@ extract_ame_marginaleffects <- function(
   newdata = NULL
 ) {
   .spicy_require("marginaleffects", "AME extraction")
+  .spicy_require("insight", "AME extraction")
 
   # df argument -- keeps B/AME inference regimes coherent (Q14b)
   df_arg <- if (vcov_type %in% c("bootstrap", "jackknife")) {
@@ -1009,6 +1010,7 @@ extract_ame_glm <- function(
   newdata = NULL
 ) {
   .spicy_require("marginaleffects", "AME extraction")
+  .spicy_require("insight", "AME extraction")
 
   # Compute AME on the response scale with our vcov, on the reference
   # distribution of the coefficient rows: t on df.residual when summary()
@@ -2574,6 +2576,9 @@ extract_ame_glm <- function(
   # fails on an argument it does not know and the AME column is dropped
   # under a warning that does not name the version.
   .spicy_require("marginaleffects", "The AME column")
+  # insight reads the data, the formula and the design of the fit for
+  # the AME (marginaleffects imports it, so it is installed).
+  .spicy_require("insight", "The AME column")
   # The quantity of a mixed model (`ame_re`, R/regression_ame_marginal.R),
   # resolved before the computation so that a refusal is an error.
   ame_re <- .ame_re_effective(fit, .ame_re_resolve(fit))

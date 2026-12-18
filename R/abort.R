@@ -674,6 +674,19 @@ spicy_pkg_version <- function(pkg) {
   invisible(NULL)
 }
 
+# A suggested package behind a fallback: FALSE when it is not installed
+# (the caller falls back), TRUE when it is and recent enough, the error
+# of .spicy_require() when it is older than its floor. Too old is not
+# absent (dev/decisions/2026-12-10-versions-minimales-a-l-execution.md):
+# an old version would answer with other values, without a message.
+.spicy_optional <- function(pkg, what, call = rlang::caller_env()) {
+  if (!spicy_pkg_available(pkg)) {
+    return(FALSE)
+  }
+  .spicy_require(pkg, what, call = call)
+  TRUE
+}
+
 
 # Internal: derive a friendly column name from a captured expression
 # (typically `substitute(arg)` in the immediate caller). Used by

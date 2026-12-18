@@ -464,7 +464,9 @@ as_regression_frame.brmsfit <- function(
     # brms exposes neither model.matrix() nor $xlevels; insight
     # rebuilds the fixed-effects design WITH the "assign" attribute
     # (probed 2026-07-21, dev/brmsfit_beta_spec.md). Factor metadata
-    # comes from the formula / data pair.
+    # comes from the formula / data pair. Before insight 1.8.0 the
+    # matrix left out the columns of an interaction or a transformed
+    # term (measured 2026-12-17): the floor of insight is 1.8.0.
     .spicy_require(
       "insight",
       "Standardized coefficients for a brmsfit",
@@ -514,18 +516,6 @@ as_regression_frame.brmsfit <- function(
             paste(.quote_val(unmatched), collapse = ", "),
             "."
           ),
-          # Before insight 1.8.0, get_modelmatrix() left out the columns
-          # of an interaction or a transformed term of a brmsfit; 1.8.0
-          # rebuilds them (measured 2026-12-17).
-          "i" = if (spicy_pkg_version("insight") < "1.8.0") {
-            paste0(
-              "insight ",
-              format(spicy_pkg_version("insight")),
-              " is installed; insight 1.8.0 recovers the columns of ",
-              "interactions and transformed terms. Update with ",
-              "`install.packages(\"insight\")`."
-            )
-          },
           "i" = paste0(
             "Standardize predictors before fitting ",
             "(Gelman, Hill & Vehtari 2020, ch. 12) to ",
