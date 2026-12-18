@@ -220,23 +220,76 @@ test_that("a selection fit without its terms is titled 'outcome'", {
 })
 
 
-# ---- .cluster_on_positive_rows(): a cluster that is not a vector --------
+# ---- resolve_cluster(): a cluster that is not a vector -------------------
 
-test_that("a one-column data frame as cluster is refused, never ignored", {
+test_that("a data frame as cluster is refused before any engine reads it", {
   skip_on_cran()
   skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("MASS")
+  refusal <- paste0(
+    "`cluster` must be a formula, a column name or a vector.*",
+    "data frame with 1 column.*cluster = ~region"
+  )
   fit <- lm(mpg ~ wt, data = mtcars)
-  # The vector works; the data frame reaches clubSandwich as it is, which
-  # refuses it, and no classical variance is put in its place.
-  expect_no_error(
-    table_regression(fit, vcov = "CR2", cluster = mtcars$cyl)
-  )
-  expect_identical(
-    spicy:::.cluster_on_positive_rows(mtcars["cyl"], fit),
-    mtcars["cyl"]
-  )
+  # The column and the formula give the standard errors clubSandwich
+  # computes on that column; the data frame that holds it is refused, and
+  # no classical variance is put in its place.
+  se <- function(cluster) {
+    out <- table_regression(
+      fit,
+      vcov = "CR2",
+      cluster = cluster,
+      output = "long"
+    )
+    out[["std.error"]]
+  }
+  cr2 <- sqrt(diag(
+    clubSandwich::vcovCR(fit, cluster = mtcars$cyl, type = "CR2")
+  ))
+  expect_equal(se(mtcars$cyl), unname(cr2), tolerance = 1e-10)
+  expect_equal(se(~cyl), unname(cr2), tolerance = 1e-10)
   expect_error(
     table_regression(fit, vcov = "CR2", cluster = mtcars["cyl"]),
-    class = "spicy_error"
+    refusal,
+    class = "spicy_invalid_input"
+  )
+  # The same words where sandwich computes the variance, where the data
+  # frame gave another refusal.
+  po <- MASS::polr(
+    Sat ~ Infl + Type,
+    weights = Freq,
+    data = MASS::housing,
+    Hess = TRUE
+  )
+  expect_no_error(
+    table_regression(po, vcov = "CR1", cluster = MASS::housing$Cont)
+  )
+  expect_error(
+    table_regression(po, vcov = "CR1", cluster = MASS::housing["Cont"]),
+    refusal,
+    class = "spicy_invalid_input"
+  )
+  # Two columns are not read as two-way clustering nor as a crossing.
+  expect_error(
+    table_regression(fit, vcov = "CR2", cluster = mtcars[c("cyl", "gear")]),
+    "data frame with 2 columns",
+    class = "spicy_invalid_input"
+  )
+  # In a list of one cluster per model, and for any object that is not a
+  # vector.
+  expect_error(
+    table_regression(
+      list(fit, fit),
+      vcov = "CR2",
+      cluster = list(mtcars$cyl, mtcars["cyl"])
+    ),
+    refusal,
+    class = "spicy_invalid_input"
+  )
+  expect_error(
+    table_regression(fit, vcov = "CR2", cluster = list(list(1, 2))),
+    "an object of class \"list\"",
+    class = "spicy_invalid_input"
   )
 })

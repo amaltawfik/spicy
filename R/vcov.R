@@ -332,9 +332,6 @@
 # does not have, and, where the rows of zero weight close the data, it
 # went through on shifted clusters, without a message.
 .cluster_on_positive_rows <- function(cluster, fit) {
-  if (is.null(cluster) || !is.atomic(cluster)) {
-    return(cluster)
-  }
   zw <- .zero_weight_rows(fit)
   if (is.null(zw) || length(cluster) != length(zw)) {
     return(cluster)

@@ -720,14 +720,7 @@ as_regression_frame.plm <- function(
     ))
   }
   if (!is.atomic(cluster)) {
-    spicy_abort(
-      sprintf(
-        "`%s` must be a formula, a column name or a vector.",
-        arg_label
-      ),
-      class = "spicy_invalid_input",
-      call = call
-    )
+    .abort_cluster_type(cluster, arg_label, call)
   }
   dat <- .plm_data(fit)
   if (is.null(dat) || length(cluster) != nrow(dat)) {

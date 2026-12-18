@@ -884,8 +884,41 @@ resolve_cluster <- function(
     .check_read_cluster_length(fit, vec, what, call)
     return(vec)
   }
-  # Treat as a vector (validation downstream checks length etc.).
+  # Anything else is a vector (validation downstream checks length etc.).
+  if (!is.atomic(cluster)) {
+    .abort_cluster_type(cluster, arg_label, call)
+  }
   .cluster_on_weighted_rows(.align_cluster_to_fit(cluster, fit), fit)
+}
+
+# A `cluster` that is neither a formula, a column name nor a vector. The
+# usual case is a data frame (`data["id"]` for `data$id`). It is not
+# unwrapped: sandwich reads the columns of a data frame as multiway
+# clustering, and a formula of several variables clusters on their
+# crossing here, so two columns would have two meanings. One column
+# reached clubSandwich as it was, which stopped on it with its own words.
+.abort_cluster_type <- function(cluster, arg_label, call) {
+  what <- if (is.data.frame(cluster)) {
+    sprintf(
+      "a data frame with %d column%s",
+      ncol(cluster),
+      if (ncol(cluster) == 1L) "" else "s"
+    )
+  } else {
+    sprintf("an object of class \"%s\"", class(cluster)[[1L]])
+  }
+  spicy_abort(
+    c(
+      sprintf("`%s` must be a formula, a column name or a vector.", arg_label),
+      "x" = sprintf("It is %s.", what),
+      "i" = paste0(
+        "Pass the column itself (`cluster = data$region`) or a formula ",
+        "(`cluster = ~region`)."
+      )
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
 }
 
 # A cluster column read in the data of the model, whose length is not the
