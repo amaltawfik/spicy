@@ -163,7 +163,9 @@ effects.
     a `glmmTMB()` model with mapped parameters or a `mat()` or
     `propto()` covariance: ask for `ame_re = "conditional"` or `"zero"`.
   * The RMST and risk difference of a `tobit()` model and of a `coxph()`
-    model with a `frailty()` term.
+    model with a `frailty()` term, and those of any model whose data
+    were reordered or changed since the fit: a `coxph()` gave them from
+    a baseline hazard that no longer matched its rows.
   * `vcov = "CR1"` for negative-binomial `zeroinfl()` and `hurdle()`
     models, a cluster-robust type for an `lme()` model with contrasts of
     its own, and a single cluster.
@@ -177,6 +179,12 @@ effects.
     `"r2"`, or `"adj_r2"` outside `table_regression_uv()`.
   * A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
+
+* `nested = TRUE` no longer compares two models fitted on different
+  data: other rows, another response, other weights, or other values of
+  a variable they share. The change rows stay empty, with a warning that
+  says what differs. Models with the same number of rows were compared
+  whatever their rows.
 
 * A predictor that enters the model only through a threshold, as in
   `I(x <= 120)`, `cut(x, 3)`, or `findInterval()`, has no AME row under
@@ -193,7 +201,8 @@ effects.
 
 * The terms of an rms model are spelled as in `lm()`: `"cyl6"`, not
   `"cyl=6"`, `"age:sexmale"`, not `"age * sex=male"`, `log(bili)`, not
-  `bili`. `keep`, `drop`, `labels`, and `tidy()` take these names.
+  `bili`. `keep`, `drop`, `labels`, and `tidy()` take these names. A
+  logical predictor gets a header and a reference row.
 
 * A term of several columns (`poly()`, `splines::ns()`, `splines::bs()`,
   and the `rcs()`, `pol()`, and `lsp()` of rms) is shown as a factor is:
@@ -234,7 +243,8 @@ effects.
 * A sample-selection model (`selection()`, `heckit()`, `treatReg()`)
   shows its two equations as column groups, "Outcome" and "Selection".
   Its factors and logical predictors get a header and a reference row,
-  and `inline()` selects the equation with `model`, not `level`.
+  and `inline()` selects the equation with `model`, not `level`. The
+  title names the outcome variable, where it read `outcome`.
 
 * The test of a term (`"partial_chi2"`) and its partial effect sizes are
   shown once, on the header row of a factor, as are the N and R² of
@@ -994,6 +1004,9 @@ output may still change.
   variance are read as frequencies: a replicate draws the subjects they
   count.
 
+* The RMST and risk-difference columns of a `survreg()` model with an
+  `offset()` count the offset. The standardized curves left it out.
+
 * The bootstrap of these columns draws whole clusters when the table has
   clustered standard errors, from `cluster` or from the clusters of the
   model. It drew rows.
@@ -1010,6 +1023,11 @@ output may still change.
 * With `nested = TRUE`, the AICc row of fixest, Cox, and ordinal models
   shows the AICc, not its change, and ΔAICc no longer counts one
   parameter too many for a `glm()` without a dispersion.
+
+* With `nested = TRUE`, two `lmer()`, `glmer()`, or glmmTMB models
+  fitted on the same rows are compared when their calls write `data` or
+  `subset` differently. Their change rows stayed empty without a
+  warning. A comparison that fails now says why.
 
 * `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -1081,7 +1099,8 @@ output may still change.
   length was refused.
 
 * The RMST and risk-difference columns work for a `coxph()` or
-  `survreg()` model fitted with `subset =`. They were refused.
+  `survreg()` model fitted with `subset =`, or that dropped rows for a
+  missing `cluster()` variable. They were refused.
 
 * A `polr()` model with frequency weights gets the cluster-robust
   variance of the expanded data, one row per observation, where the
