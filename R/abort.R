@@ -819,24 +819,34 @@ resolve_cluster <- function(
             } else {
               "."
             }
-          )
+          ),
+          "i" = .cluster_data_unfound_hint(src)
         ),
         class = "spicy_invalid_input",
         call = call
       )
     }
+    what <- sprintf(
+      "`%s = %s`",
+      arg_label,
+      paste(deparse(cluster), collapse = " ")
+    )
+    .abort_cluster_rows_changed(src, what, call)
     vec <- if (length(vars) == 1L) {
       src$df[[vars]]
     } else {
-      interaction(src$df[, vars, drop = FALSE], drop = TRUE)
+      # The columns one by one: the long data of an mlogit fit keep
+      # their index column through `[`.
+      interaction(
+        lapply(stats::setNames(vars, vars), function(v) src$df[[v]]),
+        drop = TRUE
+      )
+    }
+    if (inherits(fit, "mlogit")) {
+      vec <- .mlogit_cluster_per_situation(vec, src$df, fit, what, call)
     }
     vec <- .cluster_on_weighted_rows(vec, fit)
-    .check_read_cluster_length(
-      fit,
-      vec,
-      sprintf("`%s = %s`", arg_label, paste(deparse(cluster), collapse = " ")),
-      call
-    )
+    .check_read_cluster_length(fit, vec, what, call)
     return(vec)
   }
   if (is.character(cluster) && length(cluster) == 1L) {
@@ -857,19 +867,21 @@ resolve_cluster <- function(
             avail,
             "."
           ),
+          "i" = .cluster_data_unfound_hint(src),
           "i" = "Or pass a formula (`cluster = ~region`) or a vector."
         ),
         class = "spicy_invalid_input",
         call = call
       )
     }
-    vec <- .cluster_on_weighted_rows(src$df[[cluster]], fit)
-    .check_read_cluster_length(
-      fit,
-      vec,
-      sprintf("`%s = \"%s\"`", arg_label, cluster),
-      call
-    )
+    what <- sprintf("`%s = \"%s\"`", arg_label, cluster)
+    .abort_cluster_rows_changed(src, what, call)
+    vec <- src$df[[cluster]]
+    if (inherits(fit, "mlogit")) {
+      vec <- .mlogit_cluster_per_situation(vec, src$df, fit, what, call)
+    }
+    vec <- .cluster_on_weighted_rows(vec, fit)
+    .check_read_cluster_length(fit, vec, what, call)
     return(vec)
   }
   # Treat as a vector (validation downstream checks length etc.).
@@ -878,16 +890,47 @@ resolve_cluster <- function(
 
 # A cluster column read in the data of the model, whose length is not the
 # number of rows the model used. The column is read on the rows the fit
-# records (cluster_lookup_data()), so the length differs only when those
-# rows can no longer be found in the data: the data have changed since
-# the model was fitted. The advice of .check_cluster_length(), to give the
-# column name, does not apply to a column name. mlogit is left to that
-# check: its clusters are choice situations, its model frame the rows of
-# the long format.
+# records (cluster_lookup_data()), so the length differs when those rows
+# can no longer be found in the data: the data have changed since the
+# model was fitted. It also differs, on data left as they were, for a fit
+# that records no row: it keeps no frame and none can be rebuilt (a polr
+# or a clm fitted with `model = FALSE`, an rms cph without its design
+# matrix), and it dropped rows. The advice of .check_cluster_length(), to
+# give the column name, does not apply to a column name. mlogit is left to
+# that check: its clusters are choice situations, its model frame the rows
+# of the long format.
 .check_read_cluster_length <- function(fit, cluster, what, call) {
   n_exp <- .expected_cluster_length(fit)
   if (is.na(n_exp) || length(cluster) == n_exp || inherits(fit, "mlogit")) {
     return(invisible(NULL))
+  }
+  no_frame <- !.fit_keeps_frame(fit) &&
+    is.null(tryCatch(stats::model.frame(fit), error = function(e) NULL))
+  if (no_frame) {
+    spicy_abort(
+      c(
+        sprintf(
+          "%s gives %d values, read in the data of the model, but the model used %d rows.",
+          what,
+          length(cluster),
+          n_exp
+        ),
+        "x" = paste0(
+          "The fit keeps no model frame: the rows it left out cannot be ",
+          "found in these data."
+        ),
+        "i" = if (inherits(fit, .RMS_CR_CLASSES)) {
+          paste0(
+            "Refit the model with `x = TRUE, y = TRUE`: its rows are then ",
+            "read by their names."
+          )
+        } else {
+          "Refit the model with its frame (`model = TRUE`)."
+        }
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
   }
   spicy_abort(
     c(
@@ -909,6 +952,288 @@ resolve_cluster <- function(
     class = "spicy_invalid_input",
     call = call
   )
+}
+
+# A cluster column read in the data of the call whose rows are no longer
+# those of the fit (cluster_lookup_data() names the first column of the
+# model frame that differs there, `src$changed`). Data sorted after the
+# fit, with their row names rebuilt (dplyr::arrange(), `rownames(d) <-
+# NULL`), have the right number of rows, and the column was read on other
+# rows without a word (2026-12-18). `src$changed` is NA for a fit that
+# keeps nothing the rows read can be compared with: the column is refused
+# too, the rows being as likely those of the fit as any others.
+.abort_cluster_rows_changed <- function(src, what, call) {
+  if (is.null(src$changed)) {
+    return(invisible(NULL))
+  }
+  if (is.na(src$changed)) {
+    spicy_abort(
+      c(
+        sprintf(
+          paste0(
+            "%s is read in the data of the model, but the rows found there ",
+            "cannot be checked against those the model was fitted on."
+          ),
+          what
+        ),
+        "x" = paste0(
+          "The fit keeps neither its model frame nor its response: data ",
+          "reordered since the model was fitted would give the clusters ",
+          "of other rows."
+        ),
+        "i" = paste0(
+          "Refit the model keeping one of them (`model = TRUE` or ",
+          "`y = TRUE`), or give `cluster` as a vector with one value per ",
+          "row the model used, in the order of the data it was fitted on."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        paste0(
+          "%s is read in the data of the model, but the rows found there ",
+          "are not those the model was fitted on."
+        ),
+        what
+      ),
+      "x" = sprintf(
+        paste0(
+          "The values of `%s` on these rows are not those of the fit: the ",
+          "data have been reordered or modified since the model was fitted."
+        ),
+        src$changed
+      ),
+      "i" = paste0(
+        "Refit the model on the current data, or give `cluster` as a ",
+        "vector with one value per row the model used, in the order of ",
+        "the data it was fitted on."
+      )
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
+}
+
+# The `data` of the call could not be evaluated where the formula of the
+# model was created: a model fitted inside a function, on data local to
+# it, with a formula built outside. Nothing in the fit leads back to those
+# data. NULL (no line) otherwise.
+.cluster_data_unfound_hint <- function(src) {
+  if (is.null(src$data_unfound)) {
+    return(NULL)
+  }
+  sprintf(
+    paste0(
+      "The data of the model (`%s`) cannot be found from where its ",
+      "formula was created, as when the model is fitted inside a function ",
+      "on data local to it. Build the formula inside that function, or ",
+      "give `cluster` as a vector with one value per row the model used."
+    ),
+    src$data_unfound
+  )
+}
+
+# The positions, in the data of the call, of the rows of a model frame,
+# by their names. A `subset` that repeats a row names the copies by
+# make.unique() ("12", "12.1"): a name absent from the data is looked up
+# again without that suffix. The values of the rows found are then
+# checked against the model frame (.cluster_rows_mismatch()).
+.cluster_rows_by_name <- function(rn, data_rn) {
+  pos <- match(rn, data_rn)
+  miss <- is.na(pos)
+  if (any(miss)) {
+    pos[miss] <- match(sub("\\.[0-9]+$", "", rn[miss]), data_rn)
+  }
+  pos
+}
+
+# The same positions for a model frame, by its integer row names when the
+# frame and the data both have them (automatic names, or the numbers the
+# rows kept through `subset` and the NA handling): an integer match, where
+# the names as strings cost a tenth of a second on 200,000 rows.
+.cluster_frame_rows <- function(mf, data) {
+  int_rows <- function(x) {
+    if (.row_names_info(x, 1L) < 0L) {
+      return(seq_len(nrow(x)))
+    }
+    r <- attr(x, "row.names")
+    if (is.integer(r)) r
+  }
+  a <- int_rows(mf)
+  b <- int_rows(data)
+  if (is.null(a) || is.null(b)) {
+    return(.cluster_rows_by_name(rownames(mf), rownames(data)))
+  }
+  if (identical(a, b)) seq_along(a) else match(a, b)
+}
+
+# Do two numeric or logical vectors hold the same values? Missing values
+# at the same places, the others equal to a relative 1e-6 of the largest.
+# all.equal() compares absolute differences once the values are smaller
+# than its tolerance, and would let through a variable of small values
+# read on other rows.
+.same_numbers <- function(a, b) {
+  if (length(a) != length(b)) {
+    return(FALSE)
+  }
+  a <- as.numeric(a)
+  b <- as.numeric(b)
+  tol <- 1e-6 * max(abs(b[is.finite(b)]), 0)
+  isTRUE(all(
+    (is.na(a) & is.na(b)) |
+      (!is.na(a) & !is.na(b) & (a == b | abs(a - b) <= tol))
+  ))
+}
+
+# The first variable of the model frame whose values differ on the rows
+# read in the data of the call, NULL when none does. The variables of the
+# frame are evaluated again in those data, the way model.frame() evaluated
+# them for the fit: on every row of the data, the rows of the fit taken
+# afterwards (`rows`, their positions; NULL when the data hold these rows
+# alone, in order). A transformed term is compared like the others
+# (`log(x)`, `factor(x)`; `poly(x, 2)` and `scale(x)` through the
+# `predvars` of the frame), so a model made of such terms alone is checked
+# too: `log(wage) ~ log(exper) + factor(region)` shares no column name
+# with its data. When the variables cannot be evaluated (one of them is
+# gone from the data, or `mf` is not a model frame), the columns the frame
+# and the data share by name are compared. A factor and a character column
+# hold the same values; a factor whose levels were reordered after the fit
+# keeps its values.
+.cluster_rows_mismatch <- function(mf, data, rows = NULL) {
+  same <- function(a, b) {
+    if (
+      (is.factor(a) || is.factor(b)) &&
+        !(is.factor(a) && is.factor(b) && identical(levels(a), levels(b)))
+    ) {
+      a <- as.character(a)
+      b <- as.character(b)
+    }
+    a <- unclass(a)
+    b <- unclass(b)
+    if ((is.numeric(a) || is.logical(a)) && (is.numeric(b) || is.logical(b))) {
+      return(.same_numbers(a, b))
+    }
+    isTRUE(all.equal(a, b, check.attributes = FALSE))
+  }
+  on_rows <- function(x) {
+    if (is.null(rows)) {
+      x
+    } else if (is.null(dim(x))) {
+      x[rows]
+    } else {
+      x[rows, , drop = FALSE]
+    }
+  }
+  tt <- attr(mf, "terms")
+  # The warnings of a term (`log()` of a negative value) were given when
+  # the model was fitted.
+  now <- if (!is.null(tt)) {
+    suppressWarnings(tryCatch(
+      stats::model.frame(tt, data = data, na.action = stats::na.pass),
+      error = function(e) NULL
+    ))
+  }
+  if (is.null(now) || !length(intersect(names(mf), names(now)))) {
+    now <- data
+  }
+  for (v in intersect(names(mf), names(now))) {
+    if (!same(mf[[v]], on_rows(now[[v]]))) {
+      return(v)
+    }
+  }
+  NULL
+}
+
+# Does the fit keep the frame it was fitted on? model.frame() returns that
+# copy when it exists (`$model`, glmmTMB's `$frame`, the frame of a
+# merMod); otherwise it rebuilds the frame from the data as they are now,
+# and the comparison above would compare the data with themselves.
+.fit_keeps_frame <- function(fit) {
+  isS4(fit) ||
+    (is.list(fit) &&
+      (is.data.frame(fit[["model"]]) || is.data.frame(fit[["frame"]])))
+}
+
+# For a fit that keeps no frame (multinom by default, coxph, survreg, a
+# fit with `model = FALSE`), the response it keeps is compared with that
+# of the frame rebuilt from the current data, on the rows read there. What
+# a fit keeps: `$y` (glm, coxph, survreg, rms with `y = TRUE`), which
+# glm.fit() writes in the convention of its family
+# (.glm_response_as_kept()); the shares of the categories of a multinom
+# (`$residuals + $fitted.values`); `$fitted.values + $residuals` of an lm.
+# NULL when they agree, the name of the response when they differ, NA
+# when the fit keeps nothing to compare with.
+.cluster_response_mismatch <- function(fit, mf) {
+  agree <- function(a, b) {
+    a <- unclass(a)
+    b <- unclass(b)
+    (is.numeric(a) || is.logical(a)) &&
+      (is.numeric(b) || is.logical(b)) &&
+      .same_numbers(a, b)
+  }
+  y_now <- if (!is.null(mf)) stats::model.response(mf)
+  y_fit <- fit[["y"]]
+  if (inherits(fit, "multinom")) {
+    y_fit <- as.matrix(fit$residuals + fit$fitted.values)
+    y_now <- if (is.matrix(y_now)) {
+      y_now / rowSums(y_now)
+    } else {
+      outer(as.character(y_now), fit$lev, "==") * 1
+    }
+    # Two categories: multinom keeps the share of the second.
+    if (ncol(y_fit) == 1L && ncol(y_now) == 2L) {
+      y_now <- y_now[, 2L]
+    }
+  } else if (is.null(y_fit) && inherits(fit, "lm") && !inherits(fit, "glm")) {
+    y_fit <- fit$fitted.values + fit$residuals
+  }
+  if (is.null(y_fit) || is.null(y_now)) {
+    return(NA_character_)
+  }
+  if (agree(y_now, y_fit)) {
+    return(NULL)
+  }
+  if (inherits(fit, "glm")) {
+    used <- (fit$prior.weights %||% 1) > 0
+    if (agree(.glm_response_as_kept(y_now)[used], y_fit[used])) {
+      return(NULL)
+    }
+  }
+  deparse1(stats::formula(fit)[[2L]])
+}
+
+# The response of the model evaluated on `data`, as a model frame of that
+# single variable, for a fit whose whole frame cannot be rebuilt. NULL
+# when the response cannot be evaluated either.
+.response_frame <- function(fit, data) {
+  tryCatch(
+    {
+      f <- stats::formula(fit)
+      f[[3L]] <- 1
+      stats::model.frame(f, data = data, na.action = stats::na.pass)
+    },
+    error = function(e) NULL
+  )
+}
+
+# The response of a glm as glm.fit() keeps it in `$y`, in the convention
+# of the binomial families (?family): a factor is 0 on its first level and
+# 1 elsewhere, a two-column matrix of counts is the share of its first
+# column. The family also sets it to 0 on the rows of zero weight, which
+# the comparison leaves out.
+.glm_response_as_kept <- function(y) {
+  if (is.factor(y)) {
+    return(as.numeric(y != levels(y)[1L]))
+  }
+  if (is.matrix(y) && ncol(y) == 2L) {
+    n <- y[, 1L] + y[, 2L]
+    return(ifelse(n > 0, y[, 1L] / n, 0))
+  }
+  y
 }
 
 
@@ -997,6 +1322,11 @@ cluster_lookup_data <- function(fit, vars) {
     }
   }
   mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  # The index of the long data of an mlogit fit is read by name like a
+  # column (.mlogit_with_index()).
+  if (inherits(fit, "mlogit") && !is.null(mf)) {
+    mf <- .mlogit_with_index(mf)
+  }
   # The rows the fit used, by their names in the data: those of the model
   # frame, or, for an rms fit whose model frame cannot be rebuilt (a cph
   # that dropped rows: survival's model.frame.coxph() expects the indices
@@ -1015,17 +1345,27 @@ cluster_lookup_data <- function(fit, vars) {
     ))
   }
   # Fall back to the original `data` argument (full dataset).
+  data_expr <- tryCatch(fit$call[["data"]], error = function(e) NULL)
   orig <- tryCatch(
     {
-      cl <- fit$call
-      if (is.null(cl) || is.null(cl[["data"]])) {
+      if (is.null(data_expr)) {
         NULL
       } else {
-        eval(cl[["data"]], environment(stats::formula(fit)))
+        eval(data_expr, environment(stats::formula(fit)))
       }
     },
     error = function(e) NULL
   )
+  if (is.null(orig) && !is.null(data_expr) && is.symbol(data_expr)) {
+    # The call names its data, and they cannot be found from the
+    # environment of the formula (.cluster_data_unfound_hint()).
+    unfound <- list(data_unfound = as.character(data_expr))
+  } else {
+    unfound <- list()
+  }
+  if (inherits(fit, "mlogit") && is.data.frame(orig)) {
+    orig <- .mlogit_with_index(orig)
+  }
   if (!is.null(orig) && is.data.frame(orig)) {
     # The rows the cluster needs, those of the length check
     # (.expected_cluster_length()), not nobs(): it has no method for rq,
@@ -1041,30 +1381,80 @@ cluster_lookup_data <- function(fit, vars) {
     # model actually used").
     # n_fit is NA when no count of rows is known: skip the subsetting --
     # downstream length validation / capability gates handle the rest.
-    if (!is.na(n_fit) && nrow(orig) != n_fit && !is.null(rn)) {
+    # `full` keeps every row of the data and `rows` the positions of
+    # those read: the variables of the model are evaluated on all of them
+    # (.cluster_rows_mismatch()).
+    full <- orig
+    rows <- NULL
+    if (!is.na(n_fit) && !is.null(rn)) {
       na_action <- if (is.null(mf)) NULL else attr(mf, "na.action")
       # The model frame keeps the row names of the rows the fit used,
-      # those left by `subset` and by the NA handling.
+      # those left by `subset` and by the NA handling. They are read by
+      # name also when the data have as many rows as the fit: data sorted
+      # after the fit, their names kept, give back the rows of the fit.
+      pos <- if (is.null(mf)) {
+        .cluster_rows_by_name(rn, rownames(orig))
+      } else {
+        .cluster_frame_rows(mf, orig)
+      }
       if (
         length(rn) == n_fit &&
-          all(rn %in% rownames(orig)) &&
+          !anyNA(pos) &&
           !any(names(na_action) %in% rn)
       ) {
-        orig <- orig[rn, , drop = FALSE]
+        if (!identical(pos, seq_len(nrow(orig)))) {
+          rows <- pos
+        }
       } else if (
-        !is.null(na_action) &&
+        nrow(orig) != n_fit &&
+          !is.null(na_action) &&
           nrow(orig) - length(na_action) == n_fit
       ) {
-        orig <- orig[-na_action, , drop = FALSE]
+        rows <- seq_len(nrow(orig))[-na_action]
+      }
+      if (!is.null(rows)) {
+        orig <- orig[rows, , drop = FALSE]
       }
     }
     have <- intersect(vars, names(orig))
     if (length(have) == length(vars)) {
+      # The rows read must be those of the fit: the variables of the
+      # model frame are compared with the data on them. Names alone do
+      # not tell, once the data were sorted and renamed 1..n. A fit
+      # without its frame is checked by the response it keeps, and
+      # refused when it keeps none (`changed` is then NA).
+      # mlogit reads its long rows by their index
+      # (.mlogit_cluster_per_situation()).
+      changed <- if (
+        !is.null(mf) &&
+          !is.na(n_fit) &&
+          nrow(orig) == n_fit &&
+          !inherits(fit, "mlogit")
+      ) {
+        if (!.fit_keeps_frame(fit)) {
+          .cluster_response_mismatch(fit, mf)
+        } else if (nrow(mf) == n_fit) {
+          .cluster_rows_mismatch(mf, full, rows)
+        }
+      } else if (
+        is.null(mf) &&
+          !is.na(n_fit) &&
+          nrow(orig) == n_fit &&
+          !(inherits(fit, .RMS_CR_CLASSES) && is.null(fit[["y"]]))
+      ) {
+        # No frame can be rebuilt (an rms cph that dropped rows, read by
+        # the row names of its design matrix): the response the fit keeps
+        # is compared with the response of the rows read. An rms fit
+        # without `y = TRUE` is left to the gate of its variance, which
+        # asks for both matrices.
+        .cluster_response_mismatch(fit, .response_frame(fit, orig))
+      }
       return(list(
         df = orig,
         missing = character(0),
         available = names(orig),
-        tried_original = TRUE
+        tried_original = TRUE,
+        changed = changed
       ))
     }
     return(list(
@@ -1075,11 +1465,14 @@ cluster_lookup_data <- function(fit, vars) {
     ))
   }
   # Last resort: report what model.frame had.
-  list(
-    df = mf %||% data.frame(),
-    missing = setdiff(vars, names(mf %||% data.frame())),
-    available = names(mf %||% data.frame()),
-    tried_original = FALSE
+  c(
+    list(
+      df = mf %||% data.frame(),
+      missing = setdiff(vars, names(mf %||% data.frame())),
+      available = names(mf %||% data.frame()),
+      tried_original = FALSE
+    ),
+    unfound
   )
 }
 

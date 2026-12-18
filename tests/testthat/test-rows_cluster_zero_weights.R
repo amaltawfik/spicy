@@ -580,10 +580,12 @@ test_that("an mlogit with zero weights counts its choice situations and is refus
     table_regression(fit, vcov = "CR1", cluster = Fi$id),
     error = function(e) e
   )
-  expect_s3_class(err, "spicy_unsupported_vcov")
+  # The fit is refused, not its variance (.refuse_mlogit_zero_weights(),
+  # dev/decisions/2026-12-18-lignes-grappes-suite.md).
+  expect_s3_class(err, "spicy_unsupported")
   expect_match(
     conditionMessage(err),
-    "3 row(s) have a prior weight of 0.",
+    "3 choice situation(s) have a weight of 0",
     fixed = TRUE
   )
 })

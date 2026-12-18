@@ -106,6 +106,133 @@ as_regression_frame.mlogit <- function(
   .spicy_require("mlogit", "An mlogit fit")
 }
 
+# A cluster column read in the data of an mlogit fit (resolve_cluster()),
+# put on its scores: one value per choice situation, in the order of the
+# situations of the fit. The data are long, one row per situation and
+# alternative, so the column gave one value per row (4728 for 1182
+# situations of mlogit::Fishing) and the call was refused on its length.
+# The rows are matched by their index (choice situation, alternative),
+# the variables of the model checked on them as for the other classes
+# (.cluster_rows_mismatch()), and the column must be constant within each
+# situation. Returned unchanged when the data hold no index (data given
+# in the wide shape to mlogit(), one row per situation already).
+.mlogit_cluster_per_situation <- function(vec, df, fit, what, call) {
+  idx_fit <- fit$model[["idx"]]
+  if (!is.data.frame(idx_fit) || length(vec) != nrow(df)) {
+    return(vec) # nocov (an mlogit frame always carries its index)
+  }
+  # Columns one by one: `[` on the long data keeps their index column.
+  cols_of <- function(d, cols, rows = NULL) {
+    stats::setNames(
+      lapply(cols, function(v) if (is.null(rows)) d[[v]] else d[[v]][rows]),
+      cols
+    )
+  }
+  idx_df <- df[["idx"]]
+  if (!is.data.frame(idx_df)) {
+    .mlogit_check_wide_rows(df, fit, what, call)
+    return(vec)
+  }
+  # A row is a choice situation, the first column of the index, and an
+  # alternative, the first column of its second dimension (`ids`): the
+  # index of a panel holds the individual between the two.
+  key <- function(ix) {
+    alt <- c(which(attr(ix, "ids") == 2L), 2L)[1L]
+    paste(ix[[1L]], ix[[alt]], sep = "\r")
+  }
+  pos <- match(key(idx_fit), key(idx_df))
+  changed <- if (anyNA(pos)) {
+    "idx"
+  } else {
+    cols <- setdiff(
+      intersect(names(fit$model), names(df)),
+      c("idx", "probabilities", "linpred")
+    )
+    .cluster_rows_mismatch(cols_of(fit$model, cols), cols_of(df, cols, pos))
+  }
+  .abort_cluster_rows_changed(list(changed = changed), what, call)
+  vec <- vec[pos]
+  chid <- idx_fit[[1L]]
+  first <- !duplicated(chid)
+  per <- vec[first]
+  shown <- as.character(vec)
+  ref <- as.character(per)[match(chid, chid[first])]
+  vary <- is.na(shown) != is.na(ref) |
+    (!is.na(shown) & !is.na(ref) & shown != ref)
+  if (any(vary)) {
+    n_vary <- length(unique(chid[vary]))
+    spicy_abort(
+      c(
+        sprintf(
+          "%s varies within %d choice situation(s) of the `mlogit` fit.",
+          what,
+          n_vary
+        ),
+        "x" = paste0(
+          "The cluster-robust variance of an mlogit fit sums its scores ",
+          "by choice situation: each situation belongs to one cluster."
+        ),
+        "i" = paste0(
+          "Cluster by a variable that is constant within each choice ",
+          "situation (the decision maker, the household), or give ",
+          "`cluster` as a vector with one value per choice situation."
+        )
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  if (is.factor(per)) droplevels(per) else per
+}
+
+# The long data of an mlogit fit, the columns of their index (the choice
+# situation, the individual of a panel, the alternative) readable by name
+# beside the others: `cluster = ~id` names the individual of a panel,
+# which dfidx keeps in the index and not among the columns. Data without
+# an index (the wide shape) are returned as they are.
+.mlogit_with_index <- function(d) {
+  ix <- d[["idx"]]
+  if (!is.data.frame(ix)) {
+    return(d)
+  }
+  cols <- setdiff(names(d), "idx")
+  out <- lapply(stats::setNames(cols, cols), function(v) d[[v]])
+  for (v in setdiff(names(ix), cols)) {
+    out[[v]] <- ix[[v]]
+  }
+  out$idx <- ix
+  structure(out, class = "data.frame", row.names = .set_row_names(nrow(ix)))
+}
+
+# Data given to mlogit() in the wide shape: one row per choice situation,
+# in the order of the situations of the fit, and the column is taken as
+# it is. The rows are checked by the response, the alternative chosen in
+# each situation, against the choices the fit kept.
+.mlogit_check_wide_rows <- function(df, fit, what, call) {
+  resp <- tryCatch(
+    deparse1(stats::formula(fit)[[2L]]),
+    error = function(e) NA_character_
+  )
+  y <- fit$model[[resp]]
+  idx_fit <- fit$model[["idx"]]
+  chid <- idx_fit[[1L]]
+  if (
+    is.na(resp) ||
+      !is.logical(y) ||
+      is.null(df[[resp]]) ||
+      nrow(df) != length(unique(chid))
+  ) {
+    # Situations dropped by the fit: the length check refuses the column.
+    return(invisible(NULL))
+  }
+  chosen <- as.character(idx_fit[[2L]])[y]
+  chosen <- chosen[order(match(chid[y], unique(chid)))]
+  if (!identical(chosen, as.character(df[[resp]]))) {
+    .abort_cluster_rows_changed(list(changed = resp), what, call)
+  }
+  invisible(NULL)
+}
+
 # An mlogit fit with choice situations of weight 0 is refused. mlogit()
 # (2.0-0) divides the weights by their mean over every choice situation,
 # those of weight 0 included (R/mlogit.R, line 412), so the log-likelihood
@@ -116,7 +243,7 @@ as_regression_frame.mlogit <- function(
 # the standard errors are not, and no known factor gives them back
 # (dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md). A choice
 # situation weighs the smallest weight of its rows, as in mlogit().
-.refuse_mlogit_zero_weights <- function(fit) {
+.refuse_mlogit_zero_weights <- function(fit, call = rlang::caller_env()) {
   w <- tryCatch(fit$model[["(weights)"]], error = function(e) NULL)
   if (is.null(w) || !any(w == 0, na.rm = TRUE)) {
     return(invisible(NULL))
@@ -141,7 +268,8 @@ as_regression_frame.mlogit <- function(
         "the estimates are the same."
       )
     ),
-    class = "spicy_unsupported"
+    class = "spicy_unsupported",
+    call = call
   )
 }
 
@@ -316,7 +444,13 @@ as_regression_frame.mlogit <- function(
     dv_label = dv_label,
     n_obs = n_choice,
     n_groups = NULL,
-    weights_kind = "none",
+    # One weight per choice situation (.fit_prior_weights()); weights that
+    # do not vary are none, as for an lm (.weights_kind_from_fit()).
+    weights_kind = if (length(unique(.fit_prior_weights(fit))) > 1L) {
+      "case"
+    } else {
+      "none"
+    },
     random_effects = empty_random_effects(),
     fit_stats = fit_stats,
     vcov_kind = vcov_kind,

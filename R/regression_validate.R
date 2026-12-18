@@ -1373,6 +1373,14 @@ validate_vcov_arg <- function(vcov, models, call = rlang::caller_env()) {
   vcov_per_model <- if (is.list(vcov)) vcov else rep(list(vcov), n_models)
   for (i in seq_len(n_models)) {
     vt <- vcov_per_model[[i]]
+    # An mlogit fit with zero weights is not supported whatever the
+    # variance: its own refusal, before any refusal of the estimator.
+    if (inherits(models[[i]], "mlogit")) {
+      .refuse_mlogit_zero_weights(models[[i]], call = call)
+    }
+    # A coxph fit with time-transform terms has no cluster-robust variance
+    # built after the fit: said before the cluster is read.
+    .coxph_refuse_tt_cluster(models[[i]], vt, call = call)
     supported <- .robust_vcov_support(models[[i]])
     # A panel model says why it refuses a value, the cell's own ones
     # included when the fit cannot take them (an instrumented fit, a

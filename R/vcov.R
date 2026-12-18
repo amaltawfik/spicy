@@ -343,7 +343,8 @@
   if (is.factor(cluster)) droplevels(cluster) else cluster
 }
 
-.abort_vcov_failed <- function(type, cnd, callee) {
+# `remedy` replaces the closing advice where a remedy is known to work.
+.abort_vcov_failed <- function(type, cnd, callee, remedy = NULL) {
   spicy_abort(
     c(
       sprintf("`vcov = \"%s\"` could not be computed for this fit.", type),
@@ -357,12 +358,34 @@
         "table would carry classical standard errors under a robust ",
         "label."
       ),
-      "i" = paste0(
-        "Use `vcov = \"classical\"` to ask for the model-based variance ",
-        "explicitly, or pick an estimator this fit supports."
-      )
+      "i" = remedy %||%
+        paste0(
+          "Use `vcov = \"classical\"` to ask for the model-based variance ",
+          "explicitly, or pick an estimator this fit supports."
+        )
     ),
     class = "spicy_unsupported_vcov"
+  )
+}
+
+# An lme fit whose `subset` and missing values both dropped rows:
+# clubSandwich::vcovCR() rebuilds the data of the fit and fails on it
+# (clubSandwich 0.7.1, nlme::Orthodont: "all arguments must have the same
+# length"), while `subset` alone and missing values alone go through
+# (checked by execution, 2026-12-18). The same model fitted on the rows
+# already filtered gives the estimator. NULL for any other fit.
+.lme_subset_na_remedy <- function(fit) {
+  if (
+    !inherits(fit, "lme") ||
+      is.null(fit$call[["subset"]]) ||
+      !length(fit$na.action)
+  ) {
+    return(NULL)
+  }
+  paste0(
+    "This `lme` fit drops rows by `subset` and for missing values. Refit ",
+    "it on the rows it uses, without `subset` (`data = d[keep, ]` with ",
+    "the rows of missing values removed): the estimator is then computed."
   )
 }
 
@@ -647,7 +670,14 @@ compute_model_vcov <- function(
         type = type,
         cluster = .cluster_on_positive_rows(cluster, fit)
       ),
-      error = function(e) .abort_vcov_failed(type, e, "clubSandwich::vcovCR()")
+      error = function(e) {
+        .abort_vcov_failed(
+          type,
+          e,
+          "clubSandwich::vcovCR()",
+          .lme_subset_na_remedy(fit)
+        )
+      }
     ))
   }
 
@@ -2167,6 +2197,47 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   )
 }
 
+
+# A coxph fit with time-transform terms (`tt()`) expands its rows, one per
+# subject at risk at each event time, and survival computes no dfbeta
+# residuals for it: residuals.coxph() stops on "subscript out of bounds"
+# (survival 3.8-13), which the table gave as it came. The grouped-dfbeta
+# sandwich below cannot be built after such a fit; its cluster-robust
+# variance is the one coxph() computes itself with `cluster = `, which the
+# table reports. Refused before the cluster is read (validate_vcov_arg()).
+.coxph_has_tt <- function(fit) {
+  !is.null(attr(fit$terms, "specials")$tt)
+}
+
+.coxph_refuse_tt_cluster <- function(fit, type, call = rlang::caller_env()) {
+  if (
+    !inherits(fit, "coxph") || !startsWith(type, "CR") || !.coxph_has_tt(fit)
+  ) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        paste0(
+          "`vcov = \"%s\"` is not available for a `coxph` fit with ",
+          "time-transform `tt()` terms."
+        ),
+        type
+      ),
+      "x" = paste0(
+        "The fit expands its rows, one per subject at risk at each event ",
+        "time, and no dfbeta residuals are computed for it: the ",
+        "cluster-robust variance cannot be built after the fit."
+      ),
+      "i" = paste0(
+        "Fit the model with `cluster = ` in `coxph()`: the table then ",
+        "reports its robust variance."
+      )
+    ),
+    class = "spicy_unsupported_vcov",
+    call = call
+  )
+}
 
 # Cluster-robust vcov for a Cox PH fit: the Lin & Wei (1989) grouped-dfbeta
 # sandwich -- identical to coxph(..., cluster=) / the survival package's robust
