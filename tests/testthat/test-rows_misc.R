@@ -920,6 +920,32 @@ test_that("a pair that differs by rows of zero weight alone says so", {
     )
     expect_match(msg, says(12L, 0L))
   }
+  # A response of two columns, successes and failures, is a matrix in the
+  # model frame: its rows of positive weight are compared as well.
+  bw$wi <- ceiling(bw$w)
+  bw$ok <- pmin(bw$ftv, 3L)
+  bw$ko <- 3L - bw$ok
+  msg <- fallback(
+    glm(cbind(ok, ko) ~ age, family = binomial, data = bw, weights = wi),
+    glm(
+      cbind(ok, ko) ~ age + lwt,
+      family = binomial,
+      data = bw[bw$wi > 0, ],
+      weights = wi
+    )
+  )
+  expect_match(msg, says(12L, 0L))
+  # Weights that cannot be read say nothing of these rows: the sentence
+  # on the number of rows is kept.
+  expect_null(
+    spicy:::nested_mismatch_zero_weights(
+      list(1:3),
+      list(1:2),
+      NULL,
+      c(1, 1),
+      identical
+    )
+  )
   # Counter-test: the second model also drops the weights, so the data
   # differ by more than the rows of zero weight.
   msg <- fallback(

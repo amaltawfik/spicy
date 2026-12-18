@@ -874,9 +874,12 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
     # first. solve() stops only when the reciprocal condition number
     # falls under the machine precision, which a block of deficient rank
     # may or may not do from one platform to the next (7e-17 for a rank
-    # of 2 on four coefficients, where the precision is 2e-16).
-    rk <- if (all(is.finite(Vb))) qr(Vb)$rank else q
-    if (rk < q) {
+    # of 2 on four coefficients, where the precision is 2e-16). A block
+    # that is not finite has no rank (NA): qr() stops on it and solve()
+    # returns NaN without a word. The HC3 matrix of an lm with a leverage
+    # of 1 is such a block (sandwich 3.1-3, measured 2026-12-18).
+    rk <- if (all(is.finite(Vb))) qr(Vb)$rank else NA_integer_
+    if (is.na(rk) || rk < q) {
       warn_nested_wald_singular(k, q, rk)
       NA_real_
     } else {
@@ -1647,8 +1650,10 @@ nested_with_call_data <- function(fit, from) {
 }
 
 # The warning of a pair whose Wald change test has no value: the variance
-# of the `q` coefficients the second model adds has rank `rk` < q.
+# of the `q` coefficients the second model adds has rank `rk` < q, or is
+# not finite (`rk` NA).
 warn_nested_wald_singular <- function(k, q, rk) {
+  finite <- !is.na(rk)
   spicy_warn(
     c(
       sprintf(
@@ -1661,18 +1666,22 @@ warn_nested_wald_singular <- function(k, q, rk) {
       ),
       "x" = sprintf(
         paste0(
-          "The variance of the %s Model %d adds is singular (rank %d), ",
-          "so the Wald test cannot be computed."
+          "The variance of the %d coefficient(s) Model %d adds is %s, so ",
+          "the Wald test cannot be computed."
         ),
-        if (q == 1L) "coefficient" else sprintf("%d coefficients", q),
+        q,
         k + 1L,
-        rk
+        if (finite) sprintf("singular (rank %d)", rk) else "not finite"
       ),
-      "i" = paste0(
-        "A cluster-robust variance has rank at most the number of ",
-        "clusters. Use more clusters or another `vcov`, or add fewer ",
-        "coefficients from one model to the next."
-      )
+      "i" = if (finite) {
+        paste0(
+          "A cluster-robust variance has rank at most the number of ",
+          "clusters. Use more clusters or another `vcov`, or add fewer ",
+          "coefficients from one model to the next."
+        )
+      } else {
+        "Use another `vcov`."
+      }
     ),
     class = "spicy_fallback"
   )

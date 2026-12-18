@@ -548,7 +548,7 @@ test_that("Wald change on a singular block: left empty with a warning that says 
   )
   expect_match(
     conditionMessage(w),
-    "of the 4 coefficients Model 2 adds is singular (rank 2)",
+    "of the 4 coefficient(s) Model 2 adds is singular (rank 2)",
     fixed = TRUE
   )
   expect_match(conditionMessage(w), "number of clusters", fixed = TRUE)
@@ -1041,6 +1041,21 @@ test_that("Wald change, degenerate blocks: aliased coefficients excluded, empty 
     class = "spicy_fallback"
   )
   expect_true(is.na(sing$f))
+  # A block that is not finite has no rank: it is said as such, with its
+  # own remedy, and not called singular.
+  fr$info$vcov_matrix[] <- NaN
+  w <- expect_warning(
+    nonfin <- spicy:::nested_wald_change(m1, m2c, fr, "HC3", NULL, k = 1L),
+    class = "spicy_fallback"
+  )
+  expect_match(
+    conditionMessage(w),
+    "of the 2 coefficient(s) Model 2 adds is not finite",
+    fixed = TRUE
+  )
+  expect_match(conditionMessage(w), "Use another `vcov`", fixed = TRUE)
+  expect_no_match(conditionMessage(w), "singular", fixed = TRUE)
+  expect_true(is.na(nonfin$f))
 })
 
 test_that("Wald change, HTZ unavailable: F on the residual df", {
