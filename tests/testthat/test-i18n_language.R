@@ -2368,7 +2368,7 @@ test_that("the univariable table title and sample note follow the language", {
   )
   expect_identical(
     attr(cc, "title"),
-    "R\u00E9gression logistique univariable et multivariable\u00A0: smoking"
+    "R\u00E9gression logistique univari\u00E9e et multivariable\u00A0: smoking"
   )
   n_cc <- sum(stats::complete.cases(
     as.data.frame(sochealth)[c("smoking", "age", "bmi")]
@@ -2389,7 +2389,7 @@ test_that("the univariable table title and sample note follow the language", {
   expect_match(
     attr(own, "note"),
     paste0(
-      "Chaque mod\u00E8le univariable est estim\u00E9 sur ses propres cas ",
+      "Chaque mod\u00E8le univari\u00E9 est estim\u00E9 sur ses propres cas ",
       "complets. L'effectif n varie selon le pr\u00E9dicteur \\([0-9]+-[0-9]+\\)[.]"
     )
   )
@@ -2402,7 +2402,7 @@ test_that("the univariable table title and sample note follow the language", {
   )
   expect_identical(
     attr(screen, "title"),
-    "R\u00E9gression logistique univariable (pr\u00E9s\u00E9lection)\u00A0: smoking"
+    "R\u00E9gression logistique univari\u00E9e (pr\u00E9s\u00E9lection)\u00A0: smoking"
   )
   # A family the title bridge does not carry takes the generic French
   # title, as table_regression() titles such a glm, never the English one
@@ -2421,7 +2421,7 @@ test_that("the univariable table title and sample note follow the language", {
   )
   expect_identical(
     attr(gamma, "title"),
-    "R\u00E9gression univariable et multivariable\u00A0: income"
+    "R\u00E9gression univari\u00E9e et multivariable\u00A0: income"
   )
 })
 
@@ -2466,14 +2466,14 @@ test_that("the univariable Cox title places univariable before its qualifier", {
   expect_identical(
     cox(TRUE),
     paste0(
-      "R\u00E9gression de Cox univariable et multivariable ",
+      "R\u00E9gression de Cox univari\u00E9e et multivariable ",
       "\u00E0 risques proportionnels\u00A0: Surv(time, status)"
     )
   )
   expect_identical(
     cox(FALSE),
     paste0(
-      "R\u00E9gression de Cox univariable \u00E0 risques proportionnels ",
+      "R\u00E9gression de Cox univari\u00E9e \u00E0 risques proportionnels ",
       "(pr\u00E9s\u00E9lection)\u00A0: Surv(time, status)"
     )
   )

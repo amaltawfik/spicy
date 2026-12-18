@@ -538,11 +538,11 @@ test_that("a univariable screen of an unknown family keeps a French title", {
   withr::local_options(spicy.language = "fr")
   expect_identical(
     screen(TRUE),
-    "Régression univariable et multivariable\u00a0: cnt"
+    "Régression univariée et multivariable\u00a0: cnt"
   )
   expect_identical(
     screen(FALSE),
-    "Régression univariable (présélection)\u00a0: cnt"
+    "Régression univariée (présélection)\u00a0: cnt"
   )
 })
 
