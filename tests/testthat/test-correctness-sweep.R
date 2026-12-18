@@ -14,9 +14,19 @@ test_that("m1: an aliased predictor's AME is NA (en-dash), not 0.00", {
   m <- lm(mpg ~ wt + dup, data = d) # `dup` coefficient is aliased (NA)
   expect_true(is.na(stats::coef(m)["dup"])) # sanity: R aliases dup
 
-  fr <- as_regression_frame(
-    m,
-    show_columns = expand_show_columns(c("b", "ame"))
+  # marginaleffects warns once per R session that some coefficients are
+  # NA. Which test receives it depends on the order of the files: it is
+  # expected here and set aside, by its text.
+  fr <- withCallingHandlers(
+    as_regression_frame(
+      m,
+      show_columns = expand_show_columns(c("b", "ame"))
+    ),
+    warning = function(w) {
+      if (grepl("rank deficient", conditionMessage(w), fixed = TRUE)) {
+        invokeRestart("muffleWarning")
+      }
+    }
   )
   ame_dup <- fr$coefs[
     fr$coefs$estimate_type == "ame" &
