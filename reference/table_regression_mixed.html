@@ -339,7 +339,11 @@ decomposition across levels. <code>"posthoc"</code>, <code>"basic"</code>, <code
 <code>"pseudo"</code> fall back to <code>"refit"</code> with a <code>spicy_fallback</code> warning.
 The \(\beta\) rows take the reference distribution of their B
 rows, so B and \(\beta\) carry the same p-value, and a robust
-<code>vcov</code> is applied to the refit too. A formula with an inline
+<code>vcov</code> is applied to the refit too. The variables of the fixed and
+random formulas are z-scored on the rows of the model. For <code>lme</code>, the
+covariates of <code>weights</code> and <code>correlation</code> keep their raw values, and a
+variance function of the fitted values (<code>varPower()</code> without <code>form</code>)
+has no standardized refit. A formula with an inline
 transform (<code>log(x)</code>, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>) cannot be refitted: the
 \(\beta\) rows are left out, with a warning; build the
 transformed column in <code>data</code> before fitting. Refused for <code>glmmTMB</code>

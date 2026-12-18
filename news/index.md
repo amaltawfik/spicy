@@ -204,10 +204,35 @@ averaged over its random effects.
   McFadden and Nagelkerke R-squared rows are gone. Tjur’s R-squared is
   on request, and `nested = TRUE` is refused.
 
+- A row of zero weight is not an observation of the model, and the table
+  is that of the model fitted without these rows. This changes n and the
+  number of groups or clusters
+  ([`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), glmmTMB,
+  [`geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html), rms
+  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html)), the RMSE of
+  [`lm()`](https://rdrr.io/r/stats/lm.html) and
+  [`glm()`](https://rdrr.io/r/stats/glm.html) fits, the BIC of
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), and glmmTMB
+  fits, the adjusted R-squared of
+  [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), and the Nakagawa
+  R2 of [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) and glmmTMB
+  fits.
+
+- The QIC and QICu of a
+  [`geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) model are
+  computed with its weights, and with the quasi-likelihood of its family
+  for a Gamma model. They differ from
+  [`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html) for a
+  weighted or a Gamma model.
+
 #### Regression tables: models and requests now refused
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   now refuses:
+
   - Fits it tabulated as another model:
     [`clogit()`](https://rdrr.io/pkg/survival/man/clogit.html),
     multi-state
@@ -242,15 +267,28 @@ averaged over its random effects.
   - The RMST and risk difference of a
     [`tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) model and of a
     [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) model with
-    a [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html) term.
+    a [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html) term,
+    and those of any model whose data were reordered or changed since
+    the fit: a [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html)
+    gave them from a baseline hazard that no longer matched its rows.
   - `vcov = "CR1"` for negative-binomial
     [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) and
-    [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) models, the
-    HC types for an [`lm()`](https://rdrr.io/r/stats/lm.html) or
-    [`glm()`](https://rdrr.io/r/stats/glm.html) with rows of zero
-    weight, a cluster-robust type for an
+    [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) models, a
+    cluster-robust type for an
     [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model with
     contrasts of its own, and a single cluster.
+  - With rows of zero weight: an
+    [`rq()`](https://rdrr.io/pkg/quantreg/man/rq.html),
+    [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+    [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html), or
+    [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model,
+    whose statistics or standard errors count these rows, the HC types
+    for an [`lm()`](https://rdrr.io/r/stats/lm.html) or
+    [`glm()`](https://rdrr.io/r/stats/glm.html), and a cluster-robust
+    type for a [`glm()`](https://rdrr.io/r/stats/glm.html),
+    [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), or
+    [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html). Drop these rows
+    and refit.
   - A token that no model can fill: `show_fit_stats = "icc"` without a
     mixed model, `"r2_change"` without `nested = TRUE`, a
     pseudo-R-squared for a survey-design model, `show_columns = "n"`,
@@ -258,6 +296,13 @@ averaged over its random effects.
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md).
   - A `keep` or `drop` that leaves no coefficient row, and a
     `nested = TRUE` model with no more parameters than the one before.
+
+- `nested = TRUE` no longer compares two models fitted on different
+  data: other rows, another response, other weights, or other values of
+  a variable they share. The change rows stay empty, with a warning that
+  says what differs. Models with the same number of rows were compared
+  whatever their rows.
+
 - A predictor that enters the model only through a threshold, as in
   `I(x <= 120)`, `cut(x, 3)`, or
   [`findInterval()`](https://rdrr.io/r/base/findInterval.html), has no
@@ -279,7 +324,7 @@ averaged over its random effects.
   `"age:sexmale"`, not `"age * sex=male"`, `log(bili)`, not `bili`.
   `keep`, `drop`, `labels`, and
   [`tidy()`](https://generics.r-lib.org/reference/tidy.html) take these
-  names.
+  names. A logical predictor gets a header and a reference row.
 
 - A term of several columns
   ([`poly()`](https://rdrr.io/r/stats/poly.html),
@@ -341,7 +386,8 @@ averaged over its random effects.
   Its factors and logical predictors get a header and a reference row,
   and
   [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
-  selects the equation with `model`, not `level`.
+  selects the equation with `model`, not `level`. The title names the
+  outcome variable, where it read `outcome`.
 
 - The test of a term (`"partial_chi2"`) and its partial effect sizes are
   shown once, on the header row of a factor, as are the N and R² of
@@ -1125,6 +1171,9 @@ output may still change.
   - glmmTMB binomial models with a
     [`cbind()`](https://rdrr.io/r/base/cbind.html) response: the AME are
     weighted by the trials whatever the glmmTMB version.
+  - A weighted [`ols()`](https://rdrr.io/pkg/rms/man/ols.html) or
+    [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with missing
+    values: the AME are weighted.
 
 - fixest models:
 
@@ -1149,6 +1198,9 @@ output may still change.
     models, and
     [`feglm()`](https://lrberge.github.io/fixest/reference/feglm.html)
     models with a Gaussian, Gamma, or quasi family, no longer fail.
+  - The AME of a model fitted with `subset`, or with rows of zero
+    weight, are averaged over the rows of the fit. They ran over every
+    row of the data.
 
 - The fit statistics of [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
   [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html), and
@@ -1187,11 +1239,38 @@ output may still change.
   without it, and the standardized coefficients were those of the model
   without offset.
 
+- `standardized = "refit"` refits a mixed model fitted with `subset` on
+  the rows the model used. A condition on a numeric variable of the
+  model was applied a second time, to the standardized values: the
+  coefficients came from the rows that passed it, without a warning.
+
 - `standardized = "refit"` gives the standardized coefficients of a
-  mixed model fitted with `weights`, `subset`, or an `offset` argument.
-  They were left out, with a warning about function calls in the
-  formula. For an offset written in the formula, the warning now says to
-  give it through the `offset` argument.
+  mixed model fitted with `weights`, an `offset` argument, or a `subset`
+  on a variable outside the model. They were left out, with a warning
+  about function calls in the formula. For an offset written in the
+  formula, the warning now says to give it through the `offset`
+  argument.
+
+- `standardized = "refit"` keeps the variance and correlation structure
+  of an [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model. The
+  covariate of
+  [`varPower()`](https://rdrr.io/pkg/nlme/man/varPower.html),
+  [`varConstPower()`](https://rdrr.io/pkg/nlme/man/varConstPower.html),
+  [`varFixed()`](https://rdrr.io/pkg/nlme/man/varFixed.html), or
+  [`corExp()`](https://rdrr.io/pkg/nlme/man/corExp.html) was
+  standardized with the predictors, which changed the coefficients. The
+  refit also works with `corAR1(form = ~ visit)` and a numeric `subset`,
+  where it failed. A
+  [`varPower()`](https://rdrr.io/pkg/nlme/man/varPower.html) without
+  `form` is refused: its covariate is the fitted values.
+
+- Standardized coefficients leave out the rows of zero weight. For every
+  `standardized` method, the standard deviations of an
+  [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), or rstanarm
+  model are taken on the rows of positive weight, and the coefficients
+  are those of the model fitted without these rows.
 
 - `table_regression_uv(method = "glm", ci_method = "profile")` gives
   profile-likelihood intervals. It was refused.
@@ -1262,6 +1341,11 @@ output may still change.
   ignored them. Integer weights under the model variance are read as
   frequencies: a replicate draws the subjects they count.
 
+- The RMST and risk-difference columns of a
+  [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
+  with an [`offset()`](https://rdrr.io/r/stats/offset.html) count the
+  offset. The standardized curves left it out.
+
 - The bootstrap of these columns draws whole clusters when the table has
   clustered standard errors, from `cluster` or from the clusters of the
   model. It drew rows.
@@ -1281,6 +1365,13 @@ output may still change.
   shows the AICc, not its change, and ΔAICc no longer counts one
   parameter too many for a [`glm()`](https://rdrr.io/r/stats/glm.html)
   without a dispersion.
+
+- With `nested = TRUE`, two
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), or glmmTMB
+  models fitted on the same rows are compared when their calls write
+  `data` or `subset` differently. Their change rows stayed empty without
+  a warning. A comparison that fails now says why.
 
 - `exponentiate = TRUE` shows hazard ratios for a
   `gam(family = cox.ph())` model and leaves the coefficients of a
@@ -1317,6 +1408,24 @@ output may still change.
   and the ICC of a [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html)
   count model, whose row was left out.
 
+- A model fitted with `na.action = na.exclude` gives the table of the
+  same model fitted with `na.omit`. For such a fit, partial effect
+  sizes, cluster-robust variances, the bootstrap, or the jackknife
+  failed. The RMSE, omega-squared, the pseudo-R-squared rows of a
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and the deviance of a
+  mixed model were left out, a
+  [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) under
+  `vcov = "CR0"` showed dashes, and `standardized = "refit"` gave the
+  post-hoc coefficients of a
+  [`glm()`](https://rdrr.io/r/stats/glm.html).
+
+- An [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model is read on
+  the rows it used. Fitted with `subset` and missing values, or with
+  `na.exclude`, its standardized coefficients came from other rows and
+  the likelihood-ratio test of its random effects was empty. Fitted on
+  data with missing values, it refused `vcov = "CR2"` with a `cluster`
+  name for its length.
+
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   no longer fails on `se_type = "none"` under estimatr 2.1.0, or on a
   formula `cluster` when the fit used `subset` or a
@@ -1329,6 +1438,27 @@ output may still change.
   [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model whose
   non-integer weights sum to its number of rows.
 
+- With rows of zero weight, a cluster-robust type takes a `cluster`
+  given by name or with one value per row of the data. It was refused
+  for its length for [`lm()`](https://rdrr.io/r/stats/lm.html), and for
+  [`betareg()`](https://rdrr.io/pkg/betareg/man/betareg.html),
+  [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html), and
+  [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) under `"CR1"`.
+  The CR1 variance of a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model, the
+  jackknife, and the bootstrap leave these rows out.
+
+- `vcov = "CR1"` works for a weighted `clm()` model, and a
+  cluster-robust type for an
+  [`ols()`](https://rdrr.io/pkg/rms/man/ols.html),
+  [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
+  [`cph()`](https://rdrr.io/pkg/rms/man/cph.html), or
+  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model that dropped
+  rows. They were refused.
+
+- The bootstrap and the jackknife no longer warn that the cluster vector
+  is ignored when it is used.
+
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, or
   `clmm()` model whose weights sum to its number of rows shows that
   number as its n. When the sum fell short by a rounding error, n was
@@ -1337,7 +1467,9 @@ output may still change.
 - The RMST and risk-difference columns work for a
   [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
   [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) model
-  fitted with `subset =`. They were refused.
+  fitted with `subset =`, or that dropped rows for a missing
+  [`cluster()`](https://rdrr.io/pkg/survival/man/cluster.html) variable.
+  They were refused.
 
 - A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model with
   frequency weights gets the cluster-robust variance of the expanded
