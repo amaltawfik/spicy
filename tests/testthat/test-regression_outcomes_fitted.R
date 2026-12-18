@@ -772,16 +772,27 @@ for (id in names(.CLASS_FIXTURES)) {
         td$outcome == "first" & td$estimate_type == "B" & !is.na(td$estimate),
       ]
       expect_gt(nrow(td), 0L)
+      # A Bayesian fit has no p-value: its own table refuses the token,
+      # and the rows of the outcomes carry none.
+      bayes <- inherits(fit, c("stanreg", "brmsfit"))
       ref <- broom::tidy(suppressWarnings(suppressMessages(
-        table_regression(fit, show_columns = c("b", "ci", "p"))
+        table_regression(
+          fit,
+          show_columns = if (bayes) c("b", "ci") else c("b", "ci", "p")
+        )
       )))
       ref <- ref[
         ref$estimate_type == "B" & ref$term %in% td$term & !is.na(ref$estimate),
       ]
       ref <- ref[match(td$term, ref$term), ]
       expect_identical(ref$term, td$term)
-      for (col in c("estimate", "conf.low", "conf.high", "p.value")) {
+      for (col in c("estimate", "conf.low", "conf.high")) {
         expect_equal(td[[col]], ref[[col]], tolerance = 1e-10)
+      }
+      if (bayes) {
+        expect_true(all(is.na(td$p.value)))
+      } else {
+        expect_equal(td$p.value, ref$p.value, tolerance = 1e-10)
       }
     })
   })
