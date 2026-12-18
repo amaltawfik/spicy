@@ -784,11 +784,16 @@ test_that("zero weights: RMSE and BIC of lm and glm on the rows of positive weig
   expect_equal(fs$rmse, sqrt(mean(stats::residuals(ref)^2)), tolerance = 1e-10)
   g <- glm(low ~ age * smoke + lwt, family = binomial, data = d, weights = w)
   fs <- as_regression_frame(g)$info$fit_stats
-  # stats::BIC() takes log(189), the "nobs" attribute of logLik.glm().
-  expect_identical(attr(stats::logLik(g), "nobs"), 189L)
+  # stats::BIC() takes the "nobs" attribute of logLik.glm(): 189 up to
+  # R 4.6, the rows of weight 0 counted, and 177 in R-devel (seen on the
+  # runner of 2026-12-18). The table takes 177 under both.
   ll <- stats::logLik(g)
   expect_equal(fs$bic, -2 * as.numeric(ll) + 5 * log(177), tolerance = 1e-10)
-  expect_gt(abs(stats::BIC(g) - fs$bic), 0.1)
+  if (isTRUE(all.equal(attr(ll, "nobs"), 177))) {
+    expect_equal(stats::BIC(g), fs$bic, tolerance = 1e-10)
+  } else {
+    expect_gt(abs(stats::BIC(g) - fs$bic), 0.1)
+  }
   # The AICc and the BIC of the row take the same n.
   expect_equal(
     fs$AICc,

@@ -321,14 +321,14 @@ test_that("the interaction of an rms fit that lost rows keeps its labels", {
   dB <- dNA[
     stats::complete.cases(dNA[c("time", "status", "age", "ph.karno")]),
   ]
-  # cph's model.frame() fails once a row is dropped.
+  # With survival 3.8-12 and later, cph's model.frame() fails once a row
+  # is dropped. It does not with survival 3.8-6, which R 4.5 ships.
   fit_na <- rms::cph(
     survival::Surv(time, status) ~ age * sex + ph.karno,
     data = dNA,
     x = TRUE,
     y = TRUE
   )
-  expect_error(stats::model.frame(fit_na))
   fit_cl <- rms::cph(
     survival::Surv(time, status) ~ age * sex + ph.karno,
     data = dB,
@@ -640,7 +640,18 @@ test_that("data reordered or changed since the fit are refused, not computed", {
   set.seed(99)
   e$dd <- e$d0[sample(nrow(e$d0)), ]
   rownames(e$dd) <- NULL
+  # A fit that dropped rows for a missing cluster() is refused on the
+  # response with survival 3.8-12 and later, and on the number of rows
+  # with survival 3.8-6, whose model.frame() drops these rows itself.
   for (nm in names(fits)) {
+    expect_error(
+      data_of(fits[[nm]]),
+      "does not match the fitted sample",
+      class = "spicy_invalid_input",
+      info = nm
+    )
+  }
+  for (nm in c("model", "no_na")) {
     expect_error(
       data_of(fits[[nm]]),
       "response of the recovered rows",

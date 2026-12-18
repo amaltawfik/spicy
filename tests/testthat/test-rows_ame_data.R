@@ -560,13 +560,18 @@ rad_zero_classes <- list(
       robustbase::lmrob(bwt ~ age * smoke + lwt, data = data, weights = w)
     ))
   ),
+  # betareg and polr are fitted by optim(): the fits with and without the
+  # rows of weight 0 stop at points 1e-6 apart, and the standard errors
+  # (the numerical Hessian of polr) agree to 5e-4 only. Seen on the Linux
+  # and macOS runners, 2026-12-18; the two fits are equal on Windows.
   betareg = list(
     "betareg",
     quote(betareg::betareg(
       y01 ~ age * smoke + lwt,
       data = data,
       weights = w
-    ))
+    )),
+    1e-3
   ),
   polr = list(
     "MASS",
@@ -575,7 +580,8 @@ rad_zero_classes <- list(
       data = data,
       weights = w,
       Hess = TRUE
-    ))
+    )),
+    1e-3
   ),
   clm = list(
     "ordinal",
