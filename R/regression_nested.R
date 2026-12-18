@@ -1380,7 +1380,10 @@ nested_mixed_anova <- function(fit_prev, fit_curr, k = NULL) {
 # fixest fit keeps no frame. NULL when the data are the same or cannot be
 # read (n alone has been checked by validate_nested_alignment(), and no
 # pair is refused for want of a frame), else the sentence that names what
-# differs.
+# differs. A model with rows of zero weight and the same model fitted
+# without them hold different rows: the sentence says that these rows
+# alone differ (nested_mismatch_zero_weights()), where "189 rows, then
+# 177" named two sets of data.
 nested_data_mismatch <- function(fit_prev, fit_curr) {
   same <- function(a, b) {
     if (is.factor(a) != is.factor(b)) {
@@ -1397,32 +1400,51 @@ nested_data_mismatch <- function(fit_prev, fit_curr) {
     if (is.null(ya) || is.null(yb)) {
       return(NULL)
     }
+    wa <- nested_fit_weights(fit_prev, NROW(ya))
+    wb <- nested_fit_weights(fit_curr, NROW(yb))
     if (NROW(ya) != NROW(yb)) {
-      return(nested_mismatch_rows(NROW(ya), NROW(yb)))
+      return(
+        nested_mismatch_zero_weights(
+          list(unclass(ya)),
+          list(unclass(yb)),
+          wa,
+          wb,
+          same
+        ) %||%
+          nested_mismatch_rows(NROW(ya), NROW(yb))
+      )
     }
     if (!same(unclass(ya), unclass(yb))) {
       return(nested_mismatch_response())
     }
-    wa <- nested_fit_weights(fit_prev, NROW(ya))
-    wb <- nested_fit_weights(fit_curr, NROW(yb))
     if (!is.null(wa) && !is.null(wb) && !same(wa, wb)) {
       return(nested_mismatch_sentence("the weights differ"))
     }
     return(NULL)
   }
+  shared <- intersect(nested_frame_columns(a), nested_frame_columns(b))
+  w <- function(mf) as.numeric(mf[["(weights)"]] %||% rep(1, nrow(mf)))
   if (nrow(a) != nrow(b)) {
-    return(nested_mismatch_rows(nrow(a), nrow(b)))
+    cols <- setdiff(shared, "(weights)")
+    return(
+      nested_mismatch_zero_weights(
+        as.list(a)[cols],
+        as.list(b)[cols],
+        w(a),
+        w(b),
+        same
+      ) %||%
+        nested_mismatch_rows(nrow(a), nrow(b))
+    )
   }
   resp <- tryCatch(
     deparse1(stats::formula(fit_curr)[[2L]]),
     error = function(e) NA_character_
   )
-  shared <- intersect(nested_frame_columns(a), nested_frame_columns(b))
   if (resp %in% shared && !same(a[[resp]], b[[resp]])) {
     return(nested_mismatch_response())
   }
-  w <- function(mf) mf[["(weights)"]] %||% rep(1, nrow(mf))
-  if (!same(as.numeric(w(a)), as.numeric(w(b)))) {
+  if (!same(w(a), w(b))) {
     return(nested_mismatch_sentence("the weights differ"))
   }
   for (v in setdiff(shared, c(resp, "(weights)"))) {
@@ -1479,6 +1501,51 @@ nested_mismatch_response <- function() {
     paste0(
       "the values of the response differ (other rows, rows in another ",
       "order, or other values)"
+    )
+  )
+}
+
+# Two fits whose data differ by rows of zero weight alone: one holds such
+# rows and the other was fitted without them, and their rows of positive
+# weight carry the same values and the same weights. The pair stays
+# without change rows (anova() of two lm or glm fits compares the lengths
+# of their residuals, which count these rows, and stops), and the
+# sentence names the cause, with the remedy as its `hint`. `xa`, `xb`:
+# the columns the two fits share, in the same order; `wa`, `wb`: one
+# weight per row, NULL when unknown. NULL when the rows of positive
+# weight are not the same.
+nested_mismatch_zero_weights <- function(xa, xb, wa, wb, same) {
+  if (is.null(wa) || is.null(wb)) {
+    return(NULL)
+  }
+  keep_a <- !(wa %in% 0)
+  keep_b <- !(wb %in% 0)
+  if (all(keep_a, keep_b) || sum(keep_a) != sum(keep_b)) {
+    return(NULL)
+  }
+  rows <- function(x, keep) {
+    if (is.matrix(x)) x[keep, , drop = FALSE] else x[keep]
+  }
+  if (!same(wa[keep_a], wb[keep_b])) {
+    return(NULL)
+  }
+  for (j in seq_along(xa)) {
+    if (!same(rows(xa[[j]], keep_a), rows(xb[[j]], keep_b))) {
+      return(NULL)
+    }
+  }
+  structure(
+    sprintf(
+      paste0(
+        "One model holds rows of zero weight that the other was fitted ",
+        "without: %d such row(s), then %d."
+      ),
+      sum(!keep_a),
+      sum(!keep_b)
+    ),
+    hint = paste0(
+      "Drop the rows of zero weight from the data and refit, so that ",
+      "the two models hold the same rows."
     )
   )
 }
@@ -1643,7 +1710,8 @@ warn_nested_pair_skipped <- function(cnd, k = NULL, reason = NULL) {
         )
       },
       "i" = if (!is.null(reason)) {
-        "Fit the models on the same rows of the same data."
+        attr(reason, "hint") %||%
+          "Fit the models on the same rows of the same data."
       }
     ),
     class = "spicy_fallback"

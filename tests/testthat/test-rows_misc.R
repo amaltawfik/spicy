@@ -843,6 +843,112 @@ test_that("a pair fitted on different data says what differs", {
   one_fallback(list(a, b), "the weights differ")
 })
 
+test_that("a pair that differs by rows of zero weight alone says so", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  bw <- MASS::birthwt
+  set.seed(1)
+  bw$w <- round(stats::runif(nrow(bw), 0.5, 2), 2)
+  bw$w[c(3, 17, 28, 40, 55, 71, 88, 101, 120, 140, 160, 180)] <- 0
+  clean <- bw[bw$w > 0, ]
+  expect_identical(c(nrow(bw), nrow(clean)), c(189L, 177L))
+  # The one warning of a pair left without change rows.
+  fallback <- function(m1, m2) {
+    r <- .rm_warnings(table_regression(
+      list(m1, m2),
+      nested = TRUE,
+      output = "data.frame"
+    ))
+    cls <- vapply(
+      r$warnings,
+      function(w) inherits(w, "spicy_fallback"),
+      logical(1)
+    )
+    expect_identical(sum(cls), 1L)
+    expect_length(r$warnings[!cls], 0L)
+    expect_false(any(grepl("_change$", r$value$variable)))
+    conditionMessage(r$warnings[[which(cls)]])
+  }
+  says <- function(n_prev, n_curr) {
+    sprintf(
+      paste0(
+        "rows of zero weight that the other was fitted without: ",
+        "%d such row\\(s\\), then %d\\..*Drop the rows of zero weight"
+      ),
+      n_prev,
+      n_curr
+    )
+  }
+  # Twelve rows of zero weight in the data of one model, none in those of
+  # the other: the rows of positive weight are the same, and "189 rows,
+  # then 177" would name two sets of data.
+  msg <- fallback(
+    lm(bwt ~ age, data = bw, weights = w),
+    lm(bwt ~ age + lwt, data = clean, weights = w)
+  )
+  expect_match(msg, says(12L, 0L))
+  expect_no_match(msg, "fitted on different data")
+  msg <- fallback(
+    lm(bwt ~ age, data = clean, weights = w),
+    lm(bwt ~ age + lwt, data = bw, weights = w)
+  )
+  expect_match(msg, says(0L, 12L))
+  # Seven of them left in the data of the second model.
+  msg <- fallback(
+    lm(bwt ~ age, data = bw, weights = w),
+    lm(bwt ~ age + lwt, data = bw[-c(3, 17, 28, 40, 55), ], weights = w)
+  )
+  expect_match(msg, says(12L, 7L))
+  # A glm, and a glm that kept no frame: its response and its weights
+  # are read.
+  for (keep_frame in c(TRUE, FALSE)) {
+    msg <- fallback(
+      glm(
+        ftv ~ age,
+        family = poisson,
+        data = bw,
+        weights = w,
+        model = keep_frame
+      ),
+      glm(
+        ftv ~ age + lwt,
+        family = poisson,
+        data = clean,
+        weights = w,
+        model = keep_frame
+      )
+    )
+    expect_match(msg, says(12L, 0L))
+  }
+  # Counter-test: the second model also drops the weights, so the data
+  # differ by more than the rows of zero weight.
+  msg <- fallback(
+    lm(bwt ~ age, data = bw, weights = w),
+    lm(bwt ~ age + lwt, data = clean)
+  )
+  expect_match(msg, "fitted on different data: 189 rows, then 177")
+  expect_no_match(msg, "zero weight")
+  # The remedy the warning gives: on the data without these rows the pair
+  # has its change test, the F of anova() (10.1933, p = 0.001673).
+  c1 <- lm(bwt ~ age, data = clean, weights = w)
+  c2 <- lm(bwt ~ age + lwt, data = clean, weights = w)
+  out <- table_regression(list(c1, c2), nested = TRUE, output = "data.frame")
+  av <- stats::anova(c1, c2)
+  expect_equal(av$F[2L], 10.1933, tolerance = 1e-5)
+  expect_equal(.rm_change(out, "f_change"), av$F[2L], tolerance = 1e-8)
+  expect_equal(.rm_change(out, "p_change"), av$`Pr(>F)`[2L], tolerance = 1e-8)
+  # Two models that hold the same rows of zero weight are compared.
+  out <- table_regression(
+    list(
+      lm(bwt ~ age, data = bw, weights = w),
+      lm(bwt ~ age + lwt, data = bw, weights = w)
+    ),
+    nested = TRUE,
+    output = "data.frame"
+  )
+  expect_equal(.rm_change(out, "f_change"), av$F[2L], tolerance = 1e-8)
+})
+
 test_that("a pair fitted on the same data compares, however the data are written", {
   skip_on_cran()
   skip_if_not_installed("lme4")
