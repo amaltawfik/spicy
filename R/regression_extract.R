@@ -109,10 +109,11 @@
 
 # BIC = -2 logLik + df log(n), with `n` the count the table shows.
 # stats::BIC() takes the "nobs" attribute of logLik(), which counts the
-# rows of weight 0 for glm (stats:::logLik.glm), negbin
+# rows of weight 0 for glm (stats:::logLik.glm, up to R 4.6: the
+# R-devel of December 2026 leaves them out), negbin
 # (MASS:::logLik.negbin) and lme4 (nrow of the model frame), where nobs()
 # and the AICc do not. With `n` NULL (no weight of 0), or equal to that
-# attribute, the value is stats::BIC()'s.
+# attribute, the value is stats::BIC()'s, on either version of R.
 .bic_on_n <- function(fit, n = NULL) {
   if (is.null(n)) {
     return(stats::BIC(fit))

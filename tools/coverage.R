@@ -33,6 +33,10 @@ code <- sprintf(
   if (nzchar(filter)) sprintf('"%s"', filter) else "NULL"
 )
 
+# Without NOT_CRAN every block under skip_on_cran() is skipped, and the
+# lines it runs count as uncovered. CLIPR_ALLOW keeps the clipboard
+# tests from writing to the clipboard of the session.
+Sys.setenv(NOT_CRAN = "true", CLIPR_ALLOW = "FALSE")
 cov <- covr::package_coverage(type = "none", code = code, quiet = TRUE)
 saveRDS(cov, outfile)
 
