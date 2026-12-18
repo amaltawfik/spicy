@@ -568,7 +568,13 @@ as_regression_frame.brmsfit <- function(
       # by name. A silent sd_y_div = 1 here would inflate every
       # gaussian beta by sd(y) (2026-07-19 review finding) -- refuse
       # instead when the response cannot be recovered.
-      dv <- tryCatch(insight::find_response(fit), error = function(e) NULL)
+      # The variables of the response side, without those of its
+      # addition terms: insight::find_response() also names the
+      # variable of `| weights(w)`.
+      dv <- tryCatch(
+        all.vars(brms::brmsterms(fit$formula)$respform),
+        error = function(e) NULL
+      )
       if (is.character(dv) && length(dv) == 1L && dv %in% names(fit$data)) {
         fit$data[[dv]]
       } else {

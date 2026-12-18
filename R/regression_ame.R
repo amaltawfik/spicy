@@ -154,7 +154,10 @@ extract_ame_rows <- function(
   # (marginaleffects, or expand.model.frame() for a transformed
   # predictor of Path A): they must still be those of the fit.
   md <- .ame_model_data(fit)
-  why <- .ame_data_check(fit, md) %||%
+  rescue <- .ame_formula_env_rescue(fit, md, .ame_data_check(fit, md))
+  fit <- rescue$fit
+  md <- rescue$data
+  why <- rescue$why %||%
     .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
   if (!is.null(why)) {
     .warn_ame_data_check(fit, why)
@@ -1671,12 +1674,17 @@ extract_ame_glm <- function(
   vc,
   ci_level,
   df = Inf,
-  ame_type = "slope"
+  ame_type = "slope",
+  data = NULL
 ) {
   tt <- stats::terms(fit)
-  dat <- insight::get_data(fit, verbose = FALSE)
-  used <- intersect(all.vars(tt), names(dat))
-  dat <- dat[stats::complete.cases(dat[used]), , drop = FALSE]
+  # The data avg_slopes() was given: those of the fit, checked against
+  # it (.ame_data_check()), without the rows of zero weight
+  # (.ame_positive_data()).
+  if (!is.data.frame(data)) {
+    stop("the data of the fit are not found.") # nocov
+  }
+  dat <- data
   off_terms <- as.character(attr(tt, "variables"))[-1L][attr(tt, "offset")]
   is_polr <- inherits(fit, "polr")
   if (is_polr) {
@@ -1734,9 +1742,9 @@ extract_ame_glm <- function(
     up <- stats::plogis(outer(eta, b[seq_len(n_cut)], "+"))
     if (n_cut == 1L) up else cbind(1, up) - cbind(up, 0)
   }
-  w <- .spicy_ame_fit_wts(fit) %||% rep(1, nrow(dat))
-  # Defensive: get_data() returns the rows the fit used (its subset, its
-  # complete cases, a missing weight included), those its weights carry.
+  w <- .ame_wts_on(fit, dat) %||% rep(1, nrow(dat))
+  # Defensive: the data are the rows the fit used, those its weights
+  # carry (.ame_wts_unaligned() refused the AME otherwise).
   if (length(w) != nrow(dat)) {
     stop("the weights do not match the data.") # nocov
   }
@@ -2371,6 +2379,118 @@ extract_ame_glm <- function(
   d[i, , drop = FALSE]
 }
 
+# The environment of the formula of a fit, where the `data` of a call
+# made with a formula written in it were evaluated (R evaluates them in
+# the frame that called the model function). The formula the fit stores
+# comes first: the terms of a zeroinfl or hurdle fit take the frame of
+# the fitting function. NULL when the fit has neither.
+.ame_formula_env <- function(fit) {
+  f <- if (is.list(fit) && inherits(fit$formula, "formula")) {
+    fit$formula
+  } else {
+    tryCatch(stats::terms(fit), error = function(e) NULL)
+  }
+  environment(f)
+}
+
+# The data of a fit read where its formula was written, on the rows of
+# the fit. insight looks for the `data` of the call in the environment
+# of a formula it builds again (ivreg, iv_robust, zeroinfl), then in the
+# workspace: a fit made inside a function on its local data met an
+# object of the same name in the workspace, or none and the model frame,
+# from which a variable that enters only through a transformation
+# (`I(tax / cpi)`) cannot be read back. The rows are those of the model
+# frame the fit stored (or of its fitted values), matched by name, so
+# that a `subset` is never applied again. NULL when the call has no
+# data, the formula was written in the workspace (insight looks there),
+# or the object found does not hold the rows of the fit.
+.ame_formula_env_data <- function(fit) {
+  env <- .ame_formula_env(fit)
+  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+  if (!is.environment(env) || identical(env, globalenv()) || is.null(cl$data)) {
+    return(NULL)
+  }
+  d <- tryCatch(eval(cl$data, env), error = function(e) NULL)
+  rn <- if (is.list(fit) && is.data.frame(fit$model)) {
+    rownames(fit$model)
+  } else {
+    names(tryCatch(stats::fitted(fit), error = function(e) NULL))
+  }
+  if (!is.data.frame(d) || is.null(rn)) {
+    return(NULL)
+  }
+  i <- match(rn, rownames(d))
+  if (anyNA(i)) {
+    return(NULL)
+  }
+  d[i, , drop = FALSE]
+}
+
+# Data that insight did not find, found only in the model frame, or that
+# are not those of the fit (`why`, the reason of .ame_data_check()):
+# those of the call where the formula was written, on the rows of the
+# fit (.ame_formula_env_data()), attached with set_modeldata() when the
+# model predicts on them what it fitted. A `subset` given as a vector
+# local to a function, which insight cannot evaluate, is found again
+# this way. Returns the fit, the data and the reason, unchanged when the
+# data of the call do not agree with the fit.
+.ame_formula_env_rescue <- function(fit, data, why) {
+  out <- list(fit = fit, data = data, why = why)
+  if (
+    !is.null(attr(fit, "marginaleffects_modeldata")) ||
+      (is.null(why) &&
+        is.data.frame(data) &&
+        !isTRUE(attr(data, "spicy_from_frame"))) ||
+      utils::packageVersion("marginaleffects") < "1.0.0"
+  ) {
+    return(out)
+  }
+  d_env <- .ame_formula_env_data(fit)
+  if (
+    is.data.frame(d_env) &&
+      is.null(.ame_data_check(fit, d_env)) &&
+      !is.null(.ame_data_predict(fit, d_env))
+  ) {
+    out <- list(
+      fit = marginaleffects::set_modeldata(fit, d_env),
+      data = d_env,
+      why = NULL
+    )
+  }
+  out
+}
+
+# The name of the `data` of the call of a fit when that object is found
+# neither where its formula was written nor in the workspace: the model
+# was fitted inside a function, on data local to it, with a formula
+# written outside it. NULL otherwise.
+.ame_call_data_lost <- function(fit) {
+  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+  if (is.null(cl$data)) {
+    return(NULL)
+  }
+  found <- function(env) {
+    is.environment(env) &&
+      is.data.frame(tryCatch(eval(cl$data, env), error = function(e) NULL))
+  }
+  if (found(.ame_formula_env(fit)) || found(globalenv())) {
+    return(NULL)
+  }
+  paste(deparse(cl$data, width.cutoff = 500L), collapse = " ")
+}
+
+# TRUE when the formula of the call of a fit is an object (`lm(fm,
+# data = d)`) rather than written in the call: its environment is then
+# where the formula was written, not the frame the model was fitted in.
+.ame_formula_is_object <- function(fit) {
+  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
+  if (is.null(cl) || length(cl) < 2L) {
+    return(FALSE)
+  }
+  f <- if (!is.null(cl$formula)) cl$formula else cl[[2L]]
+  is.name(f)
+}
+
 .warn_ame_data_check <- function(fit, reason) {
   hint <- if (!is.null(attr(reason, "hint"))) {
     attr(reason, "hint")
@@ -2379,6 +2499,16 @@ extract_ame_glm <- function(
       "The data frame was probably removed or renamed after the model ",
       "was fitted. Refit the model, or build the table before removing ",
       "the data."
+    )
+  } else if (.ame_formula_is_object(fit)) {
+    # The data were looked up where the formula object was written,
+    # which is not the frame of a fit made inside a function.
+    paste0(
+      "The data frame was modified after the model was fitted, or the ",
+      "model was fitted inside a function with a formula written ",
+      "outside it, and another object of the same name was found. ",
+      "Refit the model, or write the formula in the call of the model ",
+      "function."
     )
   } else {
     paste0(
@@ -2557,9 +2687,16 @@ extract_ame_glm <- function(
     # (.ame_data_check()); a design fit carries its own.
     if (is.null(design_in)) {
       md <- newdata %||% .ame_model_data(fit_ame)
+      why <- .ame_data_check(fit_ame, md)
+      if (is.null(newdata)) {
+        rescue <- .ame_formula_env_rescue(fit_ame, md, why)
+        fit_ame <- rescue$fit
+        md <- rescue$data
+        why <- rescue$why
+      }
       # The AME is weighted by the weights of the fit, one per row of
       # these data, or not computed (.ame_wts_unaligned()).
-      why <- .ame_data_check(fit_ame, md) %||%
+      why <- why %||%
         .ame_wts_unaligned(fit, if (is.data.frame(md)) nrow(md))
       if (!is.null(why)) {
         .warn_ame_data_check(fit, why)
@@ -2636,10 +2773,36 @@ extract_ame_glm <- function(
       ))
     }
     fail_warn <- function(e) {
+      # Data found nowhere (.ame_call_data_lost()): marginaleffects fails
+      # on the model frame, and its message asks for a `newdata` that
+      # table_regression() does not take.
+      lost <- if (is.null(design_in) && !is.data.frame(newdata)) {
+        .ame_call_data_lost(fit)
+      }
+      reason <- if (is.null(lost)) {
+        conditionMessage(e)
+      } else {
+        sprintf(
+          paste0(
+            "the data of the fit, `%s`, are found neither where its ",
+            "formula was written nor in the workspace."
+          ),
+          lost
+        )
+      }
       spicy_warn(
         c(
           sprintf("AME computation via %s failed.", .ame_me_fun(ame_type)),
-          "x" = paste0("Reason: ", conditionMessage(e)),
+          "x" = paste0("Reason: ", reason),
+          "i" = if (!is.null(lost)) {
+            paste0(
+              "The data were removed after the fit, or the model was ",
+              "fitted inside a function, on data local to it, with a ",
+              "formula written outside it. Refit the model with its ",
+              "formula written in the call of the model function, or on ",
+              "data in the workspace."
+            )
+          },
           .ame_empty_level_hint(newdata),
           "i" = "AME column will be en-dashed in the displayed table."
         ),
@@ -2692,7 +2855,15 @@ extract_ame_glm <- function(
   ) {
     reason <- NULL
     ame_table <- tryCatch(
-      .ordinal_offset_ame(ame_table, fit, vc, ci_level, df, ame_type),
+      .ordinal_offset_ame(
+        ame_table,
+        fit,
+        vc,
+        ci_level,
+        df,
+        ame_type,
+        data = step_data
+      ),
       error = function(e) {
         reason <<- conditionMessage(e)
         NULL

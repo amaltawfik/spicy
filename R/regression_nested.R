@@ -867,10 +867,30 @@ nested_wald_change <- function(fit_prev, fit_curr, frame, vcov, cluster, k) {
   idx <- match(block, nm)
   b <- cf_curr[block]
   W <- if (q > 0L && !anyNA(idx)) {
-    tryCatch(
-      as.numeric(crossprod(b, solve(as.matrix(V)[idx, idx], b))),
-      error = function(e) NA_real_
-    )
+    Vb <- as.matrix(V)[idx, idx, drop = FALSE]
+    # A block of the variance that cannot be inverted: a cluster-robust
+    # matrix has rank at most the number of clusters, and an added
+    # coefficient may be collinear with the others. The rank is read
+    # first. solve() stops only when the reciprocal condition number
+    # falls under the machine precision, which a block of deficient rank
+    # may or may not do from one platform to the next (7e-17 for a rank
+    # of 2 on four coefficients, where the precision is 2e-16).
+    rk <- if (all(is.finite(Vb))) qr(Vb)$rank else q
+    if (rk < q) {
+      warn_nested_wald_singular(k, q, rk)
+      NA_real_
+    } else {
+      tryCatch(
+        as.numeric(crossprod(b, solve(Vb, b))),
+        # nocov start
+        # qr() reads a deficient rank wherever solve() would stop.
+        error = function(e) {
+          warn_nested_wald_singular(k, q, rk)
+          NA_real_
+        }
+        # nocov end
+      )
+    }
   } else {
     NA_real_
   }
@@ -1564,6 +1584,38 @@ nested_with_call_data <- function(fit, from) {
     fit$call <- cl
   }
   fit
+}
+
+# The warning of a pair whose Wald change test has no value: the variance
+# of the `q` coefficients the second model adds has rank `rk` < q.
+warn_nested_wald_singular <- function(k, q, rk) {
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "`nested = TRUE` could not compute the Wald change test of ",
+          "Model %d against Model %d; its statistic and p are left empty."
+        ),
+        k + 1L,
+        k
+      ),
+      "x" = sprintf(
+        paste0(
+          "The variance of the %s Model %d adds is singular (rank %d), ",
+          "so the Wald test cannot be computed."
+        ),
+        if (q == 1L) "coefficient" else sprintf("%d coefficients", q),
+        k + 1L,
+        rk
+      ),
+      "i" = paste0(
+        "A cluster-robust variance has rank at most the number of ",
+        "clusters. Use more clusters or another `vcov`, or add fewer ",
+        "coefficients from one model to the next."
+      )
+    ),
+    class = "spicy_fallback"
+  )
 }
 
 # The warning of a pair left without change rows. `reason` names what

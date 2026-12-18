@@ -526,6 +526,47 @@ test_that("Wald change, lm CR1S: F on (q, G - 1), the t(G - 1) of the coefficien
   )
 })
 
+test_that("Wald change on a singular block: left empty with a warning that says why", {
+  skip_on_cran()
+  skip_if_not_installed("sandwich")
+  skip_if_not_installed("MASS")
+  # Three clusters (race): the CR1 matrix has rank 2 on the block of the
+  # four coefficients Model 2 adds.
+  bw <- MASS::birthwt
+  m1 <- glm(low ~ age + lwt, binomial, bw)
+  m2 <- glm(low ~ age + lwt + smoke + ptl + ht + ui, binomial, bw)
+  V <- sandwich::vcovCL(m2, cluster = ~race, type = "HC1")
+  blk <- c("smoke", "ptl", "ht", "ui")
+  expect_identical(qr(V[blk, blk])$rank, 2L)
+  w <- expect_warning(
+    got <- .wald_pair(m1, m2, "CR1", cluster = bw$race),
+    class = "spicy_fallback"
+  )
+  expect_match(
+    conditionMessage(w),
+    "Wald change test of Model 2 against Model 1"
+  )
+  expect_match(
+    conditionMessage(w),
+    "of the 4 coefficients Model 2 adds is singular (rank 2)",
+    fixed = TRUE
+  )
+  expect_match(conditionMessage(w), "number of clusters", fixed = TRUE)
+  expect_true(is.na(got$wald_chi2_change))
+  expect_true(is.na(got$p_change))
+  # What does not depend on the variance stays.
+  expect_equal(got$aic_change, AIC(m2) - AIC(m1), tolerance = 1e-12)
+  # The remedies of the warning: another `vcov`, or fewer coefficients
+  # added at once (one, against a matrix of rank 2), give the test.
+  expect_no_warning(got_hc <- .wald_pair(m1, m2, "HC1"))
+  expect_true(is.finite(got_hc$wald_chi2_change))
+  m2b <- glm(low ~ age + lwt + smoke, binomial, bw)
+  expect_no_warning(
+    got_one <- .wald_pair(m1, m2b, "CR1", cluster = bw$race)
+  )
+  expect_true(is.finite(got_one$p_change))
+})
+
 test_that("Wald change, resampling vcov: the frame's own matrix, chi-square (z rows)", {
   d <- .wald_data()
   m1 <- lm(y ~ x1, d)
@@ -992,7 +1033,13 @@ test_that("Wald change, degenerate blocks: aliased coefficients excluded, empty 
 
   fr <- spicy:::as_regression_frame(m2c, vcov = "HC3")
   fr$info$vcov_matrix[] <- 0
-  sing <- spicy:::nested_wald_change(m1, m2c, fr, "HC3", NULL, k = 1L)
+  # The singular block is said (rank 0 here).
+  expect_warning(
+    sing <- spicy:::nested_wald_change(m1, m2c, fr, "HC3", NULL, k = 1L),
+    "singular (rank 0)",
+    fixed = TRUE,
+    class = "spicy_fallback"
+  )
   expect_true(is.na(sing$f))
 })
 

@@ -508,8 +508,8 @@ test_that("the offset AME takes t at finite df and checks its variance", {
   d <- make_offset_ord_d()
   m <- MASS::polr(yo ~ x + f + offset(o), data = d, Hess = TRUE)
   tab <- as.data.frame(marginaleffects::avg_slopes(m, variables = c("x", "f")))
-  z <- .ordinal_offset_ame(tab, m, NULL, 0.9)
-  t20 <- .ordinal_offset_ame(tab, m, NULL, 0.9, df = 20)
+  z <- .ordinal_offset_ame(tab, m, NULL, 0.9, data = d)
+  t20 <- .ordinal_offset_ame(tab, m, NULL, 0.9, df = 20, data = d)
   expect_identical(t20$estimate, z$estimate)
   expect_identical(t20$std.error, z$std.error)
   expect_equal(
@@ -532,12 +532,12 @@ test_that("the offset AME takes t at finite df and checks its variance", {
   th <- c(names(coef(m)), names(m$zeta))
   v <- unname(vcov(m)[th, th])
   expect_equal(
-    .ordinal_offset_ame(tab, m, v, 0.9)$std.error,
+    .ordinal_offset_ame(tab, m, v, 0.9, data = d)$std.error,
     z$std.error,
     tolerance = 1e-12
   )
   expect_error(
-    .ordinal_offset_ame(tab, m, diag(2), 0.9),
+    .ordinal_offset_ame(tab, m, diag(2), 0.9, data = d),
     "variance matrix does not match"
   )
 })

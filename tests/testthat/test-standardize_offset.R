@@ -276,6 +276,88 @@ test_that("lmer refit keeps the offset with weights and subset", {
   )
 })
 
+# A `subset` alone, on a numeric variable of the model: the refit takes
+# the rows of the model frame, and the condition is not applied a second
+# time to the standardized values (0.14.1 gave x = 0.3972 and g = 0.2573
+# for the glmer below, against 0.3901 and 0.2751 here).
+test_that("glmer refit under a subset alone takes the rows of the model", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .offset_data()
+  fit <- lme4::glmer(
+    y ~ x + g + (1 | grp),
+    data = d,
+    family = poisson,
+    subset = g > -1.5
+  )
+  mf <- model.frame(fit)
+  expect_lt(nrow(mf), nrow(d))
+  dz <- data.frame(
+    y = mf$y,
+    x = as.numeric(scale(mf$x)),
+    g = as.numeric(scale(mf$g)),
+    grp = mf$grp
+  )
+  oracle <- lme4::fixef(lme4::glmer(
+    y ~ x + g + (1 | grp),
+    data = dz,
+    family = poisson
+  ))
+  expect_equal(
+    .offset_beta(fit)[c("x", "g")],
+    oracle[c("x", "g")],
+    tolerance = 1e-5
+  )
+})
+
+test_that("glmmTMB refit under a subset alone takes the rows of the model", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .offset_data()
+  # Poisson: the predictors are standardized; Gaussian: the response too.
+  fit <- glmmTMB::glmmTMB(
+    y ~ x + g + (1 | grp),
+    data = d,
+    family = poisson,
+    subset = g > -1.5
+  )
+  mf <- model.frame(fit)
+  expect_lt(nrow(mf), nrow(d))
+  dz <- data.frame(
+    y = mf$y,
+    x = as.numeric(scale(mf$x)),
+    g = as.numeric(scale(mf$g)),
+    grp = mf$grp
+  )
+  oracle <- glmmTMB::fixef(glmmTMB::glmmTMB(
+    y ~ x + g + (1 | grp),
+    data = dz,
+    family = poisson
+  ))$cond
+  expect_equal(
+    .offset_beta(fit)[c("x", "g")],
+    oracle[c("x", "g")],
+    tolerance = 1e-5
+  )
+  fit_g <- glmmTMB::glmmTMB(yy ~ x + g + (1 | grp), data = d, subset = g > -1.5)
+  mf <- model.frame(fit_g)
+  dz <- data.frame(
+    yy = as.numeric(scale(mf$yy)),
+    x = as.numeric(scale(mf$x)),
+    g = as.numeric(scale(mf$g)),
+    grp = mf$grp
+  )
+  oracle <- glmmTMB::fixef(glmmTMB::glmmTMB(
+    yy ~ x + g + (1 | grp),
+    data = dz
+  ))$cond
+  expect_equal(
+    .offset_beta(fit_g)[c("x", "g")],
+    oracle[c("x", "g")],
+    tolerance = 1e-5
+  )
+})
+
 test_that("glmer refit keeps an offset argument as is", {
   skip_on_cran()
   skip_if_not_installed("lme4")
