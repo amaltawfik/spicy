@@ -84,6 +84,7 @@ as_regression_frame.zeroinfl <- function(
   ...
 ) {
   .check_pscl_available()
+  .zeroinfl_refuse_weighted_negbin(fit)
   .pscl_frame(
     fit,
     vcov,
@@ -95,6 +96,42 @@ as_regression_frame.zeroinfl <- function(
     show_columns,
     model_id,
     is_hurdle = FALSE
+  )
+}
+
+
+# Weights other than 1 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# The gradient that zeroinfl() hands to optim() for a negative binomial
+# count part sums the term of theta over every row without the weights
+# (gradNegBin(), pscl 1.5.9), where the log-likelihood weights it: BFGS
+# stops where that gradient is null, which is not the maximum of the
+# weighted likelihood. Measured on pscl::bioChemists with integer weights
+# 1 to 3, against the same rows repeated: coefficients 4.3 % apart,
+# standard errors 2.2 %, theta 2.708 against 2.663, log-likelihood
+# -3137.107 against -3137.091; a glmmTMB nbinom2 fit with the same
+# weights agrees with the repeated rows. A row of weight 0 counts the
+# same way (estimates 1e-3 apart from the fit without these rows, from
+# the same starting values, on MASS::birthwt with 12 such rows). The
+# Poisson and geometric parts, and every hurdle fit, weight their
+# gradient and are tabulated (1e-8 from the repeated rows).
+.zeroinfl_refuse_weighted_negbin <- function(fit) {
+  w <- fit$weights
+  if (!identical(fit$dist, "negbin") || is.null(w) || all(w == 1)) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "A weighted negative binomial `zeroinfl` fit is not supported.",
+      "x" = paste0(
+        "The gradient of its theta sums every row without the weights: ",
+        "the fit does not stop at the maximum of its weighted likelihood."
+      ),
+      "i" = paste0(
+        "Fit the model with `glmmTMB()` (`ziformula`, `family = nbinom2`), ",
+        "which weights its likelihood."
+      )
+    ),
+    class = "spicy_unsupported"
   )
 }
 

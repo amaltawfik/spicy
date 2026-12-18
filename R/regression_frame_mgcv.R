@@ -49,6 +49,7 @@ as_regression_frame.gam <- function(
   .check_mgcv_available()
   .refuse_inherited_subclass(fit)
   .gam_refuse_multi_formula(fit)
+  .gam_refuse_zero_weights(fit)
 
   fam <- stats::family(fit)
   is_gaussian_identity <- identical(fam$family, "gaussian") &&
@@ -127,6 +128,34 @@ as_regression_frame.gam <- function(
       )
     ),
     class = "spicy_unsupported"
+  )
+}
+
+
+# Rows of prior weight 0 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# mgcv counts them: the basis of a smooth term and its sum-to-zero
+# constraint are built over every row of the data (smoothCon(),
+# colMeans(X)), the residual df is n minus the effective df over every
+# row, and the log-likelihood of a gaussian family takes -sum(log(w)),
+# -Inf. Measured on MASS::birthwt with 12 such rows (mgcv 1.9.5): s(age)
+# coefficients 9 % apart from the fit without them, with the smoothing
+# parameter fixed too, bam 39 %; residual df 185 against 173. No
+# configuration gives the table of the fit without them: without a
+# smooth term, the Gamma standard errors, the gaussian df and the
+# binomial or Poisson adjusted R2 still differ. Refused for gam and bam.
+# The Cox PH family takes `weights` for the event indicator (?mgcv::cox.ph):
+# a 0 there is a censored time, not a prior weight.
+.gam_refuse_zero_weights <- function(fit) {
+  if (startsWith(fit$family$family %||% "", "Cox PH")) {
+    return(invisible(NULL))
+  }
+  .refuse_zero_weights(
+    .zw_count(fit$prior.weights),
+    sprintf("A `%s` fit with zero weights is not supported.", class(fit)[1L]),
+    paste0(
+      "the fit counts them: its residual df, its fit statistics and the ",
+      "basis of its smooth terms take every row"
+    )
   )
 }
 

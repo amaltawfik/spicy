@@ -51,6 +51,7 @@ as_regression_frame.lmerMod <- function(
   if (inherits(fit, "lmerModLmerTest")) {
     .spicy_require("lmerTest", "An lmerTest fit")
   }
+  .refuse_lmer_zero_weights(fit)
 
   coefs <- .merMod_coefs(fit, ci_level = ci_level, family_z = FALSE)
   # Cluster-robust SEs (CR*) recompute the B-row inference from
@@ -164,6 +165,7 @@ as_regression_frame.glmerMod <- function(
   ...
 ) {
   .check_lme4_available()
+  .refuse_glmer_zero_weights(fit)
 
   coefs <- .merMod_coefs(fit, ci_level = ci_level, family_z = TRUE)
   # `cluster` was previously not a formal here: the lazily-evaluated
@@ -247,6 +249,115 @@ as_regression_frame.glmerMod <- function(
 # Guard: lme4 must be available to extract from a merMod object.
 .check_lme4_available <- function() {
   .spicy_require("lme4", "A mixed-effects fit")
+}
+
+
+# Rows of prior weight 0 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# lme4 counts them in an lmer fit: its criterion takes -sum(log(weights))
+# (devCrit()), so the log-likelihood is -Inf, and the residual variance
+# is profiled over every row of the frame (lme4 2.1.0). Measured on
+# MASS::birthwt with 12 such rows: fixed effects 35 % apart from the fit
+# without them, n 189 against 177; lme4::sleepstudy: SD of the intercepts
+# 28.74 against 26.63. Refused before anything else: the only message
+# was a non-convergence warning, whose remedy (another optimizer) does
+# not help.
+.refuse_lmer_zero_weights <- function(fit) {
+  .refuse_zero_weights(
+    .zw_count(stats::weights(fit)),
+    "An `lmerMod` fit with zero weights is not supported.",
+    .zw_engine_cause("its log-likelihood is infinite")
+  )
+}
+
+# A glmer fit with rows of prior weight 0 is tabulated where lme4 leaves
+# them out: its deviance at the same parameters, measured on lme4's own
+# deviance function (lme4 2.1.0), is that of the fit without them for the
+# binomial and Poisson families (logit, probit, cloglog, log and sqrt
+# links, a group whose rows all weigh 0 included), and for the Gamma and
+# inverse Gaussian families as long as every level of every grouping
+# factor keeps a row of positive weight. Otherwise it is refused:
+#   * gaussian with a link: the log-likelihood takes -sum(log(weights))
+#     (GaussianDist::aic(), src/glmFamily.cpp), -Inf;
+#   * negative binomial (glmer.nb() and negative.binomial()): the weight
+#     multiplies one term of the log-likelihood only
+#     (negativeBinomialDist::aic()), deviance 14 apart at the same
+#     parameters on MASS::birthwt. The defect holds under any weights
+#     other than 1, and the fit is refused under all of them: on
+#     lme4::grouseticks with integer weights 1 to 3, against the same
+#     rows repeated, the fixed effects of glmer.nb() are 5 times apart,
+#     theta 0.144 against 2.477, the log-likelihood positive (547.6
+#     against -1733.0) and the SD of the random intercept 0 against
+#     1.04; with theta fixed at 2 the fixed effects are 112 % apart. A
+#     glmmTMB nbinom2 fit with the same weights gives the repeated rows
+#     (2.6e-10);
+#   * Gamma or inverse Gaussian with a level whose rows all weigh 0: its
+#     random effect stays in the likelihood, deviance 0.03 apart;
+#   * any other family, which has not been measured.
+.refuse_glmer_zero_weights <- function(fit) {
+  w <- stats::weights(fit)
+  if (.glmer_is_nb(fit) && any(w != 1, na.rm = TRUE)) {
+    spicy_abort(
+      c(
+        "A weighted negative binomial `glmerMod` fit is not supported.",
+        "x" = paste0(
+          "Its log-likelihood weights only one of its terms: the fit is ",
+          "not that of the weighted model."
+        ),
+        "i" = paste0(
+          "Fit the model with `glmmTMB()` (`family = nbinom2`), which ",
+          "weights its likelihood."
+        )
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  n0 <- .zw_count(w)
+  if (n0 == 0L) {
+    return(invisible(NULL))
+  }
+  fam <- stats::family(fit)
+  title <- "A `glmerMod` fit with zero weights is not supported."
+  if (fam$family %in% c("binomial", "poisson")) {
+    return(invisible(NULL))
+  }
+  if (fam$family %in% c("Gamma", "inverse.gaussian")) {
+    pos <- !is.na(w) & w != 0
+    flist <- lme4::getME(fit, "flist")
+    empty <- vapply(
+      flist,
+      function(f) length(setdiff(levels(droplevels(f)), unique(f[pos]))),
+      integer(1)
+    )
+    if (all(empty == 0L)) {
+      return(invisible(NULL))
+    }
+    g <- names(empty)[empty > 0L][1L]
+    .refuse_zero_weights(
+      n0,
+      title,
+      .zw_engine_cause(sprintf(
+        "the %s family keeps the random effects of %d level(s) of `%s` whose rows all weigh 0",
+        fam$family,
+        empty[[g]],
+        g
+      ))
+    )
+  }
+  why <- if (identical(fam$family, "gaussian")) {
+    "its log-likelihood is infinite"
+  }
+  .refuse_zero_weights(
+    n0,
+    title,
+    if (is.null(why)) {
+      sprintf(
+        "a `%s` family has not been checked to leave them out",
+        fam$family
+      )
+    } else {
+      .zw_engine_cause(why)
+    }
+  )
 }
 
 

@@ -69,6 +69,7 @@ as_regression_frame.geeglm <- function(
   if (!identical(standardized %||% "none", "none")) {
     .gee_refuse_standardized(standardized)
   }
+  .gee_refuse_zero_weights(fit)
 
   coefs <- .geeglm_coefs(fit, ci_level = ci_level)
   # AME rows when requested: avg_slopes() reads the fit's own vcov
@@ -211,6 +212,34 @@ as_regression_frame.gee <- function(fit, ...) {
       )
     ),
     class = "spicy_unsupported_standardized"
+  )
+}
+
+
+# Rows of prior weight 0 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# geepack scales the rows of a cluster by sqrt(w) and inverts the working
+# correlation of the whole cluster (update_beta(), src/gee2.cc, geepack
+# 1.3.13): a row of weight 0 is still a row of that matrix, and the
+# other rows of its cluster take the block of the inverse, not the
+# inverse of their own block. Under independence the matrix is the
+# identity and the fit is that without these rows (tabulated). Measured
+# with 12 such rows: exchangeable coefficients 159 % apart on
+# MASS::birthwt and 2 % on geepack::ohio, ar1 2 % and 4 %, with the
+# working correlation equal on ohio. "unstructured", "fixed" and
+# "userdefined" invert the same matrix; their fit without the rows of
+# weight 0 crashed geepack on ohio and dietox, and was not compared.
+.gee_refuse_zero_weights <- function(fit) {
+  corstr <- fit$corstr %||% "independence"
+  if (identical(corstr, "independence")) {
+    return(invisible(NULL))
+  }
+  .refuse_zero_weights(
+    .zw_count(fit$prior.weights),
+    "A `geeglm` fit with zero weights is not supported.",
+    .zw_engine_cause(sprintf(
+      "the `%s` working correlation of a cluster is inverted over all its rows",
+      corstr
+    ))
   )
 }
 

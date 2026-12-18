@@ -10,12 +10,14 @@
 # the call is refused. Decision record:
 # dev/decisions/2026-12-17-lignes-poids-nuls-effectifs.md.
 #
-# Each class weighted by an argument falls in one of four cases:
+# Each class weighted by an argument falls in one of three cases:
 #   * "equal": the two tables are equal;
-#   * "engine": the engine counts the rows of weight 0, its estimates
-#     differ already, nothing is compared;
 #   * "upstream": the fitting function refuses weights of 0;
 #   * "spicy": spicy refuses the fit, with the class and text checked.
+# A class whose engine counts the rows of weight 0 is refused by spicy;
+# its cause, its sentinel on the engine alone and the configurations of
+# the class that are tabulated are in test-rows_zero_weights_engine.R
+# (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
 # ---------------------------------------------------------------------------
 
 # MASS::birthwt, 189 rows, sorted by cluster (geeglm), weights 1 to 3, 8
@@ -531,77 +533,6 @@
       )
     }
   ),
-  # ---- the engine counts the rows of weight 0 -------------------------
-  # lme4 does not treat a weight of 0 as an absent row.
-  list(
-    name = "lmer",
-    case = "engine",
-    pkgs = "lme4",
-    fit = function(d) {
-      lme4::lmer(bwt ~ age + lwt10 + (1 | id), data = d, weights = w)
-    }
-  ),
-  # The smoothing parameter is chosen over every row of the frame.
-  list(
-    name = "gam",
-    case = "engine",
-    pkgs = "mgcv",
-    fit = function(d) mgcv::gam(bwt ~ s(age) + lwt, data = d, weights = w)
-  ),
-  # Inverse-variance weights scale the residuals of every row.
-  list(
-    name = "rlm, wt.method = \"inv.var\"",
-    case = "engine",
-    pkgs = "MASS",
-    fit = function(d) MASS::rlm(bwt ~ age + smoke + lwt, data = d, weights = w)
-  ),
-  # The working correlation is estimated over every pair of a cluster.
-  list(
-    name = "geeglm, exchangeable",
-    case = "engine",
-    pkgs = "geepack",
-    fit = function(d) {
-      geepack::geeglm(
-        low ~ age + smoke + lwt,
-        id = id,
-        family = binomial,
-        corstr = "exchangeable",
-        data = d,
-        weights = w
-      )
-    }
-  ),
-  list(
-    name = "selection",
-    case = "engine",
-    pkgs = "sampleSelection",
-    fit = function(d) {
-      sampleSelection::selection(
-        I(smoke == "yes") ~ age + lwt + race,
-        bwt ~ age + lwt + ht,
-        data = d,
-        weights = d$w
-      )
-    }
-  ),
-  # The gradient of theta (gradNegBin() in zeroinfl(), pscl 1.5.9) sums
-  # its term over every row without the weights: the rows of weight 0
-  # count, and BFGS stops elsewhere (estimates 1e-3 apart from the same
-  # starting values, 2026-12-17).
-  list(
-    name = "zeroinfl negative binomial",
-    case = "engine",
-    pkgs = "pscl",
-    fit = function(d) {
-      pscl::zeroinfl(
-        ftv ~ age + lwt10 | age,
-        dist = "negbin",
-        data = d,
-        weights = w,
-        start = list(count = c(0, 0, 0), zero = c(0, 0), theta = 1)
-      )
-    }
-  ),
   # ---- refused by the fitting function --------------------------------
   list(
     name = "glmrob",
@@ -707,6 +638,90 @@
     msg = "An `lrm` fit with zero weights is not supported",
     fit = function(d) rms::lrm(ord ~ age + smoke + lwt, data = d, weights = w)
   ),
+  # The engine counts the rows of weight 0
+  # (test-rows_zero_weights_engine.R): lme4 does not treat a weight of 0
+  # as an absent row.
+  list(
+    name = "lmer",
+    case = "spicy",
+    pkgs = "lme4",
+    class = "spicy_unsupported",
+    msg = "An `lmerMod` fit with zero weights is not supported",
+    fit = function(d) {
+      lme4::lmer(bwt ~ age + lwt10 + (1 | id), data = d, weights = w)
+    }
+  ),
+  # The basis of a smooth term and the residual df take every row.
+  list(
+    name = "gam",
+    case = "spicy",
+    pkgs = "mgcv",
+    class = "spicy_unsupported",
+    msg = "A `gam` fit with zero weights is not supported",
+    fit = function(d) mgcv::gam(bwt ~ s(age) + lwt, data = d, weights = w)
+  ),
+  # Inverse-variance weights leave rows of zeros whose residual enters
+  # the scale.
+  list(
+    name = "rlm, wt.method = \"inv.var\"",
+    case = "spicy",
+    pkgs = "MASS",
+    class = "spicy_unsupported",
+    msg = "An `rlm` fit with zero weights is not supported",
+    fit = function(d) MASS::rlm(bwt ~ age + smoke + lwt, data = d, weights = w)
+  ),
+  # The working correlation of a cluster is inverted over all its rows.
+  list(
+    name = "geeglm, exchangeable",
+    case = "spicy",
+    pkgs = "geepack",
+    class = "spicy_unsupported",
+    msg = "A `geeglm` fit with zero weights is not supported",
+    fit = function(d) {
+      geepack::geeglm(
+        low ~ age + smoke + lwt,
+        id = id,
+        family = binomial,
+        corstr = "exchangeable",
+        data = d,
+        weights = w
+      )
+    }
+  ),
+  # The estimates are those of the fit without these rows, to the
+  # tolerance of the optimizer; n and the residual df count them.
+  list(
+    name = "selection",
+    case = "spicy",
+    pkgs = "sampleSelection",
+    class = "spicy_unsupported",
+    msg = "A `selection` fit with zero weights is not supported",
+    fit = function(d) {
+      sampleSelection::selection(
+        I(smoke == "yes") ~ age + lwt + race,
+        bwt ~ age + lwt + ht,
+        data = d,
+        weights = d$w
+      )
+    }
+  ),
+  # The gradient of theta sums its term without the weights: refused
+  # under any weights other than 1.
+  list(
+    name = "zeroinfl negative binomial",
+    case = "spicy",
+    pkgs = "pscl",
+    class = "spicy_unsupported",
+    msg = "A weighted negative binomial `zeroinfl` fit is not supported",
+    fit = function(d) {
+      pscl::zeroinfl(
+        ftv ~ age + lwt10 | age,
+        dist = "negbin",
+        data = d,
+        weights = w
+      )
+    }
+  ),
   # Every weighted plm is refused, zero weights or not.
   list(
     name = "plm",
@@ -754,10 +769,6 @@ for (.zw_case in .zw_cases) {
         return(invisible())
       }
       fD <- suppressWarnings(cs$fit(.zw_drop(d)))
-      if (identical(cs$case, "engine")) {
-        expect_gt(.zw_coef_gap(fZ, fD), 1e-6)
-        return(invisible())
-      }
       expect_lt(.zw_coef_gap(fZ, fD), cs$tol %||% 1e-8)
       .zw_expect_same(
         fZ,

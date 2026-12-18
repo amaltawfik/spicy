@@ -6,10 +6,12 @@
 # without them. The native families (gaussian, binomial, Poisson) run their
 # variances over the rows of positive weight; the families read by
 # performance are given the fit refitted on those rows, when its estimates
-# are those of the fit. Where they are not (lme4: a gaussian family with a
-# link, a negative binomial one, a group left without an observation), the
-# R2 is left out with the cause. Decision record:
-# dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md.
+# are those of the fit; where they are not, the R2 is left out with the
+# cause. The lme4 fits whose estimates count these rows (a gaussian family
+# with a link, a negative binomial one, a group left without an
+# observation) are refused before (test-rows_zero_weights_engine.R).
+# Decision records: dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md,
+# dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md.
 # ---------------------------------------------------------------------------
 
 # MASS::birthwt, weights 1 to 3, 8 rows of weight 0 and every row of
@@ -194,31 +196,33 @@ test_that("zero weights: the R2 of a family read by performance comes from the r
 
 test_that("zero weights: the R2 is left out where the estimates are not those of the refit", {
   skip_on_cran()
-  skip_if_not_installed("lme4")
+  skip_if_not_installed("glmmTMB")
   d <- .nz_data()
-  # The estimates of these two fits are not those of the fits without the
-  # rows of weight 0: lme4 keeps the effect of cluster 40, left without an
-  # observation, in the Gamma one, and gives the gaussian one a
-  # log-likelihood of -Inf.
-  for (fam in list(Gamma(link = "log"), gaussian(link = "log"))) {
-    m <- suppressWarnings(lme4::glmer(
-      bwk ~ age + smoke + lwt10 + (1 | id),
-      family = fam,
-      data = d,
+  nb <- function(x) {
+    glmmTMB::glmmTMB(
+      ftv ~ age + lwt10 + (1 | id),
+      family = glmmTMB::nbinom2,
+      data = x,
       weights = w
-    ))
-    out <- .nz_frame(m)
-    expect_length(out$warn, 1L)
-    expect_match(
-      out$warn,
-      "12 row(s) have a prior weight of 0, and the estimates of the model change without them",
-      fixed = TRUE
     )
-    expect_true(is.na(out$frame$info$fit_stats$r2_marginal))
-    expect_true(is.na(out$frame$info$fit_stats$r2_conditional))
   }
-  # Not asked, not computed, no warning. The engine's own warnings (a
-  # Hessian by finite differences) are muffled.
+  m <- nb(d)
+  # The lme4 fits that reached this guard (a Gamma fit with a group left
+  # without an observation, a gaussian one with a link) are refused
+  # before it; glmmTMB leaves the rows of weight 0 out. A refit on other
+  # rows stands for a refit whose estimates are not those of the fit.
+  other <- nb(.nz_drop(d)[-(1:20), ])
+  local_mocked_bindings(.nakagawa_refit_on_rows = function(fit, rows) other)
+  out <- .nz_frame(m)
+  expect_length(out$warn, 1L)
+  expect_match(
+    out$warn,
+    "12 row(s) have a prior weight of 0, and the estimates of the model change without them",
+    fixed = TRUE
+  )
+  expect_true(is.na(out$frame$info$fit_stats$r2_marginal))
+  expect_true(is.na(out$frame$info$fit_stats$r2_conditional))
+  # Not asked, not computed, no warning.
   fallback <- 0L
   withCallingHandlers(
     table_regression(m, show_fit_stats = "nobs"),

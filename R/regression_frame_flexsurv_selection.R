@@ -379,6 +379,7 @@ as_regression_frame.selection <- function(
 ) {
   .check_sampleSelection_available()
   .refuse_inherited_subclass(fit)
+  .selection_refuse_zero_weights(fit)
 
   # summary() once: on a fit that did not converge each call raises its
   # own "NaNs produced".
@@ -395,6 +396,50 @@ as_regression_frame.selection <- function(
   )
 
   new_regression_frame(coefs, info, fit)
+}
+
+
+# Rows of prior weight 0 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# A fit by maximum likelihood gives the estimates of the fit without these
+# rows, to the tolerance of the optimizer (4.9e-6 relative at the
+# defaults, 3e-13 with tight tolerances, log-likelihood equal, on
+# MASS::birthwt with 12 such rows; sampleSelection 1.2.16), but its
+# counts take every row: nObs (n), the residual df nObs - k of the
+# t-tests, and with them the BIC (n 189 against 177, df 178 against 166).
+# A two-step fit counts them in its estimates too (0.6 % apart). Refused,
+# with the remedy. sampleSelection keeps the weights in a two-step fit and
+# in the two-step start of a maximum-likelihood fit (`weights`); a fit
+# started elsewhere keeps its gradient by observation, whose rows of
+# weight 0 are 0.
+.selection_refuse_zero_weights <- function(fit) {
+  if (is.null(fit$call$weights)) {
+    return(invisible(NULL))
+  }
+  w <- fit$weights %||% fit$twoStep$weights
+  n0 <- if (!is.null(w)) {
+    .zw_count(w)
+  } else if (is.matrix(fit$gradientObs)) {
+    sum(rowSums(abs(fit$gradientObs)) == 0)
+  } else {
+    0L # nocov -- every fit by maximum likelihood keeps gradientObs
+  }
+  title <- "A `selection` fit with zero weights is not supported."
+  if (identical(fit$method, "2step")) {
+    .refuse_zero_weights(
+      n0,
+      title,
+      .zw_engine_cause("its n takes every row")
+    )
+  }
+  .refuse_zero_weights(
+    n0,
+    title,
+    "n, the residual df and the BIC of the fit count them",
+    remedy = paste0(
+      "Drop the rows of weight 0 from the data and refit: the estimates ",
+      "are the same."
+    )
+  )
 }
 
 

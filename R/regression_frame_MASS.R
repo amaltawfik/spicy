@@ -93,6 +93,7 @@ as_regression_frame.rlm <- function(
   ...
 ) {
   .check_MASS_available()
+  .rlm_refuse_weights(fit)
 
   coefs <- .rlm_coefs(fit, ci_level = ci_level)
   # AME rows when requested: avg_slopes() on the fit's own variance
@@ -118,6 +119,65 @@ as_regression_frame.rlm <- function(
 
 
 # ---- rlm helpers ---------------------------------------------------------
+
+# Weights (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# rlm keeps `wt.method` in its call only, and summary.rlm() reads it
+# there by `object$call$wt.method == "case"`: a method passed by a
+# variable or abbreviated ("c") is taken for "inv.var", and a fit by case
+# weights gets the standard errors of the other method (0.3 % apart on
+# MASS::Boston with weights 1 to 3, where the method written in the call
+# gives those of the same rows repeated; 2 % on MASS::birthwt with rows
+# of weight 0; MASS 7.3-66). What the variable held when the model was
+# fitted cannot be read afterwards: a weighted fit is tabulated when its
+# call writes the method in full, or leaves the default.
+# Rows of prior weight 0: under "inv.var" (the default) rlm.default()
+# multiplies x and y by sqrt(weights). A row of weight 0 becomes a row of
+# zeros that stays in the fit, with a residual of 0, and the scale (MAD
+# or Huber's proposal 2, n - p) is taken over every row. Coefficients
+# 15 % apart from the fit without them on MASS::birthwt with 12 such
+# rows. Under "case" the weights multiply the IWLS weights and these rows
+# carry none: the table is that of the fit without them.
+# The formula interface stores weights of 1 when none was given. Under
+# unit weights the two methods are the same fit with the same standard
+# errors (gaps of 0 measured), and nothing is refused.
+.rlm_refuse_weights <- function(fit) {
+  w <- fit$weights
+  if (is.null(w) || all(w == 1)) {
+    return(invisible(NULL))
+  }
+  method <- fit$call$wt.method
+  if (
+    !is.null(method) &&
+      !identical(method, "case") &&
+      !identical(method, "inv.var")
+  ) {
+    spicy_abort(
+      c(
+        "A weighted `rlm` fit must write its `wt.method` in the call, in full.",
+        "x" = paste0(
+          "`summary.rlm()` reads the method in the call: passed by a ",
+          "variable or abbreviated, it is taken for `\"inv.var\"`, and a ",
+          "fit by case weights gets the standard errors of the other method."
+        ),
+        "i" = paste0(
+          "Write `wt.method = \"case\"` or `wt.method = \"inv.var\"` in ",
+          "the call."
+        )
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  if (identical(method, "case")) {
+    return(invisible(NULL))
+  }
+  .refuse_zero_weights(
+    .zw_count(w),
+    "An `rlm` fit with zero weights is not supported.",
+    .zw_engine_cause(
+      "under `wt.method = \"inv.var\"` its scale is taken over every row"
+    )
+  )
+}
 
 # Build the coefs tibble for an rlm fit. MASS::rlm does not compute
 # p-values; we derive Wald-z asymptotic inference. df.residual(rlm)

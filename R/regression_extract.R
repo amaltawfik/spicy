@@ -69,6 +69,44 @@
   !is.na(w) & w != 0
 }
 
+# The refusal of a fit with rows of prior weight 0 whose table spicy
+# cannot make that of the model refitted without them (class
+# spicy_unsupported). `n0` rows of weight 0 (no-op at 0), `title` the
+# first line, `cause` what counts these rows, after "<n0> <unit>, and ",
+# `remedy` the line that says what to do. The fits whose engine counts
+# these rows in its estimates take .zw_remedy_refit: dropping the rows
+# and refitting gives other estimates, the model's.
+.refuse_zero_weights <- function(
+  n0,
+  title,
+  cause,
+  remedy = .zw_remedy_refit,
+  unit = "row(s) have a prior weight of 0"
+) {
+  if (n0 == 0L) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(title, "x" = sprintf("%d %s, and %s.", n0, unit, cause), "i" = remedy),
+    class = "spicy_unsupported"
+  )
+}
+
+.zw_remedy_refit <- "Drop the rows of weight 0 from the data and refit the model."
+
+# The cause of a refusal whose engine counts the rows of weight 0 in its
+# estimates: `why` says how, in a few words.
+.zw_engine_cause <- function(why) {
+  paste0(
+    "the fit counts them: ",
+    why,
+    ", and its estimates are not those of the model without these rows"
+  )
+}
+
+# The number of rows of prior weight 0 in `w`.
+.zw_count <- function(w) sum(w == 0, na.rm = TRUE)
+
 # BIC = -2 logLik + df log(n), with `n` the count the table shows.
 # stats::BIC() takes the "nobs" attribute of logLik(), which counts the
 # rows of weight 0 for glm (stats:::logLik.glm), negbin
