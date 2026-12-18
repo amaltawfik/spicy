@@ -11,13 +11,13 @@ a comparé le tableau d'un ajustement « sale » à celui du même modèle
 ajusté sur les lignes propres. Quatre défauts touchaient l'AME :
 
 1. un `rms::ols()` ou `rms::Glm()` pondéré dont des lignes manquent
-   donnait l'AME non pondéré, sans message (0.14.1 comprise) ;
+   donnait l'AME non pondéré, sans message (0.14.1 comprise).
 2. un fixest ajusté avec `subset` ou des poids nuls : la 0.14.1
    moyennait l'AME sur toutes les lignes des données (faux, sans
-   message) ; le code de la 0.15 en développement le refusait avec le
-   message des « données modifiées » ;
+   message). Le code de la 0.15 en développement le refusait avec le
+   message des « données modifiées ».
 3. un `logistf()` ignore `subset` (l'argument part dans `...`), mais
-   spicy le réappliquait en relisant les données, et refusait l'AME ;
+   spicy le réappliquait en relisant les données et refusait l'AME.
 4. un ivreg ou un iv_robust ajusté dans une fonction : les ddl de l'AME
    sous une variance groupée tombaient sur le minimum de tous les
    coefficients.
@@ -49,16 +49,16 @@ différence : pour un glm binomial à réponse `cbind()`, `weights()` vaut
 les poids fois les essais, le cadre les poids seuls. L'AME de ces
 ajustements est pondéré par les essais depuis toujours (c'est aussi la
 règle de `.glmmTMB_binomial_trials()`). Avec le cadre en premier, il
-aurait changé sans message. `weights()` reste donc la première source ;
-le cadre sert quand `weights()` ne peut pas être aligné. Après la
+aurait changé sans message. `weights()` reste donc la première source.
+Le cadre sert quand `weights()` ne peut pas être aligné. Après la
 correction, le balayage donne les mêmes poids qu'avant pour les 31
-classes ; seuls rms ols et Glm changent. `lrm` était juste : ses
+classes. Seuls rms ols et Glm changent. `lrm` était juste : ses
 `weights()` sont vides et le cadre les donnait déjà.
 
 ### A2. Plus de poids égaux par défaut
 
 Un ajustement dont les poids varient mais ne peuvent pas être ramenés
-aux lignes du modèle (valeurs non finies restantes, ou longueur
+aux lignes du modèle (valeurs non finies restantes ou longueur
 différente des lignes sur lesquelles l'AME est moyenné) n'a pas d'AME :
 colonne omise, avertissement `spicy_fallback` « its weights could not be
 aligned with the rows of the model », avec une indication. Les cas
@@ -66,7 +66,7 @@ voulus de `NULL` restent : pas de poids, poids constants, `weights` de
 nlme (structure de variance).
 
 Mise en œuvre : `.spicy_ame_fit_wts()` signale la condition
-`spicy_ame_wts_unaligned` ; `.ame_wts_unaligned(fit, n)` la convertit en
+`spicy_ame_wts_unaligned`. `.ame_wts_unaligned(fit, n)` la convertit en
 raison, contrôlée aux deux entrées (`extract_ame_rows()` et
 `.compute_ame_rows_for_frame()`), juste après `.ame_data_check()`, avec
 le même avertissement. Aucun cas réel connu ne déclenche encore
@@ -86,7 +86,7 @@ Garde : rien n'est attaché quand aucune ligne n'a été retirée (le
 fixest ordinaire ne change pas), ni quand les données n'ont plus le
 nombre de lignes de l'ajustement (`fit$nobs_origin`) : les données ont
 changé, `.ame_data_check()` refuse alors l'AME comme avant (test
-existant de `test-ame_data_check.R`, et test nouveau).
+existant de `test-ame_data_check.R` et test nouveau).
 
 Option écartée : `fixest_data(sample = "estimation")` seul. Sondé sur
 des données raccourcies de dix lignes après l'ajustement, il rend
@@ -117,7 +117,7 @@ Amal ni dans les Suggests : non testé.
 
 Constat en passant : un iv_robust ajusté dans une fonction qui passe
 `clusters` par `...` n'a pas d'AME (marginaleffects ne retrouve pas ses
-données). L'avertissement le dit ; rien de faux n'est imprimé.
+données). L'avertissement le dit. Rien de faux n'est imprimé.
 
 ### A6. Les lignes de poids nul ne sont pas des observations du modèle
 
@@ -125,7 +125,7 @@ Ajouté au lot le 17.12 au soir, après la sonde des poids nuls
 (`dev/_source/2026-12-17/rapports/rows_audit_Z.md`, écarts 3 et 14).
 
 Constat : un `ordinal::clm()` à poids nuls garde 181 valeurs ajustées
-pour 189 lignes de cadre ; `.ame_data_check()` refusait l'AME avec le
+pour 189 lignes de cadre. `.ame_data_check()` refusait l'AME avec le
 message des « données modifiées ». La 0.14.1 la calculait, égale à
 celle du modèle réajusté sans ces lignes : régression du cycle.
 
@@ -195,7 +195,7 @@ ces lignes (lm, glm quasi-binomial et Poisson, glm.nb, rlm en
 lm_robust, iv_robust, logistf) : tableau de l'AME (estimation, erreur
 type, ddl, IC, p), par pente et par écart type, égal à celui du modèle
 réajusté. Plus la valeur à la main 2,9823175 = pente moyenne × sd(age)
-sur les 181 lignes, et les trois AME de clm (−0,00259176, −0,00026734,
+sur les 181 lignes et les trois AME de clm (−0,00259176, −0,00026734,
 0,00285910) du modèle réajusté.
 
 Classes non balayées, parce que leurs coefficients changent avec des
@@ -207,7 +207,7 @@ lmer, plm within, geeglm échangeable, selection, glmrob, tobit, mmrm.
 Tous dans `tests/testthat/test-rows_ame_data.R` :
 
 - rms ols pondéré sous `subset` et `NA` : tableau égal au modèle sur
-  les lignes propres (1e-8) ; AME(age) = b_age + b_age:lwt × moyenne
+  les lignes propres (1e-8). AME(age) = b_age + b_age:lwt × moyenne
   pondérée de lwt, calculé à la main.
 - rms Glm poisson, poids nuls compris : égalité (1e-7) et moyenne
   pondérée de exp(eta)(b_age + b_age:lwt × lwt) à la main.

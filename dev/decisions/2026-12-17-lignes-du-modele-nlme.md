@@ -43,9 +43,9 @@ trouvé à la relecture).
 
 Contrôles d'un candidat évalué (la copie gardée n'en a pas besoin) :
 
-- tous les noms de lignes s'y trouvent ;
+- tous les noms de lignes s'y trouvent.
 - la réponse de la formule, évaluée sur ces lignes, égale celle que
-  l'ajustement garde (valeurs ajustées plus résidus), à 1e-8 ;
+  l'ajustement garde (valeurs ajustées plus résidus), à 1e-8.
 - la partie fixe prédite sur ces lignes (`predict(level = 0)` pour un
   `lme`) égale les valeurs ajustées de niveau 0, à 1e-6. Une prédiction
   qui échoue garde le candidat quand chaque variable de la formule est
@@ -124,7 +124,7 @@ compris.
 ### 3. Aide (D12)
 
 Une phrase dans `?table_regression_mixed`, à `standardized` : ce qui est
-centré réduit, ce qui garde ses valeurs brutes, et le refus de
+centré réduit, ce qui garde ses valeurs brutes et le refus de
 `varPower()` sans `form`.
 
 ## Étalons

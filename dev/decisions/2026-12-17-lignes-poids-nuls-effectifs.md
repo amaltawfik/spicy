@@ -37,8 +37,8 @@ la convention du package, hors de ce lot.
 ### 2. BIC
 
 `stats:::logLik.glm` et `MASS:::logLik.negbin` posent
-`attr(, "nobs") <- sum(!is.na(object$residuals))` ; lme4 prend
-`nrow(object@frame)` ; glmmTMB compte les réponses non manquantes. Sous
+`attr(, "nobs") <- sum(!is.na(object$residuals))`. lme4 prend
+`nrow(object@frame)`. glmmTMB compte les réponses non manquantes. Sous
 poids nuls, le BIC vaut −2 logLik + ddl × log(n) avec le n de la table,
 pour glm, negbin, glmer et glmmTMB. L'AICc dérivé du BIC
 (`.aicc_from_ic()`) suit. Sans poids nul, `stats::BIC()` est appelé
@@ -59,7 +59,7 @@ les poids sont un plan de sondage.
 
 Les lignes de poids positif, au lieu de `nrow(fit$fitted.values)` et de
 `length(fit$linear.predictors)`. 189 → 177. Le pseudo-R² de multinom
-prend déjà `sum(weights)` et ne change pas ; logistf n'a pas d'AICc.
+prend déjà `sum(weights)` et ne change pas. logistf n'a pas d'AICc.
 
 ### 4. glmer et glmmTMB
 
@@ -74,7 +74,7 @@ R² de Nakagawa. L'écart vient de spicy : `.nakagawa_components()`
 les lignes du cadre, sans poids sauf pour la binomiale, que
 `.nakagawa_trials()` pondère par les essais (une ligne de poids nul n'y
 compte pas, mesuré égal au réajustement). Glmer Poisson à 8 lignes nulles : 0,0982 au lieu
-de 0,0954 (marginal). Ce fichier n'est pas dans le lot ; les deux R² sont
+de 0,0954 (marginal). Ce fichier n'est pas dans le lot. Les deux R² sont
 donc omis sous poids nuls pour toute famille autre que la binomiale, avec
 un avertissement `spicy_fallback` qui dit la cause, et seulement quand
 la table les montre. Option écartée ici, proposée à l'intégration :
@@ -89,7 +89,7 @@ famille).
 ajusté est recalculé par la même formule avec `nobs()` (177) et
 `df.residual` (172, vérifié égal à celui du réajustement) : 0,0006 →
 0,0644. Le paquet `ivreg` a la même ligne (`R/summary.ivreg.R`, lu sur
-le miroir CRAN, non installé) ; la correction lit `fit$terms$regressors`
+le miroir CRAN, non installé). La correction lit `fit$terms$regressors`
 et `fit$df.residual`, que les deux paquets fournissent (lu, non exécuté
 pour `ivreg`).
 
@@ -137,7 +137,7 @@ autant de fois que son poids (exécuté pour les familles gaussienne,
 binomiale et de Poisson). Le terme de trace (CIC) et p restent ceux de
 `geepack::QIC()`. QIC = −2 (Q − CIC), QICu = −2 (Q − p).
 `geese()` n'ajuste que ces quatre variances (« variance invalid » pour
-inverse.gaussian, exécuté) ; une autre famille omettrait les deux
+inverse.gaussian, exécuté). Une autre famille omettrait les deux
 statistiques avec un avertissement. Le nombre de grappes et la plus
 grande grappe comptent les lignes de poids positif de chaque série
 (`.geeglm_cluster_sizes()`), 40 → 39.
@@ -157,18 +157,18 @@ GEE Gamma : c'est voulu, la valeur d'amont y est fausse.
 Fichier `tests/testthat/test-rows_zero_weights_counts.R` :
 
 - balayage de 51 cas rangés en quatre cases (égal à 1e-8 ou à la
-  tolérance de l'optimiseur ; le moteur compte ces lignes ; refusé en
-  amont ; refusé par spicy). Toutes colonnes numériques du cadre et de
-  la table longue, toutes statistiques du cadre, n et groupes, et les
-  avertissements de spicy identiques des deux côtés ;
-- RMSE égale à `sqrt(mean(e^2))` du réajustement ; BIC égal à
+  tolérance de l'optimiseur, le moteur compte ces lignes, refusé en
+  amont, refusé par spicy). Toutes colonnes numériques du cadre et de
+  la table longue, toutes statistiques du cadre, n et groupes et les
+  avertissements de spicy identiques des deux côtés.
+- RMSE égale à `sqrt(mean(e^2))` du réajustement. BIC égal à
   −2 logLik + ddl log(177) pour glm, negbin, glmer, glmmTMB ; sans poids
-  nul, `stats::BIC()` au bit près ;
-- n et groupes de glmer, glmmTMB, multinom, logistf, geeglm ;
-- R² ajusté d'ivreg égal à la formule sur 177 et au réajustement ;
+  nul, `stats::BIC()` au bit près.
+- n et groupes de glmer, glmmTMB, multinom, logistf, geeglm.
+- R² ajusté d'ivreg égal à la formule sur 177 et au réajustement.
 - QIC sans poids égal à `geepack::QIC()` (gaussienne, binomiale,
-  Poisson) ; à poids entiers égal à celui des lignes développées pour
-  les trois familles ; Gamma égal à −2 (Σ(−y/μ − log μ) − CIC), loin de
+  Poisson). À poids entiers égal à celui des lignes développées pour
+  les trois familles. Gamma égal à −2 (Σ(−y/μ − log μ) − CIC), loin de
   la valeur d'amont (384,1 contre 3401,9 sur birthwt sans poids).
   `MuMIn` n'est pas installé : non comparé.
 

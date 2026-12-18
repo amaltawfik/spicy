@@ -11,7 +11,7 @@ une observation. Le lot précédent omettait, avec un avertissement, le R²
 de Nakagawa d'un glmer ou d'un glmmTMB non binomial à poids nuls, et
 laissait mlogit hors case. Données des mesures : `MASS::birthwt`, poids
 1 à 3, 12 lignes de poids nul dont toute la grappe 40 (177
-observations) ; pour mlogit, `mlogit::Heating`, poids 1 à 3, 9 situations
+observations). Pour mlogit, `mlogit::Heating`, poids 1 à 3, 9 situations
 de choix de poids nul sur 900.
 
 ## Décisions
@@ -25,14 +25,14 @@ Ce qui court sur les lignes dans le calcul (lu, puis mesuré) :
   `.nakagawa_components_merMod()` et `.nakagawa_components_glmmTMB()` ;
   performance fait de même (insight 1.8.0,
   `.compute_variance_fixed()` : `var(beta %*% t(X))` sur toutes les
-  lignes ; `.compute_variance_random()` : somme divisée par `n_obs()`) ;
+  lignes ; `.compute_variance_random()` : somme divisée par `n_obs()`).
 - le modèle nul de la loi de Poisson : ajusté sur le cadre avec ses
   poids, il écarte déjà les lignes nulles (estimations égales à celles du
-  nul sans ces lignes) ;
+  nul sans ces lignes).
 - la variance propre à la loi : la constante du lien pour la binomiale,
   le λ du modèle nul pour Poisson, sigma et l'ordonnée du nul pour les
   familles lues par performance. Rien n'y court sur les lignes hors de
-  l'offset moyen, que la voie native n'emploie pas ;
+  l'offset moyen, que la voie native n'emploie pas.
 - l'ICC : glmer binomial et Poisson et glmmTMB gaussien ne prennent que
   les composantes de variance et le modèle nul, égaux (vérifié par le
   test métamorphique, lignes d'effets aléatoires comprises).
@@ -72,7 +72,7 @@ Décidé :
   R² est omis avec la cause (« the estimates of the model change without
   them »). Sous poids nuls, la voie native ne sert que la binomiale et
   Poisson.
-- `.nakagawa_r2_rows()` disparaît ; `.nakagawa_r2_shown(fit, pos)` porte
+- `.nakagawa_r2_rows()` disparaît. `.nakagawa_r2_shown(fit, pos)` porte
   les lignes de poids positif.
 
 Options pesées pour les familles de performance :
@@ -118,17 +118,17 @@ Cause, lue dans la source de mlogit 2.0-0 (archive CRAN) :
 
 - `R/mlogit.R`, lignes 410-412 : les poids d'une situation de choix sont
   le minimum de ses lignes, puis `weights <- weights / mean(weights)`
-  sur toutes les situations, nulles comprises ;
+  sur toutes les situations, nulles comprises.
 - `R/lnl.mlogit.R`, ligne 14 : `lnl <- sum(opposite * weights *
-  log(Pch))`, ligne 20 : gradient pondéré ;
+  log(Pch))`, ligne 20 : gradient pondéré.
 - `R/lnl.mlogit.R`, lignes 26-27 : le hessien
   `- suml(mapply(function(x, y) crossprod(x * y, y), P, XmPX))` n'est
   **pas** pondéré, et `vcov()` vaut `solve(-fit$hessian)` (mesuré : écart
   0) avec ce hessien (`R/mlogit.R`, ligne 716).
 
-Mesuré (Heating, 9 situations nulles) : coefficients égaux à 2,6e-8 ;
-logLik −1001,14 contre −991,13, rapport exactement 900 / 891 ; nobs 4500
-contre 4455 ; erreurs types plus petites de 0,37 % à 0,61 %, sans facteur
+Mesuré (Heating, 9 situations nulles) : coefficients égaux à 2,6e-8.
+logLik −1001,14 contre −991,13, rapport exactement 900 / 891. nobs 4500
+contre 4455. Erreurs types plus petites de 0,37 % à 0,61 %, sans facteur
 commun (le hessien non pondéré y compte les 9 situations à poids plein ;
 `fit$hessian` égal au hessien non pondéré recalculé à la main à 6e-9
 près, pour une échelle de 9e6).
@@ -147,8 +147,8 @@ Options pesées :
 
 Question distincte, mesurée, non corrigée : un mlogit pondéré **sans**
 poids nul n'est pas celui des données répétées. Coefficients égaux
-(2,1e-8) ; logLik −991,13 contre −1978,91, rapport exact Σw / N =
-1,9966 ; erreurs types plus grandes d'un facteur 1,405 à 1,426 (√(Σw/N)
+(2,1e-8). logLik −991,13 contre −1978,91, rapport exact Σw / N =
+1,9966. Erreurs types plus grandes d'un facteur 1,405 à 1,426 (√(Σw/N)
 = 1,413 si le hessien était pondéré : la dispersion autour de 1,413 vient
 du hessien non pondéré). La table d'un mlogit pondéré affiche
 `weights_kind = "none"` et n = 891 situations. Ce n'est pas le défaut des
@@ -162,18 +162,18 @@ Fichier `tests/testthat/test-rows_zero_weights_r2_mlogit.R` :
 - glmer Poisson, glmmTMB gaussien à pente aléatoire, glmmTMB Poisson à
   offset : toutes les statistiques du cadre et toutes les colonnes des
   coefficients égales au réajustement (1e-5), R² compris, sans
-  avertissement ; R² du glmer Poisson égal au calcul à la main sur les
+  avertissement. R² du glmer Poisson égal au calcul à la main sur les
   lignes positives (Nakagawa et al. 2017, éq. 5.8, λ du nul sans ces
-  lignes) à 1e-8, valeur 0,0957 (performance sur D : 0,095726) ;
+  lignes) à 1e-8, valeur 0,0957 (performance sur D : 0,095726).
 - glmmTMB nbinom2, Gamma à `poly()` et `log()`, nbinom2 à offset en
-  argument : égal au réajustement à 1e-6 ; nbinom2 égal à
+  argument : égal au réajustement à 1e-6. nbinom2 égal à
   `performance::r2_nakagawa()` sur D (0,096878 / 0,349656 ; sur Z il
-  donnerait 0,100840 / 0,352510) ;
+  donnerait 0,100840 / 0,352510).
 - glmer Gamma et gaussienne log : R² omis, avertissement
-  `spicy_fallback` avec la cause ; rien sans demande du R² ;
-- réajustement impossible (simulé) : R² omis avec cette cause ;
+  `spicy_fallback` avec la cause. Rien sans demande du R².
+- réajustement impossible (simulé) : R² omis avec cette cause.
 - mlogit : refus `spicy_unsupported` (cadre et table), compte de 9
-  situations, remède ; logLik de mlogit = celle de D × 900 / 891 ; D lu
+  situations, remède. logLik de mlogit = celle de D × 900 / 891. D lu
   sans refus.
 
 Dans `test-rows_zero_weights_counts.R`, glmer Poisson, glmmTMB gaussien

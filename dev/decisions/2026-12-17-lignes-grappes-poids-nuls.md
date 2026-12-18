@@ -32,9 +32,9 @@ référence à 1e-8, et chaque égalité est un test. Ailleurs, refus avant
 tout contrôle de longueur, avec la raison et le remède (retirer les
 lignes de poids nul et réajuster).
 
-Mesure classe par classe (MASS::birthwt, 5 poids nuls sur 189, 40
-grappes ; écart relatif des erreurs types ; sandwich 3.1.3, clubSandwich
-0.7.1, rms 8.3.0) :
+Mesure classe par classe sur MASS::birthwt (5 poids nuls sur 189, 40
+grappes), en écart relatif des erreurs types, avec sandwich 3.1.3,
+clubSandwich 0.7.1 et rms 8.3.0 :
 
 | Classe | Types | Décision | Écart mesuré du moteur seul |
 |---|---|---|---|
@@ -75,7 +75,7 @@ ols et lrm refusés) sont donc doublées par ce refus. Elles restent
 - **Les grappes se comptent sur les lignes de poids positif** (W7).
   `.cluster_on_weighted_rows()` donne à une ligne de poids nul dont la
   valeur n'est portée par aucune ligne de poids positif (ou est
-  manquante) la valeur de la première ligne de poids positif ; les
+  manquante) la valeur de la première ligne de poids positif. Les
   autres gardent la leur, pour qu'un groupe d'effet aléatoire reste dans
   sa grappe (glmmTMB refuse une grappe qui coupe un groupe). Ces lignes
   n'apportent aucun score, et tout compte de grappes (G/(G-1), les ddl
@@ -120,9 +120,9 @@ leave-one-out à la main sur les 181 lignes 1,7462629). Le bootstrap
 tirait parmi toutes les lignes. `.resample_rows()` garde, pour les deux,
 les lignes de poids positif et la grappe coupée de même. Étalon : à
 graine égale, le tableau de l'ajustement à poids nuls est égal à celui
-de l'ajustement sans ces lignes (lm, glm, glm.nb ; par ligne et par
-grappe ; différence 0). Les classes qui atteignent les
-rééchantillonneurs sont lm, glm et leurs héritiers ; les autres sont
+de l'ajustement sans ces lignes : différence 0 pour lm, glm et glm.nb,
+par ligne comme par grappe. Les classes qui atteignent les
+rééchantillonneurs sont lm, glm et leurs héritiers. Les autres sont
 refusées avant.
 
 En passant, corrigé dans la validation de `cluster` : un `cluster` donné
@@ -138,7 +138,7 @@ tests l'appelaient déjà « stale » et l'étouffaient. Présent dans la
 `table_regression_uv()` et `table_regression_outcomes()` passent un
 vecteur de la longueur de `data`, réduit par `na.action`. Sous des poids
 nuls, la longueur attendue est désormais celle des lignes de
-l'ajustement : le refus de longueur disparaît (calcul, ou refus par la
+l'ajustement : le refus de longueur disparaît (calcul ou refus par la
 vraie raison). La sonde `z05b_screens_cl.R` rejouée : lm CR1 égal, glm
 CR1 et lm HC3 refusés avec la raison. Le conseil « give the column
 name instead » ne peut plus être atteint depuis un écran : l'écran
@@ -206,7 +206,7 @@ touchées par le défaut.
 ### 2. clm pondéré : une grappe par ligne (W3)
 
 `.expected_cluster_length()` compte les lignes d'un clm comme celles
-d'un polr ; `cluster_lookup_data()` lit la même longueur. Vérifié par
+d'un polr. `cluster_lookup_data()` lit la même longueur. Vérifié par
 l'étalon des données développées (poids entiers 1 à 3, carData::WVS, 300
 lignes) : `vcovCL()` du clm pondéré égale `vcovCL(type = "HC0",
 cadjust = TRUE)` du clm non pondéré sur les lignes répétées (5,7e-14),
@@ -215,7 +215,7 @@ comme la forme D M D. clm garde donc `vcovCL()`.
 ### 3. rms : la grappe que `robcov()` attend (W4, W5, W6)
 
 - La convention de l'utilisateur ne change pas (une valeur par ligne
-  utilisée, ou par ligne des données sans `subset`).
+  utilisée ou par ligne des données sans `subset`).
   `.rms_robust_vcov()` développe le vecteur pour ols, lrm et cph : une
   valeur de remplissage aux positions de `na.action$omit` (positions
   dans les données après `subset`). Glm garde une valeur par ligne

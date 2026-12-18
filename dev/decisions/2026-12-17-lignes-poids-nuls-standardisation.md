@@ -90,7 +90,7 @@ refusé plutôt que calculé sur d'autres lignes.
 Pas d'étalon Z = D exact : les a priori autoscalés de rstanarm lisent
 toutes les lignes, et les tirages portent un bruit de Monte-Carlo.
 L'étalon est le facteur d'échelle lui-même, b × sd(x) / sd(y) calculé à
-la main sur les lignes de poids positif, et la médiane des tirages ainsi
+la main sur les lignes de poids positif et la médiane des tirages ainsi
 mis à l'échelle (tests locaux seulement, comme tous les tests Stan).
 
 Vu sans le changer : un brmsfit gaussien pondéré (`y | weights(w) ~ x`)

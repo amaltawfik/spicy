@@ -13,13 +13,13 @@ que cela cassait dans `table_regression()`, rejoué sur le code poussé et
 sur la 0.14.1 :
 
 - lm : les colonnes partielles faisaient échouer le tableau (« valeur
-  manquante là où TRUE / FALSE est requis ») ; ω² et RMSE manquaient
-  (0.14.1 : lignes omises sans un mot ; code poussé : refus) ; tout CR*
+  manquante là où TRUE / FALSE est requis »). ω² et RMSE manquaient
+  (0.14.1 : lignes omises sans un mot ; code poussé : refus). Tout CR*
   échouait (`clubSandwich::vcovCR()` ne retire les lignes que pour la
   classe `"omit"`).
 - glm, negbin, brglmFit : `standardized = "refit"` retombait sur
   `"posthoc"` avec un avertissement qui accusait les fonctions de la
-  formule, et les β changeaient ; bootstrap et jackknife échouaient.
+  formule, et les β changeaient. Bootstrap et jackknife échouaient.
 - coxph, `vcov = "CR0"` : erreurs types et p en tirets, sans message.
 - glmer, glmmTMB : la déviance manquait (`deviance()` rend `NA`).
 - svyglm : un avertissement de R sur des longueurs non multiples.
@@ -100,7 +100,7 @@ Retirés, parce que plus rien ne leur passe un ajustement complété :
   R² de Nakagawa de son jumeau.
 - `R/standardize_glm.R`, `compute_menard_sd_y_star()` : le filtre
   `is.finite(eta_hat)` et son commentaire. Le garde `length < 2` reste
-  (un ajustement d'une ligne) ; son test passe par `.fit_as_omit()`.
+  (un ajustement d'une ligne). Son test passe par `.fit_as_omit()`.
   Les deux tests qui appelaient la fonction interne sur un ajustement
   `na.exclude` (`test-cov-standardize_glm.R`, section 5) deviennent un
   test par `table_regression()` contre le jumeau, avec la valeur à la
@@ -111,11 +111,13 @@ Gardés : les commentaires de `R/glm_compute.R` (607, 688) et de
 `fit$y`, `fit$prior.weights` ou `fit$fitted`, ce qui reste le bon choix.
 
 Morts dans des fichiers d'autres lots, non édités (rapport) :
-`R/regression_ame.R` 638-646 (le retrait des `NA` des poids dans
-`.spicy_ame_fit_wts()`, couverture zéro après le changement) et le
-commentaire 604-607 ; la phrase « a na.exclude fit pads » de la ligne
-2140 et le filtre de la ligne 2176, qui ne retire plus rien ;
-`R/vcov_mgcv.R` 98-100 (le cas « na.exclude, appel direct »).
+
+- `R/regression_ame.R` 638-646 (le retrait des `NA` des poids dans
+  `.spicy_ame_fit_wts()`, couverture zéro après le changement) et le
+  commentaire 604-607
+- la phrase « a na.exclude fit pads » de la ligne 2140 et le filtre
+  de la ligne 2176, qui ne retire plus rien
+- `R/vcov_mgcv.R` 98-100 (le cas « na.exclude, appel direct »).
 
 Laissé tel quel : un appel interne direct de `as_regression_frame()` ou
 `as_regression_frame_validated()` sur un ajustement `na.exclude` lit
@@ -131,11 +133,11 @@ lignes : le test métamorphique compare la note mot pour mot.
 ## Options pesées
 
 1. Reclasser à l'entrée (retenu) : 40 lignes dans `R/regression_validate.R`,
-   commentaires compris, une ligne dans `.screen_fit()`, et 20 lignes
+   commentaires compris, une ligne dans `.screen_fit()` et 20 lignes
    retirées des traitements épars. Un seul endroit à
-   entretenir ; toute colonne future en profite.
+   entretenir. Toute colonne future en profite.
 2. Corriger chacun des neuf endroits trouvés : autant de correctifs que
-   de colonnes, et le dixième oubli au prochain ajout. Écarté.
+   de colonnes et le dixième oubli au prochain ajout. Écarté.
 3. Refuser `na.exclude` : un ajustement valide refusé alors que la
    lecture correcte est connue. Écarté.
 
@@ -149,13 +151,17 @@ lignes : le test métamorphique compare la note mot pour mot.
   les mêmes avertissements, sous toutes les statistiques d'ajustement
   que le registre offre, les colonnes partielles, l'AME, le refit
   standardisé, chaque CR* admis, le bootstrap et le jackknife.
-- Valeurs calculées à part, recalculées dans le test : F partiel de
-  `age:lwt` sur birthwt 1,3848 (`anova()` sur les données propres) ;
-  RMSE 698,1023 (`sqrt(mean(resid^2))`) ; erreurs types CR2 de
-  `clubSandwich::vcovCR()` sur l'ajustement propre ; β du refit d'un glm
-  logistique, refait à la main sur les prédicteurs centrés réduits ;
-  erreurs types CR0 du coxph 0,010317884 et 0,007131539
-  (`coxph(cluster = grp)$var`) ; déviance du glmer 152,7944 (somme des
-  carrés des résidus de déviance) ; du glmmTMB 168,5973 (`deviance()`
-  sur les lignes propres).
+- Valeurs calculées à part, recalculées dans le test :
+  - F partiel de `age:lwt` sur birthwt 1,3848 (`anova()` sur les
+    données propres)
+  - RMSE 698,1023 (`sqrt(mean(resid^2))`)
+  - erreurs types CR2 de `clubSandwich::vcovCR()` sur l'ajustement
+    propre
+  - β du refit d'un glm logistique, refait à la main sur les
+    prédicteurs centrés réduits
+  - erreurs types CR0 du coxph 0,010317884 et 0,007131539
+    (`coxph(cluster = grp)$var`)
+  - déviance du glmer 152,7944 (somme des carrés des résidus de
+    déviance), du glmmTMB 168,5973 (`deviance()` sur les lignes
+    propres).
 - L'objet de l'utilisateur garde sa classe `"exclude"` après l'appel.
