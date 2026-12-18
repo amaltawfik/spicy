@@ -1510,8 +1510,7 @@ nested_fit_frame <- function(fit) {
 }
 
 # The frame of an lme or gls fit: the variables of its formulas, read in
-# the data nlme kept (subset and missing values applied). NULL unless it
-# has as many rows as the fit used.
+# the rows the fit used (.nlme_get_data()). NULL when they are not found.
 nested_nlme_frame <- function(fit) {
   d <- .nlme_get_data(fit)
   if (!is.data.frame(d)) {
@@ -1519,15 +1518,9 @@ nested_nlme_frame <- function(fit) {
   }
   vars <- c(
     all.vars(stats::formula(fit)),
-    tryCatch(all.vars(nlme::getGroupsFormula(fit)), error = function(e) {
-      character(0)
-    })
+    all.vars(nlme::getGroupsFormula(fit))
   )
-  d <- d[intersect(unique(vars), names(d))]
-  if (!isTRUE(nrow(d) == stats::nobs(fit))) {
-    return(NULL)
-  }
-  d
+  d[intersect(unique(vars), names(d))]
 }
 
 # The response a fit kept (`fit$y`: coxph, survreg, glm, an rms fit made
