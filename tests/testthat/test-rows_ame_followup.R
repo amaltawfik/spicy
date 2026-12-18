@@ -29,6 +29,19 @@ raf_ame <- function(lo, term, col = "estimate") {
   lo[[col]][lo$estimate_type == "ame" & lo$term == term]
 }
 
+# The standard error marginaleffects gives for the AME of one variable,
+# called alone on the data given (attached to the fit, as marginaleffects
+# asks when the data are not in the workspace). It is a numerical
+# derivative: a value written here from one platform is more than 1e-4
+# away on another.
+raf_me_se <- function(fit, data, variable) {
+  me <- as.data.frame(marginaleffects::avg_slopes(
+    marginaleffects::set_modeldata(fit, data),
+    newdata = data
+  ))
+  me$std.error[me$term == variable]
+}
+
 # Every numeric column of two long tables, row by row: the estimates
 # to `tolerance`, the inference columns (SE, interval, statistic, p) to
 # `tol_inf`. Two fits of a class estimated by an optimizer (polr, glm,
@@ -100,21 +113,21 @@ test_that("ivreg and iv_robust fitted in a function ignore a global object of th
   raf_same(loc_r, raf_long(g_ir))
   # marginaleffects::avg_slopes(g_iv, newdata = bw) and the same for
   # g_ir, called alone (marginaleffects 1.0.0): the AME of the slope in
-  # lwt and in age, and the SE of the age AME of each fit. The SE are
-  # numerical derivatives of marginaleffects: 1e-4. The estimates are
-  # centered differences of predictions: 1e-7.
+  # lwt and in age. The estimates are centered differences of
+  # predictions: 1e-7.
   expect_equal(raf_ame(loc, "log(lwt)"), 4.73574505182, tolerance = 1e-7)
   expect_equal(raf_ame(loc, "age"), 8.29780167855, tolerance = 1e-7)
+  expect_equal(raf_ame(loc_r, "log(lwt)"), 4.73574505181, tolerance = 1e-7)
+  # The SE of the age AME of each fit, against the same call made here.
   expect_equal(
     raf_ame(loc, "age", "std.error"),
-    10.02478409948,
-    tolerance = 1e-4
+    raf_me_se(g_iv, bw, "age"),
+    tolerance = 1e-8
   )
-  expect_equal(raf_ame(loc_r, "log(lwt)"), 4.73574505181, tolerance = 1e-7)
   expect_equal(
     raf_ame(loc_r, "age", "std.error"),
-    12.30003395805,
-    tolerance = 1e-4
+    raf_me_se(g_ir, bw, "age"),
+    tolerance = 1e-8
   )
 })
 
@@ -194,19 +207,20 @@ test_that("a local IV fit whose instrument is a transformation has its AME", {
   b <- raf_long(loc_ir)
   expect_length(attr(b, "fallback"), 0L)
   raf_same(b, raf_long(g_ir))
-  # marginaleffects::avg_slopes(g_iv, newdata = cg) and
-  # avg_slopes(g_ir, newdata = cg), called alone (marginaleffects 1.0.0).
+  # marginaleffects::avg_slopes(g_iv, newdata = cg), called alone
+  # (marginaleffects 1.0.0).
   expect_equal(raf_ame(a, "log(rprice)"), -0.0117324149180, tolerance = 1e-7)
   expect_equal(raf_ame(a, "log(rincome)"), 0.0195484814464, tolerance = 1e-7)
+  # The SE of the price AME of each fit, against the same call made here.
   expect_equal(
     raf_ame(a, "log(rprice)", "std.error"),
-    0.00170067237856,
-    tolerance = 1e-4
+    raf_me_se(g_iv, cg, "rprice"),
+    tolerance = 1e-8
   )
   expect_equal(
     raf_ame(b, "log(rprice)", "std.error"),
-    0.00161092950008,
-    tolerance = 1e-4
+    raf_me_se(g_ir, cg, "rprice"),
+    tolerance = 1e-8
   )
 })
 
@@ -259,8 +273,12 @@ test_that("the helpers of the data of the call give up when they cannot match th
   skip_if_not_installed("nlme")
   bw <- MASS::birthwt
   # A formula object, a formula written in the call, a fit without call.
+  # The name is put in the call by hand: R-devel writes the formula
+  # itself in the call of `lm(fm)`.
   fm <- bwt ~ age
-  expect_true(.ame_formula_is_object(lm(fm, data = bw)))
+  fit_fm <- lm(bwt ~ age, data = bw)
+  fit_fm$call$formula <- quote(fm)
+  expect_true(.ame_formula_is_object(fit_fm))
   expect_false(.ame_formula_is_object(lm(bwt ~ age, data = bw)))
   expect_false(.ame_formula_is_object(structure(list(), class = "nocall")))
   # A model function whose first argument has another name (`model` for
