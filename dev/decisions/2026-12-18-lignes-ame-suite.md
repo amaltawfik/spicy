@@ -179,6 +179,14 @@ machine. Pour ce bloc il vaut 7e-17 sur Windows. Une autre plateforme
 peut le voir au-dessus de 2e-16 : `solve()` rendrait alors un nombre
 sans valeur, sans avertissement (relecture du 18.12).
 
+Ajout à l'intégration (18.12). Un bloc qui n'est pas fini n'a pas de
+rang : `qr()` s'arrête dessus et `solve()` rend NaN sans un mot. Il est
+dit à part (« is not finite », remède « Use another `vcov` »). Mesuré :
+la matrice HC3 d'un lm dont une observation a un levier de 1 est NaN
+partout (sandwich 3.1-3, qui émet son propre avertissement). Le nombre
+de coefficients s'écrit « coefficient(s) », comme dans les autres
+messages du package.
+
 ### 7. brmsfit gaussien pondéré : la réponse de `y | weights(w)`
 
 Constat, exécuté sur une fixture nouvelle (`brms_gaussian_weights`,
