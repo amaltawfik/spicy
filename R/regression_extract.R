@@ -1032,6 +1032,8 @@ detect_factor_term_meta <- function(fit) {
         # model.frame() is empty for fixest; only the column types
         # are read here, so the original data does.
         .fixest_model_data(fit, sample = "original")
+      } else if (inherits(fit, "rms")) {
+        .rms_model_frame(fit)
       } else {
         stats::model.frame(fit)
       }

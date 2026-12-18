@@ -534,13 +534,34 @@ as_regression_frame.selection <- function(
 
 
 # The terms of one equation ("selection" or "outcome"); NULL when the fit
-# keeps neither its terms nor a formula in its call.
+# keeps none. A fit by maximum likelihood keeps them (termsS, termsO). A
+# two-step fit keeps them in the frame of heckit(), the environment of
+# the terms of its second-step lm() (mtS, mtO): its call holds a formula
+# only when the formula was written in the call, and a symbol when it was
+# passed as an object (`selection(fs, fo, method = "2step")`), which
+# titled the table "outcome". A formula written in the call is the last
+# resort; a symbol of the call is never evaluated.
 .selection_equation_terms <- function(fit, eq) {
-  fit[[c(selection = "termsS", outcome = "termsO")[[eq]]]] %||%
-    tryCatch(
-      stats::terms(stats::as.formula(fit$call[[eq]])),
-      error = function(e) NULL
+  trms <- fit[[c(selection = "termsS", outcome = "termsO")[[eq]]]]
+  if (!is.null(trms)) {
+    return(trms)
+  }
+  env <- tryCatch(environment(fit$lm$terms), error = function(e) NULL)
+  if (is.environment(env)) {
+    trms <- get0(
+      c(selection = "mtS", outcome = "mtO")[[eq]],
+      envir = env,
+      inherits = FALSE
     )
+    if (inherits(trms, "terms")) {
+      return(trms)
+    }
+  }
+  f <- fit$call[[eq]]
+  if (!is.call(f) || !identical(f[[1L]], as.name("~"))) {
+    return(NULL)
+  }
+  tryCatch(stats::terms(stats::as.formula(f)), error = function(e) NULL)
 }
 
 
@@ -623,21 +644,11 @@ as_regression_frame.selection <- function(
 ) {
   # Heckman has two response variables (selection indicator + outcome).
   # We surface the outcome variable name as the primary DV, read off the
-  # terms of the outcome equation (`fit$outcome` is a vector of indices).
-  # A two-step fit (heckit()) has no terms: its call holds the formula.
-  out_formula <- fit$termsO
-  if (is.null(out_formula)) {
-    out_formula <- tryCatch(fit$call$outcome[[2L]], error = function(e) NULL)
-  }
+  # terms of the outcome equation (`fit$outcome` is a vector of indices),
+  # which a two-step fit keeps elsewhere (.selection_equation_terms()).
+  out_formula <- .selection_equation_terms(fit, "outcome")
   dv <- if (!is.null(out_formula)) {
-    tryCatch(
-      if (inherits(out_formula, "formula")) {
-        .fit_dv(fit, out_formula)
-      } else {
-        deparse1(out_formula)
-      },
-      error = function(e) "outcome"
-    )
+    tryCatch(.fit_dv(fit, out_formula), error = function(e) "outcome")
   } else {
     "outcome"
   }

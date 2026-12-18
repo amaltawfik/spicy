@@ -159,7 +159,24 @@
   env <- new.env(
     parent = if (is.null(pkg)) globalenv() else asNamespace(pkg)
   )
-  env$d <- .class_fixture_data()
+  # The data the fit was made on. A builder that changes a column before
+  # fitting (glmmTMB_hurdle scales `zcnt`) leaves the raw data with another
+  # response: the smaller model then compared two fits of different data.
+  # The numeric columns the fit's frame kept, when it kept every row, are
+  # copied back.
+  d <- .class_fixture_data()
+  fr <- tryCatch(
+    if (isS4(fit)) fit@frame else fit[["frame"]] %||% fit[["model"]],
+    error = function(e) NULL
+  )
+  if (is.data.frame(fr) && nrow(fr) == nrow(d)) {
+    for (v in intersect(names(fr), names(d))) {
+      if (is.numeric(d[[v]]) && is.numeric(fr[[v]])) {
+        d[[v]][] <- as.vector(fr[[v]])
+      }
+    }
+  }
+  env$d <- d
   env$.svy_des <- .svy_des
   # The data builders some fixtures call in their `data` argument: under
   # test_check() the helpers are not on the search path.

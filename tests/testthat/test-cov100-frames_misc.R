@@ -247,8 +247,9 @@ test_that("selection frame names the outcome of the outcome equation", {
     as_regression_frame(fit_ml, model_id = "M1")$info$dv,
     "log(wage)"
   )
-  # A formula passed as a variable leaves the call no formula to read:
-  # the generic label.
+  # A formula passed as a variable leaves the call no formula to read: the
+  # terms are read in the frame of heckit() (2026-12-17; it read the
+  # generic "outcome").
   fo <- wage ~ exper + educ
   fit_var <- sampleSelection::selection(
     lfp ~ age + faminc + kids + educ,
@@ -258,6 +259,6 @@ test_that("selection frame names the outcome of the outcome equation", {
   )
   expect_identical(
     as_regression_frame(fit_var, model_id = "M1")$info$dv,
-    "outcome"
+    "wage"
   )
 })

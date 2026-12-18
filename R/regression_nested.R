@@ -649,6 +649,14 @@ compute_nested_comparisons <- function(
     # lands on the single-fit Wald test anova.rms. See
     # compute_one_pair_rms().
     pair_rms <- is_rms_pair(fit_prev, fit_curr)
+    # Two models fitted on different data have no change statistic: the
+    # pair keeps empty change rows and a warning that says what differs.
+    mismatch <- nested_data_mismatch(fit_prev, fit_curr)
+    if (!is.null(mismatch)) {
+      warn_nested_pair_skipped(NULL, k + k_offset, reason = mismatch)
+      result[[k]] <- nested_empty_pair_row(k + k_offset)
+      next
+    }
     # The Wald test is settled BEFORE the classical route runs, so a pair
     # it refuses (a previous model that is not a subset of the current
     # one) is refused for that reason and not for one the route finds.
@@ -663,13 +671,13 @@ compute_nested_comparisons <- function(
     stats <- if (pair_rms) {
       compute_one_pair_rms(fit_prev, fit_curr)
     } else if (pair_mixed) {
-      compute_one_pair_mixed(fit_prev, fit_curr)
+      compute_one_pair_mixed(fit_prev, fit_curr, k = k + k_offset)
     } else if (pair_rq) {
-      compute_one_pair_rq(fit_prev, fit_curr)
+      compute_one_pair_rq(fit_prev, fit_curr, k = k + k_offset)
     } else if (pair_glm || pair_lrt) {
       compute_one_pair_lrt(fit_prev, fit_curr)
     } else {
-      compute_one_pair_lm(fit_prev, fit_curr)
+      compute_one_pair_lm(fit_prev, fit_curr, k = k + k_offset)
     }
     if (!is.null(wald)) {
       # The Wald test replaces the pair's classical test and its p: the
@@ -713,6 +721,30 @@ compute_nested_comparisons <- function(
   out <- do.call(rbind, result)
   rownames(out) <- NULL
   out
+}
+
+# The row of a pair that has no change statistic: every column NA.
+nested_empty_pair_row <- function(k) {
+  data.frame(
+    comparison = sprintf("Model %d vs Model %d", k + 1L, k),
+    r2_change = NA_real_,
+    adj_r2_change = NA_real_,
+    f_change = NA_real_,
+    f2_change = NA_real_,
+    lrt_change = NA_real_,
+    aic_change = NA_real_,
+    aicc_change = NA_real_,
+    bic_change = NA_real_,
+    deviance_change = NA_real_,
+    p_change = NA_real_,
+    change_df1 = NA_real_,
+    change_df2 = NA_real_,
+    wald_f_change = NA_real_,
+    wald_chi2_change = NA_real_,
+    wald_df1 = NA_real_,
+    wald_df2 = NA_real_,
+    stringsAsFactors = FALSE
+  )
 }
 
 
@@ -979,7 +1011,7 @@ insert_wald_change_tokens <- function(show_fit_stats, frames) {
 # function easy to test (no token-selection branching here). The df of
 # the test, `change_df1` and `change_df2`, travel with them: the five
 # per-pair functions return the same names.
-compute_one_pair_lm <- function(fit_prev, fit_curr) {
+compute_one_pair_lm <- function(fit_prev, fit_curr, k = NULL) {
   na <- list(
     r2_change = NA_real_,
     adj_r2_change = NA_real_,
@@ -1002,13 +1034,12 @@ compute_one_pair_lm <- function(fit_prev, fit_curr) {
     fit_curr <- structure(fit_curr, class = "lm")
   }
 
-  av <- tryCatch(
-    suppressWarnings(stats::anova(fit_prev, fit_curr)),
-    error = function(e) NULL
-  )
-  if (!usable_anova_table(av)) {
+  av <- nested_pair_anova(fit_prev, fit_curr)
+  if (!usable_anova_table(av$value)) {
+    warn_nested_pair_skipped(av$cnd, k)
     return(na)
   }
+  av <- av$value
 
   # Every quantity below goes through scalar_or_na(): a least-squares
   # family that is not `lm` need not define all of them. MASS::rlm has
@@ -1261,6 +1292,320 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
 }
 
 
+# ---- anova() of a pair, and its failure ---------------------------------
+
+# The two-model anova() of a pair: list(value, cnd), the table or NULL,
+# and the condition anova() raised or NULL.
+nested_pair_anova <- function(fit_prev, fit_curr) {
+  tryCatch(
+    list(
+      value = suppressWarnings(suppressMessages(
+        stats::anova(fit_prev, fit_curr)
+      )),
+      cnd = NULL
+    ),
+    error = function(e) list(value = NULL, cnd = e)
+  )
+}
+
+# The anova() of a pair of mixed models, or NULL with a warning.
+#
+# anova.merMod and anova.glmmTMB refuse two fits whose calls name
+# different `data` or `subset` expressions ("all models must use the same
+# subset", "all models must be fit to the same data object"): the text of
+# the call stands for "the same data". Two lmer fits on the same 77 rows,
+# the smaller with `subset = age > 8 & !is.na(Sex)` to align its sample
+# on the larger one's `subset = age > 8`, were refused, and the change
+# rows of the pair vanished without a word (2026-12-17). The condition
+# itself is checked instead (nested_same_data()); when it holds, the
+# comparison is asked again of a local copy of the second fit whose call
+# names the `data` and `subset` of the first. The statistics remain
+# anova()'s, its ML refit of REML fits included: refitML() works on the
+# structures of the fit and evaluates no data. Any other failure, or a
+# second refusal, leaves the change rows of the pair empty with a warning
+# that relays the reason anova() gave.
+nested_mixed_anova <- function(fit_prev, fit_curr, k = NULL) {
+  av <- nested_pair_anova(fit_prev, fit_curr)
+  if (!is.null(av$cnd) && nested_same_data(fit_prev, fit_curr)) {
+    av <- nested_pair_anova(
+      fit_prev,
+      nested_with_call_data(fit_curr, fit_prev)
+    )
+  }
+  if (usable_anova_table(av$value)) {
+    return(av$value)
+  }
+  warn_nested_pair_skipped(av$cnd, k)
+  NULL
+}
+
+# ---- Same data for the two models of a pair ------------------------------
+
+# Two nested models compare only when they were fitted on the same data:
+# the same number of rows, and the same values of every column their two
+# model frames share, the response, the weights and the offset included.
+# Row names are not compared: a copy of the data as a tibble drops them,
+# and the rows stay the same. A character column and the factor made of
+# it hold the same values. The test reads what each fit kept from the day
+# it was fitted (nested_fit_frame()), so data changed since cannot make
+# it pass; a class that keeps no frame has it rebuilt from the data of
+# its call as they are now. Until 2026-12-17 only n was compared
+# (nobs_conflict()): two lm, or two lme, fitted on different rows of the
+# same size were compared without a word, and two mixed fits on data that
+# differed in a shared predictor were compared once their calls were
+# aligned.
+#
+# Without a frame for both fits, the response and the weights the fits
+# kept are compared (nested_fit_response(), nested_fit_weights()): a
+# fixest fit keeps no frame. NULL when the data are the same or cannot be
+# read (n alone has been checked by validate_nested_alignment(), and no
+# pair is refused for want of a frame), else the sentence that names what
+# differs.
+nested_data_mismatch <- function(fit_prev, fit_curr) {
+  same <- function(a, b) {
+    if (is.factor(a) != is.factor(b)) {
+      a <- as.character(a)
+      b <- as.character(b)
+    }
+    isTRUE(all.equal(a, b, check.attributes = FALSE))
+  }
+  a <- nested_fit_frame(fit_prev)
+  b <- nested_fit_frame(fit_curr)
+  if (is.null(a) || is.null(b)) {
+    ya <- nested_fit_response(fit_prev)
+    yb <- nested_fit_response(fit_curr)
+    if (is.null(ya) || is.null(yb)) {
+      return(NULL)
+    }
+    if (NROW(ya) != NROW(yb)) {
+      return(nested_mismatch_rows(NROW(ya), NROW(yb)))
+    }
+    if (!same(unclass(ya), unclass(yb))) {
+      return(nested_mismatch_response())
+    }
+    wa <- nested_fit_weights(fit_prev, NROW(ya))
+    wb <- nested_fit_weights(fit_curr, NROW(yb))
+    if (!is.null(wa) && !is.null(wb) && !same(wa, wb)) {
+      return(nested_mismatch_sentence("the weights differ"))
+    }
+    return(NULL)
+  }
+  if (nrow(a) != nrow(b)) {
+    return(nested_mismatch_rows(nrow(a), nrow(b)))
+  }
+  resp <- tryCatch(
+    deparse1(stats::formula(fit_curr)[[2L]]),
+    error = function(e) NA_character_
+  )
+  shared <- intersect(nested_frame_columns(a), nested_frame_columns(b))
+  if (resp %in% shared && !same(a[[resp]], b[[resp]])) {
+    return(nested_mismatch_response())
+  }
+  w <- function(mf) mf[["(weights)"]] %||% rep(1, nrow(mf))
+  if (!same(as.numeric(w(a)), as.numeric(w(b)))) {
+    return(nested_mismatch_sentence("the weights differ"))
+  }
+  for (v in setdiff(shared, c(resp, "(weights)"))) {
+    if (!same(a[[v]], b[[v]])) {
+      return(
+        nested_mismatch_sentence(
+          if (identical(v, "(offset)")) {
+            "the offsets differ"
+          } else {
+            sprintf("the values of `%s` differ", v)
+          }
+        )
+      )
+    }
+  }
+  NULL
+}
+
+# The columns of a model frame that hold data: the variables of its terms
+# and the `(weights)`, `(offset)` columns. An mlogit frame also stores
+# what the fit computed (`probabilities`, `linpred`), which differs from
+# one model to the next on the same data. A frame without terms (the one
+# nested_nlme_frame() builds) holds data only.
+nested_frame_columns <- function(mf) {
+  tt <- attr(mf, "terms")
+  if (is.null(tt)) {
+    return(names(mf))
+  }
+  vars <- vapply(as.list(attr(tt, "variables"))[-1L], deparse1, "")
+  names(mf)[names(mf) %in% vars | startsWith(names(mf), "(")]
+}
+
+# TRUE when both frames could be read and hold the same data.
+nested_same_data <- function(fit_prev, fit_curr) {
+  !is.null(nested_fit_frame(fit_prev)) &&
+    !is.null(nested_fit_frame(fit_curr)) &&
+    is.null(nested_data_mismatch(fit_prev, fit_curr))
+}
+
+nested_mismatch_sentence <- function(what) {
+  sprintf("The two models were fitted on different data: %s.", what)
+}
+
+nested_mismatch_rows <- function(n_prev, n_curr) {
+  nested_mismatch_sentence(sprintf(
+    "%d rows, then %d",
+    as.integer(n_prev),
+    as.integer(n_curr)
+  ))
+}
+
+nested_mismatch_response <- function() {
+  nested_mismatch_sentence(
+    paste0(
+      "the values of the response differ (other rows, rows in another ",
+      "order, or other values)"
+    )
+  )
+}
+
+# The model frame a fit kept from the day it was fitted: `fit$model` (lm,
+# glm, rq, and any fit made with `model = TRUE`), `fit@frame` (lme4),
+# `fit$frame` (glmmTMB); for lme and gls the data nlme keeps
+# (nested_nlme_frame()). Otherwise the frame rebuilt from the call, kept
+# only when it has as many rows as the fit used (survreg's keeps the rows
+# of a missing cluster). NULL when no frame is found.
+nested_fit_frame <- function(fit) {
+  if (inherits(fit, c("lme", "gls"))) {
+    return(nested_nlme_frame(fit))
+  }
+  mf <- if (isS4(fit)) {
+    tryCatch(fit@frame, error = function(e) NULL)
+  } else if (is.list(fit)) {
+    fit[["model"]] %||% fit[["frame"]]
+  }
+  if (is.data.frame(mf)) {
+    return(mf)
+  }
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  n <- scalar_or_na(tryCatch(.spicy_nobs(fit), error = function(e) NA_real_))
+  if (!is.data.frame(mf) || !isTRUE(nrow(mf) == n)) {
+    return(NULL)
+  }
+  mf
+}
+
+# The frame of an lme or gls fit: the variables of its formulas, read in
+# the data nlme kept (subset and missing values applied). NULL unless it
+# has as many rows as the fit used.
+nested_nlme_frame <- function(fit) {
+  d <- .nlme_get_data(fit)
+  if (!is.data.frame(d)) {
+    return(NULL)
+  }
+  vars <- c(
+    all.vars(stats::formula(fit)),
+    tryCatch(all.vars(nlme::getGroupsFormula(fit)), error = function(e) {
+      character(0)
+    })
+  )
+  d <- d[intersect(unique(vars), names(d))]
+  if (!isTRUE(nrow(d) == stats::nobs(fit))) {
+    return(NULL)
+  }
+  d
+}
+
+# The response a fit kept (`fit$y`: coxph, survreg, glm, an rms fit made
+# with `y = TRUE`), NULL when it kept none. A fixest fit keeps neither a
+# frame nor its response: its fitted values plus its residuals give the
+# response back, the residuals of the second stage for an IV fit (checked
+# by execution on feols, fepois, feglm, fenegbin and femlm fits,
+# 2026-12-18). A lean fit keeps neither.
+nested_fit_response <- function(fit) {
+  if (isS4(fit) || !is.list(fit)) {
+    return(NULL)
+  }
+  if (inherits(fit, "fixest")) {
+    fv <- fit[["fitted.values"]]
+    res <- if (.fixest_is_iv_second_stage(fit)) {
+      fit[["iv_residuals"]]
+    } else {
+      fit[["residuals"]]
+    }
+    if (!is.numeric(fv) || !is.numeric(res) || length(fv) != length(res)) {
+      return(NULL)
+    }
+    return(as.numeric(fv + res))
+  }
+  fit[["y"]]
+}
+
+# The prior weights a fit kept, one per row it used: all 1 when it kept
+# none, NULL when they do not count `n` values (weights() pads those of
+# an na.exclude fit). weights() of a fixest fit holds the rows the fit
+# dropped as well: its own element is read.
+nested_fit_weights <- function(fit, n) {
+  w <- if (inherits(fit, "fixest")) {
+    fit[["weights"]]
+  } else {
+    tryCatch(stats::weights(fit), error = function(e) NULL)
+  }
+  if (is.null(w)) {
+    return(rep(1, n))
+  }
+  if (is.numeric(w) && length(w) == n) as.numeric(w)
+}
+
+# A copy of `fit` whose call names the `data` and `subset` of the call of
+# `from`. Nothing else of the fit changes.
+nested_with_call_data <- function(fit, from) {
+  cl <- stats::getCall(fit)
+  src <- stats::getCall(from)
+  cl$data <- src$data
+  cl$subset <- src$subset
+  if (isS4(fit)) {
+    fit@call <- cl
+  } else {
+    fit$call <- cl
+  }
+  fit
+}
+
+# The warning of a pair left without change rows. `reason` names what
+# differs between the data of the two models (nested_data_mismatch());
+# without it, the reason is anova()'s own sentence. `k` numbers the pair
+# (Model k + 1 against Model k); NULL names no model.
+warn_nested_pair_skipped <- function(cnd, k = NULL, reason = NULL) {
+  pair <- if (is.null(k)) {
+    "the two models"
+  } else {
+    sprintf("Model %d with Model %d", k + 1L, k)
+  }
+  spicy_warn(
+    c(
+      sprintf(
+        paste0(
+          "`nested = TRUE` could not compare %s; the change rows of the ",
+          "pair are left empty."
+        ),
+        pair
+      ),
+      "x" = if (!is.null(reason)) {
+        reason
+      } else {
+        sprintf(
+          "`anova()` failed: %s",
+          if (is.null(cnd)) {
+            "it returned no model-comparison table"
+          } else {
+            scrub_internal_fit_names(conditionMessage(cnd))
+          }
+        )
+      },
+      "i" = if (!is.null(reason)) {
+        "Fit the models on the same rows of the same data."
+      }
+    ),
+    class = "spicy_fallback"
+  )
+}
+
+
 # ---- Per-pair mixed-effects computation ---------------------------------
 
 # Phase 7c11: nested-comparison stats for a pair of mixed-effects fits
@@ -1283,7 +1628,7 @@ compute_one_pair_lrt <- function(fit_prev, fit_curr) {
 # AICc method; computing it from k + n is ambiguous because the
 # "effective" parameter count for a mixed-effects model is itself
 # debated -- see Vaida & Blanchard 2005).
-compute_one_pair_mixed <- function(fit_prev, fit_curr) {
+compute_one_pair_mixed <- function(fit_prev, fit_curr, k = NULL) {
   na <- list(
     r2_change = NA_real_,
     adj_r2_change = NA_real_,
@@ -1319,11 +1664,8 @@ compute_one_pair_mixed <- function(fit_prev, fit_curr) {
     return(na)
   }
 
-  av <- tryCatch(
-    suppressWarnings(suppressMessages(stats::anova(fit_prev, fit_curr))),
-    error = function(e) NULL
-  )
-  if (is.null(av) || nrow(av) < 2L) {
+  av <- nested_mixed_anova(fit_prev, fit_curr, k)
+  if (is.null(av)) {
     return(na)
   }
 
@@ -1441,7 +1783,7 @@ attach_nested_stats_to_frames <- function(
 # likelihood family (lrt / deviance) and the R-squared family are
 # undefined for the check-loss objective and stay NA; AIC / BIC come
 # from quantreg's own logLik.rq pseudo-likelihood methods.
-compute_one_pair_rq <- function(fit_prev, fit_curr) {
+compute_one_pair_rq <- function(fit_prev, fit_curr, k = NULL) {
   na <- list(
     r2_change = NA_real_,
     adj_r2_change = NA_real_,
@@ -1456,13 +1798,14 @@ compute_one_pair_rq <- function(fit_prev, fit_curr) {
     change_df1 = NA_real_,
     change_df2 = NA_real_
   )
-  av <- tryCatch(
-    suppressWarnings(stats::anova(fit_prev, fit_curr)),
-    error = function(e) NULL
-  )
-  tb <- av$table
+  av <- nested_pair_anova(fit_prev, fit_curr)
+  tb <- av$value$table
   if (is.null(tb) || !all(c("Tn", "pvalue") %in% names(tb))) {
-    return(na) # nocov
+    # nocov start -- anova.rq compares any two rq fits the validator lets
+    # through (same tau, same rows).
+    warn_nested_pair_skipped(av$cnd, k)
+    return(na)
+    # nocov end
   }
   aic_p <- tryCatch(stats::AIC(fit_prev), error = function(e) NA_real_)
   aic_c <- tryCatch(stats::AIC(fit_curr), error = function(e) NA_real_)

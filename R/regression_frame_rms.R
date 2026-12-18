@@ -973,11 +973,32 @@ as_regression_frame.Glm <- function(
 
 # The logical predictors of an rms fit, read off its model frame.
 .rms_logical_vars <- function(fit) {
-  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  mf <- .rms_model_frame(fit)
   if (!is.data.frame(mf)) {
     return(character(0))
   }
   names(mf)[vapply(mf, is.logical, logical(1))]
+}
+
+
+# The model frame of an rms fit. A cph that dropped rows keeps its
+# na.action as a list of class "delete" (counts per variable), which
+# survival's model.frame.coxph negates as row positions: the call fails,
+# and the logical predictors of such a fit lost their header ("lg" in
+# place of "lg: FALSE (ref.) / TRUE", 2026-12-17). The frame is then
+# rebuilt without the na.action and cut to its complete rows, the rows
+# rms kept. NULL when no frame is found.
+.rms_model_frame <- function(fit) {
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (is.data.frame(mf) || !inherits(fit$na.action, "delete")) {
+    return(mf)
+  }
+  fit$na.action <- NULL
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
+  if (!is.data.frame(mf)) {
+    return(NULL) # nocov -- the same call without the na.action
+  }
+  mf[stats::complete.cases(mf), , drop = FALSE]
 }
 
 

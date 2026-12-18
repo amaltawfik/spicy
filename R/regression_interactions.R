@@ -159,6 +159,9 @@
     return(list())
   }
   xlev <- tryCatch(.spicy_get_xlevels(fit), error = function(e) NULL)
+  if (inherits(fit, "rms")) {
+    xlev <- .reg_rms_xlevels(fit, xlev)
+  }
   specs <- tryCatch(.spicy_contrast_specs(fit), error = function(e) NULL)
   # The model frame is read once, and only for a variable the fit keeps
   # no levels or coding of: a matrix column (poly(), ns()), a factor of a
@@ -227,6 +230,28 @@
   }
   # A name two columns would take tells neither apart.
   out[!names(out) %in% made[duplicated(made)]]
+}
+
+# The levels of the factors of an rms fit, read off the fit: rms keeps
+# them in its design (`fit$Design$parms`, one entry per variable it
+# assumes "category"), in the order of its coding, first level the
+# reference. The generic reading goes through model.frame(), which fails
+# on a cph that dropped rows (survival's method negates the na.action,
+# which rms stores as a list of class "delete"), and the interaction rows
+# of such a fit kept their raw names ("age:sexf"). The other entries of
+# `xlev` (a logical predictor) are kept.
+.reg_rms_xlevels <- function(fit, xlev) {
+  D <- fit$Design
+  cat_vars <- D$name[D$assume %in% "category"]
+  lev <- D$parms[intersect(cat_vars, names(D$parms))]
+  lev <- Filter(function(x) is.character(x) && length(x) > 0L, lev)
+  if (length(lev) == 0L) {
+    return(xlev)
+  }
+  names(lev) <- .reg_tick_as_terms(names(lev), fit)
+  xlev <- xlev %||% list()
+  xlev[names(lev)] <- lev
+  xlev
 }
 
 # The columns a variable opens in an interaction term when its engine

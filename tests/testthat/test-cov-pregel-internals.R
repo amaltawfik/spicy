@@ -109,10 +109,16 @@ test_that("a mixed pair whose engine refuses anova() reports NA, not a row", {
   expect_true(is.finite(real$lrt_change))
   expect_true(is.finite(real$aic_change))
 
-  out <- with_mocked_bindings(
-    spicy:::compute_one_pair_mixed(f1, f2),
-    anova = function(...) stop("engine refuses this comparison"),
-    .package = "stats"
+  # The refusal is relayed in a warning (2026-12-17), after a second
+  # request: the two fits use the same rows.
+  expect_warning(
+    out <- with_mocked_bindings(
+      spicy:::compute_one_pair_mixed(f1, f2),
+      anova = function(...) stop("engine refuses this comparison"),
+      .package = "stats"
+    ),
+    "engine refuses this comparison",
+    class = "spicy_fallback"
   )
   expect_true(all(vapply(out, function(v) is.na(v), logical(1))))
   expect_setequal(names(out), names(real))

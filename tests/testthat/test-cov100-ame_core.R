@@ -150,7 +150,12 @@ test_that("compute_one_pair_lm returns the all-NA contract when anova fails", {
   m_a <- lm(mpg ~ wt, data = mtcars[1:20, ])
   m_b <- lm(mpg ~ wt + hp, data = mtcars) # different n -> anova stops
   expect_error(suppressWarnings(stats::anova(m_a, m_b))) # sanity: trigger
-  expect_identical(spicy:::compute_one_pair_lm(m_a, m_b), na_pair_cov100)
+  # The failure is said, with anova()'s reason (2026-12-17).
+  expect_warning(
+    out <- spicy:::compute_one_pair_lm(m_a, m_b),
+    class = "spicy_fallback"
+  )
+  expect_identical(out, na_pair_cov100)
 })
 
 test_that("compute_one_pair_lrt returns the all-NA contract when anova fails", {
@@ -170,6 +175,8 @@ test_that("compute_one_pair_mixed returns the all-NA contract when anova fails",
   l_a <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy[1:100, ])
   l_b <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = sleepstudy)
   expect_error(suppressMessages(stats::anova(l_a, l_b))) # sanity: trigger
+  # The pair adds no parameter: the direction check returns the all-NA
+  # row before anova() is asked.
   expect_identical(spicy:::compute_one_pair_mixed(l_a, l_b), na_pair_cov100)
 })
 

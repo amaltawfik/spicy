@@ -59,66 +59,122 @@
       class = "spicy_invalid_input"
     )
   }
-  data <- .estimand_keep_fitted_rows(fit, data, fvars)
+  data <- .estimand_keep_fitted_rows(fit, data)
   # Guard against a silent mismatch between the recovered rows and the
   # fit (e.g. the data frame changed since fitting).
-  if (nrow(data) != as.integer(fit$n[length(fit$n)])) {
-    .estimand_abort_rows(fit, nrow(data), as.integer(fit$n[length(fit$n)]))
+  n_fit <- as.integer(fit$n[length(fit$n)])
+  if (nrow(data) != n_fit) {
+    .estimand_abort_rows(
+      sprintf("Recovered %d rows; the fit used %d.", nrow(data), n_fit)
+    )
   }
+  .estimand_check_rows(fit, data)
   data
 }
 
 # The refusal of recovered data whose rows are not those of the fit, with
-# what to do: fit on data filtered beforehand when the call has a
-# `subset` the recovery could not reproduce, refit otherwise.
-.estimand_abort_rows <- function(fit, n_data, n_fit) {
+# what differs (`detail`). The rows are read off the fit's own model
+# frame, `subset` and missing values included
+# (.estimand_keep_fitted_rows()), and checked against the response, the
+# linear predictor and the weights the fit kept (.estimand_check_rows()),
+# so recovered data that does not give them back has changed since the
+# fit.
+.estimand_abort_rows <- function(detail) {
   spicy_abort(
     c(
       "The recovered data does not match the fitted sample.",
-      "i" = sprintf(
-        "Recovered %d complete rows; the fit used %d.",
-        n_data,
-        n_fit
-      ),
-      "i" = if (!is.null(fit$call[["subset"]])) {
-        paste0(
-          "Fit the model on the data already filtered (`data = ",
-          "d[keep, ]`), without `subset =`."
-        )
-      } else {
-        paste0(
-          "The data frame was probably modified after the model was ",
-          "fitted. Refit the model, or build the table before changing ",
-          "the data."
-        )
-      }
+      "i" = detail,
+      "i" = paste0(
+        "The data frame was modified after the model was fitted (rows ",
+        "removed, reordered or renamed, or a variable changed). Refit ",
+        "the model on the current data, or build the table before ",
+        "changing the data."
+      )
     ),
     class = "spicy_invalid_input"
   )
 }
 
-# The rows of `data` the `subset` of the call keeps, evaluated as
-# model.frame() evaluates it: in the data, then in the environment of the
-# formula, a missing value of a logical subset dropping its row. `data`
-# unchanged when the call has no `subset`, or when it gives neither a
-# logical of one value per row nor positions (the concordance check then
-# refuses). A `subset` that cannot be evaluated here is refused.
-.estimand_apply_subset <- function(fit, data) {
-  s <- fit$call[["subset"]]
-  if (is.null(s)) {
-    return(data)
+# The recovered rows checked against what the fit kept from the day it
+# was fitted: the response (`fit$y`), the linear predictor
+# (`fit$linear.predictors`, offset included) and the weights
+# (`fit$weights`). Row names alone cannot tell the rows apart once the
+# data were reordered and renamed (`rownames(d) <- NULL`): the names of
+# the fit then fall on other rows, and the estimands were computed on
+# them without a word (2026-12-17). The linear predictor of a coxph is
+# centered by one constant, the same in every stratum (checked by
+# execution), so the two agree up to that constant. That of a survreg is
+# not centered, and its predict() leaves the offset out on new data
+# (.survreg_lp()): the prediction is accepted with or without it. A
+# response or a linear predictor that cannot be computed on the recovered
+# rows is refused with the error that stopped it.
+.estimand_check_rows <- function(fit, data) {
+  same <- function(a, b) {
+    a <- as.numeric(a)
+    b <- as.numeric(b)
+    length(a) == length(b) &&
+      isTRUE(all(abs(a - b) <= 1e-8 * pmax(1, abs(b))))
   }
-  keep <- tryCatch(
-    eval(s, data, environment(stats::formula(fit))),
-    error = function(e) .estimand_abort_subset(fit, e)
-  )
-  if (is.logical(keep) && length(keep) == nrow(data)) {
-    return(data[!is.na(keep) & keep, , drop = FALSE])
+  env <- environment(stats::formula(fit))
+  if (!is.null(fit$y)) {
+    y <- tryCatch(
+      eval(stats::formula(fit)[[2L]], data, env),
+      error = function(e) e
+    )
+    if (inherits(y, "error")) {
+      .estimand_abort_rows(sprintf(
+        "The response of the recovered rows cannot be computed: %s",
+        conditionMessage(y)
+      ))
+    }
+    if (!same(unclass(y), unclass(fit$y))) {
+      .estimand_abort_rows(paste0(
+        "The response of the recovered rows is not the one the model ",
+        "was fitted on."
+      ))
+    }
   }
-  if (is.numeric(keep) && !anyNA(keep)) {
-    return(data[keep, , drop = FALSE])
+  lp_fit <- fit$linear.predictors
+  if (!is.null(lp_fit)) {
+    cox <- inherits(fit, "coxph")
+    lp <- tryCatch(
+      if (cox) {
+        stats::predict(fit, newdata = data, type = "lp", reference = "zero")
+      } else {
+        list(
+          .survreg_lp(fit, data, add_offset = FALSE),
+          .survreg_lp(fit, data, add_offset = TRUE)
+        )
+      },
+      error = function(e) e
+    )
+    if (inherits(lp, "error")) {
+      .estimand_abort_rows(sprintf(
+        "The linear predictor of the recovered rows cannot be computed: %s",
+        conditionMessage(lp)
+      ))
+    }
+    ok <- if (cox) {
+      length(lp) == length(lp_fit) && same(lp - mean(lp - lp_fit), lp_fit)
+    } else {
+      same(lp[[1L]], lp_fit) || same(lp[[2L]], lp_fit)
+    }
+    if (!ok) {
+      .estimand_abort_rows(paste0(
+        "The predictors of the recovered rows do not give the linear ",
+        "predictor of the fit."
+      ))
+    }
   }
-  data
+  if (!is.null(fit$weights)) {
+    w <- data[[.ESTIMAND_W]] %||% rep(1, nrow(data))
+    if (!same(w, fit$weights)) {
+      .estimand_abort_rows(paste0(
+        "The weights of the recovered rows are not those of the fit."
+      ))
+    }
+  }
+  invisible(NULL)
 }
 
 # The refusal of a `subset` of the model call that cannot be evaluated
@@ -147,17 +203,25 @@
 # The column of the recovered data that holds the weights of the fit.
 .ESTIMAND_W <- ".spicy_estimand_w."
 
-# The rows of `data` the fit used: complete on the variables of its
-# formula and, for a weighted fit, on its weights, which model.frame()
-# drops when missing. The weights are kept as a column (.ESTIMAND_W), so
-# a bootstrap resample carries each row's weight with it: they weight the
-# standardization (the average of the per-subject curves) and every
-# refit, as the AME of a weighted model averages with its weights
-# (.spicy_ame_fit_wts()). The bootstrap either draws the subjects that
-# frequency weights stand for or holds the weights fixed
-# (.estimand_boot_mode()). An unweighted fit, and one whose weights are
-# all 1, get no column and take the unweighted path unchanged.
-.estimand_keep_fitted_rows <- function(fit, data, fvars) {
+# The rows of `data` the fit used, read off the fit: the rows of its
+# model frame, which model.frame() rebuilds with the `subset` of the call
+# and the missing values of every variable the fit read, less the rows
+# its na.action names. coxph() and survreg() take `cluster(g)` out of
+# formula(), so a complete.cases() on the variables of formula() kept
+# the rows where `g` is missing, and the table refused the fit
+# (2026-12-17). survreg's model.frame() forgets the cluster, which its
+# na.action still names.
+#
+# The weights of the fit come from the same frame and ride the data as a
+# column (.ESTIMAND_W), so a bootstrap resample carries each row's weight
+# with it: they weight the standardization (the average of the
+# per-subject curves) and every refit, as the AME of a weighted model
+# averages with its weights (.spicy_ame_fit_wts()). The bootstrap either
+# draws the subjects that frequency weights stand for or holds the
+# weights fixed (.estimand_boot_mode()). An unweighted fit, and one whose
+# weights are all 1, get no column and take the unweighted path
+# unchanged.
+.estimand_keep_fitted_rows <- function(fit, data) {
   # The weights ride the data under reserved names (.ESTIMAND_W, and
   # `.spicy_boot_w.` in a replicate, which coxph() looks up in the data
   # first): a column of the data with one of these names is refused,
@@ -175,40 +239,105 @@
       class = "spicy_invalid_input"
     )
   }
-  data <- .estimand_apply_subset(fit, data)
-  keep <- stats::complete.cases(data[,
-    intersect(fvars, names(data)),
-    drop = FALSE
-  ])
-  we <- fit$call[["weights"]]
-  if (is.null(we)) {
-    return(data[keep, , drop = FALSE])
+  mf <- tryCatch(stats::model.frame(fit), error = function(e) {
+    .estimand_abort_frame(fit, e)
+  })
+  used <- .estimand_used_rows(fit, mf)
+  idx <- .estimand_match_rows(rownames(mf)[used], rownames(data))
+  if (anyNA(idx)) {
+    .estimand_abort_rows(sprintf(
+      "Recovered %d rows; the fit used %d.",
+      sum(!is.na(idx)),
+      sum(used)
+    ))
   }
-  w <- tryCatch(
-    eval(we, data, environment(stats::formula(fit))),
-    error = function(e) NULL
-  )
-  if (!is.numeric(w) || length(w) != nrow(data)) {
+  out <- data[idx, , drop = FALSE]
+  w <- mf[["(weights)"]]
+  if (!is.null(w) && !all(w[used] == 1)) {
+    out[[.ESTIMAND_W]] <- as.numeric(w[used])
+  }
+  out
+}
+
+# The rows of `data` that the row names of a model frame name. A row a
+# numeric `subset` repeats is named after its first copy with a suffix
+# (model.frame() names the second copy of row "1" "1.1"): a name the data
+# do not hold is read as its base name, the whole name matching first.
+.estimand_match_rows <- function(rn, data_rn) {
+  idx <- match(rn, data_rn)
+  miss <- is.na(idx)
+  if (any(miss)) {
+    idx[miss] <- match(sub("\\.[0-9]+$", "", rn[miss]), data_rn)
+  }
+  idx
+}
+
+# The rows of the model frame `mf` of `fit` that the fit used: all of
+# them, but for the rows its na.action names (survreg's model frame keeps
+# the rows of a missing cluster).
+.estimand_used_rows <- function(fit, mf) {
+  !rownames(mf) %in% names(fit$na.action)
+}
+
+# The refusal of a fit whose model frame cannot be rebuilt where the table
+# is made, for the cause found: the data of the call gone (a model fitted
+# in a function on local data, an object removed or renamed), then a
+# `subset` that cannot be evaluated in data that can, then anything else
+# (weights out of reach).
+.estimand_abort_frame <- function(fit, e) {
+  env <- environment(stats::formula(fit))
+  cd <- fit$call[["data"]]
+  data <- if (is.null(cd)) {
+    NULL
+  } else {
+    tryCatch(eval(cd, env), error = function(e) NULL)
+  }
+  if (!is.null(cd) && !is.data.frame(data)) {
     spicy_abort(
       c(
-        paste0(
-          "RMST / risk-difference columns need the fit's weights, and they ",
-          "could not be recovered from the model call."
+        sprintf(
+          paste0(
+            "RMST / risk-difference columns need the data of the model ",
+            "call, and `data = %s` is no longer available here."
+          ),
+          deparse1(cd)
         ),
-        "i" = sprintf(
-          "Give `weights` as a column of the data the model is fitted on (got `%s`).",
-          deparse1(we)
+        "x" = conditionMessage(e),
+        "i" = paste0(
+          "The model was fitted in a function on local data, or the data ",
+          "object was removed or renamed since. Fit the model on a data ",
+          "frame that is still in scope when the table is made."
         )
       ),
       class = "spicy_invalid_input"
     )
   }
-  keep <- keep & !is.na(w)
-  data <- data[keep, , drop = FALSE]
-  if (!all(w[keep] == 1)) {
-    data[[.ESTIMAND_W]] <- as.numeric(w[keep])
+  # A logical `subset` held outside the data and no longer of one value
+  # per row (rows removed since the fit) cannot be applied either.
+  s <- fit$call[["subset"]]
+  if (!is.null(s)) {
+    keep <- tryCatch(eval(s, data, env), error = function(e) e)
+    if (inherits(keep, "error")) {
+      .estimand_abort_subset(fit, keep)
+    }
+    if (is.logical(keep) && is.data.frame(data) && length(keep) != nrow(data)) {
+      .estimand_abort_subset(fit, e)
+    }
   }
-  data
+  spicy_abort(
+    c(
+      paste0(
+        "RMST / risk-difference columns need the rows the fit used, and ",
+        "its model frame cannot be rebuilt here."
+      ),
+      "x" = conditionMessage(e),
+      "i" = paste0(
+        "Fit the model on a data frame that is still in scope, with its ",
+        "weights as a column of it."
+      )
+    ),
+    class = "spicy_invalid_input"
+  )
 }
 
 
@@ -259,12 +388,7 @@
   }
   y <- tryCatch(
     stats::model.response(stats::model.frame(fit)),
-    error = function(e) {
-      if (is.null(fit$call[["subset"]])) {
-        stop(e)
-      }
-      .estimand_abort_subset(fit, e)
-    }
+    error = function(e) .estimand_abort_frame(fit, e)
   )
   if (!inherits(y, "Surv") || ncol(y) != 2L) {
     spicy_abort(
@@ -604,6 +728,50 @@
 }
 
 
+# The offset of a survreg fit evaluated on `data`, 0 when the fit has none.
+.survreg_offset <- function(fit, data) {
+  tt <- stats::terms(fit)
+  if (is.null(attr(tt, "offset"))) {
+    return(0)
+  }
+  mf <- stats::model.frame(
+    tt,
+    data = data,
+    na.action = stats::na.pass,
+    xlev = fit$xlevels
+  )
+  as.numeric(stats::model.offset(mf))
+}
+
+# The linear predictor of a survreg fit on new data. predict() sets the
+# offset of new data to 0 (survival 3.8.13, read in its source and
+# checked by execution on 2026-12-18), while the linear predictor of the
+# fit includes it: the curves ignored the offset, and the RMST and risk
+# difference of a fit with one were those of another model (risk
+# difference -0.1518 where the offset gives -0.1441, lung data).
+# `add_offset` adds it back.
+.survreg_lp <- function(fit, newdata, add_offset) {
+  lp <- stats::predict(fit, newdata = newdata, type = "lp")
+  if (add_offset) lp + .survreg_offset(fit, newdata) else lp
+}
+
+# TRUE when predict() leaves the offset of `fit` out of the linear
+# predictor of new data. It is read on the rows of the fit (`data`),
+# where the linear predictor is known, so a survival whose predict()
+# counts the offset is not given it twice. FALSE without an offset.
+.survreg_predict_drops_offset <- function(fit, data) {
+  if (is.null(attr(stats::terms(fit), "offset"))) {
+    return(FALSE)
+  }
+  lp <- .survreg_lp(fit, data, add_offset = FALSE)
+  !isTRUE(all.equal(
+    as.numeric(lp),
+    as.numeric(fit$linear.predictors),
+    tolerance = 1e-8
+  ))
+}
+
+
 .survreg_estimand_data <- function(fit) {
   data <- tryCatch(
     eval(fit$call$data, environment(stats::formula(fit))),
@@ -624,10 +792,15 @@
       class = "spicy_invalid_input"
     )
   }
-  data <- .estimand_keep_fitted_rows(fit, data, all.vars(stats::formula(fit)))
+  data <- .estimand_keep_fitted_rows(fit, data)
   if (nrow(data) != length(fit$linear.predictors)) {
-    .estimand_abort_rows(fit, nrow(data), length(fit$linear.predictors))
+    .estimand_abort_rows(sprintf(
+      "Recovered %d rows; the fit used %d.",
+      nrow(data),
+      length(fit$linear.predictors)
+    ))
   }
+  .estimand_check_rows(fit, data)
   data
 }
 
@@ -644,8 +817,11 @@
   # per-subject curves, as in the Cox engine.
   w <- data[[.ESTIMAND_W]]
   avg <- if (is.null(w)) mean else function(s) sum(w * s) / sum(w)
+  # `data` holds the rows of `fit`, the fit of a replicate with its own
+  # resample: whether predict() leaves the offset out is read there.
+  add_offset <- .survreg_predict_drops_offset(fit, data)
   std_surv <- function(newdata) {
-    lp <- stats::predict(fit, newdata = newdata, type = "lp")
+    lp <- .survreg_lp(fit, newdata, add_offset)
     function(tt) {
       vapply(
         tt,
@@ -1017,8 +1193,9 @@
   # No factor predictor: the largest observed time.
   tau_resolved <- tau
   if (want_rmst && identical(tau, "minmax")) {
-    y <- stats::model.response(stats::model.frame(fit))
-    obs_time <- as.numeric(y[, 1L])
+    mf <- stats::model.frame(fit)
+    y <- stats::model.response(mf)
+    obs_time <- as.numeric(y[.estimand_used_rows(fit, mf), 1L])
     rhs_vars <- setdiff(
       all.vars(stats::formula(fit)),
       all.vars(stats::formula(fit)[[2L]])
