@@ -439,8 +439,10 @@ validate_models_input <- function(
 # .brms_refuse_ordinal()), a GAM with several linear predictors
 # (.gam_refuse_multi_formula()), the panel models outside the plm table
 # (.plm_scope_refusal()), a fixest maximum-likelihood fit called with
-# weights it ignores (.fixest_refuse_ignored_weights()) and a multinom
-# fitted on grouped rows (.refuse_multinom_summ()). Run later, the
+# weights it ignores (.fixest_refuse_ignored_weights()), a multinom
+# fitted on grouped rows (.refuse_multinom_summ()) and one whose design
+# matrix nnet rebuilds on other data or other contrasts
+# (.refuse_multinom_design()). Run later, the
 # refusal of an ordinal stan_polr fit was hidden by the Bayesian
 # fit-statistics gate, which refused the ordinal defaults the user never
 # asked for. Each frame method runs its own as well, so
@@ -465,6 +467,7 @@ validate_models_input <- function(
   }
   if (inherits(fit, "multinom")) {
     .refuse_multinom_summ(fit)
+    .refuse_multinom_design(fit)
   }
   invisible(NULL)
 }

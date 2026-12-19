@@ -51,6 +51,7 @@ as_regression_frame.multinom <- function(
 ) {
   .check_nnet_available()
   .refuse_multinom_summ(fit)
+  .refuse_multinom_design(fit, vcov)
 
   # HC* is undefined for multinom: a multi-equation model has no
   # working residuals or hatvalues, so sandwich::meatHC() errors
@@ -650,4 +651,101 @@ as_regression_frame.multinom <- function(
   }
   p <- exp(eta - apply(eta, 1L, max))
   p / rowSums(p)
+}
+
+# The refusal of a multinom fit whose standard errors nnet would compute
+# on a design matrix that is not that of the fit
+# (.multinom_design_state()). A fit that keeps its Hessian is read as it
+# is, and needs the matrix for a cluster-robust variance only, whose
+# scores sandwich builds on it. nnet stops on `Hess = TRUE` with an
+# offset (7.3-21), so that remedy is not offered to a fit with one. Run
+# by table_regression() before any argument is resolved
+# (.refuse_out_of_scope_model()) and by the frame method, which knows
+# the variance asked for.
+.refuse_multinom_design <- function(fit, vcov = "model") {
+  robust <- !.is_model_vcov(vcov %||% "model")
+  if (!is.null(fit[["Hessian"]]) && !robust) {
+    return(invisible(NULL))
+  }
+  state <- .multinom_design_state(fit)
+  if (identical(c(state), "ok")) {
+    return(invisible(NULL))
+  }
+  has_offset <- length(attr(fit$terms, "offset")) > 0L
+  keeps <- if (!robust && !has_offset) {
+    c(
+      "i" = paste0(
+        "A fit made with `Hess = TRUE` keeps its Hessian, and is read as ",
+        "it is."
+      )
+    )
+  }
+  if (identical(c(state), "contrasts")) {
+    spicy_abort(
+      c(
+        "This `multinom` fit uses other contrasts than the session default.",
+        "x" = if (robust) {
+          paste0(
+            "The cluster-robust variance is built on a design matrix ",
+            "rebuilt with the default contrasts: it would not match the ",
+            "coefficients."
+          )
+        } else {
+          paste0(
+            "nnet computes the Hessian on a design matrix rebuilt with ",
+            "the default contrasts: the standard errors would not match ",
+            "the coefficients."
+          )
+        },
+        "i" = paste0(
+          "Set the same contrasts with `options(contrasts = )` before ",
+          "calling, or set them on the factors of the data ",
+          "(`contrasts(data$f) <- \"contr.sum\"`) and refit without the ",
+          "`contrasts` argument."
+        ),
+        keeps
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  reason <- attr(state, "reason")
+  if (!is.null(reason)) {
+    spicy_abort(
+      c(
+        "The data of this `multinom` fit cannot be read again.",
+        "x" = paste0(
+          "nnet computes the standard errors on the data named in the ",
+          "call, read again, and reading them failed: ",
+          reason
+        ),
+        "i" = paste0(
+          "The data frame was probably removed or renamed after the model ",
+          "was fitted, or the model was fitted inside a function with a ",
+          "formula written outside it: the data are looked up where the ",
+          "formula was written."
+        ),
+        "i" = paste0(
+          "Refit the model with the formula written in the call of ",
+          "`multinom()`, or build the table while its data are in place."
+        ),
+        keeps
+      ),
+      class = "spicy_invalid_input"
+    )
+  }
+  spicy_abort(
+    c(
+      paste0(
+        "The data of this `multinom` fit, read again, are not those it ",
+        "was fitted on."
+      ),
+      "x" = paste0(
+        "nnet computes the standard errors on the data named in the call, ",
+        "read again: they would be those of other rows."
+      ),
+      "i" = .hint_data_modified(),
+      keeps
+    ),
+    class = "spicy_invalid_input"
+  )
 }
