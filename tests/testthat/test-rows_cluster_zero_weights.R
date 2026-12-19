@@ -635,7 +635,7 @@ test_that("a wrong length says where the cluster came from", {
   )
   expect_match(
     msg,
-    "they have changed since the model was fitted",
+    "they have probably changed since the model was fitted",
     fixed = TRUE
   )
   expect_false(grepl("give the column name instead", msg, fixed = TRUE))

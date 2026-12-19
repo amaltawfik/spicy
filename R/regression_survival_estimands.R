@@ -78,18 +78,20 @@
 # (.estimand_keep_fitted_rows()), and checked against the response, the
 # linear predictor and the weights the fit kept (.estimand_check_rows()),
 # so recovered data that does not give them back has changed since the
-# fit.
+# fit, or is another object of the same name, found where the formula of
+# a model fitted inside a function was written (.hint_formula_outside()).
 .estimand_abort_rows <- function(detail) {
   spicy_abort(
     c(
       "The recovered data does not match the fitted sample.",
       "i" = detail,
       "i" = paste0(
-        "The data frame was modified after the model was fitted (rows ",
-        "removed, reordered or renamed, or a variable changed). Refit ",
-        "the model on the current data, or build the table before ",
+        "The data frame was probably modified after the model was fitted ",
+        "(rows removed, reordered or renamed, or a variable changed). ",
+        "Refit the model on the current data, or build the table before ",
         "changing the data."
-      )
+      ),
+      "i" = .hint_formula_outside()
     ),
     class = "spicy_invalid_input"
   )

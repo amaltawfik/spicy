@@ -362,7 +362,11 @@ test_that("multinom with grouped rows (summ): refused before the cluster is read
       fixed = TRUE
     )
     expect_match(conditionMessage(err), "into 11 rows", fixed = TRUE)
-    expect_no_match(conditionMessage(err), "have changed since", fixed = TRUE)
+    expect_no_match(
+      conditionMessage(err),
+      "changed since the model was fitted",
+      fixed = TRUE
+    )
     expect_no_match(conditionMessage(err), "has length", fixed = TRUE)
   }
   # The remedy: without `summ`, the same coefficients and the clusters of

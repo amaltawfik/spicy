@@ -2490,9 +2490,20 @@ extract_ame_glm <- function(
 # store the formula itself there: one hint names both causes, for every
 # class and every version of R.
 .hint_data_modified <- function() {
+  paste(
+    paste0(
+      "The data frame was probably modified after the model was fitted. ",
+      "Refit the model, or build the table before changing the data."
+    ),
+    .hint_formula_outside()
+  )
+}
+
+# The second cause alone, for a refusal that words the first one itself:
+# the rows of a cluster column (R/abort.R), the recovered data of a
+# survival estimand (.estimand_abort_rows()).
+.hint_formula_outside <- function() {
   paste0(
-    "The data frame was probably modified after the model was fitted. ",
-    "Refit the model, or build the table before changing the data. ",
     "If the model was fitted inside a function with a formula written ",
     "outside it, another object of the same name was found: write the ",
     "formula in the call of the model function."

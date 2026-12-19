@@ -1034,12 +1034,13 @@ resolve_cluster <- function(
       ),
       "x" = paste0(
         "The rows of the model could not be found in these data: they ",
-        "have changed since the model was fitted."
+        "have probably changed since the model was fitted."
       ),
       "i" = paste0(
         "Refit the model on the current data, or give `cluster` as a ",
         "vector with one value per row the model used."
-      )
+      ),
+      "i" = .hint_formula_outside()
     ),
     class = "spicy_invalid_input",
     call = call
@@ -1095,7 +1096,8 @@ resolve_cluster <- function(
       "x" = sprintf(
         paste0(
           "The values of `%s` on these rows are not those of the fit: the ",
-          "data have been reordered or modified since the model was fitted."
+          "data have probably been reordered or modified since the model ",
+          "was fitted."
         ),
         src$changed
       ),
@@ -1103,7 +1105,8 @@ resolve_cluster <- function(
         "Refit the model on the current data, or give `cluster` as a ",
         "vector with one value per row the model used, in the order of ",
         "the data it was fitted on."
-      )
+      ),
+      "i" = .hint_formula_outside()
     ),
     class = "spicy_invalid_input",
     call = call
