@@ -177,3 +177,20 @@ déséquilibré : `(0 + Days | Subject)` 0,5983356 contre 0,5608888,
 - Sans poids : 66 tableaux (13 ajustements, tous jetons, RMSE et AME
   `"sd"`, poids tous à 1, poids 0 et 1) identiques au bit près entre la
   base et le lot.
+
+## Ajout du 19.12 : les essais d'un ajustement bayésien
+
+Mesuré à l'intégration sur un binomial groupé (`cbind(s, f) ~ x`). Le
+rapport β / b vaut 0,7358 pour le `glm()`, qui prend l'écart type d'une
+ligne par essai (décision 1), et 0,7745 pour le même modèle ajusté par
+`rstanarm::stan_glm()`, qui garde l'écart type de ses lignes groupées.
+Avant ce lot, les deux moteurs donnaient la valeur des lignes groupées.
+
+La règle des essais ne s'applique pas à un ajustement bayésien :
+`.reg_trials_weights()` rend `FALSE` pour `stanreg` et `brmsfit`, dont
+les poids pondèrent la vraisemblance. Les essais de `trials()` (brms)
+et de la réponse à deux colonnes (rstanarm) ne sont pas des poids et
+rien ne les compte. L'aide de `standardized` le dit.
+
+Suite proposée à Amal : compter ces essais dans les écarts types, dans
+l'AME `"sd"` et dans le RMSE, avec des tests Stan locaux.
