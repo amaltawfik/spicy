@@ -15,7 +15,9 @@
 #   * nobs(multinom) is NOT defined; total observations live at
 #     summary(fit)$n.
 #   * fit$lev holds ALL response levels including the reference;
-#     fit$lev[1L] is the reference outcome.
+#     fit$lev[1L] is the reference outcome. A fit on a matrix (counts,
+#     or the candidate classes of `censored = TRUE`) has no `lev`: its
+#     categories are the columns, named on fit$lab (.multinom_levels()).
 #
 # Schema-wise, this is the first class that exercises the optional
 # coefs$outcome_level column (per dev/design_as_regression_frame.md
@@ -375,11 +377,9 @@ as_regression_frame.multinom <- function(
     if (is.null(pos)) nrow(fit$fitted.values) else sum(pos)
   )
 
-  # Pseudo-R^2 against the intercept-only baseline-category logit. Its
-  # log-likelihood has the same closed form as the ordinal null model's
-  # (both reproduce the marginal category frequencies exactly), so the
-  # helper is shared -- see .ordinal_null_loglik(). nnet::multinom has
-  # no nobs() method, so n comes from the fitted-values row count.
+  # Pseudo-R^2 against the intercept-only baseline-category logit
+  # (.multinom_null_loglik()). nnet::multinom has no nobs() method, so n
+  # comes from the fitted-values row count.
   pr2 <- .multinom_pseudo_r2(fit, n_obs)
 
   fit_stats <- list(
@@ -412,10 +412,11 @@ as_regression_frame.multinom <- function(
     standardise_refit = FALSE
   )
 
-  ref_outcome <- if (!is.null(fit$lev) && length(fit$lev) > 0L) {
-    fit$lev[1L]
+  response_levels <- .multinom_levels(fit)
+  ref_outcome <- if (length(response_levels) > 0L) {
+    response_levels[1L]
   } else {
-    NA_character_
+    NA_character_ # nocov -- nnet names the categories of every fit
   }
 
   extras <- list(
@@ -427,7 +428,7 @@ as_regression_frame.multinom <- function(
     title_prefix = "Multinomial logistic regression",
     exp_applied = FALSE,
     exp_header = NA_character_,
-    response_levels = as.character(fit$lev %||% character(0)),
+    response_levels = response_levels,
     reference_outcome = ref_outcome
   )
 
@@ -451,17 +452,202 @@ as_regression_frame.multinom <- function(
 }
 
 
-# McFadden and Nagelkerke pseudo-R^2 for a baseline-category logit fit.
-# The null model is intercept-only, whose log-likelihood is the closed-form
-# multinomial log-likelihood of the marginal category frequencies (shared
-# with the ordinal path; see .ordinal_null_loglik()). n is the sum of the
-# case weights (the number of rows without weights), as for polr, clm and
-# the glm path, so a fit weighted by counts gives the values of its
-# expanded data: nnet keeps the weights on fit$weights.
+# The response categories of a multinom fit, the reference first. A fit on
+# a factor keeps them on `lev`. A fit on a matrix (counts, or the candidate
+# classes of `censored = TRUE`) has no `lev`: its categories are the
+# columns of the matrix, kept on `lab` by their names, by their rank when
+# the matrix has none, and the first column is the reference.
+.multinom_levels <- function(fit) {
+  lev <- fit[["lev"]]
+  if (!length(lev)) {
+    lev <- fit[["lab"]]
+  }
+  as.character(lev %||% character(0))
+}
+
+
+# McFadden and Nagelkerke pseudo-R^2 for a baseline-category logit fit,
+# against the intercepts alone (.multinom_null_loglik()). n is the sum of
+# the case weights (the number of rows without weights), as for polr, clm
+# and the glm path, so a fit weighted by counts gives the values of its
+# expanded data: nnet keeps the weights on fit$weights, times the row
+# totals for a matrix of counts.
 .multinom_pseudo_r2 <- function(fit, n_obs) {
   ll_full <- tryCatch(as.numeric(stats::logLik(fit)), error = function(e) {
     NA_real_
   }) # nocov
   n <- sum(fit$weights %||% n_obs)
-  .lr_pseudo_r2(ll_full, .ordinal_null_loglik(fit), as.numeric(n))
+  .lr_pseudo_r2(ll_full, .multinom_null_loglik(fit), as.numeric(n))
+}
+
+
+# The response nnet fitted, read on the fit: the share of each category in
+# a row (the indicator of the category of a factor, the shares of a row of
+# counts, the candidate classes of a censored fit), one column per
+# category. A factor of two categories keeps one column, the second.
+.multinom_fitted_response <- function(fit) {
+  y <- as.matrix(fit$residuals + fit$fitted.values)
+  if (ncol(y) == 1L) {
+    y <- cbind(1 - y, y)
+  }
+  y
+}
+
+
+# Log-likelihood of the null model of a multinom fit: the intercepts alone.
+# The response and the weights are read on the fit
+# (.multinom_fitted_response(), `weights`, which nnet multiplies by the
+# row totals of a matrix of counts), so the data of the call are not read
+# again. Without an offset the null model reproduces the weighted share
+# of each category, and its log-likelihood is the closed form
+# sum_k W_k log(W_k / W): for a factor, the marginal frequencies of the
+# ordinal path (.ordinal_null_loglik()); for a matrix of counts, the
+# column totals, the log-likelihood of the fit being that of one row per
+# unit counted. Two fits are refitted (.multinom_null_loglik_refit()).
+#   * An offset. The null model keeps it, as glm's null deviance and the
+#     ordinal path do, and the shares no longer maximize it. The offset is
+#     the one thing read in the data, on rows checked against the fit
+#     (.multinom_design_state()).
+#   * `censored = TRUE`. A row names the candidate classes of a case, and
+#     the likelihood of the intercepts alone has no closed form.
+# Read on the model frame by .ordinal_null_loglik(), a matrix went through
+# tapply() as a vector of categories and gave a null log-likelihood of no
+# meaning (McFadden -5.95 on MASS::housing, 0.045 on the same counts as
+# weights), and an offset was left out of the null (0.105 for the 0.078 of
+# the glm of the same binary model; measured 2026-12-19, nnet 7.3-21).
+.multinom_null_loglik <- function(fit) {
+  y <- .multinom_fitted_response(fit)
+  w <- as.numeric(fit[["weights"]])
+  has_offset <- length(attr(fit$terms, "offset")) > 0L
+  censored <- isTRUE(fit[["censored"]])
+  if (!has_offset && !censored) {
+    tot <- colSums(y * w)
+    tot <- tot[is.finite(tot) & tot > 0]
+    return(sum(tot * log(tot / sum(tot))))
+  }
+  off <- NULL
+  if (has_offset) {
+    if (!identical(.multinom_design_state(fit), "ok")) {
+      return(NA_real_)
+    }
+    off <- stats::model.offset(stats::model.frame(fit))
+  }
+  .multinom_null_loglik_refit(y, w, off, censored)
+}
+
+
+# The intercepts alone, with the offset when the fit has one, refitted by
+# nnet on a fresh data frame (see .ordinal_null_loglik() for the
+# data-scoping trap of update()). `y` holds one column per category
+# (.multinom_fitted_response()). A factor of two categories was fitted
+# with one output and an offset of one column, and is refitted so.
+.multinom_null_loglik_refit <- function(y, w, off, censored) {
+  d <- data.frame(w = w)
+  d$y <- if (!is.null(off) && NCOL(off) == 1L) factor(y[, 2L] > 0.5) else y
+  form <- y ~ 1
+  if (!is.null(off)) {
+    d$off <- off
+    form <- y ~ 1 + offset(off)
+  }
+  null_fit <- tryCatch(
+    suppressWarnings(nnet::multinom(
+      form,
+      data = d,
+      weights = w,
+      censored = censored,
+      trace = FALSE
+    )),
+    error = function(e) NULL
+  )
+  if (is.null(null_fit)) {
+    # nocov start: the intercepts alone are fitted wherever the model with
+    # its predictors was; the guard is defensive only.
+    return(NA_real_)
+    # nocov end
+  }
+  as.numeric(stats::logLik(null_fit))
+}
+
+
+# ---- The design matrix nnet rebuilds ---------------------------------------
+#
+# A multinom fit keeps neither its design matrix nor, unless it was made
+# with `Hess = TRUE`, its Hessian. summary() and vcov() compute the
+# Hessian when they are called, on stats::model.matrix(fit): the data
+# named in the call, read again, coded with the contrasts the data carry
+# or the default ones. sandwich builds its scores on the same matrix. Two
+# fits get a matrix that is not theirs, without a word (measured
+# 2026-12-19, nnet 7.3-21, sandwich 3.1-3, marginaleffects 1.0.0):
+#   * data changed since the fit: sorted on a predictor, the standard
+#     errors moved by up to 20 %; rows dropped, nnet raised no error;
+#   * a fit made with the `contrasts` argument: the matrix is rebuilt with
+#     the default contrasts, and a sum-coded factor of two levels got the
+#     standard error of its treatment coding, twice its own (0.132 for
+#     0.066 on MASS::housing). The standard error of the AME doubled too,
+#     and vcovCL() gave a third value.
+# `Hess = TRUE` at the fit gives the right classical standard errors and
+# AME in both cases, not the scores of sandwich. Contrasts set on the
+# factors of the data (`contrasts(d$f) <-`) give the right matrix
+# everywhere.
+#
+# The test: the probabilities of the fit recomputed on that matrix, with
+# the offset of the same frame, are those the fit kept. "ok" when they
+# are; "contrasts" when they are with the contrasts of the fit and not
+# with those nnet takes; "changed" otherwise, the reason of an unreadable
+# frame carried as an attribute.
+.multinom_design_state <- function(fit) {
+  gap <- function(contrasts) {
+    tryCatch(
+      {
+        mf <- stats::model.frame(fit)
+        z <- if (is.null(contrasts)) {
+          stats::model.matrix(fit)
+        } else {
+          stats::model.matrix(fit$terms, mf, contrasts.arg = contrasts)
+        }
+        p <- .multinom_probs_on(fit, z, stats::model.offset(mf))
+        kept <- as.matrix(fit$fitted.values)
+        if (!identical(dim(p), dim(kept))) Inf else max(abs(p - kept))
+      },
+      error = function(e) e
+    )
+  }
+  # Probabilities recomputed in R against those of nnet's C code on the
+  # same matrix: gaps of 1e-13 or less measured. Other rows or another
+  # coding move them by 1e-2 and more.
+  tol <- 1e-6
+  g <- gap(NULL)
+  if (!inherits(g, "error") && is.finite(g) && g <= tol) {
+    return("ok")
+  }
+  if (!inherits(g, "error") && length(fit$contrasts)) {
+    gc <- gap(fit$contrasts)
+    if (!inherits(gc, "error") && is.finite(gc) && gc <= tol) {
+      return("contrasts")
+    }
+  }
+  structure(
+    "changed",
+    reason = if (inherits(g, "error")) conditionMessage(g)
+  )
+}
+
+# The probabilities of a multinom fit on the design matrix `z` and the
+# offset `off`: one column per category, one column (the second category)
+# for a factor of two.
+.multinom_probs_on <- function(fit, z, off) {
+  cf <- stats::coef(fit)
+  if (!is.matrix(cf)) {
+    eta <- drop(z %*% cf)
+    if (!is.null(off)) {
+      eta <- eta + drop(off)
+    }
+    return(matrix(stats::plogis(eta), ncol = 1L))
+  }
+  eta <- cbind(0, z %*% t(cf))
+  if (!is.null(off)) {
+    eta <- eta + off
+  }
+  p <- exp(eta - apply(eta, 1L, max))
+  p / rowSums(p)
 }
