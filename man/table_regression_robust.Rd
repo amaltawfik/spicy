@@ -212,8 +212,12 @@ after \code{n}, and a Gaussian \code{AER::tobit} fit its scale \code{"sigma"}.
 \item \code{"fixed_effects"}: the \verb{Fixed effects:} block, on by default.
 \item \code{"within_r2"}: the R-squared of the model with the fixed effects
 partialed out, a default for \code{feols} except an IV one, on request
-for \code{estimatr}. GLM-family \code{fixest} fits report fixest's McFadden
-\code{pr2} instead.
+for \code{estimatr}. GLM-family \code{fixest} fits report McFadden's
+R-squared instead, fixest's \code{pr2}. A Poisson, binomial or negative
+binomial fit with weights or an offset shows the value of the same
+\code{glm()} or \code{MASS::glm.nb()} model, whose null model keeps the
+weights and the offset: fixest's own null model does not. A fit of
+this kind made with \code{lean = TRUE} has no value.
 \item \code{"n_groups"}: one \verb{Groups (<factor>)} row per absorbed factor, on
 request.
 }
@@ -327,6 +331,10 @@ instrumental-variables \code{feols()} without exogenous regressor (see
 \emph{Engines}).
 \item A \code{fixest} fit with fixed effects only: it has no coefficient
 row to show.
+\item A \code{femlm()}, \code{fenegbin()} or \code{feNmlm()} fit called with
+\code{weights}: these functions ignore them, and the estimates are those
+of the model without weights. \code{fepois()}, \code{feglm()} and \code{feols()}
+take weights.
 }
 }
 

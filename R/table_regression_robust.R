@@ -182,8 +182,12 @@
 #'   \item `"fixed_effects"`: the `Fixed effects:` block, on by default.
 #'   \item `"within_r2"`: the R-squared of the model with the fixed effects
 #'     partialed out, a default for `feols` except an IV one, on request
-#'     for `estimatr`. GLM-family `fixest` fits report fixest's McFadden
-#'     `pr2` instead.
+#'     for `estimatr`. GLM-family `fixest` fits report McFadden's
+#'     R-squared instead, fixest's `pr2`. A Poisson, binomial or negative
+#'     binomial fit with weights or an offset shows the value of the same
+#'     `glm()` or `MASS::glm.nb()` model, whose null model keeps the
+#'     weights and the offset: fixest's own null model does not. A fit of
+#'     this kind made with `lean = TRUE` has no value.
 #'   \item `"n_groups"`: one `Groups (<factor>)` row per absorbed factor, on
 #'     request.
 #' }
@@ -294,6 +298,10 @@
 #'     *Engines*).
 #'   \item A `fixest` fit with fixed effects only: it has no coefficient
 #'     row to show.
+#'   \item A `femlm()`, `fenegbin()` or `feNmlm()` fit called with
+#'     `weights`: these functions ignore them, and the estimates are those
+#'     of the model without weights. `fepois()`, `feglm()` and `feols()`
+#'     take weights.
 #' }
 #'
 #' @seealso [table_regression()] for the arguments shared by all classes;

@@ -436,11 +436,14 @@ validate_models_input <- function(
 # The scope refusals of the model frames, run by table_regression() on
 # every model before it resolves any argument against them: an ordinal
 # or categorical Bayesian fit (.stan_refuse_ordinal(),
-# .brms_refuse_ordinal()) and a GAM with several linear predictors
-# (.gam_refuse_multi_formula()). Run later, the refusal of an ordinal
-# stan_polr fit was hidden by the Bayesian fit-statistics gate, which
-# refused the ordinal defaults the user never asked for. Each frame
-# method runs its own as well, so as_regression_frame() refuses alike.
+# .brms_refuse_ordinal()), a GAM with several linear predictors
+# (.gam_refuse_multi_formula()), the panel models outside the plm table
+# (.plm_scope_refusal()) and a fixest maximum-likelihood fit called with
+# weights it ignores (.fixest_refuse_ignored_weights()). Run later, the
+# refusal of an ordinal stan_polr fit was hidden by the Bayesian
+# fit-statistics gate, which refused the ordinal defaults the user never
+# asked for. Each frame method runs its own as well, so
+# as_regression_frame() refuses alike.
 .refuse_out_of_scope_model <- function(fit) {
   # First: a gamlss fit inherits "gam" and failed inside the GAM check.
   .refuse_inherited_subclass(fit)
@@ -455,6 +458,9 @@ validate_models_input <- function(
   }
   if (inherits(fit, "plm")) {
     .plm_scope_refusal(fit)
+  }
+  if (inherits(fit, "fixest")) {
+    .fixest_refuse_ignored_weights(fit)
   }
   invisible(NULL)
 }

@@ -66,6 +66,61 @@
   )
 }
 
+# femlm(), fenegbin() and feNmlm() take no weights. Called with `weights`,
+# fixest (0.14.2) warns that it is not one of their arguments, fits the
+# model without them and keeps them in the fit, so the note read "Weights:
+# w." over estimates that no weight entered (measured 2026-12-19:
+# coefficients equal to those of the fit without weights, gap 0, for the
+# four families of femlm(), for fenegbin() and for feNmlm()). A lean fit
+# drops the weights and keeps them in its call. Run by table_regression()
+# before any argument is resolved (.refuse_out_of_scope_model()) and by the
+# frame method.
+.fixest_refuse_ignored_weights <- function(fit) {
+  if (!identical(fit$method_type, "feNmlm")) {
+    return(invisible(NULL))
+  }
+  if (is.null(fit$call[["weights"]]) && is.null(fit[["weights"]])) {
+    return(invisible(NULL))
+  }
+  fun <- as.character(fit$method %||% "femlm")[1L]
+  fam <- if (is.character(fit$family)) fit$family[1L] else ""
+  remedy <- if (identical(fun, "feNmlm")) {
+    "Refit without `weights`: fixest has no weighted version of this estimator."
+  } else {
+    sprintf(
+      "Fit the weighted model with %s, which takes `weights`, or refit without `weights`.",
+      switch(
+        fam,
+        negbin = if (length(fit$fixef_vars) > 0L) {
+          "`MASS::glm.nb()` and the fixed effects as factors"
+        } else {
+          "`MASS::glm.nb()`"
+        },
+        logit = "`fixest::feglm()` and `family = \"binomial\"`",
+        gaussian = "`fixest::feols()`",
+        "`fixest::fepois()`"
+      )
+    )
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "A `fixest::%s()` fit called with `weights` is not supported by `table_regression()`.",
+        fun
+      ),
+      "x" = sprintf(
+        paste0(
+          "`%s()` ignores `weights`: fixest warns at the fit, and the ",
+          "estimates are those of the model without weights."
+        ),
+        fun
+      ),
+      "i" = remedy
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
 
 #' `as_regression_frame()` method for `fixest` fits.
 #'
@@ -84,6 +139,7 @@ as_regression_frame.fixest <- function(
   ...
 ) {
   .check_fixest_available()
+  .fixest_refuse_ignored_weights(fit)
 
   # Family disambiguation. feglm / fepois store fit$family as a glm-family
   # *list* (gaussian / binomial / poisson / Gamma / ...). femlm and
@@ -572,9 +628,9 @@ as_regression_frame.fixest <- function(
 
 # Fit-stats for fixest. OLS gets classical R^2 + within R^2 (the FE-
 # partialled variant) via fitstat(); GLM-like gets the McFadden
-# pseudo-R^2 (fixest's own "pr2": 1 - ll/ll0), matching the glm /
-# ordinal / multinom default family. A negative binomial also gets its
-# theta and alpha = 1/theta, the rows of MASS::glm.nb().
+# pseudo-R^2 (1 - ll/ll0, .fixest_pr2()), matching the glm / ordinal /
+# multinom default family. A negative binomial also gets its theta and
+# alpha = 1/theta, the rows of MASS::glm.nb().
 .fixest_fit_stats <- function(fit, is_glm) {
   r2 <- if (!is_glm) {
     tryCatch(
@@ -605,14 +661,7 @@ as_regression_frame.fixest <- function(
       wr2 = NA_real_
     )
   }
-  pr2 <- if (is_glm) {
-    tryCatch(
-      as.numeric(fixest::fitstat(fit, "pr2", simplify = TRUE)),
-      error = function(e) NA_real_
-    )
-  } else {
-    NA_real_
-  }
+  pr2 <- if (is_glm) .fixest_pr2(fit) else NA_real_
   sigma_val <- tryCatch(stats::sigma(fit), error = function(e) NA_real_)
   # femlm / fenegbin store the family as a string, feglm / fepois as a
   # glm family object, feols not at all.
@@ -648,6 +697,101 @@ as_regression_frame.fixest <- function(
     theta = theta,
     alpha = 1 / theta,
     nobs = as.integer(stats::nobs(fit))
+  )
+}
+
+# McFadden's R-squared of a GLM-like fixest fit, 1 - ll / ll0. Without
+# weights and without an offset it is fixest's own "pr2". With either,
+# the null log-likelihood of fixest 0.14.2 is not that of the model with
+# the constant alone (measured 2026-12-19 on MASS::birthwt, against the
+# same glm): it leaves the offset out (a Poisson model with an exposure:
+# -0.08 for 0.03), it does not weight the log-factorial term of a Poisson
+# fit (-0.09 for 0.03), and it takes the weights of a binomial fit as
+# they are where the log-likelihood rounds them (0.18 for 0.03 when the
+# weights are not integers). A Poisson, binomial or negative binomial fit
+# then takes the null model of the glm path (compute_pseudo_r2_glm()):
+# the constant alone, on the response, the weights and the offset of the
+# fit, with the Bernoulli log-likelihood of a binomial fit on its weights.
+# These need the fitted values, which a lean fit does not keep: it has no
+# value, fixest's own being the wrong one. The other families keep
+# fixest's value.
+.fixest_pr2 <- function(fit) {
+  fam <- fit$family
+  kind <- if (is.list(fam)) fam$family else fam
+  weighted <- !is.null(fit$call[["weights"]]) || !is.null(fit[["weights"]])
+  has_offset <- !is.null(fit$call[["offset"]]) || !is.null(fit[["offset"]])
+  if (
+    !(weighted || has_offset) ||
+      !isTRUE(kind %in% c("poisson", "binomial", "logit", "negbin"))
+  ) {
+    return(tryCatch(
+      as.numeric(fixest::fitstat(fit, "pr2", simplify = TRUE)),
+      error = function(e) NA_real_
+    ))
+  }
+  mu <- fit$fitted.values
+  w <- if (weighted) fit[["weights"]] else 1
+  off <- if (has_offset) fit[["offset"]] else 0
+  if (is.null(mu) || is.null(w) || is.null(off)) {
+    return(NA_real_)
+  }
+  n <- length(mu)
+  y <- mu + stats::residuals(fit, type = "response")
+  w <- rep_len(w, n)
+  off <- rep_len(off, n)
+  if (identical(kind, "negbin")) {
+    ll0 <- .fixest_negbin_null_loglik(y, off, fit$theta)
+    return(1 - as.numeric(stats::logLik(fit)) / ll0)
+  }
+  glm_fam <- if (is.list(fam)) {
+    fam
+  } else if (identical(kind, "poisson")) {
+    stats::poisson()
+  } else {
+    stats::binomial()
+  }
+  # Without an offset the constant alone fits the weighted mean, whatever
+  # the link.
+  mu0 <- if (has_offset) {
+    suppressWarnings(stats::glm.fit(
+      matrix(1, n, 1L),
+      y,
+      weights = w,
+      offset = off,
+      family = glm_fam
+    ))$fitted.values
+  } else {
+    rep_len(sum(w * y) / sum(w), n)
+  }
+  ll <- if (identical(glm_fam$family, "poisson")) {
+    function(m) sum(w * (y * log(m) - m - lgamma(y + 1)))
+  } else {
+    function(m) .bernoulli_loglik(y, w, m)
+  }
+  1 - ll(mu) / ll(mu0)
+}
+
+# The null model of a negative binomial fit with an offset: the constant
+# and the offset, theta re-estimated, as for a MASS::glm.nb() fit
+# (.negbin_null_loglik()). fixest takes no weights for this model.
+.fixest_negbin_null_loglik <- function(y, off, theta) {
+  if (!spicy_pkg_available("MASS")) {
+    return(NA_real_) # nocov: MASS ships with every R installation
+  }
+  tryCatch(
+    {
+      d <- data.frame(y = y, off = off)
+      null <- suppressWarnings(MASS::glm.nb(
+        y ~ 1 + offset(off),
+        data = d,
+        init.theta = theta
+      ))
+      as.numeric(stats::logLik(null))
+    },
+    # nocov start -- the fit of a constant on the counts of a model that
+    # converged.
+    error = function(e) NA_real_
+    # nocov end
   )
 }
 
