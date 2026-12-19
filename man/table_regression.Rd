@@ -2090,7 +2090,10 @@ scale of the weights. The integer prior weights of a binomial or
 quasi-binomial fit (\code{glm}, \code{glmer}, \code{glmmTMB}) are numbers of trials,
 as R defines them: the denominator is sum(w) - 1, and a grouped fit
 gives the \eqn{\beta}{beta} of its 0/1 rows. The weights of a
-Bayesian fit weight the likelihood and follow the general rule.
+Bayesian fit weight the likelihood and follow the general rule. Its
+trials (\code{trials()} of brms, a two-column response of rstanarm) are
+not counted: a grouped Bayesian fit gives the \eqn{\beta}{beta} of
+its grouped rows.
 
 \strong{Interactions and transforms.} Under \code{"refit"}, an interaction's
 \eqn{\beta}{beta} is the coefficient of the product of the z-scored

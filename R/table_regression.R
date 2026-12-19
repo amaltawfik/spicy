@@ -738,7 +738,10 @@
 #' quasi-binomial fit (`glm`, `glmer`, `glmmTMB`) are numbers of trials,
 #' as R defines them: the denominator is sum(w) - 1, and a grouped fit
 #' gives the \eqn{\beta}{beta} of its 0/1 rows. The weights of a
-#' Bayesian fit weight the likelihood and follow the general rule.
+#' Bayesian fit weight the likelihood and follow the general rule. Its
+#' trials (`trials()` of brms, a two-column response of rstanarm) are
+#' not counted: a grouped Bayesian fit gives the \eqn{\beta}{beta} of
+#' its grouped rows.
 #'
 #' **Interactions and transforms.** Under `"refit"`, an interaction's
 #' \eqn{\beta}{beta} is the coefficient of the product of the z-scored
