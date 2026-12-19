@@ -363,16 +363,10 @@
   body[, c(.REG_KEY_VARIABLE, .struct_value_cols(body)), drop = FALSE]
 }
 
-# Row indices whose label is displayed indented (factor levels, the
-# rows of a subordinate block, the absorbed factors of a fixed-effects
-# disclosure). Replaces the v2 `level_rows` component.
-.struct_indent_rows <- function(struct) {
-  ind <- struct$body[[".indent"]]
-  if (is.null(ind)) {
-    return(integer(0)) # nocov -- v3 bodies always carry the column
-  }
-  which(!is.na(ind) & ind > 0L)
-}
+# The rows whose label is displayed indented (factor levels, the rows of
+# a subordinate block, the absorbed factors of a fixed-effects
+# disclosure) are those of .struct_indent_rows() (R/tables_structured.R),
+# shared with the descriptive tables.
 
 # Row index of the optional multi-DV outcome row (integer(0) if none).
 # Replaces the v2 `outcome_row` component.
