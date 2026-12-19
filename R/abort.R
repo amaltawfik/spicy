@@ -258,6 +258,9 @@ spicy_abort <- function(
 #                               while withCallingHandlers(
 #                               spicy_nonconvergence = ...) can mute
 #                               this guard selectively)
+#      |- spicy_ignored_subset  (the fitting function ignored the
+#                               `subset` of the call: the table shows
+#                               the fit on every row, once per model)
 #   |- spicy_summary_failed    (varlist() could not summarize one
 #                               column; the rest of the table is fine)
 #   |- spicy_passthrough       (a third-party warning re-emitted under

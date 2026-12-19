@@ -219,6 +219,29 @@ as_regression_frame.flac <- function(
 }
 
 
+# logistf(), flic() and flac() take no `subset` (logistf 1.26.1): one
+# given goes into `...`, and the fit uses every row. The rows it used are
+# those of its model frame, named by the row names of the data; without a
+# model frame (`model = FALSE`), its n. A flic() or flac() fit made from
+# a logistf fit (`flic(fit)`) keeps its own call, which has no `subset`:
+# no warning, the call of the first fit being gone.
+.logistf_warn_ignored_subset <- function(fit) {
+  if (is.null(fit$call[["subset"]])) {
+    return(invisible(NULL))
+  }
+  .warn_ignored_subset(
+    fit,
+    title = sprintf(
+      "This `%s` fit did not apply its `subset`.",
+      class(fit)[1L]
+    ),
+    used = if (is.data.frame(fit$model)) rownames(fit$model),
+    n_used = fit$n %||% length(fit$linear.predictors),
+    env = environment(fit$formula)
+  )
+}
+
+
 # The level of the intervals of the fit, and the refusal of another one.
 .logistf_check_level <- function(fit, ci_level) {
   level <- 1 - (fit$alpha %||% 0.05)
@@ -251,6 +274,7 @@ as_regression_frame.flac <- function(
 .logistf_frame <- function(fit, ci_level, show_columns, model_id) {
   .check_logistf_available()
   .logistf_check_level(fit, ci_level)
+  .logistf_warn_ignored_subset(fit)
   nm <- names(stats::coef(fit))
   est <- unname(stats::coef(fit))
   V <- .logistf_vcov(fit)

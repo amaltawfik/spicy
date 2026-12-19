@@ -379,11 +379,19 @@ as_regression_frame.selection <- function(
 ) {
   .check_sampleSelection_available()
   .refuse_inherited_subclass(fit)
+  .selection_refuse_ignored_weights(fit)
   .selection_refuse_zero_weights(fit)
+  .selection_refuse_two_step_without_lm(fit)
+  .selection_warn_ignored_subset(fit)
 
   # summary() once: on a fit that did not converge each call raises its
   # own "NaNs produced".
   sm <- summary(fit)
+  # Rows of weight 0 in a fit by maximum likelihood: the t-tests on the
+  # df of the rows of positive weight (.selection_df()).
+  if (!is.null(.selection_zero_weights(fit))) {
+    sm$estimate <- .selection_p_on_df(sm$estimate, .selection_df(fit))
+  }
   coefs <- .selection_coefs(fit, ci_level = ci_level, sm = sm)
   info <- .selection_info(
     fit,
@@ -399,46 +407,252 @@ as_regression_frame.selection <- function(
 }
 
 
-# Rows of prior weight 0 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md).
+# Rows of prior weight 0 (dev/decisions/2026-12-18-lignes-poids-nuls-moteur.md,
+# section 7, and dev/decisions/2026-12-18-selection-logistf-subset.md).
 # A fit by maximum likelihood gives the estimates of the fit without these
 # rows, to the tolerance of the optimizer (4.9e-6 relative at the
 # defaults, 3e-13 with tight tolerances, log-likelihood equal, on
 # MASS::birthwt with 12 such rows; sampleSelection 1.2.16), but its
-# counts take every row: nObs (n), the residual df nObs - k of the
-# t-tests, and with them the BIC (n 189 against 177, df 178 against 166).
-# A two-step fit counts them in its estimates too (0.6 % apart). Refused,
-# with the remedy. sampleSelection keeps the weights in a two-step fit and
-# in the two-step start of a maximum-likelihood fit (`weights`); a fit
-# started elsewhere keeps its gradient by observation, whose rows of
-# weight 0 are 0.
+# counts take every row: nObs (n), N1 (the outcomes observed) and the
+# residual df nObs - k of the t-tests, and with them the BIC. The frame
+# takes them on the rows of positive weight (.selection_zero_weights()).
+# A two-step fit counts these rows in its estimates too (0.6 % apart):
+# refused, with the remedy. A two-step fit keeps its weights (`weights`).
 .selection_refuse_zero_weights <- function(fit) {
-  if (is.null(fit$call$weights)) {
+  if (is.null(fit$call$weights) || !identical(fit$method, "2step")) {
     return(invisible(NULL))
   }
-  w <- fit$weights %||% fit$twoStep$weights
-  n0 <- if (!is.null(w)) {
-    .zw_count(w)
-  } else if (is.matrix(fit$gradientObs)) {
-    sum(rowSums(abs(fit$gradientObs)) == 0)
-  } else {
-    0L # nocov -- every fit by maximum likelihood keeps gradientObs
+  .refuse_zero_weights(
+    .zw_count(fit$weights),
+    "A two-step `selection` fit with zero weights is not supported.",
+    .zw_engine_cause("its n takes every row")
+  )
+}
+
+
+# The rows of prior weight 0 of a fit by maximum likelihood, and the
+# outcomes observed on the others. NULL for a two-step fit and when no
+# row of the fit weighs 0; otherwise list(n0 = rows of weight 0, n1 =
+# outcomes observed on the rows of positive weight).
+#
+# Read in the data first (.selection_fit_rows()): the weights the user
+# gave and the selection indicator, on the rows of the fit. The weights
+# cover every row of the data, those a missing value drops included:
+# counted there, a row of weight 0 with a missing value would be taken
+# off twice (measured, 13 against 12). The weights come from the fit and
+# the selection indicator from the data of today: data sorted after the
+# fit keep nObs and N1 and would pair them wrong (measured, n1 67 for
+# 70). .selection_rows_aligned() checks them row by row against the zeros
+# the gradient is built with; when it fails, the gradient is read.
+#
+# Otherwise from the gradient by observation (`gradientObs`, one row per
+# row of the fit): a fit started elsewhere (`start =`, no weights kept),
+# a fit whose data can no longer be read, or changed since, or whose
+# call has a `subset`. tobit2fit() starts the gradient as zeros and
+# writes each row as its weight times its score: a row of weight 0 stays
+# exactly 0, and the outcome columns of an unselected row are never
+# written. A row of positive weight reads 0 only when a density
+# underflows (phi(z) is 0 for |z| > 38.6), and a selected row of a
+# binary outcome then reads as unselected. Two invariants catch it: the
+# rows read as weight 0 do not outnumber the zeros of the weights the fit
+# keeps, and the outcomes the rows of weight 0 take off do not outnumber
+# them. When either fails, the fit is refused, never counted wrong.
+.selection_zero_weights <- function(fit) {
+  g <- fit$gradientObs
+  if (
+    is.null(fit$call$weights) ||
+      identical(fit$method, "2step") ||
+      !is.matrix(g)
+  ) {
+    return(NULL)
   }
-  title <- "A `selection` fit with zero weights is not supported."
-  if (identical(fit$method, "2step")) {
+  rs <- rowSums(abs(g))
+  io <- fit$param$index$betaO
+  rows <- .selection_fit_rows(fit)
+  if (.selection_rows_aligned(rows, g, rs, io)) {
+    zero <- rows$w == 0
+    if (!any(zero)) {
+      return(NULL)
+    }
+    return(list(n0 = sum(zero), n1 = sum(rows$ys == 1L & !zero)))
+  }
+  pos <- is.na(rs) | rs != 0
+  if (all(pos)) {
+    return(NULL)
+  }
+  n0 <- sum(!pos)
+  n1 <- sum(rowSums(abs(g[pos, io, drop = FALSE])) != 0)
+  w <- fit$twoStep$weights
+  n1_all <- as.numeric(fit$param$N1 %||% NA_real_)
+  bad <- if (!is.null(w) && n0 > .zw_count(w)) {
+    sprintf(
+      "%d row(s) have a gradient of 0 where the weights hold %d zero(s)",
+      n0,
+      .zw_count(w)
+    )
+  } else if (isTRUE(n1_all - n1 > n0)) {
+    sprintf(
+      "%s outcome(s) observed would be taken off for %d row(s) of weight 0",
+      format(n1_all - n1),
+      n0
+    )
+  }
+  if (!is.null(bad)) {
     .refuse_zero_weights(
       n0,
-      title,
-      .zw_engine_cause("its n takes every row")
+      "A `selection` fit with zero weights is not supported.",
+      paste0(
+        "its counts on the rows of positive weight cannot be read from ",
+        "its gradient: ",
+        bad
+      )
     )
   }
-  .refuse_zero_weights(
-    n0,
-    title,
-    "n, the residual df and the BIC of the fit count them",
-    remedy = paste0(
-      "Drop the rows of weight 0 from the data and refit: the estimates ",
-      "are the same."
-    )
+  list(n0 = n0, n1 = n1)
+}
+
+
+# Whether the rows read in the data are those of the fit, checked on the
+# zeros the gradient is built with (no comparison of computed numbers):
+# one row per row of the gradient, a gradient of 0 on every row of weight
+# 0, and outcome columns of 0 on every unselected row. Each holds on the
+# fit whatever underflows (a row of positive weight may read 0, a row of
+# weight 0 or an unselected row never reads otherwise); data sorted or
+# changed after the fit break them.
+.selection_rows_aligned <- function(rows, g, rs, io) {
+  if (is.null(rows) || nrow(g) != length(rows$w)) {
+    return(FALSE)
+  }
+  ro <- rowSums(abs(g[, io, drop = FALSE]))
+  isTRUE(all(rs[rows$w == 0] == 0)) &&
+    isTRUE(all(ro[rows$ys == 0L] == 0))
+}
+
+
+# The weights and the selection indicator of the rows of a fit by maximum
+# likelihood, read in the data of its call as selection() reads them:
+# both model frames with their missing values kept, a row dropped when
+# its selection response or a selection regressor is missing or
+# infinite, when a selected row misses its outcome or an outcome
+# regressor, or when its weight is missing (sampleSelection 1.2.16). The
+# weights are those of the two-step start the fit keeps, never an
+# expression of the call evaluated again. list(ys, w) on the rows of the
+# fit, kept only when they give back its nObs and N1; NULL otherwise (no
+# two-step start, data out of reach, a `subset`, data changed).
+.selection_fit_rows <- function(fit) {
+  w <- fit$twoStep$weights
+  ts <- fit$termsS
+  to <- fit$termsO
+  if (
+    is.null(w) ||
+      !inherits(ts, "terms") ||
+      !inherits(to, "terms") ||
+      !is.null(fit$call[["subset"]])
+  ) {
+    return(NULL)
+  }
+  tryCatch(
+    {
+      data <- eval(fit$call$data, environment(ts))
+      mfs <- stats::model.frame(ts, data, na.action = stats::na.pass)
+      mfo <- stats::model.frame(to, data, na.action = stats::na.pass)
+      ys <- stats::model.response(mfs)
+      ys <- as.integer(ys == utils::tail(levels(as.factor(ys)), 1L))
+      yo <- stats::model.response(mfo)
+      xs <- stats::model.matrix(ts, mfs)
+      xo <- stats::model.matrix(to, mfo)
+      sel <- !is.na(ys) & ys == 1L
+      bad <- is.na(ys) |
+        rowSums(!is.finite(xs)) > 0 |
+        (sel & (is.na(yo) | rowSums(!is.finite(xo)) > 0)) |
+        is.na(w)
+      ok <- length(w) == length(bad) &&
+        sum(!bad) == fit$param$nObs &&
+        sum(ys[!bad]) == fit$param$N1
+      if (ok) list(ys = ys[!bad], w = w[!bad])
+    },
+    error = function(e) NULL,
+    warning = function(w) NULL
+  )
+}
+
+
+# summary()'s t-tests on another df: the same t, its p on `df`, as
+# coefTable() computes it (two-sided t).
+.selection_p_on_df <- function(est_mat, df) {
+  t <- est_mat[, "t value"]
+  est_mat[, "Pr(>|t|)"] <- 2 * stats::pt(abs(t), df, lower.tail = FALSE)
+  est_mat
+}
+
+
+# selection() drops the weights of every model but tobit-2, with a
+# warning of its own at the fit ("argument 'weights' is ignored in
+# type-treatment models", sampleSelection 1.2.16): a weighted treatReg()
+# fit is the fit without weights (estimates equal, measured), which the
+# note would call weighted. Refused.
+.selection_refuse_ignored_weights <- function(fit) {
+  if (
+    is.null(fit$call$weights) ||
+      identical(as.character(fit$tobitType), "2")
+  ) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "A weighted treatment-effects `selection` fit is not supported.",
+      "x" = paste0(
+        "Its fitting function ignores `weights`: the fit is that of the ",
+        "model without weights."
+      ),
+      "i" = "Refit the model without `weights`."
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+
+# summary() of a two-step fit reads the second-step regression the fit
+# keeps in `lm` (its R-squared): without it, summary() stops on an error
+# of its own. The case is that of an object whose `lm` was removed after
+# the fit, which heckit() always returns.
+.selection_refuse_two_step_without_lm <- function(fit) {
+  if (!identical(fit$method, "2step") || !is.null(fit$lm)) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "This two-step `selection` fit has no `lm` component.",
+      "x" = paste0(
+        "Its summary reads the second-step regression kept in `lm`, which ",
+        "was removed from the object."
+      ),
+      "i" = "Refit the model and keep the object as it is returned."
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+
+# A two-step fit ignores `subset` (sampleSelection 1.2.16: selection()
+# does not pass it to heckit2fit(), which takes no such argument): the
+# rows it used are those of its probit, named by the row names of the
+# data (.warn_ignored_subset()). A fit by maximum likelihood applies it.
+.selection_warn_ignored_subset <- function(fit) {
+  if (!identical(fit$method, "2step") || is.null(fit$call[["subset"]])) {
+    return(invisible(NULL))
+  }
+  trms <- .selection_equation_terms(fit, "selection")
+  used <- tryCatch(
+    rownames(stats::model.matrix(fit$probit)),
+    error = function(e) NULL
+  )
+  .warn_ignored_subset(
+    fit,
+    title = "This two-step `selection` fit did not apply its `subset`.",
+    used = used,
+    n_used = fit$param$nObs,
+    env = if (!is.null(trms)) environment(trms)
   )
 }
 
@@ -507,9 +721,11 @@ as_regression_frame.selection <- function(
 }
 
 
-# The residual df summary() tests against: nObs - number of parameters.
+# The residual df summary() tests against: nObs - number of parameters,
+# on the rows of positive weight (.selection_zero_weights()).
 .selection_df <- function(fit) {
-  as.numeric(fit$param$df %||% Inf)
+  as.numeric(fit$param$df %||% Inf) -
+    (.selection_zero_weights(fit)$n0 %||% 0)
 }
 
 
@@ -704,16 +920,23 @@ as_regression_frame.selection <- function(
     ci_method <- "wald"
   }
 
+  # n, the outcomes observed and the BIC on the rows of positive weight
+  # (.selection_zero_weights()).
+  zw <- .selection_zero_weights(fit)
   n_obs <- as.integer(tryCatch(stats::nobs(fit), error = function(e) {
     NA_integer_
-  }))
+  })) -
+    as.integer(zw$n0 %||% 0L)
 
   fit_stats <- list(
     r_squared = NA_real_,
     adj_r_squared = NA_real_,
     pseudo_r2 = NULL,
     aic = tryCatch(stats::AIC(fit), error = function(e) NA_real_),
-    bic = tryCatch(stats::BIC(fit), error = function(e) NA_real_),
+    bic = tryCatch(
+      .bic_on_n(fit, if (!is.null(zw)) n_obs),
+      error = function(e) NA_real_
+    ),
     log_lik = tryCatch(as.numeric(stats::logLik(fit)), error = function(e) {
       NA_real_
     }),
@@ -757,7 +980,7 @@ as_regression_frame.selection <- function(
   # (summary(): "753 observations (325 censored and 428 observed)"); a
   # treatment-effects model observes it for every case.
   n_outcome_observed <- if (identical(as.character(fit$tobitType), "2")) {
-    as.numeric(fit$param$N1 %||% NA_real_)
+    as.numeric(zw$n1 %||% fit$param$N1 %||% NA_real_)
   } else {
     NA_real_
   }
@@ -802,7 +1025,7 @@ as_regression_frame.selection <- function(
     dv_label = dv_label,
     n_obs = n_obs,
     n_groups = NULL,
-    weights_kind = "none",
+    weights_kind = .selection_weights_kind(fit),
     random_effects = empty_random_effects(),
     fit_stats = fit_stats,
     vcov_kind = vcov_kind,
@@ -820,6 +1043,23 @@ as_regression_frame.selection <- function(
     supports = supports,
     extras = extras
   )
+}
+
+
+# The kind of the weights, by the rule of an lm (.weights_kind_from_fit()):
+# weights that vary are case weights, constant ones are none. A two-step
+# fit keeps its weights, a fit by maximum likelihood those of its
+# two-step start. A fit started elsewhere (`start =`) keeps none: its
+# call says it is weighted, and its weights are taken to vary.
+.selection_weights_kind <- function(fit) {
+  if (is.null(fit$call$weights)) {
+    return("none")
+  }
+  w <- fit$weights %||% fit$twoStep$weights
+  if (!is.null(w) && length(unique(w[!is.na(w)])) <= 1L) {
+    return("none")
+  }
+  "case"
 }
 
 

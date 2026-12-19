@@ -519,6 +519,27 @@
       pscl::hurdle(ftv ~ age + lwt10 | age, data = d, weights = w)
     }
   ),
+  # By maximum likelihood the estimates are those of the fit without
+  # these rows (3e-13 apart under a tight tolerance), and the frame takes
+  # n, N1, the df and the BIC on the rows of positive weight. One
+  # tolerance holds every column here: that of the inference of two fits
+  # of an optimizer (1e-3); the coefficients are held to 1e-6 in
+  # test-rows_zero_weights_engine.R.
+  list(
+    name = "selection, maximum likelihood",
+    case = "equal",
+    pkgs = "sampleSelection",
+    tol = 1e-3,
+    fit = function(d) {
+      sampleSelection::selection(
+        I(smoke == "yes") ~ age + lwt + race,
+        bwt ~ age + lwt + ht,
+        data = d,
+        weights = d$w,
+        reltol = 1e-14
+      )
+    }
+  ),
   list(
     name = "hurdle negative binomial",
     case = "equal",
@@ -688,20 +709,20 @@
       )
     }
   ),
-  # The estimates are those of the fit without these rows, to the
-  # tolerance of the optimizer; n and the residual df count them.
+  # In two steps the estimates count the rows of weight 0.
   list(
-    name = "selection",
+    name = "selection, two steps",
     case = "spicy",
     pkgs = "sampleSelection",
     class = "spicy_unsupported",
-    msg = "A `selection` fit with zero weights is not supported",
+    msg = "A two-step `selection` fit with zero weights is not supported",
     fit = function(d) {
       sampleSelection::selection(
         I(smoke == "yes") ~ age + lwt + race,
         bwt ~ age + lwt + ht,
         data = d,
-        weights = d$w
+        weights = d$w,
+        method = "2step"
       )
     }
   ),

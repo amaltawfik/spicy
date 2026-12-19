@@ -420,6 +420,10 @@
 #'         optimizer did not converge, for any class whose object keeps
 #'         such a verdict. The table still shows the numbers the model
 #'         object holds, and a footer note says what they are worth.
+#'       \item \code{spicy_ignored_subset} -- signaled together with
+#'         \code{spicy_caveat} when the fitting function ignored the
+#'         \code{subset} of the call (logistf, and the two-step fits of
+#'         sampleSelection): the table shows the fit on every row.
 #'       \item \code{spicy_ame_re_precision} -- the marginal AME of a
 #'         mixed model (`ame_re` of [table_regression()]) reached its
 #'         largest number of quadrature nodes short of the precision

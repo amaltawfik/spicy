@@ -2237,6 +2237,12 @@ an optimizer's return code) is still tabulated: a footer note says so
 and a \code{spicy_nonconvergence} warning, under \code{spicy_caveat}, is raised
 once per model. This holds for every class whose object keeps such a
 verdict; nothing is refitted to find out.
+
+Some fitting functions ignore the \code{subset} of their call: those of
+logistf and the two-step fits of sampleSelection (\code{heckit()}). Such a
+fit is tabulated as it was fitted, on every row, and a
+\code{spicy_ignored_subset} warning, under \code{spicy_caveat}, is raised once
+per model. Filter the data before fitting instead.
 }
 
 \section{Rounding}{

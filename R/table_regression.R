@@ -1954,6 +1954,12 @@
 #' once per model. This holds for every class whose object keeps such a
 #' verdict; nothing is refitted to find out.
 #'
+#' Some fitting functions ignore the `subset` of their call: those of
+#' logistf and the two-step fits of sampleSelection (`heckit()`). Such a
+#' fit is tabulated as it was fitted, on every row, and a
+#' `spicy_ignored_subset` warning, under `spicy_caveat`, is raised once
+#' per model. Filter the data before fitting instead.
+#'
 #' @seealso
 #' [table_regression_models()] for the registry of supported model
 #' classes; the pages of the model families listed under *Pages by model

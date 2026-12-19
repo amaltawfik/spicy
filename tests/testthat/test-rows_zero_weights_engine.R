@@ -906,84 +906,364 @@ test_that("zeroinfl sentinel: the weighted negative binomial stops off its weigh
 })
 
 # ---- selection ---------------------------------------------------------------
+#
+# By maximum likelihood the estimates are those of the fit without the
+# rows of weight 0, and only the counts take these rows (nObs, N1, the df
+# of the t-tests, the BIC): the frame takes them on the rows of positive
+# weight, and the table is that of the fit without these rows
+# (dev/decisions/2026-12-18-selection-logistf-subset.md). In two steps
+# the estimates count them: refused.
 
-test_that("selection with zero weights is refused, by maximum likelihood and in two steps", {
+# The selection model of these tests, by maximum likelihood with a tight
+# tolerance, so that two fits agree to 1e-11 (measured on Windows,
+# sampleSelection 1.2.16) and the comparison holds on any system. A
+# two-step fit has no optimizer and takes no `reltol`.
+.zwe_sel <- function(x, method = "ml", ...) {
+  fs <- I(smoke == "yes") ~ age + lwt + race
+  fo <- bwt ~ age + lwt + ht
+  .zwe_quiet(
+    if (identical(method, "ml")) {
+      sampleSelection::selection(
+        fs,
+        fo,
+        data = x,
+        weights = x$w,
+        reltol = 1e-14,
+        ...
+      )
+    } else {
+      sampleSelection::selection(
+        fs,
+        fo,
+        data = x,
+        weights = x$w,
+        method = method,
+        ...
+      )
+    }
+  )
+}
+
+test_that("selection by maximum likelihood with zero weights: the table of the fit without these rows", {
   skip_on_cran()
   skip_if_not_installed("sampleSelection")
   d <- .zwe_data()
-  dD <- .zwe_drop(d)
-  f <- function(x, ...) {
-    .zwe_quiet(sampleSelection::selection(
-      I(smoke == "yes") ~ age + lwt + race,
-      bwt ~ age + lwt + ht,
-      data = x,
-      weights = x$w,
-      ...
-    ))
-  }
-  title <- "A `selection` fit with zero weights is not supported."
-  ml <- f(d)
-  msg <- .zwe_expect_refused(
-    ml,
-    title,
-    "12 row(s) have a prior weight of 0, and n, the residual df and the BIC of the fit count them."
+  fZ <- .zwe_sel(d)
+  fD <- .zwe_sel(.zwe_drop(d))
+  # Two fits of the optimizer: 3e-12 apart on the estimates, 2e-11 on p
+  # (measured, Windows), held to 1e-6 and 1e-3.
+  res <- .zwe_expect_same(fZ, fD, tol = 1e-6)
+  # Values computed apart, on the fit without these rows: n 177, the df
+  # of the t-tests nObs - k = 166 (summary()), the outcome observed for
+  # 70, the BIC -2 logLik + 11 log(177) (2659.618, stats::BIC() of that
+  # fit), the log-likelihood of the fit with these rows.
+  a <- res$a
+  expect_identical(as.integer(a$info$n_obs), sum(d$w > 0))
+  expect_identical(as.integer(a$info$n_obs), 177L)
+  expect_equal(unique(a$coefs$df[!is.na(a$coefs$df)]), fD$param$df)
+  expect_equal(fD$param$df, 166)
+  expect_equal(a$info$extras$n_outcome_observed, fD$param$N1)
+  expect_equal(a$info$extras$n_outcome_observed, 70)
+  # Of the 12 rows of weight 0, 4 are selected (their outcome observed)
+  # and 8 are not: N1 74 - 4 = 70, read in the data.
+  expect_identical(sum(d$w == 0 & d$smoke == "yes"), 4L)
+  expect_identical(sum(d$w == 0 & d$smoke == "no"), 8L)
+  expect_identical(fZ$param$N1 - 4L, 70L)
+  expect_false(is.null(.selection_fit_rows(fZ)))
+  ll <- stats::logLik(fZ)
+  expect_equal(
+    a$info$fit_stats$bic,
+    -2 * as.numeric(ll) + attr(ll, "df") * log(177),
+    tolerance = 1e-10
   )
-  expect_match(
-    msg,
-    "Drop the rows of weight 0 from the data and refit: the estimates are the same.",
-    fixed = TRUE
+  # Two fits: their logLik agree to 1e-12 (measured), held to 1e-6.
+  expect_equal(a$info$fit_stats$bic, stats::BIC(fD), tolerance = 1e-6)
+  # The p of a row: summary()'s t on 166 df.
+  sm <- summary(fZ)$estimate
+  row <- a$coefs[a$coefs$term == "outcome: age", ]
+  t_age <- sm[fZ$param$index$betaO[2L], "t value"][[1L]]
+  expect_identical(rownames(sm)[fZ$param$index$betaO[2L]], "age")
+  expect_equal(
+    row$p_value,
+    2 * stats::pt(abs(t_age), 166, lower.tail = FALSE),
+    tolerance = 1e-10
   )
-  # A fit started elsewhere keeps no weights: its gradient by observation
-  # says which rows weigh 0.
-  started <- f(d, start = stats::coef(ml))
-  expect_null(started$twoStep)
-  .zwe_expect_refused(started, title, "12 row(s) have a prior weight of 0")
-  # Two steps: the estimates count these rows too (0.6 % apart).
-  msg <- .zwe_expect_refused(
-    f(d, method = "2step"),
-    title,
-    "12 row(s) have a prior weight of 0, and the fit counts them: its n takes every row, and its estimates are not those of the model without these rows."
+  # The note says it.
+  txt <- paste(
+    capture.output(print(.zwe_quiet(table_regression(fZ)))),
+    collapse = " "
   )
-  expect_match(msg, .zwe_engine_remedy, fixed = TRUE)
-  # The remedy, and a weighted fit without a weight of 0.
-  expect_s3_class(as_regression_frame(f(dD)), "spicy_regression_frame")
-  d1 <- d
-  d1$w[d1$w == 0] <- 1
-  expect_s3_class(as_regression_frame(f(d1)), "spicy_regression_frame")
+  expect_match(txt, "Outcome observed for 70 of 177.", fixed = TRUE)
+  expect_match(txt, "t distribution with 166 df", fixed = TRUE)
 })
 
-test_that("selection sentinel: the counts take the rows of weight 0, the estimates do not", {
+test_that("selection with zero weights: data sorted after the fit are not paired with its weights", {
   skip_on_cran()
   skip_if_not_installed("sampleSelection")
   d <- .zwe_data()
-  f <- function(x) {
+  fZ <- .zwe_sel(d)
+  aligned <- function(f) {
+    g <- f$gradientObs
+    .selection_rows_aligned(
+      .selection_fit_rows(f),
+      g,
+      rowSums(abs(g)),
+      f$param$index$betaO
+    )
+  }
+  # Intact data: the counts are read in the data (4 rows of weight 0
+  # selected, 8 not; n0 12, n1 74 - 4 = 70).
+  expect_true(aligned(fZ))
+  intact <- .selection_zero_weights(fZ)
+  expect_identical(intact, list(n0 = 12L, n1 = 70L))
+  a0 <- as_regression_frame(fZ)
+  # The data of the call (`x`, where the formula was made) sorted at
+  # random after the fit: nObs and N1 are the same, the rows are not.
+  # Paired with the weights of the fit, the selection indicator of today
+  # would give n1 67 (measured on the code without the check).
+  env <- environment(fZ$termsS)
+  set.seed(1)
+  assign("x", d[sample(nrow(d)), ], envir = env)
+  rows <- .selection_fit_rows(fZ)
+  expect_false(is.null(rows))
+  expect_false(sum(rows$ys == 1L & rows$w != 0) == 70L)
+  # The check sets them aside, and the gradient gives the counts of the
+  # fit: the same table.
+  expect_false(aligned(fZ))
+  expect_identical(.selection_zero_weights(fZ), intact)
+  a1 <- as_regression_frame(fZ)
+  expect_identical(a1$info$n_obs, a0$info$n_obs)
+  expect_identical(
+    a1$info$extras$n_outcome_observed,
+    a0$info$extras$n_outcome_observed
+  )
+  expect_identical(a1$coefs, a0$coefs)
+})
+
+test_that("selection with zero weights started elsewhere, and a row of weight 0 with a missing value", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  fZ <- .zwe_sel(d)
+  fD <- .zwe_sel(.zwe_drop(d))
+  # A fit started elsewhere keeps no weights (no two-step start): its
+  # gradient by observation, 0 on the rows of weight 0, says which.
+  fS <- .zwe_sel(d, start = stats::coef(fZ))
+  expect_null(fS$twoStep)
+  expect_null(fS$weights)
+  .zwe_expect_same(fS, fD, tol = 1e-6)
+  # The gradient route, the data being out of reach (no terms of the
+  # selection equation to read them with): the same counts.
+  fG <- fZ
+  fG$termsS <- NULL
+  expect_null(.selection_fit_rows(fG))
+  expect_identical(
+    .selection_zero_weights(fG),
+    .selection_zero_weights(fZ)
+  )
+  # The two invariants of the gradient route, forced on a modified object.
+  # More rows with a gradient of 0 than the weights hold zeros (a density
+  # that underflowed, forged on a row of weight 1):
+  forged <- fG
+  forged$gradientObs[which(d$w > 0)[1L], ] <- 0
+  .zwe_expect_refused(
+    forged,
+    "A `selection` fit with zero weights is not supported.",
+    "13 row(s) have a gradient of 0 where the weights hold 12 zero(s)"
+  )
+  # More outcomes taken off than rows of weight 0 (selected rows read as
+  # unselected, forged on the outcome columns of every selected row):
+  forged <- fG
+  forged$gradientObs[, forged$param$index$betaO] <- 0
+  .zwe_expect_refused(
+    forged,
+    "A `selection` fit with zero weights is not supported.",
+    "74 outcome(s) observed would be taken off for 12 row(s) of weight 0"
+  )
+  # A row of weight 0 that a missing value drops anyway (row 4): the
+  # weights count it among their 12 zeros, the fit has 11 rows of weight
+  # 0, and n is 176 as without these rows (row 60 dropped on both sides).
+  dm <- d
+  dm$lwt[c(4, 60)] <- NA
+  expect_identical(sum(dm$w == 0), 12L)
+  fZm <- .zwe_sel(dm)
+  fDm <- .zwe_sel(.zwe_drop(dm))
+  a <- .zwe_expect_same(fZm, fDm, tol = 1e-6)$a
+  expect_identical(as.integer(a$info$n_obs), fDm$param$nObs)
+  expect_identical(as.integer(a$info$n_obs), 176L)
+})
+
+test_that("selection with a binary outcome: weighted, tabulated; zero weights stop the fit", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  fb <- function(x) {
     .zwe_quiet(sampleSelection::selection(
       I(smoke == "yes") ~ age + lwt + race,
-      bwt ~ age + lwt + ht,
+      I(bwt < 2500) ~ age + lwt,
       data = x,
       weights = x$w
     ))
   }
-  fZ <- f(d)
-  fD <- f(.zwe_drop(d))
-  # sampleSelection 1.2.16, 2026-12-18: nObs 189 against 177, df 178
-  # against 166; estimates 4.9e-6 apart (the tolerance of the optimizer:
-  # 3e-13 with tight tolerances), logLik equal.
-  .zwe_sentinel(
-    fZ$param$nObs - fD$param$nObs == 12,
-    "sampleSelection",
-    ".selection_refuse_zero_weights()"
+  # Positive weights: n and N1 those of the fit (no row of weight 0).
+  d1 <- d
+  d1$w[d1$w == 0] <- 1
+  f1 <- fb(d1)
+  a <- as_regression_frame(f1)
+  expect_identical(as.integer(a$info$n_obs), 189L)
+  expect_equal(a$info$extras$n_outcome_observed, f1$param$N1)
+  expect_null(.selection_zero_weights(f1))
+  # Sentinel, sampleSelection 1.2.16: with a row of weight 0 the fit stops
+  # ("NA in the initial gradient"). The day it runs, check its counts
+  # against the fit without these rows, as for a continuous outcome.
+  zw <- tryCatch(fb(d), error = function(e) e)
+  if (!inherits(zw, "error")) {
+    skip(paste0(
+      "sampleSelection now fits a binary outcome with zero weights: test ",
+      "its n and N1 against the fit without these rows."
+    ))
+  }
+  expect_s3_class(zw, "error")
+})
+
+test_that("selection with zero weights in two steps is refused", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  msg <- .zwe_expect_refused(
+    .zwe_sel(d, method = "2step"),
+    "A two-step `selection` fit with zero weights is not supported.",
+    "12 row(s) have a prior weight of 0, and the fit counts them: its n takes every row, and its estimates are not those of the model without these rows."
   )
-  # The estimates are those of the fit without these rows, to the
-  # tolerance of the optimizer: the remedy says so.
+  expect_match(msg, .zwe_engine_remedy, fixed = TRUE)
+  # The remedy, and a weighted fit without a weight of 0.
+  dD <- .zwe_drop(d)
+  expect_s3_class(
+    as_regression_frame(.zwe_sel(dD, method = "2step")),
+    "spicy_regression_frame"
+  )
+  d1 <- d
+  d1$w[d1$w == 0] <- 1
+  expect_s3_class(
+    as_regression_frame(.zwe_sel(d1, method = "2step")),
+    "spicy_regression_frame"
+  )
+})
+
+test_that("selection sentinels: the counts take the rows of weight 0; in two steps the estimates too", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  dD <- .zwe_drop(d)
+  fZ <- .zwe_sel(d)
+  fD <- .zwe_sel(dD)
+  # sampleSelection 1.2.16, 2026-12-18: nObs 189 against 177, df 178
+  # against 166; estimates 3e-13 apart with tight tolerances, logLik
+  # equal. The day nObs leaves these rows out, check that the gradient by
+  # observation does too, else .selection_zero_weights() counts them twice.
+  if (fZ$param$nObs == fD$param$nObs) {
+    skip(paste0(
+      "sampleSelection now leaves the rows of weight 0 out of nObs: ",
+      "check .selection_zero_weights() against its gradient by observation."
+    ))
+  }
+  expect_identical(fZ$param$nObs - fD$param$nObs, 12L)
+  # Zeros of construction (weight 0 times the score), not a comparison
+  # of two computed numbers.
+  expect_identical(sum(rowSums(abs(fZ$gradientObs)) == 0), 12L)
   expect_equal(
     unlist(stats::coef(fZ)),
     unlist(stats::coef(fD)),
-    tolerance = 1e-4
-  )
-  expect_equal(
-    as.numeric(stats::logLik(fZ)),
-    as.numeric(stats::logLik(fD)),
     tolerance = 1e-6
   )
+  # Two steps: 0.6 % apart (2026-12-18).
+  gap <- .zwe_gap(
+    .zwe_sel(d, method = "2step"),
+    .zwe_sel(dD, method = "2step")
+  )
+  if (!isTRUE(gap > 1e-3)) {
+    skip(
+      "sampleSelection now leaves the rows of weight 0 out of a two-step fit: lift .selection_refuse_zero_weights()."
+    )
+  }
+  expect_gt(gap, 1e-3)
+})
+
+test_that("selection: the kind of the weights follows the rule of an lm", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  d$w[d$w == 0] <- 1
+  wk <- function(fit) as_regression_frame(fit)$info$weights_kind
+  fP <- .zwe_sel(d)
+  expect_identical(wk(fP), "case")
+  expect_identical(wk(.zwe_sel(d, method = "2step")), "case")
+  # Started elsewhere: no weights kept, the call says weighted.
+  expect_identical(wk(.zwe_sel(d, start = stats::coef(fP))), "case")
+  d$w <- 2
+  expect_identical(wk(.zwe_sel(d)), "none")
+  expect_identical(
+    wk(.zwe_quiet(sampleSelection::selection(
+      I(smoke == "yes") ~ age + lwt + race,
+      bwt ~ age + lwt + ht,
+      data = d
+    ))),
+    "none"
+  )
+})
+
+test_that("a weighted treatReg fit is refused: its weights are ignored", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  d$w[d$w == 0] <- 1
+  tr <- function(...) {
+    .zwe_quiet(sampleSelection::treatReg(
+      smoke == "yes" ~ age + lwt + race,
+      bwt ~ age + I(smoke == "yes") + ht,
+      data = d,
+      ...
+    ))
+  }
+  fW <- tr(weights = d$w)
+  fU <- tr()
+  msg <- .zwe_expect_refused(
+    fW,
+    "A weighted treatment-effects `selection` fit is not supported.",
+    "Its fitting function ignores `weights`: the fit is that of the model without weights."
+  )
+  expect_match(msg, "Refit the model without `weights`.", fixed = TRUE)
+  # The remedy.
+  expect_s3_class(as_regression_frame(fU), "spicy_regression_frame")
+  # Sentinel, sampleSelection 1.2.16: the weighted fit is the fit without
+  # weights, to the bit (gap 0 measured: the weights never reach the
+  # fit), held to the default tolerance of all.equal().
+  if (!isTRUE(all.equal(stats::coef(fW), stats::coef(fU)))) {
+    skip(
+      "sampleSelection now weights a treatReg fit: lift .selection_refuse_ignored_weights()."
+    )
+  }
+  expect_equal(stats::coef(fW), stats::coef(fU))
+})
+
+test_that("a two-step selection fit without its lm component is refused with the cause", {
+  skip_on_cran()
+  skip_if_not_installed("sampleSelection")
+  d <- .zwe_data()
+  h <- sampleSelection::heckit(
+    I(smoke == "yes") ~ age + lwt + race,
+    bwt ~ age + lwt + ht,
+    data = d
+  )
+  h0 <- h
+  h0$lm <- NULL
+  # sampleSelection's summary() stops on an error of its own.
+  expect_error(summary(h0))
+  .zwe_expect_refused(
+    h0,
+    "This two-step `selection` fit has no `lm` component.",
+    "Its summary reads the second-step regression kept in `lm`"
+  )
+  # The remedy: the object as heckit() returns it.
+  expect_s3_class(as_regression_frame(h), "spicy_regression_frame")
 })

@@ -132,6 +132,129 @@
   vapply(flist, function(f) length(unique(f[pos])), integer(1))
 }
 
+# ---- A `subset` the fitting function ignored ------------------------------
+#
+# logistf(), flic(), flac() and the two-step fits of sampleSelection
+# ignore the `subset` of their call: the fit uses every row
+# (dev/decisions/2026-12-18-selection-logistf-subset.md).
+
+# The rows of the data of the call of `fit` and those its `subset` keeps:
+# the data and the subset evaluated again where the fit evaluated them
+# (`env`, the environment of its formula), the subset read as
+# model.frame() reads it (a logical vector, a missing value dropping its
+# row, or row indices). list(rows = row names of the data, kept =
+# logical, logical = whether the subset is a logical vector); NULL when
+# the data or the subset cannot be evaluated again or do not have the
+# shape the fit saw. Without `data`, the rows are those of a logical
+# subset, named 1 to n as in the model frame.
+.subset_rows <- function(fit, env) {
+  cl <- fit$call
+  s <- cl[["subset"]]
+  # A formula or terms object always carries an environment: only an
+  # object whose formula was stripped of it gets here.
+  if (!is.environment(env)) {
+    return(NULL) # nocov
+  }
+  data <- NULL
+  if (!is.null(cl$data)) {
+    data <- tryCatch(eval(cl$data, env), error = function(e) NULL)
+    if (!is.data.frame(data)) {
+      return(NULL)
+    }
+  }
+  keep <- tryCatch(eval(s, data, env), error = function(e) NULL)
+  n <- if (is.null(data)) length(keep) else nrow(data)
+  kept <- if (is.logical(keep) && length(keep) == n) {
+    keep & !is.na(keep)
+  } else if (is.numeric(keep) && !is.null(data)) {
+    tryCatch(
+      seq_len(n) %in% seq_len(n)[keep],
+      error = function(e) NULL,
+      warning = function(w) NULL
+    )
+  }
+  if (is.null(kept)) {
+    return(NULL)
+  }
+  list(
+    rows = if (is.null(data)) as.character(seq_len(n)) else rownames(data),
+    kept = kept,
+    logical = is.logical(keep)
+  )
+}
+
+
+# The warning of a fit whose fitting function ignored the `subset` of its
+# call (class spicy_ignored_subset, under spicy_caveat: the table reports
+# the fit the object holds), once per model, the frame being built once.
+# The function ignored `subset` in every case. The one case without a
+# warning is the one where the subset, evaluated again, provably drops no
+# row of the fit: it keeps every row, or it drops only rows the fit did
+# not use (a missing value), read off `used`, the row names of the rows
+# of the fit. When the data or the subset can no longer be read, or the
+# rows of the fit are no longer rows of the data (changed since the fit),
+# the warning says what stays true without them: the fit was made
+# without regard to `subset`. Without `used` (no model frame kept),
+# `n_used` says at least how many dropped rows the fit holds. The remedy,
+# tried: the model fitted on the data filtered first, without `subset`.
+.warn_ignored_subset <- function(fit, title, used, n_used, env) {
+  cl <- fit$call
+  s <- deparse1(cl[["subset"]])
+  sr <- .subset_rows(fit, env)
+  read <- !is.null(sr) && (is.null(used) || all(used %in% sr$rows))
+  if (read) {
+    n_in <- if (is.null(used)) {
+      n_used - sum(sr$kept)
+    } else {
+      sum(used %in% sr$rows[!sr$kept])
+    }
+    if (all(sr$kept) || (!is.null(used) && n_in == 0L)) {
+      return(invisible(NULL))
+    }
+  }
+  cause <- if (read && isTRUE(n_in > 0L)) {
+    sprintf(
+      paste0(
+        "Its fitting function ignores `subset`: the fit uses %s%d row(s) ",
+        "that `subset = %s` drops (n = %d)."
+      ),
+      if (is.null(used)) "at least " else "",
+      as.integer(n_in),
+      s,
+      as.integer(n_used)
+    )
+  } else {
+    sprintf(
+      paste0(
+        "Its fitting function ignores `subset`: the fit was made on the ",
+        "rows of its data without regard to `subset = %s` (n = %d)."
+      ),
+      s,
+      as.integer(n_used)
+    )
+  }
+  remedy <- if (is.null(cl$data)) {
+    "Fit the model on the rows `subset` keeps, without `subset`."
+  } else if (read) {
+    sprintf(
+      "Filter the data before fitting, without `subset`: `data = %s`.",
+      if (sr$logical) {
+        sprintf("subset(%s, %s)", deparse1(cl$data), s)
+      } else {
+        sprintf("%s[%s, ]", deparse1(cl$data), s)
+      }
+    )
+  } else {
+    "Filter the data before fitting, without `subset`."
+  }
+  spicy_warn(
+    c(title, "x" = cause, "i" = remedy),
+    class = c("spicy_ignored_subset", "spicy_caveat")
+  )
+  invisible(NULL)
+}
+
+
 # ---- Public-internal entry point ------------------------------------------
 
 extract_lm_phase1 <- function(

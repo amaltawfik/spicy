@@ -301,26 +301,27 @@ Le remède a été essayé (le glmmTMB se tabule). Sans poids ou à poids
 tous égaux à 1, l'ajustement se tabule comme avant. Le défaut est à
 signaler en amont. La sentinelle du test dira quand lever le refus.
 
-### 7. selection : refus, les estimations étant celles de D
+### 7. selection : tabulé par maximum de vraisemblance, refusé en deux étapes
 
 sampleSelection 1.2.16. Par maximum de vraisemblance, Z et D ne
 diffèrent que de la tolérance de l'optimiseur : écart 4,9e-6 aux
 réglages par défaut, 3,0e-13 avec `reltol = 1e-14`, logLik égaux
 (−1301,340115). Mais l'ajustement compte ces lignes dans `param$nObs`
-(189 contre 177) et dans `param$df` : le tableau prend n, les ddl des
-tests t (178 contre 166) et le BIC (2660,34 contre 2659,62) sur ces
-lignes. La classe n'entre donc pas dans le cas `"equal"`. Corriger n, df
-et BIC demanderait `.selection_info()` et `.selection_df()`, hors de
-l'entrée qui est le seul endroit de ce fichier dans ce lot : refus au
-modèle de rq, remède « the estimates are the same ». En deux étapes, les
-estimations comptent aussi ces lignes (écart 0,006) : cause du moteur et
-remède sans promesse.
+(189 contre 177), dans `param$N1` et dans `param$df` : le tableau
+prenait n, les ddl des tests t (178 contre 166) et le BIC (2660,34
+contre 2659,62) sur ces lignes. Ce lot refusait le cas, la correction
+de n, df et BIC étant hors de son périmètre.
 
-Les poids ne sont pas toujours dans l'objet : `fit$weights` en deux
-étapes, `fit$twoStep$weights` pour le départ en deux étapes d'un
-ajustement par maximum de vraisemblance. Un ajustement parti d'ailleurs
-(`start =`) ne garde que `gradientObs`, dont les lignes de poids nul sont
-nulles (mesuré : 5 sur 5, 0 sans poids).
+Corrigé le même jour par le lot `sel`
+(`2026-12-18-selection-logistf-subset.md`, section 1) : par maximum de
+vraisemblance, le cadre prend n, N1, les ddl et le BIC sur les lignes de
+poids positif, lues dans le gradient par observation (`gradientObs`, 0
+sur une ligne de poids nul, gardé aussi par un ajustement parti
+d'ailleurs avec `start =`). Le tableau est celui de D (test
+métamorphique). En deux étapes, les estimations comptent aussi ces
+lignes (écart 0,006) : refus, cause du moteur et remède sans promesse,
+titre « A two-step `selection` fit with zero weights is not
+supported. ».
 
 ### 8. plm : rien à faire
 
@@ -371,9 +372,7 @@ Corrections apportées :
 - Laisser passer un gam sans terme lisse de famille binomiale : son
   tableau diffère encore (R² ajusté).
 - Corriger n, df et BIC de selection plutôt que refuser : hors du
-  périmètre du lot, proposé à l'intégration (quelques lignes dans
-  `.selection_info()` et `.selection_df()`, avec `.positive_weight_rows()`
-  et `.bic_on_n()`).
+  périmètre du lot, fait le même jour par le lot `sel` (section 7).
 - Six assistants de refus, un par classe : un seul, titre, cause et
   remède en arguments.
 
@@ -417,8 +416,11 @@ Fichier `tests/testthat/test-rows_zero_weights_engine.R` :
   positifs et pour un seul poids différent de 1. Tabulé sans poids, à
   poids égaux à 1 et en Poisson ou géométrique. Remède glmmTMB essayé.
   Sentinelle sur `pscl::bioChemists` (0,83 %).
-- selection partie d'ailleurs et en deux étapes. Famille glmer non
-  mesurée (une Poisson renommée).
+- selection : tableau égal à D par maximum de vraisemblance (parti
+  d'ailleurs compris), refus en deux étapes (lot `sel`). Famille glmer
+  non mesurée (une Poisson renommée).
 
 `test-rows_zero_weights_counts.R` : le cas `"engine"` disparaît, ses six
 ajustements deviennent des cas `"spicy"` (classe et titre vérifiés).
+selection par maximum de vraisemblance passe ensuite dans le cas
+`"equal"`, et selection en deux étapes reste `"spicy"` (lot `sel`).
