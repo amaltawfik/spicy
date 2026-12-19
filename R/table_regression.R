@@ -2774,7 +2774,7 @@ table_regression <- function(
       vapply(
         models,
         function(f) {
-          (inherits(f, "lm") && !inherits(f, "glm")) ||
+          (inherits(f, "lm") && !inherits(f, c("glm", "mblogit"))) ||
             inherits(f, "lm_robust")
         },
         logical(1)
@@ -2880,13 +2880,13 @@ table_regression <- function(
         "r2_bayes"
       )
     }
-    # multinom: McFadden's R^2, as the other categorical families
-    # (dev/fit_stats_by_class.md). Its null model is intercept-only, whose
-    # log-likelihood has the ordinal path's closed form.
+    # multinom and mblogit (the same model): McFadden's R^2, as the other
+    # categorical families (dev/fit_stats_by_class.md). Its null model is
+    # intercept-only, whose log-likelihood has a closed form.
     any_multinom <- any(vapply(
       models,
       function(f) {
-        inherits(f, "multinom")
+        inherits(f, c("multinom", "mblogit"))
       },
       logical(1)
     ))
@@ -3291,7 +3291,7 @@ table_regression <- function(
     any_lm_only <- any(vapply(
       models,
       function(f) {
-        inherits(f, "lm") && !inherits(f, "glm")
+        inherits(f, "lm") && !inherits(f, c("glm", "mblogit"))
       },
       logical(1)
     ))

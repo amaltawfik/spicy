@@ -542,6 +542,7 @@ tokens need
 \strong{Categorical}
 \itemize{
 \item \code{multinom}. Default: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{mblogit}. Default: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"aic"}. Available: \code{"nobs"}, \code{"pseudo_r2_mcfadden"}, \code{"pseudo_r2_nagelkerke"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 \item \code{mlogit}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 }
 

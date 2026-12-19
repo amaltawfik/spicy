@@ -146,6 +146,7 @@ ne_ids <- c(
   "clm",
   "clmm",
   "multinom",
+  "mblogit",
   "zeroinfl",
   "hurdle",
   "coxph",

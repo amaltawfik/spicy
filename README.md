@@ -19,7 +19,7 @@ downloads](https://cranlogs.r-pkg.org/badges/grand-total/spicy)](https://cranlog
 
 spicy is an R package for publication-ready tables: frequency tables and
 cross-tabulations, association measures, categorical and continuous
-summary tables, regression tables for 47 model classes, and labelled
+summary tables, regression tables for 48 model classes, and labelled
 survey data workflows.
 
 ## Features
@@ -68,7 +68,7 @@ extraction, and row-wise summaries.
   adjustment with G-computation (Stata `margins` style) or equal-weight
   (`emmeans` style) marginal means, and weighted comparisons.
 - **Regression tables** with `table_regression()` for one or more fitted
-  models side by side, across 47 model classes in 12 families (see
+  models side by side, across 48 model classes in 12 families (see
   *Supported models* below): classical / heteroskedasticity-robust /
   cluster-robust / bootstrap / jackknife variance with each class’s
   field-standard backend, standardized coefficients, family-aware
@@ -158,7 +158,7 @@ family:
 | Robust, IV, quantile, panel | `estimatr::lm_robust()`, `estimatr::iv_robust()`, `AER::ivreg()`, `AER::tobit()`, `quantreg::rq()`, `fixest::feols()`, `fixest::feglm()`, `fixest::fepois()`, `fixest::femlm()`, `fixest::fenegbin()`, `plm::plm()` |
 | Mixed effects | `lme4::lmer()`, `lme4::glmer()`, `glmmTMB::glmmTMB()`, `nlme::lme()`, `nlme::gls()`, `mmrm::mmrm()` |
 | Ordinal | `MASS::polr()`, `ordinal::clm()` (incl. partial proportional odds), `ordinal::clmm()`, `glmmTMB::glmmTMB()` (ordinal family) |
-| Categorical | `nnet::multinom()`, `mlogit::mlogit()` |
+| Categorical | `nnet::multinom()`, `mclogit::mblogit()`, `mlogit::mlogit()` |
 | Counts, two-part | `pscl::zeroinfl()`, `pscl::hurdle()`, `glmmTMB::glmmTMB()` (zero-inflation, hurdle and dispersion components) |
 | Survival | `survival::coxph()`, `survival::survreg()`, `rms::cph()`, `flexsurv::flexsurvreg()` |
 | Survey-weighted | `survey::svyglm()`, `survey::svyolr()`, `survey::svycoxph()` (design-based SEs) |
@@ -505,7 +505,7 @@ table_regression(fit)
 #> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
-Regression tables cover 47 model classes with the conventions of each
+Regression tables cover 48 model classes with the conventions of each
 family. A mixed-effects fit, for example, reports its random effects as
 rows (SD, correlation, residual – each with SE and CI), the ICC and
 group sizes as fit statistics, and the likelihood-ratio test of the

@@ -42,8 +42,8 @@ without being that model. These are refused by name: \code{clogit},
 multi-state \code{coxph}, \code{coxph} with a \code{pspline()} or a non-sparse
 \code{frailty()} term, \code{svysurvreg}, \code{mlm} (an \code{lm()} with a matrix
 response), \code{aov}, \code{nlme}, \code{gnls}, \code{glmmPQL}, \code{nlrob}, \code{gee::gee()},
-the classes of mclogit (\code{mblogit}, \code{mclogit} and their random-effect
-variants), \code{brglm2::brmultinom()} and \code{brglm2::bracl()},
+\code{mclogit::mclogit()} and the random-effect fits of \code{mclogit::mblogit()}
+and \code{mclogit::mclogit()}, \code{brglm2::brmultinom()} and \code{brglm2::bracl()},
 \code{brglm2::brnb()} with a bias-reducing \code{type}, the tobit-5 (switching
 regression) \code{selection} fit, the \code{lme} and \code{gam} parts of a
 \code{mgcv::gamm()} fit, and the \code{rms::Rq()}, \code{rms::Gls()} and \code{rms::psm()}
@@ -82,6 +82,7 @@ refused by name too.
    Ordinal \tab \code{clm} \tab \code{ordinal::clm()} \tab per category \tab OR (logit) \tab Thresholds; Non-proportional effects (nominal =); Scale effects (scale =) \tab classical, CR1 (classical only with scale or nominal terms) \cr
    Ordinal \tab \code{clmm} \tab \code{ordinal::clmm()} \tab no \tab OR (logit) \tab Thresholds; Random effects \tab classical \cr
    Categorical \tab \code{multinom} \tab \code{nnet::multinom()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical, CR1 \cr
+   Categorical \tab \code{mblogit} \tab \code{mclogit::mblogit()} \tab per outcome \tab OR \tab per-outcome blocks \tab classical \cr
    Categorical \tab \code{mlogit} \tab \code{mlogit::mlogit()} \tab no \tab OR \tab per-alternative rows \tab classical, CR1 \cr
    Counts, two-part \tab \code{zeroinfl} \tab \code{pscl::zeroinfl()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero-inflation \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Counts, two-part \tab \code{hurdle} \tab \code{pscl::hurdle()} \tab yes (combined response) \tab IRR (count) + OR (logit zero part) \tab Zero hurdle \tab classical, CR1 (classical only for a negative-binomial part) \cr
@@ -121,7 +122,8 @@ accepts; see \emph{Robust SE availability by model class} in
 \item \link{table_regression_survival}: \code{coxph}, \code{survreg}, \code{cph} and
 \code{flexsurvreg} fits.
 \item \link{table_regression_ordinal}: \code{polr}, \code{clm} and \code{clmm} fits.
-\item \link{table_regression_categorical}: \code{multinom} and \code{mlogit} fits.
+\item \link{table_regression_categorical}: \code{multinom}, \code{mblogit} and \code{mlogit}
+fits.
 \item \link{table_regression_counts}: \code{zeroinfl} and \code{hurdle} fits, and
 the zero-inflation, hurdle and dispersion blocks of \code{glmmTMB}.
 \item \link{table_regression_survey}: \code{svyglm}, \code{svyolr} and \code{svycoxph}

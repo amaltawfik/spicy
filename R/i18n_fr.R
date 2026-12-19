@@ -392,6 +392,8 @@
   note_reg_offset = "D\u00E9calage (offset)\u00A0: %s.",
   note_reg_weights_unnamed = "Ajustement pond\u00E9r\u00E9.",
   note_reg_offset_unnamed = "Ajustement avec d\u00E9calage (offset).",
+  note_choice_weights_rescaled = "Les poids sont ramen\u00E9s \u00E0 une moyenne de 1.",
+  note_choice_weights_unweighted_info = "Les erreurs standards reposent sur l'information de Fisher non pond\u00E9r\u00E9e et sont approch\u00E9es.",
 
   # -- table_regression(): the absolute survival estimands ------------------
   note_estimand_rmst = "dRMST\u00A0=\u00A0diff\u00E9rence de temps de survie moyen restreint sur [0\u00A0; %s]",

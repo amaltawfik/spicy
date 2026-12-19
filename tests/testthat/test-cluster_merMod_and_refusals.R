@@ -339,7 +339,7 @@ test_that("a multinom with weights that are not integers: CR1 is D M D of the we
   )
 })
 
-test_that("multinom with grouped rows (summ): the cluster is refused with the cause, and the remedy works", {
+test_that("multinom with grouped rows (summ): refused before the cluster is read, and the remedy works", {
   skip_on_cran()
   skip_if_not_installed("nnet")
   skip_if_not_installed("sandwich")
@@ -347,20 +347,26 @@ test_that("multinom with grouped rows (summ): the cluster is refused with the ca
   bw$race <- factor(bw$race)
   bw$cl <- rep(1:21, length.out = nrow(bw))
   fit <- nnet::multinom(race ~ smoke + ht, data = bw, summ = 2, trace = FALSE)
+  # The fit has 11 rows for 189 observations. The refusal names `summ`,
+  # whatever the form of `cluster`: the length of the cluster, which
+  # blamed the data, is not looked at.
   for (cl in list(~cl, "cl", bw$cl)) {
     err <- tryCatch(
       table_regression(fit, vcov = "CR1", cluster = cl),
       error = function(e) e
     )
-    expect_s3_class(err, "spicy_invalid_input")
+    expect_s3_class(err, "spicy_unsupported")
     expect_match(
       conditionMessage(err),
-      "The fit was made with `summ = 2`",
+      "`summ` other than 0 is not supported",
       fixed = TRUE
     )
     expect_match(conditionMessage(err), "into 11 rows", fixed = TRUE)
     expect_no_match(conditionMessage(err), "have changed since", fixed = TRUE)
+    expect_no_match(conditionMessage(err), "has length", fixed = TRUE)
   }
+  # The remedy: without `summ`, the same coefficients and the clusters of
+  # the observations.
   f0 <- nnet::multinom(race ~ smoke + ht, data = bw, trace = FALSE)
   # Two fits by optimizer: gap measured 4e-15.
   expect_equal(unname(coef(f0)), unname(coef(fit)), tolerance = 1e-6)
@@ -377,12 +383,11 @@ test_that("multinom with grouped rows (summ): the cluster is refused with the ca
     gold,
     tolerance = 1e-8
   )
-  # `summ` given by a name: nothing is said of `summ`. Holding 0, the rows
-  # are not grouped and the cluster is read; holding 2, the general length
-  # refusal stays.
+  # `summ` given by a name is read where the formula was written. Holding
+  # 0, the rows are not grouped and the cluster is read; holding 2, the
+  # fit is refused as above.
   s <- 0
   fs0 <- nnet::multinom(race ~ smoke + ht, data = bw, summ = s, trace = FALSE)
-  expect_null(spicy:::.multinom_grouped_rows(fs0))
   expect_equal(
     cm_mn_se(fs0, vcov = "CR1", cluster = ~cl),
     unname(sqrt(diag(sandwich::vcovCL(
@@ -395,13 +400,12 @@ test_that("multinom with grouped rows (summ): the cluster is refused with the ca
   )
   s <- 2
   fs2 <- nnet::multinom(race ~ smoke + ht, data = bw, summ = s, trace = FALSE)
-  expect_null(spicy:::.multinom_grouped_rows(fs2))
-  err <- tryCatch(
+  expect_error(
     table_regression(fs2, vcov = "CR1", cluster = bw$cl),
-    error = function(e) e
+    "`summ` other than 0 is not supported",
+    fixed = TRUE,
+    class = "spicy_unsupported"
   )
-  expect_s3_class(err, "spicy_invalid_input")
-  expect_no_match(conditionMessage(err), "summ = ", fixed = TRUE)
 })
 
 test_that("lme without its data: CR2 is refused with the cause, and the remedy gives clubSandwich's matrix", {

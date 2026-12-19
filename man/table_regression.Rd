@@ -1314,7 +1314,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-47
+48
 model classes listed by \code{\link[=table_regression_models]{table_regression_models()}}. Several fits,
 of one class or of several, go side by side in one table. For \code{lm}
 and \code{glm}, it supports standardized coefficients
@@ -1793,6 +1793,7 @@ values each class accepts, the \code{vcov} column of
    Ordinal \tab \code{clm} \tab classical, CR1 (classical only with scale or nominal terms) \cr
    Ordinal \tab \code{clmm} \tab classical \cr
    Categorical \tab \code{multinom} \tab classical, CR1 \cr
+   Categorical \tab \code{mblogit} \tab classical \cr
    Categorical \tab \code{mlogit} \tab classical, CR1 \cr
    Counts, two-part \tab \code{zeroinfl} \tab classical, CR1 (classical only for a negative-binomial part) \cr
    Counts, two-part \tab \code{hurdle} \tab classical, CR1 (classical only for a negative-binomial part) \cr

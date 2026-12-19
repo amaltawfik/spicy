@@ -163,32 +163,29 @@ test_that("MASS::glmmPQL() is refused, and stays refused under fallback", {
   ))
 })
 
-test_that("the classes of mclogit are refused by name", {
+test_that("the random-effect classes of mclogit and mclogit() are refused by name", {
   skip_on_cran()
   # Their classes, as mclogit 0.9.15 sets them: an lm frame once failed
   # inside on them ("missing value where TRUE/FALSE needed"). The real
-  # fits were checked on 2026-12-17 (dev/decisions/2026-12-17-refus.md);
-  # mclogit is not a dependency.
+  # fits were checked on 2026-12-17 (dev/decisions/2026-12-17-refus.md).
+  # An mblogit() fit without random effects has its own frame since
+  # 2026-12-18 (test-mblogit.R).
   fake <- function(cls) structure(list(), class = c(cls, "lm"))
-  mb <- fake(c("mblogit", "mclogit"))
-  .expect_inherited_refusal(mb, "mblogit")
-  expect_error(
-    table_regression(mb),
-    "Fit the model with `nnet::multinom()`",
-    fixed = TRUE,
-    class = "spicy_unsupported_class"
-  )
-  expect_no_warning(expect_error(
-    table_regression(mb, fallback = "broom"),
-    class = "spicy_unsupported_class"
-  ))
+  expect_null(spicy:::.inherited_subclass_reason(fake(c("mblogit", "mclogit"))))
   mmb <- fake(c("mmblogit", "mblogit", "mmclogit", "mclogit"))
   .expect_inherited_refusal(mmb, "mmblogit")
   expect_error(
     table_regression(mmb),
-    "random-effect models of mclogit.*Without random effects, fit",
+    paste0(
+      "random-effect models of mclogit.*Without random effects, ",
+      "`mclogit::mblogit\\(\\)` and `nnet::multinom\\(\\)` are supported"
+    ),
     class = "spicy_unsupported_class"
   )
+  expect_no_warning(expect_error(
+    table_regression(mmb, fallback = "broom"),
+    class = "spicy_unsupported_class"
+  ))
   mc <- fake("mclogit")
   .expect_inherited_refusal(mc, "mclogit")
   err <- expect_error(table_regression(mc), class = "spicy_unsupported_class")

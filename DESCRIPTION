@@ -62,6 +62,7 @@ Suggests:
     logistf,
     merDeriv (>= 0.2.6),
     marginaleffects (>= 0.29.0),
+    mclogit (>= 0.9),
     modelsummary,
     collapse,
     MASS,

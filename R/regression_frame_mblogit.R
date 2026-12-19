@@ -1,0 +1,314 @@
+# ---------------------------------------------------------------------------
+# as_regression_frame() method for mclogit::mblogit() fits without random
+# effects (decision of 2026-12-18, point 9;
+# dev/decisions/2026-12-18-mblogit-mlogit-pondere.md).
+#
+# Without random effects mblogit() fits the baseline-category multinomial
+# logit of nnet::multinom() by IWLS: same estimates, standard errors,
+# log-likelihood and AIC (checked on carData::Womenlf and MASS::housing,
+# tests/testthat/test-mblogit.R). Its table is the multinom table: one
+# block of rows per non-reference category in the frame, categories in
+# columns on display, the same tokens and notes. What differs is where
+# the object keeps things:
+#
+#   * fit$coefmat is the matrix of coef(multinom) (rows = non-reference
+#     categories, columns = terms); coef() and vcov() are flat, named
+#     "<category>~<term>" and ordered term-major.
+#   * the categories are the rows of fit$D (the response levels, or the
+#     columns of a matrix of counts), the reference the one row of zeros:
+#     after mclogit::rebase() it is no longer the first level.
+#   * the class inherits "lm": the shared factor helpers read the names of
+#     coef(), which carry the category, so they are given a stand-in whose
+#     coefficients are named by term (.mblogit_term_shim()).
+#   * AIC(), BIC() and deviance() of a fit to a matrix of counts are taken
+#     on the deviance against the saturated model, not on -2 logLik; the
+#     table takes them on the log-likelihood, as for multinom.
+#
+# The random-effect classes (mmblogit) and mclogit() are refused by name
+# before the frame (.inherited_subclass_reason()). A fit with an estimated
+# dispersion is refused here. Robust variances are not offered (registry:
+# classical only), as sandwich has no estimating functions for the class.
+# ---------------------------------------------------------------------------
+
+#' `as_regression_frame()` method for `mblogit` fits (mclogit::mblogit()).
+#'
+#' @keywords internal
+#' @noRd
+#' @export
+as_regression_frame.mblogit <- function(
+  fit,
+  vcov = "model",
+  vcov_label = NULL,
+  cluster = NULL,
+  cluster_name = NULL,
+  ci_level = 0.95,
+  ci_method = NULL,
+  show_columns = character(0),
+  model_id = "M1",
+  ...
+) {
+  # An mmblogit fit (random effects) dispatches here: refused by name.
+  .refuse_inherited_subclass(fit)
+  .spicy_require("mclogit", "An mblogit fit")
+  .mblogit_refuse_unsupported(fit)
+  # The orchestrator refuses any other variance through the registry; a
+  # direct frame call gets the same refusal.
+  if (!.is_model_vcov(vcov)) {
+    spicy_abort(
+      c(
+        sprintf("`vcov = \"%s\"` is not available for `mblogit` models.", vcov),
+        "i" = paste0(
+          "`sandwich` has no estimating functions for an mblogit fit. Fit ",
+          "the same model with `nnet::multinom()` for `vcov = \"CR1\"`."
+        )
+      ),
+      class = "spicy_unsupported_vcov"
+    )
+  }
+
+  coefs <- .mblogit_coefs(fit, ci_level = ci_level)
+  coefs <- .attach_ame_to_frame_coefs(coefs, fit, ci_level, show_columns)
+  info <- .mblogit_info(
+    fit,
+    vcov_kind = vcov,
+    vcov_label = vcov_label,
+    ci_level = ci_level,
+    ci_method = ci_method,
+    model_id = model_id
+  )
+  frame <- new_regression_frame(coefs, info, fit)
+  # mblogit() warns "algorithm did not converge" and keeps fit$converged,
+  # FALSE when its IWLS reaches `maxit`. The note and the warning of the
+  # other classes (regression_convergence.R), disclosed here.
+  if (isFALSE(fit$converged)) {
+    problems <- list(.conv_problem("iterations"))
+    frame$info$extras$convergence_note <- .convergence_note(problems)
+    .warn_nonconvergence(
+      problems,
+      frame$info$dv,
+      remedy = "Raise `maxit` in `control = mclogit.control()`."
+    )
+  }
+  frame
+}
+
+
+# ---- Internal helpers -----------------------------------------------------
+
+# A fit with an estimated dispersion (`dispersion =`, any value but FALSE)
+# is a quasi-likelihood fit: its standard errors are scaled by phi, and its
+# log-likelihood, AIC and pseudo-R-squared are not those of a likelihood.
+# No other implementation gives the same table to check it against.
+.mblogit_refuse_unsupported <- function(fit, call = rlang::caller_env()) {
+  phi <- fit$phi %||% 1
+  if (isTRUE(is.finite(phi) && abs(phi - 1) > 0)) {
+    spicy_abort(
+      c(
+        "An `mblogit` fit with an estimated dispersion is not supported.",
+        "x" = sprintf(
+          paste0(
+            "Its dispersion is %s: the variance of the estimates is scaled ",
+            "by it, and the log-likelihood, the AIC and the pseudo-R-squared ",
+            "are not those of a likelihood."
+          ),
+          format(signif(phi, 4L))
+        ),
+        "i" = "Refit without `dispersion` to get the table of the model."
+      ),
+      class = "spicy_unsupported",
+      call = call
+    )
+  }
+  invisible(NULL)
+}
+
+# The categories of the response, in their order, and the reference: the
+# rows of fit$D, whose one row of zeros is the reference category.
+.mblogit_categories <- function(fit) {
+  D <- fit$D
+  if (is.matrix(D) && !is.null(rownames(D))) {
+    ref <- rownames(D)[rowSums(abs(D)) == 0]
+    return(list(
+      levels = rownames(D),
+      reference = if (length(ref) == 1L) ref else NA_character_
+    ))
+  }
+  # nocov start (mclogit 0.9.15 always stores D with its dimnames)
+  list(levels = rownames(fit$coefmat), reference = NA_character_)
+  # nocov end
+}
+
+# A stand-in for the factor helpers of the lm path (detect_factor_terms(),
+# detect_factor_term_meta()): the terms, levels, contrasts and model frame
+# of the fit, with coefficients named by term (the columns of coefmat).
+.mblogit_term_shim <- function(fit) {
+  cm <- fit$coefmat
+  structure(
+    list(
+      coefficients = stats::setNames(cm[1L, ], colnames(cm)),
+      terms = fit$terms,
+      xlevels = fit$xlevels,
+      contrasts = fit$contrasts,
+      model = fit$model,
+      call = fit$call
+    ),
+    class = "lm"
+  )
+}
+
+# The coefs of an mblogit fit: the rows of .multinom_coefs(), one block per
+# non-reference category, with its reference rows. Standard errors from
+# vcov(), keyed "<category>~<term>".
+.mblogit_coefs <- function(fit, ci_level) {
+  cm <- fit$coefmat
+  se_all <- sqrt(diag(as.matrix(stats::vcov(fit))))
+  shim <- .mblogit_term_shim(fit)
+  factor_meta <- detect_factor_term_meta(shim)
+  pred_names <- colnames(cm)
+  meta <- function(field, empty) {
+    vapply(
+      pred_names,
+      function(n) factor_meta[[n]][[field]] %||% empty,
+      empty,
+      USE.NAMES = FALSE
+    )
+  }
+  ft_vec <- meta("factor_term", NA_character_)
+  lvl_vec <- meta("factor_level", NA_character_)
+  pos_vec <- meta("factor_level_pos", NA_integer_)
+  parent_var_vec <- ifelse(is.na(ft_vec), pred_names, ft_vec)
+  label_vec <- ifelse(is.na(lvl_vec), pred_names, lvl_vec)
+  z_crit <- stats::qnorm(0.5 + ci_level / 2)
+
+  blocks <- lapply(rownames(cm), function(out) {
+    est <- unname(cm[out, ])
+    se <- unname(se_all[paste0(out, "~", pred_names)])
+    stat <- est / se
+    block <- data.frame(
+      term = paste0(out, ": ", pred_names),
+      parent_var = parent_var_vec,
+      label = paste0(out, ": ", label_vec),
+      factor_level_pos = as.integer(pos_vec),
+      is_ref = FALSE,
+      estimate_type = "B",
+      estimate = est,
+      std_error = se,
+      df = Inf,
+      statistic = stat,
+      p_value = 2 * stats::pnorm(-abs(stat)),
+      ci_lower = est - z_crit * se,
+      ci_upper = est + z_crit * se,
+      test_type = "z",
+      outcome_level = out,
+      is_intercept = pred_names == "(Intercept)",
+      stringsAsFactors = FALSE
+    )
+    rbind(block, .multinom_reference_rows(shim, outcome = out))
+  })
+  out <- do.call(rbind, blocks)
+  rownames(out) <- NULL
+  out
+}
+
+# The multinomial counts of the fit, one row per row of its data and one
+# column per category: the indicator of the category for a factor
+# response, the counts of a matrix response, times the prior weights.
+.mblogit_counts <- function(fit) {
+  y <- stats::model.response(fit$model)
+  w <- stats::model.weights(fit$model)
+  lev <- .mblogit_categories(fit)$levels
+  Y <- if (is.matrix(y)) {
+    unname(y[, lev, drop = FALSE])
+  } else {
+    outer(as.character(y), lev, "==") * 1
+  }
+  if (!is.null(w)) {
+    Y <- Y * w
+  }
+  Y
+}
+
+# The info list of an mblogit fit: that of .multinom_info(), from the
+# fields of an mblogit object.
+.mblogit_info <- function(
+  fit,
+  vcov_kind,
+  vcov_label,
+  ci_level,
+  ci_method,
+  model_id
+) {
+  dv <- .fit_dv(fit)
+  cats <- .mblogit_categories(fit)
+  Y <- .mblogit_counts(fit)
+  # n: the rows of the data with a positive weight, as for multinom (a row
+  # of a matrix response is one observation). The likelihood counts every
+  # unit: the sum of the weights, or of the counts.
+  n_obs <- as.integer(sum(rowSums(Y) > 0))
+  n_units <- sum(Y)
+  ll <- stats::logLik(fit)
+  ll_val <- as.numeric(ll)
+  k <- attr(ll, "df")
+  # The intercept-only fit reproduces the marginal frequencies of the
+  # categories: its log-likelihood in closed form.
+  tot <- colSums(Y)
+  tot <- tot[tot > 0]
+  ll_null <- sum(tot * log(tot / n_units))
+  pr2 <- .lr_pseudo_r2(ll_val, ll_null, n_units)
+
+  fit_stats <- list(
+    r_squared = NA_real_,
+    adj_r_squared = NA_real_,
+    pseudo_r2 = list(
+      mcfadden = pr2$mcfadden,
+      nagelkerke = pr2$nagelkerke,
+      tjur = NA_real_
+    ),
+    pseudo_r2_mcfadden = pr2$mcfadden,
+    pseudo_r2_nagelkerke = pr2$nagelkerke,
+    aic = -2 * ll_val + 2 * k,
+    bic = -2 * ll_val + log(n_units) * k,
+    log_lik = ll_val,
+    deviance = -2 * ll_val,
+    sigma = NA_real_,
+    nobs = n_obs
+  )
+
+  extras <- list(
+    cluster_name = NULL,
+    use_ame_satterthwaite = FALSE,
+    has_singular = FALSE,
+    singular_terms = character(0),
+    weighted_n = NA_real_,
+    title_prefix = "Multinomial logistic regression",
+    exp_applied = FALSE,
+    exp_header = NA_character_,
+    response_levels = cats$levels,
+    reference_outcome = cats$reference
+  )
+
+  list(
+    class = "mblogit",
+    family = list(family = "multinomial", link = "logit"),
+    dv = dv,
+    dv_label = .extract_dv_label(fit, dv),
+    n_obs = n_obs,
+    n_groups = NULL,
+    weights_kind = "none",
+    random_effects = empty_random_effects(),
+    fit_stats = fit_stats,
+    vcov_kind = vcov_kind,
+    vcov_label = vcov_label %||% spicy_str("note_vcov_classical_glm"),
+    ci_level = as.numeric(ci_level),
+    ci_method = ci_method %||% "wald",
+    supports = list(
+      ame = TRUE,
+      partial_effect_size = FALSE,
+      classical_r2 = FALSE,
+      nested_lrt = TRUE,
+      exponentiate = TRUE,
+      standardise_refit = FALSE
+    ),
+    extras = extras
+  )
+}

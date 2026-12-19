@@ -274,6 +274,26 @@ as_regression_frame.mlogit <- function(
 }
 
 
+# The note of a weighted mlogit fit (decision of 2026-12-18, point 8;
+# dev/decisions/2026-12-18-mblogit-mlogit-pondere.md). mlogit() (2.0-0)
+# divides the weights by their mean (R/mlogit.R, line 412), so weights that
+# count cases do not count them; and its Hessian is not weighted
+# (R/lnl.mlogit.R, lines 26-27), so when the weights vary the standard
+# errors are not those of the weighted log-likelihood (1 % apart on
+# mlogit::Fishing, weights 1 to 3). The first sentence for any weight other
+# than 1, the second when the weights vary. NULL otherwise.
+.mlogit_weights_note <- function(fit) {
+  w <- .fit_prior_weights(fit)
+  if (is.null(w) || all(w == 1, na.rm = TRUE)) {
+    return(NULL)
+  }
+  c(
+    spicy_str("note_choice_weights_rescaled"),
+    if (length(unique(w)) > 1L) spicy_str("note_choice_weights_unweighted_info")
+  )
+}
+
+
 # Build the coefs tibble for mlogit. Reads from summary(fit)$CoefTable
 # which carries Estimate / Std. Error / z-value / Pr(>|z|). Coef names
 # like "(Intercept):boat" are alternative-specific intercepts; plain
@@ -434,7 +454,10 @@ as_regression_frame.mlogit <- function(
     weighted_n = NA_real_,
     title_prefix = "Discrete-choice multinomial logit",
     exp_applied = FALSE,
-    exp_header = NA_character_
+    exp_header = NA_character_,
+    # Read by build_panel_footer_block_from_frames(), the note of the rows
+    # of any model that sets it.
+    panel_note = .mlogit_weights_note(fit)
   )
 
   list(

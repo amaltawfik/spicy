@@ -34,6 +34,9 @@ NULL
   lmerTest = "3.1-3",
   loo = "2.6",
   marginaleffects = "0.29.0",
+  # mclogit: rebase() and the dispersion = methods of mblogit(), which the
+  # table reads or refuses, came with 0.9 (its NEWS).
+  mclogit = "0.9",
   merDeriv = "0.2.6",
   mgcv = "1.9",
   mlogit = "1.1",

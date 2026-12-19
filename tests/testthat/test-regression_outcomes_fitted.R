@@ -733,11 +733,12 @@ test_that("a variance one model of the list refuses names the models", {
 # first main-effect term: the row of each outcome is the exposure row of
 # the fixture's own table_regression(), cell by cell. The fixtures a table
 # of outcomes refuses are listed with the class of their refusal: one row
-# per outcome level (multinom), alternatives (mlogit), terms that cannot
+# per outcome level (multinom, mblogit), alternatives (mlogit), terms that cannot
 # be read (selection), parameters (nls), and an exposure that is not a
 # term of the second stage (feols_iv, whose first term is instrumented).
 .of_refused <- c(
   multinom = "spicy_unsupported",
+  mblogit = "spicy_unsupported",
   mlogit = "spicy_unsupported",
   selection = "spicy_unsupported",
   nls = "spicy_unsupported",

@@ -408,6 +408,11 @@ if (isNamespaceLoaded("formula.tools")) {
     function(d) nnet::multinom(mn ~ x, d, trace = FALSE),
     "nnet"
   ),
+  mblogit = .cf(
+    "mblogit",
+    function(d) mclogit::mblogit(mn ~ x, data = d, trace = FALSE),
+    "mclogit"
+  ),
   mlogit = .cf(
     "mlogit",
     function(d) {

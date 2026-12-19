@@ -202,6 +202,14 @@
     ),
     c(
       "Categorical",
+      "mblogit",
+      "mclogit::mblogit()",
+      "per outcome",
+      "OR",
+      "per-outcome blocks"
+    ),
+    c(
+      "Categorical",
       "mlogit",
       "mlogit::mlogit()",
       "no",
@@ -412,6 +420,7 @@
   clm = "classical, CR1 (classical only with scale or nominal terms)",
   clmm = "classical",
   multinom = "classical, CR1",
+  mblogit = "classical",
   mlogit = "classical, CR1",
   zeroinfl = "classical, CR1 (classical only for a negative-binomial part)",
   hurdle = "classical, CR1 (classical only for a negative-binomial part)",
@@ -529,6 +538,7 @@
   clm = .REG_DF_NO_RESIDUAL,
   clmm = .REG_DF_NUMBER,
   multinom = .REG_DF_NO_RESIDUAL,
+  mblogit = .REG_DF_NUMBER,
   mlogit = .REG_DF_NO_RESIDUAL,
   zeroinfl = .REG_DF_NO_RESIDUAL,
   hurdle = .REG_DF_NO_RESIDUAL,
@@ -683,6 +693,7 @@
   clm = "-",
   clmm = "-",
   multinom = "-",
+  mblogit = "-",
   mlogit = "-",
   zeroinfl = "-",
   hurdle = "-",
@@ -809,6 +820,7 @@
   clm = "nobs, pseudo_r2_mcfadden, aic",
   clmm = "nobs, n_groups, aic, bic",
   multinom = "nobs, pseudo_r2_mcfadden, aic",
+  mblogit = "nobs, pseudo_r2_mcfadden, aic",
   mlogit = "nobs, aic",
   zeroinfl = "nobs, theta (negative binomial), aic",
   hurdle = "nobs, theta (negative binomial), aic",
@@ -934,6 +946,10 @@
   ),
   clmm = "nobs, n_groups, aic, aicc, bic, deviance, log_lik",
   multinom = paste(
+    "nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic,",
+    "deviance, log_lik"
+  ),
+  mblogit = paste(
     "nobs, pseudo_r2_mcfadden, pseudo_r2_nagelkerke, aic, aicc, bic,",
     "deviance, log_lik"
   ),
@@ -1601,8 +1617,8 @@
 #' multi-state `coxph`, `coxph` with a `pspline()` or a non-sparse
 #' `frailty()` term, `svysurvreg`, `mlm` (an `lm()` with a matrix
 #' response), `aov`, `nlme`, `gnls`, `glmmPQL`, `nlrob`, `gee::gee()`,
-#' the classes of mclogit (`mblogit`, `mclogit` and their random-effect
-#' variants), `brglm2::brmultinom()` and `brglm2::bracl()`,
+#' `mclogit::mclogit()` and the random-effect fits of `mclogit::mblogit()`
+#' and `mclogit::mclogit()`, `brglm2::brmultinom()` and `brglm2::bracl()`,
 #' `brglm2::brnb()` with a bias-reducing `type`, the tobit-5 (switching
 #' regression) `selection` fit, the `lme` and `gam` parts of a
 #' `mgcv::gamm()` fit, and the `rms::Rq()`, `rms::Gls()` and `rms::psm()`
@@ -1629,7 +1645,8 @@
 #'   \item [table_regression_survival]: `coxph`, `survreg`, `cph` and
 #'     `flexsurvreg` fits.
 #'   \item [table_regression_ordinal]: `polr`, `clm` and `clmm` fits.
-#'   \item [table_regression_categorical]: `multinom` and `mlogit` fits.
+#'   \item [table_regression_categorical]: `multinom`, `mblogit` and `mlogit`
+#'     fits.
 #'   \item [table_regression_counts]: `zeroinfl` and `hurdle` fits, and
 #'     the zero-inflation, hurdle and dispersion blocks of `glmmTMB`.
 #'   \item [table_regression_survey]: `svyglm`, `svyolr` and `svycoxph`

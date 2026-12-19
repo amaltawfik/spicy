@@ -789,6 +789,10 @@
   # (a fit built by do.call() or rlang::inject()).
   note_reg_weights_unnamed = "Weighted fit.",
   note_reg_offset_unnamed = "Fit with an offset.",
+  # A weighted discrete-choice logit: its weights rescaled to a mean of 1,
+  # and, when they vary, standard errors from an unweighted information.
+  note_choice_weights_rescaled = "The weights are rescaled to a mean of 1.",
+  note_choice_weights_unweighted_info = "The standard errors use the unweighted Fisher information and are approximate.",
 
   # -- table_regression(): title and type-footer templates -------------------
   # Decision 42. The %s holes are the family prefix and, where present,

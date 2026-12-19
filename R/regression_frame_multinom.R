@@ -48,6 +48,7 @@ as_regression_frame.multinom <- function(
   ...
 ) {
   .check_nnet_available()
+  .refuse_multinom_summ(fit)
 
   # HC* is undefined for multinom: a multi-equation model has no
   # working residuals or hatvalues, so sandwich::meatHC() errors
@@ -147,6 +148,52 @@ as_regression_frame.multinom <- function(
 
 .check_nnet_available <- function() {
   .spicy_require("nnet", "A multinom fit")
+}
+
+
+# A multinom fit with `summ` 1, 2 or 3 groups the identical rows of its
+# data before fitting, the counts as weights: summary() of nnet (7.3-21)
+# then fails on it ("subscript out of bounds"), and so did the table
+# (in 0.14.1 too). `summ = 0`, the default, is the fit on the rows. The
+# value is read in the call; a value the call cannot give back is told
+# by the rows, fewer fitted than in the data. Run by table_regression()
+# before any argument is resolved (.refuse_out_of_scope_model()), where a
+# `cluster` of the observations would otherwise be refused first, on its
+# length, and by the frame method.
+.refuse_multinom_summ <- function(fit, call = rlang::caller_env()) {
+  cl <- fit$call
+  if (!is.call(cl) || is.null(cl[["summ", exact = TRUE]])) {
+    return(invisible(NULL))
+  }
+  summ <- tryCatch(
+    eval(cl[["summ", exact = TRUE]], environment(stats::formula(fit))),
+    error = function(e) NULL
+  )
+  grouped <- if (is.numeric(summ) && length(summ) == 1L) {
+    summ != 0
+  } else {
+    n_data <- tryCatch(nrow(stats::model.frame(fit)), error = function(e) NA)
+    !isTRUE(n_data == nrow(fit$fitted.values))
+  }
+  if (!grouped) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      "A `multinom` fit with `summ` other than 0 is not supported.",
+      "x" = sprintf(
+        paste0(
+          "`summ` grouped the identical rows of the data into %d rows ",
+          "weighted by their counts, and `summary()` of nnet fails on such ",
+          "a fit."
+        ),
+        nrow(fit$fitted.values)
+      ),
+      "i" = "Refit without `summ`: the estimates are the same."
+    ),
+    class = "spicy_unsupported",
+    call = call
+  )
 }
 
 

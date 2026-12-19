@@ -188,6 +188,12 @@
         vcov = "CR0": logistf, logistf_wald
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR0"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "CR0": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR0"` is not available for `mlogit` models.
         i sandwich::vcovCL() computes one cluster-robust estimator for this class: CR1, the CR0 sandwich scaled by G/(G-1).
         i This class supports: classical, CR1.
@@ -474,6 +480,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "CR1": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1"` is not available for `mmrm` models.
@@ -789,6 +801,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR1S": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR1S"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "CR1S": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR1S"` is not available for `mlogit` models.
@@ -1126,6 +1144,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR2": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR2"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "CR2": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR2"` is not available for `mlogit` models.
@@ -1478,6 +1502,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE).
       Received by 2:
         vcov = "CR3": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "CR3"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "CR3": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "CR3"` is not available for `mlogit` models.
@@ -1838,6 +1868,12 @@
         vcov = "HC0": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "HC0": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
         i Cluster-robust "CR1" with `cluster` is supported for this class.
@@ -2190,6 +2226,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
       Received by 2:
         vcov = "HC1": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "HC1": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `mlogit` models.
@@ -2553,6 +2595,12 @@
         vcov = "HC2": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "HC2": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
         i Cluster-robust "CR1" with `cluster` is supported for this class.
@@ -2912,6 +2960,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
       Received by 2:
         vcov = "HC3": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "HC3": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `mlogit` models.
@@ -3275,6 +3329,12 @@
         vcov = "HC4": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "HC4": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `mlogit` models.
         i sandwich::vcovHC() computes a result for mlogit but silently mis-scales the meat for its per-chooser score structure.
         i Cluster-robust "CR1" with `cluster` is supported for this class.
@@ -3634,6 +3694,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
       Received by 2:
         vcov = "HC5": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "HC5": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `mlogit` models.
@@ -4004,6 +4070,12 @@
         vcov = "bootstrap": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "bootstrap": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `mlogit` models.
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
@@ -4370,6 +4442,12 @@
         vcov = "iid": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "iid"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "iid": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `mlogit` models.
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
@@ -4725,6 +4803,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
       Received by 2:
         vcov = "jackknife": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "jackknife": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for `mlogit` models.
@@ -5100,6 +5184,12 @@
         vcov = "ker": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "ker"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "ker": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `mlogit` models.
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
@@ -5466,6 +5556,12 @@
         vcov = "nid": lrm, lrm_ordinal
       ----
       error: spicy_unsupported_vcov, spicy_error
+        `vcov = "nid"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "nid": mblogit
+      ----
+      error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for `mlogit` models.
         i This class supports: classical, CR1. See ?table_regression_categorical.
       Received by 1:
@@ -5830,6 +5926,12 @@
         i This fit supports: classical. Its class also supports CR0 (classical only without x = TRUE, y = TRUE). See ?table_regression.
       Received by 2:
         vcov = "rank": lrm, lrm_ordinal
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "rank"` is not available for `mblogit` models.
+        i This class supports: classical. See ?table_regression_categorical.
+      Received by 1:
+        vcov = "rank": mblogit
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for `mlogit` models.
@@ -6478,6 +6580,12 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
+        i Valid types for `mblogit`: "classical".
+      Received by 1:
+        vcov = "HC9": mblogit
+      ----
+      error: spicy_invalid_input, spicy_error
+        Unknown `vcov` type(s): "HC9".
         i Valid types for `mlogit`: "classical", "CR1".
       Received by 1:
         vcov = "HC9": mlogit
@@ -6766,6 +6874,12 @@
         i `logistf` models have no cluster-robust `vcov`.
       Received by 2:
         cluster with vcov = "classical": logistf, logistf_wald
+      ----
+      warning: spicy_ignored_arg, spicy_warning
+        Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.
+        i `mblogit` models have no cluster-robust `vcov`.
+      Received by 1:
+        cluster with vcov = "classical": mblogit
       ----
       warning: spicy_ignored_arg, spicy_warning
         Model 1: `cluster` supplied but `vcov = "classical"` is not cluster-robust; the cluster vector is ignored.

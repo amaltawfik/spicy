@@ -128,6 +128,14 @@
         `df = "clusters"`: logistf, logistf_wald
       ----
       error: spicy_unsupported, spicy_error
+        `df = "clusters"` is not available for this model class (`mblogit`).
+        i This class has no variance computed by clusters, so G is unknown: give the df as a number.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = "clusters"`: mblogit
+      ----
+      error: spicy_unsupported, spicy_error
         `df = "clusters"` is not available for this model class (`mmrm`).
         i G, the number of subjects, is known when the fit computed an empirical variance by subject, with its `vcov` argument.
         i Refit with `vcov = "Empirical"` (or one of its variants), or give the df as a number.
@@ -549,6 +557,14 @@
       Received by 6:
         `df = "residual"`: lrm, lrm_ordinal, lrm_robcov, lrm_xy
         `df = "residual"` with vcov = "CR0": lrm_robcov, lrm_xy
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "residual"` is not available for this model class (`mblogit`).
+        i This class has no residual df to test on: give the df as a number.
+        i `table_regression_models()` lists the values of `df` each class takes.
+        i Leave `df` at NULL for this model (in a list, NULL in its place).
+      Received by 1:
+        `df = "residual"`: mblogit
       ----
       error: spicy_unsupported, spicy_error
         `df = "residual"` is not available for this model class (`mlogit`).

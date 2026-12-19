@@ -438,8 +438,9 @@ validate_models_input <- function(
 # or categorical Bayesian fit (.stan_refuse_ordinal(),
 # .brms_refuse_ordinal()), a GAM with several linear predictors
 # (.gam_refuse_multi_formula()), the panel models outside the plm table
-# (.plm_scope_refusal()) and a fixest maximum-likelihood fit called with
-# weights it ignores (.fixest_refuse_ignored_weights()). Run later, the
+# (.plm_scope_refusal()), a fixest maximum-likelihood fit called with
+# weights it ignores (.fixest_refuse_ignored_weights()) and a multinom
+# fitted on grouped rows (.refuse_multinom_summ()). Run later, the
 # refusal of an ordinal stan_polr fit was hidden by the Bayesian
 # fit-statistics gate, which refused the ordinal defaults the user never
 # asked for. Each frame method runs its own as well, so
@@ -461,6 +462,9 @@ validate_models_input <- function(
   }
   if (inherits(fit, "fixest")) {
     .fixest_refuse_ignored_weights(fit)
+  }
+  if (inherits(fit, "multinom")) {
+    .refuse_multinom_summ(fit)
   }
   invisible(NULL)
 }
@@ -589,10 +593,15 @@ validate_models_input <- function(
       )
     ))
   }
-  # mclogit fits carry the class "lm" and failed inside the lm frame. The
-  # random-effect variants (mmblogit, mmclogit) are fitted by PQL, whose
-  # variance components were not validated (study of 2026-12-17).
-  if (inherits(fit, "mclogit")) {
+  # mclogit fits carry the class "lm" and failed inside the lm frame. An
+  # mblogit() fit without random effects has a frame of its own
+  # (as_regression_frame.mblogit()). The random-effect variants (mmblogit,
+  # mmclogit) are fitted by PQL, whose variance components were not
+  # validated (study of 2026-12-17); mclogit() is a conditional logit.
+  if (
+    inherits(fit, "mclogit") &&
+      (inherits(fit, "mmclogit") || !inherits(fit, "mblogit"))
+  ) {
     mixed <- inherits(fit, "mmclogit")
     fn <- if (inherits(fit, "mblogit")) "mblogit" else "mclogit"
     return(out(
@@ -621,8 +630,8 @@ validate_models_input <- function(
       ),
       if (fn == "mblogit") {
         paste0(
-          if (mixed) "Without random effects, fit" else "Fit",
-          " the model with `nnet::multinom()`, which is supported."
+          "Without random effects, `mclogit::mblogit()` and ",
+          "`nnet::multinom()` are supported."
         )
       } else {
         NA_character_
@@ -2611,7 +2620,7 @@ absorbs_fixed_effects <- function(model) {
   lm_fit <- vapply(
     eff_models,
     function(f) {
-      inherits(f, "lm") && !inherits(f, c("glm", "rlm", "rms"))
+      inherits(f, "lm") && !inherits(f, c("glm", "rlm", "rms", "mblogit"))
     },
     logical(1)
   )
@@ -3114,10 +3123,11 @@ validate_class_appropriate_tokens <- function(
   eff_models <- .unwrap_screen_bundles(models)
   gee_flags <- vapply(eff_models, inherits, logical(1), "geeglm")
   glm_flags <- vapply(eff_models, inherits, logical(1), "glm") & !gee_flags
+  # An mblogit fit inherits "lm" and is a multinomial logit.
   lm_only_flags <- vapply(
     eff_models,
     function(f) {
-      inherits(f, "lm") && !inherits(f, "glm")
+      inherits(f, "lm") && !inherits(f, c("glm", "mblogit"))
     },
     logical(1)
   )
@@ -3595,7 +3605,7 @@ validate_class_appropriate_tokens <- function(
     eff_fits <- eff_models
     any_ols <- any(vapply(
       eff_fits,
-      function(f) inherits(f, "lm") && !inherits(f, "glm"),
+      function(f) inherits(f, "lm") && !inherits(f, c("glm", "mblogit")),
       logical(1)
     ))
     if (!any_ols && all_gam) {

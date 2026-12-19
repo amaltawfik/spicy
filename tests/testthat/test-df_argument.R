@@ -919,6 +919,7 @@ dfa_invariant <- list(
   clm_scale = Inf,
   clmm = Inf,
   multinom = Inf,
+  mblogit = Inf,
   mlogit = Inf,
   zeroinfl = Inf,
   hurdle = Inf,
@@ -961,7 +962,7 @@ for (id in names(dfa_invariant)) {
 }
 
 test_that("the invariance list covers the families of the registry", {
-  expect_length(dfa_invariant, 31L)
+  expect_length(dfa_invariant, 32L)
   cls <- unique(vapply(
     .CLASS_FIXTURES[names(dfa_invariant)],
     `[[`,

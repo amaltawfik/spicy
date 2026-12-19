@@ -60,7 +60,7 @@ renders whichever defensible model you fit.
 | Binary | separation, or few events | `logistf::logistf()` (or `flic()` / `flac()`), or `glm(method = brglm2::brglmFit)` | Firth's penalized likelihood; profile penalized-likelihood tests for `logistf` |
 | Ordered categories | a Likert scale, severity grades | `MASS::polr()` or `ordinal::clm()` | thresholds render as a labeled block; AME per category; `clm()` also fits partial proportional odds |
 | Ordered categories | clustered or repeated measures | `ordinal::clmm()` or `glmmTMB::glmmTMB(family = glmmTMB::ordinal())` | thresholds and random effects as labeled blocks; Wald only, no AME |
-| Unordered categories | 3+ nominal outcomes | `nnet::multinom()`; `mlogit::mlogit()` for alternative-specific predictors | outcome categories render as column groups |
+| Unordered categories | 3+ nominal outcomes | `nnet::multinom()` or `mclogit::mblogit()` (without random effects); `mlogit::mlogit()` for alternative-specific predictors | outcome categories render as column groups |
 | Count | mean roughly equal to variance | `glm(family = poisson())` | IRR via `exponentiate`; rates via an `offset()` |
 | Count | variance well above the mean | `MASS::glm.nb()` | models the overdispersion; `quasipoisson` merely widens the SEs |
 | Count | more zeros than the count part explains | `pscl::zeroinfl()` / `pscl::hurdle()` | both components render as labeled blocks |
@@ -333,7 +333,9 @@ the `Thresholds` block; they are Wald only, without AME. See
 [*Ordinal regression tables*](table-regression-ordinal.html).
 
 **Categorical.** `nnet::multinom` renders outcome categories as
-columns with per-outcome AME; `mlogit::mlogit` renders
+columns with per-outcome AME, and so does `mclogit::mblogit`, the same
+model, without random effects and with the classical variance only;
+`mlogit::mlogit` renders
 per-alternative rows for discrete-choice designs. See
 [*Multinomial regression tables*](table-regression-multinomial.html).
 

@@ -465,6 +465,27 @@ ag_oracles <- list(
     }
     ame_oracle(ame_prep_rhs(~x, d), pf, beta, stats::vcov(fit), d, vars)
   },
+  # The same model as multinom: its coefficients keyed "<category>~<term>"
+  # as vcov() names them.
+  mblogit = function(fit, d, vars) {
+    cf <- fit$coefmat
+    beta <- stats::setNames(
+      as.vector(t(cf)),
+      paste0(rep(rownames(cf), each = ncol(cf)), "~", colnames(cf))
+    )
+    pf <- function(b, D) {
+      E <- vapply(
+        rownames(cf),
+        function(k) exp(drop(D$X %*% b[paste0(k, "~", colnames(D$X))])),
+        numeric(nrow(D$X))
+      )
+      P <- cbind(1, E) / (1 + rowSums(E))
+      colnames(P) <- rownames(fit$D)
+      P
+    }
+    V <- stats::vcov(fit)[names(beta), names(beta)]
+    ame_oracle(ame_prep_rhs(~x, d), pf, beta, V, d, vars)
+  },
   zeroinfl = ag_pscl(hurdle = FALSE),
   zeroinfl_negbin = ag_pscl(hurdle = FALSE),
   hurdle = ag_pscl(hurdle = TRUE),
@@ -601,7 +622,13 @@ ag_expect <- function(id) {
 ag_keys <- function(id, fit) {
   terms <- ag_terms[[id]] %||% "x"
   grp <- if (ag_expect(id) == "per") {
-    if (inherits(fit, "multinom")) fit$lev else c("lo", "mid", "hi")
+    if (inherits(fit, "multinom")) {
+      fit$lev
+    } else if (inherits(fit, "mblogit")) {
+      rownames(fit$D)
+    } else {
+      c("lo", "mid", "hi")
+    }
   } else {
     NA
   }

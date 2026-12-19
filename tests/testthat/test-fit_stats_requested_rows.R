@@ -391,8 +391,10 @@ rr_group_lists <- list(
     },
     tokens = "adj_r2"
   ),
+  # mblogit inherits "lm" and is a multinomial logit, as the control
+  # (lm_only_flags) has it.
   "all lm" = list(
-    member = function(f) inherits(f, "lm") && !inherits(f, "glm"),
+    member = function(f) inherits(f, "lm") && !inherits(f, c("glm", "mblogit")),
     tokens = c(
       "pseudo_r2_mcfadden",
       "pseudo_r2_nagelkerke",

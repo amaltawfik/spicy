@@ -996,22 +996,6 @@ resolve_cluster <- function(
   if (is.na(n_exp) || length(cluster) == n_exp || inherits(fit, "mlogit")) {
     return(invisible(NULL))
   }
-  grouped <- .multinom_grouped_rows(fit)
-  if (!is.null(grouped)) {
-    spicy_abort(
-      c(
-        sprintf(
-          "%s gives %d values, read in the data of the model, but the model used %d rows.",
-          what,
-          length(cluster),
-          n_exp
-        ),
-        grouped
-      ),
-      class = "spicy_invalid_input",
-      call = call
-    )
-  }
   no_frame <- !.fit_keeps_frame(fit) &&
     is.null(tryCatch(stats::model.frame(fit), error = function(e) NULL))
   if (no_frame) {
@@ -1059,40 +1043,6 @@ resolve_cluster <- function(
     ),
     class = "spicy_invalid_input",
     call = call
-  )
-}
-
-# A multinom fitted with `summ` other than 0 groups the observations that
-# share their values into one row each, with their count as weight (11
-# rows for the 189 of MASS::birthwt under `race ~ smoke + ht`). A cluster
-# of the observations has no place on a grouped row, and the refusal on
-# the length blamed the data. The cause and the remedy, as the bullets of
-# a refusal; NULL for any other fit. The call is read, not evaluated:
-# `summ` written as a literal 0 is the default.
-.multinom_grouped_rows <- function(fit) {
-  if (!inherits(fit, "multinom")) {
-    return(NULL)
-  }
-  summ <- tryCatch(stats::getCall(fit)[["summ"]], error = function(e) NULL)
-  # Only a literal number other than 0 is known to group the rows: a name
-  # (`summ = s`) may hold 0, and the general length refusal then stays.
-  if (!is.numeric(summ) || length(summ) != 1L || summ == 0) {
-    return(NULL)
-  }
-  c(
-    "x" = sprintf(
-      paste0(
-        "The fit was made with `summ = %s`: it groups the observations that ",
-        "share their values into %d rows, and a cluster of the observations ",
-        "cannot be set on a grouped row."
-      ),
-      paste(deparse(summ), collapse = " "),
-      NROW(fit$fitted.values)
-    ),
-    "i" = paste0(
-      "Refit the model without `summ` (the coefficients are the same): ",
-      "`cluster` is then read on one row per observation."
-    )
   )
 }
 

@@ -156,7 +156,8 @@ is_fixest_quasi <- function(fit) {
 # A fit rides the likelihood-ratio path when it is not a least-squares
 # fit and carries a likelihood, or a quasi-likelihood deviance.
 rides_lrt_path <- function(fit) {
-  !inherits(fit, LEAST_SQUARES_CLASSES) &&
+  # An mblogit fit inherits "lm" and is a multinomial logit, fitted by ML.
+  (!inherits(fit, LEAST_SQUARES_CLASSES) || inherits(fit, "mblogit")) &&
     (has_usable_loglik(fit) || is_fixest_quasi(fit))
 }
 

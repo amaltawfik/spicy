@@ -13,7 +13,8 @@
 # `output = "long"` keep the original long frame (outcome_level and
 # prefixed terms intact).
 
-# Gate: the layout engages for a SINGLE nnet::multinom model without
+# Gate: the layout engages for a SINGLE nnet::multinom model (or an
+# mclogit::mblogit one, the same model) without
 # nested comparisons. Multi-model multinomial tables and nested
 # hierarchies keep the per-outcome-rows layout (categories-within-
 # models would need two spanner levels) -- documented in
@@ -25,7 +26,7 @@
   if (isTRUE(nested)) {
     return(FALSE)
   }
-  cls <- c("multinom", "selection")
+  cls <- c("multinom", "mblogit", "selection")
   # A bare fit is a classed list, so test the model class FIRST --
   # `is.list()` alone cannot separate a multinom object from a
   # list-of-models.

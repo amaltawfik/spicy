@@ -2324,24 +2324,6 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   if (is.na(n_exp) || length(cluster) == n_exp) {
     return(invisible(NULL))
   }
-  # A multinom whose rows are grouped (`summ`): no vector of the
-  # observations fits it, and the column name is no remedy either.
-  grouped <- .multinom_grouped_rows(fit)
-  if (!is.null(grouped)) {
-    spicy_abort(
-      c(
-        sprintf(
-          "%s has length %d but the model requires length %d.",
-          label,
-          length(cluster),
-          n_exp
-        ),
-        grouped
-      ),
-      class = "spicy_invalid_input",
-      call = call
-    )
-  }
   hint <- if (inherits(fit, "mlogit")) {
     paste0(
       "For mlogit, `cluster` is at the choice-situation level (one entry ",

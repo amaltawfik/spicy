@@ -125,6 +125,12 @@ mention), puis le remède est essayé.
   vaut 0 la grappe est lue, sinon le refus général sur la longueur reste
   (relecture du coordinateur, 19.12, testé dans les deux cas). Remède essayé : sans `summ`, mêmes
   coefficients (8e-16), CR1 égal à `vcovCL()` seul.
+  Intégration du 19.12 : ce texte est retiré et `.multinom_grouped_rows()`
+  n'existe plus. Le refus de `summ` du lot multinomiaux
+  (`.refuse_multinom_summ()`, `dev/decisions/2026-12-18-mblogit-mlogit-pondere.md`)
+  passe dans `.refuse_out_of_scope_model()`, avant la lecture de
+  `cluster`. Il répond pour toute valeur de `summ` autre que 0, littérale
+  ou non, et le test du lot l'attend désormais.
 - **Tri univarié, grappe en data frame** : le refus parlait de listes par
   modèle. `.screen_check_cluster()` appelle `.abort_cluster_type()`, avec
   `vector_only = TRUE` : ces tableaux ne prennent qu'un vecteur d'une
