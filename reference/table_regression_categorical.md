@@ -34,6 +34,7 @@ the values they take for categorical models are listed below.
 |----|----|----|----|----|----|
 | Class | Engine | AME | Exponentiate | Blocks | vcov |
 | `multinom` | [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) | per outcome | OR | per-outcome blocks | classical, CR1 |
+| `mblogit` | [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html) | per outcome | OR | per-outcome blocks | classical |
 | `mlogit` | [`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) | no | OR | per-alternative rows | classical, CR1 |
 
 AME: whether the average-marginal-effects columns are available;

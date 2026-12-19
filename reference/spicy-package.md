@@ -554,6 +554,11 @@ parent class plus a leaf class describing the specific cause:
     the numbers the model object holds, and a footer note says what they
     are worth.
 
+  - `spicy_ignored_subset` – signaled together with `spicy_caveat` when
+    the fitting function ignored the `subset` of the call (logistf, and
+    the two-step fits of sampleSelection): the table shows the fit on
+    every row.
+
   - `spicy_ame_re_precision` – the marginal AME of a mixed model
     (`ame_re` of
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md))

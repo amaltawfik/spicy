@@ -1010,8 +1010,9 @@ accepted:
 
 - **Formula** — `cluster = ~region`. The variables are looked up in
   `model.frame(fit)` first, then in the model’s original `data`
-  argument. Recommended: independent of the dataset’s name, composable
-  for multi-way clustering (`cluster = ~region:year`).
+  argument. Recommended: independent of the dataset’s name. Two
+  variables give the clusters of their cells (`cluster = ~region:year`),
+  not a two-way variance.
 - **String** — `cluster = "region"`. Single column name resolved the
   same way. Convenient but cannot express interactions.
 - **Vector** — `cluster = df$region`. Atomic vector with one value per

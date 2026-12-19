@@ -97,9 +97,15 @@ averaged over its random effects.
   [`gls()`](https://rdrr.io/pkg/nlme/man/gls.html),
   [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), estimatr,
   [`rq()`](https://rdrr.io/pkg/quantreg/man/rq.html), and Gaussian
-  [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) models, not z, and
-  the smallest degrees of freedom among its coefficients where these
-  differ ([`lme()`](https://rdrr.io/pkg/nlme/man/lme.html), lmerTest).
+  [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html) models, not z. Where
+  each coefficient has its own degrees of freedom, the AME takes those
+  of its own contrast (lmerTest, mmrm, and
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html),
+  [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), or `plm()` under
+  `"CR0"` to `"CR3"`), or the smallest among its coefficients
+  ([`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) under its own
+  variance, estimatr).
 
 - Under a cluster-robust `vcov`, the AME of a
   [`glm()`](https://rdrr.io/r/stats/glm.html) or
@@ -159,6 +165,12 @@ averaged over its random effects.
   with `weights`, and weighted 0/1 rows give the values of the expanded
   0/1 rows.
 
+- The RMSE of a weighted [`lm()`](https://rdrr.io/r/stats/lm.html),
+  [`glm()`](https://rdrr.io/r/stats/glm.html), or
+  [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) model is
+  weighted, sqrt(sum(w e²) / sum(w)), and that of a grouped binomial
+  model is the RMSE of its 0/1 rows.
+
 - The Nakagawa R2 and the ICC of a binomial mixed model are computed on
   its trials in the same way. A
   [`cbind()`](https://rdrr.io/r/base/cbind.html) model gets an ICC row,
@@ -168,9 +180,19 @@ averaged over its random effects.
 
 - For [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), the null
   model of a pseudo-R-squared estimates its own theta, which lowers the
-  values. For [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and
-  `clm()`, it keeps the offset, and the `"equidistant"` or `"symmetric"`
-  thresholds of a `clm()`. Nagelkerke’s n is the sum of the weights.
+  values. For [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
+  `clm()`, and
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), it keeps
+  the offset, and the `"equidistant"` or `"symmetric"` thresholds of a
+  `clm()`. Nagelkerke’s n is the sum of the weights.
+
+- A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  fitted on a matrix of counts shows the pseudo-R-squared of the same
+  counts given as weights, and its note names the reference outcome. Its
+  McFadden R-squared was negative: -5.95 for
+  [`MASS::housing`](https://rdrr.io/pkg/MASS/man/housing.html), where it
+  is 0.04. A model fitted with `censored = TRUE` takes the null model of
+  its candidate outcomes.
 
 - A beta, ordered beta, beta-binomial, or Conway-Maxwell binomial
   `glmmTMB()` mixed model no longer reports the Nakagawa R2, which was
@@ -204,18 +226,26 @@ averaged over its random effects.
   McFadden and Nagelkerke R-squared rows are gone. Tjur’s R-squared is
   on request, and `nested = TRUE` is refused.
 
+- An [`rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) model has no AIC
+  or BIC, which it showed on request: an M-estimator maximizes no
+  likelihood. The tokens are refused for it, and its cell stays empty
+  beside other models.
+
 - A row of zero weight is not an observation of the model, and the table
   is that of the model fitted without these rows. This changes n and the
   number of groups or clusters
   ([`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html),
   [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), glmmTMB,
   [`geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html), rms
-  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html)), the RMSE of
+  [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html),
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  by maximum likelihood), the RMSE of
   [`lm()`](https://rdrr.io/r/stats/lm.html) and
   [`glm()`](https://rdrr.io/r/stats/glm.html) fits, the BIC of
   [`glm()`](https://rdrr.io/r/stats/glm.html),
   [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html),
-  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), and glmmTMB
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), glmmTMB, and
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
   fits, the adjusted R-squared of
   [`ivreg()`](https://rdrr.io/pkg/AER/man/ivreg.html), and the Nakagawa
   R2 of [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) and glmmTMB
@@ -241,6 +271,8 @@ averaged over its random effects.
     [`pspline()`](https://rdrr.io/pkg/survival/man/pspline.html) or a
     non-sparse
     [`frailty()`](https://rdrr.io/pkg/survival/man/frailty.html),
+    [`survreg()`](https://rdrr.io/pkg/survival/man/survreg.html) with
+    [`pspline()`](https://rdrr.io/pkg/survival/man/pspline.html),
     [`svysurvreg()`](https://rdrr.io/pkg/survey/man/svysurvreg.html),
     [`nlme()`](https://rdrr.io/pkg/nlme/man/nlme.html),
     [`gnls()`](https://rdrr.io/pkg/nlme/man/gnls.html), the `lme` part
@@ -250,7 +282,21 @@ averaged over its random effects.
     bias-reduced
     [`brglm2::brnb()`](https://rdrr.io/pkg/brglm2/man/brnb.html),
     [`MASS::glmmPQL()`](https://rdrr.io/pkg/MASS/man/glmmPQL.html),
-    [`robustbase::nlrob()`](https://rdrr.io/pkg/robustbase/man/nlrob.html).
+    [`robustbase::nlrob()`](https://rdrr.io/pkg/robustbase/man/nlrob.html),
+    `lm.beta::lm.beta()`, `lmPerm::lmp()`, `segmented::segmented()`,
+    `brglm::brglm()`, `arm::bayesglm()`, `gnm::gnm()`, `gam::gam()`,
+    `scam::scam()`, `mfp::mfp()`, and
+    [`survey::svyivreg()`](https://rdrr.io/pkg/survey/man/svyivreg.html).
+  - Any other model whose class comes before a supported class and that
+    spicy has not checked: it was tabulated as that class. A class you
+    added yourself is removed first:
+    `class(fit) <- setdiff(class(fit), "myclass")`.
+  - A [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+    whose standard errors nnet computes on other data or other contrasts
+    than those of the fit: data sorted or changed since the fit, or a
+    `contrasts` argument. They were wrong without a message, twice too
+    large for a sum-coded factor of two levels. A model fitted with
+    `Hess = TRUE` keeps its own.
   - brms models with an ordinal, categorical, multinomial, or
     compositional family.
   - The AME of a REML `glmmTMB()` model, of an IV
@@ -277,6 +323,8 @@ averaged over its random effects.
     cluster-robust type for an
     [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model with
     contrasts of its own, and a single cluster.
+  - `vcov = "HC2"` to `"HC5"` when an observation has a leverage of 1:
+    these standard errors are not defined, and the cells showed dashes.
   - With rows of zero weight, a model whose estimates, statistics, or
     standard errors count these rows:
     [`rq()`](https://rdrr.io/pkg/quantreg/man/rq.html),
@@ -285,7 +333,7 @@ averaged over its random effects.
     [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html),
     [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
     [`gam()`](https://rdrr.io/pkg/mgcv/man/gam.html),
-    [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html),
+    [`bam()`](https://rdrr.io/pkg/mgcv/man/bam.html), a two-step
     [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html),
     [`rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) under
     `wt.method = "inv.var"`,
@@ -305,6 +353,8 @@ averaged over its random effects.
     [`glmer.nb()`](https://rdrr.io/pkg/lme4/man/glmer.nb.html) model,
     whose estimates are not those of the weighted model: fit it with
     `glmmTMB()`. A weighted
+    [`treatReg()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+    model, which ignores its weights. A weighted
     [`rlm()`](https://rdrr.io/pkg/MASS/man/rlm.html) model whose
     `wt.method` is abbreviated or passed by a variable: write it in full
     in the call.
@@ -462,6 +512,8 @@ averaged over its random effects.
   names its psi function, and the title of `rlm(method = "MM")` says
   “MM-estimator”, where it said “M-estimator”.
 
+- The note of `standardized = "basic"` no longer names SPSS and Stata.
+
 - In French, the titles and the note of
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   say “univariée” and “univarié”, where they said “univariable”.
@@ -522,8 +574,11 @@ averaged over its random effects.
   defines an abbreviation only when the table shows it.
 
 - In French, a semicolon separates a statistic from the p-value or the
-  interval that follows it, “χ²(1) = 0,2 ; p = 0,659”, and the note
-  writes the horizon of an RMST with the decimal comma.
+  interval that follows it, “χ²(1) = 0,2 ; p = 0,659”. The note and the
+  header of the RMST and risk-difference columns write the horizon with
+  the decimal mark, “dRMST (365,25)”. The column names of
+  [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) keep
+  the point.
 
 #### Rich outputs
 
@@ -698,7 +753,8 @@ output may still change.
   profile penalized likelihood unless `pl = FALSE`, and the
   `"partial_chi2"` of a `logistf()` fit is the penalized
   likelihood-ratio test of each term. `logistf()` and `flac()` fits have
-  an AME.
+  an AME. A `subset` in the call, which logistf ignores, raises a
+  warning.
 
 - The title and note of a [`glm()`](https://rdrr.io/r/stats/glm.html)
   fitted with `method = brglm2::brglmFit` name its bias reduction, and
@@ -719,8 +775,10 @@ output may still change.
   effects, random effects, first differences, and between, with
   instruments in a two-part formula. The cluster-robust variances
   cluster on the individual by default, and the note names a regressor
-  the model dropped because it does not vary within an individual.
-  `show_fit_stats` gains `"between_r2"` and `"overall_r2"`.
+  the model dropped because it does not vary within an individual. A
+  pooled model takes `weights`, as does a fixed-effects model whose
+  weights do not vary within an individual. `show_fit_stats` gains
+  `"between_r2"` and `"overall_r2"`.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   supports the robust estimators
@@ -730,6 +788,12 @@ output may still change.
   The note names the estimator, and `show_fit_stats` gains
   `"r2_robust"`, `"adj_r2_robust"`, and `"n_outliers"` for an `lmrob()`
   model.
+
+- [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+  supports the multinomial logit models of
+  [`mclogit::mblogit()`](https://melff.github.io/mclogit/reference/mblogit.html)
+  without random effects, with the table of
+  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html).
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gains `partial_type`: `"III"` tests each term with every other term in
@@ -1115,9 +1179,9 @@ output may still change.
   `glmmTMB()` model is computed, where its row was dropped with a
   warning.
 
-- A model of the mclogit package is refused by name, where it stopped on
-  an R error. The message for `mblogit()` points to
-  [`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html).
+- [`mclogit::mclogit()`](https://melff.github.io/mclogit/reference/mclogit.html)
+  models, and `mblogit()` models with random effects, are refused by
+  name, where they stopped on an R error.
 
 - A `labels` key for an interaction that matches no row warns, where it
   was ignored.
@@ -1221,6 +1285,11 @@ output may still change.
   - A weighted [`ols()`](https://rdrr.io/pkg/rms/man/ols.html) or
     [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html) model with missing
     values: the AME are weighted.
+  - A model that has no AME leaves its AME cells empty with one warning
+    per table, which gives the reason. A
+    [`coxph()`](https://rdrr.io/pkg/survival/man/coxph.html) or
+    [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model left
+    them empty without a message.
 
 - fixest models:
 
@@ -1248,6 +1317,18 @@ output may still change.
   - The AME of a model fitted with `subset`, or with rows of zero
     weight, are averaged over the rows of the fit. They ran over every
     row of the data.
+  - The McFadden R-squared of a Poisson, binomial, or negative-binomial
+    model with weights or an offset is that of its
+    [`glm()`](https://rdrr.io/r/stats/glm.html) twin. Its null model
+    left out the offset and the weights, and the value could be
+    negative.
+  - [`femlm()`](https://lrberge.github.io/fixest/reference/femlm.html)
+    and
+    [`fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html)
+    models called with `weights` are refused: fixest ignores the
+    weights. A weighted
+    [`femlm()`](https://lrberge.github.io/fixest/reference/femlm.html)
+    stopped on an R error.
 
 - The fit statistics of [`lrm()`](https://rdrr.io/pkg/rms/man/lrm.html),
   [`Glm()`](https://rdrr.io/pkg/rms/man/Glm.html), and
@@ -1292,11 +1373,18 @@ output may still change.
   coefficients came from the rows that passed it, without a warning.
 
 - `standardized = "refit"` gives the standardized coefficients of a
-  mixed model fitted with `weights`, an `offset` argument, or a `subset`
-  on a variable outside the model. They were left out, with a warning
-  about function calls in the formula. For an offset written in the
-  formula, the warning now says to give it through the `offset`
-  argument.
+  mixed model fitted with `weights`, an offset, or a `subset` on a
+  variable outside the model. They were left out, with a warning about
+  function calls in the formula. An
+  [`lm()`](https://rdrr.io/r/stats/lm.html) or
+  [`glm()`](https://rdrr.io/r/stats/glm.html) with an
+  [`offset()`](https://rdrr.io/r/stats/offset.html) in its formula is
+  refitted too, where it fell back to `"posthoc"`.
+
+- `standardized = "refit"` keeps the random terms of a mixed model as
+  they were fitted: in `(0 + x | g)` or `(x || g)`, the covariate is
+  divided by its standard deviation without being centered. Centering it
+  changed the model and its coefficients.
 
 - `standardized = "refit"` keeps the variance and correlation structure
   of an [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model. The
@@ -1318,6 +1406,14 @@ output may still change.
   [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), or rstanarm
   model are taken on the rows of positive weight, and the coefficients
   are those of the model fitted without these rows.
+
+- The standardized coefficients of a weighted model use weighted
+  standard deviations, for every `standardized` method, and `"refit"`
+  weighted means. They were unweighted. The prior weights of a binomial
+  [`glm()`](https://rdrr.io/r/stats/glm.html),
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), or glmmTMB model
+  count trials, and a grouped model gives the standardized coefficients
+  of its 0/1 rows.
 
 - `standardized` works for a weighted Gaussian brms model
   (`y | weights(w)`). It was refused.
@@ -1548,6 +1644,51 @@ output may still change.
   of `cluster`. A `cluster` vector given with a
   [`svyolr()`](https://rdrr.io/pkg/survey/man/svyolr.html) model is
   ignored with a warning, as for the other survey-design fits.
+
+- A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) model fitted
+  without `Hess = TRUE` takes its standard errors on the model frame it
+  keeps. They came from a refit on the data of the call, read again:
+  rows dropped or a variable recoded since the fit changed them without
+  a message, by 45 % in one case. A model fitted inside a function, read
+  from a file or with an aliased predictor stopped on an R error. One
+  fitted with `model = FALSE` and without `Hess = TRUE` is refused.
+
+- The cluster-robust variance of a weighted
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  counts its weights. It ignored them: a standard error read 0.028 where
+  the expanded data give 0.067.
+
+- A `cluster` column that is not in the model is read in the data of the
+  call for an [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model.
+  It was refused as an unknown variable.
+
+- A cluster-robust `vcov` for a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  fitted on a matrix of counts or for an
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model fitted with
+  `keep.data = FALSE`, a
+  [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model
+  fitted with `summ`, and a
+  [`zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html) or
+  [`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html) model fitted
+  with `model = FALSE` are refused with the cause and the call to refit.
+  They stopped on R errors.
+
+- A two-step
+  [`selection()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  or
+  [`heckit()`](https://rdrr.io/pkg/sampleSelection/man/selection.html)
+  model called with `subset` raises a warning (`spicy_ignored_subset`):
+  sampleSelection fits it on every row. The table gave no sign of it.
+
+- The note of a weighted
+  [`mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html) model says
+  that the weights are scaled to a mean of 1 and, when they vary, that
+  the standard errors are approximate.
+
+- R’s warning on the rows of zero weight of a quasi
+  [`glm()`](https://rdrr.io/r/stats/glm.html) comes once per table. It
+  came two to four times.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   gives a clear error for `mlm`,

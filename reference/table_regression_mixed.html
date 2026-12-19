@@ -340,7 +340,10 @@ decomposition across levels. <code>"posthoc"</code>, <code>"basic"</code>, <code
 The \(\beta\) rows take the reference distribution of their B
 rows, so B and \(\beta\) carry the same p-value, and a robust
 <code>vcov</code> is applied to the refit too. The variables of the fixed and
-random formulas are z-scored on the rows of the model. For <code>lme</code>, the
+random formulas are z-scored on the rows of the model. In the random
+terms, a covariate is divided by its SD without being centered, so
+that <code>(0 + x | g)</code>, <code>(x || g)</code>, <code><a href="https://rdrr.io/r/base/diag.html" class="external-link">diag()</a></code> or <code>pdDiag</code> stay the model
+that was fitted. For <code>lme</code>, the
 covariates of <code>weights</code> and <code>correlation</code> keep their raw values, and a
 variance function of the fitted values (<code>varPower()</code> without <code>form</code>)
 has no standardized refit. A formula with an inline
@@ -397,8 +400,10 @@ a column, blank for a z test.
 <code>df</code> of <code><a href="table_regression.html">table_regression()</a></code> replaces these tests: <code>df = Inf</code> for z,
 a number for t on that many df, <code>df = "residual"</code> for t on
 <code>n - rank(X)</code> (Stata's <code>mixed, dfmethod(residual)</code>), and
-<code>df = "clusters"</code> for t on <code>G - 1</code> under a <code>CR*</code> variance, or under
-the empirical variance of an <code>mmrm</code> fit (<code>G</code> subjects). An ordinal
+<code>df = "clusters"</code> for t on <code>G - 1</code> under a <code>CR*</code> variance (without
+<code>cluster</code>, <code>G</code> is the number of groups of a <code>glmmTMB</code> fit that has one
+grouping factor; with several, <code>cluster</code> names the one to count), or
+under the empirical variance of an <code>mmrm</code> fit (<code>G</code> subjects). An ordinal
 <code>clmm</code> fit takes <code>Inf</code> or a number only. The variance components keep
 their own intervals and tests.
 The confidence interval uses the same reference distribution as the
@@ -406,16 +411,18 @@ test. The AME rows take the variance matrix of the coefficient rows,
 model-based or robust, and their reference distribution. Where the
 coefficients are tested by z, so is the AME: a <code>glmer</code> or <code>glmmTMB</code>
 fit, and an <code>lmer</code> fit without <code>lmerTest</code> under its model-based
-variance. Elsewhere the AME is tested by t, on the smallest df among
-the coefficients of the terms that contain its predictor: the
-Satterthwaite df of <code>lmerTest</code> or of a <code>CR*</code> variance, the
-containment df of <code>lme</code>, the residual df of <code>gls</code>, the df of the
-<code>mmrm</code> fit. In a linear model without interactions, the AME of a
-continuous predictor or of a two-level factor therefore has the test
-of its B row. The levels of a factor with more than two levels share
-the smallest df of the factor's coefficients, so their p-values can
-differ slightly from those of the B rows. When the df differ between
-coefficients, the note states the rule.</p>
+variance. Elsewhere the AME is tested by t. The AME is a contrast of
+the coefficients, the row of its Jacobian, and takes the df of that
+contrast where the method gives one: the Satterthwaite df of
+<code>lmerTest</code> under the variance of the fit, of a <code>CR0</code> to <code>CR3</code>
+variance, and the df of the method of an <code>mmrm</code> fit. In a linear
+model without interactions, the AME of a predictor or of a factor
+level is its coefficient and has the test of its B row. An <code>lme</code>
+under its own variance takes the smallest containment df among the
+coefficients of the terms that contain the predictor, and the note
+states that rule; a <code>gls</code> takes its residual df. If the df of a
+contrast cannot be computed, the AME falls back to that smallest df,
+with a warning.</p>
 <p>For a mixed model with a non-identity link, the AME is by default the
 population-averaged effect: each prediction is integrated over the
 distribution of the random effects, and the standard errors carry the

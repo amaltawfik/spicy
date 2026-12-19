@@ -11,7 +11,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-47
+48
 model classes listed by table_regression_models(). Several fits,
 of one class or of several, go side by side in one table. For lm
 and glm, it supports standardized coefficients
@@ -29,7 +29,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-47
+48
 model classes listed by table_regression_models(). Several fits,
 of one class or of several, go side by side in one table. For lm
 and glm, it supports standardized coefficients
@@ -119,7 +119,7 @@ instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and
 two-part models, survival models, survey-design fits, additive,
 beta-regression and sample-selection models, and Bayesian fits,
-47
+48
 model classes listed by <code><a href="table_regression_models.html">table_regression_models()</a></code>. Several fits,
 of one class or of several, go side by side in one table. For <code>lm</code>
 and <code>glm</code>, it supports standardized coefficients
@@ -319,7 +319,9 @@ degrees of freedom.</p></li>
 <li><p><code>"clusters"</code>: the t distribution with <code>G - 1</code> df, <code>G</code> being
 the number of clusters of a variance computed by clusters
 (<code>"CR0"</code> to <code>"CR3"</code>, <code>"CR1S"</code>, a bootstrap or a jackknife with
-<code>cluster</code>) or of a fit that carries its own clusters (the <code>id</code>
+<code>cluster</code>; without <code>cluster</code>, the groups of a
+<code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code> fit that has one grouping factor) or of a
+fit that carries its own clusters (the <code>id</code>
 of a <code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code>, the <code>clusters</code> of an estimatr fit, the
 <code>cluster</code> of a fixest fit, whose <code>G</code> is the smallest of a
 multiway clustering, the subjects of an <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/mmrm.html" class="external-link">mmrm::mmrm()</a></code> fit under
@@ -462,8 +464,9 @@ derivative of the prediction averaged over the observations (Stata's
 <code>margins, dydx()</code>). <code>"unit"</code>: the average change in the prediction
 when the predictor rises by one unit from each observation's own
 value. <code>"sd"</code>: the same for a rise of one standard deviation, the
-unweighted standard deviation of the predictor in the estimation
-sample, again from each observation's own value. These are the
+standard deviation of the predictor in the estimation sample (under
+weights, the weighted one that <code>standardized</code> uses), again from each
+observation's own value. These are the
 uncentered unit and standard-deviation changes of Long and Freese
 (2014), averaged over the observations as in Mize, Doan and Long
 (2019). The step is taken on the variable as it is in the data,
@@ -1613,8 +1616,13 @@ software of each class: t on the residual df for <code>lmrob()</code>, as its
 adjusted \(R^2\) of Renaud &amp; Victoria-Feser (2010), read from
 its <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> (<code>"r2_robust"</code>, <code>"adj_r2_robust"</code>); the robust residual
 scale (<code>"sigma"</code>) and the number of observations whose robustness
-weight is below 0.1 / n (<code>"n_outliers"</code>) are given on request. A
-<code>glmrob()</code> fit shows n alone: it has no likelihood or deviance. The
+weight is below the threshold of the fit, 0.1 / n by default
+(<code>"n_outliers"</code>), are given on request. An
+<code>rlm()</code> fit shows n, and its robust residual scale on request. A
+<code>glmrob()</code> fit shows n alone. These estimators minimize a bounded loss,
+not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
+them, and a column of one of them shows a dash beside a model that has
+one. The
 first step of <code>lmrob()</code> draws random subsamples, so fit it after
 <code><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed()</a></code>; spicy never refits it. <code>setting = "KS2014"</code> is the
 setting robustbase recommends for routine use. For these classes a
@@ -1641,6 +1649,19 @@ them. spicy does not know how these numbers were computed, so a robust
 <code>vcov</code>, <code>cluster</code>, the AME columns, <code>standardized</code>, <code>exponentiate</code> and
 <code>nested</code> are refused for such a model. A class that spicy refuses by
 name (see <code><a href="table_regression_models.html">table_regression_models()</a></code>) stays refused.</p>
+<p>A fit whose class sits in front of a supported one, such as
+<code>c("lm.beta", "lm")</code>, is not read as its parent: the parent's table
+would describe the parent's model. Such a fit has a table only when
+spicy has checked that it is the table of the model: <code><a href="https://rdrr.io/pkg/mgcv/man/bam.html" class="external-link">mgcv::bam()</a></code>,
+<code>brglm2::brnb(type = "ML")</code>, <code>dynlm::dynlm()</code>, <code>logbin::logbin()</code>,
+<code>rsm::rsm()</code>, <code><a href="https://pkg.robjhyndman.com/forecast/reference/tslm.html" class="external-link">forecast::tslm()</a></code>, a <code>coxph()</code> fit with a <code>ridge()</code> or a
+sparse <code>frailty()</code> term, a <code>survreg()</code> fit with a <code>ridge()</code> term, and
+<code>svyglm()</code> and <code>svycoxph()</code> fits on replicate weights. Any other
+subclass is refused (<code>spicy_unsupported_class</code>), with or without
+<code>fallback</code>. The message names the class and, when there is one, a
+supported way to fit the model. A class you added to a fit yourself,
+without changing the fit, is removed first:
+<code>class(fit) &lt;- setdiff(class(fit), "myclass")</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="vocabulary-tokens">Vocabulary tokens<a class="anchor" aria-label="anchor" href="#vocabulary-tokens"></a></h2>
@@ -1916,7 +1937,7 @@ row; see <a href="table_regression_models.html">table_regression_models</a>.</p>
 the class cannot honor is refused with <code>spicy_unsupported_vcov</code>,
 instead of a model-based result under a robust label. The
 values each class accepts, the <code>vcov</code> column of
-<code><a href="table_regression_models.html">table_regression_models()</a></code>:</p><table class="table table"><tr><td>Family</td><td>Class</td><td>vcov</td></tr><tr><td>Linear and generalized linear</td><td><code>lm</code></td><td>classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>glm</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>negbin</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>brglmFit</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>logistf</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>flic</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>flac</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>rlm</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>lmrob</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>glmrob</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>nls</code></td><td>classical</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>lm_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>iv_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>ivreg</code></td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>tobit</code></td><td>classical, CR1</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>rq</code></td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>fixest</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>plm</code></td><td>classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit)</td></tr><tr><td>Mixed effects</td><td><code>lmerMod</code></td><td>classical, CR0-CR3</td></tr><tr><td>Mixed effects</td><td><code>glmerMod</code></td><td>classical</td></tr><tr><td>Mixed effects</td><td><code>glmmTMB</code></td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td>Mixed effects</td><td><code>lme</code></td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td>Mixed effects</td><td><code>gls</code></td><td>classical</td></tr><tr><td>Mixed effects</td><td><code>mmrm</code></td><td>classical (the fit's own)</td></tr><tr><td>Ordinal</td><td><code>polr</code></td><td>classical, CR1</td></tr><tr><td>Ordinal</td><td><code>clm</code></td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td>Ordinal</td><td><code>clmm</code></td><td>classical</td></tr><tr><td>Categorical</td><td><code>multinom</code></td><td>classical, CR1</td></tr><tr><td>Categorical</td><td><code>mlogit</code></td><td>classical, CR1</td></tr><tr><td>Counts, two-part</td><td><code>zeroinfl</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Counts, two-part</td><td><code>hurdle</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Survival</td><td><code>coxph</code></td><td>classical, CR0</td></tr><tr><td>Survival</td><td><code>survreg</code></td><td>classical, CR1</td></tr><tr><td>Survival</td><td><code>cph</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Survival</td><td><code>flexsurvreg</code></td><td>classical</td></tr><tr><td>Survey-weighted</td><td><code>svyglm</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svyolr</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svycoxph</code></td><td>classical (design-based)</td></tr><tr><td>Population-averaged (GEE)</td><td><code>geeglm</code></td><td>classical (the fit's own)</td></tr><tr><td>Additive, proportions, selection</td><td><code>gam</code></td><td>classical, CR1 (classical only for an mgcv extended family other than nb)</td></tr><tr><td>Additive, proportions, selection</td><td><code>betareg</code></td><td>classical, CR1</td></tr><tr><td>Additive, proportions, selection</td><td><code>selection</code></td><td>classical</td></tr><tr><td>rms</td><td><code>ols</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>lrm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>Glm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Bayesian</td><td><code>stanreg</code></td><td>classical (the posterior)</td></tr><tr><td>Bayesian</td><td><code>brmsfit</code></td><td>classical (the posterior)</td></tr></table><p><code>"classical"</code> is the model-based variance, or the variance the fit
+<code><a href="table_regression_models.html">table_regression_models()</a></code>:</p><table class="table table"><tr><td>Family</td><td>Class</td><td>vcov</td></tr><tr><td>Linear and generalized linear</td><td><code>lm</code></td><td>classical, HC0-HC5, CR0-CR3, CR1S, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>glm</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>negbin</code></td><td>classical, HC0-HC5, CR0-CR3, bootstrap, jackknife</td></tr><tr><td>Linear and generalized linear</td><td><code>brglmFit</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>logistf</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>flic</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>flac</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>rlm</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>lmrob</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>glmrob</code></td><td>classical</td></tr><tr><td>Linear and generalized linear</td><td><code>nls</code></td><td>classical</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>lm_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>iv_robust</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>ivreg</code></td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>tobit</code></td><td>classical, CR1</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>rq</code></td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>fixest</code></td><td>classical (the fit's own)</td></tr><tr><td>Robust, IV, quantile, panel</td><td><code>plm</code></td><td>classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td></tr><tr><td>Mixed effects</td><td><code>lmerMod</code></td><td>classical, CR0-CR3</td></tr><tr><td>Mixed effects</td><td><code>glmerMod</code></td><td>classical</td></tr><tr><td>Mixed effects</td><td><code>glmmTMB</code></td><td>classical, CR0, CR1 (classical only for REML or the ordinal family)</td></tr><tr><td>Mixed effects</td><td><code>lme</code></td><td>classical, CR0-CR3 (classical only with contrasts other than the session's)</td></tr><tr><td>Mixed effects</td><td><code>gls</code></td><td>classical</td></tr><tr><td>Mixed effects</td><td><code>mmrm</code></td><td>classical (the fit's own)</td></tr><tr><td>Ordinal</td><td><code>polr</code></td><td>classical, CR1</td></tr><tr><td>Ordinal</td><td><code>clm</code></td><td>classical, CR1 (classical only with scale or nominal terms)</td></tr><tr><td>Ordinal</td><td><code>clmm</code></td><td>classical</td></tr><tr><td>Categorical</td><td><code>multinom</code></td><td>classical, CR1</td></tr><tr><td>Categorical</td><td><code>mblogit</code></td><td>classical</td></tr><tr><td>Categorical</td><td><code>mlogit</code></td><td>classical, CR1</td></tr><tr><td>Counts, two-part</td><td><code>zeroinfl</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Counts, two-part</td><td><code>hurdle</code></td><td>classical, CR1 (classical only for a negative-binomial part)</td></tr><tr><td>Survival</td><td><code>coxph</code></td><td>classical, CR0</td></tr><tr><td>Survival</td><td><code>survreg</code></td><td>classical, CR1</td></tr><tr><td>Survival</td><td><code>cph</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Survival</td><td><code>flexsurvreg</code></td><td>classical</td></tr><tr><td>Survey-weighted</td><td><code>svyglm</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svyolr</code></td><td>classical (design-based)</td></tr><tr><td>Survey-weighted</td><td><code>svycoxph</code></td><td>classical (design-based)</td></tr><tr><td>Population-averaged (GEE)</td><td><code>geeglm</code></td><td>classical (the fit's own)</td></tr><tr><td>Additive, proportions, selection</td><td><code>gam</code></td><td>classical, CR1 (classical only for an mgcv extended family other than nb)</td></tr><tr><td>Additive, proportions, selection</td><td><code>betareg</code></td><td>classical, CR1</td></tr><tr><td>Additive, proportions, selection</td><td><code>selection</code></td><td>classical</td></tr><tr><td>rms</td><td><code>ols</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>lrm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>rms</td><td><code>Glm</code></td><td>classical, CR0 (classical only without x = TRUE, y = TRUE)</td></tr><tr><td>Bayesian</td><td><code>stanreg</code></td><td>classical (the posterior)</td></tr><tr><td>Bayesian</td><td><code>brmsfit</code></td><td>classical (the posterior)</td></tr></table><p><code>"classical"</code> is the model-based variance, or the variance the fit
 carries for the classes marked so: <code>estimatr</code> and <code>fixest</code> fits keep
 the estimator they were computed with, a GEE fit its own sandwich, a
 survey fit its design-based variance, a Bayesian fit its posterior.
@@ -1982,9 +2003,12 @@ and censored <code>coxph</code> (one per subject).</p>
 variables). The variables are looked up in
 <code>model.frame(fit)</code> first, then in the original <code>data</code>
 argument captured by the fit. <strong>Recommended</strong>: independent
-of the dataset's name, composable for multi-way clustering,
-consistent with <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> /
-<code><a href="http://jepusto.github.io/clubSandwich/reference/vcovCR.html" class="external-link">clubSandwich::vcovCR()</a></code>.</p></li>
+of the dataset's name. Several variables form one set of
+clusters, their cells: <code>~region + year</code> is read as
+<code>~region:year</code>, where <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> and fixest compute a
+two-way variance. No two-way variance is computed here: a
+fixest model fitted with two-way clusters keeps its own, and
+a panel model (plm) takes one cluster variable.</p></li>
 <li><p><strong>String</strong> – <code>cluster = "region"</code>. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.</p></li>
@@ -2137,7 +2161,10 @@ correction under <code>"CR0"</code>-<code>"CR3"</code> mitigates it.</p>
 <code>show_columns</code>:</p><ul><li><p><code>"refit"</code> – refit on z-scored data. For <code>lm</code> both X
 and Y are z-scored (Cohen et al. 2003); for
 <code>glm</code> only numeric X (Long &amp; Freese 2014 Section 4.7.2
-"x-standardization").</p></li>
+"x-standardization"). The intercept is the intercept of the
+refitted model: the linear predictor at the mean of each numeric
+predictor, at the reference level of each factor and, with an
+offset, at an offset of 0.</p></li>
 <li><p><code>"posthoc"</code> – post-hoc scaling. lm:
 \(\beta = B \times SD(X) / SD(Y)\);
 glm: X-only \(\beta = B \times SD(X)\)
@@ -2157,7 +2184,19 @@ with \(Y^*\) the latent variable on the link scale and
 \(\pi^2/6\) cloglog). Binomial families only;
 non-binomial returns NA with a <code>spicy_caveat</code>.</p></li>
 <li><p><code>"none"</code> (default) – no \(\beta\) computed.</p></li>
-</ul><p><strong>Interactions and transforms.</strong> Under <code>"refit"</code>, an interaction's
+</ul><p><strong>Weights.</strong> For a weighted fit, every method uses weighted standard
+deviations, and <code>"refit"</code> weighted means. The weights are scaled to
+sum to n, the number of rows of positive weight, and the variance
+takes the denominator n - 1, so the result does not depend on the
+scale of the weights. The integer prior weights of a binomial or
+quasi-binomial fit (<code>glm</code>, <code>glmer</code>, <code>glmmTMB</code>) are numbers of trials,
+as R defines them: the denominator is sum(w) - 1, and a grouped fit
+gives the \(\beta\) of its 0/1 rows. The weights of a
+Bayesian fit weight the likelihood and follow the general rule. Its
+trials (<code>trials()</code> of brms, a two-column response of rstanarm) are
+not counted: a grouped Bayesian fit gives the \(\beta\) of
+its grouped rows.</p>
+<p><strong>Interactions and transforms.</strong> Under <code>"refit"</code>, an interaction's
 \(\beta\) is the coefficient of the product of the z-scored
 components – the recommended treatment for such models (Cohen et
 al. 2003 Section 7.5; Aiken &amp; West 1991; Friedrich 1982). Under
@@ -2312,6 +2351,11 @@ an optimizer's return code) is still tabulated: a footer note says so
 and a <code>spicy_nonconvergence</code> warning, under <code>spicy_caveat</code>, is raised
 once per model. This holds for every class whose object keeps such a
 verdict; nothing is refitted to find out.</p>
+<p>Some fitting functions ignore the <code>subset</code> of their call: those of
+logistf and the two-step fits of sampleSelection (<code>heckit()</code>). Such a
+fit is tabulated as it was fitted, on every row, and a
+<code>spicy_ignored_subset</code> warning, under <code>spicy_caveat</code>, is raised once
+per model. Filter the data before fitting instead.</p>
     </div>
     <div class="section level2">
     <h2 id="rounding">Rounding<a class="anchor" aria-label="anchor" href="#rounding"></a></h2>
@@ -2640,8 +2684,9 @@ broom integration:
 <span class="r-in"><span><span class="co"># ---- Cluster-robust variance -------------------------------------</span></span></span>
 <span class="r-in"><span><span class="co"># CR2 (Bell-McCaffrey) with Satterthwaite-corrected df is the</span></span></span>
 <span class="r-in"><span><span class="co"># recommended default under few clusters. Three forms are accepted</span></span></span>
-<span class="r-in"><span><span class="co"># for `cluster`; the formula is preferred for composability with</span></span></span>
-<span class="r-in"><span><span class="co"># multi-way clustering and for programmatic robustness.</span></span></span>
+<span class="r-in"><span><span class="co"># for `cluster`. The formula is preferred: it does not depend on the</span></span></span>
+<span class="r-in"><span><span class="co"># name of the data, and takes the cells of two variables</span></span></span>
+<span class="r-in"><span><span class="co"># (`~region:year`).</span></span></span>
 <span class="r-in"><span><span class="co"># \donttest{</span></span></span>
 <span class="r-in"><span><span class="kw">if</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ns-load.html" class="external-link">requireNamespace</a></span><span class="op">(</span><span class="st">"clubSandwich"</span>, quietly <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span></span>
 <span class="r-in"><span>  <span class="fu">table_regression</span><span class="op">(</span><span class="va">fit</span>, vcov <span class="op">=</span> <span class="st">"CR2"</span>, cluster <span class="op">=</span> <span class="op">~</span><span class="va">region</span><span class="op">)</span></span></span>

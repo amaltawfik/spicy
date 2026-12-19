@@ -330,14 +330,19 @@ refuses the token.
   `ziP()`, `ocat()`): mgcv fixes their scale at 1. For
   [`MASS::rlm`](https://rdrr.io/pkg/MASS/man/rlm.html) and
   [`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html),
-  it is the robust scale of the residuals the fit estimated.
+  it is the robust scale of the residuals the fit estimated. `"rmse"` is
+  the root mean squared residual on the response scale, \\\sqrt{\sum w
+  e^2 / \sum w}\\ under prior weights (without a degrees-of-freedom
+  correction), taken over the trials for a grouped binomial fit (whole
+  numbers of trials and successes): it gives the RMSE of its 0/1 rows.
 
 - Outliers
   ([`robustbase::lmrob`](https://rdrr.io/pkg/robustbase/man/lmrob.html)
   only, on request): `"n_outliers"`, the number of observations whose
-  robustness weight is below 0.1 / n, the rule
+  robustness weight is below the threshold of the fit, the rule
   [`summary()`](https://rdrr.io/r/base/summary.html) of the fit reports
-  them by.
+  them by: `control$eps.outlier`, 0.1 / n by default. The row label
+  names the threshold.
 
 - Survey designs
   ([`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html) only):
@@ -473,8 +478,9 @@ refuses the token.
   layout of the data: it includes the binomial coefficients of a grouped
   response and rounds non-integer weights, unlike the pseudo-\\R^2\\
   rows. A column whose model has no likelihood (a quasi family, a survey
-  design, GEE, two-stage least squares) shows a dash; the token is
-  refused when no model of the table has one, and for Bayesian fits.
+  design, GEE, two-stage least squares, a robust M-estimator) shows a
+  dash; the token is refused when no model of the table has one, and for
+  Bayesian fits.
 
 - Cox models
   ([`survival::coxph`](https://rdrr.io/pkg/survival/man/coxph.html) and
@@ -584,8 +590,7 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `flac`. Default: `"nobs"`. Available: `"nobs"`, `"pseudo_r2_tjur"`.
 
-- `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`, `"aic"`,
-  `"aicc"`, `"bic"`, `"log_lik"`.
+- `rlm`. Default: `"nobs"`. Available: `"nobs"`, `"sigma"`.
 
 - `lmrob`. Default: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`.
   Available: `"nobs"`, `"r2_robust"`, `"adj_r2_robust"`, `"sigma"`,
@@ -632,8 +637,8 @@ lists are the columns `fit_stats_default` and `fit_stats` of
   `"nobs"`, `"r2"` (not random, not IV), `"adj_r2"` (pooling, fd or
   between, not IV), `"fixed_effects"` (within), `"within_r2"` (within or
   random or between, not IV), `"between_r2"` (within or random or
-  between), `"overall_r2"` (within or random or between), `"n_groups"`,
-  `"icc"` (random, one-way), `"sigma"`.
+  between, unweighted), `"overall_r2"` (within or random or between,
+  unweighted), `"n_groups"`, `"icc"` (random, one-way), `"sigma"`.
 
 **Mixed effects**
 
@@ -696,6 +701,10 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 **Categorical**
 
 - `multinom`. Default: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`.
+  Available: `"nobs"`, `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"`,
+  `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+
+- `mblogit`. Default: `"nobs"`, `"pseudo_r2_mcfadden"`, `"aic"`.
   Available: `"nobs"`, `"pseudo_r2_mcfadden"`, `"pseudo_r2_nagelkerke"`,
   `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 

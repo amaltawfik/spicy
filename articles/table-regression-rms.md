@@ -863,7 +863,7 @@ table_regression(orm(glu ~ age + bmi, data = pima))
 #> Error in `table_regression()`:
 #> ! Some `models` are not supported by `table_regression()`.
 #> Position 1: `orm` – not a supported model class. If support would be useful, please open an issue: https://github.com/amaltawfik/spicy/issues
-#> ℹ Supported model classes: lm, glm, negbin, brglmFit, logistf, flic, flac, rlm, lmrob, glmrob, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, plm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, polr, clm, clmm, multinom, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
+#> ℹ Supported model classes: lm, glm, negbin, brglmFit, logistf, flic, flac, rlm, lmrob, glmrob, nls, lm_robust, iv_robust, ivreg, tobit, rq, fixest, plm, lmerMod, glmerMod, glmmTMB, lme, gls, mmrm, polr, clm, clmm, multinom, mblogit, mlogit, zeroinfl, hurdle, coxph, survreg, cph, flexsurvreg, svyglm, svyolr, svycoxph, geeglm, gam, betareg, selection, ols, lrm, Glm, stanreg, brmsfit. `table_regression_models()` lists them with their engines.
 #> ℹ `fallback = "broom"` or `fallback = "parameters"` builds the rows from what `broom::tidy()` or `parameters::model_parameters()` returns.
 ```
 

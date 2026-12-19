@@ -5,7 +5,7 @@ models: linear and generalized linear models, robust,
 instrumental-variable, quantile and fixed-effects estimators,
 mixed-effects and GEE models, ordinal, multinomial, count and two-part
 models, survival models, survey-design fits, additive, beta-regression
-and sample-selection models, and Bayesian fits, 47 model classes listed
+and sample-selection models, and Bayesian fits, 48 model classes listed
 by
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 Several fits, of one class or of several, go side by side in one table.
@@ -214,8 +214,11 @@ table_regression(
 
   - `"clusters"`: the t distribution with `G - 1` df, `G` being the
     number of clusters of a variance computed by clusters (`"CR0"` to
-    `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with `cluster`) or of
-    a fit that carries its own clusters (the `id` of a
+    `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with `cluster`;
+    without `cluster`, the groups of a
+    [`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)
+    fit that has one grouping factor) or of a fit that carries its own
+    clusters (the `id` of a
     [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html),
     the `clusters` of an estimatr fit, the `cluster` of a fixest fit,
     whose `G` is the smallest of a multiway clustering, the subjects of
@@ -376,17 +379,18 @@ table_regression(
   prediction averaged over the observations (Stata's `margins, dydx()`).
   `"unit"`: the average change in the prediction when the predictor
   rises by one unit from each observation's own value. `"sd"`: the same
-  for a rise of one standard deviation, the unweighted standard
-  deviation of the predictor in the estimation sample, again from each
-  observation's own value. These are the uncentered unit and
-  standard-deviation changes of Long and Freese (2014), averaged over
-  the observations as in Mize, Doan and Long (2019). The step is taken
-  on the variable as it is in the data, before any transformation the
-  formula applies (`log(x)`, `poly(x, 2)`). For the observations with
-  the highest values, it can carry the predictor beyond the values
-  observed: the prediction there is an extrapolation of the model.
-  Gelman and Pardoe (2007) consider changes only in the region of
-  support of the data. `"sd"` is not the `"sd"` shortcut of
+  for a rise of one standard deviation, the standard deviation of the
+  predictor in the estimation sample (under weights, the weighted one
+  that `standardized` uses), again from each observation's own value.
+  These are the uncentered unit and standard-deviation changes of Long
+  and Freese (2014), averaged over the observations as in Mize, Doan and
+  Long (2019). The step is taken on the variable as it is in the data,
+  before any transformation the formula applies (`log(x)`,
+  `poly(x, 2)`). For the observations with the highest values, it can
+  carry the predictor beyond the values observed: the prediction there
+  is an extrapolation of the model. Gelman and Pardoe (2007) consider
+  changes only in the region of support of the data. `"sd"` is not the
+  `"sd"` shortcut of
   [`marginaleffects::avg_comparisons()`](https://rdrr.io/pkg/marginaleffects/man/comparisons.html),
   which moves every observation between the same two values, the mean
   minus and the mean plus half a standard deviation. For an unweighted
@@ -1604,12 +1608,15 @@ An `lmrob()` fit shows by default n and the robust \\R^2\\ and adjusted
 \\R^2\\ of Renaud & Victoria-Feser (2010), read from its
 [`summary()`](https://rdrr.io/r/base/summary.html) (`"r2_robust"`,
 `"adj_r2_robust"`); the robust residual scale (`"sigma"`) and the number
-of observations whose robustness weight is below 0.1 / n
-(`"n_outliers"`) are given on request. A `glmrob()` fit shows n alone:
-it has no likelihood or deviance. The first step of `lmrob()` draws
-random subsamples, so fit it after
-[`set.seed()`](https://rdrr.io/r/base/Random.html); spicy never refits
-it. `setting = "KS2014"` is the setting robustbase recommends for
+of observations whose robustness weight is below the threshold of the
+fit, 0.1 / n by default (`"n_outliers"`), are given on request. An
+`rlm()` fit shows n, and its robust residual scale on request. A
+`glmrob()` fit shows n alone. These estimators minimize a bounded loss,
+not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
+them, and a column of one of them shows a dash beside a model that has
+one. The first step of `lmrob()` draws random subsamples, so fit it
+after [`set.seed()`](https://rdrr.io/r/base/Random.html); spicy never
+refits it. `setting = "KS2014"` is the setting robustbase recommends for
 routine use. For these classes a robust or resampled `vcov`, `cluster`,
 `standardized` and `nested` are refused, as are the AME of a
 Bianco-Yohai `glmrob()` fit (`method = "BY"` or `"WBY"`), which keeps no
@@ -1639,6 +1646,22 @@ numbers were computed, so a robust `vcov`, `cluster`, the AME columns,
 model. A class that spicy refuses by name (see
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md))
 stays refused.
+
+A fit whose class sits in front of a supported one, such as
+`c("lm.beta", "lm")`, is not read as its parent: the parent's table
+would describe the parent's model. Such a fit has a table only when
+spicy has checked that it is the table of the model:
+[`mgcv::bam()`](https://rdrr.io/pkg/mgcv/man/bam.html),
+`brglm2::brnb(type = "ML")`, `dynlm::dynlm()`, `logbin::logbin()`,
+`rsm::rsm()`,
+[`forecast::tslm()`](https://pkg.robjhyndman.com/forecast/reference/tslm.html),
+a `coxph()` fit with a `ridge()` or a sparse `frailty()` term, a
+`survreg()` fit with a `ridge()` term, and `svyglm()` and `svycoxph()`
+fits on replicate weights. Any other subclass is refused
+(`spicy_unsupported_class`), with or without `fallback`. The message
+names the class and, when there is one, a supported way to fit the
+model. A class you added to a fit yourself, without changing the fit, is
+removed first: `class(fit) <- setdiff(class(fit), "myclass")`.
 
 ## Vocabulary tokens
 
@@ -1984,7 +2007,7 @@ accepts, the `vcov` column of
 | Robust, IV, quantile, panel | `tobit` | classical, CR1 |
 | Robust, IV, quantile, panel | `rq` | classical (= nid), nid, iid, ker, rank, bootstrap |
 | Robust, IV, quantile, panel | `fixest` | classical (the fit's own) |
-| Robust, IV, quantile, panel | `plm` | classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) |
+| Robust, IV, quantile, panel | `plm` | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
 | Mixed effects | `lmerMod` | classical, CR0-CR3 |
 | Mixed effects | `glmerMod` | classical |
 | Mixed effects | `glmmTMB` | classical, CR0, CR1 (classical only for REML or the ordinal family) |
@@ -1995,6 +2018,7 @@ accepts, the `vcov` column of
 | Ordinal | `clm` | classical, CR1 (classical only with scale or nominal terms) |
 | Ordinal | `clmm` | classical |
 | Categorical | `multinom` | classical, CR1 |
+| Categorical | `mblogit` | classical |
 | Categorical | `mlogit` | classical, CR1 |
 | Counts, two-part | `zeroinfl` | classical, CR1 (classical only for a negative-binomial part) |
 | Counts, two-part | `hurdle` | classical, CR1 (classical only for a negative-binomial part) |
@@ -2090,10 +2114,12 @@ Three accepted forms, in order of preference:
     the interaction of two variables). The variables are looked up in
     `model.frame(fit)` first, then in the original `data` argument
     captured by the fit. **Recommended**: independent of the dataset's
-    name, composable for multi-way clustering, consistent with
+    name. Several variables form one set of clusters, their cells:
+    `~region + year` is read as `~region:year`, where
     [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
-    /
-    [`clubSandwich::vcovCR()`](http://jepusto.github.io/clubSandwich/reference/vcovCR.md).
+    and fixest compute a two-way variance. No two-way variance is
+    computed here: a fixest model fitted with two-way clusters keeps its
+    own, and a panel model (plm) takes one cluster variable.
 
 2.  **String** – `cluster = "region"`. A single column name resolved the
     same way as the formula. Convenient but cannot express interactions.
@@ -2276,7 +2302,10 @@ classically and 9.06 as a Wald HC3 test. The HTZ correction under
 
 - `"refit"` – refit on z-scored data. For `lm` both X and Y are z-scored
   (Cohen et al. 2003); for `glm` only numeric X (Long & Freese 2014
-  Section 4.7.2 "x-standardization").
+  Section 4.7.2 "x-standardization"). The intercept is the intercept of
+  the refitted model: the linear predictor at the mean of each numeric
+  predictor, at the reference level of each factor and, with an offset,
+  at an offset of 0.
 
 - `"posthoc"` – post-hoc scaling. lm: \\\beta = B \times SD(X) /
   SD(Y)\\; glm: X-only \\\beta = B \times SD(X)\\ (Y is undefined on the
@@ -2297,6 +2326,18 @@ classically and 9.06 as a Wald HC3 test. The HTZ correction under
   Binomial families only; non-binomial returns NA with a `spicy_caveat`.
 
 - `"none"` (default) – no \\\beta\\ computed.
+
+**Weights.** For a weighted fit, every method uses weighted standard
+deviations, and `"refit"` weighted means. The weights are scaled to sum
+to n, the number of rows of positive weight, and the variance takes the
+denominator n - 1, so the result does not depend on the scale of the
+weights. The integer prior weights of a binomial or quasi-binomial fit
+(`glm`, `glmer`, `glmmTMB`) are numbers of trials, as R defines them:
+the denominator is sum(w) - 1, and a grouped fit gives the \\\beta\\ of
+its 0/1 rows. The weights of a Bayesian fit weight the likelihood and
+follow the general rule. Its trials (`trials()` of brms, a two-column
+response of rstanarm) are not counted: a grouped Bayesian fit gives the
+\\\beta\\ of its grouped rows.
 
 **Interactions and transforms.** Under `"refit"`, an interaction's
 \\\beta\\ is the coefficient of the product of the z-scored components –
@@ -2480,6 +2521,12 @@ an optimizer's return code) is still tabulated: a footer note says so
 and a `spicy_nonconvergence` warning, under `spicy_caveat`, is raised
 once per model. This holds for every class whose object keeps such a
 verdict; nothing is refitted to find out.
+
+Some fitting functions ignore the `subset` of their call: those of
+logistf and the two-step fits of sampleSelection (`heckit()`). Such a
+fit is tabulated as it was fitted, on every row, and a
+`spicy_ignored_subset` warning, under `spicy_caveat`, is raised once per
+model. Filter the data before fitting instead.
 
 ## Rounding
 
@@ -2852,8 +2899,9 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
 # ---- Cluster-robust variance -------------------------------------
 # CR2 (Bell-McCaffrey) with Satterthwaite-corrected df is the
 # recommended default under few clusters. Three forms are accepted
-# for `cluster`; the formula is preferred for composability with
-# multi-way clustering and for programmatic robustness.
+# for `cluster`. The formula is preferred: it does not depend on the
+# name of the data, and takes the cells of two variables
+# (`~region:year`).
 # \donttest{
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = ~region)

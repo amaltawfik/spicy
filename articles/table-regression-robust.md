@@ -934,7 +934,7 @@ table_regression(
 #>    year         │    Yes                  Yes              
 #>  n              │  336                  336                
 #>  θ (dispersion) │     –                 290.34             
-#>  R² (McFadden)  │    0.98                 0.33             
+#>  R² (McFadden)  │    0.82                 0.20             
 #>  AIC            │ 4279.4               3644.8              
 #> 
 #> Note. Poisson: Poisson regression (fixed effects); Negative binomial: negative-binomial regression (fixed effects). Offset: log(pop). Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method). Std. errors: cluster-robust, clusters by state. IRR = incidence rate ratio; AIC = Akaike information criterion.
@@ -1190,10 +1190,10 @@ table_regression(
 #>  Variable        │    B       AME          95% CI        
 #> ─────────────────┼───────────────────────────────────────
 #>  (Intercept)     │  965.31                               
-#>  education       │   80.65    80.65  [   38.34,  122.95] 
+#>  education       │   80.65    80.65  [   38.35,  122.95] 
 #>  experience      │  131.56    91.93  [   76.26,  107.60] 
 #>  I(experience^2) │   -1.86                               
-#>  youngkids       │ -894.02  -894.02  [-1113.32, -674.73] 
+#>  youngkids       │ -894.02  -894.02  [-1113.30, -674.75] 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n               │  753                                  
 #>  σ̂               │ 1122.02                               
@@ -1342,7 +1342,7 @@ table_regression(
 #>                ─────────────────────────────────────  ───────────────────────────────────── 
 #>  Variable    │    B      SE        95% CI        p       B      SE        95% CI        p   
 #> ─────────────┼──────────────────────────────────────────────────────────────────────────────
-#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.352, 1.955]  <.001 
+#>  (Intercept) │   1.654  0.116  [1.426, 1.882]  <.001    1.654  0.154  [1.353, 1.955]  <.001 
 #>  beertax     │   0.424  0.060  [0.306, 0.542]  <.001    0.424  0.202  [0.028, 0.820]   .036 
 #> ╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌
 #>  n           │ 336                                    336                                   

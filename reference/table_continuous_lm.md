@@ -374,8 +374,6 @@ table_continuous_lm(
   clustering (a list / data.frame of multiple cluster vectors) is not
   supported; use
   [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
-  or
-  [`clubSandwich::vcovCR()`](http://jepusto.github.io/clubSandwich/reference/vcovCR.md)
   directly on the fitted model for that case.
 
 - boot_n:

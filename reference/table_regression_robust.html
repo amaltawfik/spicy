@@ -139,7 +139,7 @@ models are listed below.</p>
     <div class="section level2">
     <h2 id="engines">Engines<a class="anchor" aria-label="anchor" href="#engines"></a></h2>
 
-<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lm_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>iv_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>ivreg</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td><code>tobit</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td><td>yes (latent outcome)</td><td>-</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>rq</code></td><td><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr><tr><td><code>fixest</code></td><td><code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code></td><td>yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)</td><td>OR / IRR (link)</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>plm</code></td><td><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td><td>yes (no for an IV fit)</td><td>-</td><td>Random effects (random-effects model)</td><td>classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
+<table class="table table"><tr><td>Class</td><td>Engine</td><td>AME</td><td>Exponentiate</td><td>Blocks</td><td>vcov</td></tr><tr><td><code>lm_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>iv_robust</code></td><td><code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>ivreg</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/ivreg.html" class="external-link">AER::ivreg()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical, HC0, HC1, CR0-CR3, CR1S</td></tr><tr><td><code>tobit</code></td><td><code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit()</a></code></td><td>yes (latent outcome)</td><td>-</td><td>-</td><td>classical, CR1</td></tr><tr><td><code>rq</code></td><td><code><a href="https://rdrr.io/pkg/quantreg/man/rq.html" class="external-link">quantreg::rq()</a></code></td><td>yes</td><td>-</td><td>-</td><td>classical (= nid), nid, iid, ker, rank, bootstrap</td></tr><tr><td><code>fixest</code></td><td><code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::feglm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::femlm()</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin()</a></code></td><td>yes (no for a GLM with fixed effects or an IV fit without exogenous regressor)</td><td>OR / IRR (link)</td><td>-</td><td>classical (the fit's own)</td></tr><tr><td><code>plm</code></td><td><code><a href="https://rdrr.io/pkg/plm/man/plm.html" class="external-link">plm::plm()</a></code></td><td>yes (no for an IV fit)</td><td>-</td><td>Random effects (random-effects model)</td><td>classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)</td></tr></table><p>AME: whether the average-marginal-effects columns are available.
 Exponentiate: what <code>exponentiate = TRUE</code> gives. Blocks: the labeled
 blocks of rows the class adds below its coefficients. vcov: the values
 of <code>vcov</code> the class accepts. The same rows are
@@ -300,8 +300,12 @@ twin with the fixed effects as dummies; see
 after <code>n</code>, and a Gaussian <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code> fit its scale <code>"sigma"</code>.</p><ul><li><p><code>"fixed_effects"</code>: the <code>Fixed effects:</code> block, on by default.</p></li>
 <li><p><code>"within_r2"</code>: the R-squared of the model with the fixed effects
 partialed out, a default for <code>feols</code> except an IV one, on request
-for <code>estimatr</code>. GLM-family <code>fixest</code> fits report fixest's McFadden
-<code>pr2</code> instead.</p></li>
+for <code>estimatr</code>. GLM-family <code>fixest</code> fits report McFadden's
+R-squared instead, fixest's <code>pr2</code>. A Poisson, binomial or negative
+binomial fit with weights or an offset shows the value of the same
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> model, whose null model keeps the
+weights and the offset: fixest's own null model does not. A fit of
+this kind made with <code>lean = TRUE</code> has no value.</p></li>
 <li><p><code>"n_groups"</code>: one <code>Groups (&lt;factor&gt;)</code> row per absorbed factor, on
 request.</p></li>
 </ul><p>Named in the call, <code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code>
@@ -355,15 +359,35 @@ individual for a within or first-difference model) is shown with a
 dash and named in the note, with a warning. A first-difference
 model on a panel with gaps in time is said to difference across
 the gaps.</p></li>
-<li><p>The AME uses the variance matrix of the table, and is refused
-for a model with instruments.</p></li>
+<li><p>The AME uses the variance matrix of the table. Under <code>"CR0"</code>
+to <code>"CR3"</code> it is tested on the Satterthwaite df of its own
+contrast, as each coefficient is on its own. It is refused for a
+model with instruments.</p></li>
+<li><p>Weights (<code>weights =</code>): a pooled model is the weighted <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
+with its R-squared and adjusted R-squared. A within model is the
+weighted fixed-effects model when its weights do not vary within
+an individual (within a period for time effects, across the rows
+for two-way effects), with the R-squared and the within R-squared
+of the weighted model with the effects as dummies, fixest's <code>r2</code>
+and <code>wr2</code>. <code>"between_r2"</code> and <code>"overall_r2"</code> have no reference
+under weights and stay empty. The cluster-robust variances are the
+weighted ones: <code>"CR0"</code> to <code>"CR3"</code> and <code>"CR1S"</code> of a pooled model are
+those of the weighted <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>; a within model takes <code>"CR1S"</code> alone,
+fixest's (clubSandwich, which gives the Satterthwaite df of
+<code>"CR0"</code> and <code>"CR1"</code> and the adjustment of <code>"CR2"</code> and <code>"CR3"</code>,
+reads a panel model without its weights). The AME averages with the
+weights. Refused: rows of weight 0, which plm counts in n and in the
+residual df; a within model whose weights vary within its groups
+(plm removes the unweighted means: fit <code>fixest::feols(weights = )</code>);
+weighted between, first-difference and random-effects models.</p></li>
 </ul><p>Refused, each by name: <code>"HC0"</code>-<code>"HC5"</code> (the heteroskedasticity-robust
 variance of a panel is the cluster-robust variance by individual;
 use <code>"CR1S"</code>), <code>"bootstrap"</code> and <code>"jackknife"</code>, any robust variance of
 a between model or of a model with random individual and time
 effects, <code>"CR2"</code> and <code>"CR3"</code> and clusters other than the index for a
-model with instruments, clustering on two variables, <code>re_test</code>,
-<code>re_ci = "profile"</code>, <code>standardized</code>, <code>nested = TRUE</code>, weighted fits,
+model with instruments, <code>"CR0"</code> to <code>"CR3"</code> for a weighted within
+model, clustering on two variables, <code>re_test</code>, <code>re_ci = "profile"</code>,
+<code>standardized</code>, <code>nested = TRUE</code>, the weighted fits above,
 Hausman-Taylor models, <code><a href="https://rdrr.io/pkg/plm/man/pldv.html" class="external-link">plm::pldv()</a></code>, nested effects, three-part
 formulas, and the other estimators of plm (<code>pgmm()</code>, <code>pvcm()</code>,
 <code>pggls()</code>, <code>pcce()</code>, <code>pmg()</code>).</p>
@@ -394,6 +418,10 @@ instrumental-variables <code>feols()</code> without exogenous regressor (see
 <em>Engines</em>).</p></li>
 <li><p>A <code>fixest</code> fit with fixed effects only: it has no coefficient
 row to show.</p></li>
+<li><p>A <code>femlm()</code>, <code>fenegbin()</code> or <code>feNmlm()</code> fit called with
+<code>weights</code>: these functions ignore them, and the estimates are those
+of the model without weights. <code>fepois()</code>, <code>feglm()</code> and <code>feols()</code>
+take weights.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="references">References<a class="anchor" aria-label="anchor" href="#references"></a></h2>

@@ -54,7 +54,7 @@ the values they take for these models are listed below.
 | `tobit` | [`AER::tobit()`](https://rdrr.io/pkg/AER/man/tobit.html) | yes (latent outcome) | \- | \- | classical, CR1 |
 | `rq` | [`quantreg::rq()`](https://rdrr.io/pkg/quantreg/man/rq.html) | yes | \- | \- | classical (= nid), nid, iid, ker, rank, bootstrap |
 | `fixest` | [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html), [`fixest::feglm()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html), [`fixest::femlm()`](https://lrberge.github.io/fixest/reference/femlm.html), [`fixest::fenegbin()`](https://lrberge.github.io/fixest/reference/femlm.html) | yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) | OR / IRR (link) | \- | classical (the fit's own) |
-| `plm` | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | yes (no for an IV fit) | \- | Random effects (random-effects model) | classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) |
+| `plm` | [`plm::plm()`](https://rdrr.io/pkg/plm/man/plm.html) | yes (no for an IV fit) | \- | Random effects (random-effects model) | classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) |
 
 AME: whether the average-marginal-effects columns are available.
 Exponentiate: what `exponentiate = TRUE` gives. Blocks: the labeled
@@ -246,8 +246,14 @@ fit shows its theta after `n`, and a Gaussian
 
 - `"within_r2"`: the R-squared of the model with the fixed effects
   partialed out, a default for `feols` except an IV one, on request for
-  `estimatr`. GLM-family `fixest` fits report fixest's McFadden `pr2`
-  instead.
+  `estimatr`. GLM-family `fixest` fits report McFadden's R-squared
+  instead, fixest's `pr2`. A Poisson, binomial or negative binomial fit
+  with weights or an offset shows the value of the same
+  [`glm()`](https://rdrr.io/r/stats/glm.html) or
+  [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) model,
+  whose null model keeps the weights and the offset: fixest's own null
+  model does not. A fit of this kind made with `lean = TRUE` has no
+  value.
 
 - `"n_groups"`: one `Groups (<factor>)` row per absorbed factor, on
   request.
@@ -306,17 +312,38 @@ instruments in a two-part formula (`y ~ x | z`; `inst.method = "bvk"` or
   in the note, with a warning. A first-difference model on a panel with
   gaps in time is said to difference across the gaps.
 
-- The AME uses the variance matrix of the table, and is refused for a
-  model with instruments.
+- The AME uses the variance matrix of the table. Under `"CR0"` to
+  `"CR3"` it is tested on the Satterthwaite df of its own contrast, as
+  each coefficient is on its own. It is refused for a model with
+  instruments.
+
+- Weights (`weights =`): a pooled model is the weighted
+  [`lm()`](https://rdrr.io/r/stats/lm.html), with its R-squared and
+  adjusted R-squared. A within model is the weighted fixed-effects model
+  when its weights do not vary within an individual (within a period for
+  time effects, across the rows for two-way effects), with the R-squared
+  and the within R-squared of the weighted model with the effects as
+  dummies, fixest's `r2` and `wr2`. `"between_r2"` and `"overall_r2"`
+  have no reference under weights and stay empty. The cluster-robust
+  variances are the weighted ones: `"CR0"` to `"CR3"` and `"CR1S"` of a
+  pooled model are those of the weighted
+  [`lm()`](https://rdrr.io/r/stats/lm.html); a within model takes
+  `"CR1S"` alone, fixest's (clubSandwich, which gives the Satterthwaite
+  df of `"CR0"` and `"CR1"` and the adjustment of `"CR2"` and `"CR3"`,
+  reads a panel model without its weights). The AME averages with the
+  weights. Refused: rows of weight 0, which plm counts in n and in the
+  residual df; a within model whose weights vary within its groups (plm
+  removes the unweighted means: fit `fixest::feols(weights = )`);
+  weighted between, first-difference and random-effects models.
 
 Refused, each by name: `"HC0"`-`"HC5"` (the heteroskedasticity-robust
 variance of a panel is the cluster-robust variance by individual; use
 `"CR1S"`), `"bootstrap"` and `"jackknife"`, any robust variance of a
 between model or of a model with random individual and time effects,
 `"CR2"` and `"CR3"` and clusters other than the index for a model with
-instruments, clustering on two variables, `re_test`,
-`re_ci = "profile"`, `standardized`, `nested = TRUE`, weighted fits,
-Hausman-Taylor models,
+instruments, `"CR0"` to `"CR3"` for a weighted within model, clustering
+on two variables, `re_test`, `re_ci = "profile"`, `standardized`,
+`nested = TRUE`, the weighted fits above, Hausman-Taylor models,
 [`plm::pldv()`](https://rdrr.io/pkg/plm/man/pldv.html), nested effects,
 three-part formulas, and the other estimators of plm (`pgmm()`,
 `pvcm()`, `pggls()`, `pcce()`, `pmg()`).
@@ -349,6 +376,10 @@ three-part formulas, and the other estimators of plm (`pgmm()`,
 
 - A `fixest` fit with fixed effects only: it has no coefficient row to
   show.
+
+- A `femlm()`, `fenegbin()` or `feNmlm()` fit called with `weights`:
+  these functions ignore them, and the estimates are those of the model
+  without weights. `fepois()`, `feglm()` and `feols()` take weights.
 
 ## References
 
