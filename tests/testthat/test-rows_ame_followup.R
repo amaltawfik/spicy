@@ -152,6 +152,13 @@ test_that("a formula object fitted in a function on a global name: the warning n
   expect_false(any(lo$estimate_type == "ame" & !is.na(lo$estimate)))
   msg <- attr(lo, "fallback")
   expect_length(msg, 1L)
+  # One hint for data that are not those of the fit, whatever the call
+  # says of its formula: both causes are named.
+  expect_match(
+    msg,
+    "probably modified after the model was fitted",
+    fixed = TRUE
+  )
   expect_match(msg, "formula written outside it", fixed = TRUE)
   expect_match(msg, "write the formula in the call", fixed = TRUE)
   # The remedy: the formula written in the call.
@@ -270,21 +277,7 @@ test_that("data found nowhere: the warning says so and the remedy works", {
 test_that("the helpers of the data of the call give up when they cannot match the fit", {
   skip_on_cran()
   skip_if_not_installed("MASS")
-  skip_if_not_installed("nlme")
   bw <- MASS::birthwt
-  # A formula object, a formula written in the call, a fit without call.
-  # The name is put in the call by hand: R-devel writes the formula
-  # itself in the call of `lm(fm)`.
-  fm <- bwt ~ age
-  fit_fm <- lm(bwt ~ age, data = bw)
-  fit_fm$call$formula <- quote(fm)
-  expect_true(.ame_formula_is_object(fit_fm))
-  expect_false(.ame_formula_is_object(lm(bwt ~ age, data = bw)))
-  expect_false(.ame_formula_is_object(structure(list(), class = "nocall")))
-  # A model function whose first argument has another name (`model` for
-  # gls): the formula is read by its position in the call.
-  expect_true(.ame_formula_is_object(nlme::gls(fm, data = bw)))
-  expect_false(.ame_formula_is_object(nlme::gls(bwt ~ age, data = bw)))
   # Fitted in a function: the data of its frame, on the rows of the fit.
   f <- function(dd) lm(bwt ~ age, data = dd, subset = age > 20)
   fit <- f(bw)

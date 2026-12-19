@@ -2481,16 +2481,22 @@ extract_ame_glm <- function(
   paste(deparse(cl$data, width.cutoff = 500L), collapse = " ")
 }
 
-# TRUE when the formula of the call of a fit is an object (`lm(fm,
-# data = d)`) rather than written in the call: its environment is then
-# where the formula was written, not the frame the model was fitted in.
-.ame_formula_is_object <- function(fit) {
-  cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  if (is.null(cl) || length(cl) < 2L) {
-    return(FALSE)
-  }
-  f <- if (!is.null(cl$formula)) cl$formula else cl[[2L]]
-  is.name(f)
+# The hint of a warning whose data were found but are not those of the
+# fit. Two causes give that symptom: data changed after the fit, or a fit
+# made inside a function with a formula written outside it, whose `data`
+# is then looked up where the formula was written. The fit does not say
+# which. The call did, for a formula passed as an object (`lm(fm, data =
+# d)` kept the name `fm`), until R-devel (trunk of 2026-12) began to
+# store the formula itself there: one hint names both causes, for every
+# class and every version of R.
+.hint_data_modified <- function() {
+  paste0(
+    "The data frame was probably modified after the model was fitted. ",
+    "Refit the model, or build the table before changing the data. ",
+    "If the model was fitted inside a function with a formula written ",
+    "outside it, another object of the same name was found: write the ",
+    "formula in the call of the model function."
+  )
 }
 
 .warn_ame_data_check <- function(fit, reason) {
@@ -2502,22 +2508,8 @@ extract_ame_glm <- function(
       "was fitted. Refit the model, or build the table before removing ",
       "the data."
     )
-  } else if (.ame_formula_is_object(fit)) {
-    # The data were looked up where the formula object was written,
-    # which is not the frame of a fit made inside a function.
-    paste0(
-      "The data frame was modified after the model was fitted, or the ",
-      "model was fitted inside a function with a formula written ",
-      "outside it, and another object of the same name was found. ",
-      "Refit the model, or write the formula in the call of the model ",
-      "function."
-    )
   } else {
-    paste0(
-      "The data frame was probably modified after the model was ",
-      "fitted. Refit the model, or build the table before changing ",
-      "the data."
-    )
+    .hint_data_modified()
   }
   spicy_warn(
     c(

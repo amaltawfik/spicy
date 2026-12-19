@@ -1396,8 +1396,8 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
 }
 
 # NULL when the refit `ref` of the whole model reproduces the
-# log-likelihood of `fit`; otherwise the reason, with the hint of the AME
-# guard (.warn_ame_data_check()).
+# log-likelihood of `fit`; otherwise the reason, with the hint of data
+# that are not those of the fit (.hint_data_modified()).
 .ml_reference_mismatch <- function(fit, ref) {
   ll_fit <- as.numeric(stats::logLik(fit))
   ll_ref <- as.numeric(stats::logLik(ref))
@@ -1416,11 +1416,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
       format(ll_ref, digits = 8L),
       format(ll_fit, digits = 8L)
     ),
-    hint = paste0(
-      "The data frame was probably modified after the model was ",
-      "fitted. Refit the model, or build the table before changing ",
-      "the data."
-    )
+    hint = .hint_data_modified()
   )
 }
 
@@ -1557,11 +1553,7 @@ type2_wald_hypothesis_matrix <- function(p, rel_cols, focal_cols, V) {
     return(list(
       reason = structure(
         "the rows of the fit are no longer in its data",
-        hint = paste0(
-          "The data frame was probably modified after the model was ",
-          "fitted. Refit the model, or build the table before changing ",
-          "the data."
-        )
+        hint = .hint_data_modified()
       )
     ))
   }
