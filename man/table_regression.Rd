@@ -1886,9 +1886,12 @@ Three accepted forms, in order of preference:
 variables). The variables are looked up in
 \code{model.frame(fit)} first, then in the original \code{data}
 argument captured by the fit. \strong{Recommended}: independent
-of the dataset's name, composable for multi-way clustering,
-consistent with \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} /
-\code{\link[clubSandwich:vcovCR]{clubSandwich::vcovCR()}}.
+of the dataset's name. Several variables form one set of
+clusters, their cells: \code{~region + year} is read as
+\code{~region:year}, where \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} and fixest compute a
+two-way variance. No two-way variance is computed here: a
+fixest model fitted with two-way clusters keeps its own, and
+a panel model (plm) takes one cluster variable.
 \item \strong{String} -- \code{cluster = "region"}. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.
@@ -2323,8 +2326,9 @@ if (requireNamespace("marginaleffects", quietly = TRUE)) {
 # ---- Cluster-robust variance -------------------------------------
 # CR2 (Bell-McCaffrey) with Satterthwaite-corrected df is the
 # recommended default under few clusters. Three forms are accepted
-# for `cluster`; the formula is preferred for composability with
-# multi-way clustering and for programmatic robustness.
+# for `cluster`. The formula is preferred: it does not depend on the
+# name of the data, and takes the cells of two variables
+# (`~region:year`).
 \donttest{
 if (requireNamespace("clubSandwich", quietly = TRUE)) {
   table_regression(fit, vcov = "CR2", cluster = ~region)

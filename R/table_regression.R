@@ -534,9 +534,12 @@
 #'     variables). The variables are looked up in
 #'     `model.frame(fit)` first, then in the original `data`
 #'     argument captured by the fit. **Recommended**: independent
-#'     of the dataset's name, composable for multi-way clustering,
-#'     consistent with [sandwich::vcovCL()] /
-#'     [clubSandwich::vcovCR()].
+#'     of the dataset's name. Several variables form one set of
+#'     clusters, their cells: `~region + year` is read as
+#'     `~region:year`, where [sandwich::vcovCL()] and fixest compute a
+#'     two-way variance. No two-way variance is computed here: a
+#'     fixest model fitted with two-way clusters keeps its own, and
+#'     a panel model (plm) takes one cluster variable.
 #'   \item **String** -- `cluster = "region"`. A single column
 #'     name resolved the same way as the formula. Convenient but
 #'     cannot express interactions.
@@ -2048,8 +2051,9 @@
 #' # ---- Cluster-robust variance -------------------------------------
 #' # CR2 (Bell-McCaffrey) with Satterthwaite-corrected df is the
 #' # recommended default under few clusters. Three forms are accepted
-#' # for `cluster`; the formula is preferred for composability with
-#' # multi-way clustering and for programmatic robustness.
+#' # for `cluster`. The formula is preferred: it does not depend on the
+#' # name of the data, and takes the cells of two variables
+#' # (`~region:year`).
 #' \donttest{
 #' if (requireNamespace("clubSandwich", quietly = TRUE)) {
 #'   table_regression(fit, vcov = "CR2", cluster = ~region)
@@ -2426,8 +2430,8 @@ table_regression <- function(
           "i" = paste0(
             "Bare-name NSE breaks under programmatic use ",
             "(function wrapping, dynamic column choice, ",
-            "loops). The formula form is composable for ",
-            "multi-way clustering: `~region:year`."
+            "loops). The formula form also takes the cells of two ",
+            "variables: `~region:year`."
           )
         ),
         class = "spicy_invalid_input"

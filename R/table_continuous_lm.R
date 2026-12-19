@@ -249,8 +249,8 @@
 #'   everything()` skips it, and naming it in `select`, or giving its
 #'   position, is an error. At least two distinct non-missing cluster values are
 #'   required. Multi-way clustering (a list / data.frame of multiple
-#'   cluster vectors) is not supported; use [sandwich::vcovCL()] or
-#'   [clubSandwich::vcovCR()] directly on the fitted model for that case.
+#'   cluster vectors) is not supported; use [sandwich::vcovCL()] directly
+#'   on the fitted model for that case.
 #' @param boot_n Number of bootstrap replicates used when
 #'   `vcov = "bootstrap"`: a positive whole number, as in
 #'   [table_regression()] and [table_multiresponse()] (a fraction is an
