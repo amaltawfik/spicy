@@ -387,7 +387,8 @@
 
 # The reason a Wald test is not computed, under any variance: the
 # variance matrix is singular on the coefficients of the term (few
-# clusters, a leverage of 1 under HC3, an aliased coefficient).
+# clusters, an aliased coefficient). A leverage of 1 under HC2 to HC5 is
+# refused before, with the whole table (.abort_hc_not_finite()).
 .wald_singular_reason <- paste0(
   "the variance matrix is singular on the coefficients of the term, ",
   "so its Wald test cannot be computed"

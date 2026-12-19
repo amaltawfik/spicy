@@ -1422,22 +1422,18 @@ test_that("a reduced refit that fails leaves its own cell empty", {
 test_that("a singular matrix says so under any variance; the note names the test", {
   skip_on_cran()
   skip_if_not_installed("sandwich")
-  # HC3 with a level of one observation: a leverage of 1.
+  # HC3 with a level of one observation: a leverage of 1, and a variance
+  # that is not finite. The table is refused before any term is tested
+  # (.abort_hc_not_finite()); it was built with the cell of the term empty.
   d <- mtcars
   d$g <- factor(c("a", rep(c("b", "c"), length.out = 31)))
   l <- stats::lm(mpg ~ g + wt, data = d)
-  res <- .with_warnings(table_regression(
-    l,
-    vcov = "HC3",
-    show_columns = c("b", "partial_f")
-  ))
-  msg <- vapply(res$warnings, conditionMessage, character(1))
-  expect_true(any(grepl(
-    "the variance matrix is singular on the coefficients of the term",
-    msg,
-    fixed = TRUE
-  )))
-  expect_false(any(grepl("clusters", msg, fixed = TRUE)))
+  expect_error(
+    table_regression(l, vcov = "HC3", show_columns = c("b", "partial_f")),
+    "has a leverage of 1",
+    fixed = TRUE,
+    class = "spicy_unsupported_vcov"
+  )
   # Every cell empty: the note still names the Wald test.
   g <- stats::glm(am ~ factor(cyl), data = mtcars, family = binomial)
   res <- .with_warnings(table_regression(
@@ -1465,6 +1461,14 @@ test_that("a singular matrix says so under any variance; the note names the test
     "F = partial Wald F statistic (Type II)",
     fixed = TRUE
   )
+  # Two clusters for two coefficients: the warning says the matrix is
+  # singular on the term.
+  msg <- vapply(res$warnings, conditionMessage, character(1))
+  expect_true(any(grepl(
+    "the variance matrix is singular on the coefficients of the term",
+    msg,
+    fixed = TRUE
+  )))
 })
 
 test_that("a list of numbers in a warning is one number in its key", {
