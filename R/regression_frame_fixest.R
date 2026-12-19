@@ -83,7 +83,7 @@
     return(invisible(NULL))
   }
   fun <- as.character(fit$method %||% "femlm")[1L]
-  fam <- if (is.character(fit$family)) fit$family[1L] else ""
+  fam <- as.character(fit$family %||% "")[1L]
   remedy <- if (identical(fun, "feNmlm")) {
     "Refit without `weights`: fixest has no weighted version of this estimator."
   } else {
