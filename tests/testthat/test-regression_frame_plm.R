@@ -1535,7 +1535,7 @@ test_that("plm: a refused variance names as remedy the variances the fit takes",
   # A weighted within fit: the R-squared left empty names the weights.
   expect_match(
     refusal(fits$weighted_within, show_fit_stats = "between_r2"),
-    "no reference under weights",
+    "it is not computed for a weighted fit",
     fixed = TRUE
   )
 })

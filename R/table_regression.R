@@ -6419,7 +6419,7 @@ table_regression <- function(
         ),
         tk,
         if (weighted) {
-          " without weights: it has no reference under weights"
+          " without weights: it is not computed for a weighted fit"
         } else {
           ""
         }

@@ -481,7 +481,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"between_r2"` in `show_fit_stats` has no value for any model in the table.
-        i `"between_r2"` is an R<U+00B2> of a panel model (plm) fitted by the within, random-effects or between estimator without weights: it has no reference under weights.
+        i `"between_r2"` is an R<U+00B2> of a panel model (plm) fitted by the within, random-effects or between estimator without weights: it is not computed for a weighted fit.
       Received by 1:
         "between_r2": plm_weighted
       ----
@@ -1540,7 +1540,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"overall_r2"` in `show_fit_stats` has no value for any model in the table.
-        i `"overall_r2"` is an R<U+00B2> of a panel model (plm) fitted by the within, random-effects or between estimator without weights: it has no reference under weights.
+        i `"overall_r2"` is an R<U+00B2> of a panel model (plm) fitted by the within, random-effects or between estimator without weights: it is not computed for a weighted fit.
       Received by 1:
         "overall_r2": plm_weighted
       ----
