@@ -61,8 +61,11 @@ effects.
 
 * The p-value and interval of an AME use the reference distribution of
   its coefficients: t for `ols()`, `gls()`, `ivreg()`, estimatr, `rq()`,
-  and Gaussian `gam()` models, not z, and the smallest degrees of
-  freedom among its coefficients where these differ (`lme()`, lmerTest).
+  and Gaussian `gam()` models, not z. Where each coefficient has its own
+  degrees of freedom, the AME takes those of its own contrast (lmerTest,
+  mmrm, and `lmer()`, `lme()`, `ivreg()`, or `plm()` under `"CR0"` to
+  `"CR3"`), or the smallest among its coefficients (`lme()` under its
+  own variance, estimatr).
 
 * Under a cluster-robust `vcov`, the AME of a `glm()` or `glm.nb()`
   takes the Satterthwaite degrees of freedom of the effect itself, and
@@ -103,15 +106,26 @@ effects.
   `cbind()` response, proportions with `weights`, and weighted 0/1 rows
   give the values of the expanded 0/1 rows.
 
+* The RMSE of a weighted `lm()`, `glm()`, or `glm.nb()` model is
+  weighted, sqrt(sum(w e²) / sum(w)), and that of a grouped binomial
+  model is the RMSE of its 0/1 rows.
+
 * The Nakagawa R2 and the ICC of a binomial mixed model are computed on
   its trials in the same way. A `cbind()` model gets an ICC row, and its
   R2 no longer depends on how the rows group the trials: 0.09 and 0.19
   for `lme4::cbpp`, where it read 0.35 and 0.78.
 
 * For `glm.nb()`, the null model of a pseudo-R-squared estimates its own
-  theta, which lowers the values. For `polr()` and `clm()`, it keeps the
-  offset, and the `"equidistant"` or `"symmetric"` thresholds of a
-  `clm()`. Nagelkerke's n is the sum of the weights.
+  theta, which lowers the values. For `polr()`, `clm()`, and
+  `multinom()`, it keeps the offset, and the `"equidistant"` or
+  `"symmetric"` thresholds of a `clm()`. Nagelkerke's n is the sum of
+  the weights.
+
+* A `multinom()` model fitted on a matrix of counts shows the
+  pseudo-R-squared of the same counts given as weights, and its note
+  names the reference outcome. Its McFadden R-squared was negative:
+  -5.95 for `MASS::housing`, where it is 0.04. A model fitted with
+  `censored = TRUE` takes the null model of its candidate outcomes.
 
 * A beta, ordered beta, beta-binomial, or Conway-Maxwell binomial
   `glmmTMB()` mixed model no longer reports the Nakagawa R2, which was
@@ -134,13 +148,17 @@ effects.
   maximize: its AIC and its McFadden and Nagelkerke R-squared rows are
   gone. Tjur's R-squared is on request, and `nested = TRUE` is refused.
 
+* An `rlm()` model has no AIC or BIC, which it showed on request: an
+  M-estimator maximizes no likelihood. The tokens are refused for it,
+  and its cell stays empty beside other models.
+
 * A row of zero weight is not an observation of the model, and the table
   is that of the model fitted without these rows. This changes n and
   the number of groups or clusters (`multinom()`, `glmer()`, glmmTMB,
-  `geeglm()`, rms `Glm()`), the RMSE of `lm()` and `glm()` fits, the BIC
-  of `glm()`, `glm.nb()`, `glmer()`, and glmmTMB fits, the adjusted
-  R-squared of `ivreg()`, and the Nakagawa R2 of `glmer()` and glmmTMB
-  fits.
+  `geeglm()`, rms `Glm()`, `selection()` by maximum likelihood), the
+  RMSE of `lm()` and `glm()` fits, the BIC of `glm()`, `glm.nb()`,
+  `glmer()`, glmmTMB, and `selection()` fits, the adjusted R-squared of
+  `ivreg()`, and the Nakagawa R2 of `glmer()` and glmmTMB fits.
 
 * The QIC and QICu of a `geeglm()` model are computed with its weights,
   and with the quasi-likelihood of its family for a Gamma model. They
@@ -151,9 +169,22 @@ effects.
 * `table_regression()` now refuses:
   * Fits it tabulated as another model: `clogit()`, multi-state
     `coxph()`, `coxph()` with `pspline()` or a non-sparse `frailty()`,
-    `svysurvreg()`, `nlme()`, `gnls()`, the `lme` part of `gamm()`, a
-    tobit-5 `selection()`, `brglm2::bracl()`, a bias-reduced
-    `brglm2::brnb()`, `MASS::glmmPQL()`, `robustbase::nlrob()`.
+    `survreg()` with `pspline()`, `svysurvreg()`, `nlme()`, `gnls()`,
+    the `lme` part of `gamm()`, a tobit-5 `selection()`,
+    `brglm2::bracl()`, a bias-reduced `brglm2::brnb()`,
+    `MASS::glmmPQL()`, `robustbase::nlrob()`, `lm.beta::lm.beta()`,
+    `lmPerm::lmp()`, `segmented::segmented()`, `brglm::brglm()`,
+    `arm::bayesglm()`, `gnm::gnm()`, `gam::gam()`, `scam::scam()`,
+    `mfp::mfp()`, and `survey::svyivreg()`.
+  * Any other model whose class comes before a supported class and
+    that spicy has not checked: it was tabulated as that class. A class
+    you added yourself is removed first:
+    `class(fit) <- setdiff(class(fit), "myclass")`.
+  * A `multinom()` model whose standard errors nnet computes on other
+    data or other contrasts than those of the fit: data sorted or
+    changed since the fit, or a `contrasts` argument. They were wrong
+    without a message, twice too large for a sum-coded factor of two
+    levels. A model fitted with `Hess = TRUE` keeps its own.
   * brms models with an ordinal, categorical, multinomial, or
     compositional family.
   * The AME of a REML `glmmTMB()` model, of an IV `feols()` model
@@ -169,18 +200,21 @@ effects.
   * `vcov = "CR1"` for negative-binomial `zeroinfl()` and `hurdle()`
     models, a cluster-robust type for an `lme()` model with contrasts of
     its own, and a single cluster.
+  * `vcov = "HC2"` to `"HC5"` when an observation has a leverage of 1:
+    these standard errors are not defined, and the cells showed dashes.
   * With rows of zero weight, a model whose estimates, statistics, or
     standard errors count these rows: `rq()`, `ols()`, `lrm()`,
-    `mlogit()`, `lmer()`, `gam()`, `bam()`, `selection()`, `rlm()` under
-    `wt.method = "inv.var"`, `geeglm()` outside the independence
-    correlation, and `glmer()` outside the binomial and Poisson
-    families (a Gamma or inverse Gaussian model passes while every
-    group keeps a row of positive weight). Also the HC types for an
-    `lm()` or `glm()`, and a cluster-robust type for a `glm()` or
+    `mlogit()`, `lmer()`, `gam()`, `bam()`, a two-step `selection()`,
+    `rlm()` under `wt.method = "inv.var"`, `geeglm()` outside the
+    independence correlation, and `glmer()` outside the binomial and
+    Poisson families (a Gamma or inverse Gaussian model passes while
+    every group keeps a row of positive weight). Also the HC types for
+    an `lm()` or `glm()`, and a cluster-robust type for a `glm()` or
     `glm.nb()`. Drop these rows and refit.
   * A weighted negative-binomial `zeroinfl()`, `glmer()`, or
     `glmer.nb()` model, whose estimates are not those of the weighted
-    model: fit it with `glmmTMB()`. A weighted `rlm()` model whose
+    model: fit it with `glmmTMB()`. A weighted `treatReg()` model,
+    which ignores its weights. A weighted `rlm()` model whose
     `wt.method` is abbreviated or passed by a variable: write it in
     full in the call.
   * A token that no model can fill: `show_fit_stats = "icc"` without a
@@ -302,6 +336,8 @@ effects.
 * The note of an `rlm()` model names its psi function, and the title of
   `rlm(method = "MM")` says "MM-estimator", where it said "M-estimator".
 
+* The note of `standardized = "basic"` no longer names SPSS and Stata.
+
 * In French, the titles and the note of `table_regression_uv()` say
   "univariée" and "univarié", where they said "univariable".
 
@@ -356,8 +392,10 @@ effects.
   the table shows it.
 
 * In French, a semicolon separates a statistic from the p-value or the
-  interval that follows it, "χ²(1) = 0,2 ; p = 0,659", and the note
-  writes the horizon of an RMST with the decimal comma.
+  interval that follows it, "χ²(1) = 0,2 ; p = 0,659". The note and
+  the header of the RMST and risk-difference columns write the horizon
+  with the decimal mark, "dRMST (365,25)". The column names of
+  `as.data.frame()` keep the point.
 
 ### Rich outputs
 
@@ -494,7 +532,8 @@ output may still change.
   are those of the fit, by profile penalized likelihood unless
   `pl = FALSE`, and the `"partial_chi2"` of a `logistf()` fit is the
   penalized likelihood-ratio test of each term. `logistf()` and `flac()`
-  fits have an AME.
+  fits have an AME. A `subset` in the call, which logistf ignores,
+  raises a warning.
 
 * The title and note of a `glm()` fitted with
   `method = brglm2::brglmFit` name its bias reduction, and its
@@ -512,13 +551,18 @@ output may still change.
   differences, and between, with instruments in a two-part formula. The
   cluster-robust variances cluster on the individual by default, and
   the note names a regressor the model dropped because it does not vary
-  within an individual. `show_fit_stats` gains `"between_r2"` and
-  `"overall_r2"`.
+  within an individual. A pooled model takes `weights`, as does a
+  fixed-effects model whose weights do not vary within an individual.
+  `show_fit_stats` gains `"between_r2"` and `"overall_r2"`.
 
 * `table_regression()` supports the robust estimators
   `robustbase::lmrob()` and `robustbase::glmrob()`. The note names the
   estimator, and `show_fit_stats` gains `"r2_robust"`,
   `"adj_r2_robust"`, and `"n_outliers"` for an `lmrob()` model.
+
+* `table_regression()` supports the multinomial logit models of
+  `mclogit::mblogit()` without random effects, with the table of
+  `nnet::multinom()`.
 
 * `table_regression()` gains `partial_type`: `"III"` tests each term
   with every other term in the model, interactions included. The default
@@ -838,9 +882,8 @@ output may still change.
   `glmmTMB()` model is computed, where its row was dropped with a
   warning.
 
-* A model of the mclogit package is refused by name, where it stopped
-  on an R error. The message for `mblogit()` points to
-  `nnet::multinom()`.
+* `mclogit::mclogit()` models, and `mblogit()` models with random
+  effects, are refused by name, where they stopped on an R error.
 
 * A `labels` key for an interaction that matches no row warns, where it
   was ignored.
@@ -912,6 +955,9 @@ output may still change.
     weighted by the trials whatever the glmmTMB version.
   * A weighted `ols()` or `Glm()` model with missing values: the AME are
     weighted.
+  * A model that has no AME leaves its AME cells empty with one warning
+    per table, which gives the reason. A `coxph()` or `mlogit()` model
+    left them empty without a message.
 
 * fixest models:
   * The AME sit on the rows of their coefficients, one per level of a
@@ -928,6 +974,13 @@ output may still change.
   * The AME of a model fitted with `subset`, or with rows of zero
     weight, are averaged over the rows of the fit. They ran over every
     row of the data.
+  * The McFadden R-squared of a Poisson, binomial, or negative-binomial
+    model with weights or an offset is that of its `glm()` twin. Its
+    null model left out the offset and the weights, and the value could
+    be negative.
+  * `femlm()` and `fenegbin()` models called with `weights` are refused:
+    fixest ignores the weights. A weighted `femlm()` stopped on an R
+    error.
 
 * The fit statistics of `lrm()`, `Glm()`, and `cph()` models are those
   of their `glm()`, `polr()`, or `coxph()` twins.
@@ -961,11 +1014,16 @@ output may still change.
   coefficients came from the rows that passed it, without a warning.
 
 * `standardized = "refit"` gives the standardized coefficients of a
-  mixed model fitted with `weights`, an `offset` argument, or a `subset`
-  on a variable outside the model. They were left out, with a warning
-  about function calls in the formula. For an offset written in the
-  formula, the warning now says to give it through the `offset`
-  argument.
+  mixed model fitted with `weights`, an offset, or a `subset` on a
+  variable outside the model. They were left out, with a warning about
+  function calls in the formula. An `lm()` or `glm()` with an
+  `offset()` in its formula is refitted too, where it fell back to
+  `"posthoc"`.
+
+* `standardized = "refit"` keeps the random terms of a mixed model as
+  they were fitted: in `(0 + x | g)` or `(x || g)`, the covariate is
+  divided by its standard deviation without being centred. Centring it
+  changed the model and its coefficients.
 
 * `standardized = "refit"` keeps the variance and correlation structure
   of an `lme()` model. The covariate of `varPower()`, `varConstPower()`,
@@ -980,6 +1038,12 @@ output may still change.
   `glm.nb()`, or rstanarm model are taken on the rows of positive
   weight, and the coefficients are those of the model fitted without
   these rows.
+
+* The standardized coefficients of a weighted model use weighted
+  standard deviations, for every `standardized` method, and `"refit"`
+  weighted means. They were unweighted. The prior weights of a binomial
+  `glm()`, `glmer()`, or glmmTMB model count trials, and a grouped
+  model gives the standardized coefficients of its 0/1 rows.
 
 * `standardized` works for a weighted Gaussian brms model
   (`y | weights(w)`). It was refused.
@@ -1159,6 +1223,38 @@ output may still change.
   message named a wrong length of `cluster`. A `cluster` vector given
   with a `svyolr()` model is ignored with a warning, as for the other
   survey-design fits.
+
+* A `polr()` model fitted without `Hess = TRUE` takes its standard
+  errors on the model frame it keeps. They came from a refit on the
+  data of the call, read again: rows dropped or a variable recoded
+  since the fit changed them without a message, by 45 % in one case. A
+  model fitted inside a function, read from a file or with an aliased
+  predictor stopped on an R error. One fitted with `model = FALSE` and
+  without `Hess = TRUE` is refused.
+
+* The cluster-robust variance of a weighted `multinom()` model counts
+  its weights. It ignored them: a standard error read 0.028 where the
+  expanded data give 0.067.
+
+* A `cluster` column that is not in the model is read in the data of
+  the call for an `lmer()` model. It was refused as an unknown variable.
+
+* A cluster-robust `vcov` for a `multinom()` model fitted on a matrix
+  of counts or for an `lme()` model fitted with `keep.data = FALSE`, a
+  `multinom()` model fitted with `summ`, and a `zeroinfl()` or
+  `hurdle()` model fitted with `model = FALSE` are refused with the
+  cause and the call to refit. They stopped on R errors.
+
+* A two-step `selection()` or `heckit()` model called with `subset`
+  raises a warning (`spicy_ignored_subset`): sampleSelection fits it on
+  every row. The table gave no sign of it.
+
+* The note of a weighted `mlogit()` model says that the weights are
+  scaled to a mean of 1 and, when they vary, that the standard errors
+  are approximate.
+
+* R's warning on the rows of zero weight of a quasi `glm()` comes once
+  per table. It came two to four times.
 
 * `table_regression()` gives a clear error for `mlm`, `aov()`, `Rq()`,
   `Gls()`, `psm()`, `lrm.fit()`, and `stan_polr()` fits, mgcv models
