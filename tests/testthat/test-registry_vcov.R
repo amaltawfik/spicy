@@ -14,6 +14,10 @@ vc_refused <- list(
     vcov = c("CR2", "CR3"),
     why = "clubSandwich misses the first stage of an instrumented plm fit"
   ),
+  plm_weighted = list(
+    vcov = c("CR0", "CR1", "CR2", "CR3"),
+    why = "clubSandwich reads a weighted within plm fit without its weights"
+  ),
   glmmTMB_reml = list(
     vcov = c("CR0", "CR1"),
     why = "glmmTMB's sandwich is defined for maximum-likelihood fits only"

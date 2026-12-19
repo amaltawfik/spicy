@@ -240,14 +240,32 @@
 #'     the gaps.
 #'   \item The AME uses the variance matrix of the table, and is refused
 #'     for a model with instruments.
+#'   \item Weights (`weights =`): a pooled model is the weighted `lm()`,
+#'     with its R-squared and adjusted R-squared. A within model is the
+#'     weighted fixed-effects model when its weights do not vary within
+#'     an individual (within a period for time effects, across the rows
+#'     for two-way effects), with the R-squared and the within R-squared
+#'     of the weighted model with the effects as dummies, fixest's `r2`
+#'     and `wr2`. `"between_r2"` and `"overall_r2"` have no reference
+#'     under weights and stay empty. The cluster-robust variances are the
+#'     weighted ones: `"CR0"` to `"CR3"` and `"CR1S"` of a pooled model are
+#'     those of the weighted `lm()`; a within model takes `"CR1S"` alone,
+#'     fixest's (clubSandwich, which gives the Satterthwaite df of
+#'     `"CR0"` and `"CR1"` and the adjustment of `"CR2"` and `"CR3"`,
+#'     reads a panel model without its weights). The AME averages with the
+#'     weights. Refused: rows of weight 0, which plm counts in n and in the
+#'     residual df; a within model whose weights vary within its groups
+#'     (plm removes the unweighted means: fit `fixest::feols(weights = )`);
+#'     weighted between, first-difference and random-effects models.
 #' }
 #' Refused, each by name: `"HC0"`-`"HC5"` (the heteroskedasticity-robust
 #' variance of a panel is the cluster-robust variance by individual;
 #' use `"CR1S"`), `"bootstrap"` and `"jackknife"`, any robust variance of
 #' a between model or of a model with random individual and time
 #' effects, `"CR2"` and `"CR3"` and clusters other than the index for a
-#' model with instruments, clustering on two variables, `re_test`,
-#' `re_ci = "profile"`, `standardized`, `nested = TRUE`, weighted fits,
+#' model with instruments, `"CR0"` to `"CR3"` for a weighted within
+#' model, clustering on two variables, `re_test`, `re_ci = "profile"`,
+#' `standardized`, `nested = TRUE`, the weighted fits above,
 #' Hausman-Taylor models, `plm::pldv()`, nested effects, three-part
 #' formulas, and the other estimators of plm (`pgmm()`, `pvcm()`,
 #' `pggls()`, `pcce()`, `pmg()`).

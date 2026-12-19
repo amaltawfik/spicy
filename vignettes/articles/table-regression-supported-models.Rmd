@@ -293,7 +293,10 @@ adds the residual standard error of `lm_robust()`, `iv_robust()` and
 (pooled, within, random effects, first differences, between, with or
 without instruments): the table counts the individuals and periods
 under `n`, reports the R-squared Stata prints for each estimator, and
-clusters a cluster-robust variance on the individuals by default. See
+clusters a cluster-robust variance on the individuals by default.
+Pooled and within fits can be weighted, a within fit when its weights
+do not vary within an individual (cluster-robust variance: CR1S only
+for a weighted within fit). See
 [*Robust, IV, quantile and panel regression tables*](table-regression-robust.html).
 
 **Mixed effects.** `lmer` (z for a `lme4::lmer()` fit, Satterthwaite

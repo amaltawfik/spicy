@@ -167,15 +167,128 @@
       )
     }
   }
-  if (!is.null(fit$weights)) {
+  .plm_weights_refusal(fit, stop_scope)
+  invisible(NULL)
+}
+
+
+# ---- Weights --------------------------------------------------------------
+
+# The weights of a fit weighted by `plm(weights = )`, on the rows it used
+# (fit$weights follows model.frame(fit)); NULL without weights or when
+# they are all 1. plm multiplies the rows of its transformed model by
+# sqrt(w) and runs least squares on them: residuals(fit) holds
+# sqrt(w) e, model.matrix(fit) the unweighted transformed design.
+.plm_weights <- function(fit) {
+  w <- fit$weights
+  if (.has_real_weights(w)) as.numeric(w)
+}
+
+# The weighted plm fits the table refuses (dev/decisions/
+# 2026-12-18-plm-pondere.md). Measured with plm 2.6-7: a pooling fit is
+# the weighted lm; a within fit is the weighted fixed-effects model when
+# the weights do not vary within the groups of its effect, because plm
+# removes the unweighted group means before weighting. Refused: rows of
+# weight 0, which plm counts in n and in the residual df; a within fit
+# whose weights vary within a group; a between or first-difference fit,
+# whose transformed rows are not those of the weights; a random-effects
+# fit, whose variance components ignore the weights. plm stops on a
+# weighted instrumented fit.
+.plm_weights_refusal <- function(fit, stop_scope) {
+  w <- .plm_weights(fit)
+  if (is.null(w)) {
+    return(invisible(NULL))
+  }
+  .refuse_zero_weights(
+    .zw_count(w),
+    "A weighted `plm` fit with zero weights is not supported.",
+    paste0(
+      "the fit counts them in its n and its residual df: its standard ",
+      "errors are not those of the model without these rows"
+    )
+  )
+  model <- .plm_model(fit)
+  # plm 2.6-7 multiplies the rows of the transformed model by the weights
+  # of the rows of the data: a between or first-difference model has
+  # fewer rows, and plm stops, except for a between model with one row
+  # per individual.
+  if (model %in% c("between", "fd")) {
     stop_scope(
-      "Weighted panel models (`plm(weights = )`) are not supported by `table_regression()` yet.",
+      "Weighted between and first-difference panel models are not supported by `table_regression()`.",
+      "x" = paste0(
+        "plm applies the weights of the rows of the data to the rows of the ",
+        "transformed model (the means of the individuals, or the ",
+        "differences), which are other rows."
+      ),
       "i" = paste0(
-        "Their cluster-robust variances, R-squared and average marginal ",
-        "effects are not validated with weights. Fit the model without ",
-        "weights, or with `fixest::feols(weights = )`."
+        "Fit the model without weights. To weight the first differences, ",
+        "fit a pooling model of the differences: `plm(diff(y) ~ diff(x), ",
+        "data, model = \"pooling\", weights = w)`."
       )
     )
+  }
+  if (identical(model, "random")) {
+    stop_scope(
+      "Weighted random-effects panel models are not supported by `table_regression()`.",
+      "x" = paste0(
+        "plm computes the variance components without the weights, and the ",
+        "standard errors of the weighted fit are not those of a weighted ",
+        "model."
+      ),
+      "i" = paste0(
+        "Fit the model without weights, or a weighted pooling or within ",
+        "model (`model = \"pooling\"` or `\"within\"`)."
+      )
+    )
+  }
+  if (identical(model, "within")) {
+    idx <- .plm_index(fit)
+    nm <- names(idx)
+    effect <- .plm_effect(fit)
+    if (identical(effect, "twoways")) {
+      if (any(w != w[1L])) {
+        stop_scope(
+          "A weighted two-way within panel model whose weights vary is not supported by `table_regression()`.",
+          "x" = paste0(
+            "plm removes the individual and time means without the weights, ",
+            "then weights the rows: unless every row has the same weight, ",
+            "the estimates are not those of the weighted fixed-effects model."
+          ),
+          "i" = sprintf(
+            "Fit the model with `fixest::feols(y ~ x | %s + %s, data, weights = ~w)`, which takes weighted means.",
+            nm[1L],
+            nm[2L]
+          )
+        )
+      }
+    } else {
+      g <- if (identical(effect, "time")) nm[2L] else nm[1L]
+      varies <- tapply(w, droplevels(idx[[g]]), function(z) any(z != z[1L]))
+      if (any(varies)) {
+        stop_scope(
+          sprintf(
+            "A weighted within panel model whose weights vary within `%s` is not supported by `table_regression()`.",
+            g
+          ),
+          "x" = sprintf(
+            paste0(
+              "The weights vary within %d of the %d `%s` units: plm removes ",
+              "the `%s` means without the weights, then weights the rows, ",
+              "and the estimates are not those of the weighted fixed-effects ",
+              "model."
+            ),
+            sum(varies),
+            length(varies),
+            g,
+            g
+          ),
+          "i" = sprintf(
+            "Fit the model with `fixest::feols(y ~ x | %s, data, weights = ~w)`, which takes weighted means.",
+            g
+          )
+        )
+      }
+    }
   }
   invisible(NULL)
 }
@@ -940,6 +1053,26 @@ as_regression_frame.plm <- function(
       "i" = "Use \"CR0\", \"CR1\" or \"CR1S\"."
     )
   }
+  # A weighted within fit: CR1S (t on G - 1) is the weighted Arellano
+  # sandwich, equal to fixest's; the others take their df or their
+  # adjustment from clubSandwich, which reads a plm fit without its
+  # weights (dev/decisions/2026-12-18-plm-pondere.md).
+  if (
+    !is.null(.plm_weights(fit)) &&
+      identical(model, "within") &&
+      type %in% c("CR0", "CR1", "CR2", "CR3")
+  ) {
+    refuse(
+      "i" = paste0(
+        "For a weighted within model, the Satterthwaite df of CR0 and CR1 ",
+        "and the adjustment of CR2 and CR3 would come from clubSandwich, ",
+        "which reads a panel model without its weights; on the model with ",
+        "the effects as dummies, CR2 is another number and CR3 cannot be ",
+        "computed."
+      ),
+      "i" = "Use `vcov = \"CR1S\"`, tested on t(G - 1)."
+    )
+  }
   invisible(NULL)
 }
 
@@ -987,13 +1120,14 @@ as_regression_frame.plm <- function(
   attr(V0, "cluster") <- NULL
   is_t <- model %in% c("pooling", "within", "fd") && !iv
   club <- NULL
+  club_fit <- .plm_club_fit(fit)
   if (
     !iv &&
       (type %in%
         c("CR2", "CR3") ||
         (is_t && !identical(type, "CR1S") && !.df_in_force()))
   ) {
-    club <- .plm_club_vcov(fit, type, spec, V0)
+    club <- .plm_club_vcov(club_fit, type, spec, V0)
   }
   V <- switch(
     type,
@@ -1012,12 +1146,16 @@ as_regression_frame.plm <- function(
     df[] <- G - 1
   } else if (is_t && !.df_in_force()) {
     ct <- tryCatch(
-      clubSandwich::coef_test(fit, vcov = club, test = "Satterthwaite"),
+      clubSandwich::coef_test(club_fit, vcov = club, test = "Satterthwaite"),
       error = function(e) {
         .abort_vcov_failed(type, e, "clubSandwich::coef_test()") # nocov
       }
     )
     keys <- as.character(ct$Coef)
+    if (!identical(club_fit, fit)) {
+      # The coefficients of the weighted lm, in the order of the fit's.
+      keys <- nm[match(keys, names(stats::coef(club_fit)))]
+    }
     df[keys[keys %in% nm]] <- ct$df_Satt[keys %in% nm]
     satt <- TRUE
   } else if (is_t) {
@@ -1041,6 +1179,13 @@ as_regression_frame.plm <- function(
 .plm_arellano <- function(fit, sw) {
   X <- stats::model.matrix(fit)
   X <- X[, names(stats::coef(fit)), drop = FALSE]
+  # A weighted fit: plm's residuals are sqrt(w) e, its model matrix is
+  # unweighted. sqrt(w) X gives the weighted sandwich, equal to
+  # sandwich::vcovCL() of the weighted lm and to fixest's.
+  w <- .plm_weights(fit)
+  if (!is.null(w)) {
+    X <- X * sqrt(w)
+  }
   u <- as.numeric(stats::residuals(fit))
   bread <- solve(crossprod(X))
   meat <- crossprod(rowsum(X * u, as.character(sw), reorder = FALSE))
@@ -1134,6 +1279,21 @@ as_regression_frame.plm <- function(
   invisible(NULL)
 }
 
+# The object clubSandwich computes on: the fit, or for a weighted pooling
+# fit the lm of its rows with its weights, which it equals
+# (dev/decisions/2026-12-18-plm-pondere.md). clubSandwich reads a plm fit
+# without its weights (CR0 off by 37 % on Grunfeld, clubSandwich 0.7.1).
+# A weighted within fit takes CR1S alone (.plm_refuse_vcov()).
+.plm_club_fit <- function(fit) {
+  w <- .plm_weights(fit)
+  if (is.null(w)) {
+    return(fit)
+  }
+  X <- stats::model.matrix(fit)[, names(stats::coef(fit)), drop = FALSE]
+  y <- as.numeric(plm::pmodel.response(fit))
+  stats::lm(y ~ 0 + X, weights = w)
+}
+
 # clubSandwich's matrix of `type` (its object, which coef_test() reads for
 # Satterthwaite's df). An index cluster is passed by name. Another one is
 # passed as the vector on the rows of the data, which clubSandwich aligns
@@ -1146,12 +1306,12 @@ as_regression_frame.plm <- function(
     sprintf("`vcov = \"%s\"`", type),
     class = "spicy_invalid_input"
   )
-  cl_arg <- switch(
-    spec$kind,
-    individual = "individual",
-    time = "time",
-    spec$full
-  )
+  cl_arg <- if (inherits(fit, "plm")) {
+    switch(spec$kind, individual = "individual", time = "time", spec$full)
+  } else {
+    # The weighted lm of a pooling fit (.plm_club_fit()): on its rows.
+    spec$rows
+  }
   if (is.null(cl_arg)) {
     .plm_abort_club_alignment(type)
   }
@@ -1264,7 +1424,16 @@ build_panel_footer_block_from_frames <- function(frames) {
       }
     )
   }
-  if (random) "note_vcov_classical_fgls" else "note_vcov_classical_lm"
+  if (random) {
+    return("note_vcov_classical_fgls")
+  }
+  # A weighted pooling or within fit is weighted least squares, as a
+  # weighted lm (constant weights leave it OLS).
+  if (identical(.weights_kind_from_fit(fit), "none")) {
+    "note_vcov_classical_lm"
+  } else {
+    "note_vcov_classical_wls"
+  }
 }
 
 # The index variables whose groups the table counts (D7): those of the
@@ -1342,7 +1511,7 @@ build_panel_footer_block_from_frames <- function(frames) {
     dv_label = .extract_dv_label(fit, .fit_dv(fit)),
     n_obs = n_obs,
     n_groups = n_groups,
-    weights_kind = "none",
+    weights_kind = .weights_kind_from_fit(fit),
     random_effects = if (random) {
       .plm_random_effects(fit)
     } else {
@@ -1463,7 +1632,35 @@ build_panel_footer_block_from_frames <- function(frames) {
   r2 <- NA_real_
   adj <- NA_real_
   within <- triple$within
-  if (!iv) {
+  w <- .plm_weights(fit)
+  if (!is.null(w)) {
+    # A weighted fit, pooling or within (.plm_weights_refusal()): plm's
+    # R-squared ignore the weights. r2 and adj_r2 are those of
+    # summary(lm(weights = )), within_r2 the within R-squared of the
+    # weighted dummy-variable fit (fixest's `wr2`); u is sqrt(w) e. Stata's
+    # between and overall R-squared have no reference under weights.
+    y <- as.numeric(plm::pmodel.response(fit, model = "pooling"))
+    rss <- sum(u^2)
+    const <- identical(model, "within") ||
+      "(Intercept)" %in% names(stats::coef(fit))
+    tss <- if (const) {
+      sum(w * (y - stats::weighted.mean(y, w))^2)
+    } else {
+      sum(w * y^2)
+    }
+    r2 <- 1 - rss / tss
+    if (identical(model, "pooling")) {
+      adj <- 1 - (1 - r2) * (length(y) - const) / stats::df.residual(fit)
+      within <- NA_real_
+    } else {
+      # The weights do not vary within a group of the effect: the
+      # unweighted means plm removes are the weighted ones.
+      yw <- as.numeric(plm::pmodel.response(fit))
+      within <- 1 - rss / sum(w * yw^2)
+    }
+    triple$between <- NA_real_
+    triple$overall <- NA_real_
+  } else if (!iv) {
     if (model %in% c("pooling", "fd", "between")) {
       r2 <- rsq
       adj <- adjrsq
@@ -1502,18 +1699,23 @@ build_panel_footer_block_from_frames <- function(frames) {
       if (!model %in% c("within", "random", "between")) {
         return(character())
       }
+      # Under weights, Stata's between and overall R-squared stay empty
+      # (.plm_fit_stats()).
+      w <- !is.null(.plm_weights(m))
       c(
-        "overall_r2",
+        if (!w) "overall_r2",
         if (!.plm_is_iv(m)) "within_r2",
-        "between_r2"
+        if (!w) "between_r2"
       )
     })
   )
   if (length(shown) == 0L) {
     return("")
   }
-  # Two or three tokens: the overall and between R-squared at least.
   toks <- sprintf("`\"%s\"`", shown)
+  if (length(toks) == 1L) {
+    return(paste0(" Use ", toks, "."))
+  }
   paste0(
     " Use ",
     paste(toks[-length(toks)], collapse = ", "),

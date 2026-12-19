@@ -46,7 +46,7 @@ models are listed below.
    \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
    \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
-   \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit) \cr
+   \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
 }
 
 
@@ -271,14 +271,32 @@ model on a panel with gaps in time is said to difference across
 the gaps.
 \item The AME uses the variance matrix of the table, and is refused
 for a model with instruments.
+\item Weights (\verb{weights =}): a pooled model is the weighted \code{lm()},
+with its R-squared and adjusted R-squared. A within model is the
+weighted fixed-effects model when its weights do not vary within
+an individual (within a period for time effects, across the rows
+for two-way effects), with the R-squared and the within R-squared
+of the weighted model with the effects as dummies, fixest's \code{r2}
+and \code{wr2}. \code{"between_r2"} and \code{"overall_r2"} have no reference
+under weights and stay empty. The cluster-robust variances are the
+weighted ones: \code{"CR0"} to \code{"CR3"} and \code{"CR1S"} of a pooled model are
+those of the weighted \code{lm()}; a within model takes \code{"CR1S"} alone,
+fixest's (clubSandwich, which gives the Satterthwaite df of
+\code{"CR0"} and \code{"CR1"} and the adjustment of \code{"CR2"} and \code{"CR3"},
+reads a panel model without its weights). The AME averages with the
+weights. Refused: rows of weight 0, which plm counts in n and in the
+residual df; a within model whose weights vary within its groups
+(plm removes the unweighted means: fit \code{fixest::feols(weights = )});
+weighted between, first-difference and random-effects models.
 }
 Refused, each by name: \code{"HC0"}-\code{"HC5"} (the heteroskedasticity-robust
 variance of a panel is the cluster-robust variance by individual;
 use \code{"CR1S"}), \code{"bootstrap"} and \code{"jackknife"}, any robust variance of
 a between model or of a model with random individual and time
 effects, \code{"CR2"} and \code{"CR3"} and clusters other than the index for a
-model with instruments, clustering on two variables, \code{re_test},
-\code{re_ci = "profile"}, \code{standardized}, \code{nested = TRUE}, weighted fits,
+model with instruments, \code{"CR0"} to \code{"CR3"} for a weighted within
+model, clustering on two variables, \code{re_test}, \code{re_ci = "profile"},
+\code{standardized}, \code{nested = TRUE}, the weighted fits above,
 Hausman-Taylor models, \code{plm::pldv()}, nested effects, three-part
 formulas, and the other estimators of plm (\code{pgmm()}, \code{pvcm()},
 \code{pggls()}, \code{pcce()}, \code{pmg()}).

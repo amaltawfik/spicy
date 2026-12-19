@@ -23,7 +23,8 @@ nl_refused <- list(
   rms_Glm_logit = "CR0",
   gam_betar = "CR1",
   plm_between = c("CR0", "CR1", "CR2", "CR3", "CR1S"),
-  plm_iv = c("CR2", "CR3")
+  plm_iv = c("CR2", "CR3"),
+  plm_weighted = c("CR0", "CR1", "CR2", "CR3")
 )
 
 # One robust value per family keeps the sweep short: HC1 and HC3 stand for

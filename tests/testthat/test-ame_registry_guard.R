@@ -353,6 +353,7 @@ ag_oracles <- list(
   plm_pooling = ag_identity(~x),
   plm_fd = ag_identity(~x),
   plm_between = ag_identity(~x),
+  plm_weighted = ag_identity(~ x - 1),
   fepois_nofe = function(fit, d, v) ag_link(~x, exp)(fit, d, v),
   lmer = ag_identity(~x, ag_fixef_merMod, ag_vcov_merMod),
   lmer_ml = ag_identity(~x, ag_fixef_merMod, ag_vcov_merMod),

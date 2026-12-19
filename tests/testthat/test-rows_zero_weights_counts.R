@@ -743,13 +743,13 @@
       )
     }
   ),
-  # Every weighted plm is refused, zero weights or not.
+  # plm counts the rows of weight 0 in its n and its residual df.
   list(
     name = "plm",
     case = "spicy",
     pkgs = "plm",
     class = "spicy_unsupported",
-    msg = "Weighted panel models",
+    msg = "A weighted `plm` fit with zero weights is not supported",
     fit = function(d) {
       plm::plm(
         bwt ~ age + lwt,

@@ -224,6 +224,17 @@ if (isNamespaceLoaded("formula.tools")) {
     c(plm = "2.6-6"),
     NULL
   ),
+  # Weights constant within each individual: the weighted within model,
+  # which takes the classical variance and CR1S.
+  plm_weighted = .cf(
+    "plm",
+    function(d) {
+      d$wi <- stats::ave(d$w, d$id)
+      plm::plm(y ~ x, .plm_fixture_data(d), model = "within", weights = wi)
+    },
+    c(plm = "2.6-6"),
+    NULL
+  ),
   lmer = .cf(
     "lmerMod",
     function(d) lme4::lmer(y ~ x + (1 | g), d),

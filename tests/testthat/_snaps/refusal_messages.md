@@ -2864,7 +2864,7 @@
         `ci_method = "boot_percentile"` requires `vcov = "bootstrap"` for every model.
         i Percentile CIs are quantiles of the bootstrap replicates; they reuse the same resamples as the bootstrap SEs (no second resampling pass).
         i Set `vcov = "bootstrap"` (tune with `boot_n`), or drop `ci_method = "boot_percentile"`.
-      Received by 98:
+      Received by 99:
         ci_method = "boot_percentile": bam, betareg, brglm_mean, brglm_ml, clm,
             clm_nominal, clm_scale, clmm, coxph, coxph_cluster, coxph_strata,
             cph, cph_xy, fenegbin, feols, feols_iv, feols_nofe, fepois,
@@ -2877,9 +2877,9 @@
             lm_robust_fe, lm_weighted, lme, lme_contrasts, lmer, lmer_ml, lmrob,
             logistf, logistf_wald, lrm, lrm_ordinal, lrm_robcov, lrm_xy, mlogit,
             mmrm, mmrm_empirical, multinom, nls, ols, ols_xy, plm_between,
-            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_within,
-            polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq, selection,
-            survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
+            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_weighted,
+            plm_within, polr, rlm, rms_Glm, rms_Glm_logit, rms_Glm_xy, rq,
+            selection, survreg, survreg_robust, survreg_strata, svycoxph, svyglm,
             svyglm_binomial, svyglm_quasibinomial, svyolr, tobit, zeroinfl,
             zeroinfl_negbin
       ----
@@ -3136,9 +3136,9 @@
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
         x `plm` has no posterior draws to take a highest-density interval of.
         i Frequentist fits use `ci_method = "wald"` (default), `"profile"`, or `"boot_percentile"`.
-      Received by 7:
+      Received by 8:
         ci_method = "hdi": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_within
+            plm_twoways, plm_weighted, plm_within
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "hdi"` is defined only for Bayesian fits (`stanreg` / `brmsfit`).
@@ -3513,6 +3513,13 @@
       Received by 5:
         ci_method = "profile": plm_fd, plm_pooling, plm_random, plm_twoways,
             plm_within
+      ----
+      error: spicy_invalid_input, spicy_error
+        `ci_method = "profile"` is not available for `plm` fits.
+        x This class has no profile-likelihood interval; its CIs would silently fall back to Wald.
+        i Use `ci_method = "wald"` (default), with the classical variance or another `vcov` this fit takes: "CR1S".
+      Received by 1:
+        ci_method = "profile": plm_weighted
       ----
       error: spicy_invalid_input, spicy_error
         `ci_method = "profile"` is not available for `plm` fits.

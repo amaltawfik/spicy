@@ -559,7 +559,7 @@ test_that("plm: the fits outside the first version are refused by name", {
   G <- .plm_grunfeld()
   expect_error(
     table_regression(plm::plm(inv ~ value + capital, G, weights = capital)),
-    "Weighted panel models",
+    "whose weights vary within `firm`",
     class = "spicy_unsupported"
   )
   expect_error(
@@ -1027,4 +1027,419 @@ test_that("plm: the rows of the fit are not guessed when they cannot be told", {
   # The data cannot be found.
   f$call$data <- quote(.plm_no_such_data)
   expect_null(spicy:::.plm_used_data(f))
+})
+
+
+# ---- 7. Weights (dev/decisions/2026-12-18-plm-pondere.md) ----------------------
+
+# Grunfeld with weights constant within each firm (`wf`), within each
+# year (`wy`), and varying within each firm (`wv`).
+.plm_weighted_data <- function() {
+  G <- .plm_grunfeld()
+  G$wf <- c(1, 3, 2, 1, 2, 3, 1, 1, 2, 3)[G$firm]
+  G$wy <- rep(c(1, 2, 3, 2), length.out = 20)[G$year - 1934]
+  G$wv <- rep(c(1, 3, 2), length.out = nrow(G))
+  G
+}
+
+test_that("plm weighted pooling: the rows and statistics of lm(weights = )", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  G <- .plm_weighted_data()
+  fit <- plm::plm(inv ~ value + capital, G, model = "pooling", weights = wv)
+  ref <- stats::lm(inv ~ value + capital, G, weights = wv)
+  fr <- as_regression_frame(fit)
+  b <- .plm_b_rows(fr)
+  sm <- summary(ref)
+  expect_equal(b$estimate, unname(stats::coef(ref)), tolerance = 1e-10)
+  expect_equal(b$std_error, unname(sm$coefficients[, 2L]), tolerance = 1e-10)
+  expect_equal(b$p_value, unname(sm$coefficients[, 4L]), tolerance = 1e-10)
+  expect_equal(unique(b$df), stats::df.residual(ref))
+  # plm's own R-squared ignores the weights: 0.812204. summary(lm) gives
+  # 0.812946141657 (plm 2.6-7, R 4.6.2).
+  st <- fr$info$fit_stats
+  expect_equal(st$r_squared, sm$r.squared, tolerance = 1e-10)
+  expect_equal(st$r_squared, 0.812946141657, tolerance = 1e-9)
+  expect_equal(st$adj_r_squared, sm$adj.r.squared, tolerance = 1e-10)
+  expect_equal(st$sigma, sm$sigma, tolerance = 1e-10)
+  expect_true(is.na(st$within_r2))
+  expect_identical(fr$info$n_obs, 200L)
+  expect_identical(fr$info$weights_kind, "case")
+  out <- paste(capture.output(print(table_regression(fit))), collapse = "\n")
+  expect_match(out, "Weights: wv.", fixed = TRUE)
+  expect_match(out, "classical (WLS)", fixed = TRUE)
+})
+
+test_that("plm weighted pooling: another panel, a subset and missing weights", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  e <- new.env()
+  utils::data("Produc", package = "plm", envir = e)
+  P <- e$Produc
+  P$w <- (P$year %% 3 + 1) * (1 + P$unemp / 10)
+  P$w[c(4, 300)] <- NA
+  f <- log(gsp) ~ log(pcap) + log(emp) + unemp
+  fit <- plm::plm(
+    f,
+    P,
+    model = "pooling",
+    weights = w,
+    subset = region != "9",
+    index = c("state", "year")
+  )
+  ref <- stats::lm(f, P, weights = w, subset = region != "9")
+  fr <- as_regression_frame(fit)
+  b <- .plm_b_rows(fr)
+  expect_equal(b$estimate, unname(stats::coef(ref)), tolerance = 1e-10)
+  expect_equal(
+    b$std_error,
+    unname(summary(ref)$coefficients[, 2L]),
+    tolerance = 1e-10
+  )
+  expect_identical(fr$info$n_obs, as.integer(stats::nobs(ref)))
+  expect_equal(
+    fr$info$fit_stats$r_squared,
+    summary(ref)$r.squared,
+    tolerance = 1e-10
+  )
+})
+
+test_that("plm weighted within: the weighted fixed-effects model of fixest", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("fixest")
+  G <- .plm_weighted_data()
+  cases <- list(
+    list(effect = "individual", w = "wf", fe = "firm"),
+    list(effect = "time", w = "wy", fe = "year")
+  )
+  for (cs in cases) {
+    G$ww <- G[[cs$w]]
+    fit <- plm::plm(
+      inv ~ value + capital,
+      G,
+      model = "within",
+      effect = cs$effect,
+      weights = ww
+    )
+    ref <- fixest::feols(
+      stats::as.formula(paste("inv ~ value + capital |", cs$fe)),
+      G,
+      weights = ~ww,
+      vcov = "iid"
+    )
+    fr <- as_regression_frame(fit)
+    b <- .plm_b_rows(fr)
+    expect_equal(b$estimate, unname(stats::coef(ref)), tolerance = 1e-10)
+    expect_equal(b$std_error, as.numeric(fixest::se(ref)), tolerance = 1e-10)
+    expect_equal(unique(b$df), stats::df.residual(fit))
+    st <- fr$info$fit_stats
+    expect_equal(st$r_squared, unname(fixest::r2(ref, "r2")), tolerance = 1e-10)
+    expect_equal(
+      st$within_r2,
+      unname(fixest::r2(ref, "wr2")),
+      tolerance = 1e-10
+    )
+    expect_equal(st$sigma, stats::sigma(ref), tolerance = 1e-10)
+    expect_true(is.na(st$between_r2))
+    expect_true(is.na(st$overall_r2))
+  }
+  # Individual effects, weights wf: r2 0.930254011123 and wr2
+  # 0.659390260025 by fixest 0.14.2 (plm's own within R-squared is
+  # 0.766327).
+  G$ww <- G$wf
+  fit <- plm::plm(inv ~ value + capital, G, model = "within", weights = ww)
+  st <- as_regression_frame(fit)$info$fit_stats
+  expect_equal(st$r_squared, 0.930254011123, tolerance = 1e-9)
+  expect_equal(st$within_r2, 0.659390260025, tolerance = 1e-9)
+  expect_error(
+    table_regression(fit, show_fit_stats = "between_r2"),
+    "has no value",
+    class = "spicy_invalid_input"
+  )
+})
+
+test_that("plm weighted within: an unbalanced panel fitted in a function", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  e <- new.env()
+  utils::data("EmplUK", package = "plm", envir = e)
+  E <- e$EmplUK
+  E$w <- E$firm %% 5 + 1
+  E$emp[c(5, 99)] <- NA
+  fit_in <- function(dd) {
+    plm::plm(
+      log(emp) ~ log(wage) + log(capital),
+      dd,
+      model = "within",
+      index = c("firm", "year"),
+      weights = w
+    )
+  }
+  fit <- fit_in(E)
+  ref <- stats::lm(
+    log(emp) ~ log(wage) + log(capital) + factor(firm),
+    E,
+    weights = w
+  )
+  sl <- c("log(wage)", "log(capital)")
+  fr <- as_regression_frame(fit)
+  b <- .plm_b_rows(fr)
+  expect_equal(b$estimate, unname(stats::coef(ref)[sl]), tolerance = 1e-10)
+  expect_equal(
+    b$std_error,
+    unname(summary(ref)$coefficients[sl, 2L]),
+    tolerance = 1e-10
+  )
+  expect_equal(unique(b$df), stats::df.residual(ref))
+  expect_identical(fr$info$n_obs, 1029L)
+  expect_equal(
+    fr$info$fit_stats$r_squared,
+    summary(ref)$r.squared,
+    tolerance = 1e-10
+  )
+  expect_identical(unname(fr$info$n_groups), 140L)
+})
+
+test_that("plm weighted: weights all equal leave a two-way within fit unweighted", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  G <- .plm_weighted_data()
+  G$w2 <- 2
+  fw <- plm::plm(inv ~ value + capital, G, effect = "twoways", weights = w2)
+  f0 <- plm::plm(inv ~ value + capital, G, effect = "twoways")
+  a <- as_regression_frame(fw)
+  b <- as_regression_frame(f0)
+  expect_equal(a$coefs$estimate, b$coefs$estimate, tolerance = 1e-10)
+  expect_equal(a$coefs$std_error, b$coefs$std_error, tolerance = 1e-10)
+  expect_equal(
+    a$info$fit_stats$r_squared,
+    b$info$fit_stats$r_squared,
+    tolerance = 1e-10
+  )
+  expect_equal(
+    a$info$fit_stats$within_r2,
+    b$info$fit_stats$within_r2,
+    tolerance = 1e-10
+  )
+  expect_identical(a$info$weights_kind, "none")
+  expect_identical(a$info$vcov_label, b$info$vcov_label)
+})
+
+test_that("plm weighted within: the AME averages with the weights", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("marginaleffects")
+  G <- .plm_weighted_data()
+  fit <- plm::plm(inv ~ value * capital, G, model = "within", weights = wf)
+  cf <- as_regression_frame(fit, show_columns = c("b", "ame"))$coefs
+  ame <- cf$estimate[cf$estimate_type == "ame" & cf$term == "value"]
+  # By hand: b_value + b_int * capital, averaged with the weights
+  # (measured gap 8e-14). The weighted dummy-variable lm gives
+  # 0.0917793508497 (marginaleffects avg_slopes(wts = wf)); the unweighted
+  # average differs by 1.6 %.
+  b <- stats::coef(fit)
+  slope <- b[["value"]] + b[["value:capital"]] * G$capital
+  expect_equal(ame, stats::weighted.mean(slope, G$wf), tolerance = 1e-6)
+  expect_equal(ame, 0.0917793508497, tolerance = 1e-7)
+})
+
+test_that("plm weighted: the fits without a reference are refused with the cause", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  G <- .plm_weighted_data()
+  # Weights that vary within 3 of the 10 firms.
+  G$w3 <- G$wf
+  G$w3[G$firm %in% c(2, 5, 9) & G$year > 1950] <- 4
+  expect_error(
+    table_regression(plm::plm(inv ~ value + capital, G, weights = w3)),
+    "The weights vary within 3 of the 10 `firm` units",
+    class = "spicy_unsupported"
+  )
+  expect_error(
+    table_regression(plm::plm(
+      inv ~ value + capital,
+      G,
+      effect = "time",
+      weights = wf
+    )),
+    "whose weights vary within `year`",
+    class = "spicy_unsupported"
+  )
+  expect_error(
+    table_regression(plm::plm(
+      inv ~ value + capital,
+      G,
+      effect = "twoways",
+      weights = wf
+    )),
+    "two-way within panel model whose weights vary",
+    class = "spicy_unsupported"
+  )
+  expect_error(
+    table_regression(plm::plm(
+      inv ~ value + capital,
+      G,
+      model = "random",
+      weights = wf
+    )),
+    "variance components without the weights",
+    class = "spicy_unsupported"
+  )
+  # plm fits a weighted between model only with one row per individual
+  # (it stops otherwise): one year of the panel.
+  fb <- plm::plm(
+    inv ~ value + capital,
+    G[G$year == 1935, ],
+    model = "between",
+    weights = wf
+  )
+  expect_error(
+    table_regression(fb),
+    "Weighted between and first-difference panel models",
+    class = "spicy_unsupported"
+  )
+  # Rows of weight 0: plm counts them in n and in the residual df.
+  G$wz <- G$wv
+  G$wz[c(3, 50)] <- 0
+  fz <- plm::plm(inv ~ value + capital, G, model = "pooling", weights = wz)
+  expect_identical(stats::nobs(fz), 200L)
+  expect_error(
+    table_regression(fz),
+    "2 row(s) have a prior weight of 0",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+  # The remedy: the rows of positive weight, refitted.
+  G0 <- G[G$wz > 0, ]
+  f0 <- plm::plm(inv ~ value + capital, G0, model = "pooling", weights = wz)
+  expect_identical(as_regression_frame(f0)$info$n_obs, 198L)
+})
+
+test_that("plm weighted pooling: the cluster-robust variances of the weighted lm", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("fixest")
+  G <- .plm_weighted_data()
+  G$reg <- c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)[G$firm]
+  fit <- plm::plm(inv ~ value + capital, G, model = "pooling", weights = wv)
+  ref <- stats::lm(inv ~ value + capital, G, weights = wv)
+  for (cl in c("firm", "reg")) {
+    for (v in c("CR0", "CR1", "CR2", "CR3")) {
+      b <- .plm_b_rows(as_regression_frame(
+        fit,
+        vcov = v,
+        cluster = stats::as.formula(paste0("~", cl))
+      ))
+      # clubSandwich on the weighted lm of the same rows, called here.
+      ct <- clubSandwich::coef_test(
+        ref,
+        vcov = v,
+        cluster = G[[cl]],
+        test = "Satterthwaite"
+      )
+      expect_equal(b$std_error, ct$SE, tolerance = 1e-8, label = paste(cl, v))
+      expect_equal(b$df, ct$df_Satt, tolerance = 1e-8, label = paste(cl, v))
+    }
+    # CR1S: Stata's factor, fixest's default small-sample correction
+    # (measured gap 1e-14).
+    b <- .plm_b_rows(as_regression_frame(
+      fit,
+      vcov = "CR1S",
+      cluster = stats::as.formula(paste0("~", cl))
+    ))
+    fx <- fixest::feols(
+      inv ~ value + capital,
+      G,
+      weights = ~wv,
+      cluster = stats::as.formula(paste0("~", cl))
+    )
+    expect_equal(b$std_error, as.numeric(fixest::se(fx)), tolerance = 1e-6)
+    expect_equal(unique(b$df), length(unique(G[[cl]])) - 1)
+  }
+})
+
+test_that("plm weighted within: CR1S is fixest's, the other CR are refused", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("fixest")
+  G <- .plm_weighted_data()
+  G$reg <- c(1, 1, 2, 2, 3, 3, 4, 4, 5, 5)[G$firm]
+  fit <- plm::plm(inv ~ value + capital, G, model = "within", weights = wf)
+  for (cl in c("firm", "reg")) {
+    b <- .plm_b_rows(as_regression_frame(
+      fit,
+      vcov = "CR1S",
+      cluster = stats::as.formula(paste0("~", cl))
+    ))
+    # The weighted Arellano sandwich (measured gap with fixest 2e-15).
+    fx <- fixest::feols(
+      inv ~ value + capital | firm,
+      G,
+      weights = ~wf,
+      cluster = stats::as.formula(paste0("~", cl))
+    )
+    expect_equal(b$std_error, as.numeric(fixest::se(fx)), tolerance = 1e-6)
+  }
+  # An unbalanced panel.
+  e <- new.env()
+  utils::data("EmplUK", package = "plm", envir = e)
+  E <- e$EmplUK
+  E$w <- E$firm %% 5 + 1.5
+  fe <- plm::plm(
+    log(emp) ~ log(wage) + log(capital),
+    E,
+    model = "within",
+    index = c("firm", "year"),
+    weights = w
+  )
+  b <- .plm_b_rows(as_regression_frame(fe, vcov = "CR1S"))
+  fx <- fixest::feols(
+    log(emp) ~ log(wage) + log(capital) | firm,
+    E,
+    weights = ~w,
+    cluster = ~firm
+  )
+  expect_equal(b$std_error, as.numeric(fixest::se(fx)), tolerance = 1e-6)
+  out <- paste(
+    capture.output(print(table_regression(fit, vcov = "CR1S"))),
+    collapse = "\n"
+  )
+  expect_match(out, "Weights: wf.", fixed = TRUE)
+  for (v in c("CR0", "CR1", "CR2", "CR3")) {
+    expect_error(
+      table_regression(fit, vcov = v),
+      "For a weighted within model",
+      class = "spicy_unsupported_vcov"
+    )
+  }
+  expect_identical(
+    spicy:::.reg_vcov_values("plm", fit),
+    c("classical", "CR1S")
+  )
+  expect_error(
+    table_regression(fit, vcov = "HC1"),
+    "cluster-robust variance by individual",
+    class = "spicy_unsupported_vcov"
+  )
+})
+
+test_that("plm weighted: a pooled model without constant, and the adj_r2 remedy", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  G <- .plm_weighted_data()
+  fit <- plm::plm(inv ~ 0 + value + capital, G, model = "pooling", weights = wv)
+  sm <- summary(stats::lm(inv ~ 0 + value + capital, G, weights = wv))
+  st <- as_regression_frame(fit)$info$fit_stats
+  expect_equal(st$r_squared, sm$r.squared, tolerance = 1e-10)
+  expect_equal(st$adj_r_squared, sm$adj.r.squared, tolerance = 1e-10)
+  # A weighted within model has within_r2 alone among the panel R-squared.
+  fw <- plm::plm(inv ~ value + capital, G, model = "within", weights = wf)
+  expect_error(
+    table_regression(fw, show_fit_stats = "adj_r2"),
+    "Use `\"within_r2\"`.",
+    fixed = TRUE,
+    class = "spicy_invalid_input"
+  )
 })

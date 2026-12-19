@@ -398,7 +398,8 @@
   fixest = "classical (the fit's own)",
   plm = paste0(
     "classical, CR0-CR3, CR1S (classical only for a between model, ",
-    "no CR2 or CR3 for an IV fit)"
+    "no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted ",
+    "within fit)"
   ),
   lmerMod = "classical, CR0-CR3",
   glmerMod = "classical",
@@ -467,7 +468,15 @@
 # The values of a class cell that some of its fits refuse while keeping
 # the others, as a function of the fit: the parenthesis of the cell.
 .REG_VCOV_FIT_REFUSED <- list(
-  plm = function(fit) if (.plm_is_iv(fit)) c("CR2", "CR3")
+  plm = function(fit) {
+    if (.plm_is_iv(fit)) {
+      c("CR2", "CR3")
+    } else if (
+      !is.null(.plm_weights(fit)) && identical(.plm_model(fit), "within")
+    ) {
+      c("CR0", "CR1", "CR2", "CR3")
+    }
+  }
 )
 
 # The `df` values each class takes, one string per registry class: the
@@ -882,8 +891,8 @@
   plm = paste(
     "nobs, r2 (not random, not IV), adj_r2 (pooling, fd or between, not IV),",
     "fixed_effects (within), within_r2 (within or random or between, not IV),",
-    "between_r2 (within or random or between),",
-    "overall_r2 (within or random or between), n_groups,",
+    "between_r2 (within or random or between, unweighted),",
+    "overall_r2 (within or random or between, unweighted), n_groups,",
     "icc (random, one-way), sigma"
   ),
   lmerMod = paste(
@@ -1058,11 +1067,15 @@
   "not random, not IV" = function(fit) {
     !identical(.plm_model(fit), "random") && !.plm_is_iv(fit)
   },
-  "within or random or between" = function(fit) {
-    .plm_model(fit) %in% c("within", "random", "between")
-  },
   "within or random or between, not IV" = function(fit) {
     .plm_model(fit) %in% c("within", "random", "between") && !.plm_is_iv(fit)
+  },
+  # Stata's between and overall R-squared have no reference under weights
+  # (.plm_fit_stats()).
+  "within or random or between, unweighted" = function(fit) {
+    .plm_model(fit) %in%
+      c("within", "random", "between") &&
+      is.null(.plm_weights(fit))
   },
   "GLM family" = function(fit) !is.null(fit$family),
   "negative binomial" = function(fit) .is_nb2_fit(fit),

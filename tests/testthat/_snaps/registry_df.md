@@ -388,6 +388,13 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`plm`) has `vcov = "classical"` without `cluster`.
+        i G, the number of clusters, is known for a variance computed by clusters: "CR1S". Without `cluster`, the clusters are the groups the model is defined on.
+        i Set `vcov` to one of these, or give the df as a number.
+      Received by 1:
+        `df = "clusters"`: plm_weighted
+      ----
+      error: spicy_unsupported, spicy_error
+        `df = "clusters"` needs a variance computed by clusters, and this model class (`plm`) has `vcov = "classical"` without `cluster`.
         i This fit takes no variance computed by clusters: give the df as a number.
       Received by 1:
         `df = "clusters"`: plm_between
