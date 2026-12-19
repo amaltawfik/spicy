@@ -204,26 +204,25 @@ test_that("df = \"clusters\": each class is offered its own variances by cluster
   expect_match(msg, "Pass `cluster` with one of these `vcov`", fixed = TRUE)
 })
 
-test_that("df = \"clusters\": a mixed model is told to pass `cluster`, and that works", {
+test_that("df = \"clusters\": a mixed model is told what to pass, and that works", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   skip_if_not_installed("glmmTMB")
   skip_if_not_installed("clubSandwich")
   skip_if_not_installed("broom")
   ss <- lme4::sleepstudy
-  # glmmTMB takes CR0 and CR1 without `cluster` (its top-level grouping
-  # factor), but `df = "clusters"` counts the clusters of `cluster`: the
-  # advice to pass it is the true one, and following it works.
+  # glmmTMB counts its one grouping factor without `cluster` since
+  # 2026-12-18 (test-df_clusters_glmmTMB.R). Under the classical variance
+  # it is told the variances by clusters it takes, which need no
+  # `cluster`, and following the advice works.
   tmb <- glmmTMB::glmmTMB(Reaction ~ Days + (1 | Subject), data = ss)
   msg <- rcs_msg(
-    table_regression(tmb, vcov = "CR1", df = "clusters"),
+    table_regression(tmb, df = "clusters"),
     "spicy_unsupported"
   )
-  expect_match(msg, "with `cluster`: \"CR0\" or \"CR1\".", fixed = TRUE)
-  expect_match(msg, "Pass `cluster` with one of these `vcov`", fixed = TRUE)
-  td <- broom::tidy(
-    table_regression(tmb, vcov = "CR1", cluster = ss$Subject, df = "clusters")
-  )
+  expect_match(msg, "by clusters: \"CR0\" or \"CR1\".", fixed = TRUE)
+  expect_match(msg, "Set `vcov` to one of these", fixed = TRUE)
+  td <- broom::tidy(table_regression(tmb, vcov = "CR1", df = "clusters"))
   td <- td[td$estimate_type %in% "B" & is.finite(td$std.error), ]
   expect_equal(unname(td$df), rep(nlevels(ss$Subject) - 1, nrow(td)))
   # lmer needs `cluster` for its CR* variances too.

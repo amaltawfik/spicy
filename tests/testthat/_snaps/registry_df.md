@@ -265,8 +265,8 @@
       ----
       error: spicy_unsupported, spicy_error
         `df = "clusters"` needs a variance computed by clusters, and this model class (`glmmTMB`) has `vcov = "classical"` without `cluster`.
-        i G, the number of clusters, is known for a variance computed by clusters, with `cluster`: "CR0" or "CR1".
-        i Pass `cluster` with one of these `vcov`, or give the df as a number.
+        i G, the number of clusters, is known for a variance computed by clusters: "CR0" or "CR1". Without `cluster`, the clusters are the groups the model is defined on.
+        i Set `vcov` to one of these, or give the df as a number.
       Received by 7:
         `df = "clusters"`: glmmTMB, glmmTMB_beta, glmmTMB_disp, glmmTMB_hurdle,
             glmmTMB_nbinom1, glmmTMB_nbinom2, glmmTMB_zi

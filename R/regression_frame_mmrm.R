@@ -96,6 +96,9 @@ as_regression_frame.mmrm <- function(
     model_id = model_id
   )
   info$extras$partial_chi2_test <- pc$test
+  # Read at once: the AME took the df of their contrasts (the note says
+  # no "smallest df").
+  info$extras$ame_contrast_df <- isTRUE(attr(coefs, "ame_contrast_df"))
   new_regression_frame(coefs, info, fit)
 }
 

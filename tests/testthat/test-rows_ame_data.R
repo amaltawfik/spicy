@@ -371,11 +371,22 @@ rad_psid <- function() {
 }
 
 # The df of each AME row is the smallest of those of the coefficients
-# that hold its variable.
-expect_ame_df_of_terms <- function(lo) {
+# that hold its variable (estimatr). Under CR2, an ivreg takes the df of
+# each AME contrast (decision of 2026-12-18, test-ame_contrast_df.R):
+# that of the coefficient for a variable outside any interaction, up to
+# the noise of the numerical Jacobian (5e-6 measured under Windows, 1e-3
+# allowed).
+expect_ame_df_of_terms <- function(lo, contrast = FALSE) {
   df_b <- function(t) lo$df[lo$estimate_type == "B" & lo$term %in% t]
   df_a <- function(t) lo$df[lo$estimate_type == "ame" & lo$term == t]
-  expect_equal(df_a("education"), df_b("education"), tolerance = 1e-10)
+  expect_equal(
+    df_a("education"),
+    df_b("education"),
+    tolerance = if (contrast) 1e-3 else 1e-10
+  )
+  if (contrast) {
+    return(invisible())
+  }
   expect_equal(
     df_a("experience"),
     min(df_b(c("experience", "experience:cityyes"))),
@@ -414,9 +425,9 @@ test_that("an ivreg fitted in a function keeps the df of each AME", {
   a <- rad_long(local_fit(), vcov = "CR2", cluster = ~id)
   b <- rad_long(g, vcov = "CR2", cluster = ~id)
   expect_same_table(a, b)
-  expect_ame_df_of_terms(a)
-  # The three df differ (31.77, 20.63 and 27.74 on these data): the rule
-  # by term is in force, not the smallest of all.
+  expect_ame_df_of_terms(a, contrast = TRUE)
+  # The three df differ: each AME has the df of its own contrast, not the
+  # smallest of all.
   expect_gt(length(unique(round(a$df[a$estimate_type == "ame"], 6))), 1L)
 })
 

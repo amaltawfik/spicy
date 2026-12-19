@@ -958,7 +958,9 @@
 #'     \item `"clusters"`: the t distribution with `G - 1` df, `G` being
 #'       the number of clusters of a variance computed by clusters
 #'       (`"CR0"` to `"CR3"`, `"CR1S"`, a bootstrap or a jackknife with
-#'       `cluster`) or of a fit that carries its own clusters (the `id`
+#'       `cluster`; without `cluster`, the groups of a
+#'       `glmmTMB::glmmTMB()` fit that has one grouping factor) or of a
+#'       fit that carries its own clusters (the `id`
 #'       of a `geepack::geeglm()`, the `clusters` of an estimatr fit, the
 #'       `cluster` of a fixest fit, whose `G` is the smallest of a
 #'       multiway clustering, the subjects of an `mmrm::mmrm()` fit under

@@ -2904,7 +2904,10 @@ build_ame_min_df_footer_block_from_frames <- function(
 .ame_min_df_applies <- function(f) {
   b_df <- .ame_reference_df(f$coefs)
   a_df <- Filter(is.finite, f$coefs$df[f$coefs$estimate_type %in% "ame"])
+  # The df of each AME contrast (.ame_rows_contrast_df()): read from the
+  # flag of the frame, never from the values.
   !isTRUE(f$info$extras$use_ame_satterthwaite) &&
+    !isTRUE(f$info$extras$ame_contrast_df) &&
     is.null(f$info$extras$df_set) &&
     length(unique(b_df)) > 1L &&
     length(a_df) > 0L &&

@@ -71,6 +71,9 @@ as_regression_frame.lme <- function(
     vcov_type = vcov,
     cluster = cluster
   )
+  # Read at once: the AME took the df of their contrasts (the note says
+  # no "smallest df").
+  ame_contrast <- isTRUE(attr(coefs, "ame_contrast_df"))
   coefs <- .attach_partial_chi2_to_frame_coefs(
     coefs,
     fit,
@@ -93,6 +96,7 @@ as_regression_frame.lme <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  info$extras$ame_contrast_df <- ame_contrast
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(vcov, cluster_name %||% NA_character_)
   }

@@ -2553,8 +2553,12 @@ extract_ame_glm <- function(
   vc = NULL,
   hdi = FALSE,
   df = Inf,
-  ame_type = .ame_type_in_force()
+  ame_type = .ame_type_in_force(),
+  jacobian = FALSE
 ) {
+  # `jacobian = TRUE` attaches to the rows the Jacobian of each AME in the
+  # coefficients, row for row ("ame_jacobian"), for the df of its
+  # contrast (.ame_rows_contrast_df()).
   # `df` is the reference distribution of the AME rows. Inf (the
   # default, and every asymptotic class) means z and leaves the table
   # exactly as it was; a finite value means t at that many degrees of
@@ -2843,6 +2847,23 @@ extract_ame_glm <- function(
   if (is.null(ame_table) || nrow(ame_table) == 0L) {
     return(NULL)
   }
+  # One key per row: the term, the contrast and, for a class with
+  # categories, the group.
+  jac_key <- function(t) {
+    paste(t$term, t$contrast %||% "", t$group %||% "", sep = "\r")
+  }
+  if (isTRUE(jacobian)) {
+    jac <- tryCatch(
+      marginaleffects::components(ame_table, "jacobian"),
+      error = function(e) e
+    )
+    key0 <- jac_key(ame_table)
+    if (anyDuplicated(key0)) {
+      # nocov start -- a guard: no class with a contrast has two rows of one key
+      jac <- simpleError("the rows of the AME table have no unique key.")
+      # nocov end
+    }
+  }
   # predict() of an lrm or a polr leaves the offset out of a prediction
   # on new data, so avg_slopes() took every AME at offset 0: each row of
   # its table is computed again with the offset.
@@ -2942,6 +2963,9 @@ extract_ame_glm <- function(
   # row per (predictor, outcome category) via a `group` column; single-outcome
   # models have no such column.
   has_group <- "group" %in% names(ame_table)
+  if (isTRUE(jacobian) && !inherits(jac, "error")) {
+    jac <- jac[match(jac_key(ame_table), key0), , drop = FALSE]
+  }
 
   rows <- lapply(seq_len(nrow(ame_table)), function(i) {
     var_name <- ame_table$term[i]
@@ -3045,6 +3069,9 @@ extract_ame_glm <- function(
   # their frames stay lean (only per-category AME carries this column).
   if (!is.null(out$outcome_level) && all(is.na(out$outcome_level))) {
     out$outcome_level <- NULL
+  }
+  if (isTRUE(jacobian)) {
+    attr(out, "ame_jacobian") <- jac
   }
   out
 }
@@ -3266,20 +3293,30 @@ extract_ame_glm <- function(
       }
     )
   }
+  contrast <- if (length(unique(df_coef)) > 1L) {
+    .ame_contrast_method(fit, vcov_type)
+  }
   ame_rows <- .compute_ame_rows_for_frame(
     fit,
     ci_level,
     vc = vc,
     hdi = hdi,
     df = df,
-    ame_type = ame_type
+    ame_type = ame_type,
+    jacobian = !is.null(contrast)
   )
   if (is.null(ame_rows) || nrow(ame_rows) == 0L) {
     return(coefs)
   }
   if (length(unique(df_coef)) > 1L) {
-    ame_rows <- .ame_rows_min_df(ame_rows, fit, df_coef, ci_level)
+    ame_rows <- if (is.null(contrast)) {
+      .ame_rows_min_df(ame_rows, fit, df_coef, ci_level)
+    } else {
+      .ame_rows_contrast_df(ame_rows, fit, contrast, vc, df_coef, ci_level)
+    }
   }
+  # Read before the rows are bound: the frame passes it to the note.
+  contrast_df <- isTRUE(attr(ame_rows, "ame_contrast_df"))
   # A perfectly-collinear (aliased) predictor has an NA coefficient and an
   # en-dashed B row; its AME is equally undefined, but marginaleffects returns a
   # finite 0 (not NA), which would render a misleading "0.00". Mirror the B-row
@@ -3394,7 +3431,14 @@ extract_ame_glm <- function(
   # columns the AME rows lack. Pad both sides to the union so the structured
   # category dimension is PRESERVED (not dropped) -- the renderer / structured
   # accessor can then key off it instead of parsing the term prefix.
-  .rbind_union(coefs, ame_rows)
+  out <- .rbind_union(coefs, ame_rows)
+  # TRUE when every AME took the df of its own contrast
+  # (.ame_rows_contrast_df()): the frame of the class reads it at once into
+  # info$extras$ame_contrast_df, and the note then says no "smallest df".
+  if (contrast_df) {
+    attr(out, "ame_contrast_df") <- TRUE
+  }
+  out
 }
 
 
@@ -3472,6 +3516,115 @@ extract_ame_glm <- function(
     ame_rows$ci_lower[i] <- est - crit * se
     ame_rows$ci_upper[i] <- est + crit * se
   }
+  ame_rows
+}
+
+# The fits whose upstream package gives the df of any contrast L'b, the
+# AME being the contrast of its Jacobian row (decision of 2026-12-18):
+# lmerTest's Satterthwaite df under the variance of the fit, mmrm's df
+# of the method of the fit, clubSandwich's Satterthwaite df under CR0 to
+# CR3 (the rule of an lm). NULL keeps .ame_rows_min_df(), the
+# containment rule of an lme. Under `df`, the rows are tested again.
+.ame_contrast_method <- function(fit, vcov_type) {
+  if (.df_in_force()) {
+    return(NULL)
+  }
+  if (inherits(fit, "mmrm")) {
+    return("mmrm")
+  }
+  if (
+    identical(vcov_type, "CR0") ||
+      identical(vcov_type, "CR1") ||
+      identical(vcov_type, "CR2") ||
+      identical(vcov_type, "CR3")
+  ) {
+    if (inherits(fit, c("lmerMod", "lme", "ivreg"))) "clubSandwich"
+  } else if (inherits(fit, "lmerModLmerTest") && .is_model_vcov(vcov_type)) {
+    "lmerTest"
+  }
+}
+
+# The df of each row of `J`, a contrast of the coefficients, by the
+# upstream package of `method` (.ame_contrast_method()).
+.ame_contrast_df_of <- function(J, fit, method, vc) {
+  d <- switch(
+    method,
+    lmerTest = apply(
+      J[, names(lme4::fixef(fit)), drop = FALSE],
+      1L,
+      function(l) {
+        lmerTest::contest1D(fit, l, ddf = "Satterthwaite")$df
+      }
+    ),
+    mmrm = apply(J[, names(stats::coef(fit)), drop = FALSE], 1L, function(l) {
+      mmrm::df_1d(fit, l)$df
+    }),
+    clubSandwich = clubSandwich::linear_contrast(
+      fit,
+      vcov = vc,
+      contrasts = J[, colnames(vc), drop = FALSE],
+      test = "Satterthwaite"
+    )$df
+  )
+  as.numeric(d)
+}
+
+# Each AME row on t with the df of its contrast, the Jacobian row read by
+# .compute_ame_rows_for_frame(), computed by the upstream package of
+# `method`; the estimate and the standard error stay. If the df cannot be
+# computed, every row takes the smallest df among the coefficients it
+# depends on (.ame_rows_min_df()), with a spicy_fallback warning, and the
+# note says that rule.
+.ame_rows_contrast_df <- function(
+  ame_rows,
+  fit,
+  method,
+  vc,
+  df_coef,
+  ci_level
+) {
+  on <- which(
+    !(ame_rows$is_ref %in% TRUE) &
+      is.finite(ame_rows$std_error) &
+      ame_rows$std_error > 0
+  )
+  d <- tryCatch(
+    {
+      J <- attr(ame_rows, "ame_jacobian")
+      if (inherits(J, "error")) {
+        stop(J) # nocov -- components() failing on an avg_slopes() table; the fallback it leads to is tested by a mock
+      }
+      d <- .ame_contrast_df_of(J[on, , drop = FALSE], fit, method, vc)
+      if (length(d) != length(on) || !all(is.finite(d) & d > 0)) {
+        stop("the df are not all finite and positive.")
+      }
+      d
+    },
+    error = function(e) e
+  )
+  if (inherits(d, "error")) {
+    spicy_warn(
+      c(
+        sprintf(
+          "The df of the AME contrasts of this `%s` fit could not be computed.",
+          class(fit)[1L]
+        ),
+        "x" = paste0("Reason: ", conditionMessage(d)),
+        "i" = "Each AME takes the smallest df among the coefficients it depends on."
+      ),
+      class = "spicy_fallback"
+    )
+    return(.ame_rows_min_df(ame_rows, fit, df_coef, ci_level))
+  }
+  est <- ame_rows$estimate[on]
+  se <- ame_rows$std_error[on]
+  crit <- stats::qt(1 - (1 - ci_level) / 2, d)
+  ame_rows$df[on] <- d
+  ame_rows$test_type[on] <- "t"
+  ame_rows$p_value[on] <- 2 * stats::pt(-abs(est / se), d)
+  ame_rows$ci_lower[on] <- est - crit * se
+  ame_rows$ci_upper[on] <- est + crit * se
+  attr(ame_rows, "ame_contrast_df") <- TRUE
   ame_rows
 }
 

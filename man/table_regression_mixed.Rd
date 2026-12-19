@@ -298,8 +298,10 @@ a column, blank for a z test.
 \code{df} of \code{\link[=table_regression]{table_regression()}} replaces these tests: \code{df = Inf} for z,
 a number for t on that many df, \code{df = "residual"} for t on
 \code{n - rank(X)} (Stata's \verb{mixed, dfmethod(residual)}), and
-\code{df = "clusters"} for t on \code{G - 1} under a \verb{CR*} variance, or under
-the empirical variance of an \code{mmrm} fit (\code{G} subjects). An ordinal
+\code{df = "clusters"} for t on \code{G - 1} under a \verb{CR*} variance (without
+\code{cluster}, \code{G} is the number of groups of a \code{glmmTMB} fit that has one
+grouping factor; with several, \code{cluster} names the one to count), or
+under the empirical variance of an \code{mmrm} fit (\code{G} subjects). An ordinal
 \code{clmm} fit takes \code{Inf} or a number only. The variance components keep
 their own intervals and tests.
 The confidence interval uses the same reference distribution as the
@@ -307,16 +309,18 @@ test. The AME rows take the variance matrix of the coefficient rows,
 model-based or robust, and their reference distribution. Where the
 coefficients are tested by z, so is the AME: a \code{glmer} or \code{glmmTMB}
 fit, and an \code{lmer} fit without \code{lmerTest} under its model-based
-variance. Elsewhere the AME is tested by t, on the smallest df among
-the coefficients of the terms that contain its predictor: the
-Satterthwaite df of \code{lmerTest} or of a \verb{CR*} variance, the
-containment df of \code{lme}, the residual df of \code{gls}, the df of the
-\code{mmrm} fit. In a linear model without interactions, the AME of a
-continuous predictor or of a two-level factor therefore has the test
-of its B row. The levels of a factor with more than two levels share
-the smallest df of the factor's coefficients, so their p-values can
-differ slightly from those of the B rows. When the df differ between
-coefficients, the note states the rule.
+variance. Elsewhere the AME is tested by t. The AME is a contrast of
+the coefficients, the row of its Jacobian, and takes the df of that
+contrast where the method gives one: the Satterthwaite df of
+\code{lmerTest} under the variance of the fit, of a \code{CR0} to \code{CR3}
+variance, and the df of the method of an \code{mmrm} fit. In a linear
+model without interactions, the AME of a predictor or of a factor
+level is its coefficient and has the test of its B row. An \code{lme}
+under its own variance takes the smallest containment df among the
+coefficients of the terms that contain the predictor, and the note
+states that rule; a \code{gls} takes its residual df. If the df of a
+contrast cannot be computed, the AME falls back to that smallest df,
+with a warning.
 
 For a mixed model with a non-identity link, the AME is by default the
 population-averaged effect: each prediction is integrated over the

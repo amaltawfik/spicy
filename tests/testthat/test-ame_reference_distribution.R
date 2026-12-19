@@ -16,12 +16,16 @@ ard_tidy <- function(fit, ...) {
 ard_exceptions <- c(
   "lm|CR2" = "clubSandwich's Satterthwaite df of the AME contrast",
   "glm_logit|CR2" = "clubSandwich's Satterthwaite df of the AME delta-method contrast",
+  # Decision of 2026-12-18: the df of the AME contrast (mmrm::df_1d()),
+  # test-ame_contrast_df.R.
+  mmrm = "mmrm's df of the AME contrast",
+  mmrm_empirical = "mmrm's df of the AME contrast",
   stanreg = "a posterior has no test",
   brmsfit = "a posterior has no test"
 )
 
 test_that("the list of exceptions does not grow", {
-  expect_length(ard_exceptions, 4L)
+  expect_length(ard_exceptions, 6L)
 })
 
 test_that("every fixture's AME takes the test of its coefficients", {
@@ -216,7 +220,10 @@ test_that("lmerTest: the AME leaves out the intercept's df", {
   td <- ard_tidy(lmerTest::lmer(y ~ x + z + (1 | g), d))
   b <- td[td$estimate_type == "B", ]
   a <- td[td$estimate_type == "ame", ]
-  expect_equal(a$df, b$df[match(c("x", "z"), b$term)])
+  # The df of each AME contrast (lmerTest::contest1D(), 2026-12-18) are
+  # those of its coefficient up to the noise of the numerical Jacobian
+  # (2e-7 measured under Windows, 1e-3 allowed).
+  expect_equal(a$df, b$df[match(c("x", "z"), b$term)], tolerance = 1e-3)
 })
 
 # ---- The note -------------------------------------------------------------

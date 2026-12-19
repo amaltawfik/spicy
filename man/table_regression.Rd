@@ -177,7 +177,9 @@ degrees of freedom.
 \item \code{"clusters"}: the t distribution with \code{G - 1} df, \code{G} being
 the number of clusters of a variance computed by clusters
 (\code{"CR0"} to \code{"CR3"}, \code{"CR1S"}, a bootstrap or a jackknife with
-\code{cluster}) or of a fit that carries its own clusters (the \code{id}
+\code{cluster}; without \code{cluster}, the groups of a
+\code{glmmTMB::glmmTMB()} fit that has one grouping factor) or of a
+fit that carries its own clusters (the \code{id}
 of a \code{geepack::geeglm()}, the \code{clusters} of an estimatr fit, the
 \code{cluster} of a fixest fit, whose \code{G} is the smallest of a
 multiway clustering, the subjects of an \code{mmrm::mmrm()} fit under

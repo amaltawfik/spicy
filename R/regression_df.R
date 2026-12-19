@@ -246,6 +246,44 @@ validate_df_arg <- function(
         call = call
       )
     }
+    # A glmmTMB fit under CR0 or CR1 without `cluster` and with several
+    # grouping factors (crossed, nested, or in the zero-inflation or
+    # dispersion part): G is that of one variable, which the user names.
+    tmb_cr <- length(failed) &&
+      is.null(cl_list[[i]]) &&
+      inherits(m, "glmmTMB") &&
+      is.character(vcov_list[[i]]) &&
+      startsWith(vcov_list[[i]], "CR")
+    groups <- if (tmb_cr) .glmmTMB_df_cluster_groups(m)
+    if (tmb_cr && length(groups) == 0L) {
+      spicy_abort(
+        c(
+          sprintf(
+            "`df = \"clusters\"` needs `cluster` for %s: without random effects, `vcov = \"%s\"` has no grouping factor to count.",
+            tag,
+            vcov_list[[i]]
+          ),
+          "i" = "Pass `cluster`, or give the df as a number."
+        ),
+        class = "spicy_unsupported",
+        call = call
+      )
+    }
+    if (length(groups) > 1L) {
+      spicy_abort(
+        c(
+          sprintf(
+            "`df = \"clusters\"` needs `cluster` for %s, which has several grouping factors: %s.",
+            tag,
+            .fmt_and(paste0("`", groups, "`"))
+          ),
+          "i" = "G, the number of clusters, is counted on one variable. Without `cluster` it is the grouping factor of a fit that has only one.",
+          "i" = "Pass `cluster` with a variable within which every random-effect group sits, or give the df as a number."
+        ),
+        class = "spicy_unsupported",
+        call = call
+      )
+    }
     if (length(failed)) {
       # A fit with its own robust variance (coxph or survreg with
       # `cluster`, rms robcov()): the note calls it cluster-robust, so
@@ -340,6 +378,12 @@ validate_df_arg <- function(
     # rows of its sandwich.
     if (inherits(fit, "plm")) {
       return(.plm_cluster_count(fit, cluster) - 1)
+    }
+    # A glmmTMB fit with one grouping factor, without `cluster`: its
+    # groups, the default cluster of its CR0 and CR1 (validate_df_arg()
+    # asks for `cluster` when there are several).
+    if (is.null(cluster) && inherits(fit, "glmmTMB")) {
+      return(.glmmTMB_cluster_count(fit, .glmmTMB_cluster(fit)$cluster) - 1)
     }
     g <- if (is.null(cluster)) {
       .fit_cluster_count(fit)

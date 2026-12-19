@@ -561,8 +561,12 @@
 # when it does not hold ("vcov by clusters" has a message of its own).
 .REG_DF_CONDITIONS <- list(
   "vcov by clusters" = function(vcov, cluster, fit = NULL) {
-    # A panel model clusters on its individuals without `cluster`.
-    (!is.null(cluster) || inherits(fit, "plm")) &&
+    # A panel model clusters on its individuals without `cluster`, a
+    # glmmTMB fit with one grouping factor on its groups (2026-12-18).
+    (!is.null(cluster) ||
+      inherits(fit, "plm") ||
+      (inherits(fit, "glmmTMB") &&
+        length(.glmmTMB_df_cluster_groups(fit)) == 1L)) &&
       is.character(vcov) &&
       (startsWith(vcov, "CR") || vcov %in% c("bootstrap", "jackknife"))
   },

@@ -469,6 +469,9 @@ as_regression_frame.ivreg <- function(
     ci_method = ci_method,
     model_id = model_id
   )
+  # Read at once: the AME took the df of their contrasts (the note says
+  # no "smallest df").
+  info$extras$ame_contrast_df <- isTRUE(attr(coefs, "ame_contrast_df"))
   if (!.is_model_vcov(vcov)) {
     info$vcov_label <- .robust_vcov_label(vcov, cluster_name %||% NA_character_)
   }

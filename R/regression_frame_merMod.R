@@ -84,6 +84,9 @@ as_regression_frame.lmerMod <- function(
     cluster = cluster,
     vcov_matrix = vc %||% .merMod_vcov(fit)
   )
+  # Read at once: the AME took the df of their contrasts (the note says
+  # no "smallest df").
+  ame_contrast <- isTRUE(attr(coefs, "ame_contrast_df"))
   coefs <- .attach_partial_chi2_to_frame_coefs(
     coefs,
     fit,
@@ -108,6 +111,7 @@ as_regression_frame.lmerMod <- function(
     model_id = model_id,
     re_ci = re_ci
   )
+  info$extras$ame_contrast_df <- ame_contrast
   # Footer names the robust estimator actually applied (overrides the
   # model-based label set by .merMod_info()).
   if (!.is_model_vcov(vcov)) {

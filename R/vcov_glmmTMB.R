@@ -197,6 +197,27 @@
   list(cluster = factor(top[[pick]]), name = names(top)[pick])
 }
 
+# G, the clusters of the factor `cl` that hold an observation: factor()
+# has dropped the unused levels, and a cluster whose rows all have a
+# weight of zero is not counted, so G is that of the fit without those
+# rows (R/vcov.R, .zero_weight_rows()). The G of CR1 and of
+# `df = "clusters"`.
+.glmmTMB_cluster_count <- function(fit, cl) {
+  zw <- .zero_weight_rows(fit)
+  if (is.null(zw) || length(zw) != length(cl)) {
+    return(nlevels(cl))
+  }
+  length(unique(cl[!zw]))
+}
+
+# The grouping factors `df = "clusters"` would choose among without
+# `cluster` (decision of 2026-12-18): with one, G is its number of groups,
+# the default cluster of CR0 and CR1; with several, crossed or nested,
+# or in the zero-inflation or dispersion part, the user says which one.
+.glmmTMB_df_cluster_groups <- function(fit) {
+  names(.glmmTMB_grouping_factors(fit))
+}
+
 # The cluster sandwich of every fixed parameter of a glmmTMB fit
 # (glmmTMB::sandwich(full = TRUE)): the conditional coefficients under
 # their own names, the zero-inflation and dispersion ones as "zi~<term>"
@@ -224,16 +245,8 @@
     class = "spicy_unsupported_vcov"
   )
   cl <- .glmmTMB_cluster(fit, cluster, type)$cluster
-  # The clusters used (factor() has dropped the unused levels); at least
-  # two (see the header). A cluster whose rows all have a weight of zero
-  # holds no observation and is not counted: G/(G-1) is that of the fit
-  # without those rows (R/vcov.R, .zero_weight_rows()).
-  zw <- .zero_weight_rows(fit)
-  G <- if (is.null(zw) || length(zw) != length(cl)) {
-    nlevels(cl)
-  } else {
-    length(unique(cl[!zw]))
-  }
+  # At least two clusters (see the header).
+  G <- .glmmTMB_cluster_count(fit, cl)
   if (G < 2L) {
     .abort_single_cluster(type)
   }

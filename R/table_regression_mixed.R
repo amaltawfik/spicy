@@ -267,8 +267,10 @@
 #' `df` of [table_regression()] replaces these tests: `df = Inf` for z,
 #' a number for t on that many df, `df = "residual"` for t on
 #' `n - rank(X)` (Stata's `mixed, dfmethod(residual)`), and
-#' `df = "clusters"` for t on `G - 1` under a `CR*` variance, or under
-#' the empirical variance of an `mmrm` fit (`G` subjects). An ordinal
+#' `df = "clusters"` for t on `G - 1` under a `CR*` variance (without
+#' `cluster`, `G` is the number of groups of a `glmmTMB` fit that has one
+#' grouping factor; with several, `cluster` names the one to count), or
+#' under the empirical variance of an `mmrm` fit (`G` subjects). An ordinal
 #' `clmm` fit takes `Inf` or a number only. The variance components keep
 #' their own intervals and tests.
 #' The confidence interval uses the same reference distribution as the
@@ -276,16 +278,18 @@
 #' model-based or robust, and their reference distribution. Where the
 #' coefficients are tested by z, so is the AME: a `glmer` or `glmmTMB`
 #' fit, and an `lmer` fit without `lmerTest` under its model-based
-#' variance. Elsewhere the AME is tested by t, on the smallest df among
-#' the coefficients of the terms that contain its predictor: the
-#' Satterthwaite df of `lmerTest` or of a `CR*` variance, the
-#' containment df of `lme`, the residual df of `gls`, the df of the
-#' `mmrm` fit. In a linear model without interactions, the AME of a
-#' continuous predictor or of a two-level factor therefore has the test
-#' of its B row. The levels of a factor with more than two levels share
-#' the smallest df of the factor's coefficients, so their p-values can
-#' differ slightly from those of the B rows. When the df differ between
-#' coefficients, the note states the rule.
+#' variance. Elsewhere the AME is tested by t. The AME is a contrast of
+#' the coefficients, the row of its Jacobian, and takes the df of that
+#' contrast where the method gives one: the Satterthwaite df of
+#' `lmerTest` under the variance of the fit, of a `CR0` to `CR3`
+#' variance, and the df of the method of an `mmrm` fit. In a linear
+#' model without interactions, the AME of a predictor or of a factor
+#' level is its coefficient and has the test of its B row. An `lme`
+#' under its own variance takes the smallest containment df among the
+#' coefficients of the terms that contain the predictor, and the note
+#' states that rule; a `gls` takes its residual df. If the df of a
+#' contrast cannot be computed, the AME falls back to that smallest df,
+#' with a warning.
 #'
 #' For a mixed model with a non-identity link, the AME is by default the
 #' population-averaged effect: each prediction is integrated over the
