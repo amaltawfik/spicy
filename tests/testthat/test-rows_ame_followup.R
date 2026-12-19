@@ -550,8 +550,15 @@ test_that("brmsfit: a weighted Gaussian fit has its standardized coefficients", 
   # 1.8.0), and the betas were refused as if the response could not be
   # recovered.
   d <- MASS::birthwt
+  d$w <- rep(c(0.5, 1, 1.5, 2), length.out = nrow(d))
+  # The SDs take the weights of the fit (decision of 2026-12-18): the
+  # weights brought to n, denominator n - 1.
+  wsd <- function(x) {
+    w <- d$w * nrow(d) / sum(d$w)
+    sqrt(sum(w * (x - sum(w * x) / sum(w))^2) / (nrow(d) - 1))
+  }
   sf <- .stan_beta_scale_factors(fit, c("(Intercept)", "age", "lwt"), "posthoc")
-  expect_equal(sf[2:3], c(sd(d$age), sd(d$lwt)) / sd(d$bwt))
+  expect_equal(sf[2:3], c(wsd(d$age), wsd(d$lwt)) / wsd(d$bwt))
   lo <- as.data.frame(table_regression(
     fit,
     show_columns = c("b", "beta"),
@@ -564,12 +571,12 @@ test_that("brmsfit: a weighted Gaussian fit has its standardized coefficients", 
   # The posterior median of the draws times sd(x) / sd(y), by hand.
   expect_equal(
     beta[["age"]],
-    stats::median(draws[, "b_age"] * sd(d$age) / sd(d$bwt)),
+    stats::median(draws[, "b_age"] * wsd(d$age) / wsd(d$bwt)),
     tolerance = 1e-8
   )
   expect_equal(
     beta[["lwt"]],
-    stats::median(draws[, "b_lwt"] * sd(d$lwt) / sd(d$bwt)),
+    stats::median(draws[, "b_lwt"] * wsd(d$lwt) / wsd(d$bwt)),
     tolerance = 1e-8
   )
 })
