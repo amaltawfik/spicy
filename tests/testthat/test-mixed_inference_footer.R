@@ -140,6 +140,16 @@ test_that("footer annotates lme with containment df", {
     out,
     "P-values and CIs: t distribution with containment df."
   )
+  # Decision 15 of 2026-12-18: the French names the rule and keeps the
+  # name of the method in parentheses.
+  withr::local_options(spicy.language = "fr")
+  expect_identical(
+    spicy:::build_mixed_inference_footer_block_from_frames(list(fr)),
+    paste0(
+      "Valeurs\u00A0p et IC\u00A0: loi t aux degr\u00E9s de libert\u00E9 ",
+      "par inclusion (m\u00E9thode containment)."
+    )
+  )
 })
 
 

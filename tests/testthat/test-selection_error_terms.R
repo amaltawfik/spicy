@@ -386,7 +386,7 @@ test_that("the French table translates the block, its rows and its notes", {
   out <- capture.output(print(tab))
   expect_true(any(grepl("Termes d'erreur", out, fixed = TRUE)))
   expect_true(any(grepl(
-    paste(.lam, "(ratio de Mills inverse)"),
+    paste(.lam, "(inverse du ratio de Mills)"),
     out,
     fixed = TRUE
   )))
@@ -398,6 +398,12 @@ test_that("the French table translates the block, its rows and its notes", {
   )
   expect_match(note, paste0("deux ", .e_acute, "tapes"), fixed = TRUE)
   expect_match(note, paste0("loi t ", .a_grave, " 740 degr"), fixed = TRUE)
+  # Decision 15 of 2026-12-18, the term of Wooldridge (2018, p. 714).
+  expect_match(
+    note,
+    "coefficient de l'inverse du ratio de Mills, qui estime",
+    fixed = TRUE
+  )
 })
 
 test_that("nested = TRUE compares two ML selection models by their likelihoods", {

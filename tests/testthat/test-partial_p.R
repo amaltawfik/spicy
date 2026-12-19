@@ -305,6 +305,116 @@ test_that("a renamed term-test column keeps its test in the note", {
   )
 })
 
+test_that("the p-value of a renamed test brackets its type in French", {
+  # Decision 15 of 2026-12-18: "valeur p (%s [type %s])", one template
+  # for the statistic and the type, since a French parenthesis holds no
+  # second one (APA 7, 6.8-6.9). The English does not change; the
+  # statistic alone keeps "(type II)" in both languages.
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  d <- MASS::birthwt
+  d$race <- factor(d$race, labels = c("white", "black", "other"))
+  m_lm <- lm(bwt ~ age + race + smoke, data = d)
+  m_glm <- glm(low ~ age + race + smoke, data = d, family = binomial)
+  note_of <- function(...) {
+    paste(
+      capture.output(print(table_regression(
+        ...,
+        show_columns = c("b", "partial_p"),
+        column_labels = c(partial_p = "Pg")
+      ))),
+      collapse = " "
+    )
+  }
+  cases <- list(
+    list(list(m_lm), "partial F statistic", "statistique F partielle"),
+    list(
+      list(m_lm, vcov = "HC3"),
+      "partial Wald F statistic",
+      "statistique F partielle de Wald"
+    ),
+    list(
+      list(m_glm),
+      "partial likelihood-ratio chi-squared",
+      "khi-deux partiel du rapport de vraisemblance"
+    ),
+    list(
+      list(m_glm, vcov = "HC3"),
+      "partial Wald chi-squared",
+      "khi-deux partiel de Wald"
+    )
+  )
+  for (cs in cases) {
+    withr::with_options(list(spicy.language = "en"), {
+      expect_match(
+        do.call(note_of, cs[[1L]]),
+        nb(paste0("Pg = p-value of the ", cs[[2L]], " (Type II)")),
+        fixed = TRUE
+      )
+    })
+    withr::with_options(list(spicy.language = "fr"), {
+      expect_match(
+        do.call(note_of, cs[[1L]]),
+        nb(paste0("Pg = valeur p (", cs[[3L]], " [type II])")),
+        fixed = TRUE
+      )
+    })
+  }
+  # Two models, the symbol qualified by each.
+  two <- list(list(m_glm, m_glm), vcov = list("classical", "HC3"))
+  withr::with_options(list(spicy.language = "fr"), {
+    out <- do.call(note_of, two)
+    expect_match(
+      out,
+      nb(paste0(
+        "Pg (Mod\u00E8le 1) = valeur p (khi-deux partiel du rapport de ",
+        "vraisemblance [type II])"
+      )),
+      fixed = TRUE
+    )
+    expect_match(
+      out,
+      nb("Pg (Mod\u00E8le 2) = valeur p (khi-deux partiel de Wald [type II])"),
+      fixed = TRUE
+    )
+  })
+  withr::with_options(list(spicy.language = "en"), {
+    expect_match(
+      do.call(note_of, two),
+      nb("Pg (Model 2) = p-value of the partial Wald chi-squared (Type II)"),
+      fixed = TRUE
+    )
+  })
+  # The statistic alone keeps its parenthesis.
+  withr::with_options(list(spicy.language = "fr"), {
+    out <- paste(
+      capture.output(print(table_regression(
+        m_lm,
+        show_columns = c("b", "partial_f")
+      ))),
+      collapse = " "
+    )
+    expect_match(out, nb("F = statistique F partielle (type II)"), fixed = TRUE)
+  })
+  # The HTZ test of a clubSandwich matrix.
+  skip_if_not_installed("clubSandwich")
+  htz <- list(m_lm, vcov = "CR2", cluster = ~ftv)
+  withr::with_options(list(spicy.language = "fr"), {
+    expect_match(
+      do.call(note_of, htz),
+      "robustes aux grappes [type II])",
+      fixed = TRUE
+    )
+  })
+  withr::with_options(list(spicy.language = "en"), {
+    expect_match(
+      do.call(note_of, htz),
+      "test with cluster-robust df (Type II)",
+      fixed = TRUE
+    )
+  })
+})
+
 test_that("a table of outcomes adjusts the term tests across its outcomes", {
   skip_on_cran()
   tbl <- table_regression_outcomes(

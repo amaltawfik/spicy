@@ -1354,17 +1354,19 @@
 # ---- Horizon rendering -----------------------------------------------------
 
 # Internal: the estimand horizon (`tau`, `at_time`) as it is written into
-# a column header -- and therefore into a NAME.
+# a column header, a column NAME and the footer note.
 #
-# "dRMST (365.5)" is not decoration: it is verbatim the column name of
+# The name, "dRMST (365.5)", is verbatim the column name of
 # `as.data.frame()`, of `output = "data.frame"`, of the structured
 # `body`, and the key of `col_meta`. That makes it a frozen key, and the
 # package's rule for those is `.ci_pct_str()`'s: a user's
 # `options(OutDec)` must never leak into a programmatic name, and neither
 # must the table's `decimal_mark` -- the same call would otherwise return
 # a data frame whose columns are named differently depending on a
-# typographic argument. So the horizon is pinned at the point, both ways,
-# for good.
+# typographic argument. The name pass of build_column_spec() calls this
+# with the point. The header a reader sees takes the mark of the table
+# ("dRMST (365,5)"), like `.ci_pct_display()` (decision 15 of
+# 2026-12-18).
 #
 # `format(decimal.mark = ".")` rather than `formatC()`: it is
 # byte-identical to the bare `format()` it replaces on every value

@@ -700,6 +700,80 @@ test_that("the eight estimand tokens render in token order; variants error", {
   )
 })
 
+test_that("the shown horizon takes the decimal mark, the column key the point", {
+  # Decision 15 of 2026-12-18: the header a reader sees writes the
+  # horizon with the mark of the table, as the note does ("[0 ; 365,25]");
+  # the column key (as.data.frame(), output = "data.frame", the
+  # structured body) keeps the point and is the English one.
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  d <- .est_lung()
+  fit <- survival::coxph(survival::Surv(time, status) ~ age + sex, data = d)
+  run <- function(lang, mark, ...) {
+    withr::local_options(spicy.language = lang)
+    set.seed(11)
+    table_regression(
+      fit,
+      show_columns = c("b", "rmst", "risk_diff"),
+      tau = 365.25,
+      at_time = 182.5,
+      boot_n = 15,
+      decimal_mark = mark,
+      ...
+    )
+  }
+  keys <- c("dRMST (365.25)", "dRisk (182.5)")
+  shown <- c("dRMST (365,25)", "dRisk (182,5)")
+  en <- run("en", ".")
+  fr <- run("fr", ",")
+  # The console header, and the English default unchanged.
+  expect_true(all(vapply(
+    keys,
+    function(k) any(grepl(k, capture.output(print(en)), fixed = TRUE)),
+    logical(1)
+  )))
+  out_fr <- capture.output(print(fr))
+  expect_true(all(vapply(
+    shown,
+    function(k) any(grepl(k, out_fr, fixed = TRUE)),
+    logical(1)
+  )))
+  expect_false(any(grepl("365.25", out_fr, fixed = TRUE)))
+  # The machine outputs keep the English key.
+  expect_identical(names(fr), names(en))
+  expect_true(all(keys %in% names(fr)))
+  expect_identical(names(as.data.frame(fr)), names(as.data.frame(en)))
+  expect_identical(
+    names(run("fr", ",", output = "data.frame")),
+    names(run("en", ".", output = "data.frame"))
+  )
+  s <- as_structured(fr)
+  expect_true(all(keys %in% names(s$body)))
+  shown_meta <- vapply(s$col_meta, function(m) m$display_label, character(1))
+  expect_true(all(shown %in% shown_meta))
+  expect_true(all(keys %in% names(s$col_meta)))
+  skip_if_not_installed("gt")
+  g <- run("fr", ",", output = "gt")
+  # Without an interval pair the labels sit in one-column spanners.
+  gt_text <- c(
+    unlist(g[["_boxhead"]]$column_label),
+    unlist(g[["_spanners"]]$spanner_label)
+  )
+  expect_true(all(shown %in% gt_text))
+  expect_false(any(keys %in% gt_text))
+  skip_if_not_installed("tinytable")
+  expect_true(all(shown %in% names(run("fr", ",", output = "tinytable")@data)))
+  skip_if_not_installed("flextable", "0.9.10")
+  ch <- flextable::information_data_chunk(run("fr", ",", output = "flextable"))
+  expect_true(all(shown %in% ch$txt[ch$.part == "header"]))
+  skip_if_not_installed("openxlsx2")
+  xl <- withr::local_tempfile(fileext = ".xlsx")
+  run("fr", ",", output = "excel", excel_path = xl)
+  cells <- unlist(openxlsx2::read_xlsx(xl, col_names = FALSE))
+  expect_true(all(shown %in% cells))
+  expect_false(any(keys %in% cells))
+})
+
 test_that("transformed terms get no orphan estimand row; note + caveat fire", {
   # Spec dev/registre_rendu_estimands_spec.md (phase 4, option a): the
   # g-computation contrast is defined per RAW variable, so I(age/10)

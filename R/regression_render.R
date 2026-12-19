@@ -1738,17 +1738,21 @@ build_column_spec <- function(
     # Survival estimands: the anchor headers carry the horizon
     # (`estimand_horizons`), the sub-columns stay naked like AME's.
     #
-    # The horizon is written with `.estimand_horizon_str()`: this header
-    # is a FROZEN KEY -- verbatim the name of the column in
-    # `as.data.frame()`, in `output = "data.frame"`, in the structured
-    # `body`, and in `col_meta` -- so it follows `.ci_pct_str()`'s
-    # doctrine and stays at the point whatever the session or the table
-    # asks for.
+    # The horizon is written with `.estimand_horizon_str()` and the mark
+    # of the pass: the header a reader sees follows `decimal_mark`, as
+    # the note does ("dRMST (365,25)" over "[0 ; 365,25]", decision 15 of
+    # 2026-12-18), while the name pass of build_column_spec() runs with
+    # the point, so the column key ("dRMST (365.25)" in `as.data.frame()`,
+    # `output = "data.frame"`, the structured `body`, `col_meta`) keeps
+    # `.ci_pct_str()`'s doctrine.
     rmst = list(
       estimate_type = "rmst",
       fields = "estimate",
       header_short = if (!is.null(estimand_horizons$tau)) {
-        lab_fmt("header_rmst", .estimand_horizon_str(estimand_horizons$tau))
+        lab_fmt(
+          "header_rmst",
+          .estimand_horizon_str(estimand_horizons$tau, decimal_mark)
+        )
       } else {
         lab("header_rmst_no_horizon") # nocov
       }
@@ -1774,7 +1778,7 @@ build_column_spec <- function(
       header_short = if (!is.null(estimand_horizons$at_time)) {
         lab_fmt(
           "header_risk_diff",
-          .estimand_horizon_str(estimand_horizons$at_time)
+          .estimand_horizon_str(estimand_horizons$at_time, decimal_mark)
         )
       } else {
         lab("header_risk_diff_no_horizon") # nocov

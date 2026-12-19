@@ -2448,6 +2448,12 @@ build_abbreviations_footer_block_from_frames <- function(
     ptype <- f$info$extras$partial_type %||% ptype
   }
   typed <- function(key) spicy_fmt("abbrev_partial_type", spicy_str(key), ptype)
+  # The same test as the p-value of a renamed `partial_p` column: one
+  # template takes the statistic and the type, so the French can bracket
+  # the type inside its parenthesis.
+  p_typed <- function(key) {
+    spicy_fmt("abbrev_p_of_test", spicy_str(key), ptype)
+  }
   # The definitions of a symbol: one, bare, when every model that shows it
   # runs the same test; otherwise one entry of the list per test, its
   # symbol qualified by the models it holds for, "F (Model 2, Model 3) =
@@ -2478,15 +2484,12 @@ build_abbreviations_footer_block_from_frames <- function(
       )
     })
   }
-  chi2 <- per_model(
-    "chi2",
-    chi2_kind,
-    c(
-      lrt = "abbrev_chi2_lrt",
-      wald = "abbrev_chi2_wald",
-      plrt = "abbrev_chi2_plrt"
-    )
+  chi2_keys <- c(
+    lrt = "abbrev_chi2_lrt",
+    wald = "abbrev_chi2_wald",
+    plrt = "abbrev_chi2_plrt"
   )
+  chi2 <- per_model("chi2", chi2_kind, chi2_keys)
   # The partial F cell carries both of its df, "3.45 (2, 28)": the note
   # defines the statistic only, the Wald F of a robust variance
   # (`partial_f_test`, regression_partial.R) by its own name.
@@ -2505,15 +2508,12 @@ build_abbreviations_footer_block_from_frames <- function(
     },
     character(1)
   )
-  partial_f <- per_model(
-    "f",
-    f_kind,
-    c(
-      classical = "abbrev_f_partial",
-      wald = "abbrev_f_partial_wald",
-      htz = "abbrev_f_partial_htz"
-    )
+  f_keys <- c(
+    classical = "abbrev_f_partial",
+    wald = "abbrev_f_partial_wald",
+    htz = "abbrev_f_partial_htz"
   )
+  partial_f <- per_model("f", f_kind, f_keys)
   # The statistic column of a logistf fit whose rows are profile tests,
   # "LR chi2": the likelihood-ratio chi-square of each coefficient,
   # penalized or not, defined so that it is not read as the partial
@@ -2551,19 +2551,19 @@ build_abbreviations_footer_block_from_frames <- function(
       partial_f = partial_f,
       partial_chi2 = chi2,
       c(
-        if (has_rows("partial_f")) partial_f,
-        if (has_rows("partial_chi2")) chi2
+        if (has_rows("partial_f")) {
+          per_model("f", f_kind, f_keys, term = p_typed)
+        },
+        if (has_rows("partial_chi2")) {
+          per_model("chi2", chi2_kind, chi2_keys, term = p_typed)
+        }
       )
     )
     lapply(its, function(it) {
       sym <- .style_header(.abbrev_registry()[[it$id]]$symbol)
       .abbr(
         it$id,
-        term = if (tk == "partial_p") {
-          spicy_fmt("abbrev_p_of_test", it$term)
-        } else {
-          it$term
-        },
+        term = it$term,
         symbol = if (is.null(it$symbol)) {
           label
         } else {

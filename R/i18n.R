@@ -987,8 +987,12 @@
   # table_regression(): "partial eta squared (Type II)".
   abbrev_partial_type = "%s (Type %s)",
   # The definition of a renamed `partial_p` column: the test it is the
-  # p-value of, its term above ("partial F statistic (Type II)").
-  abbrev_p_of_test = "p-value of the %s",
+  # p-value of (a term above, "partial F statistic") and the type of its
+  # hypothesis. One template, not `abbrev_partial_type` nested in a
+  # hole: the French parenthesis cannot hold a second one (APA 7,
+  # 6.8-6.9), so its type goes in brackets, "valeur p (statistique F
+  # partielle [type II])".
+  abbrev_p_of_test = "p-value of the %s (Type %s)",
   # A symbol defined for some models of the table only, when the models
   # run different tests: "F (Model 2, Model 3)".
   abbrev_symbol_models = "%s (%s)",

@@ -1402,7 +1402,7 @@ test_that("the survival estimand note joins its glosses in the language", {
     )
   )
   # A horizon that is not whole takes the decimal mark of the table; the
-  # column header keeps its frozen point.
+  # column key keeps its frozen point.
   es$tau <- 365.25
   es$at_time <- 182.5
   frac <- spicy:::build_survival_estimand_footer_block_from_frames(
