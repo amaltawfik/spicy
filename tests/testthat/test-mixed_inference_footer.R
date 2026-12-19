@@ -444,6 +444,8 @@ test_that("a table of AME alone keeps the sentence only where it governs them", 
   skip_if_not_installed("clubSandwich")
   skip_if_not_installed("broom")
   ss <- lme4::sleepstudy
+  # A covariate that varies between subjects only.
+  ss$w <- rep(rep(c(-1, 0, 1), 6), each = 10)
   d <- mtcars
   d$g <- rep(1:8, 4)
   cols <- c("ame", "ame_se", "ame_p")
@@ -459,7 +461,11 @@ test_that("a table of AME alone keeps the sentence only where it governs them", 
       vcov = "CR2",
       cluster = ~g
     ),
-    lmertest = run(lmerTest::lmer(Reaction ~ Days + (Days | Subject), ss))
+    # Containment df that differ between Days, within subjects, and w,
+    # between them: each AME takes the smallest df it depends on.
+    lme_min_df = run(
+      nlme::lme(Reaction ~ Days + w, random = ~ 1 | Subject, data = ss)
+    )
   )
   for (id in names(gone)) {
     note <- attr(gone[[id]], "note")
@@ -469,6 +475,13 @@ test_that("a table of AME alone keeps the sentence only where it governs them", 
   # The AME are tested on the coefficients' distribution: the sentence
   # stays, and the p-value shown is the one of the distribution it names.
   kept <- list(
+    # lmerTest gives the Satterthwaite df of each AME contrast: the
+    # sentence of the coefficients speaks for the AME as well.
+    lmertest = list(
+      run(lmerTest::lmer(Reaction ~ Days + (Days | Subject), ss)),
+      "P-values: t distribution with Satterthwaite df.",
+      "t"
+    ),
     lme = list(
       run(nlme::lme(Reaction ~ Days, random = ~ 1 | Subject, data = ss)),
       "P-values: t distribution with containment df.",
@@ -564,13 +577,14 @@ test_that("glm under CR2: the Satterthwaite AME sentence needs an AME test", {
 })
 
 test_that("the smallest-df AME sentence needs an AME test", {
-  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("nlme")
   skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
   ss <- lme4::sleepstudy
   set.seed(3)
   ss$w <- rep(rnorm(18), each = 10)
-  # A between-subject w and a within-subject Days: different df.
-  fit <- lmerTest::lmer(Reaction ~ Days * w + (1 | Subject), ss)
+  # A between-subject w and a within-subject Days: different containment
+  # df, and each AME takes the smallest one it depends on.
+  fit <- nlme::lme(Reaction ~ Days * w, random = ~ 1 | Subject, data = ss)
   note <- function(cols) {
     attr(suppressWarnings(table_regression(fit, show_columns = cols)), "note")
   }
@@ -582,4 +596,30 @@ test_that("the smallest-df AME sentence needs an AME test", {
     "AME inference: t distribution with the smallest df",
     fixed = TRUE
   )
+})
+
+test_that("the AME test of an lmerTest fit is said by the sentence of the coefficients", {
+  skip_on_cran()
+  skip_if_not_installed("lmerTest")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  ss <- lme4::sleepstudy
+  set.seed(3)
+  ss$w <- rep(rnorm(18), each = 10)
+  # Each AME takes the Satterthwaite df of its own contrast: no
+  # "smallest df", and the sentence of the coefficients, which names
+  # that distribution, appears as soon as an AME shows a test.
+  fit <- lmerTest::lmer(Reaction ~ Days * w + (1 | Subject), ss)
+  note <- function(cols) {
+    attr(table_regression(fit, show_columns = cols), "note")
+  }
+  bare <- note(c("b", "ame"))
+  expect_no_match(bare, "AME inference", fixed = TRUE)
+  expect_no_match(bare, "P-values|Tests|CIs:")
+  tested <- note(c("b", "ame", "ame_p"))
+  expect_match(
+    tested,
+    "P-values: t distribution with Satterthwaite df.",
+    fixed = TRUE
+  )
+  expect_no_match(tested, "AME inference", fixed = TRUE)
 })

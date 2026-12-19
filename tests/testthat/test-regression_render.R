@@ -643,7 +643,10 @@ test_that("every abbreviation of the note heads a column or is defined", {
     "AME"
   )
   expect_match(note, "Satterthwaite df", fixed = TRUE)
-  expect_match(note, "AME inference: t distribution", fixed = TRUE)
+  # The AME takes the Satterthwaite df of its contrast, which the
+  # sentence of the coefficients says: it has no sentence of its own.
+  expect_no_match(note, "AME inference", fixed = TRUE)
+  expect_match(note, "AME of a continuous predictor", fixed = TRUE)
   expect_match(note, "AME = average marginal effect", fixed = TRUE)
 
   skip_if_not_installed("ordinal")

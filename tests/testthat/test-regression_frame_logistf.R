@@ -358,11 +358,17 @@ test_that("the AME of a FLIC fit is refused with its reason", {
     "Puhr et al. 2017, section 5",
     class = "spicy_invalid_input"
   )
-  # Beside a model with an AME, its column is empty.
-  out <- table_regression(
-    list(logistf::logistf(case ~ age + oc, data = logistf::sex2), fit),
-    show_columns = c("b", "ame"),
-    output = "data.frame"
+  # Beside a model with an AME, its column is empty, and one warning
+  # names the model and the reason.
+  expect_warning(
+    out <- table_regression(
+      list(logistf::logistf(case ~ age + oc, data = logistf::sex2), fit),
+      show_columns = c("b", "ame"),
+      output = "data.frame"
+    ),
+    "Model 2 (`flic`) has no average marginal effects",
+    fixed = TRUE,
+    class = "spicy_fallback"
   )
   expect_true(all(is.na(out[["Model 2: AME"]])))
 })

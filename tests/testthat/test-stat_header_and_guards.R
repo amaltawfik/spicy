@@ -160,10 +160,14 @@ test_that("AME request on an incapable class is refused, not an empty column", {
     fixed = TRUE
   )
 
-  # Mixed table with one capable model still renders (incapable en-dashes).
+  # Mixed table with one capable model still renders (incapable
+  # en-dashes), with one warning that names the model without AME.
   l <- lm(mpg ~ wt, data = mtcars)
-  expect_s3_class(
-    table_regression(list(l, cx), show_columns = c("b", "ame", "p")),
-    "spicy_regression_table"
+  expect_warning(
+    tb <- table_regression(list(l, cx), show_columns = c("b", "ame", "p")),
+    "Model 2 (`coxph`) has no average marginal effects",
+    fixed = TRUE,
+    class = "spicy_fallback"
   )
+  expect_s3_class(tb, "spicy_regression_table")
 })
