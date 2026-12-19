@@ -1022,7 +1022,7 @@ output may still change.
 
 * `standardized = "refit"` keeps the random terms of a mixed model as
   they were fitted: in `(0 + x | g)` or `(x || g)`, the covariate is
-  divided by its standard deviation without being centred. Centring it
+  divided by its standard deviation without being centered. Centering it
   changed the model and its coefficients.
 
 * `standardized = "refit"` keeps the variance and correlation structure

@@ -530,6 +530,7 @@ literatures
 lm
 lme
 lmerTest
+logistf
 logistique
 loglog
 loglogistic
@@ -561,6 +562,7 @@ ndf
 nid
 nlme
 nlme's
+nnet
 nombre
 nomogram
 noncentral
@@ -616,6 +618,7 @@ règles
 rédaction
 régression
 sd
+sampleSelection
 se
 severalfold
 situe

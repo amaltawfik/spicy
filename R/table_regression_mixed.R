@@ -216,7 +216,7 @@
 #'     rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
 #'     `vcov` is applied to the refit too. The variables of the fixed and
 #'     random formulas are z-scored on the rows of the model. In the random
-#'     terms, a covariate is divided by its SD without being centred, so
+#'     terms, a covariate is divided by its SD without being centered, so
 #'     that `(0 + x | g)`, `(x || g)`, `diag()` or `pdDiag` stay the model
 #'     that was fitted. For `lme`, the
 #'     covariates of `weights` and `correlation` keep their raw values, and a
