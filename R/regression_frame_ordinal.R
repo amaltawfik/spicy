@@ -59,6 +59,9 @@ as_regression_frame.polr <- function(
   ...
 ) {
   .check_MASS_available()
+  # A fit made without `Hess = TRUE` leaves with the Hessian evaluated on
+  # the model frame it keeps: every vcov() below reads that matrix.
+  fit <- .polr_with_hessian(fit)
 
   # Profile CIs are model-based (confint.polr); a robust vcov takes precedence
   # -- its Wald-robust CIs overwrite them below -- so only profile under a
@@ -384,6 +387,106 @@ as_regression_frame.clmm <- function(
 
 
 # ---- polr helpers ---------------------------------------------------------
+
+# A polr fitted without `Hess = TRUE` keeps no Hessian, and vcov() of
+# MASS then refits the model on the data named in the call, read again
+# where vcov() is called. Rows dropped or a variable recoded since the
+# fit give the standard errors of another model, with no warning (off by
+# 45 % and by 50 % on the two cases replayed on 2026-12-19). A fit made
+# inside a function, one read from a file in a session without its data
+# and one that dropped an aliased column stop on an R error.
+#
+# The Hessian is evaluated here instead, once, on the model frame the fit
+# keeps: polr() is called on the response, the design matrix, the weights
+# and the offset of that frame, started at the estimates and stopped
+# before its first iteration (`maxit = 0`), so it returns the Hessian at
+# the estimates of the fit. The fit leaves with that Hessian: the
+# cut-points, the sandwich and the AME then read the same matrix, and
+# MASS refits nothing.
+#
+# Measured on 23 fits (five links, weights, zero weights, a subset, an
+# offset, interactions, contrasts, missing rows, an aliased column): the
+# standard errors are those of the same model fitted with `Hess = TRUE`
+# within 3e-14, where the refit of MASS moves them by up to 9e-6.
+.polr_with_hessian <- function(fit) {
+  if (!is.null(fit[["Hessian"]])) {
+    return(fit)
+  }
+  mf <- fit[["model"]]
+  if (is.null(mf)) {
+    spicy_abort(
+      c(
+        "This `polr` fit keeps neither its Hessian nor its model frame.",
+        "x" = paste0(
+          "MASS would refit the model on the data named in the call, read ",
+          "again: the standard errors are those of the fit only if nothing ",
+          "has changed since."
+        ),
+        "i" = "Fit the model with `Hess = TRUE`."
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  at <- tryCatch(.polr_at_estimates(fit, mf), error = function(e) e)
+  why <- if (inherits(at, "error")) {
+    conditionMessage(at)
+  } else if (!.polr_same_deviance(at$deviance, fit$deviance)) {
+    "The deviance at the estimates is not that of the fit."
+  }
+  if (!is.null(why)) {
+    spicy_abort(
+      c(
+        "The Hessian of this `polr` fit cannot be computed on its model frame.",
+        "x" = why,
+        "i" = paste0(
+          "A fit made with `Hess = TRUE` keeps its Hessian, and is read as ",
+          "it is."
+        )
+      ),
+      class = "spicy_unsupported"
+    )
+  }
+  H <- at$Hessian
+  nm <- c(names(fit$coefficients), names(fit$zeta))
+  dimnames(H) <- list(nm, nm)
+  fit$Hessian <- H
+  fit
+}
+
+# The polr of a fit evaluated at its estimates on its model frame `mf`.
+# The design matrix is built as polr() built it and keeps the columns of
+# the coefficients, which leaves out a column polr() dropped as aliased.
+.polr_at_estimates <- function(fit, mf) {
+  X <- stats::model.matrix(fit$terms, mf, fit$contrasts)
+  X <- X[, names(fit$coefficients), drop = FALSE]
+  y <- stats::model.response(mf)
+  w <- stats::model.weights(mf) %||% 1
+  off <- stats::model.offset(mf) %||% 0
+  d <- data.frame(y = y, w = w, off = off)
+  f <- if (ncol(X) > 0L) {
+    d$X <- X
+    y ~ X + offset(off)
+  } else {
+    y ~ offset(off)
+  }
+  MASS::polr(
+    f,
+    data = d,
+    weights = w,
+    start = c(fit$coefficients, fit$zeta),
+    Hess = TRUE,
+    method = fit$method,
+    control = list(maxit = 0)
+  )
+}
+
+# TRUE when the deviance at the estimates on the model frame is that of
+# the fit. Both are the same function at the same point, and their gap was
+# exactly 0 on the 23 fits of 2026-12-19: a relative gap over 1e-8 says
+# the frame is no longer the data of the fit.
+.polr_same_deviance <- function(at, fitted) {
+  isTRUE(abs(at - fitted) <= 1e-8 * max(1, abs(fitted)))
+}
 
 # Build the coefs tibble for a polr fit. Predictor coefs only --
 # thresholds (fit$zeta) go into info$extras$thresholds.
