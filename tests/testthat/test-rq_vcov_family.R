@@ -455,6 +455,21 @@ test_that("penalized / external-method rq fits are refused", {
     "scad",
     class = "spicy_unsupported"
   )
+  # These fits carry a class in front of `rq` (lassorq, scadrq): the
+  # rule on unverified subclasses leaves them to this refusal, which
+  # names the method, from table_regression() as well.
+  expect_error(
+    table_regression(fl),
+    "method = \"lasso\"",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+  expect_error(
+    table_regression(fs),
+    "method = \"scad\"",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
 })
 
 

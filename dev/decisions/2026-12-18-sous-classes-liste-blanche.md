@@ -79,6 +79,13 @@ règle refusait :
   montrer qu'une sous-classe hors registre garde `classical` : le test
   prend maintenant `logbin`, de la liste et hors registre.
 
+Ajout du 19.12. La suite entière, lancée sur l'intégration, a relevé un
+quatrième vecteur : `lassorq` et `scadrq` de quantreg
+(`rq(method = "lasso")` et `rq(method = "scad")`), que
+`.check_rq_method_supported()` refusait déjà en nommant la méthode à
+changer. La règle les laisse passer à ce refus, comme `pht`. Le texte
+générique les nommait par leur classe et proposait de l'ôter.
+
 Le balayage du code de survey a trouvé `svrepcoxph`, ajoutée à la liste, et
 `svyivreg`, refusée.
 

@@ -1027,8 +1027,14 @@ validate_models_input <- function(
     )
   )
   # plm::pht() (pht, plm, panelmodel) is refused by name, with its own
-  # phrase, by .plm_scope_refusal(), which runs after this check.
-  if (is.na(served) || served == 1L || inherits(fit, "pht")) {
+  # phrase, by .plm_scope_refusal(), which runs after this check. So is
+  # a penalized quantreg::rq() fit (lassorq or scadrq, rq), by
+  # .check_rq_method_supported(), which names the `method` to change.
+  if (
+    is.na(served) ||
+      served == 1L ||
+      inherits(fit, c("pht", "lassorq", "scadrq"))
+  ) {
     return(NULL)
   }
   unknown <- setdiff(cls[seq_len(served - 1L)], .VERIFIED_SUBCLASSES)
