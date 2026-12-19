@@ -4,11 +4,28 @@
 # A row of weight 0 stays in the model frame without being an observation.
 # The SDs of every standardization method are taken on the other rows, so
 # the beta rows of the fit with zero weights are those of the same model
-# refitted without them (`d[d$w > 0, ]`), every numeric column. The SDs
-# stay unweighted, as before. lmer is not held to this: lme4 counts a row
-# of weight 0 in its estimates. Decision record:
-# dev/decisions/2026-12-17-lignes-poids-nuls-standardisation.md.
+# refitted without them (`d[d$w > 0, ]`), every numeric column. Since
+# 2026-12-18 the SDs are weighted (weights brought to the number of rows
+# of positive weight, denominator n - 1; integer binomial weights are
+# trials, denominator sum(w) - 1). lmer is not held to this: lme4 counts a
+# row of weight 0 in its estimates. Decision records:
+# dev/decisions/2026-12-17-lignes-poids-nuls-standardisation.md and
+# dev/decisions/2026-12-18-standardisation-ponderee.md.
 # ---------------------------------------------------------------------------
+
+# Weighted mean and SD by hand, on the rows of positive weight: the
+# general rule, and the trials of a binomial fit.
+.zws_moments <- function(x, w, trials = FALSE) {
+  keep <- w > 0
+  x <- x[keep]
+  w <- w[keep]
+  if (!trials) {
+    w <- w * length(w) / sum(w)
+  }
+  m <- sum(w * x) / sum(w)
+  c(m, sqrt(sum(w * (x - m)^2) / (sum(w) - 1)))
+}
+.zws_sd <- function(x, w, trials = FALSE) .zws_moments(x, w, trials)[2L]
 
 # MASS::birthwt, 189 rows, weights 1 to 3, 8 rows of weight 0: 181
 # observations. `wf` is a non-integer weight with the same zeros.
@@ -122,25 +139,24 @@ test_that("lm: the betas are b x SD(x) / SD(y) on the 181 observations", {
   b <- coef(fZ)
   l <- .zws_long(fZ, "posthoc")
   beta <- l[l$estimate_type == "beta", ]
-  # By hand on the 181 rows (0.084171936 and 0.194899393); the same
-  # formula on the 189 rows gave 0.087142675 and 0.191296634 before.
+  # By hand on the 181 rows, weighted SDs. The unweighted SDs gave
+  # 0.084171936 and 0.194899393 on the 181 rows, 0.087142675 and
+  # 0.191296634 on the 189.
   expect_equal(
     beta$estimate[beta$term == "age"],
-    b[["age"]] * sd(dD$age) / sd(dD$bwt),
+    b[["age"]] * .zws_sd(dD$age, dD$w) / .zws_sd(dD$bwt, dD$w),
     tolerance = 1e-10
   )
   expect_equal(
     beta$estimate[beta$term == "lwt"],
-    b[["lwt"]] * sd(dD$lwt) / sd(dD$bwt),
+    b[["lwt"]] * .zws_sd(dD$lwt, dD$w) / .zws_sd(dD$bwt, dD$w),
     tolerance = 1e-10
   )
-  expect_equal(
-    beta$estimate[beta$term == "lwt"],
-    0.194899393,
-    tolerance = 1e-8
-  )
-  # The refit by hand: z-scores on the 181 rows, the same weights.
-  sc <- function(x) as.numeric(scale(x))
+  # The refit by hand: weighted z-scores on the 181 rows, the same weights.
+  sc <- function(x) {
+    m <- .zws_moments(x, dD$w)
+    (x - m[1L]) / m[2L]
+  }
   r <- lm(sc(bwt) ~ sc(age) + smoke + sc(lwt), dD, weights = w)
   l <- .zws_long(lm(bwt ~ age + smoke + lwt, d, weights = w), "refit")
   expect_equal(
@@ -209,8 +225,12 @@ test_that("glm pseudo: SD(Y*) is taken on the 181 observations", {
   fZ <- glm(low ~ age + lwt + smoke, binomial, d, weights = w)
   pos <- d$w > 0
   eta <- predict(fZ, type = "link")[pos]
-  # Menard: b x SD(x) / sqrt(var(eta) + pi^2 / 3), every SD on the 181 rows.
-  expected <- coef(fZ)[["lwt"]] * sd(d$lwt[pos]) / sqrt(var(eta) + pi^2 / 3)
+  # Menard: b x SD(x) / sqrt(var(eta) + pi^2 / 3), every SD on the 181 rows,
+  # those of the trials (integer binomial weights).
+  w <- d$w[pos]
+  expected <- coef(fZ)[["lwt"]] *
+    .zws_sd(d$lwt[pos], w, TRUE) /
+    sqrt(.zws_sd(eta, w, TRUE)^2 + pi^2 / 3)
   l <- .zws_long(fZ, "pseudo")
   expect_equal(
     l$estimate[l$estimate_type == "beta" & l$term == "lwt"],
@@ -268,7 +288,9 @@ test_that("glmer and glmmTMB: the refit equals the fit without the rows", {
   # The refit by hand: week z-scored on the rows of positive weight. It
   # converges, and the table carries its estimate.
   pos <- bac$w > 0
-  bac$week_z <- (bac$week - mean(bac$week[pos])) / sd(bac$week[pos])
+  # Integer binomial weights: the moments of the trials.
+  mw <- .zws_moments(bac$week, bac$w, TRUE)
+  bac$week_z <- (bac$week - mw[1L]) / mw[2L]
   r <- .zws_clean_fit(
     lme4::glmer(y ~ week_z + trt + (1 | ID), bac, binomial, weights = w)
   )
@@ -386,12 +408,13 @@ test_that("stanreg: the betas take their SDs on the rows of positive weight", {
   d <- .zws_mtcars()
   pos <- d$w > 0
   sf <- .stan_beta_scale_factors(fit, c("(Intercept)", "wt", "hp"), "posthoc")
-  expect_equal(sf[2:3], c(sd(d$wt[pos]), sd(d$hp[pos])) / sd(d$mpg[pos]))
+  sdw <- function(x) .zws_sd(x, d$w)
+  expect_equal(sf[2:3], c(sdw(d$wt), sdw(d$hp)) / sdw(d$mpg))
   l <- .zws_long(fit, "posthoc")
   draws <- as.matrix(fit)[, "wt"]
   expect_equal(
     l$estimate[l$estimate_type == "beta" & l$term == "wt"],
-    stats::median(draws * sd(d$wt[pos]) / sd(d$mpg[pos])),
+    stats::median(draws * sdw(d$wt) / sdw(d$mpg)),
     tolerance = 1e-8
   )
 })
@@ -421,7 +444,60 @@ test_that("brmsfit: the betas take their SDs on the rows of positive weight", {
   )
   d <- .zws_mtcars()
   pos <- d$w > 0
-  # A logit link: predictors only (SD(y) is not divided).
+  # A logit link: predictors only (SD(y) is not divided). Bernoulli is
+  # not the binomial family: the general rule.
   sf <- .stan_beta_scale_factors(fit, c("(Intercept)", "wt", "hp"), "posthoc")
-  expect_equal(sf[2:3], c(sd(d$wt[pos]), sd(d$hp[pos])))
+  expect_equal(sf[2:3], c(.zws_sd(d$wt, d$w), .zws_sd(d$hp, d$w)))
+})
+
+test_that("Bayesian binomial fits with integer weights: the general rule", {
+  skip_on_cran()
+  .skip_unless_local_stan()
+  skip_if_not_installed("rstanarm")
+  skip_if_not_installed("brms")
+  g <- data.frame(
+    x = c(1.2, 2.5, 3.1, 4.8, 5.0, 6.3, 7.7, 8.1, 9.4, 10.2),
+    s = c(1, 2, 2, 4, 3, 5, 6, 6, 8, 9),
+    n = c(10, 9, 8, 10, 7, 9, 10, 8, 10, 10),
+    k = c(1, 2, 3, 1, 2, 3, 1, 2, 3, 1)
+  )
+  g$f <- g$n - g$s
+  # The weights weight the likelihood; the trials are in the response.
+  sr <- .stan_cached_fit(
+    "stanreg_binomial_weights",
+    .STAN_CACHE_PKGS_RSTANARM,
+    function() {
+      rstanarm::stan_glm(
+        cbind(s, f) ~ x,
+        data = g,
+        family = binomial,
+        weights = k,
+        seed = 17,
+        chains = 1,
+        iter = 1000,
+        refresh = 0
+      )
+    }
+  )
+  bf <- .stan_cached_fit(
+    "brms_binomial_weights",
+    .STAN_CACHE_PKGS_BRMS,
+    function() {
+      brms::brm(
+        s | trials(n) + weights(k) ~ x,
+        data = g,
+        family = binomial(),
+        seed = 17,
+        chains = 1,
+        iter = 1000,
+        refresh = 0,
+        silent = 2,
+        backend = "rstan"
+      )
+    }
+  )
+  for (fit in list(sr, bf)) {
+    sf <- .stan_beta_scale_factors(fit, c("(Intercept)", "x"), "posthoc")
+    expect_equal(unname(sf[2]), .zws_sd(g$x, g$k), tolerance = 1e-12)
+  }
 })

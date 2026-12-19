@@ -244,7 +244,10 @@ decomposition across levels. \code{"posthoc"}, \code{"basic"}, \code{"smart"} an
 The \eqn{\beta}{beta} rows take the reference distribution of their B
 rows, so B and \eqn{\beta}{beta} carry the same p-value, and a robust
 \code{vcov} is applied to the refit too. The variables of the fixed and
-random formulas are z-scored on the rows of the model. For \code{lme}, the
+random formulas are z-scored on the rows of the model. In the random
+terms, a covariate is divided by its SD without being centred, so
+that \code{(0 + x | g)}, \code{(x || g)}, \code{diag()} or \code{pdDiag} stay the model
+that was fitted. For \code{lme}, the
 covariates of \code{weights} and \code{correlation} keep their raw values, and a
 variance function of the fitted values (\code{varPower()} without \code{form})
 has no standardized refit. A formula with an inline

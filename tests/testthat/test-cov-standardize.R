@@ -18,6 +18,14 @@
 
 # ---- 1. Weighted refit: the `args$weights` branch (lm path) ----------------
 
+# The weighted SD of a weighted fit (decision of 2026-12-18): weights
+# brought to the number of rows, denominator n - 1 (lm.beta's).
+.cov_wsd <- function(x, w) {
+  w <- w * length(w) / sum(w)
+  m <- sum(w * x) / sum(w)
+  sqrt(sum(w * (x - m)^2) / (length(x) - 1))
+}
+
 test_that("standardize_lm refit propagates weights (lm)", {
   set.seed(42)
   w <- runif(nrow(mtcars), 0.5, 2)
@@ -25,14 +33,14 @@ test_that("standardize_lm refit propagates weights (lm)", {
 
   tbl <- spicy:::standardize_lm(fit, method = "refit")
 
-  # Hand-derived oracle: the refit z-scores with UNWEIGHTED scale()
-  # (see standardize_refit_lm), and WLS is equivariant under an affine
+  # Hand-derived oracle: the refit z-scores with the weighted means and
+  # SDs (see standardize_refit_lm), and WLS is equivariant under an affine
   # reparameterization of the columns, so the refitted slope / SE are
   # EXACTLY beta_j = b_j * sd(x_j) / sd(y) and SE_beta_j = SE_j *
   # sd(x_j) / sd(y), with b_j / SE_j from the original weighted fit.
-  sd_y <- stats::sd(mtcars$mpg)
-  sd_wt <- stats::sd(mtcars$wt)
-  sd_cy <- stats::sd(mtcars$cyl)
+  sd_y <- .cov_wsd(mtcars$mpg, w)
+  sd_wt <- .cov_wsd(mtcars$wt, w)
+  sd_cy <- .cov_wsd(mtcars$cyl, w)
   sm <- summary(fit)$coefficients
   expect_equal(
     tbl$estimate[tbl$term == "wt"],
@@ -67,12 +75,12 @@ test_that("standardize_lm refit propagates weights (lm)", {
     tolerance = 1e-10
   )
   # The intercept is kept (not NA'd) under refit. WLS normal equations:
-  # b0* = weighted.mean(z_y) - sum_j beta_j * weighted.mean(z_xj), with
-  # the z-scores unweighted (scale()) but the means weighted (the refit
-  # keeps the original weights).
-  z_mpg <- as.numeric(scale(mtcars$mpg))
-  z_wt <- as.numeric(scale(mtcars$wt))
-  z_cyl <- as.numeric(scale(mtcars$cyl))
+  # b0* = weighted.mean(z_y) - sum_j beta_j * weighted.mean(z_xj), the
+  # z-scores taken with the weighted means and SDs: 0 here.
+  zw <- function(x) (x - stats::weighted.mean(x, w)) / .cov_wsd(x, w)
+  z_mpg <- zw(mtcars$mpg)
+  z_wt <- zw(mtcars$wt)
+  z_cyl <- zw(mtcars$cyl)
   b0_oracle <- stats::weighted.mean(z_mpg, w) -
     tbl$estimate[tbl$term == "wt"] * stats::weighted.mean(z_wt, w) -
     tbl$estimate[tbl$term == "cyl"] * stats::weighted.mean(z_cyl, w)
@@ -104,7 +112,7 @@ test_that("as_regression_frame(lm, weights, standardized='refit') yields beta", 
   expect_equal(nrow(beta_row), 1L)
   # Same affine-equivariance oracle as above: beta = b * sd(x) / sd(y)
   # and SE_beta = SE * sd(x) / sd(y) from the ORIGINAL weighted fit.
-  sd_ratio <- stats::sd(mtcars$wt) / stats::sd(mtcars$mpg)
+  sd_ratio <- .cov_wsd(mtcars$wt, w) / .cov_wsd(mtcars$mpg, w)
   sm <- summary(fit)$coefficients
   expect_equal(
     beta_row$estimate,

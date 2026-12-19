@@ -811,9 +811,14 @@ test_that("zero weights: RMSE and BIC of lm and glm on the rows of positive weig
   fit <- lm(bwt ~ age * smoke + lwt, data = d, weights = w)
   ref <- lm(bwt ~ age * smoke + lwt, data = dD, weights = w)
   fs <- as_regression_frame(fit)$info$fit_stats
-  # sqrt(mean(e^2)) over the 177 rows of positive weight; the residuals
-  # of the 189 rows over nobs() gave 717.3 before the fix.
-  expect_equal(fs$rmse, sqrt(mean(stats::residuals(ref)^2)), tolerance = 1e-10)
+  # Over the 177 rows of positive weight, weighted (decision of
+  # 2026-12-18): sqrt(sum(w e^2) / sum(w)). The residuals of the 189 rows
+  # over nobs() gave 717.3 before the zero-weight fix.
+  expect_equal(
+    fs$rmse,
+    sqrt(sum(dD$w * stats::residuals(ref)^2) / sum(dD$w)),
+    tolerance = 1e-10
+  )
   g <- glm(low ~ age * smoke + lwt, family = binomial, data = d, weights = w)
   fs <- as_regression_frame(g)$info$fit_stats
   # stats::BIC() takes the "nobs" attribute of logLik.glm(): 189 up to

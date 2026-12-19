@@ -314,8 +314,9 @@ derivative of the prediction averaged over the observations (Stata's
 \verb{margins, dydx()}). \code{"unit"}: the average change in the prediction
 when the predictor rises by one unit from each observation's own
 value. \code{"sd"}: the same for a rise of one standard deviation, the
-unweighted standard deviation of the predictor in the estimation
-sample, again from each observation's own value. These are the
+standard deviation of the predictor in the estimation sample (under
+weights, the weighted one that \code{standardized} uses), again from each
+observation's own value. These are the
 uncentered unit and standard-deviation changes of Long and Freese
 (2014), averaged over the observations as in Mize, Doan and Long
 (2019). The step is taken on the variable as it is in the data,
@@ -2056,7 +2057,10 @@ correction under \code{"CR0"}-\code{"CR3"} mitigates it.
 \item \code{"refit"} -- refit on z-scored data. For \code{lm} both X
 and Y are z-scored (Cohen et al. 2003); for
 \code{glm} only numeric X (Long & Freese 2014 Section 4.7.2
-"x-standardization").
+"x-standardization"). The intercept is the intercept of the
+refitted model: the linear predictor at the mean of each numeric
+predictor, at the reference level of each factor and, with an
+offset, at an offset of 0.
 \item \code{"posthoc"} -- post-hoc scaling. lm:
 \eqn{\beta = B \times SD(X) / SD(Y)}{beta = B * SD(X) / SD(Y)};
 glm: X-only \eqn{\beta = B \times SD(X)}{beta = B * SD(X)}
@@ -2077,6 +2081,16 @@ with \eqn{Y^*}{Y*} the latent variable on the link scale and
 non-binomial returns NA with a \code{spicy_caveat}.
 \item \code{"none"} (default) -- no \eqn{\beta}{beta} computed.
 }
+
+\strong{Weights.} For a weighted fit, every method uses weighted standard
+deviations, and \code{"refit"} weighted means. The weights are scaled to
+sum to n, the number of rows of positive weight, and the variance
+takes the denominator n - 1, so the result does not depend on the
+scale of the weights. The integer prior weights of a binomial or
+quasi-binomial fit (\code{glm}, \code{glmer}, \code{glmmTMB}) are numbers of trials,
+as R defines them: the denominator is sum(w) - 1, and a grouped fit
+gives the \eqn{\beta}{beta} of its 0/1 rows. The weights of a
+Bayesian fit weight the likelihood and follow the general rule.
 
 \strong{Interactions and transforms.} Under \code{"refit"}, an interaction's
 \eqn{\beta}{beta} is the coefficient of the product of the z-scored

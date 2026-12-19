@@ -6,10 +6,19 @@
 # its scale (glm, glmer, glmmTMB non-Gaussian), divided by sd(y) when the
 # response is z-scored (lm, lmer, glmmTMB Gaussian), since
 # (y - mean(y)) / sd(y) = (Xb - mean(y)) / sd(y) + o / sd(y) + e / sd(y).
-# An offset written in the formula is not re-evaluated on the z-scored
-# frame: lm / glm fall back to posthoc with a warning, the mixed engines
-# omit the beta rows with a warning. Oracles are refits by hand.
+# An offset written in the formula (`+ offset(lexpo)`) is taken by value
+# in the same way, from its column of the model frame, and its term is
+# removed from the refit formula. Oracles are refits by hand.
 # ---------------------------------------------------------------------------
+
+# Weighted SD and z-score of the general rule (weights brought to the
+# number of rows, denominator n - 1): decision of 2026-12-18.
+.offset_wsd <- function(x, w) {
+  w <- w * length(w) / sum(w)
+  m <- sum(w * x) / sum(w)
+  sqrt(sum(w * (x - m)^2) / (length(x) - 1))
+}
+.offset_wz <- function(x, w) (x - weighted.mean(x, w)) / .offset_wsd(x, w)
 
 .offset_data <- function() {
   set.seed(11)
@@ -135,10 +144,11 @@ test_that("glm refit keeps the offset with weights, subset and missing rows", {
     subset = g > -1.5
   )
   mf <- model.frame(fit)
+  w <- mf[["(weights)"]]
   dz <- data.frame(
     y = mf$y,
-    x = as.numeric(scale(mf$x)),
-    g = as.numeric(scale(mf$g))
+    x = .offset_wz(mf$x, w),
+    g = .offset_wz(mf$g, w)
   )
   oracle <- coef(glm(
     y ~ x + g,
@@ -161,15 +171,16 @@ test_that("glm refit keeps the offset with weights, subset and missing rows", {
     subset = g > -1.5
   )
   mf <- model.frame(fit)
+  w <- mf[["(weights)"]]
   dz <- data.frame(
-    yy = as.numeric(scale(mf$yy)),
-    x = as.numeric(scale(mf$x)),
-    g = as.numeric(scale(mf$g))
+    yy = .offset_wz(mf$yy, w),
+    x = .offset_wz(mf$x, w),
+    g = .offset_wz(mf$g, w)
   )
   oracle <- coef(lm(
     yy ~ x + g,
     data = dz,
-    offset = mf[["(offset)"]] / sd(mf$yy),
+    offset = mf[["(offset)"]] / .offset_wsd(mf$yy, w),
     weights = mf[["(weights)"]]
   ))
   expect_equal(
@@ -205,22 +216,54 @@ test_that("brglmFit refit keeps an offset argument", {
   )
 })
 
-test_that("an offset in the formula still falls back to posthoc for lm / glm", {
+test_that("an offset in the formula is taken by value (lm, glm, glm.nb)", {
   skip_on_cran()
   d <- .offset_data()
+  dz <- .offset_dz(d)
+  # glm: no fallback, the refit equals the one with the offset argument,
+  # intercept included (the log rate at an offset of 0).
   fit <- glm(y ~ x + g + f + offset(lexpo), data = d, family = poisson)
-  expect_warning(got <- .offset_beta(fit), class = "spicy_fallback")
-  b <- coef(fit)
-  oracle <- b[c("x", "g")] * c(sd(d$x), sd(d$g))
-  expect_equal(got[c("x", "g")], oracle, tolerance = 1e-8)
-  # The posthoc values equal the refit with the offset kept.
-  refit <- coef(glm(
+  expect_no_warning(got <- .offset_beta(fit))
+  oracle <- coef(glm(
     y ~ x + g + f,
-    data = .offset_dz(d),
+    data = dz,
     family = poisson,
     offset = lexpo
   ))
-  expect_equal(got[c("x", "g")], refit[c("x", "g")], tolerance = 1e-8)
+  expect_equal(got[names(oracle)], oracle, tolerance = 1e-8, ignore_attr = TRUE)
+  # An offset written inside a function call is evaluated where the fit
+  # evaluated it, and adds to an `offset =` argument.
+  fit2 <- glm(
+    y ~ x + offset(0.5 * log(expo)) + g + f,
+    data = d,
+    family = poisson,
+    offset = 0.5 * lexpo
+  )
+  expect_equal(.offset_beta(fit2), got, tolerance = 1e-8)
+  # The offset as the first term of the formula.
+  fit3 <- glm(y ~ offset(lexpo) + x + g + f, data = d, family = poisson)
+  expect_equal(.offset_beta(fit3), got, tolerance = 1e-8)
+  # lm: the offset is divided by sd(y), as the argument is.
+  fit <- lm(yy ~ x + g + f + offset(lexpo), data = d)
+  dz2 <- dz
+  dz2$yy <- as.numeric(scale(d$yy))
+  dz2$o <- d$lexpo / sd(d$yy)
+  oracle <- coef(lm(yy ~ x + g + f, data = dz2, offset = o))
+  expect_no_warning(got <- .offset_beta(fit))
+  expect_equal(got[names(oracle)], oracle, tolerance = 1e-8, ignore_attr = TRUE)
+  expect_equal(
+    got,
+    .offset_beta(lm(yy ~ x + g + f, data = d, offset = lexpo)),
+    tolerance = 1e-8
+  )
+  # glm.nb() takes an offset in its formula only. Oracle: the same model
+  # fitted by MASS on the z-scored predictors, offset on the raw column.
+  skip_if_not_installed("MASS")
+  fit <- MASS::glm.nb(y ~ x + g + f + offset(lexpo), data = d)
+  oracle <- coef(MASS::glm.nb(y ~ x + g + f + offset(lexpo), data = dz))
+  expect_no_warning(got <- .offset_beta(fit))
+  # Two fits with their own theta: measured 3.3e-7 apart (Windows).
+  expect_equal(got[names(oracle)], oracle, tolerance = 1e-4, ignore_attr = TRUE)
 })
 
 test_that("lmer refit keeps an offset argument, divided by sd(y)", {
@@ -257,16 +300,17 @@ test_that("lmer refit keeps the offset with weights and subset", {
     subset = g > -1.5
   )
   mf <- model.frame(fit)
+  w <- mf[["(weights)"]]
   dz <- data.frame(
-    yy = as.numeric(scale(mf$yy)),
-    x = as.numeric(scale(mf$x)),
-    g = as.numeric(scale(mf$g)),
+    yy = .offset_wz(mf$yy, w),
+    x = .offset_wz(mf$x, w),
+    g = .offset_wz(mf$g, w),
     grp = mf$grp
   )
   oracle <- lme4::fixef(lme4::lmer(
     yy ~ x + g + (1 | grp),
     data = dz,
-    offset = mf[["(offset)"]] / sd(mf$yy),
+    offset = mf[["(offset)"]] / .offset_wsd(mf$yy, w),
     weights = mf[["(weights)"]]
   ))
   expect_equal(
@@ -422,23 +466,41 @@ test_that("glmmTMB refit keeps an offset argument (Poisson, Gaussian)", {
   )
 })
 
-test_that("an offset in the formula of a mixed model still omits the betas", {
+test_that("an offset in the formula of a mixed model is taken by value", {
   skip_on_cran()
   skip_if_not_installed("lme4")
   d <- .offset_data()
+  dz <- .offset_dz(d)
+  # glmer: the betas are those of the refit with the offset kept as is.
   fit <- lme4::glmer(
     y ~ x + g + offset(lexpo) + (1 | grp),
     data = d,
     family = poisson
   )
-  # The warning names the way out: the `offset` argument.
-  expect_warning(
-    got <- .offset_beta(fit),
-    "through the `offset` argument",
-    class = "spicy_fallback"
+  expect_no_warning(got <- .offset_beta(fit))
+  oracle <- lme4::fixef(lme4::glmer(
+    y ~ x + g + offset(lexpo) + (1 | grp),
+    data = dz,
+    family = poisson
+  ))
+  expect_equal(got[names(oracle)], oracle, tolerance = 1e-6, ignore_attr = TRUE)
+  # lmer: divided by sd(y).
+  fit <- lme4::lmer(yy ~ x + g + f + offset(lexpo) + (1 | grp), data = d)
+  dz2 <- dz
+  dz2$yy <- as.numeric(scale(d$yy))
+  dz2$o <- d$lexpo / sd(d$yy)
+  oracle <- lme4::fixef(lme4::lmer(
+    yy ~ x + g + f + offset(o) + (1 | grp),
+    data = dz2
+  ))
+  expect_equal(
+    .offset_beta(fit)[names(oracle)],
+    oracle,
+    tolerance = 1e-6,
+    ignore_attr = TRUE
   )
-  expect_length(got, 0L)
-  # Without an offset in the formula, the line is not shown.
+  # An inline call other than offset() still omits the betas, and the
+  # warning says so without speaking of offsets.
   inline <- suppressWarnings(lme4::glmer(
     y ~ I(x^2) + g + (1 | grp),
     data = d,
@@ -454,4 +516,38 @@ test_that("an offset in the formula of a mixed model still omits the betas", {
   )
   expect_match(w, "inline function calls", fixed = TRUE)
   expect_false(grepl("offset", w, fixed = TRUE))
+})
+
+test_that("glmmTMB: an offset in the formula, and the argument counted once", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  d <- .offset_data()
+  dz <- .offset_dz(d)
+  oracle <- glmmTMB::fixef(glmmTMB::glmmTMB(
+    y ~ x + g + f + offset(lexpo) + (1 | grp),
+    data = dz,
+    family = poisson
+  ))$cond
+  fit <- glmmTMB::glmmTMB(
+    y ~ x + g + f + offset(lexpo) + (1 | grp),
+    data = d,
+    family = poisson
+  )
+  expect_no_warning(got <- .offset_beta(fit))
+  expect_equal(got[names(oracle)], oracle, tolerance = 1e-6, ignore_attr = TRUE)
+  # glmmTMB stores an `offset =` argument both in "(offset)" and in a
+  # column named `offset(lexpo)`: it is counted once.
+  fit <- glmmTMB::glmmTMB(
+    y ~ x + g + f + (1 | grp),
+    data = d,
+    family = poisson,
+    offset = lexpo
+  )
+  expect_true(all(c("(offset)", "offset(lexpo)") %in% names(model.frame(fit))))
+  expect_equal(
+    .offset_beta(fit)[names(oracle)],
+    oracle,
+    tolerance = 1e-6,
+    ignore_attr = TRUE
+  )
 })

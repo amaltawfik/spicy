@@ -187,11 +187,19 @@ test_that("the standardized refit of a mixed model keeps its rows and weights", 
     r[r$variable == "Days", ncol(r)]
   }
   # The oracle: lmer() on the z-scored model frame, its weights a column.
+  # Under weights the z-scores are weighted (weights brought to the number
+  # of rows, denominator n - 1).
   z_fit <- function(fit) {
     dz <- stats::model.frame(fit)
-    dz$Reaction <- as.numeric(scale(dz$Reaction))
-    dz$Days <- as.numeric(scale(dz$Days))
-    dz$pw_z <- stats::model.weights(dz) %||% rep(1, nrow(dz))
+    w <- stats::model.weights(dz) %||% rep(1, nrow(dz))
+    wn <- w * length(w) / sum(w)
+    zw <- function(x) {
+      m <- sum(wn * x) / sum(wn)
+      (x - m) / sqrt(sum(wn * (x - m)^2) / (length(x) - 1))
+    }
+    dz$Reaction <- zw(dz$Reaction)
+    dz$Days <- zw(dz$Days)
+    dz$pw_z <- w
     lme4::fixef(lme4::lmer(
       Reaction ~ Days + (1 | Subject),
       data = dz,

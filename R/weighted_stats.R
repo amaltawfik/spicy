@@ -60,6 +60,44 @@
   sqrt(sum(w * (x - .wtd_mean(x, w))^2) / (big_w - 1))
 }
 
+# Weighted mean and SD of a variable of a weighted regression fit: the
+# SDs of its standardized coefficients, the means and SDs of its
+# standardized refit and the one-SD step of its AME (decision of
+# 2026-12-18). `x` and `w` are aligned; rows of weight 0 are dropped.
+# General rule: the weights are brought to the number n of rows of
+# positive weight and the denominator is n - 1 (`.wtd_sd()` after the
+# `rescale = TRUE` normalization, lm.beta, Stata's aweights), so that the
+# result does not depend on the scale of the weights. `trials = TRUE`
+# (.reg_trials_weights()): the weights are numbers of trials and the
+# denominator is sum(w) - 1, the moments of one row per trial.
+.reg_wmoments <- function(x, w, trials = FALSE) {
+  keep <- w > 0
+  x <- x[keep]
+  w <- w[keep]
+  if (!trials) {
+    w <- w * length(w) / sum(w)
+  }
+  c(mean = .wtd_mean(x, w), sd = .wtd_sd(x, w))
+}
+
+# Are the prior weights `w` of `fit` numbers of trials? Only for a
+# binomial or quasi-binomial family whose weights are all whole numbers:
+# R defines them so, and the prior weights of a cbind() response already
+# hold the trials. Non-integer binomial weights, and every other family,
+# follow the general rule of .reg_wmoments().
+.reg_trials_weights <- function(fit, w) {
+  # The weights of a Bayesian fit weight the likelihood: brms takes the
+  # trials in trials(), rstanarm in the cbind() response.
+  if (inherits(fit, c("brmsfit", "stanreg"))) {
+    return(FALSE)
+  }
+  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  is.character(fam) &&
+    fam[1L] %in% c("binomial", "quasibinomial") &&
+    all(is.finite(w)) &&
+    all(w == round(w))
+}
+
 # Quantiles, type-7 positions on the cumulative-weight scale -- the
 # Hmisc::wtd.quantile(type = "quantile") algorithm, transcribed so the
 # pinned oracles are reproduced digit for digit. Ties are collapsed by

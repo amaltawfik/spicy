@@ -55,6 +55,94 @@ strip_formula_env <- function(formula) {
   list(z = if (is.null(rows)) as.numeric(z) else (x - ctr) / s, sd = s)
 }
 
+# The weights the standardization of a fit reads (.reg_wmoments()): NULL
+# when the fit has none, or when every row of positive weight weighs 1,
+# so that such a fit is standardized exactly as before (its rows of
+# weight 0 by .std_obs_rows()). Otherwise list(w, trials), `w` the prior
+# weights row for row with the model frame.
+.std_weights <- function(fit, w = stats::weights(fit)) {
+  w <- as.numeric(w)
+  if (!length(w) || all(w[w > 0] == 1)) {
+    return(NULL)
+  }
+  list(w = w, trials = .reg_trials_weights(fit, w))
+}
+
+# z-score `x` for a refit: with the weighted mean and SD of .std_weights()
+# when `sw` is given, by .z_on_rows() otherwise. Returns list(z, sd).
+.z_std <- function(x, sw = NULL, rows = NULL) {
+  if (is.null(sw)) {
+    return(.z_on_rows(x, rows))
+  }
+  m <- .reg_wmoments(x, sw$w, sw$trials)
+  list(z = (x - m[["mean"]]) / m[["sd"]], sd = m[["sd"]])
+}
+
+# The SD of each column of `x` (a vector or a matrix whose rows are those
+# of `sw$w`), weighted when `sw` is given.
+.sd_std <- function(x, sw = NULL) {
+  if (is.null(sw)) {
+    return(if (is.null(dim(x))) stats::sd(x) else apply(x, 2, stats::sd))
+  }
+  one <- function(v) .reg_wmoments(v, sw$w, sw$trials)[["sd"]]
+  if (is.null(dim(x))) one(x) else apply(x, 2, one)
+}
+
+# The offset of a standardized refit, by value. An `offset =` argument
+# lives in the "(offset)" column of the model frame, an `offset()` term of
+# the formula in a column named after it. Both are summed, as the fit
+# summed them, and the `offset()` terms are removed from `formula`, where
+# they would be re-evaluated on the frame (their variables are not in
+# it). The columns of the terms of `formula` are read, not every column
+# named `offset(...)`: glmmTMB also stores its `offset =` argument under
+# such a name, next to "(offset)". Returns list(mf, formula, offset),
+# `mf` without the offset columns and `offset` NULL when the fit has none.
+# A formula whose offset terms cannot all be taken out (inside a function
+# call, under `-`, no column of that name) keeps them, and the refit fails
+# into its warning as before.
+.refit_offset_by_value <- function(mf, formula) {
+  is_offset <- function(e) is.call(e) && identical(e[[1L]], as.name("offset"))
+  dropped <- list()
+  drop_offsets <- function(e) {
+    if (is_offset(e)) {
+      dropped[[length(dropped) + 1L]] <<- e
+      return(NULL)
+    }
+    if (is.call(e) && identical(e[[1L]], as.name("+")) && length(e) == 3L) {
+      lhs <- drop_offsets(e[[2L]])
+      rhs <- drop_offsets(e[[3L]])
+      if (is.null(lhs)) {
+        return(rhs)
+      }
+      if (is.null(rhs)) {
+        return(lhs)
+      }
+      e[[2L]] <- lhs
+      e[[3L]] <- rhs
+    }
+    e
+  }
+  rhs <- drop_offsets(formula[[length(formula)]])
+  term_cols <- vapply(
+    dropped,
+    function(e) paste(deparse(e, width.cutoff = 500L), collapse = " "),
+    character(1)
+  )
+  remaining <- "offset" %in% all.names(rhs %||% 1)
+  if (length(dropped) && all(term_cols %in% names(mf)) && !remaining) {
+    formula[[length(formula)]] <- rhs %||% 1
+  } else {
+    term_cols <- character(0)
+  }
+  off_cols <- c(term_cols, intersect("(offset)", names(mf)))
+  if (!length(off_cols)) {
+    return(list(mf = mf, formula = formula, offset = NULL))
+  }
+  offset <- Reduce(`+`, lapply(off_cols, function(nm) as.numeric(mf[[nm]])))
+  mf[off_cols] <- NULL
+  list(mf = mf, formula = formula, offset = offset)
+}
+
 
 # ---- Public-internal dispatch ---------------------------------------------
 
@@ -137,12 +225,13 @@ standardize_refit_lm <- function(
   # Drop the auxiliary "(weights)" column that lm() injects when
   # weights are supplied -- passing it back as data confuses lm().
   mf[["(weights)"]] <- NULL
-  # An `offset =` argument lives in the "(offset)" column. It is taken
-  # by value and kept out of the z-scoring loop: on the z-scored
+  # The offset (`offset =` argument and `offset()` terms of the formula)
+  # is taken by value and kept out of the z-scoring loop: on the z-scored
   # response it is divided by the SD of the response, since
   # (y - mean(y)) / sd(y) = (Xb - mean(y)) / sd(y) + offset / sd(y) + e / sd(y).
-  offset <- mf[["(offset)"]]
-  mf[["(offset)"]] <- NULL
+  off <- .refit_offset_by_value(mf, strip_formula_env(stats::formula(fit)))
+  mf <- off$mf
+  offset <- off$offset
   y_sd <- 1
 
   # z-score numeric columns (response + numeric predictors). Factor
@@ -153,10 +242,12 @@ standardize_refit_lm <- function(
   # the refit below then declines into the posthoc fallback instead of
   # hard-crashing here. Means and SDs are those of the rows of positive
   # weight; the rows of weight 0 stay in the refit, where they weigh 0.
+  # Under weights, the weighted means and SDs of .std_weights().
   rows <- .std_obs_rows(fit)
+  sw <- .std_weights(fit)
   for (nm in names(mf)) {
     if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
-      z <- .z_on_rows(mf[[nm]], rows)
+      z <- .z_std(mf[[nm]], sw, rows)
       if (nm == names(mf)[1L]) {
         y_sd <- z$sd # the response is the first column
       }
@@ -173,8 +264,7 @@ standardize_refit_lm <- function(
   # fall back to algebraic posthoc with a transparent spicy_fallback
   # warning so the user knows they got a different method than they
   # asked for.
-  formula <- strip_formula_env(stats::formula(fit))
-  args <- list(formula = formula, data = mf)
+  args <- list(formula = off$formula, data = mf)
   if (!is.null(weights)) {
     args$weights <- weights
   }
@@ -369,14 +459,17 @@ standardize_smart_lm <- function(
 #   * factor_treatment routes dummies under "sd" scaling only
 #     ("unscaled" -> 1/sd_y_div for posthoc/smart, "scale" -> like any
 #     column for basic).
+#   * sw: the weights of .std_weights(), row for row with `mm`, for
+#     weighted SDs; NULL for the unweighted ones.
 .algebraic_scale_factors <- function(
   mm,
   factor_cols,
   factor_treatment,
   input_scaling,
-  sd_y_div = 1
+  sd_y_div = 1,
+  sw = NULL
 ) {
-  sd_x <- apply(mm, 2, stats::sd)
+  sd_x <- .sd_std(mm, sw)
   is_binary_numeric <- vapply(
     seq_len(ncol(mm)),
     function(j) {
@@ -457,8 +550,12 @@ scale_and_rebuild <- function(
     y <- y[rows]
     mm <- mm[rows, , drop = FALSE]
   }
-  # Unweighted sd (matches effectsize default convention)
-  sd_y <- stats::sd(y)
+  # Under weights, the weighted SDs of .std_weights() (lm.beta's).
+  sw <- .std_weights(fit)
+  if (!is.null(sw) && !is.null(rows)) {
+    sw$w <- sw$w[rows]
+  }
+  sd_y <- .sd_std(y, sw)
 
   # Per-column scale factors from the shared single-source helper
   # (factor-derived columns routed via factor_treatment, binary
@@ -468,7 +565,8 @@ scale_and_rebuild <- function(
     detect_factor_design_cols(fit),
     factor_treatment = factor_treatment,
     input_scaling = input_scaling,
-    sd_y_div = sd_y
+    sd_y_div = sd_y,
+    sw = sw
   )
 
   # beta and SE_beta. Singular coefs (NA in b) propagate naturally.
@@ -762,7 +860,18 @@ extract_beta_rows <- function(
     as.character(stats::formula(fit)[[2L]]),
     error = function(e) NA_character_
   )[1L]
-  y_sd <- 1 # divides an `offset =` argument when the response is z-scored
+  y_sd <- 1 # divides the offset when the response is z-scored
+  # The offset of lme4 and glmmTMB fits (`offset =` argument and
+  # `offset()` terms of the formula), by value and out of the z-scoring
+  # loop (.refit_offset_by_value()). lme has no offset.
+  off <- NULL
+  if (!inherits(fit, c("lme", "gls"))) {
+    off <- .refit_offset_by_value(
+      data,
+      strip_formula_env(stats::formula(fit))
+    )
+    data <- off$mf
+  }
 
   # The model frame of lme4 and glmmTMB holds the variables of the model
   # only. The data of an lme hold every column: z-score those of its mean
@@ -774,8 +883,17 @@ extract_beta_rows <- function(
   rows <- if (inherits(fit, c("glmerMod", "glmmTMB"))) {
     .positive_weight_rows(data[["(weights)"]])
   }
+  # Under weights, the weighted means and SDs of .std_weights(): the prior
+  # weights of the fit, which hold the trials of a cbind() response.
+  w_fit <- if (inherits(fit, "glmmTMB")) {
+    .glmmTMB_binomial_trials(fit) %||% data[["(weights)"]]
+  } else if (inherits(fit, "merMod")) {
+    stats::weights(fit)
+  }
+  sw <- if (length(w_fit) == nrow(data)) .std_weights(fit, w_fit)
   raw_data <- data
   z_done <- character(0)
+  sd_done <- numeric(0)
   for (nm in names(data)) {
     if (
       !(nm %in% z_vars) ||
@@ -788,13 +906,18 @@ extract_beta_rows <- function(
     if (!is_gaussian && identical(nm, response_var)) {
       next
     } # skip y on glmm
-    sd_x <- stats::sd(
-      if (is.null(rows)) data[[nm]] else data[[nm]][rows],
-      na.rm = TRUE
-    )
+    sd_x <- if (is.null(sw)) {
+      stats::sd(
+        if (is.null(rows)) data[[nm]] else data[[nm]][rows],
+        na.rm = TRUE
+      )
+    } else {
+      .sd_std(data[[nm]], sw)
+    }
     if (is.finite(sd_x) && sd_x > 0) {
-      data[[nm]] <- .z_on_rows(data[[nm]], rows)$z
+      data[[nm]] <- .z_std(data[[nm]], sw, rows)$z
       z_done <- c(z_done, nm)
+      sd_done[[nm]] <- sd_x
       if (identical(nm, response_var)) {
         y_sd <- sd_x
       }
@@ -830,6 +953,20 @@ extract_beta_rows <- function(
       return(.refit_declined(lme_structs$reason, lme_structs$detail))
     }
     data <- lme_structs$data
+    if (!is.null(lme_structs$args$random)) {
+      rs <- .random_scaled_copies(
+        lme_structs$args$random,
+        data,
+        raw_data,
+        sd_done
+      )
+      data <- rs$data
+      lme_structs$args$random <- rs$value
+    }
+  } else {
+    rs <- .random_scaled_copies(off$formula, data, raw_data, sd_done)
+    data <- rs$data
+    off$formula <- rs$value
   }
 
   # Engine-specific refit, manually requalified so the call works in
@@ -852,15 +989,15 @@ extract_beta_rows <- function(
       if (inherits(fit, "lmerModLmerTest") || inherits(fit, "lmerMod")) {
         call_copy[[1L]] <- quote(lme4::lmer)
         call_copy <- match.call(lme4::lmer, call_copy)
-        call_copy$formula <- strip_formula_env(stats::formula(fit))
+        call_copy$formula <- off$formula
       } else if (inherits(fit, "glmerMod")) {
         call_copy[[1L]] <- quote(lme4::glmer)
         call_copy <- match.call(lme4::glmer, call_copy)
-        call_copy$formula <- strip_formula_env(stats::formula(fit))
+        call_copy$formula <- off$formula
       } else if (inherits(fit, "glmmTMB")) {
         call_copy[[1L]] <- quote(glmmTMB::glmmTMB)
         call_copy <- match.call(glmmTMB::glmmTMB, call_copy)
-        call_copy$formula <- strip_formula_env(stats::formula(fit))
+        call_copy$formula <- off$formula
       } else if (inherits(fit, "lme")) {
         call_copy[[1L]] <- quote(nlme::lme)
         call_copy <- match.call(nlme::lme, call_copy)
@@ -880,14 +1017,15 @@ extract_beta_rows <- function(
         }
       } else {
         # The model frame already holds the rows, the weights and the
-        # `offset =` argument of the fit: `subset` and the `weights` and
-        # `offset` expressions would be evaluated on it, where their
-        # variables are not (or are z-scored). The offset is divided by
-        # the SD of the response when the response was z-scored.
+        # offset of the fit: `subset` and the `weights` and `offset`
+        # expressions would be evaluated on it, where their variables are
+        # not (or are z-scored). The offset is divided by the SD of the
+        # response when the response was z-scored.
         call_copy$subset <- NULL
         call_copy$weights <- data[["(weights)"]]
-        if (!is.null(data[["(offset)"]])) {
-          call_copy$offset <- data[["(offset)"]] / y_sd
+        call_copy$offset <- NULL
+        if (!is.null(off$offset)) {
+          call_copy$offset <- off$offset / y_sd
         }
       }
       suppressMessages(suppressWarnings(eval(
@@ -1031,6 +1169,81 @@ extract_beta_rows <- function(
   any(!unlist(lapply(forms, calls)) %in% ops)
 }
 
+# A covariate of a random term is z-scored with the fixed part, but
+# centring it changes the model whenever the term has no correlated
+# intercept (`(0 + x | g)`, `(x || g)`, glmmTMB's `diag()`, nlme's
+# `pdDiag`): the refit would be another model. In the random terms it
+# reads a copy divided by its SD without centring, which leaves the
+# model as it was (its likelihood changes by the Jacobian of the scale
+# only). `value` is the formula of an lme4 or glmmTMB fit (the left side
+# of each `|` and `||` is rewritten) or the `random` argument of an lme
+# (a formula, a pdMat or a list of them); `sd_done` the SDs of the
+# z-scored variables. Returns list(value, data), the copies added to
+# `data`. A `random` of another class is left as it is.
+.random_scaled_copies <- function(value, data, raw_data, sd_done) {
+  map <- character(0)
+  swap <- function(x) {
+    if (is.symbol(x) && as.character(x) %in% names(sd_done)) {
+      v <- as.character(x)
+      if (!v %in% names(map)) {
+        map[[v]] <<- .unused_column_name(
+          paste0(v, "_sd"),
+          c(names(data), unname(map))
+        )
+      }
+      return(as.name(map[[v]]))
+    }
+    if (is.call(x) && length(x) > 1L) {
+      for (i in 2:length(x)) {
+        x[[i]] <- swap(x[[i]])
+      }
+    }
+    x
+  }
+  bars <- function(x) {
+    if (!is.call(x)) {
+      return(x)
+    }
+    if (as.character(x[[1L]])[1L] %in% c("|", "||") && length(x) == 3L) {
+      x[[2L]] <- swap(x[[2L]])
+      return(x)
+    }
+    for (i in seq_along(x)[-1L]) {
+      x[[i]] <- bars(x[[i]])
+    }
+    x
+  }
+  rewrite <- function(v, lme) {
+    if (inherits(v, "formula")) {
+      rhs <- v[[length(v)]]
+      v[[length(v)]] <- if (lme && !any(c("|", "||") %in% all.names(rhs))) {
+        swap(rhs)
+      } else {
+        bars(rhs)
+      }
+    } else if (
+      inherits(v, "pdMat") && inherits(attr(v, "formula"), "formula")
+    ) {
+      attr(v, "formula") <- rewrite(attr(v, "formula"), lme)
+    } else if (is.list(v) && !inherits(v, "pdMat")) {
+      for (k in seq_along(v)) {
+        v[[k]] <- rewrite(v[[k]], lme)
+      }
+    }
+    v
+  }
+  # A two-sided formula is the formula of an lme4 or glmmTMB fit; the
+  # `random` of an lme is one-sided, a pdMat or a list.
+  value <- rewrite(
+    value,
+    lme = !(inherits(value, "formula") && length(value) == 3L)
+  )
+  for (v in names(map)) {
+    data[[map[[v]]]] <- raw_data[[v]] / sd_done[[v]]
+  }
+  list(value = value, data = data)
+}
+
 # The variables of the mean model of an lme: those of its fixed formula
 # and of the formulas of its random effects (not the grouping factors).
 .lme_mean_vars <- function(fit) {
@@ -1145,7 +1358,7 @@ extract_beta_rows <- function(
 
 # The lines of the warning that says why the standardized refit was not
 # built: the reason signalled by .compute_beta_rows_for_mixed().
-.refit_declined_lines <- function(reason, formula_offset) {
+.refit_declined_lines <- function(reason) {
   detail <- reason$detail
   switch(
     reason$reason %||% "",
@@ -1154,13 +1367,7 @@ extract_beta_rows <- function(
         "Formulas with inline function calls (`log(x)`, `poly(x, 2)`, ",
         "...) cannot be re-evaluated on z-scored data. Pre-build the ",
         "transformed column in `data` before fitting."
-      ),
-      "i" = if (formula_offset) {
-        paste0(
-          "An offset written in the formula is not re-evaluated either: ",
-          "give it through the `offset` argument of the fitting function."
-        )
-      }
+      )
     ),
     fitted = c(
       "i" = sprintf(
@@ -1245,19 +1452,13 @@ extract_beta_rows <- function(
     spicy_refit_declined = function(cnd) reason <<- cnd
   )
   if (is.null(res)) {
-    # An offset() term of the formula is one of these calls, and a column
-    # built beforehand does not help it: the `offset` argument does.
-    formula_offset <- any(startsWith(
-      names(tryCatch(stats::model.frame(fit), error = function(e) NULL)),
-      "offset("
-    ))
     spicy_warn(
       c(
         paste0(
           "Standardized coefficients unavailable: the refit on ",
           "z-scored data could not be built for this fit."
         ),
-        .refit_declined_lines(reason, formula_offset),
+        .refit_declined_lines(reason),
         "i" = "The table shows unstandardized coefficients only."
       ),
       class = "spicy_fallback"

@@ -121,17 +121,21 @@ standardize_refit_glm <- function(
 ) {
   mf <- stats::model.frame(fit)
   mf[["(weights)"]] <- NULL
-  # An `offset =` argument is taken by value from the "(offset)" column
-  # and kept as is: the response is not rescaled.
-  offset <- mf[["(offset)"]]
-  mf[["(offset)"]] <- NULL
+  # The offset (`offset =` argument and `offset()` terms of the formula)
+  # is taken by value (.refit_offset_by_value()) and kept as is: the
+  # response is not rescaled.
+  off <- .refit_offset_by_value(mf, strip_formula_env(stats::formula(fit)))
+  mf <- off$mf
+  offset <- off$offset
 
   # z-score numeric *predictors* only. The response stays on its
   # observed scale (the family / link is fixed and rescaling Y would
   # change the model). Means and SDs are those of the rows of positive
   # weight; the rows of weight 0 stay in the refit, where they weigh 0.
   resp_name <- all.vars(stats::formula(fit)[[2L]])[1L]
+  # Under weights, the weighted means and SDs of .std_weights().
   rows <- .std_obs_rows(fit)
+  sw <- .std_weights(fit)
   for (nm in names(mf)) {
     if (identical(nm, resp_name)) {
       next
@@ -141,14 +145,14 @@ standardize_refit_glm <- function(
     # corrupts the frame; the refit then declines into the algebraic
     # fallback instead of hard-crashing here.
     if (is.numeric(mf[[nm]]) && is.null(dim(mf[[nm]]))) {
-      mf[[nm]] <- .z_on_rows(mf[[nm]], rows)$z
+      mf[[nm]] <- .z_std(mf[[nm]], sw, rows)$z
     }
   }
 
   # Environment stripped so variables resolve from `mf` only -- an
   # inline transform must fail into the warned fallback below, not
   # silently re-evaluate against the caller's raw unscaled vectors.
-  formula <- strip_formula_env(stats::formula(fit))
+  formula <- off$formula
   fam <- stats::family(fit)
   # A PRE-BUILT two-column matrix column (`d$Y <- cbind(s, f)`, then
   # `glm(Y ~ ...)`) re-evaluates fine against `mf`, but the caller's
@@ -311,13 +315,19 @@ standardize_algebraic_glm <- function(
   if (!is.null(rows)) {
     mm <- mm[rows, , drop = FALSE]
   }
+  # Under weights, the weighted SDs of .std_weights().
+  sw <- .std_weights(fit)
+  if (!is.null(sw) && !is.null(rows)) {
+    sw$w <- sw$w[rows]
+  }
   # Per-column scale factors from the shared single-source helper.
   scale_factor <- .algebraic_scale_factors(
     mm,
     detect_factor_design_cols(fit),
     factor_treatment = factor_treatment,
     input_scaling = input_scaling,
-    sd_y_div = sd_y_div
+    sd_y_div = sd_y_div,
+    sw = sw
   )
 
   beta <- b * scale_factor
@@ -472,13 +482,16 @@ compute_menard_sd_y_star <- function(fit) {
   }
   # The rows of weight 0 are not observations.
   rows <- .std_obs_rows(fit)
+  sw <- .std_weights(fit)
   if (!is.null(rows)) {
     eta_hat <- eta_hat[rows]
+    if (!is.null(sw)) sw$w <- sw$w[rows]
   }
   if (length(eta_hat) < 2L) {
     return(NA_real_)
   }
-  var_eta <- stats::var(eta_hat)
+  # Under weights, the weighted variance of .std_weights().
+  var_eta <- if (is.null(sw)) stats::var(eta_hat) else .sd_std(eta_hat, sw)^2
   var_link <- switch(
     fam$link,
     "logit" = pi^2 / 3,

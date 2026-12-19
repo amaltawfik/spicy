@@ -43,28 +43,39 @@
 }
 
 # The step a continuous predictor takes under "unit" or "sd": from its
-# observed value x to x + 1, or to x + SD(x), the unweighted standard
-# deviation of the predictor in the data the AME is averaged over. A
-# function of the column, so the direction never depends on the option
+# observed value x to x + 1, or to x + SD(x), the standard deviation of
+# the predictor in the data the AME is averaged over. A function of the
+# column, so the direction never depends on the option
 # `marginaleffects_contrast_direction` (a numeric gap follows it), and
 # not marginaleffects' "sd" shortcut, which sets every unit to the mean
-# minus and plus half a standard deviation. `w`, the weights of the
-# fit on the same rows: a row of zero weight is not an observation of
-# the model, and its value stays out of the standard deviation.
-.ame_gap_size <- function(x, ame_type, w = NULL) {
+# minus and plus half an unweighted standard deviation. `w`, the weights
+# the AME is averaged with, on the same rows: a row of zero weight is not
+# an observation of the model, and its value stays out of the standard
+# deviation; other weights give the weighted SD of the standardized
+# coefficients (.reg_wmoments(): the weights brought to the number of
+# rows, denominator n - 1, or under `trials`, the binomial trials of
+# .reg_trials_weights(), denominator sum(w) - 1).
+.ame_gap_size <- function(x, ame_type, w = NULL, trials = FALSE) {
   if (!identical(ame_type, "sd")) {
     return(1)
   }
   if (is.numeric(w) && length(w) == length(x)) {
+    ok <- !is.na(x) & !is.na(w) & w > 0
+    if (!all(w[ok] == 1)) {
+      return(.reg_wmoments(x[ok], w[ok], trials)[["sd"]])
+    }
     x <- x[w > 0]
   }
   stats::sd(x, na.rm = TRUE)
 }
 
-.ame_gap <- function(ame_type, w = NULL) {
+.ame_gap <- function(ame_type, w = NULL, trials = FALSE) {
   force(ame_type)
   force(w)
-  function(x) data.frame(lo = x, hi = x + .ame_gap_size(x, ame_type, w))
+  force(trials)
+  function(x) {
+    data.frame(lo = x, hi = x + .ame_gap_size(x, ame_type, w, trials))
+  }
 }
 
 # The AME table of `model`, in marginaleffects' shape: avg_slopes() under
@@ -110,7 +121,11 @@
     return(slopes)
   }
   variables <- stats::setNames(rep(list(NULL), length(terms)), terms)
-  variables[cont] <- list(.ame_gap(ame_type, args$wts))
+  # The fit itself for the trials, out of the envelope of a marginal AME
+  # of a mixed fit (.ame_re_envelope()).
+  fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
+  trials <- is.numeric(args$wts) && .reg_trials_weights(fit, args$wts)
+  variables[cont] <- list(.ame_gap(ame_type, args$wts, trials))
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
 }
 
@@ -495,7 +510,8 @@ build_ame_contrasts_for_predictor <- function(fit, v, ame_type = "slope") {
     # `ame_type`, as marginaleffects reports it.
     binary <- all(x %in% c(0, 1))
     w <- .spicy_ame_fit_wts(fit)
-    gap <- if (binary) 1 else .ame_gap_size(x, ame_type, w)
+    trials <- is.numeric(w) && .reg_trials_weights(fit, w)
+    gap <- if (binary) 1 else .ame_gap_size(x, ame_type, w, trials)
     return(list(list(
       term_id = col,
       vector = build_numeric_ame_contrast(

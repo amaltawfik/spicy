@@ -48,11 +48,13 @@ test_that("lmer + standardized='refit' injects beta rows", {
   )
   expect_true("beta" %in% fr$coefs$estimate_type)
   # Oracle: spicy's beta rows are the fixed effects of an lmer refit on
-  # z-scored data -- reproduce that refit here and pin est + SE.
+  # z-scored data -- reproduce that refit here and pin est + SE. In the
+  # random term the covariate is divided by its SD without centring.
   d <- lme4::sleepstudy
+  d$Days_sd <- d$Days / sd(d$Days)
   d$Reaction <- as.numeric(scale(d$Reaction))
   d$Days <- as.numeric(scale(d$Days))
-  refit <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = d)
+  refit <- lme4::lmer(Reaction ~ Days + (Days_sd | Subject), data = d)
   be <- fr$coefs[fr$coefs$estimate_type == "beta", ]
   be <- be[match(names(lme4::fixef(refit)), be$term), ]
   expect_equal(be$estimate, unname(lme4::fixef(refit)), tolerance = 1e-10)

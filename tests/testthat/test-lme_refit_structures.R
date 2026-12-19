@@ -367,19 +367,21 @@ test_that("the refits that were right do not move", {
       info = nm
     )
   }
-  # A random slope under pdDiag stays z-scored, as for lmer: the refit by
-  # hand z-scores the same columns.
+  # A random slope under pdDiag reads a copy divided by its SD, without
+  # centring (decision 13c of 2026-12-18): centring it would change the
+  # model. The refit by hand does the same.
   rs <- nlme::lme(
     distance ~ age + Sex,
     random = list(Subject = nlme::pdDiag(~age)),
     data = O
   )
   Z <- O
+  Z$ages <- Z$age / sd(Z$age)
   Z$age <- as.numeric(scale(Z$age))
   Z$distance <- as.numeric(scale(Z$distance))
   hand <- nlme::lme(
     distance ~ age + Sex,
-    random = list(Subject = nlme::pdDiag(~age)),
+    random = list(Subject = nlme::pdDiag(~ages)),
     data = Z
   )
   expect_equal(.beta_slopes(rs), nlme::fixef(hand)[-1L], tolerance = 1e-6)
@@ -450,14 +452,12 @@ test_that("the warning names the cause of a refit that cannot be built", {
   got <- .nlme_struct_raw(odd, "age", character(0), "age")
   expect_identical(got$reason, "structure")
   lines <- .refit_declined_lines(
-    list(reason = "structure", detail = c("weights", "varOdd")),
-    FALSE
+    list(reason = "structure", detail = c("weights", "varOdd"))
   )
   expect_match(lines, "class `varOdd`", fixed = TRUE)
   # The message of the engine, when nothing else explains the failure.
   lines <- .refit_declined_lines(
-    list(reason = "engine", detail = "singular convergence (7)"),
-    FALSE
+    list(reason = "engine", detail = "singular convergence (7)")
   )
   expect_identical(
     unname(lines),
@@ -465,10 +465,10 @@ test_that("the warning names the cause of a refit that cannot be built", {
   )
   # Data not found; no reason signalled.
   expect_identical(
-    unname(.refit_declined_lines(list(reason = "data"), FALSE)),
+    unname(.refit_declined_lines(list(reason = "data"))),
     "The data of the fit cannot be found."
   )
-  expect_null(.refit_declined_lines(NULL, FALSE))
+  expect_null(.refit_declined_lines(NULL))
   # Inline calls are named only when the formula has some.
   expect_false(.mixed_formula_has_call(fit))
   fit_log <- nlme::lme(

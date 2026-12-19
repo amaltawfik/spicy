@@ -356,14 +356,18 @@ test_that("refit on a pre-built matrix response uses the proportion form", {
   )
   expect_identical(attr(out, "used_method"), "refit")
   beta_x <- out$estimate[out$term == "x"]
-  expect_equal(beta_x, 0.82153410378826597, tolerance = 1e-12)
 
   # Live oracle: the full matrix-form glm on the z-scored predictor --
   # the refit target this method defines (Long & Freese
   # x-standardization). Point estimate and classical SE must both
-  # match it.
+  # match it. Since 2026-12-18 the z-scores are those of the trials (the
+  # prior weights of a cbind() response, denominator sum(w) - 1): the
+  # unweighted z-scores gave the pin 0.82153410378826597 above.
+  tw <- d$tot
+  m_x <- sum(tw * d$x) / sum(tw)
+  s_x <- sqrt(sum(tw * (d$x - m_x)^2) / (sum(tw) - 1))
   dm2 <- dm
-  dm2$x <- as.numeric(scale(dm2$x))
+  dm2$x <- (dm2$x - m_x) / s_x
   fstd <- glm(Y ~ x + g, family = binomial, data = dm2)
   expect_equal(beta_x, coef(fstd)[["x"]], tolerance = 1e-10)
   expect_equal(

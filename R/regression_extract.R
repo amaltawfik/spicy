@@ -1674,6 +1674,31 @@ extract_fit_stats <- function(fit, show_fit_stats, weights, model_id, outcome) {
     resid_response <- resid_response[pos]
   }
   rmse <- sqrt(sum(resid_response^2) / stats::nobs(fit))
+  # Under prior weights other than 1, the weighted mean of the squared
+  # residuals, sqrt(sum(w e^2) / sum(w)), without a df correction: it does
+  # not depend on the scale of the weights, and integer weights give the
+  # RMSE of the rows repeated. A binomial fit whose weights are trials
+  # (.reg_trials_weights()) and whose successes y w are whole numbers takes
+  # it over the trials, so that a grouped fit (cbind() or proportions with
+  # their trials) gives the RMSE of its 0/1 rows: a row of s successes in w
+  # trials at fitted probability p adds s (1 - p)^2 + (w - s) p^2 =
+  # w ((y - p)^2 + y (1 - y)). A continuous proportion keeps the residuals
+  # alone. The response is the fitted value plus the residual, fit$y being
+  # NULL under glm(y = FALSE).
+  w_fit <- stats::weights(fit)
+  if (!is.null(w_fit) && !all(w_fit[w_fit > 0] == 1)) {
+    sq <- resid_response^2
+    w_pos <- if (is.null(pos)) w_fit else w_fit[pos]
+    if (is_glm && .reg_trials_weights(fit, w_pos)) {
+      mu <- stats::fitted(fit)
+      y_pos <- (if (is.null(pos)) mu else mu[pos]) + resid_response
+      succ <- y_pos * w_pos
+      if (all(abs(succ - round(succ)) < 1e-6)) {
+        sq <- sq + y_pos * (1 - y_pos)
+      }
+    }
+    rmse <- sqrt(sum(w_pos * sq) / sum(w_pos))
+  }
 
   # Information criteria -- defined for both lm and glm.
   AIC_v <- stats::AIC(fit)

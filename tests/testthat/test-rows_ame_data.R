@@ -697,17 +697,21 @@ test_that("the AME per standard deviation takes the SD on rows of positive weigh
   d <- rad_zero_data()
   fit <- lm(bwt ~ age * smoke + lwt, data = d, weights = w)
   dd <- d[d$w > 0, ]
-  # By hand: the average slope of age, times sd(age) on the 181 rows of
-  # positive weight (2.9823175; 3.1267827 on the 189 rows).
+  # By hand: the average slope of age, times the weighted SD of age on
+  # the 181 rows of positive weight (weights brought to 181, denominator
+  # 180; decision of 2026-12-18). The unweighted SD gave 2.9823175 on the
+  # 181 rows, 3.1267827 on the 189.
   cf <- stats::coef(fit)
   slope <- cf[["age"]] +
     cf[["age:smokeyes"]] * stats::weighted.mean(dd$smoke == "yes", dd$w)
+  wn <- dd$w * nrow(dd) / sum(dd$w)
+  m_age <- sum(wn * dd$age) / sum(wn)
+  sd_w <- sqrt(sum(wn * (dd$age - m_age)^2) / (nrow(dd) - 1))
   expect_equal(
     rad_ame(rad_long(fit, ame_type = "sd"), "age"),
-    slope * stats::sd(dd$age),
+    slope * sd_w,
     tolerance = 1e-8
   )
-  expect_equal(slope * stats::sd(dd$age), 2.9823175, tolerance = 1e-7)
   expect_equal(.ame_gap_size(c(1, 2, 100), "sd", c(1, 1, 0)), sd(c(1, 2)))
   expect_identical(.ame_gap_size(c(1, 2, 100), "unit", c(1, 1, 0)), 1)
 })
@@ -754,7 +758,11 @@ test_that("the SD of the closed-form contrast and of an ordinal offset fit skips
   slope <- cf[["age"]] +
     cf[["age:smokeyes"]] * stats::weighted.mean(dp$smoke == "yes", dp$w)
   lo <- rad_long(fit, ame_type = "sd", vcov = "CR2", cluster = ~id)
-  expect_equal(rad_ame(lo, "age"), slope * stats::sd(dp$age), tolerance = 1e-8)
+  # The weighted SD of age (weights brought to n, denominator n - 1).
+  wn <- dp$w * nrow(dp) / sum(dp$w)
+  m_age <- sum(wn * dp$age) / sum(wn)
+  sd_w <- sqrt(sum(wn * (dp$age - m_age)^2) / (nrow(dp) - 1))
+  expect_equal(rad_ame(lo, "age"), slope * sd_w, tolerance = 1e-8)
   # A 0/1 predictor keeps its contrast of 0 and 1 under every type: in a
   # model without interaction, its AME is its coefficient.
   dp$smoke01 <- as.numeric(dp$smoke == "yes")

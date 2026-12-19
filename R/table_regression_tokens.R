@@ -309,6 +309,11 @@
 #'     mgcv fixes their scale at 1.
 #'     For `MASS::rlm` and `robustbase::lmrob`, it is the robust scale of
 #'     the residuals the fit estimated.
+#'     `"rmse"` is the root mean squared residual on the response scale,
+#'     \eqn{\sqrt{\sum w e^2 / \sum w}}{sqrt(sum(w e^2) / sum(w))} under prior
+#'     weights (without a degrees-of-freedom correction), taken over the
+#'     trials for a grouped binomial fit (whole numbers of trials and
+#'     successes): it gives the RMSE of its 0/1 rows.
 #'   \item Outliers (`robustbase::lmrob` only, on request):
 #'     `"n_outliers"`, the number of observations whose robustness weight
 #'     is below the threshold of the fit, the rule `summary()` of the fit

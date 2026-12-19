@@ -550,6 +550,11 @@ as_regression_frame.brmsfit <- function(
     }
     mm <- mm[rows, , drop = FALSE]
   }
+  # Under weights, the weighted SDs of .std_weights(), as for lm and glm.
+  sw <- .std_weights(fit, w)
+  if (!is.null(sw) && !is.null(rows)) {
+    sw$w <- sw$w[rows]
+  }
   fam <- .stan_family(fit)
   sd_y_div <- if (identical(fam$family, "gaussian")) {
     y <- if (is_brms) {
@@ -596,7 +601,7 @@ as_regression_frame.brmsfit <- function(
     if (!is.null(rows)) {
       y <- y[rows]
     }
-    stats::sd(y)
+    .sd_std(y, sw)
   } else {
     1
   }
@@ -613,7 +618,8 @@ as_regression_frame.brmsfit <- function(
     } else {
       "sd"
     },
-    sd_y_div = sd_y_div
+    sd_y_div = sd_y_div,
+    sw = sw
   )
   # NA for any frame coefficient without a matching design column
   # (renders as an en-dash, mirroring aliased terms).
