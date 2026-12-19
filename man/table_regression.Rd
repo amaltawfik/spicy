@@ -1782,7 +1782,7 @@ values each class accepts, the \code{vcov} column of
    Robust, IV, quantile, panel \tab \code{tobit} \tab classical, CR1 \cr
    Robust, IV, quantile, panel \tab \code{rq} \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    Robust, IV, quantile, panel \tab \code{fixest} \tab classical (the fit's own) \cr
-   Robust, IV, quantile, panel \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
+   Robust, IV, quantile, panel \tab \code{plm} \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
    Mixed effects \tab \code{lmerMod} \tab classical, CR0-CR3 \cr
    Mixed effects \tab \code{glmerMod} \tab classical \cr
    Mixed effects \tab \code{glmmTMB} \tab classical, CR0, CR1 (classical only for REML or the ordinal family) \cr

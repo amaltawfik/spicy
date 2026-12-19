@@ -115,8 +115,12 @@ Décision :
   la cause et renvoie à `"CR1S"`. Cellule : « no CR0, CR1, CR2 or CR3
   for a weighted within fit », via `.REG_VCOV_FIT_REFUSED` (la clause
   des instruments vient avant pour que le message cite la bonne).
-- `HC*`, bootstrap, jackknife : les refus existants (remède `CR1S`,
-  valable sous poids).
+- `HC*`, bootstrap, jackknife : les refus existants. Leur remède ne nomme
+  que les variances que l'ajustement prend, lues dans le registre
+  (relecture du 19.12) : `CR1S` seul pour un within pondéré, sans CR2 ni
+  CR3 pour un modèle à instruments, la cause pour un between ou un
+  modèle à effets aléatoires individuels et temporels. Ce dernier est
+  « classical only » dans le registre, comme le between.
 - Ce que le cadre transmet à l'AME et au lot ddl : `info$vcov_matrix`
   est la matrice pondérée ; sous CR0 à CR3 d'un pooling pondéré,
   l'objet clubSandwich est calculé sur le `lm` équivalent (pas sur le

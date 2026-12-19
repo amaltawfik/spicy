@@ -46,7 +46,7 @@ models are listed below.
    \code{tobit} \tab \code{AER::tobit()} \tab yes (latent outcome) \tab - \tab - \tab classical, CR1 \cr
    \code{rq} \tab \code{quantreg::rq()} \tab yes \tab - \tab - \tab classical (= nid), nid, iid, ker, rank, bootstrap \cr
    \code{fixest} \tab \code{fixest::feols()}, \code{fixest::feglm()}, \code{fixest::fepois()}, \code{fixest::femlm()}, \code{fixest::fenegbin()} \tab yes (no for a GLM with fixed effects or an IV fit without exogenous regressor) \tab OR / IRR (link) \tab - \tab classical (the fit's own) \cr
-   \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
+   \code{plm} \tab \code{plm::plm()} \tab yes (no for an IV fit) \tab - \tab Random effects (random-effects model) \tab classical, CR0-CR3, CR1S (classical only for a between model or a model with random individual and time effects, no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit) \cr
 }
 
 

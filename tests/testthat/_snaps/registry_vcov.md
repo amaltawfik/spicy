@@ -1986,10 +1986,24 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC0"` is not available for this panel model (`plm`).
         i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "HC0": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
         i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
-      Received by 8:
-        vcov = "HC0": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+      Received by 6:
+        vcov = "HC0": plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC0"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor), without `cluster` or with `cluster = ~<individual index>`.
+      Received by 1:
+        vcov = "HC0": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for `Glm` models.
@@ -2326,10 +2340,24 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC1"` is not available for this panel model (`plm`).
         i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "HC1": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
         i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
-      Received by 8:
-        vcov = "HC1": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+      Received by 6:
+        vcov = "HC1": plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC1"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor), without `cluster` or with `cluster = ~<individual index>`.
+      Received by 1:
+        vcov = "HC1": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for `Glm` models.
@@ -2673,10 +2701,24 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC2"` is not available for this panel model (`plm`).
         i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "HC2": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
         i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
-      Received by 8:
-        vcov = "HC2": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+      Received by 6:
+        vcov = "HC2": plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC2"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor), without `cluster` or with `cluster = ~<individual index>`.
+      Received by 1:
+        vcov = "HC2": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for `Glm` models.
@@ -3020,10 +3062,24 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC3"` is not available for this panel model (`plm`).
         i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "HC3": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
         i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
-      Received by 8:
-        vcov = "HC3": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+      Received by 6:
+        vcov = "HC3": plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC3"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor), without `cluster` or with `cluster = ~<individual index>`.
+      Received by 1:
+        vcov = "HC3": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for `Glm` models.
@@ -3367,10 +3423,24 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC4"` is not available for this panel model (`plm`).
         i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "HC4": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
         i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
-      Received by 8:
-        vcov = "HC4": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+      Received by 6:
+        vcov = "HC4": plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC4"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor), without `cluster` or with `cluster = ~<individual index>`.
+      Received by 1:
+        vcov = "HC4": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for `Glm` models.
@@ -3714,10 +3784,24 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "HC5"` is not available for this panel model (`plm`).
         i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "HC5": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
         i Use `vcov = "CR1S"` (Stata's small-sample factor) or `"CR1"`, without `cluster` or with `cluster = ~<individual index>`.
-      Received by 8:
-        vcov = "HC5": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+      Received by 6:
+        vcov = "HC5": plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "HC5"` is not available for this panel model (`plm`).
+        i For panel data the heteroskedasticity-robust variance is the cluster-robust variance by individual, which is also robust to serial correlation within an individual (Stata's `xtreg, vce(robust)` is `vce(cluster panelvar)`).
+        i Use `vcov = "CR1S"` (Stata's small-sample factor), without `cluster` or with `cluster = ~<individual index>`.
+      Received by 1:
+        vcov = "HC5": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for `Glm` models.
@@ -4050,10 +4134,31 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "bootstrap"` is not available for this panel model (`plm`).
         i The resamplers refit an `lm()`, not the panel model.
-        i Use a cluster-robust variance: "CR0" to "CR3" or "CR1S".
-      Received by 8:
-        vcov = "bootstrap": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "bootstrap": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR0", "CR1" or "CR1S".
+      Received by 1:
+        vcov = "bootstrap": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR0", "CR1", "CR2", "CR3" or "CR1S".
+      Received by 5:
+        vcov = "bootstrap": plm_fd, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "bootstrap"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR1S".
+      Received by 1:
+        vcov = "bootstrap": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for `Glm` models.
@@ -4417,7 +4522,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "iid"` is not available for this panel model (`plm`).
-        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model or a model with random individual and time effects).
       Received by 1:
         vcov = "iid": plm_between
       ----
@@ -4759,10 +4864,31 @@
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "jackknife"` is not available for this panel model (`plm`).
         i The resamplers refit an `lm()`, not the panel model.
-        i Use a cluster-robust variance: "CR0" to "CR3" or "CR1S".
-      Received by 8:
-        vcov = "jackknife": plm_between, plm_fd, plm_iv, plm_pooling, plm_random,
-            plm_twoways, plm_weighted, plm_within
+        i A between model has one row per individual: its classical variance is the only one the table reports.
+      Received by 1:
+        vcov = "jackknife": plm_between
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR0", "CR1" or "CR1S".
+      Received by 1:
+        vcov = "jackknife": plm_iv
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR0", "CR1", "CR2", "CR3" or "CR1S".
+      Received by 5:
+        vcov = "jackknife": plm_fd, plm_pooling, plm_random, plm_twoways,
+            plm_within
+      ----
+      error: spicy_unsupported_vcov, spicy_error
+        `vcov = "jackknife"` is not available for this panel model (`plm`).
+        i The resamplers refit an `lm()`, not the panel model.
+        i Use a cluster-robust variance: "CR1S".
+      Received by 1:
+        vcov = "jackknife": plm_weighted
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for `Glm` models.
@@ -5126,7 +5252,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "ker"` is not available for this panel model (`plm`).
-        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model or a model with random individual and time effects).
       Received by 1:
         vcov = "ker": plm_between
       ----
@@ -5492,7 +5618,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "nid"` is not available for this panel model (`plm`).
-        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model or a model with random individual and time effects).
       Received by 1:
         vcov = "nid": plm_between
       ----
@@ -5858,7 +5984,7 @@
       ----
       error: spicy_unsupported_vcov, spicy_error
         `vcov = "rank"` is not available for this panel model (`plm`).
-        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+        i This fit supports: classical. Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model or a model with random individual and time effects).
       Received by 1:
         vcov = "rank": plm_between
 
@@ -6412,7 +6538,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Unknown `vcov` type(s): "HC9".
-        i Valid types for `plm`: "classical". Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model).
+        i Valid types for `plm`: "classical". Its class also supports CR0, CR1, CR2, CR3, CR1S (classical only for a between model or a model with random individual and time effects).
       Received by 1:
         vcov = "HC9": plm_between
       ----

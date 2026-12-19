@@ -6274,13 +6274,27 @@ table_regression <- function(
       )
     },
     between_r2 = ,
-    overall_r2 = sprintf(
-      paste0(
-        "`\"%s\"` is an R\u00B2 of a panel model (plm) fitted by the ",
-        "within, random-effects or between estimator."
-      ),
-      tk
-    ),
+    overall_r2 = {
+      # A weighted panel model leaves these two R-squared empty
+      # (.plm_fit_stats()): the reason names the weights.
+      weighted <- any(vapply(
+        models,
+        function(m) inherits(m, "plm") && !is.null(.plm_weights(m)),
+        logical(1)
+      ))
+      sprintf(
+        paste0(
+          "`\"%s\"` is an R\u00B2 of a panel model (plm) fitted by the ",
+          "within, random-effects or between estimator%s."
+        ),
+        tk,
+        if (weighted) {
+          " without weights: it has no reference under weights"
+        } else {
+          ""
+        }
+      )
+    },
     icc = if (!any_of(c(mixed, "plm"))) {
       paste0(
         "`\"icc\"` is computed for the mixed models of lme4, glmmTMB and ",

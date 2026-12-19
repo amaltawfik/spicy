@@ -397,9 +397,9 @@
   rq = "classical (= nid), nid, iid, ker, rank, bootstrap",
   fixest = "classical (the fit's own)",
   plm = paste0(
-    "classical, CR0-CR3, CR1S (classical only for a between model, ",
-    "no CR2 or CR3 for an IV fit, no CR0, CR1, CR2 or CR3 for a weighted ",
-    "within fit)"
+    "classical, CR0-CR3, CR1S (classical only for a between model or a ",
+    "model with random individual and time effects, no CR2 or CR3 for an ",
+    "IV fit, no CR0, CR1, CR2 or CR3 for a weighted within fit)"
   ),
   lmerMod = "classical, CR0-CR3",
   glmerMod = "classical",
@@ -446,7 +446,7 @@
   lrm = function(fit) .rms_lacks_xy(fit),
   Glm = function(fit) .rms_lacks_xy(fit),
   gam = function(fit) .mgcv_no_sandwich(fit),
-  plm = function(fit) identical(.plm_model(fit), "between")
+  plm = function(fit) !is.null(.plm_classical_only_reason(fit))
 )
 
 # The `vcov` values of a registry class: without `fit`, every value of its

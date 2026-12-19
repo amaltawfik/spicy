@@ -789,7 +789,10 @@ test_that("plm: an unknown vcov of a between model cites its condition", {
   bw <- plm::plm(inv ~ value + capital, .plm_grunfeld(), model = "between")
   expect_error(
     table_regression(bw, vcov = "HC9"),
-    "CR1S (classical only for a between model).",
+    paste0(
+      "CR1S (classical only for a between model or a model with random ",
+      "individual and time effects)."
+    ),
     fixed = TRUE
   )
 })
@@ -1441,5 +1444,98 @@ test_that("plm weighted: a pooled model without constant, and the adj_r2 remedy"
     "Use `\"within_r2\"`.",
     fixed = TRUE,
     class = "spicy_invalid_input"
+  )
+})
+
+
+test_that("plm: a refused variance names as remedy the variances the fit takes", {
+  skip_on_cran()
+  skip_if_not_installed("plm", "2.6-6")
+  skip_if_not_installed("clubSandwich")
+  G <- .plm_weighted_data()
+  refusal <- function(fit, ...) {
+    tryCatch(
+      table_regression(fit, ...),
+      spicy_error = function(e) conditionMessage(e)
+    )
+  }
+  fits <- list(
+    pooling = plm::plm(inv ~ value + capital, G, model = "pooling"),
+    iv = plm::plm(inv ~ value | capital, G, model = "within"),
+    weighted_within = plm::plm(
+      inv ~ value + capital,
+      G,
+      model = "within",
+      weights = wf
+    ),
+    between = plm::plm(inv ~ value + capital, G, model = "between"),
+    random_twoways = plm::plm(
+      inv ~ value + capital,
+      G,
+      model = "random",
+      effect = "twoways"
+    )
+  )
+  # The cluster-robust variances the registry gives each fit.
+  takes <- lapply(fits, function(fit) {
+    setdiff(spicy:::.reg_vcov_values("plm", fit), "classical")
+  })
+  expect_identical(takes$pooling, c("CR0", "CR1", "CR2", "CR3", "CR1S"))
+  expect_identical(takes$iv, c("CR0", "CR1", "CR1S"))
+  expect_identical(takes$weighted_within, "CR1S")
+  expect_identical(takes$between, character())
+  expect_identical(takes$random_twoways, character())
+  for (nm in names(fits)) {
+    fit <- fits[[nm]]
+    # The registry is the behaviour: each value it gives is computed,
+    # each other one refused.
+    for (v in c("CR0", "CR1", "CR2", "CR3", "CR1S")) {
+      if (v %in% takes[[nm]]) {
+        expect_s3_class(
+          as_regression_frame(fit, vcov = v),
+          "spicy_regression_frame"
+        )
+      } else {
+        expect_error(
+          table_regression(fit, vcov = v),
+          class = "spicy_unsupported_vcov"
+        )
+      }
+    }
+    # A remedy names no variance the fit refuses.
+    for (v in c("HC1", "bootstrap", "jackknife")) {
+      m <- refusal(fit, vcov = v)
+      expect_type(m, "character")
+      named <- unique(regmatches(m, gregexpr("CR[0-3]S?", m))[[1L]])
+      expect_true(
+        all(named %in% takes[[nm]]),
+        label = sprintf("%s under %s names only variances it takes", nm, v)
+      )
+      if (length(takes[[nm]]) > 0L) {
+        expect_true("CR1S" %in% named, label = paste(nm, v, "names CR1S"))
+      }
+    }
+    m <- refusal(fit, ci_method = "profile")
+    named <- unique(regmatches(m, gregexpr("CR[0-3]S?", m))[[1L]])
+    expect_setequal(named, takes[[nm]])
+  }
+  # A fit with its classical variance alone says why.
+  for (v in c("HC1", "bootstrap", "CR1")) {
+    expect_match(
+      refusal(fits$between, vcov = v),
+      "one row per individual",
+      fixed = TRUE
+    )
+    expect_match(
+      refusal(fits$random_twoways, vcov = v),
+      "random individual and time effects",
+      fixed = TRUE
+    )
+  }
+  # A weighted within fit: the R-squared left empty names the weights.
+  expect_match(
+    refusal(fits$weighted_within, show_fit_stats = "between_r2"),
+    "no reference under weights",
+    fixed = TRUE
   )
 })

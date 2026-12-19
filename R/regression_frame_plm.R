@@ -984,11 +984,40 @@ as_regression_frame.plm <- function(
 
 # ---- Cluster-robust variances ---------------------------------------------
 
+# Why a fit takes its classical variance alone, as the sentence of its
+# refusals; NULL for a fit that takes a cluster-robust variance. Read by
+# .plm_refuse_vcov() and by the registry cell
+# (.REG_VCOV_CLASSICAL_ONLY), so that the values the registry gives a
+# fit are those the fit computes.
+.plm_classical_only_reason <- function(fit) {
+  model <- .plm_model(fit)
+  if (identical(model, "between")) {
+    return(paste0(
+      "A between model has one row per individual: its classical ",
+      "variance is the only one the table reports."
+    ))
+  }
+  if (identical(model, "random") && identical(.plm_effect(fit), "twoways")) {
+    return(paste0(
+      "With random individual and time effects, the time effect ",
+      "correlates the observations of a period across individuals: no ",
+      "cluster holds them all, and a one-way cluster-robust variance ",
+      "would not be valid."
+    ))
+  }
+  NULL
+}
+
 # The refusals of a `vcov` value for a plm fit, before any computation.
 # Shared by the public gate (validate_vcov_cluster_lists()) and the
-# computation, so both say the same.
+# computation, so both say the same. A remedy names the cluster-robust
+# variances the registry gives the fit, and none it refuses: a model with
+# instruments has no CR2 or CR3, a weighted within model has CR1S alone,
+# a fit with its classical variance alone is told why.
 .plm_refuse_vcov <- function(fit, type, call = rlang::caller_env()) {
   model <- .plm_model(fit)
+  only <- .plm_classical_only_reason(fit)
+  cr <- setdiff(.reg_vcov_values("plm", fit), "classical")
   refuse <- function(...) {
     spicy_abort(
       c(
@@ -1010,38 +1039,31 @@ as_regression_frame.plm <- function(
         "serial correlation within an individual (Stata's ",
         "`xtreg, vce(robust)` is `vce(cluster panelvar)`)."
       ),
-      "i" = paste0(
-        "Use `vcov = \"CR1S\"` (Stata's small-sample factor) or `\"CR1\"`, ",
-        "without `cluster` or with `cluster = ~<individual index>`."
-      )
+      "i" = only %||%
+        sprintf(
+          paste0(
+            "Use `vcov = \"CR1S\"` (Stata's small-sample factor)%s, ",
+            "without `cluster` or with `cluster = ~<individual index>`."
+          ),
+          if ("CR1" %in% cr) " or `\"CR1\"`" else ""
+        )
     )
   }
   if (type %in% c("bootstrap", "jackknife")) {
     refuse(
       "i" = "The resamplers refit an `lm()`, not the panel model.",
-      "i" = "Use a cluster-robust variance: \"CR0\" to \"CR3\" or \"CR1S\"."
+      "i" = only %||%
+        sprintf(
+          "Use a cluster-robust variance: %s.",
+          .fmt_and(.quote_val(cr), conj = "or")
+        )
     )
   }
   if (!startsWith(type, "CR")) {
     refuse("i" = .vcov_supports_sentence(fit))
   }
-  if (identical(model, "between")) {
-    refuse(
-      "i" = paste0(
-        "A between model has one row per individual: its classical ",
-        "variance is the only one the table reports."
-      )
-    )
-  }
-  if (identical(model, "random") && identical(.plm_effect(fit), "twoways")) {
-    refuse(
-      "i" = paste0(
-        "With random individual and time effects, the time effect ",
-        "correlates the observations of a period across individuals: no ",
-        "cluster holds them all, and a one-way cluster-robust variance ",
-        "would not be valid."
-      )
-    )
+  if (!is.null(only)) {
+    refuse("i" = only)
   }
   if (.plm_is_iv(fit) && type %in% c("CR2", "CR3")) {
     refuse(
