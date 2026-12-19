@@ -311,7 +311,9 @@
 #'     the residuals the fit estimated.
 #'   \item Outliers (`robustbase::lmrob` only, on request):
 #'     `"n_outliers"`, the number of observations whose robustness weight
-#'     is below 0.1 / n, the rule `summary()` of the fit reports them by.
+#'     is below the threshold of the fit, the rule `summary()` of the fit
+#'     reports them by: `control$eps.outlier`, 0.1 / n by default. The row
+#'     label names the threshold.
 #'   \item Survey designs (`survey::svyglm` only): `"eff_p"`, the
 #'     effective number of parameters of the design (the first element
 #'     of survey's `extractAIC`, the sum of the Rao-Scott eigenvalues).
@@ -428,7 +430,7 @@
 #'     the binomial coefficients of a grouped response and rounds
 #'     non-integer weights, unlike the pseudo-\eqn{R^2}{R^2} rows. A column
 #'     whose model has no likelihood (a quasi family, a survey design, GEE,
-#'     two-stage least squares) shows a dash; the token is refused when no
+#'     two-stage least squares, a robust M-estimator) shows a dash; the token is refused when no
 #'     model of the table has one, and for Bayesian fits.
 #'   \item Cox models (`survival::coxph` and `survey::svycoxph`):
 #'     `"concordance"`, Harrell's C, the value `summary()` reports. When

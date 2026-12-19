@@ -303,9 +303,9 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
-      Received by 2:
-        "aic": glmrob, lmrob
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+      Received by 3:
+        "aic": glmrob, lmrob, rlm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aic"` in `show_fit_stats` has no value for any model in the table.
@@ -377,9 +377,9 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
-      Received by 2:
-        "aicc": glmrob, lmrob
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+      Received by 3:
+        "aicc": glmrob, lmrob, rlm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"aicc"` in `show_fit_stats` has no value for any model in the table.
@@ -499,9 +499,9 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
-      Received by 2:
-        "bic": glmrob, lmrob
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+      Received by 3:
+        "bic": glmrob, lmrob, rlm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"bic"` in `show_fit_stats` has no value for any model in the table.
@@ -620,21 +620,21 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
-      Received by 2:
-        "deviance": glmrob, lmrob
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+      Received by 3:
+        "deviance": glmrob, lmrob, rlm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
-      Received by 39:
+      Received by 38:
         "deviance": betareg, clm, clm_nominal, clm_scale, coxph, coxph_cluster,
             coxph_strata, cph, cph_xy, flexsurvreg, glmmTMB_beta, glmmTMB_hurdle,
             glmmTMB_ordinal, gls, hurdle, hurdle_negbin, iv_robust, ivreg,
             lm_robust, lm_robust_fe, lme, lme_contrasts, mlogit, plm_between,
-            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_within,
-            rlm, rq, selection, survreg, survreg_robust, survreg_strata, tobit,
-            zeroinfl, zeroinfl_negbin
+            plm_fd, plm_iv, plm_pooling, plm_random, plm_twoways, plm_within, rq,
+            selection, survreg, survreg_robust, survreg_strata, tobit, zeroinfl,
+            zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"deviance"` in `show_fit_stats` is not defined for GEE fits (`geeglm`).
@@ -1202,9 +1202,9 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"log_lik"` in `show_fit_stats` needs a likelihood, and no model in the table has one.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
-      Received by 2:
-        "log_lik": glmrob, lmrob
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+      Received by 3:
+        "log_lik": glmrob, lmrob, rlm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"log_lik"` in `show_fit_stats` needs a likelihood, and no model in the table has one.
@@ -1627,7 +1627,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_mcfadden"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
       Received by 2:
         "pseudo_r2_mcfadden": glmrob, lmrob
       ----
@@ -1724,7 +1724,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
       Received by 2:
         "pseudo_r2_nagelkerke": glmrob, lmrob
       ----
@@ -2321,7 +2321,7 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"r2_deviance"` in `show_fit_stats` has no value for a robust fit.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
       Received by 2:
         "r2_deviance": glmrob, lmrob
       ----
@@ -2449,14 +2449,14 @@
       ----
       error: spicy_invalid_input, spicy_error
         Token `"rmse"` in `show_fit_stats` has no value for any model in the table.
-        i A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
-      Received by 2:
-        "rmse": glmrob, lmrob
+        i A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a bounded loss, not a likelihood or a sum of squares: no statistic of a likelihood, a deviance or a residual sum of squares exists for it.
+      Received by 3:
+        "rmse": glmrob, lmrob, rlm
       ----
       error: spicy_invalid_input, spicy_error
         Token `"rmse"` in `show_fit_stats` has no value for any model in the table.
         i The `show_fit_stats` section of ?table_regression lists the models each token is computed for.
-      Received by 85:
+      Received by 84:
         "rmse": bam, betareg, clm, clm_nominal, clm_scale, clmm, coxph,
             coxph_cluster, coxph_strata, cph, cph_xy, fenegbin, feols, feols_iv,
             feols_nofe, fepois, fepois_nofe, flac, flexsurvreg, flic, gam,
@@ -2467,10 +2467,10 @@
             lme, lme_contrasts, lmer, lmer_ml, logistf, logistf_wald, lrm,
             lrm_ordinal, lrm_robcov, lrm_xy, mlogit, mmrm, mmrm_empirical,
             multinom, nls, ols, ols_xy, plm_between, plm_fd, plm_iv, plm_pooling,
-            plm_random, plm_twoways, plm_within, polr, rlm, rms_Glm,
-            rms_Glm_logit, rms_Glm_xy, rq, selection, survreg, survreg_robust,
-            survreg_strata, svycoxph, svyglm, svyglm_binomial,
-            svyglm_quasibinomial, svyolr, tobit, zeroinfl, zeroinfl_negbin
+            plm_random, plm_twoways, plm_within, polr, rms_Glm, rms_Glm_logit,
+            rms_Glm_xy, rq, selection, survreg, survreg_robust, survreg_strata,
+            svycoxph, svyglm, svyglm_binomial, svyglm_quasibinomial, svyolr,
+            tobit, zeroinfl, zeroinfl_negbin
       ----
       error: spicy_invalid_input, spicy_error
         Token `"scale"` in `show_fit_stats` is defined only for GEE fits (`geepack::geeglm`).

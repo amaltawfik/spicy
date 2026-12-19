@@ -352,7 +352,10 @@
   fitstat_max_cluster_size = "Max cluster size",
   # The observations an lmrob fit weights below 0.1 / n, the outlier rule
   # of its summary().
-  fitstat_n_outliers = "Outliers (weight < 0.1/n)",
+  # The rule of the outliers row: "0.1/n" or the threshold of the fits,
+  # written under the table's decimal mark (.n_outliers_label()).
+  fitstat_n_outliers = "Outliers (weight < %s)",
+  fitstat_n_outliers_mixed = "Outliers (weight below each fit's threshold)",
   fitstat_elpd_loo = "ELPD (LOO)",
   fitstat_looic = "LOOIC",
   fitstat_waic = "WAIC",

@@ -298,15 +298,17 @@ as_regression_frame.rlm <- function(
     ci_method <- "wald"
   }
 
+  # An M-estimator minimizes a bounded loss, not a likelihood: no AIC, BIC
+  # or log-likelihood, as for lmrob() and glmrob(). stats::AIC() answers
+  # only because the class inherits "lm" (logLik.lm(), the Gaussian
+  # likelihood of the residuals at estimates that do not maximize it).
   fit_stats <- list(
     r_squared = NA_real_,
     adj_r_squared = NA_real_,
     pseudo_r2 = NULL,
-    aic = tryCatch(stats::AIC(fit), error = function(e) NA_real_),
-    bic = tryCatch(stats::BIC(fit), error = function(e) NA_real_),
-    log_lik = tryCatch(as.numeric(stats::logLik(fit)), error = function(e) {
-      NA_real_
-    }),
+    aic = NA_real_,
+    bic = NA_real_,
+    log_lik = NA_real_,
     deviance = NA_real_,
     sigma = tryCatch(as.numeric(fit$s), error = function(e) NA_real_),
     nobs = as.integer(stats::nobs(fit))

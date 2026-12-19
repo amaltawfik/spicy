@@ -267,7 +267,8 @@ tables, which carry no p-values at all.
 (with profile CIs on request), `MASS::glm.nb` (its `theta` shown by
 default, `alpha` on request), the robust estimators `MASS::rlm`,
 `robustbase::lmrob` (with its robust R² by default) and
-`robustbase::glmrob`, `stats::nls`, and two
+`robustbase::glmrob`, which minimize a bounded loss and so show no
+statistic of a likelihood, `stats::nls`, and two
 engines of Firth's penalized logistic regression: `logistf::logistf()`
 with its `flic()` and `flac()` corrections, which keep the profile
 penalized-likelihood tests of the fit, and the bias-reduced glm of

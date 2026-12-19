@@ -1168,7 +1168,7 @@ capitalize_first <- function(s) {
       lab <- if (identical(tk, "nobs")) {
         spicy_str("note_fit_nobs")
       } else {
-        fit_stat_label(tk)
+        fit_stat_label(tk, sub, decimal_mark)
       }
       items <- c(items, item(lab, trimws(txt)))
     }

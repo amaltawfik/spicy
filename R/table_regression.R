@@ -112,8 +112,13 @@
 #' adjusted \eqn{R^2}{R^2} of Renaud & Victoria-Feser (2010), read from
 #' its `summary()` (`"r2_robust"`, `"adj_r2_robust"`); the robust residual
 #' scale (`"sigma"`) and the number of observations whose robustness
-#' weight is below 0.1 / n (`"n_outliers"`) are given on request. A
-#' `glmrob()` fit shows n alone: it has no likelihood or deviance. The
+#' weight is below the threshold of the fit, 0.1 / n by default
+#' (`"n_outliers"`), are given on request. An
+#' `rlm()` fit shows n, and its robust residual scale on request. A
+#' `glmrob()` fit shows n alone. These estimators minimize a bounded loss,
+#' not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
+#' them, and a column of one of them shows a dash beside a model that has
+#' one. The
 #' first step of `lmrob()` draws random subsamples, so fit it after
 #' `set.seed()`; spicy never refits it. `setting = "KS2014"` is the
 #' setting robustbase recommends for routine use. For these classes a
@@ -6204,14 +6209,15 @@ table_regression <- function(
   ) {
     return(.MMRM_REFUSED_STATS[[tk]])
   }
-  # A robust M-estimation fit (robustbase) has no likelihood, deviance or
-  # OLS R-squared: an lmrob fit has its robust R-squared instead.
-  robust <- any_of(c("lmrob", "glmrob"))
+  # A robust M-estimation fit (rlm, lmrob, glmrob) has no likelihood,
+  # deviance or OLS R-squared: an lmrob fit has its robust R-squared
+  # instead.
+  robust <- any_of(.ROBUST_M_CLASSES)
   if (robust && tk %in% c(.FIRTH_REFUSED_STATS, "rmse")) {
     return(paste0(
-      "A robust fit of robustbase (`lmrob`, `glmrob`) minimizes a bounded ",
-      "loss, not a likelihood or a sum of squares: no statistic of a ",
-      "likelihood, a deviance or a residual sum of squares exists for it."
+      "A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes a ",
+      "bounded loss, not a likelihood or a sum of squares: no statistic of ",
+      "a likelihood, a deviance or a residual sum of squares exists for it."
     ))
   }
   if (any_of("lmrob") && tk %in% c("r2", "adj_r2")) {

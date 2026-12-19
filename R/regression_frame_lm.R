@@ -469,6 +469,9 @@ as_regression_frame.glm <- function(fit, ...) {
     sigma = .scalar_or_na(fs[["sigma"]]),
     # The outliers of an lmrob fit, by the rule of its summary().
     n_outliers = .scalar_or_na(fs[["n_outliers"]]),
+    # Its threshold when not the default 0.1 / n: no row, read by the
+    # label of the outliers row only (fit_stat_label()).
+    n_outliers_eps = .scalar_or_na(fs[["n_outliers_eps"]]),
     rmse = .scalar_or_na(fs[["rmse"]]),
     f2 = .scalar_or_na(fs[["f2"]]),
     aic = .scalar_or_na(fs[["AIC"]] %||% fs[["aic"]]),

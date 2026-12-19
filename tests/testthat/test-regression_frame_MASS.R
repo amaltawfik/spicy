@@ -177,6 +177,57 @@ test_that("rlm: factor predictor synthesizes a reference row", {
 })
 
 
+# ---- 5b. rlm: no statistic of a likelihood --------------------------------
+
+# An M-estimator minimizes a bounded loss: no AIC, BIC or log-likelihood,
+# as for lmrob() and glmrob() (decision of 2026-12-18, lot robustes).
+# spicy 0.14.1 showed on request the values stats::AIC() and BIC() return
+# through logLik.lm(): 3023.645 and 3039.853 for the fit below.
+test_that("rlm shows no AIC, BIC or log-likelihood, by default or on request", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("broom")
+  bw <- MASS::birthwt
+  fit <- MASS::rlm(bwt ~ age + lwt + smoke, data = bw)
+  ols <- lm(bwt ~ age + lwt + smoke, data = bw)
+  fs <- as_regression_frame(fit, model_id = "M1")$info$fit_stats
+  expect_true(is.na(fs$aic) && is.na(fs$bic) && is.na(fs$log_lik))
+
+  # By default: n alone.
+  df <- as.data.frame(table_regression(fit))
+  expect_identical(df$variable[df$.row_role == "fit_stat"], "nobs")
+
+  # On request, refused with the reason lmrob and glmrob get.
+  reason <- "A robust M-estimation fit (`rlm`, `lmrob`, `glmrob`) minimizes"
+  for (tok in c("aic", "aicc", "bic", "log_lik", "deviance", "rmse")) {
+    err <- expect_error(
+      table_regression(fit, show_fit_stats = c("nobs", tok)),
+      class = "spicy_invalid_input"
+    )
+    expect_match(conditionMessage(err), reason, fixed = TRUE)
+  }
+  # What the reason leaves: the tokens an rlm fit has.
+  expect_no_error(table_regression(fit, show_fit_stats = c("nobs", "sigma")))
+
+  # Beside an lm: the lm keeps its values, the rlm column a dash.
+  tab <- table_regression(
+    list(ols, fit),
+    show_fit_stats = c("nobs", "aic", "bic", "log_lik")
+  )
+  df <- as.data.frame(tab)
+  aic <- df[df$variable == "aic", ]
+  # stats::AIC(lm(bwt ~ age + lwt + smoke, MASS::birthwt)) = 3023.326.
+  expect_equal(aic[["Model 1: B"]], stats::AIC(ols), tolerance = 1e-10)
+  expect_equal(aic[["Model 1: B"]], 3023.326, tolerance = 1e-6)
+  expect_true(is.na(aic[["Model 2: B"]]))
+  g <- broom::glance(tab)
+  expect_true(all(is.na(unlist(g[2L, c("AIC", "AICc", "BIC", "logLik")]))))
+  expect_equal(g$AIC[1L], stats::AIC(ols), tolerance = 1e-10)
+  # The robust scale stays (fit$s).
+  expect_equal(g$sigma[2L], fit$s, tolerance = 1e-10)
+})
+
+
 # ---- 6. Oracle: parameters::model_parameters() --------------------------
 
 test_that("negbin coefs match parameters::model_parameters() (oracle)", {

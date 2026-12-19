@@ -859,7 +859,7 @@
   logistf = "nobs, pseudo_r2_tjur",
   flic = "nobs, pseudo_r2_tjur",
   flac = "nobs, pseudo_r2_tjur",
-  rlm = "nobs, sigma, aic, aicc, bic, log_lik",
+  rlm = "nobs, sigma",
   lmrob = "nobs, r2_robust, adj_r2_robust, sigma, n_outliers",
   glmrob = "nobs",
   nls = "nobs, sigma, aic, aicc, bic, deviance, log_lik",

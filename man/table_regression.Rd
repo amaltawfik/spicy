@@ -1417,8 +1417,13 @@ An \code{lmrob()} fit shows by default n and the robust \eqn{R^2}{R^2} and
 adjusted \eqn{R^2}{R^2} of Renaud & Victoria-Feser (2010), read from
 its \code{summary()} (\code{"r2_robust"}, \code{"adj_r2_robust"}); the robust residual
 scale (\code{"sigma"}) and the number of observations whose robustness
-weight is below 0.1 / n (\code{"n_outliers"}) are given on request. A
-\code{glmrob()} fit shows n alone: it has no likelihood or deviance. The
+weight is below the threshold of the fit, 0.1 / n by default
+(\code{"n_outliers"}), are given on request. An
+\code{rlm()} fit shows n, and its robust residual scale on request. A
+\code{glmrob()} fit shows n alone. These estimators minimize a bounded loss,
+not a likelihood: no AIC, BIC, log-likelihood or deviance is shown for
+them, and a column of one of them shows a dash beside a model that has
+one. The
 first step of \code{lmrob()} draws random subsamples, so fit it after
 \code{set.seed()}; spicy never refits it. \code{setting = "KS2014"} is the
 setting robustbase recommends for routine use. For these classes a

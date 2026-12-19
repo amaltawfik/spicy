@@ -3486,7 +3486,7 @@ build_fit_stats_rows <- function(
     if (all(is.na(fit_stats[[tk]]))) {
       next
     }
-    cells <- blank_cells(fit_stat_label(tk))
+    cells <- blank_cells(fit_stat_label(tk, fit_stats, decimal_mark))
     for (m_id in model_ids) {
       # Display-blank models (multinom category pseudo-columns, the
       # univariable-screen bundle): their NA means "value printed
@@ -3598,8 +3598,10 @@ build_fit_stats_rows <- function(
 }
 
 # Display label for each show_fit_stats token. Greek symbols and
-# typographic conventions per APA / modelsummary.
-fit_stat_label <- function(token) {
+# typographic conventions per APA / modelsummary. `fit_stats` (the rows
+# of the models the label heads) and `decimal_mark` serve the outliers
+# row alone, whose label names the threshold of its fits.
+fit_stat_label <- function(token, fit_stats = NULL, decimal_mark = ".") {
   # A change token displays the Delta prefix over its base label, so the
   # two can never disagree.
   change_label <- function(base) spicy_fmt("fitstat_change_prefix", base)
@@ -3664,7 +3666,7 @@ fit_stat_label <- function(token) {
     # "Groups (<factor>)" rows inside both fit-stat builders and never
     # reaches this label map)
     sigma = spicy_str("symbol_sigma_hat"),
-    n_outliers = spicy_str("fitstat_n_outliers"),
+    n_outliers = .n_outliers_label(fit_stats, decimal_mark),
     rmse = spicy_str("fitstat_rmse"),
     f2 = spicy_str("symbol_f2_global"),
     aic = spicy_str("fitstat_aic"),
@@ -3689,6 +3691,47 @@ fit_stat_label <- function(token) {
     p_change = spicy_str("fitstat_p_change"),
     token
   )
+}
+
+# The label of the outliers row (lmrob): the rule its fits count by. The
+# default 0.1 / n (an NA threshold) is named as such; a threshold every
+# model of the row prints the same, with three significant digits at
+# most under the table's decimal mark, is printed; models of different
+# rules take a label without a number. The rules are compared as printed,
+# never as computed numbers.
+.n_outliers_label <- function(fit_stats, decimal_mark = ".") {
+  dm <- decimal_mark %||% "."
+  default_rule <- paste0(
+    formatC(0.1, format = "fg", digits = 1L, decimal.mark = dm),
+    "/n"
+  )
+  eps <- as.numeric(fit_stats[["n_outliers_eps"]])
+  counted <- fit_stats[["n_outliers"]]
+  if (length(eps) && !is.null(counted)) {
+    eps <- eps[!is.na(counted)]
+  }
+  rules <- unique(vapply(
+    eps,
+    function(e) {
+      if (is.na(e)) {
+        return(default_rule)
+      }
+      trimws(formatC(
+        signif(e, 3L),
+        format = "fg",
+        digits = 3L,
+        decimal.mark = dm
+      ))
+    },
+    character(1)
+  ))
+  if (length(rules) == 0L) {
+    rules <- default_rule
+  }
+  if (length(rules) > 1L) {
+    return(spicy_str("fitstat_n_outliers_mixed"))
+  }
+  spicy_fmt("fitstat_n_outliers", rules)
 }
 
 # Per-token precision bucket per the design Q digits decision matrix:

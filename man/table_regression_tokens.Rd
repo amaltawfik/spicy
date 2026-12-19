@@ -308,7 +308,9 @@ For \code{MASS::rlm} and \code{robustbase::lmrob}, it is the robust scale of
 the residuals the fit estimated.
 \item Outliers (\code{robustbase::lmrob} only, on request):
 \code{"n_outliers"}, the number of observations whose robustness weight
-is below 0.1 / n, the rule \code{summary()} of the fit reports them by.
+is below the threshold of the fit, the rule \code{summary()} of the fit
+reports them by: \code{control$eps.outlier}, 0.1 / n by default. The row
+label names the threshold.
 \item Survey designs (\code{survey::svyglm} only): \code{"eff_p"}, the
 effective number of parameters of the design (the first element
 of survey's \code{extractAIC}, the sum of the Rao-Scott eigenvalues).
@@ -425,7 +427,7 @@ it is \code{logLik()}'s value whatever the layout of the data: it includes
 the binomial coefficients of a grouped response and rounds
 non-integer weights, unlike the pseudo-\eqn{R^2}{R^2} rows. A column
 whose model has no likelihood (a quasi family, a survey design, GEE,
-two-stage least squares) shows a dash; the token is refused when no
+two-stage least squares, a robust M-estimator) shows a dash; the token is refused when no
 model of the table has one, and for Bayesian fits.
 \item Cox models (\code{survival::coxph} and \code{survey::svycoxph}):
 \code{"concordance"}, Harrell's C, the value \code{summary()} reports. When
@@ -503,7 +505,7 @@ tokens need
 \item \code{logistf}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
 \item \code{flic}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
 \item \code{flac}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"pseudo_r2_tjur"}.
-\item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
+\item \code{rlm}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"sigma"}.
 \item \code{lmrob}. Default: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}. Available: \code{"nobs"}, \code{"r2_robust"}, \code{"adj_r2_robust"}, \code{"sigma"}, \code{"n_outliers"}.
 \item \code{glmrob}. Default: \code{"nobs"}. Available: \code{"nobs"}.
 \item \code{nls}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.

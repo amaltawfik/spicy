@@ -339,6 +339,185 @@ test_that("default and opt-in fit statistics of lmrob and glmrob", {
   expect_true(is.na(g$r.squared.robust))
 })
 
+# ---- The threshold of the outliers -----------------------------------------
+
+# Boston (MASS), the fits of dev/_source/2026-12-18 (lot robustes). The
+# counts are those summary() of robustbase 0.99-7 prints ("N observations
+# c(...) are outliers with |weight| <= ... ( < eps)"), read in
+# p5_etalon2.out of the lot: 10 under the default 0.1 / n, 13 under
+# eps.outlier = 0.1 and under function(n) 50 / n (0.0988), 11 and 15 for
+# medv ~ lstat + rm under 0.1 and 0.2.
+.rb_boston <- function(formula = medv ~ lstat + rm + crim, eps = NULL) {
+  if (is.null(eps)) {
+    return(.rb_lmrob(formula, MASS::Boston))
+  }
+  .rb_lmrob(
+    formula,
+    MASS::Boston,
+    control = robustbase::lmrob.control(eps.outlier = eps)
+  )
+}
+
+.rb_outlier_row <- function(tab) {
+  df <- as.data.frame(tab)
+  df[df$variable %in% "n_outliers", , drop = FALSE]
+}
+
+test_that("n_outliers counts by the threshold of the fit, as summary() does", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  skip_if_not_installed("MASS")
+  st <- c("nobs", "n_outliers")
+  default <- .rb_boston()
+  number <- .rb_boston(eps = 0.1)
+  fun <- .rb_boston(eps = function(n) 50 / n)
+  expect_identical(as_regression_frame(default)$info$fit_stats$n_outliers, 10L)
+  expect_identical(as_regression_frame(number)$info$fit_stats$n_outliers, 13L)
+  expect_identical(as_regression_frame(fun)$info$fit_stats$n_outliers, 13L)
+
+  # Default threshold: the label names the rule.
+  r <- .rb_outlier_row(table_regression(default, show_fit_stats = st))
+  expect_identical(r$label, "Outliers (weight < 0.1/n)")
+  expect_equal(r$B, 10)
+  # A number: the label prints it.
+  r <- .rb_outlier_row(table_regression(number, show_fit_stats = st))
+  expect_identical(r$label, "Outliers (weight < 0.1)")
+  expect_equal(r$B, 13)
+  # A function other than 0.1 / n: its value at n = 506, three significant
+  # digits (50 / 506 = 0.098814...).
+  r <- .rb_outlier_row(table_regression(fun, show_fit_stats = st))
+  expect_identical(r$label, "Outliers (weight < 0.0988)")
+  # The rule of lmrob.control() written out is the default; the same
+  # threshold typed as a number is printed as a number (0.1 / 506).
+  r <- .rb_outlier_row(table_regression(
+    .rb_boston(eps = function(nobs) 0.1 / nobs),
+    show_fit_stats = st
+  ))
+  expect_identical(r$label, "Outliers (weight < 0.1/n)")
+  r <- .rb_outlier_row(table_regression(
+    .rb_boston(eps = 0.1 / 506),
+    show_fit_stats = st
+  ))
+  expect_identical(r$label, "Outliers (weight < 0.000198)")
+  expect_equal(r$B, 10)
+
+  # Two fits of one threshold: the label prints it.
+  small <- .rb_boston(medv ~ lstat + rm, eps = 0.1)
+  r <- .rb_outlier_row(
+    table_regression(list(number, small), show_fit_stats = st)
+  )
+  expect_identical(r$label, "Outliers (weight < 0.1)")
+  expect_equal(c(r[["Model 1: B"]], r[["Model 2: B"]]), c(13, 11))
+  # Two thresholds: a label without a number.
+  wide <- .rb_boston(medv ~ lstat + rm, eps = 0.2)
+  r <- .rb_outlier_row(table_regression(
+    list(number, wide),
+    show_fit_stats = st
+  ))
+  expect_identical(r$label, "Outliers (weight below each fit's threshold)")
+  expect_equal(c(r[["Model 1: B"]], r[["Model 2: B"]]), c(13, 15))
+  # The default beside another threshold is two rules too.
+  r <- .rb_outlier_row(
+    table_regression(list(default, number), show_fit_stats = st)
+  )
+  expect_identical(r$label, "Outliers (weight below each fit's threshold)")
+  # Beside an lm: its threshold heads the row, the lm column has a dash.
+  ols <- lm(medv ~ lstat + rm + crim, data = MASS::Boston)
+  tab <- table_regression(list(ols, number), show_fit_stats = st)
+  r <- .rb_outlier_row(tab)
+  expect_identical(r$label, "Outliers (weight < 0.1)")
+  expect_true(is.na(r[["Model 1: B"]]))
+  expect_equal(r[["Model 2: B"]], 13)
+  expect_match(.rb_render(tab), "Outliers \\(weight < 0\\.1\\) │ +– ")
+  # In the note (`fit_stats_layout = "note"`), each model its own rule.
+  note <- attr(
+    table_regression(
+      list(default, number),
+      show_fit_stats = st,
+      fit_stats_layout = "note"
+    ),
+    "note"
+  )
+  expect_match(note, "Outliers (weight < 0.1/n)\u00A0=\u00A010", fixed = TRUE)
+  expect_match(note, "Outliers (weight < 0.1)\u00A0=\u00A013", fixed = TRUE)
+})
+
+test_that("the outliers label follows the language and the decimal mark", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  skip_if_not_installed("MASS")
+  withr::local_options(spicy.language = "fr")
+  st <- c("nobs", "n_outliers")
+  lab <- function(...) {
+    .rb_outlier_row(table_regression(..., show_fit_stats = st))$label
+  }
+  number <- .rb_boston(eps = 0.1)
+  expect_identical(
+    lab(.rb_boston()),
+    "Valeurs aberrantes (poids\u00A0<\u00A00,1/n)"
+  )
+  expect_identical(lab(number), "Valeurs aberrantes (poids\u00A0<\u00A00,1)")
+  expect_identical(
+    lab(.rb_boston(eps = function(n) 50 / n)),
+    "Valeurs aberrantes (poids\u00A0<\u00A00,0988)"
+  )
+  expect_identical(
+    lab(list(number, .rb_boston(medv ~ lstat + rm, eps = 0.2))),
+    "Valeurs aberrantes (poids sous le seuil de chaque ajustement)"
+  )
+  # A typed decimal point wins over the locale, in the label as in the cells.
+  expect_identical(
+    lab(number, decimal_mark = "."),
+    "Valeurs aberrantes (poids\u00A0<\u00A00.1)"
+  )
+  # Without the fit statistics of a table, the label names the default rule.
+  expect_identical(
+    fit_stat_label("n_outliers", decimal_mark = ","),
+    "Valeurs aberrantes (poids\u00A0<\u00A00,1/n)"
+  )
+})
+
+test_that("the threshold of the outliers is in no output", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("broom")
+  st <- c("nobs", "n_outliers")
+  models <- list(
+    lm(medv ~ lstat + rm + crim, data = MASS::Boston),
+    .rb_boston(eps = 0.1)
+  )
+  tab <- table_regression(models, show_fit_stats = st)
+  outs <- list(
+    glance = broom::glance(tab),
+    tidy = broom::tidy(tab),
+    as.data.frame = as.data.frame(tab),
+    long = table_regression(models, show_fit_stats = st, output = "long"),
+    data.frame = table_regression(
+      models,
+      show_fit_stats = st,
+      output = "data.frame"
+    )
+  )
+  for (nm in names(outs)) {
+    o <- outs[[nm]]
+    text <- c(names(o), unlist(lapply(o, as.character), use.names = FALSE))
+    expect_false(any(grepl("eps", text, fixed = TRUE)), label = nm)
+  }
+  expect_false(grepl("eps", .rb_render(tab), fixed = TRUE))
+  if (requireNamespace("flextable", quietly = TRUE)) {
+    ft <- table_regression(models, show_fit_stats = st, output = "flextable")
+    cells <- unlist(ft$body$dataset, use.names = FALSE)
+    expect_false(any(grepl("eps", cells, fixed = TRUE)))
+    expect_true(any(cells == "Outliers (weight < 0.1)"))
+  }
+  # Not a token: asking for it is refused.
+  expect_error(
+    table_regression(models, show_fit_stats = c("nobs", "n_outliers_eps")),
+    class = "spicy_invalid_input"
+  )
+})
+
 test_that("statistics a robust fit does not have are refused with a reason", {
   skip_on_cran()
   skip_if_not_installed("robustbase")

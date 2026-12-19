@@ -308,6 +308,7 @@ and a number.
 | `plm` pooling, fd, between | `nobs, n_groups, r2, adj_r2` | not IV; `within_r2`, `between_r2` and `overall_r2` opt-in for a between model, `sigma` opt-in |
 | `plm` within | `fixed_effects, nobs, n_groups, within_r2` | `within_r2` and `r2` not IV; `r2`, `between_r2`, `overall_r2`, `sigma` opt-in |
 | `plm` random | `nobs, n_groups, overall_r2, icc` | `overall_r2` not IV, `icc` one-way and not IV; `within_r2`, `between_r2`, `sigma` opt-in |
+| `rlm` | `nobs` | `sigma` opt-in; no AIC, BIC or log-likelihood since 2026-12-18 (an M-estimator maximizes no likelihood) |
 | `lmrob` | `nobs, r2_robust, adj_r2_robust` | robust R² of `summary.lmrob()`; `sigma`, `n_outliers` opt-in |
 | `glmrob` | `nobs` | no other token |
 

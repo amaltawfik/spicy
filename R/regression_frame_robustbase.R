@@ -226,11 +226,26 @@ as_regression_frame.glmrob <- function(
   .robustbase_rows(fit, sm, ci_level, df = as.numeric(fit$df.residual))
 }
 
-# The outliers by robustbase's rule: a robustness weight below 0.1 / n,
-# the default `eps.outlier` of lmrob.control() that print.summary.lmrob()
-# reports them by; the observations of prior weight 0 are not counted.
-# The rule is fixed, not read from the fit, because the row label names
-# it.
+# The threshold of the outliers, read from the fit as summary.lmrob()
+# reads it: `control$eps.outlier`, a number or a function of nobs(fit)
+# (lmrob.control()'s default, function(nobs) 0.1 / nobs, robustbase
+# 0.99-7). A fit without it (none is known) takes the default.
+.lmrob_outlier_eps <- function(fit) {
+  eps <- fit$control$eps.outlier
+  n <- stats::nobs(fit)
+  if (is.function(eps)) {
+    eps <- eps(n)
+  }
+  if (!is.numeric(eps) || length(eps) != 1L || !is.finite(eps)) {
+    eps <- 0.1 / n # nocov -- lmrob.control() always stores one
+  }
+  as.numeric(eps)
+}
+
+# The outliers by the rule print.summary.lmrob() reports them by: a
+# robustness weight whose absolute value is below the threshold of the
+# fit; the observations of prior weight 0 are not counted, and those the
+# na.action dropped carry no robustness weight.
 .lmrob_n_outliers <- function(fit) {
   rw <- fit$rweights
   if (is.null(rw)) {
@@ -239,8 +254,27 @@ as_regression_frame.glmrob <- function(
   if (!is.null(fit$weights)) {
     rw <- rw[fit$weights != 0]
   }
-  eps <- 0.1 / stats::nobs(fit)
-  as.integer(sum(abs(rw) < eps))
+  as.integer(sum(abs(rw) < .lmrob_outlier_eps(fit)))
+}
+
+# The threshold the label of the outliers row prints (fit_stat_label()):
+# NA when the fit keeps the rule of lmrob.control(), function(nobs)
+# 0.1 / nobs, which the label names as such; the value otherwise. The
+# rule is read in the control of the fit (the body of its function), not
+# in a comparison of two computed numbers.
+.lmrob_outlier_eps_label <- function(fit) {
+  eps <- fit$control$eps.outlier
+  default <- robustbase::lmrob.control()$eps.outlier
+  if (
+    is.null(eps) ||
+      (is.function(eps) &&
+        is.function(default) &&
+        identical(body(eps), body(default)) &&
+        identical(names(formals(eps)), names(formals(default))))
+  ) {
+    return(NA_real_)
+  }
+  .lmrob_outlier_eps(fit)
 }
 
 .lmrob_info <- function(fit, vcov_kind, vcov_label, ci_level, ci_method) {
@@ -263,6 +297,7 @@ as_regression_frame.glmrob <- function(
     deviance = NA_real_,
     sigma = as.numeric(fit$scale %||% NA_real_),
     n_outliers = .lmrob_n_outliers(fit),
+    n_outliers_eps = .lmrob_outlier_eps_label(fit),
     nobs = as.integer(stats::nobs(fit))
   )
 

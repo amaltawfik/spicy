@@ -2115,7 +2115,7 @@ build_structured_body <- function(
       next
     }
     row <- empty_row
-    row$Variable <- fit_stat_label(tk)
+    row$Variable <- fit_stat_label(tk, fit_stats, decimal_mark)
     col_overrides <- list()
     status <- character(0)
     display <- character(0)
