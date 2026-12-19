@@ -349,6 +349,8 @@ as_regression_frame <- function(fit, ...) {
   if (is.null(fit)) {
     return(as_regression_frame.default(fit, ...))
   }
+  # A subclass the serving method was not written for (blme, gamlss...).
+  .refuse_inherited_subclass(fit)
   UseMethod("as_regression_frame")
 }
 

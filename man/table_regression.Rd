@@ -1445,6 +1445,20 @@ them. spicy does not know how these numbers were computed, so a robust
 \code{vcov}, \code{cluster}, the AME columns, \code{standardized}, \code{exponentiate} and
 \code{nested} are refused for such a model. A class that spicy refuses by
 name (see \code{\link[=table_regression_models]{table_regression_models()}}) stays refused.
+
+A fit whose class sits in front of a supported one, such as
+\code{c("lm.beta", "lm")}, is not read as its parent: the parent's table
+would describe the parent's model. Such a fit has a table only when
+spicy has checked that it is the table of the model: \code{mgcv::bam()},
+\code{brglm2::brnb(type = "ML")}, \code{dynlm::dynlm()}, \code{logbin::logbin()},
+\code{rsm::rsm()}, \code{forecast::tslm()}, a \code{coxph()} fit with a \code{ridge()} or a
+sparse \code{frailty()} term, a \code{survreg()} fit with a \code{ridge()} term, and
+\code{svyglm()} and \code{svycoxph()} fits on replicate weights. Any other
+subclass is refused (\code{spicy_unsupported_class}), with or without
+\code{fallback}. The message names the class and, when there is one, a
+supported way to fit the model. A class you added to a fit yourself,
+without changing the fit, is removed first:
+\code{class(fit) <- setdiff(class(fit), "myclass")}.
 }
 
 \section{Vocabulary tokens}{

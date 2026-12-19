@@ -212,6 +212,241 @@ test_that("robustbase::nlrob() is refused by name", {
   )
 })
 
+test_that("the subclasses measured on 2026-12-18 are refused by name", {
+  skip_on_cran()
+  # Their classes, as the packages set them. The real fits were run on
+  # 2026-12-18 (dev/decisions/2026-12-18-sous-classes-liste-blanche.md:
+  # lm.beta 1.7-2, lmPerm 2.1.6, segmented 2.3-0, brglm 0.7.3, arm 1.14,
+  # gnm 1.1, gam 1.22-8, scam 1.2-23, mfp 1.5.5.1, gamlss 5.5-5); none of
+  # these packages is a dependency.
+  fake <- function(cls) structure(list(), class = cls)
+  cases <- list(
+    list(c("lm.beta", "lm"), "lm.beta", 'with `standardized = "basic"`'),
+    list(c("lmp", "lm"), "lmp", "tested by permutation"),
+    list(
+      c("segmented", "lm"),
+      "segmented",
+      "in place of the estimated breakpoint"
+    ),
+    list(c("segmented", "glm", "lm"), "segmented", "broken-line regression"),
+    list(c("brglm", "glm", "lm"), "brglm", "method = brglm2::brglmFit"),
+    list(c("bayesglm", "glm", "lm"), "bayesglm", "`rstanarm::stan_glm()`"),
+    list(c("gnm", "glm", "lm"), "gnm", "Without nonlinear terms"),
+    list(c("Gam", "glm", "lm"), "Gam", "`mgcv::gam()`"),
+    list(c("scam", "glm", "lm"), "scam", "shape-constrained"),
+    list(c("mfp", "glm", "lm"), "mfp", "glm(fit$formula"),
+    list(c("gamlss", "gam", "glm", "lm"), "gamlss", "one linear predictor")
+  )
+  for (cs in cases) {
+    fit <- fake(cs[[1]])
+    .expect_inherited_refusal(fit, cs[[2]])
+    expect_error(
+      table_regression(fit),
+      cs[[3]],
+      fixed = TRUE,
+      class = "spicy_unsupported_class"
+    )
+  }
+})
+
+test_that("the remedy of an lm.beta fit gives its standardized coefficients", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  d <- MASS::birthwt
+  d$race <- factor(d$race, 1:3, c("white", "black", "other"))
+  fit <- stats::lm(bwt ~ age + lwt + race + smoke, data = d)
+  fr <- as_regression_frame(fit, standardized = "basic")$coefs
+  beta <- fr[fr$estimate_type == "beta" & !is.na(fr$estimate), ]
+  # lm.beta::lm.beta() multiplies each coefficient by sd(x) / sd(y), x the
+  # column of the model matrix (lm.beta 1.7-2, source read and run on
+  # 2026-12-18: -0.01415356 for age, 0.16773621 for lwt). Computed here on
+  # the same fit: a closed form, at 1e-10.
+  x <- stats::model.matrix(fit)[, -1L]
+  by_hand <- stats::coef(fit)[-1L] *
+    apply(x, 2L, stats::sd) /
+    stats::sd(d$bwt)
+  expect_equal(
+    beta$estimate[match(names(by_hand), beta$term)],
+    unname(by_hand),
+    tolerance = 1e-10
+  )
+})
+
+test_that("blme fits are refused by name", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  # blme's classes are S4 subclasses of lme4's; blme is not a dependency,
+  # so the classes are declared here, on a real lme4 fit.
+  where <- new.env()
+  on.exit(
+    {
+      removeClass("blmerMod", where = where)
+      removeClass("bglmerMod", where = where)
+    },
+    add = TRUE
+  )
+  blmer <- setClass("blmerMod", contains = "lmerMod", where = where)
+  bglmer <- setClass("bglmerMod", contains = "glmerMod", where = where)
+  fit <- blmer(lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy))
+  .expect_inherited_refusal(fit, "blmerMod")
+  expect_error(
+    table_regression(fit),
+    "`lme4::lmer()`, or with `rstanarm::stan_lmer()`",
+    fixed = TRUE,
+    class = "spicy_unsupported_class"
+  )
+  fit <- bglmer(lme4::glmer(
+    cbind(incidence, size - incidence) ~ period + (1 | herd),
+    data = lme4::cbpp,
+    family = stats::binomial
+  ))
+  .expect_inherited_refusal(fit, "bglmerMod")
+  expect_error(
+    table_regression(fit),
+    "a maximum-likelihood fit",
+    fixed = TRUE,
+    class = "spicy_unsupported_class"
+  )
+})
+
+test_that("a survreg with a pspline() term is refused", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  pspline <- survival::pspline
+  fit <- survival::survreg(
+    survival::Surv(time, status) ~ pspline(age) + sex,
+    data = .inh_lung()
+  )
+  .expect_inherited_refusal(
+    fit,
+    "survreg.penal",
+    head = "A `survreg` fit with the term `pspline(age)` is not supported"
+  )
+})
+
+test_that("survey::svyivreg() is refused", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("AER")
+  data(api, package = "survey", envir = environment())
+  des <- survey::svydesign(
+    id = ~dnum,
+    weights = ~pw,
+    fpc = ~fpc,
+    data = apiclus1
+  )
+  fit <- survey::svyivreg(api00 ~ ell + meals | ell + emer, design = des)
+  .expect_inherited_refusal(fit, "svyivreg")
+})
+
+# A class no one checked, put in front of a fit of each parent class: the
+# refusal names it and its parent, and its remedy gives the parent table.
+.expect_unverified_refusal <- function(fit, parent) {
+  class(fit) <- c("spicyunchecked", class(fit))
+  err <- expect_error(table_regression(fit), class = "spicy_unsupported_class")
+  expect_match(
+    conditionMessage(err),
+    sprintf("The class `spicyunchecked` inherits from `%s`", parent),
+    fixed = TRUE
+  )
+  expect_error(as_regression_frame(fit), class = "spicy_unsupported_class")
+  class(fit) <- setdiff(class(fit), "spicyunchecked")
+  expect_s3_class(table_regression(fit), "spicy_table")
+}
+
+test_that("an unchecked subclass is refused for every parent class", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("survival")
+  skip_if_not_installed("mgcv")
+  d <- MASS::birthwt
+  .expect_unverified_refusal(stats::lm(bwt ~ age + lwt, data = d), "lm")
+  .expect_unverified_refusal(
+    stats::glm(low ~ age + lwt, data = d, family = stats::binomial),
+    "glm"
+  )
+  .expect_unverified_refusal(
+    stats::nls(
+      density ~ SSlogis(log(conc), Asym, xmid, scal),
+      data = subset(datasets::DNase, Run == 1)
+    ),
+    "nls"
+  )
+  .expect_unverified_refusal(
+    nlme::lme(distance ~ age, random = ~ 1 | Subject, data = nlme::Orthodont),
+    "lme"
+  )
+  .expect_unverified_refusal(
+    nlme::gls(distance ~ age, data = nlme::Orthodont),
+    "gls"
+  )
+  .expect_unverified_refusal(
+    mgcv::gam(bwt ~ s(lwt) + smoke, data = d),
+    "gam"
+  )
+  .expect_unverified_refusal(
+    survival::coxph(survival::Surv(time, status) ~ age, data = .inh_lung()),
+    "coxph"
+  )
+  .expect_unverified_refusal(
+    survival::survreg(survival::Surv(time, status) ~ age, data = .inh_lung()),
+    "survreg"
+  )
+  .expect_unverified_refusal(
+    MASS::polr(Sat ~ Infl, weights = Freq, data = MASS::housing, Hess = TRUE),
+    "polr"
+  )
+  # Two unchecked classes: the remedy names both.
+  fit <- stats::lm(bwt ~ age, data = d)
+  class(fit) <- c("a1", "a2", class(fit))
+  expect_error(
+    table_regression(fit),
+    'class(fit) <- setdiff(class(fit), c("a1", "a2"))',
+    fixed = TRUE,
+    class = "spicy_unsupported_class"
+  )
+})
+
+test_that("an unchecked S4 subclass of lme4 is refused, without the class() remedy", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  where <- new.env()
+  on.exit(removeClass("spicyuncheckedS4", where = where), add = TRUE)
+  gen <- setClass("spicyuncheckedS4", contains = "lmerMod", where = where)
+  fit <- gen(lme4::lmer(Reaction ~ Days + (1 | Subject), lme4::sleepstudy))
+  .expect_inherited_refusal(fit, "spicyuncheckedS4")
+  err <- expect_error(table_regression(fit), class = "spicy_unsupported_class")
+  expect_match(conditionMessage(err), "inherits from `lmerMod`", fixed = TRUE)
+  expect_no_match(conditionMessage(err), "setdiff", fixed = TRUE)
+})
+
+test_that("an unchecked subclass is refused by every entry of table_regression()", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("parameters")
+  d <- MASS::birthwt
+  m1 <- stats::lm(bwt ~ age, data = d)
+  m2 <- stats::lm(bwt ~ age + lwt, data = d)
+  class(m2) <- c("spicyunchecked", class(m2))
+  g <- stats::glm(low ~ age + lwt, data = d, family = stats::binomial)
+  class(g) <- c("spicyunchecked", class(g))
+  for (call in list(
+    quote(table_regression(list(m1, m2))),
+    quote(table_regression(list(m1, m2), nested = TRUE)),
+    quote(table_regression(m2, show_columns = c("b", "ame"))),
+    quote(table_regression(g, show_columns = c("b", "ame"))),
+    quote(table_regression(g, fallback = "parameters"))
+  )) {
+    expect_error(
+      eval(call),
+      "`spicyunchecked` fits are not supported",
+      fixed = TRUE,
+      class = "spicy_unsupported_class"
+    )
+  }
+})
+
 test_that("a refused object in a list of models is refused", {
   expect_error(
     table_regression(list(
@@ -293,4 +528,100 @@ test_that("a glm with a family object from MASS or statmod keeps its table", {
     "Std. Error",
     "Pr(>|t|)"
   )
+})
+
+# The verified subclasses (.VERIFIED_SUBCLASSES): the table is the one of
+# their own summary().
+
+test_that("the subclasses of the list keep the table of their summary()", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  d <- MASS::birthwt
+  # forecast::tslm(), dynlm::dynlm() and rsm::rsm() return an lm fit with
+  # their class in front, and their summary() gives the coefficients of
+  # summary.lm(): equal at 1e-16 on the real fits of 2026-12-18 (forecast
+  # 8, dynlm 0.3-6, rsm 2.10-6). None is a dependency.
+  for (cls in c("tslm", "dynlm", "rsm")) {
+    fit <- stats::lm(bwt ~ age + lwt + smoke, data = d)
+    class(fit) <- c(cls, class(fit))
+    .expect_frame_matches(
+      fit,
+      stats::coef(stats::summary.lm(fit)),
+      "Estimate",
+      "Std. Error",
+      "Pr(>|t|)"
+    )
+  }
+  # logbin::logbin(): a log-binomial glm, equal to summary.logbin() at 0
+  # on the real fit (logbin 2.0.6).
+  fit <- stats::glm(
+    low ~ smoke + ht,
+    data = d,
+    family = stats::binomial(link = "log"),
+    start = c(-1, 0, 0)
+  )
+  class(fit) <- c("logbin", class(fit))
+  .expect_frame_matches(
+    fit,
+    stats::coef(stats::summary.glm(fit)),
+    "Estimate",
+    "Std. Error",
+    "Pr(>|z|)"
+  )
+})
+
+test_that("a survreg with a ridge() term keeps its table", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  ridge <- survival::ridge
+  fit <- survival::survreg(
+    survival::Surv(time, status) ~ ridge(age, sex, theta = 1),
+    data = .inh_lung()
+  )
+  expect_s3_class(fit, "survreg.penal")
+  sm <- summary(fit)$table
+  .expect_frame_matches(
+    fit,
+    sm[rownames(sm) != "Log(scale)", , drop = FALSE],
+    "Value",
+    "Std. Error",
+    "p"
+  )
+})
+
+test_that("bam, replicate-weight survey fits and an ML brnb keep their table", {
+  skip_on_cran()
+  skip_if_not_installed("mgcv")
+  skip_if_not_installed("survey")
+  skip_if_not_installed("survival")
+  skip_if_not_installed("brglm2")
+  skip_if_not_installed("MASS")
+  d <- MASS::birthwt
+  fit <- mgcv::bam(bwt ~ s(lwt) + smoke, data = d)
+  .expect_frame_matches(fit, summary(fit)$p.table, 1, 2, 4)
+  rdes <- survey::as.svrepdesign(
+    survey::svydesign(ids = ~1, weights = ~1, data = d),
+    type = "JK1"
+  )
+  fit <- survey::svyglm(
+    low ~ age + smoke,
+    design = rdes,
+    family = stats::quasibinomial
+  )
+  expect_s3_class(fit, "svrepglm")
+  .expect_frame_matches(fit, summary(fit)$coefficients, 1, 2, 4)
+  lu <- .inh_lung()
+  lu$w <- 1
+  rdes <- survey::as.svrepdesign(
+    survey::svydesign(ids = ~1, weights = ~w, data = lu),
+    type = "JK1"
+  )
+  fit <- survey::svycoxph(
+    survival::Surv(time, status) ~ age + sex,
+    design = rdes
+  )
+  expect_s3_class(fit, "svrepcoxph")
+  expect_s3_class(table_regression(fit), "spicy_table")
+  fit <- brglm2::brnb(ftv ~ age + smoke, data = d, type = "ML")
+  .expect_frame_matches(fit, summary(fit)$coefficients, 1, 2, 4)
 })

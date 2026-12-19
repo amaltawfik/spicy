@@ -124,10 +124,12 @@ test_that("the 'classical only' cells are those of the predicate table", {
 
 # The gate reads the cell of the first class of the fit: a subclass
 # outside the registry, admitted by inheritance, keeps `classical`, and
-# the aliases read the cell of their registry class.
+# the aliases read the cell of their registry class. A subclass is
+# admitted only from .VERIFIED_SUBCLASSES (2026-12-18): logbin is one,
+# outside the registry.
 test_that("the vcov gate reads the first class of the fit and its aliases", {
   g <- glm(am ~ wt, binomial, mtcars)
-  class(g) <- c("myglm", class(g))
+  class(g) <- c("logbin", class(g))
   expect_identical(.robust_vcov_support(g), "classical")
   err <- expect_error(
     table_regression(g, vcov = "HC1"),
@@ -135,7 +137,7 @@ test_that("the vcov gate reads the first class of the fit and its aliases", {
   )
   expect_match(
     conditionMessage(err),
-    "`vcov = \"HC1\"` is not available for `myglm` models.",
+    "`vcov = \"HC1\"` is not available for `logbin` models.",
     fixed = TRUE
   )
   expect_match(

@@ -442,6 +442,8 @@ validate_models_input <- function(
 # refused the ordinal defaults the user never asked for. Each frame
 # method runs its own as well, so as_regression_frame() refuses alike.
 .refuse_out_of_scope_model <- function(fit) {
+  # First: a gamlss fit inherits "gam" and failed inside the GAM check.
+  .refuse_inherited_subclass(fit)
   if (inherits(fit, "stanreg")) {
     .stan_refuse_ordinal(fit)
   }
@@ -454,7 +456,6 @@ validate_models_input <- function(
   if (inherits(fit, "plm")) {
     .plm_scope_refusal(fit)
   }
-  .refuse_inherited_subclass(fit)
   invisible(NULL)
 }
 
@@ -463,10 +464,13 @@ validate_models_input <- function(
 # (dev/decisions/2026-11-19-inherited-subclasses.md): each one was either
 # rendered under the parent's title, rows and note, or failed with an
 # error from deep inside the parent's code. Each is refused by name, with
-# one sentence on what it is. Run by table_regression() before any
-# argument is resolved, and by the frame methods of the parent classes.
+# one sentence on what it is. Any other class in front of the class whose
+# method serves the fit is refused unless it was verified
+# (.unverified_subclass(), 2026-12-18). Run by table_regression() before
+# any argument is resolved, by the generic as_regression_frame() and by
+# the frame methods of the parent classes.
 .refuse_inherited_subclass <- function(fit) {
-  what <- .inherited_subclass_reason(fit)
+  what <- .inherited_subclass_reason(fit) %||% .unverified_subclass(fit)
   if (is.null(what)) {
     return(invisible(NULL))
   }
@@ -515,26 +519,31 @@ validate_models_input <- function(
       )
     ))
   }
-  if (inherits(fit, "coxph.penal")) {
+  if (inherits(fit, c("coxph.penal", "survreg.penal"))) {
     pt <- fit$pterms %||% numeric(0)
     # A sparse frailty (pterms 2) and a ridge() term leave one coefficient
     # per covariate, the rows of summary(). A pspline() term or a
     # non-sparse frailty puts its basis or per-cluster coefficients in
-    # coef(), where summary() gives one test per term.
+    # coef(), where summary() gives one test per term (for survreg, the
+    # printed fit gives a linear and a nonlinear test; survival 3.8).
     expanded <- pt == 1 & !grepl("^ridge\\(", names(pt))
     if (any(expanded)) {
       term <- names(pt)[expanded][1L]
+      parent <- if (inherits(fit, "coxph")) "coxph" else "survreg"
       return(out(
-        "coxph.penal",
+        class(fit)[1L],
         sprintf(
-          paste0(
-            "Its coefficients are one per %s, where `summary()` reports ",
-            "one test for the term."
-          ),
-          if (grepl("^frailty", term)) "cluster" else "spline basis"
+          "Its coefficients are one per %s, where %s for the term.",
+          if (grepl("^frailty", term)) "cluster" else "spline basis",
+          if (parent == "coxph") {
+            "`summary()` reports one test"
+          } else {
+            "the printed fit reports a linear and a nonlinear test"
+          }
         ),
         head = sprintf(
-          "A `coxph` fit with the term `%s` is not supported by `table_regression()`.",
+          "A `%s` fit with the term `%s` is not supported by `table_regression()`.",
+          parent,
           term
         )
       ))
@@ -630,6 +639,89 @@ validate_models_input <- function(
       "Fit it with `type = \"ML\"`, or with `MASS::glm.nb()`."
     ))
   }
+  # Measured on 2026-12-18 (dev/decisions/2026-12-18-sous-classes-liste-
+  # blanche.md): glm subclasses whose glm table is another model.
+  if (inherits(fit, "brglm")) {
+    return(out(
+      "brglm",
+      paste0(
+        "A `brglm::brglm()` fit is a bias-reduced glm: the `glm` table would ",
+        "present it as a maximum-likelihood fit, with its likelihood and AIC."
+      ),
+      paste0(
+        "Fit it with `glm(..., method = brglm2::brglmFit, type = ",
+        "\"AS_mean\")`, which is supported."
+      )
+    ))
+  }
+  if (inherits(fit, "bayesglm")) {
+    return(out(
+      "bayesglm",
+      paste0(
+        "An `arm::bayesglm()` fit is the posterior mode of a glm under a ",
+        "prior: the `glm` table would present it as a maximum-likelihood ",
+        "fit, with its standard errors and AIC."
+      ),
+      paste0(
+        "Fit the model with `glm()` for maximum likelihood, or with ",
+        "`rstanarm::stan_glm()` for a Bayesian fit, which are supported."
+      )
+    ))
+  }
+  if (inherits(fit, "gnm")) {
+    return(out(
+      "gnm",
+      paste0(
+        "A `gnm::gnm()` fit is a generalized nonlinear model: the parameters ",
+        "of its nonlinear terms are not identified, and the `glm` table ",
+        "would show them with standard errors."
+      ),
+      paste0(
+        "Without nonlinear terms, fit the model with `glm()`, which gives ",
+        "the same coefficients."
+      )
+    ))
+  }
+  if (inherits(fit, "Gam")) {
+    return(out(
+      "Gam",
+      paste0(
+        "A `gam::gam()` fit is a generalized additive model fitted by ",
+        "backfitting: the `glm` table would show each smooth term as one ",
+        "linear coefficient."
+      ),
+      "Fit the model with `mgcv::gam()`, which is supported."
+    ))
+  }
+  if (inherits(fit, "scam")) {
+    return(out(
+      "scam",
+      paste0(
+        "A `scam::scam()` fit is a shape-constrained additive model: the ",
+        "`glm` table would show the spline coefficients of each smooth term ",
+        "as rows."
+      ),
+      paste0(
+        "Without shape constraints, fit the model with `mgcv::gam()`, which ",
+        "is supported."
+      )
+    ))
+  }
+  if (inherits(fit, "mfp")) {
+    return(out(
+      "mfp",
+      paste0(
+        "An `mfp::mfp()` fit is a glm on the fractional-polynomial ",
+        "transforms the procedure selected: the `glm` table would label each ",
+        "transformed term by its variable (`x.1`), without the transform ",
+        "and scaling its coefficient is for."
+      ),
+      paste0(
+        "Refit the selected model with `glm(fit$formula, family = ..., ",
+        "data = ...)`, which is supported."
+      )
+    ))
+  }
   if (inherits(fit, "svysurvreg")) {
     return(out(
       "svysurvreg",
@@ -637,6 +729,20 @@ validate_models_input <- function(
         "A `survey::svysurvreg()` fit is a survey-weighted parametric ",
         "survival model: the `survreg` table would give neither its ",
         "design nor the design-based nature of its standard errors."
+      )
+    ))
+  }
+  # survey::svyivreg(): svyivreg, ivreg. The ivreg table gave the numbers
+  # of summary() under the note "Std. errors: Classical", without the
+  # design (apiclus1, measured on 2026-12-18).
+  if (inherits(fit, "svyivreg")) {
+    return(out(
+      "svyivreg",
+      paste0(
+        "A `survey::svyivreg()` fit is a survey-weighted instrumental-",
+        "variable regression: the `ivreg` table would call its ",
+        "design-based standard errors classical and say nothing of the ",
+        "design."
       )
     ))
   }
@@ -660,6 +766,41 @@ validate_models_input <- function(
       "Fit the same model with `lm()` for a table of coefficients."
     ))
   }
+  if (inherits(fit, "lm.beta")) {
+    return(out(
+      "lm.beta",
+      paste0(
+        "An `lm.beta::lm.beta()` fit gives standardized coefficients from ",
+        "`coef()` and the unstandardized covariance from `vcov()`: the `lm` ",
+        "table would pair standardized estimates with unstandardized ",
+        "standard errors."
+      ),
+      paste0(
+        "Pass the `lm()` fit with `standardized = \"basic\"`, which gives the ",
+        "same standardized coefficients."
+      )
+    ))
+  }
+  if (inherits(fit, "lmp")) {
+    return(out(
+      "lmp",
+      paste0(
+        "An `lmPerm::lmp()` fit is tested by permutation: the `lm` table ",
+        "would show the p-values of t tests instead."
+      ),
+      "For the t tests of least squares, fit the model with `lm()`."
+    ))
+  }
+  if (inherits(fit, "segmented")) {
+    return(out(
+      "segmented",
+      paste0(
+        "A `segmented::segmented()` fit is a broken-line regression: its ",
+        "breakpoint is not a coefficient, and the table would show a `psi` ",
+        "row of 0 in place of the estimated breakpoint."
+      )
+    ))
+  }
   # A glmmPQL fit is an "lme" of the working response of its last PQL
   # iteration: the lme table gave a logistic fit a linear title, residual
   # SD, ICC and R-squared.
@@ -678,12 +819,52 @@ validate_models_input <- function(
       )
     ))
   }
+  # blme fits are S4 subclasses of lme4's (blmerMod of lmerMod, bglmerMod
+  # of glmerMod): S3 dispatch would serve them the lme4 table.
+  if (inherits(fit, c("blmerMod", "bglmerMod"))) {
+    fn <- if (inherits(fit, "bglmerMod")) "glmer" else "lmer"
+    return(out(
+      class(fit)[1L],
+      sprintf(
+        paste0(
+          "A `blme::b%s()` fit is the posterior mode of a mixed model under ",
+          "a prior on its covariance or fixed effects: the `%s` table would ",
+          "present it as a %s fit."
+        ),
+        fn,
+        if (fn == "glmer") "glmerMod" else "lmerMod",
+        if (fn == "glmer") {
+          "maximum-likelihood"
+        } else {
+          "maximum-likelihood or REML"
+        }
+      ),
+      sprintf(
+        paste0(
+          "Fit the model with `lme4::%s()`, or with `rstanarm::stan_%s()` for ",
+          "a Bayesian fit, which are supported."
+        ),
+        fn,
+        fn
+      )
+    ))
+  }
   if (inherits(fit, "nlme")) {
     return(out(
       "nlme",
       paste0(
         "An `nlme::nlme()` fit is a nonlinear mixed-effects model, not the ",
         "linear one the `lme` table describes."
+      )
+    ))
+  }
+  if (inherits(fit, "gamlss")) {
+    return(out(
+      "gamlss",
+      paste0(
+        "A `gamlss::gamlss()` fit models several parameters of its ",
+        "distribution (location, scale, shape), each with its own ",
+        "coefficients; the `gam` table reads one linear predictor."
       )
     ))
   }
@@ -752,6 +933,15 @@ validate_models_input <- function(
       "Fit the model with `quantreg::rq()`, which is supported."
     ))
   }
+  # The phrase of as_regression_frame.survreg(), which the rule on
+  # unverified subclasses (psm, rms, survreg) would now pre-empt.
+  if (inherits(fit, "psm")) {
+    return(out(
+      "psm",
+      "Fit the model with `survival::survreg()`, which is supported.",
+      head = "`rms::psm()` fits are not supported by `table_regression()`."
+    ))
+  }
   if (inherits(fit, "Gls")) {
     return(out(
       "Gls",
@@ -760,6 +950,101 @@ validate_models_input <- function(
     ))
   }
   NULL
+}
+
+# The classes that may sit in front of the class whose frame method
+# serves a fit (decision of 2026-12-18,
+# dev/decisions/2026-12-18-sous-classes-liste-blanche.md). Any other class
+# there is refused by .unverified_subclass(): the parent's table would
+# describe the parent's model. Each entry was checked against the
+# `summary()` of its own class, or is foreseen by the method that serves it.
+.VERIFIED_SUBCLASSES <- c(
+  # mgcv::bam(): bam, gam, glm, lm. Handled by the gam method (bam
+  # branches in R/regression_frame_mgcv.R).
+  "bam",
+  # brglm2::brnb(type = "ML"): brnb, negbin, glm. The bias-reduced types
+  # are refused by name above; the ML fit is the glm.nb fit.
+  "brnb",
+  # survival::coxph() without a predictor: coxph.null, coxph. Handled by
+  # the coxph method: refused alone, first model of `nested = TRUE`.
+  "coxph.null",
+  # survival: a sparse frailty() or a ridge() term (coxph.penal, coxph).
+  # The expanded terms are refused by name above; ADR 2026-11-19.
+  "coxph.penal",
+  # dynlm::dynlm(): dynlm, lm. Equal to summary() (1e-16, dynlm 0.3-6).
+  "dynlm",
+  # logbin::logbin(): logbin, glm, lm. Equal to summary.logbin()
+  # (0, logbin 2.0.6); the title names the log-binomial model.
+  "logbin",
+  # rsm::rsm(): rsm, lm. Equal to summary() (0, rsm 2.10.6), which adds
+  # the canonical analysis.
+  "rsm",
+  # A survreg with a ridge() term (survreg.penal, survreg). Equal to
+  # summary() (0, survival 3.8); pspline() is refused by name above.
+  "survreg.penal",
+  # survey::svycoxph() on replicate weights: svrepcoxph, svycoxph, coxph.
+  # Handled by the svycoxph method (R/regression_frame_svycoxph.R).
+  "svrepcoxph",
+  # survey::svyglm() on replicate weights: svrepglm, svyglm, glm, lm.
+  # Handled by the svyglm method.
+  "svrepglm",
+  # forecast::tslm(): tslm, lm. Equal to summary() (1e-17, forecast 8).
+  "tslm"
+)
+
+# The first unverified class in front of the class whose frame method
+# serves `fit` (classes in S3 dispatch order: .class2() adds the
+# superclasses of an S4 fit, which class() does not give), in the shape of .inherited_subclass_reason(); NULL when
+# the fit has a method of its own or none at all.
+.unverified_subclass <- function(fit) {
+  cls <- .class2(fit)
+  served <- match(
+    TRUE,
+    vapply(
+      cls,
+      function(cl) {
+        !is.null(utils::getS3method("as_regression_frame", cl, optional = TRUE))
+      },
+      logical(1)
+    )
+  )
+  # plm::pht() (pht, plm, panelmodel) is refused by name, with its own
+  # phrase, by .plm_scope_refusal(), which runs after this check.
+  if (is.na(served) || served == 1L || inherits(fit, "pht")) {
+    return(NULL)
+  }
+  unknown <- setdiff(cls[seq_len(served - 1L)], .VERIFIED_SUBCLASSES)
+  if (length(unknown) == 0L) {
+    return(NULL)
+  }
+  parent <- cls[served]
+  c(
+    class = unknown[1L],
+    is = sprintf(
+      paste0(
+        "The class `%s` inherits from `%s`, but spicy has not checked it: ",
+        "the `%s` table would describe a plain `%s` fit, which may be ",
+        "another model."
+      ),
+      unknown[1L],
+      parent,
+      parent,
+      parent
+    ),
+    do = if (isS4(fit)) {
+      NA_character_
+    } else {
+      sprintf(
+        paste0(
+          "If you added `%s` to the fit yourself, without changing the ",
+          "fit, remove it first: `class(fit) <- setdiff(class(fit), %s)`."
+        ),
+        unknown[1L],
+        paste(deparse(unknown), collapse = "")
+      )
+    },
+    head = NA_character_
+  )
 }
 
 # The `lme` part of a mgcv::gamm() fit is a plain "lme" object. Two marks
@@ -835,7 +1120,7 @@ classify_unsupported_lm_class <- function(fit, position = NULL) {
 # order; the default method is excluded so unregistered classes still
 # error.
 .has_as_regression_frame_method <- function(fit) {
-  cls <- class(fit)
+  cls <- .class2(fit)
   for (cl in cls) {
     if (
       !is.null(utils::getS3method("as_regression_frame", cl, optional = TRUE))

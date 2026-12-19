@@ -142,6 +142,20 @@
 #' `nested` are refused for such a model. A class that spicy refuses by
 #' name (see [table_regression_models()]) stays refused.
 #'
+#' A fit whose class sits in front of a supported one, such as
+#' `c("lm.beta", "lm")`, is not read as its parent: the parent's table
+#' would describe the parent's model. Such a fit has a table only when
+#' spicy has checked that it is the table of the model: `mgcv::bam()`,
+#' `brglm2::brnb(type = "ML")`, `dynlm::dynlm()`, `logbin::logbin()`,
+#' `rsm::rsm()`, `forecast::tslm()`, a `coxph()` fit with a `ridge()` or a
+#' sparse `frailty()` term, a `survreg()` fit with a `ridge()` term, and
+#' `svyglm()` and `svycoxph()` fits on replicate weights. Any other
+#' subclass is refused (`spicy_unsupported_class`), with or without
+#' `fallback`. The message names the class and, when there is one, a
+#' supported way to fit the model. A class you added to a fit yourself,
+#' without changing the fit, is removed first:
+#' `class(fit) <- setdiff(class(fit), "myclass")`.
+#'
 #' # Vocabulary tokens
 #'
 #' `show_columns` and `show_fit_stats` take tokens that select what the
