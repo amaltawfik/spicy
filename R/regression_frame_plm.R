@@ -403,7 +403,8 @@ as_regression_frame.plm <- function(
       show_columns,
       vcov_type = vcov,
       cluster = NULL,
-      vcov_matrix = V
+      vcov_matrix = V,
+      contrast_vc = rob$club
     )
   }
   info <- .plm_info(
@@ -419,6 +420,9 @@ as_regression_frame.plm <- function(
   if (!is.null(rob)) {
     info$vcov_matrix <- V
   }
+  # The AME took the df of their contrasts (the note says no "smallest
+  # df").
+  info$extras$ame_contrast_df <- isTRUE(attr(coefs, "ame_contrast_df"))
   new_regression_frame(coefs, info, fit)
 }
 
@@ -1101,7 +1105,9 @@ as_regression_frame.plm <- function(
 # The cluster-robust variance of a plm fit, as a list: `V`, the matrix;
 # `df`, the df of each coefficient's t (Inf for a z test); `G`, the
 # clusters; `name`, the cluster variable; `test`, "t" or "z"; `satt`,
-# whether the df are Satterthwaite's.
+# whether the df are Satterthwaite's; `club`, with these df,
+# clubSandwich's matrix and the fit it was computed on, from which the
+# df of an AME contrast are computed (.ame_contrast_df_of()).
 #
 # CR0 is the Arellano sandwich (X'X)^-1 (sum_g X_g' u_g u_g' X_g)
 # (X'X)^-1 on the transformed design and residuals of the fit, computed
@@ -1192,7 +1198,8 @@ as_regression_frame.plm <- function(
     name = spec$name,
     test = if (is_t) "t" else "z",
     satt = satt,
-    type = type
+    type = type,
+    club = if (satt) list(fit = club_fit, vcov = club)
   )
 }
 

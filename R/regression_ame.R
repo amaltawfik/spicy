@@ -3248,8 +3248,12 @@ extract_ame_glm <- function(
   hdi = FALSE,
   vcov_matrix = NULL,
   df = NULL,
-  ame_type = .ame_type_in_force()
+  ame_type = .ame_type_in_force(),
+  contrast_vc = NULL
 ) {
+  # `contrast_vc`: what the df of an AME contrast are computed on when it
+  # is not the matrix itself (.ame_contrast_df_of()). A plm frame gives
+  # clubSandwich's object and its fit, and the AME a plain matrix.
   ame_tokens <- .AME_COLUMN_TOKENS
   if (!any(ame_tokens %in% show_columns)) {
     return(coefs)
@@ -3323,7 +3327,14 @@ extract_ame_glm <- function(
     ame_rows <- if (is.null(contrast)) {
       .ame_rows_min_df(ame_rows, fit, df_coef, ci_level)
     } else {
-      .ame_rows_contrast_df(ame_rows, fit, contrast, vc, df_coef, ci_level)
+      .ame_rows_contrast_df(
+        ame_rows,
+        fit,
+        contrast,
+        contrast_vc %||% vc,
+        df_coef,
+        ci_level
+      )
     }
   }
   # Read before the rows are bound: the frame passes it to the note.
@@ -3534,7 +3545,8 @@ extract_ame_glm <- function(
 # AME being the contrast of its Jacobian row (decision of 2026-12-18):
 # lmerTest's Satterthwaite df under the variance of the fit, mmrm's df
 # of the method of the fit, clubSandwich's Satterthwaite df under CR0 to
-# CR3 (the rule of an lm). NULL keeps .ame_rows_min_df(), the
+# CR3 (the rule of an lm; "plm" for a panel fit, on the object its
+# variance was computed on). NULL keeps .ame_rows_min_df(), the
 # containment rule of an lme. Under `df`, the rows are tested again.
 .ame_contrast_method <- function(fit, vcov_type) {
   if (.df_in_force()) {
@@ -3549,7 +3561,11 @@ extract_ame_glm <- function(
       identical(vcov_type, "CR2") ||
       identical(vcov_type, "CR3")
   ) {
-    if (inherits(fit, c("lmerMod", "lme", "ivreg"))) "clubSandwich"
+    if (inherits(fit, c("lmerMod", "lme", "ivreg"))) {
+      "clubSandwich"
+    } else if (inherits(fit, "plm")) {
+      "plm"
+    }
   } else if (inherits(fit, "lmerModLmerTest") && .is_model_vcov(vcov_type)) {
     "lmerTest"
   }
@@ -3575,7 +3591,21 @@ extract_ame_glm <- function(
       vcov = vc,
       contrasts = J[, colnames(vc), drop = FALSE],
       test = "Satterthwaite"
-    )$df
+    )$df,
+    # `vc` is the pair of .plm_robust_vcov(): clubSandwich's matrix and
+    # the fit it was computed on. Its coefficients are those of the plm
+    # fit in the same order; the weighted lm of a weighted pooling fit
+    # names them otherwise.
+    plm = {
+      L <- J[, names(stats::coef(fit)), drop = FALSE]
+      colnames(L) <- colnames(vc$vcov)
+      clubSandwich::linear_contrast(
+        vc$fit,
+        vcov = vc$vcov,
+        contrasts = L,
+        test = "Satterthwaite"
+      )$df
+    }
   )
   as.numeric(d)
 }

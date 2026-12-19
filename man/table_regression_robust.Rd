@@ -273,8 +273,10 @@ individual for a within or first-difference model) is shown with a
 dash and named in the note, with a warning. A first-difference
 model on a panel with gaps in time is said to difference across
 the gaps.
-\item The AME uses the variance matrix of the table, and is refused
-for a model with instruments.
+\item The AME uses the variance matrix of the table. Under \code{"CR0"}
+to \code{"CR3"} it is tested on the Satterthwaite df of its own
+contrast, as each coefficient is on its own. It is refused for a
+model with instruments.
 \item Weights (\verb{weights =}): a pooled model is the weighted \code{lm()},
 with its R-squared and adjusted R-squared. A within model is the
 weighted fixed-effects model when its weights do not vary within

@@ -1,9 +1,9 @@
-# The AME of a mixed model whose coefficients have their own df is tested
-# on the df of its own contrast, the Jacobian row of the AME, as computed
-# by the upstream package (decision of 2026-12-18): lmerTest's
-# Satterthwaite df, mmrm's df of the method of the fit, clubSandwich's
-# Satterthwaite df under CR0 to CR3 (lmer, lme, ivreg). An lme under its
-# own variance keeps the containment rule.
+# The AME of a model whose coefficients have their own df is tested on
+# the df of its own contrast, the Jacobian row of the AME, as computed by
+# the upstream package (decision of 2026-12-18): lmerTest's Satterthwaite
+# df, mmrm's df of the method of the fit, clubSandwich's Satterthwaite df
+# under CR0 to CR3 (lmer, lme, ivreg, and plm since 2026-12-19). An lme
+# under its own variance keeps the containment rule.
 # dev/decisions/2026-12-18-ddl-ame-mixtes-grappes-glmmTMB.md.
 #
 # No standard error of an AME is written here: it comes from a numerical
@@ -41,12 +41,14 @@ acd_tidy <- function(fit, ...) {
 # marginaleffects up to the noise of its numerical derivative (1.6e-5
 # measured on the continuous predictor under Windows; 1e-2 allowed: a
 # misaligned row differs by about 1). The df are compared to the
-# upstream package called on the very Jacobian the table used.
-acd_jacobian <- function(fit, data, vc = NULL) {
+# upstream package called on the very Jacobian the table used. `wts`:
+# the weights of a weighted fit, over which the table averages.
+acd_jacobian <- function(fit, data, vc = NULL, wts = FALSE) {
   withr::local_options(marginaleffects_safe = FALSE)
   sl <- marginaleffects::avg_slopes(
     marginaleffects::set_modeldata(fit, data),
-    newdata = data
+    newdata = data,
+    wts = wts
   )
   J_pub <- marginaleffects::components(sl, "jacobian")
   lvl <- sub(" - .*$", "", sl$contrast)
@@ -226,6 +228,101 @@ test_that("CR2: an ivreg AME takes clubSandwich's df of the contrast", {
     )$df
   })
   acd_same_as_b(td)
+})
+
+test_that("CR0 to CR3: a plm AME takes clubSandwich's df of the contrast", {
+  skip_on_cran()
+  skip_if_not_installed("plm")
+  skip_if_not_installed("clubSandwich")
+  skip_if_not_installed("marginaleffects", minimum_version = "1.0.0")
+  skip_if_not_installed("broom")
+  G <- get(utils::data("Grunfeld", package = "plm", envir = environment()))
+  G$region <- rep(c("a", "b", "c", "d", "e"), each = 40)
+  G$wf <- rep(c(1.2, 0.6, 1.9, 0.8, 1.5, 1, 0.7, 1.7, 1.1, 0.9), each = 20)
+  # clubSandwich called here on its own object `V` of the fit `obj`, on
+  # the Jacobian the table used. The coefficients of `obj` are those of
+  # the plm fit, in its order.
+  ref_of <- function(obj, V, fit) {
+    function(l) {
+      L <- matrix(l[names(stats::coef(fit))], nrow = 1L)
+      colnames(L) <- colnames(V)
+      clubSandwich::linear_contrast(
+        obj,
+        vcov = V,
+        contrasts = L,
+        test = "Satterthwaite"
+      )$df
+    }
+  }
+  fit_of <- function(model, f = inv ~ value * capital) {
+    plm::plm(f, data = G, index = c("firm", "year"), model = model)
+  }
+  # With an interaction each AME loads on two coefficients.
+  for (model in c("pooling", "within", "fd")) {
+    fit <- fit_of(model)
+    J <- acd_jacobian(fit, G)
+    for (type in if (model == "pooling") paste0("CR", 0:3) else "CR2") {
+      td <- acd_tidy(fit, vcov = type)
+      V <- clubSandwich::vcovCR(fit, type = type, cluster = "individual")
+      acd_check(td, J, ref_of(fit, V, fit))
+    }
+  }
+  # The df of a contrast can fall below those of every coefficient it
+  # loads on: 2.02 for the AME of `value` in the within model, 2.33 and
+  # 3.66 for its two coefficients (the smallest-df rule gave 2.33).
+  wi <- fit_of("within")
+  ti <- acd_tidy(wi, vcov = "CR2")
+  a <- ti[ti$estimate_type == "ame", ]
+  b <- ti[ti$estimate_type == "B", ]
+  expect_lt(
+    a$df[a$term == "value"],
+    min(b$df[b$term %in% c("value", "value:capital")])
+  )
+  fr <- as_regression_frame(wi, vcov = "CR2", show_columns = c("b", "ame"))
+  expect_true(fr$info$extras$ame_contrast_df)
+  tb <- table_regression(
+    wi,
+    vcov = "CR2",
+    show_columns = c("b", "ame", "ame_p")
+  )
+  expect_no_match(
+    paste(attr(tb, "note"), collapse = " "),
+    "smallest df",
+    fixed = TRUE
+  )
+  # Without an interaction the AME is its coefficient (df apart by
+  # 8.1e-7 at most, measured under Windows; 1e-3 allowed).
+  add <- fit_of("within", inv ~ value + capital)
+  acd_same_as_b(acd_tidy(add, vcov = "CR2"))
+  # Another cluster than the index.
+  po <- fit_of("pooling")
+  Vr <- clubSandwich::vcovCR(po, type = "CR2", cluster = G$region)
+  acd_check(
+    acd_tidy(po, vcov = "CR2", cluster = ~region),
+    acd_jacobian(po, G),
+    ref_of(po, Vr, po)
+  )
+  # A weighted pooling fit: clubSandwich reads a plm fit without its
+  # weights, and the df are those of the weighted lm of the same model.
+  # The AME is averaged with the weights of the fit.
+  wp <- plm::plm(
+    inv ~ value * capital,
+    data = G,
+    index = c("firm", "year"),
+    model = "pooling",
+    weights = wf
+  )
+  lmw <- stats::lm(inv ~ value * capital, data = G, weights = wf)
+  Vw <- clubSandwich::vcovCR(lmw, type = "CR2", cluster = G$firm)
+  acd_check(
+    acd_tidy(wp, vcov = "CR2"),
+    acd_jacobian(wp, G, wts = G$wf),
+    ref_of(lmw, Vw, wp)
+  )
+  # One df for every coefficient: no contrast is computed.
+  f1 <- as_regression_frame(po, vcov = "CR1S", show_columns = c("b", "ame"))
+  expect_false(f1$info$extras$ame_contrast_df)
+  expect_equal(unique(f1$coefs$df[f1$coefs$estimate_type == "ame"]), 9)
 })
 
 test_that("an lme under its own variance keeps the containment rule", {
