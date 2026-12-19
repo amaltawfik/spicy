@@ -1017,7 +1017,7 @@
   note_abbrev_lead_many = "Abbreviations: %s.",
   note_beta_refit = "\"refit\": outcome and numeric predictors z-scored, factor dummies on 0/1",
   note_beta_posthoc = "\"posthoc\": B \u00D7 SD(X)/SD(Y) for numeric predictors, B/SD(Y) for factor dummies",
-  note_beta_basic = "\"basic\": every design column scaled by its SD, dummies included (SPSS / Stata Beta)",
+  note_beta_basic = "\"basic\": every design column scaled by its SD, dummies included",
   note_beta_smart = "\"smart\": numeric predictors \u00F7 2 SD, binaries and dummies on 0/1",
   note_beta_pseudo = "\"pseudo\": latent-scale SD(X)/SD(Y*) for numeric predictors, 1/SD(Y*) for factor dummies",
   # The caveat of a standardized table with interaction or transformed

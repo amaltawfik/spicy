@@ -483,7 +483,7 @@
   note_abbrev_lead_many = "Abr\u00E9viations\u00A0: %s.",
   note_beta_refit = "\"refit\"\u00A0: variable d\u00E9pendante et pr\u00E9dicteurs num\u00E9riques centr\u00E9s-r\u00E9duits, indicatrices des facteurs en 0/1",
   note_beta_posthoc = "\"posthoc\"\u00A0: B \u00D7 ET(X)/ET(Y) pour les pr\u00E9dicteurs num\u00E9riques, B/ET(Y) pour les indicatrices des facteurs",
-  note_beta_basic = "\"basic\"\u00A0: chaque colonne de la matrice du mod\u00E8le r\u00E9duite par son \u00E9cart-type, indicatrices comprises (Beta de SPSS / Stata)",
+  note_beta_basic = "\"basic\"\u00A0: chaque colonne de la matrice du mod\u00E8le r\u00E9duite par son \u00E9cart-type, indicatrices comprises",
   note_beta_smart = "\"smart\"\u00A0: pr\u00E9dicteurs num\u00E9riques \u00F7 2 ET, variables binaires et indicatrices en 0/1",
   note_beta_pseudo = "\"pseudo\"\u00A0: ET(X)/ET(Y*) sur l'\u00E9chelle latente pour les pr\u00E9dicteurs num\u00E9riques, 1/ET(Y*) pour les indicatrices des facteurs",
   note_standardized_caveat = "\u03B2 standardis\u00E9\u00A0: %s",
