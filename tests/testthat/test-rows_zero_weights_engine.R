@@ -881,7 +881,7 @@ test_that("a weighted negative binomial zeroinfl is refused, with or without a w
     data = bc,
     weights = w
   )
-  expect_no_warning(fr <- as_regression_frame(g))
+  expect_no_warning_except_deprecated(fr <- as_regression_frame(g))
   expect_s3_class(fr, "spicy_regression_frame")
 })
 

@@ -69,6 +69,7 @@ test_that("a glm beside a coxph: one warning names the Cox model and its absolut
 
 test_that("models without a reason of their own are named with the class, once per table", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("survival")
   skip_if_not_installed("mlogit")
   skip_if_not_installed("fixest")
@@ -196,6 +197,7 @@ test_that("the reasons of fixest, plm and flic fits are named", {
 
 test_that("no warning when every model has its AME, or without an AME column", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("survival")
   skip_if_not_installed("marginaleffects")
   r <- ae_warnings(table_regression(

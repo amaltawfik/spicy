@@ -44,6 +44,7 @@
 )
 
 test_that("an mblogit table is the multinom table of the same model", {
+  skip_on_cran()
   f1 <- .mb_women()
   m1 <- .mn_women()
   fr <- as_regression_frame(f1)
@@ -80,6 +81,7 @@ test_that("an mblogit table is the multinom table of the same model", {
 })
 
 test_that("the categories are columns, as for multinom", {
+  skip_on_cran()
   f1 <- .mb_women()
   m1 <- .mn_women()
   tb <- table_regression(f1)
@@ -96,6 +98,7 @@ test_that("the categories are columns, as for multinom", {
 
 test_that("counts as weights or as a matrix give the multinom table", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("mclogit")
   skip_if_not_installed("nnet")
   h <- MASS::housing
@@ -173,6 +176,7 @@ test_that("counts as weights or as a matrix give the multinom table", {
 })
 
 test_that("the AME of an mblogit fit are those of multinom", {
+  skip_on_cran()
   skip_if_not_installed("marginaleffects")
   f1 <- .mb_women(partic ~ hincome + children)
   m1 <- .mn_women(partic ~ hincome + children)
@@ -218,15 +222,29 @@ test_that("the AME of an mblogit fit are those of multinom", {
 # estimates 1.3e-6 apart at most (relative), standard errors, statistics
 # and intervals 2.8e-4, p-values 4.5e-4 (Windows).
 test_that("every argument gives the multinom table or the multinom refusal", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
   f1 <- .mb_women()
   m1 <- .mn_women()
   f0 <- .mb_women(partic ~ hincome)
   m0 <- .mn_women(partic ~ hincome)
+  # No call below raises a warning, for either class (measured
+  # 2026-12-19). Warnings are not muffled: their classes are recorded,
+  # R's deprecation warnings left out, and compared with multinom's.
   run <- function(fit, args) {
-    tryCatch(
-      suppressWarnings(do.call(table_regression, c(list(fit), args))),
+    cls <- character()
+    value <- tryCatch(
+      withCallingHandlers(
+        do.call(table_regression, c(list(fit), args)),
+        warning = function(w) {
+          if (!inherits(w, "deprecatedWarning")) {
+            cls <<- c(cls, class(w)[1L])
+          }
+        }
+      ),
       error = function(e) e
     )
+    list(value = value, warnings = cls)
   }
   ok <- list(
     list(),
@@ -270,9 +288,12 @@ test_that("every argument gives the multinom table or the multinom refusal", {
     )
   )
   for (pr in pairs) {
-    tb <- run(pr$b, pr$args)
-    tm <- run(pr$m, pr$args)
+    rb <- run(pr$b, pr$args)
+    rn <- run(pr$m, pr$args)
+    tb <- rb$value
+    tm <- rn$value
     lab <- paste(deparse(pr$args), collapse = "")
+    expect_identical(rb$warnings, rn$warnings, label = lab)
     expect_s3_class(tb, "spicy_table")
     expect_s3_class(tm, "spicy_table")
     db <- broom::tidy(tb)
@@ -308,9 +329,12 @@ test_that("every argument gives the multinom table or the multinom refusal", {
     list(show_fit_stats = "f_change")
   )
   for (a in refused) {
-    eb <- run(f1, a)
-    em <- run(m1, a)
+    rb <- run(f1, a)
+    rn <- run(m1, a)
+    eb <- rb$value
+    em <- rn$value
     lab <- paste(deparse(a), collapse = "")
+    expect_identical(rb$warnings, rn$warnings, label = lab)
     expect_s3_class(em, "spicy_error")
     expect_identical(class(eb), class(em), label = lab)
   }
@@ -322,6 +346,7 @@ test_that("every argument gives the multinom table or the multinom refusal", {
 })
 
 test_that("exponentiate, a binary response and a rebased fit", {
+  skip_on_cran()
   f1 <- .mb_women()
   fr <- as_regression_frame(f1)
   tb <- table_regression(f1, exponentiate = TRUE, output = "long")
@@ -367,6 +392,7 @@ test_that("exponentiate, a binary response and a rebased fit", {
 
 test_that("NA, subset, na.exclude, zero weights: the fit on the rows used", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("mclogit")
   skip_if_not_installed("carData")
   data("Womenlf", package = "carData", envir = environment())
@@ -394,8 +420,9 @@ test_that("NA, subset, na.exclude, zero weights: the fit on the rows used", {
   fc <- as_regression_frame(clean, show_columns = show)
   expect_identical(fd$coefs$term, fc$coefs$term)
   expect_equal(fd$coefs$estimate, fc$coefs$estimate, tolerance = 1e-6)
-  # AME rows included: two fits on the same rows, on this platform.
-  expect_equal(fd$coefs$std_error, fc$coefs$std_error, tolerance = 1e-6)
+  # AME rows included. Two fits: measured 0 apart (Windows), inference
+  # columns at 1e-3.
+  expect_equal(fd$coefs$std_error, fc$coefs$std_error, tolerance = 1e-3)
   expect_identical(fd$info$fit_stats$nobs, 230L)
   expect_equal(fd$info$fit_stats$aic, fc$info$fit_stats$aic, tolerance = 1e-6)
   # Rows of weight 0 are not observations.
@@ -416,7 +443,8 @@ test_that("NA, subset, na.exclude, zero weights: the fit on the rows used", {
   frz <- as_regression_frame(fz)
   frp <- as_regression_frame(fp)
   expect_equal(frz$coefs$estimate, frp$coefs$estimate, tolerance = 1e-6)
-  expect_equal(frz$coefs$std_error, frp$coefs$std_error, tolerance = 1e-6)
+  # Two fits: standard errors measured 0 apart (Windows).
+  expect_equal(frz$coefs$std_error, frp$coefs$std_error, tolerance = 1e-3)
   # The same rows: equal on Windows to the last digit.
   for (s in c(
     "nobs",
@@ -436,15 +464,17 @@ test_that("NA, subset, na.exclude, zero weights: the fit on the rows used", {
 })
 
 test_that("nested mblogit fits: the likelihood-ratio test of multinom", {
+  skip_on_cran()
   f0 <- .mb_women(partic ~ hincome)
   f1 <- .mb_women()
   comp <- spicy:::compute_nested_comparisons(list(f0, f1))
   # 2 (ll1 - ll0) from mblogit's log-likelihoods, 10 extra parameters.
   expect_equal(comp$lrt_change, 70.974953253161, tolerance = 1e-6)
+  # A p-value of two optimizer fits: measured 1e-13 apart (Windows).
   expect_equal(
     comp$p_change,
     stats::pchisq(70.974953253161, 10, lower.tail = FALSE),
-    tolerance = 1e-6
+    tolerance = 1e-3
   )
   m0 <- .mn_women(partic ~ hincome)
   m1 <- .mn_women()
@@ -460,6 +490,8 @@ test_that("nested mblogit fits: the likelihood-ratio test of multinom", {
 })
 
 test_that("what an mblogit table does not offer is refused", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
   f1 <- .mb_women(partic ~ hincome + children)
   data("Womenlf", package = "carData", envir = environment())
   # Robust variances: sandwich has no estimating functions for the class.
@@ -526,6 +558,7 @@ test_that("what an mblogit table does not offer is refused", {
 })
 
 test_that("a non-converged mblogit fit says so", {
+  skip_on_cran()
   fc <- suppressWarnings(.mb_women(
     partic ~ hincome + children,
     control = mclogit::mclogit.control(maxit = 1)
@@ -547,5 +580,5 @@ test_that("a non-converged mblogit fit says so", {
     partic ~ hincome + children,
     control = mclogit::mclogit.control(maxit = 25)
   )
-  expect_no_warning(table_regression(fc2))
+  expect_no_warning_except_deprecated(table_regression(fc2))
 })

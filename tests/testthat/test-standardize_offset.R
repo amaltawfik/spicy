@@ -223,13 +223,14 @@ test_that("an offset in the formula is taken by value (lm, glm, glm.nb)", {
   # glm: no fallback, the refit equals the one with the offset argument,
   # intercept included (the log rate at an offset of 0).
   fit <- glm(y ~ x + g + f + offset(lexpo), data = d, family = poisson)
-  expect_no_warning(got <- .offset_beta(fit))
+  expect_no_warning_except_deprecated(got <- .offset_beta(fit))
   oracle <- coef(glm(
     y ~ x + g + f,
     data = dz,
     family = poisson,
     offset = lexpo
   ))
+  # Two glm fits: measured 0 apart (Windows), here and in the next two.
   expect_equal(got[names(oracle)], oracle, tolerance = 1e-8, ignore_attr = TRUE)
   # An offset written inside a function call is evaluated where the fit
   # evaluated it, and adds to an `offset =` argument.
@@ -249,7 +250,8 @@ test_that("an offset in the formula is taken by value (lm, glm, glm.nb)", {
   dz2$yy <- as.numeric(scale(d$yy))
   dz2$o <- d$lexpo / sd(d$yy)
   oracle <- coef(lm(yy ~ x + g + f, data = dz2, offset = o))
-  expect_no_warning(got <- .offset_beta(fit))
+  expect_no_warning_except_deprecated(got <- .offset_beta(fit))
+  # Two lm fits: measured 0 apart (Windows), here and in the next.
   expect_equal(got[names(oracle)], oracle, tolerance = 1e-8, ignore_attr = TRUE)
   expect_equal(
     got,
@@ -261,7 +263,7 @@ test_that("an offset in the formula is taken by value (lm, glm, glm.nb)", {
   skip_if_not_installed("MASS")
   fit <- MASS::glm.nb(y ~ x + g + f + offset(lexpo), data = d)
   oracle <- coef(MASS::glm.nb(y ~ x + g + f + offset(lexpo), data = dz))
-  expect_no_warning(got <- .offset_beta(fit))
+  expect_no_warning_except_deprecated(got <- .offset_beta(fit))
   # Two fits with their own theta: measured 3.3e-7 apart (Windows).
   expect_equal(got[names(oracle)], oracle, tolerance = 1e-4, ignore_attr = TRUE)
 })
@@ -477,14 +479,15 @@ test_that("an offset in the formula of a mixed model is taken by value", {
     data = d,
     family = poisson
   )
-  expect_no_warning(got <- .offset_beta(fit))
+  expect_no_warning_except_deprecated(got <- .offset_beta(fit))
   oracle <- lme4::fixef(lme4::glmer(
     y ~ x + g + offset(lexpo) + (1 | grp),
     data = dz,
     family = poisson
   ))
+  # Two glmer fits: measured 0 apart (Windows).
   expect_equal(got[names(oracle)], oracle, tolerance = 1e-6, ignore_attr = TRUE)
-  # lmer: divided by sd(y).
+  # lmer: divided by sd(y). Two fits: measured 0 apart (Windows).
   fit <- lme4::lmer(yy ~ x + g + f + offset(lexpo) + (1 | grp), data = d)
   dz2 <- dz
   dz2$yy <- as.numeric(scale(d$yy))
@@ -533,7 +536,8 @@ test_that("glmmTMB: an offset in the formula, and the argument counted once", {
     data = d,
     family = poisson
   )
-  expect_no_warning(got <- .offset_beta(fit))
+  expect_no_warning_except_deprecated(got <- .offset_beta(fit))
+  # Two glmmTMB fits: measured 0 apart (Windows), here and below.
   expect_equal(got[names(oracle)], oracle, tolerance = 1e-6, ignore_attr = TRUE)
   # glmmTMB stores an `offset =` argument both in "(offset)" and in a
   # column named `offset(lexpo)`: it is counted once.

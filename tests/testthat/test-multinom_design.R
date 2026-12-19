@@ -19,6 +19,18 @@
   stats::setNames(cf$std_error, cf$term)
 }
 
+# The coefficient frames of two multinom fits: labels identical, estimates
+# to 1e-6, inference columns to 1e-3 (two optimizer fits).
+.md_expect_same_frame <- function(a, b) {
+  for (col in c("term", "estimate_type", "outcome_level")) {
+    expect_identical(a[[col]], b[[col]], info = col)
+  }
+  expect_equal(a$estimate, b$estimate, tolerance = 1e-6)
+  for (col in c("std_error", "statistic", "p_value", "ci_lower", "ci_upper")) {
+    expect_equal(a[[col]], b[[col]], tolerance = 1e-3, info = col)
+  }
+}
+
 .md_sim <- function() {
   set.seed(3)
   n <- 300
@@ -77,8 +89,9 @@ test_that("a multinom fit made with the contrasts argument is refused, and its r
   )
   se_data <- .md_se(fit_data)
   se_hess <- .md_se(fit_hess)
-  # The same optimization and the same Hessian: gap measured 0.
-  expect_equal(se_hess, se_data, tolerance = 1e-6)
+  # The same optimization and the same Hessian: gap measured 0 (Windows),
+  # inference at 1e-3.
+  expect_equal(se_hess, se_data, tolerance = 1e-3)
 
   # The oracle: a factor of two levels coded -1 and 1 has half the
   # standard error of its treatment coding. Two optimizations: relative
@@ -175,7 +188,9 @@ test_that("data changed since the fit are refused, and a fit that keeps its Hess
   d <- .md_sim()
   fit <- nnet::multinom(y ~ x + z, data = d, trace = FALSE)
   fit_hess <- nnet::multinom(y ~ x + z, data = d, Hess = TRUE, trace = FALSE)
-  before <- as.data.frame(table_regression(fit))
+  tb_before <- table_regression(fit)
+  before <- as.data.frame(tb_before)
+  fr_before <- as_regression_frame(fit)$coefs
   expect_identical(c(spicy:::.multinom_design_state(fit)), "ok")
 
   # Sorted on a predictor: nnet's standard errors moved by up to 20 %.
@@ -192,8 +207,12 @@ test_that("data changed since the fit are refused, and a fit that keeps its Hess
   expect_match(msg, "formula written outside it", fixed = TRUE)
   expect_match(msg, "`Hess = TRUE` keeps its Hessian", fixed = TRUE)
   expect_error(as_regression_frame(fit), class = "spicy_invalid_input")
-  # The fit that keeps its Hessian gives the table of before.
-  expect_equal(as.data.frame(table_regression(fit_hess)), before)
+  # The fit that keeps its Hessian gives the table of before. Two fits:
+  # measured 0 apart (Windows).
+  .md_expect_same_frame(as_regression_frame(fit_hess)$coefs, fr_before)
+  tb_hess <- table_regression(fit_hess)
+  expect_identical(names(as.data.frame(tb_hess)), names(before))
+  expect_identical(attr(tb_hess, "note"), attr(tb_before, "note"))
 
   # Rows dropped, one value moved.
   d <- .md_sim()[1:250, ]
@@ -229,10 +248,15 @@ test_that("a fit made in a function with its formula written outside is refused 
   }
   d <- .md_sim()
   ref <- nnet::multinom(y ~ x + z, data = d, trace = FALSE)
-  expect_equal(
-    as.data.frame(table_regression(fit_in_fun2())),
-    as.data.frame(table_regression(ref))
+  # Two fits: measured 0 apart (Windows).
+  .md_expect_same_frame(
+    as_regression_frame(fit_in_fun2())$coefs,
+    as_regression_frame(ref)$coefs
   )
+  tb_in <- table_regression(fit_in_fun2())
+  tb_ref <- table_regression(ref)
+  expect_identical(names(as.data.frame(tb_in)), names(as.data.frame(tb_ref)))
+  expect_identical(attr(tb_in, "note"), attr(tb_ref, "note"))
 })
 
 

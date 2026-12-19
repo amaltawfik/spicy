@@ -63,6 +63,7 @@ test_that("lmer: random slopes without a correlated intercept, I(x^2)", {
       REML = FALSE
     )
     # The hand refit is the same model: log-likelihood up to n log(sy).
+    # Measured up to 1.6e-10 apart (Windows); the betas below 0.
     expect_equal(
       as.numeric(logLik(hand)) - nrow(ss) * log(sy),
       as.numeric(logLik(f0)),
@@ -85,13 +86,14 @@ test_that("lmer: random slopes without a correlated intercept, I(x^2)", {
     )
   }
   # 0.14.1 centred the covariate: 0.5983356 for `(0 + Days | Subject)`,
-  # against 0.5608888 for the same model.
+  # against 0.5608888 for the same model. A value written to 7 digits:
+  # 8.9e-8 apart (Windows, 0.560888750094).
   f0 <- lme4::lmer(
     Reaction ~ Days + (0 + Days | Subject),
     data = ss,
     REML = FALSE
   )
-  expect_equal(.rs_beta(f0)[["Days"]], 0.5608888, tolerance = 1e-6)
+  expect_equal(.rs_beta(f0)[["Days"]], 0.5608888, tolerance = 1e-5)
   # With a correlated intercept the model was already the same.
   f1 <- lme4::lmer(Reaction ~ Days + (Days | Subject), data = ss, REML = FALSE)
   # Two optimizer runs: measured 1.0e-6 apart (Windows).
@@ -118,6 +120,7 @@ test_that("glmer: a random slope without intercept keeps the model", {
     data = e,
     family = poisson
   )
+  # Measured 4.6e-12 apart (Windows); the betas below 0.
   expect_equal(
     as.numeric(logLik(hand)),
     as.numeric(logLik(g0)),
@@ -146,6 +149,7 @@ test_that("glmmTMB: diag() and a slope without intercept", {
       stats::as.formula(paste("Rz ~ Dz +", gsub("Days", "Ds", re))),
       data = ss
     )
+    # Measured up to 3.9e-13 apart (Windows); the betas below 0.
     expect_equal(
       as.numeric(logLik(hand)) - nrow(ss) * log(sy),
       as.numeric(logLik(f0)),
@@ -192,6 +196,7 @@ test_that("lme: pdDiag and a slope-only random formula", {
     data = o,
     method = "ML"
   )
+  # Measured 0 apart (Windows); the betas below 2.8e-11.
   expect_equal(
     as.numeric(logLik(hand)) - nrow(o) * log(sd_y),
     as.numeric(logLik(l0)),

@@ -182,7 +182,7 @@ test_that("the random-effect classes of mclogit and mclogit() are refused by nam
     ),
     class = "spicy_unsupported_class"
   )
-  expect_no_warning(expect_error(
+  expect_no_warning_except_deprecated(expect_error(
     table_regression(mmb, fallback = "broom"),
     class = "spicy_unsupported_class"
   ))

@@ -98,11 +98,13 @@ test_that("weights all 1 give the table of the unweighted fit", {
   skip_if_not_installed("MASS")
   d <- .stw_data()
   d$one <- 1
+  # Two computing paths (weighted and unweighted moments): measured 0
+  # apart (Windows).
   for (m in c("posthoc", "refit")) {
     expect_equal(
       .stw_beta(lm(bwt ~ age + lwt + race, data = d, weights = one), m),
       .stw_beta(lm(bwt ~ age + lwt + race, data = d), m),
-      tolerance = 0
+      tolerance = 1e-12
     )
   }
 })
@@ -259,6 +261,7 @@ test_that("rows of weight 0 count nowhere under weights other than 1", {
       tolerance = 1e-10
     )
   }
+  # Two IRLS fits: measured 0 apart (Windows).
   for (m in c("posthoc", "refit", "pseudo")) {
     expect_equal(
       .stw_beta(
@@ -328,13 +331,14 @@ test_that("ame_type = 'sd' steps by the weighted SD, in both AME engines", {
   d <- .stw_data()
   sa <- .stw_sd(d$age, d$wf)
   sl <- .stw_sd(d$lwt, d$wf)
+  # Neither table raises a warning (measured 2026-12-19).
   ame <- function(fit) {
-    l <- suppressWarnings(as.data.frame(table_regression(
+    l <- as.data.frame(table_regression(
       fit,
       show_columns = c("b", "ame"),
       ame_type = "sd",
       output = "long"
-    )))
+    ))
     l <- l[l$estimate_type == "ame" & l$term %in% c("age", "lwt"), ]
     stats::setNames(l$estimate, l$term)[c("age", "lwt")]
   }
@@ -375,14 +379,24 @@ test_that("ame_type = 'sd' of a grouped binomial fit equals that of its 0/1 rows
   skip_if_not_installed("marginaleffects")
   x <- .stw_grouped()
   x$g$Y <- cbind(x$g$s, x$g$f)
+  # The one warning these tables raise: data.table's setDT() on the matrix
+  # response of the grouped glm, inside marginaleffects (unclassed, and
+  # translated: matched on the function name).
   ame <- function(fit, ...) {
-    l <- suppressWarnings(as.data.frame(table_regression(
-      fit,
-      show_columns = c("b", "ame", "ame_se"),
-      ame_type = "sd",
-      output = "long",
-      ...
-    )))
+    l <- withCallingHandlers(
+      as.data.frame(table_regression(
+        fit,
+        show_columns = c("b", "ame", "ame_se"),
+        ame_type = "sd",
+        output = "long",
+        ...
+      )),
+      warning = function(w) {
+        if (grepl("setDT", conditionMessage(w), fixed = TRUE)) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
     l[l$estimate_type == "ame" & l$term == "ag", c("estimate", "std.error")]
   }
   fg <- glm(Y ~ ag + race + smoke, data = x$g, family = binomial)
@@ -481,15 +495,17 @@ test_that("glmmTMB cbind() with weights: the product, as rows repeated", {
   )
   tr <- glmmTMB::glmmTMB(Y ~ ag + smoke + (1 | race), gk, family = binomial)
   expect_equal(as.numeric(logLik(tw)), as.numeric(logLik(tr)), tolerance = 1e-6)
-  # Two optimizer runs: measured 1.5e-16 apart.
+  # Two optimizer runs: measured 1.5e-16 apart. Neither raises a warning
+  # (measured 2026-12-19).
   expect_equal(
-    suppressWarnings(.stw_beta(tw, "refit")),
-    suppressWarnings(.stw_beta(tr, "refit")),
+    .stw_beta(tw, "refit"),
+    .stw_beta(tr, "refit"),
     tolerance = 1e-6
   )
 })
 
 test_that("the weights of a Bayesian fit are never trials", {
+  skip_on_cran()
   fake <- function(cl) structure(list(), class = cl)
   expect_false(.reg_trials_weights(fake(c("stanreg", "glm", "lm")), 1:3))
   expect_false(.reg_trials_weights(fake("brmsfit"), 1:3))

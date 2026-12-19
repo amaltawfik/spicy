@@ -69,6 +69,7 @@
 
 test_that("logistf ignores `subset`: a warning, and the remedy tried", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("logistf")
   d <- .isub_data()
   keep <- d$age > 18
@@ -113,6 +114,7 @@ test_that("logistf ignores `subset`: a warning, and the remedy tried", {
 
 test_that("flic and flac ignore a `subset` given as a vector", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("logistf")
   # flic() and flac() fit their logistf model in their own frame, where
   # only data written as an expression found anywhere are seen.
@@ -148,6 +150,7 @@ test_that("flic and flac ignore a `subset` given as a vector", {
 
 test_that("no warning only when the subset provably drops no row of the fit", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("logistf")
   d <- .isub_data()
   # Keeps every row.
@@ -163,6 +166,7 @@ test_that("no warning only when the subset provably drops no row of the fit", {
 
 test_that("data that cannot be read, or changed since the fit: the warning without the count", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("logistf")
   d <- .isub_data()
   title <- "This `logistf` fit did not apply its `subset`."
@@ -196,6 +200,7 @@ test_that("data that cannot be read, or changed since the fit: the warning witho
 
 test_that("a subset without data, a fit without model frame, a subset that cannot be read", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("logistf")
   d <- .isub_data()
   keep <- d$age > 18
@@ -243,6 +248,7 @@ test_that("a subset without data, a fit without model frame, a subset that canno
 
 test_that("the warning comes once per model", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("logistf")
   d <- .isub_data()
   keep <- d$age > 18
@@ -258,6 +264,7 @@ test_that("the warning comes once per model", {
 
 test_that("a two-step selection fit ignores `subset`; a fit by maximum likelihood applies it", {
   skip_on_cran()
+  skip_if_not_installed("MASS")
   skip_if_not_installed("sampleSelection")
   d <- .isub_data()
   keep <- d$age > 18

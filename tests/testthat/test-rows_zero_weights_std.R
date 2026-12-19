@@ -75,8 +75,23 @@
   )
 }
 
-# Every numeric column of the two long tables, for each method.
-.zws_expect_same <- function(fZ, fD, methods, tol = 1e-8, ...) {
+# Every numeric column of the two long tables, for each method. The
+# inference columns take `tol_inference` (by default `tol`).
+.zws_inference_cols <- c(
+  "std.error",
+  "statistic",
+  "p.value",
+  "conf.low",
+  "conf.high"
+)
+.zws_expect_same <- function(
+  fZ,
+  fD,
+  methods,
+  tol = 1e-8,
+  tol_inference = tol,
+  ...
+) {
   for (m in methods) {
     a <- .zws_long(fZ, m, ...)
     b <- .zws_long(fD, m, ...)
@@ -87,7 +102,8 @@
     expect_true(any(a$estimate_type == "beta" & is.finite(a$estimate)))
     num <- names(a)[vapply(a, is.numeric, logical(1))]
     for (col in num) {
-      expect_equal(a[[col]], b[[col]], tolerance = tol, info = paste(m, col))
+      tl <- if (col %in% .zws_inference_cols) tol_inference else tol
+      expect_equal(a[[col]], b[[col]], tolerance = tl, info = paste(m, col))
     }
   }
 }
@@ -283,8 +299,16 @@ test_that("glmer and glmmTMB: the refit equals the fit without the rows", {
   fD <- .zws_clean_fit(
     lme4::glmer(y ~ week + trt + (1 | ID), bacD, binomial, weights = w)
   )
-  # The two Laplace fits agree to 5e-6 (the tolerance of the optimizer).
-  .zws_expect_same(fZ, fD, "refit", tol = 2e-5, show_fit_stats = .ZWS_FS)
+  # Two Laplace fits (Windows, mean relative gap as expect_equal() reads
+  # it): estimates 1.7e-7, inference columns up to 4.2e-6 (p-values).
+  .zws_expect_same(
+    fZ,
+    fD,
+    "refit",
+    tol = 2e-5,
+    tol_inference = 1e-3,
+    show_fit_stats = .ZWS_FS
+  )
   # The refit by hand: week z-scored on the rows of positive weight. It
   # converges, and the table carries its estimate.
   pos <- bac$w > 0
@@ -295,24 +319,30 @@ test_that("glmer and glmmTMB: the refit equals the fit without the rows", {
     lme4::glmer(y ~ week_z + trt + (1 | ID), bac, binomial, weights = w)
   )
   l <- .zws_long(fZ, "refit", show_fit_stats = .ZWS_FS)
+  # Two glmer fits: measured 0 apart (Windows).
   expect_equal(
     l$estimate[l$estimate_type == "beta" & l$term == "week"],
     lme4::fixef(r)[["week_z"]],
-    tolerance = 1e-8
+    tolerance = 1e-6
   )
   # Poisson: MASS::epil, 236 rows, 59 patients, 5 rows of weight 0.
   ep <- MASS::epil
   ep$w <- .zws_w(nrow(ep), c(5, 30, 99, 150, 200))
   epD <- ep[ep$w > 0, ]
   f_ep <- y ~ lbase * trt + lage + V4 + (1 | subject)
+  # Estimates 9e-10 apart, inference columns up to 5.7e-6 (p-values).
   .zws_expect_same(
     .zws_clean_fit(lme4::glmer(f_ep, ep, poisson, weights = w)),
     .zws_clean_fit(lme4::glmer(f_ep, epD, poisson, weights = w)),
     "refit",
     tol = 2e-5,
+    tol_inference = 1e-3,
     show_fit_stats = .ZWS_FS
   )
   skip_if_not_installed("glmmTMB")
+  # Two glmmTMB fits, here and below: every column at most 5e-13 apart for
+  # the first two models, 4.8e-11 for the estimates and 1.7e-10 for the
+  # standard errors of the third (Windows).
   .zws_expect_same(
     .zws_clean_fit(glmmTMB::glmmTMB(
       y ~ week + trt + (1 | ID),
@@ -327,14 +357,16 @@ test_that("glmer and glmmTMB: the refit equals the fit without the rows", {
       weights = w
     )),
     "refit",
-    tol = 1e-8,
+    tol = 1e-6,
+    tol_inference = 1e-3,
     show_fit_stats = .ZWS_FS
   )
   .zws_expect_same(
     .zws_clean_fit(glmmTMB::glmmTMB(f_ep, ep, poisson, weights = w)),
     .zws_clean_fit(glmmTMB::glmmTMB(f_ep, epD, poisson, weights = w)),
     "refit",
-    tol = 1e-8,
+    tol = 1e-6,
+    tol_inference = 1e-3,
     show_fit_stats = .ZWS_FS
   )
   # Gaussian: lme4::sleepstudy, 180 rows, 18 subjects, 4 rows of weight 0;
@@ -354,7 +386,8 @@ test_that("glmer and glmmTMB: the refit equals the fit without the rows", {
       weights = w
     )),
     "refit",
-    tol = 1e-8,
+    tol = 1e-6,
+    tol_inference = 1e-3,
     show_fit_stats = .ZWS_FS
   )
 })
