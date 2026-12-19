@@ -397,21 +397,28 @@ test_that("polr, multinom, betareg, zeroinfl and hurdle take CR1 by D M D on the
       tolerance = 1e-8
     )
   }
-  # The value computed apart: sandwich::vcovCL() on the fit without the
-  # rows. The table of the zero-weight fit gave 0.7233 for the first SE
-  # of multinom (vcovCL on all 189 rows), 0.6751 here.
+  # The value computed apart: sandwich::vcovCL() on the rows of positive
+  # weight repeated w times, each copy in the cluster of its row. vcovCL()
+  # on the weighted multinom itself ignores the weights (its estfun()
+  # reads them in a model frame where nnet keeps none) and gave 0.6751
+  # for the first SE; the expanded data give 1.4656
+  # (dev/decisions/2026-12-18-grappe-lmer-ame-vide.md, section 4).
   f0 <- pairs$multinom(d)
-  f1 <- pairs$multinom(dd)
   vc <- compute_model_vcov(f0, type = "CR1", cluster = d$id)
-  oracle <- sandwich::vcovCL(f1, cluster = dd$id, type = "HC0", cadjust = TRUE)
+  dx <- dd[rep(seq_len(nrow(dd)), dd$w), ]
+  fx <- nnet::multinom(race ~ age + lwt, data = dx, trace = FALSE, Hess = TRUE)
+  oracle <- sandwich::vcovCL(fx, cluster = dx$id, type = "HC0", cadjust = TRUE)
+  # Two fits by optimizer: gap measured 1e-12 (Windows, 2026-12-19).
   expect_equal(
     unname(sqrt(diag(vc))),
     unname(sqrt(diag(oracle))),
-    tolerance = 1e-10
+    tolerance = 1e-3
   )
-  expect_equal(unname(sqrt(diag(oracle)))[1], 0.675109, tolerance = 1e-5)
-  # Without zero weights these classes keep vcovCL().
-  expect_null(spicy:::.weighted_cluster_vcov(f1, dd$id))
+  expect_equal(unname(sqrt(diag(vc)))[1], 1.4656, tolerance = 1e-3)
+  # With weights of 1 and no zero weight, multinom keeps vcovCL().
+  d1 <- dd
+  d1$w <- 1
+  expect_null(spicy:::.weighted_cluster_vcov(pairs$multinom(d1), d1$id))
 })
 
 test_that("glmmTMB and an rms Glm keep their robust variance under zero weights", {

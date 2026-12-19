@@ -3689,10 +3689,15 @@ table_regression <- function(
   on.exit(.partial_state$type <- partial_type_before, add = TRUE)
   # A warning of a frame that carries `spicy_once` is held and given once
   # per table, after the frames, naming its models when the table has
-  # several (and once per stacked table, gathered).
+  # several (and once per stacked table, gathered). R's warning on the
+  # dispersion of a glm with rows of zero weight, which every summary()
+  # of the fit repeats, is held the same way (.is_zero_weight_dispersion()).
   once <- list()
   hold_once <- function(w) {
     key <- w$spicy_once
+    if (is.null(key) && .is_zero_weight_dispersion(w)) {
+      key <- "glm_zero_weight_dispersion"
+    }
     if (!is.null(key)) {
       rec <- once[[key]] %||% list(cnd = w, idx = integer(), details = NULL)
       rec$idx <- c(rec$idx, i)
@@ -4412,6 +4417,20 @@ table_regression <- function(
         ),
         class = "spicy_invalid_input"
       )
+    }
+    # Some models fill the AME columns and others cannot: the cells of the
+    # latter stay empty, and the table says so once (2026-12-18). A frame
+    # that declares no AME backend but carries AME rows (the pooled frame
+    # of table_regression_uv(), whose rows come from its fits) is not one
+    # of them.
+    ame_empty <- !ame_ok &
+      !vapply(
+        frames,
+        function(fr) any(fr$coefs$estimate_type == "ame"),
+        logical(1)
+      )
+    if (any(ame_empty)) {
+      .warn_ame_columns_empty(frames, models, panel_req, ame_empty)
     }
   }
 
@@ -5491,6 +5510,100 @@ table_regression <- function(
     labels,
     note_labels,
     hint = .reg_terms_sentence(named[named %in% label_keys])
+  )
+}
+
+
+# The AME columns are requested and some models of the table fill them,
+# while others (`empty`) are of a class or a fit without average marginal
+# effects: their cells stay empty. Without a word, an empty cell read
+# like a missing value of a computed AME. One warning per table names
+# these models, with the reason when the frame knows it (the same reasons
+# as the refusal of an AME column no model fills, above).
+.warn_ame_columns_empty <- function(frames, models, panel, empty) {
+  names_shown <- .model_display_names(models, panel)
+  idx <- which(empty)
+  reason <- function(fr) {
+    fit <- attr(fr, "fit")
+    cls <- fr$info$class %||% ""
+    if (identical(cls, "coxph")) {
+      paste0(
+        "a Cox model has the RMST and risk-difference columns instead ",
+        "(`\"rmst\"` with `tau = `, `\"risk_diff\"` with `at_time = `)."
+      )
+    } else if (is_reml_glmmTMB_fit(fit)) {
+      paste0(
+        "under REML the delta method of the AME cannot perturb the fixed ",
+        "effects. Refit with `REML = FALSE` to report the AME."
+      )
+    } else if (inherits(fit, "fixest") && .fixest_iv_without_exogenous(fit)) {
+      paste0(
+        "an instrumental-variables fit without an exogenous regressor: ",
+        "the AME of each endogenous regressor would be 0. In a linear IV ",
+        "model the AME of a regressor that enters linearly is its ",
+        "coefficient."
+      )
+    } else if (.fixest_lean_fe(fr)) {
+      paste0(
+        "a fit with fixed effects and `lean = TRUE` keeps too little to ",
+        "predict from. Re-estimate it with `lean = FALSE`."
+      )
+    } else if (inherits(fit, "fixest")) {
+      paste0(
+        "a GLM with fixed effects, whose AME cannot take into account ",
+        "the uncertainty of the fixed effects, which are not estimated."
+      )
+    } else if (identical(cls, "plm")) {
+      "the AME of a panel model with instruments is not computed."
+    } else if (identical(cls, "flic")) {
+      paste0(
+        "the fit does not give the covariance of its corrected intercept ",
+        "with its slopes, which the standard error of the AME needs. ",
+        "`logistf::flac()` has the AME."
+      )
+    }
+  }
+  who <- sprintf(
+    "%s (`%s`)",
+    names_shown[idx],
+    vapply(frames[idx], function(fr) fr$info$class %||% "?", character(1))
+  )
+  reasons <- lapply(frames[idx], reason)
+  known <- !vapply(reasons, is.null, logical(1))
+  one <- length(idx) == 1L
+  lines <- vapply(
+    which(known),
+    function(k) paste0(who[k], ": ", reasons[[k]]),
+    character(1)
+  )
+  spicy_warn(
+    c(
+      sprintf(
+        "%s %s no average marginal effects: %s AME cells are left empty.",
+        .fmt_and(who),
+        if (one) "has" else "have",
+        if (one) "its" else "their"
+      ),
+      stats::setNames(lines, rep("i", length(lines))),
+      "i" = if (!all(known)) {
+        sprintf(
+          paste0(
+            "No average-marginal-effects backend exists for %s (see ",
+            "?table_regression_models, column AME)."
+          ),
+          .fmt_and(unique(paste0(
+            "`",
+            vapply(
+              frames[idx[!known]],
+              function(fr) fr$info$class %||% "?",
+              ""
+            ),
+            "`"
+          )))
+        )
+      }
+    ),
+    class = "spicy_fallback"
   )
 }
 

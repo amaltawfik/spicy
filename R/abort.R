@@ -907,13 +907,45 @@ resolve_cluster <- function(
   .cluster_on_weighted_rows(.align_cluster_to_fit(cluster, fit), fit)
 }
 
+# R's warning on a glm whose dispersion is estimated and that holds rows
+# of zero weight ("observations with zero weight not used for calculating
+# dispersion"). summary.glm() gives it at each call, and a table calls it
+# three to twelve times (the variance, the name of the test, the fit
+# statistics, the nested pair): table_regression() gives it once. The
+# text is translated, so it is compared with its translation.
+.is_zero_weight_dispersion <- function(w) {
+  identical(
+    conditionMessage(w),
+    gettext(
+      "observations with zero weight not used for calculating dispersion",
+      domain = "R-stats"
+    )
+  )
+}
+
+.muffle_zero_weight_dispersion <- function(expr) {
+  withCallingHandlers(
+    expr,
+    warning = function(w) {
+      if (.is_zero_weight_dispersion(w)) invokeRestart("muffleWarning")
+    }
+  )
+}
+
 # A `cluster` that is neither a formula, a column name nor a vector. The
 # usual case is a data frame (`data["id"]` for `data$id`). It is not
 # unwrapped: sandwich reads the columns of a data frame as multiway
 # clustering, and a formula of several variables clusters on their
 # crossing here, so two columns would have two meanings. One column
 # reached clubSandwich as it was, which stopped on it with its own words.
-.abort_cluster_type <- function(cluster, arg_label, call) {
+# `vector_only`: the tables of R/regression_screen.R take a vector alone,
+# one value per row of `data`, and offer no formula.
+.abort_cluster_type <- function(
+  cluster,
+  arg_label,
+  call,
+  vector_only = FALSE
+) {
   what <- if (is.data.frame(cluster)) {
     sprintf(
       "a data frame with %d column%s",
@@ -925,12 +957,23 @@ resolve_cluster <- function(
   }
   spicy_abort(
     c(
-      sprintf("`%s` must be a formula, a column name or a vector.", arg_label),
+      if (vector_only) {
+        sprintf(
+          "`%s` must be a vector with one value per row of `data`.",
+          arg_label
+        )
+      } else {
+        sprintf("`%s` must be a formula, a column name or a vector.", arg_label)
+      },
       "x" = sprintf("It is %s.", what),
-      "i" = paste0(
-        "Pass the column itself (`cluster = data$region`) or a formula ",
-        "(`cluster = ~region`)."
-      )
+      "i" = if (vector_only) {
+        "Pass the column itself (`cluster = data$region`)."
+      } else {
+        paste0(
+          "Pass the column itself (`cluster = data$region`) or a formula ",
+          "(`cluster = ~region`)."
+        )
+      }
     ),
     class = "spicy_invalid_input",
     call = call
@@ -952,6 +995,22 @@ resolve_cluster <- function(
   n_exp <- .expected_cluster_length(fit)
   if (is.na(n_exp) || length(cluster) == n_exp || inherits(fit, "mlogit")) {
     return(invisible(NULL))
+  }
+  grouped <- .multinom_grouped_rows(fit)
+  if (!is.null(grouped)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "%s gives %d values, read in the data of the model, but the model used %d rows.",
+          what,
+          length(cluster),
+          n_exp
+        ),
+        grouped
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
   }
   no_frame <- !.fit_keeps_frame(fit) &&
     is.null(tryCatch(stats::model.frame(fit), error = function(e) NULL))
@@ -1000,6 +1059,40 @@ resolve_cluster <- function(
     ),
     class = "spicy_invalid_input",
     call = call
+  )
+}
+
+# A multinom fitted with `summ` other than 0 groups the observations that
+# share their values into one row each, with their count as weight (11
+# rows for the 189 of MASS::birthwt under `race ~ smoke + ht`). A cluster
+# of the observations has no place on a grouped row, and the refusal on
+# the length blamed the data. The cause and the remedy, as the bullets of
+# a refusal; NULL for any other fit. The call is read, not evaluated:
+# `summ` written as a literal 0 is the default.
+.multinom_grouped_rows <- function(fit) {
+  if (!inherits(fit, "multinom")) {
+    return(NULL)
+  }
+  summ <- tryCatch(stats::getCall(fit)[["summ"]], error = function(e) NULL)
+  # Only a literal number other than 0 is known to group the rows: a name
+  # (`summ = s`) may hold 0, and the general length refusal then stays.
+  if (!is.numeric(summ) || length(summ) != 1L || summ == 0) {
+    return(NULL)
+  }
+  c(
+    "x" = sprintf(
+      paste0(
+        "The fit was made with `summ = %s`: it groups the observations that ",
+        "share their values into %d rows, and a cluster of the observations ",
+        "cannot be set on a grouped row."
+      ),
+      paste(deparse(summ), collapse = " "),
+      NROW(fit$fitted.values)
+    ),
+    "i" = paste0(
+      "Refit the model without `summ` (the coefficients are the same): ",
+      "`cluster` is then read on one row per observation."
+    )
   )
 }
 
@@ -1393,8 +1486,11 @@ cluster_lookup_data <- function(fit, vars) {
       tried_original = FALSE
     ))
   }
-  # Fall back to the original `data` argument (full dataset).
-  data_expr <- tryCatch(fit$call[["data"]], error = function(e) NULL)
+  # Fall back to the original `data` argument (full dataset). The call is
+  # read by getCall(): `fit$call` fails on an S4 fit (a merMod keeps its
+  # call in a slot), and a cluster column outside the model of an lmer
+  # was refused as an unknown variable (2026-12-18).
+  data_expr <- tryCatch(stats::getCall(fit)[["data"]], error = function(e) NULL)
   orig <- tryCatch(
     {
       if (is.null(data_expr)) {

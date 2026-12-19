@@ -509,7 +509,10 @@ extract_lm_phase1 <- function(
 # "z value" when the family fixes it (binomial, poisson; summary.negbin()
 # for MASS::glm.nb()). Same rule as the fixest frame.
 .glm_wald_test <- function(fit) {
-  if ("t value" %in% colnames(stats::coef(summary(fit)))) "t" else "z"
+  # Only the name of the test is read: R's warning on the dispersion of a
+  # fit with rows of zero weight is given once by the table, not here.
+  sm <- .muffle_zero_weight_dispersion(summary(fit))
+  if ("t value" %in% colnames(stats::coef(sm))) "t" else "z"
 }
 
 # Degrees of freedom of that test for the glm rows built outside

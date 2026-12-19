@@ -124,6 +124,112 @@
   )
 }
 
+# An HC variance that is not finite. HC2 to HC5 divide the residual of
+# each observation by a power of 1 - h, its leverage h: an observation of
+# leverage 1 (a term that only it defines, a dummy of one row) gives 0 / 0,
+# and sandwich::vcovHC() returns NaN for every coefficient with a warning
+# (sandwich 3.1-3, checked 2026-12-18). The table showed no standard
+# error: the base dropped the empty SE, CI and p columns of the console
+# and of `output = "data.frame"`, the note still naming HC3; 0.14.1
+# showed dashes. HC0 and HC1 do not divide by 1 - h and are computed.
+.abort_hc_not_finite <- function(fit, type) {
+  # A class without hatvalues() gets the generic message below.
+  h <- tryCatch(stats::hatvalues(fit), error = function(e) NULL) # nocov
+  # A NULL `h` counts 0. The count only words the message: the refusal
+  # itself follows the non-finite variance.
+  n_one <- sum(h > 1 - 1e-8, na.rm = TRUE)
+  spicy_abort(
+    c(
+      sprintf("`vcov = \"%s\"` could not be computed for this fit.", type),
+      "x" = if (n_one > 0L) {
+        sprintf(
+          paste0(
+            "%d observation%s %s a leverage of 1: %s divides the residuals by ",
+            "a power of 1 - h, and the variance is not finite."
+          ),
+          n_one,
+          if (n_one == 1L) "" else "s",
+          if (n_one == 1L) "has" else "have",
+          type
+        )
+      } else {
+        # No class reached HC with a non-finite variance and no leverage
+        # of 1 when this was written (lm and glm, 2026-12-18).
+        "The variance is not finite." # nocov
+      },
+      "i" = if (n_one > 0L) {
+        paste0(
+          "Use `vcov = \"HC1\"` or `vcov = \"HC0\"`, or refit without the ",
+          "term that fits these observations exactly."
+        )
+      } else {
+        "Use `vcov = \"classical\"` or another estimator." # nocov
+      }
+    ),
+    class = "spicy_unsupported_vcov"
+  )
+}
+
+# An lme that keeps no copy of its data (`keep.data = FALSE`, or a call
+# without `data`). clubSandwich::vcovCR() rebuilds the design of the fit
+# from that copy and stopped on it with its own words ("no applicable
+# method for 'droplevels' applied to an object of class \"NULL\"",
+# clubSandwich 0.7.1, checked 2026-12-18). The same model refitted with
+# its data kept gives the estimator.
+.refuse_cr_nlme_no_data <- function(fit, type) {
+  if (!inherits(fit, "lme") || !is.null(fit[["data"]])) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "`vcov = \"%s\"` is not available for this `%s` fit.",
+        type,
+        class(fit)[1L]
+      ),
+      "x" = paste0(
+        "The fit keeps no copy of its data (`keep.data = FALSE`, or no ",
+        "`data` argument), and the cluster-robust variance rebuilds the ",
+        "design of the model from that copy."
+      ),
+      "i" = "Refit with `data = ` and `keep.data = TRUE`, the default."
+    ),
+    class = "spicy_unsupported_vcov"
+  )
+}
+
+# A multinom fitted on a matrix of counts (`cbind(a, b, c) ~ x`) has no
+# `lev`: the scores of sandwich::estfun.multinom() take the categories
+# from it, one per row, and vcovCL() stopped on "invalid 'ncol' value
+# (< 0)" (sandwich 3.1-3, checked 2026-12-18). The same model fitted on
+# one row per observation and category, the counts as weights, has the
+# same coefficients, and its cluster scores, summed by cluster, are those
+# of the rows of counts.
+.refuse_cr_multinom_counts <- function(fit, type) {
+  if (!inherits(fit, "multinom") || !is.null(fit[["lev"]])) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "`vcov = \"%s\"` is not available for this `multinom` fit.",
+        type
+      ),
+      "x" = paste0(
+        "Its response is a matrix of counts, and the cluster-robust ",
+        "variance needs one category per row."
+      ),
+      "i" = paste0(
+        "Refit the model on one row per observation and category of ",
+        "positive count, the category as response and the count as weights ",
+        "(`weights = n`): the coefficients are the same, and `cluster` ",
+        "takes one value per row of that fit."
+      )
+    ),
+    class = "spicy_unsupported_vcov"
+  )
+}
+
 # ---- Rows of zero prior weight under a robust variance ---------------------
 #
 # A row of zero prior weight stays in the data of the fit without being an
@@ -571,10 +677,27 @@ compute_model_vcov <- function(
     # mgcv fits: spicy supplies the score, the bread and the hat values
     # (R/vcov_mgcv.R); sandwich's own route is wrong for them.
     hc_fit <- if (inherits(fit, "gam")) .mgcv_sandwich_wrap(fit) else fit
-    return(tryCatch(
-      sandwich::vcovHC(hc_fit, type = type),
-      error = function(e) .abort_vcov_failed(type, e, "sandwich::vcovHC()")
-    ))
+    # sandwich's warnings are held: a variance that is not finite is
+    # refused with its cause (.abort_hc_not_finite()), and its warning
+    # would only repeat it. They are given as they are otherwise.
+    held <- list()
+    vc <- withCallingHandlers(
+      tryCatch(
+        sandwich::vcovHC(hc_fit, type = type),
+        error = function(e) .abort_vcov_failed(type, e, "sandwich::vcovHC()")
+      ),
+      warning = function(w) {
+        held[[length(held) + 1L]] <<- w
+        invokeRestart("muffleWarning")
+      }
+    )
+    if (!all(is.finite(diag(as.matrix(vc))))) {
+      .abort_hc_not_finite(fit, type)
+    }
+    for (w in held) {
+      warning(w)
+    }
+    return(vc)
   }
 
   if (startsWith(type, "CR")) {
@@ -634,6 +757,7 @@ compute_model_vcov <- function(
       if (length(unique(cluster)) < 2L) {
         .abort_single_cluster(type)
       }
+      .refuse_cr_multinom_counts(fit, type)
       # A polr whose weights do not sum to its rows, or a fit with zero
       # weights: the form D M D (.weighted_cluster_vcov()).
       vc_w <- .weighted_cluster_vcov(fit, cluster)
@@ -660,6 +784,7 @@ compute_model_vcov <- function(
       sprintf("`vcov = \"%s\"`", type),
       class = "spicy_invalid_input"
     )
+    .refuse_cr_nlme_no_data(fit, type)
     .refuse_cr_nlme_contrasts(fit, type)
     return(tryCatch(
       clubSandwich::vcovCR(
@@ -2098,11 +2223,32 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
 #     .ZERO_WEIGHT_CR_EXACT, 7 % for multinom); D M D on the rows of
 #     positive weight,
 #     the clusters counted there, equals the matrix of the fit without
-#     those rows (1e-14).
+#     those rows (1e-14);
+#   * a multinom fitted with weights other than 1. sandwich's
+#     estfun.multinom() reads the weights in model.frame(), where nnet
+#     keeps none: its scores were unweighted, and vcovCL() gave standard
+#     errors of 0.09 to 0.43 on MASS::birthwt with weights of 1 to 3,
+#     where the expanded data give 0.17 to 0.92 (sandwich 3.1-3, nnet
+#     7.3-20, 2026-12-18). The scores are weighted here
+#     (.multinom_weighted_estfun()), and D M D is the variance of the
+#     expanded data, as for the polr above.
 # NULL for any other fit, which takes vcovCL().
 .weighted_cluster_vcov <- function(fit, cluster) {
   zw <- .zero_weight_rows(fit)
   if (is.null(zw)) {
+    if (inherits(fit, "multinom")) {
+      w <- as.vector(fit$weights)
+      if (is.null(w) || all(abs(w - 1) < 1e-12)) {
+        return(NULL)
+      }
+      keep <- rep.int(TRUE, length(cluster))
+      return(.dmd_cluster_vcov(
+        fit,
+        .multinom_weighted_estfun(fit),
+        cluster,
+        keep
+      ))
+    }
     if (!inherits(fit, "polr")) {
       return(NULL)
     }
@@ -2123,7 +2269,17 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     }
     keep <- !zw
   }
-  ef <- sandwich::estfun(fit)[keep, , drop = FALSE]
+  ef <- if (inherits(fit, "multinom")) {
+    .multinom_weighted_estfun(fit)
+  } else {
+    sandwich::estfun(fit)
+  }
+  .dmd_cluster_vcov(fit, ef, cluster, keep)
+}
+
+# D M D from the scores `ef`, on the rows `keep`.
+.dmd_cluster_vcov <- function(fit, ef, cluster, keep) {
+  ef <- ef[keep, , drop = FALSE]
   u <- rowsum(ef, as.character(cluster[keep]), reorder = FALSE)
   g <- nrow(u)
   d <- stats::vcov(fit)
@@ -2132,6 +2288,25 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     d <- d[nm, nm, drop = FALSE]
   }
   d %*% (g / (g - 1) * crossprod(u)) %*% d
+}
+
+# The scores of a multinom, each row weighted by its case weight.
+# sandwich::estfun.multinom() weights them by model.weights(model.frame()),
+# which nnet leaves empty: the weights are applied here, unless a later
+# version finds them there and has applied them already.
+.multinom_weighted_estfun <- function(fit) {
+  ef <- sandwich::estfun(fit)
+  # nnet keeps the weights as a one-column matrix.
+  w <- as.vector(fit$weights)
+  in_frame <- tryCatch(
+    stats::model.weights(stats::model.frame(fit)),
+    error = function(e) NULL
+  )
+  if (is.null(w) || !is.null(in_frame) || length(w) != nrow(ef)) {
+    # Guard for a later nnet or sandwich that applies the weights itself.
+    return(ef) # nocov
+  }
+  ef * w
 }
 
 .check_cluster_length <- function(
@@ -2148,6 +2323,24 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
   # compute layer raise the appropriate error (e.g. rms without x/y).
   if (is.na(n_exp) || length(cluster) == n_exp) {
     return(invisible(NULL))
+  }
+  # A multinom whose rows are grouped (`summ`): no vector of the
+  # observations fits it, and the column name is no remedy either.
+  grouped <- .multinom_grouped_rows(fit)
+  if (!is.null(grouped)) {
+    spicy_abort(
+      c(
+        sprintf(
+          "%s has length %d but the model requires length %d.",
+          label,
+          length(cluster),
+          n_exp
+        ),
+        grouped
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
   }
   hint <- if (inherits(fit, "mlogit")) {
     paste0(

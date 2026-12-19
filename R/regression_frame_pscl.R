@@ -51,6 +51,7 @@ as_regression_frame.hurdle <- function(
   ...
 ) {
   .check_pscl_available()
+  .pscl_refuse_no_frame(fit)
   .pscl_frame(
     fit,
     vcov,
@@ -84,6 +85,7 @@ as_regression_frame.zeroinfl <- function(
   ...
 ) {
   .check_pscl_available()
+  .pscl_refuse_no_frame(fit)
   .zeroinfl_refuse_weighted_negbin(fit)
   .pscl_frame(
     fit,
@@ -135,6 +137,32 @@ as_regression_frame.zeroinfl <- function(
   )
 }
 
+
+# A fit made with `model = FALSE` keeps no model frame. summary() of pscl
+# computes the residuals, which predict() cannot form without that frame
+# ("predicted probabilities cannot be computed with missing newdata", pscl
+# 1.5.9), so every table stopped on those words, the classical variance
+# included (0.14.1 and the base of 2026-12-18). The same model refitted
+# with its frame is tabulated.
+.pscl_refuse_no_frame <- function(fit) {
+  if (is.data.frame(fit[["model"]])) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf(
+        "This `%s` fit keeps no model frame (`model = FALSE`).",
+        class(fit)[1L]
+      ),
+      "x" = paste0(
+        "Its summary needs the residuals, which cannot be computed ",
+        "without the frame."
+      ),
+      "i" = "Refit the model with `model = TRUE`, the default."
+    ),
+    class = "spicy_unsupported"
+  )
+}
 
 # Shared body of the two pscl frame methods.
 .pscl_frame <- function(

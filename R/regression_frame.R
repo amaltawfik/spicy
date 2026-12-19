@@ -1357,6 +1357,12 @@ validate_regression_frame <- function(frame) {
         " with an offset could not be fitted without it."
       ),
       "i" = "Without it the R-squared would depend on the unit of the offset."
+    ),
+    glm_zero_weight_dispersion = paste0(
+      "Observations with zero weight are not used to calculate the ",
+      "dispersion",
+      which_models,
+      "."
     )
   )
 }
@@ -2384,7 +2390,10 @@ validate_regression_frame <- function(frame) {
     !is.null(pos) &&
       !stats::family(fit)$family %in% c("binomial", "poisson")
   ) {
-    return(NULL)
+    # `pos` comes from the glmer frame alone, and the one family left here
+    # is the gaussian, whose glmer fit with rows of weight 0 is refused at
+    # the entry of its frame (.refuse_glmer_zero_weights()).
+    return(NULL) # nocov -- a guard for a later caller
   }
 
   # Fixed-effect linear predictor (population-level, re.form = NA).

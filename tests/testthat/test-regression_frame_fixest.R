@@ -398,10 +398,13 @@ test_that("a fixest GLM with fixed effects has no AME, and the refusal says why"
     expect_match(conditionMessage(err), "GLM\\s+with\\s+fixed\\s+effects")
     expect_false(grepl("non-linear", conditionMessage(err), fixed = TRUE))
   }
-  # Beside a model that has an AME, its AME cells stay blank, silently.
+  # Beside a model that has an AME, its AME cells stay blank and one
+  # warning gives the reason.
   lm_fit <- stats::lm(carb ~ wt, data = d)
-  expect_no_warning(
-    table_regression(list(lm_fit, fit), show_columns = c("b", "ame"))
+  expect_warning(
+    table_regression(list(lm_fit, fit), show_columns = c("b", "ame")),
+    "GLM\\s+with\\s+fixed\\s+effects",
+    class = "spicy_fallback"
   )
 })
 
@@ -1670,12 +1673,15 @@ test_that("a lean feols with fixed effects has no AME, and the refusal says why"
   expect_match(conditionMessage(err), "Lean", fixed = TRUE)
   expect_match(conditionMessage(err), "`lean = FALSE`", fixed = TRUE)
   expect_false(as_regression_frame(fit, show_columns = "ame")$info$supports$ame)
-  # Beside a model that has an AME, its AME cells stay blank, silently.
+  # Beside a model that has an AME, its AME cells stay blank and one
+  # warning gives the reason.
   lm_fit <- stats::lm(mpg ~ wt + hp, data = d)
-  expect_no_warning(
+  expect_warning(
     df <- as.data.frame(
       table_regression(list(lm_fit, fit), show_columns = c("b", "ame"))
-    )
+    ),
+    "lean\\s+=\\s+TRUE",
+    class = "spicy_fallback"
   )
   expect_true(all(is.na(df[["Model 2: AME"]])))
   # Without fixed effects a lean fit keeps its AME.

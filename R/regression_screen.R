@@ -159,6 +159,12 @@
   if (is.null(cluster)) {
     return(invisible(NULL))
   }
+  # A data frame (`data["id"]` for `data$id`), a formula or another object
+  # that is no vector is refused as by table_regression()
+  # (.abort_cluster_type()); a plain list is a list of clusters per model.
+  if (!is.atomic(cluster) && !identical(class(cluster), "list")) {
+    .abort_cluster_type(cluster, "cluster", call, vector_only = TRUE)
+  }
   if (!is.atomic(cluster)) {
     spicy_abort(
       c(
