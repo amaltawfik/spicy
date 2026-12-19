@@ -933,8 +933,8 @@ validate_models_input <- function(
       "Fit the model with `quantreg::rq()`, which is supported."
     ))
   }
-  # The phrase of as_regression_frame.survreg(), which the rule on
-  # unverified subclasses (psm, rms, survreg) would now pre-empt.
+  # Named here, with its remedy, before the rule on unverified subclasses
+  # (psm, rms, survreg) would refuse it without one.
   if (inherits(fit, "psm")) {
     return(out(
       "psm",

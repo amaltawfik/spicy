@@ -862,16 +862,27 @@ test_that("a weighted negative binomial zeroinfl is refused, with or without a w
   for (dist in c("poisson", "geometric")) {
     expect_s3_class(as_regression_frame(f(d, dist)), "spicy_regression_frame")
   }
-  # The remedy: the same model, its likelihood weighted.
+  # The remedy: a zero-inflated negative binomial, its likelihood
+  # weighted, on the data of the sentinel below. On `ftv` of birthwt theta
+  # runs to the boundary (7.7e6 on Windows, 1.4e7 on Ubuntu) and the fit
+  # stopped at "false convergence (8)" on the Linux jobs of the CI. On
+  # bioChemists, glmmTMB 1.1.15.2 and TMB 1.9.27, 2026-12-19: convergence
+  # 0 and a positive definite Hessian on Windows and on Ubuntu
+  # (rocker/r2u), theta 2.7153, logLik -3107.419654, that of the rows
+  # repeated.
   skip_if_not_installed("glmmTMB")
+  data("bioChemists", package = "pscl", envir = environment())
+  bc <- bioChemists
+  bc$w <- rep(c(1L, 3L, 2L), length.out = nrow(bc))
   g <- glmmTMB::glmmTMB(
-    ftv ~ age + lwt10,
-    ziformula = ~age,
+    art ~ fem + mar + kid5 + phd + ment,
+    ziformula = ~ment,
     family = glmmTMB::nbinom2,
-    data = .zwe_drop(d),
+    data = bc,
     weights = w
   )
-  expect_s3_class(.zwe_quiet(as_regression_frame(g)), "spicy_regression_frame")
+  expect_no_warning(fr <- as_regression_frame(g))
+  expect_s3_class(fr, "spicy_regression_frame")
 })
 
 test_that("zeroinfl sentinel: the weighted negative binomial stops off its weighted maximum", {
