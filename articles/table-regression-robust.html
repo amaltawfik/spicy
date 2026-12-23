@@ -431,7 +431,7 @@ take minutes.</p>
 <span><span class="co">#&gt;  R²            <span style="color: #9E9E9E;">│</span>    0.30                                      0.30                                 </span></span>
 <span><span class="co">#&gt;  Adj. R²       <span style="color: #9E9E9E;">│</span>    0.30                                      0.30                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.</span></span></span></code></pre></div>
 <p>For the wage gap of African-American men, the three clustered columns
 give p = .044, .029 and .099. They differ by their standard error and by
 their reference distribution: 2.4 Satterthwaite degrees of freedom under
@@ -806,7 +806,7 @@ fixest:</p>
 <span><span class="co">#&gt;  R² (within)    <span style="color: #9E9E9E;">│</span>     –                                       0.04                                </span></span>
 <span><span class="co">#&gt;  AIC            <span style="color: #9E9E9E;">│</span> -118.1                                   -118.1                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>fixest counts fewer parameters than Stata’s formula applied to the
 dummy-variable model, since it leaves out the fixed effects nested in
 the clusters (<code><a href="https://lrberge.github.io/fixest/reference/ssc.html" class="external-link">?fixest::ssc</a></code>). With
@@ -929,7 +929,7 @@ that is also robust to serial correlation.</p>
 <span><span class="co">#&gt;  R² (within)    <span style="color: #9E9E9E;">│</span>    0.04                                </span></span>
 <span><span class="co">#&gt;  AIC            <span style="color: #9E9E9E;">│</span> -118.1                                 </span></span>
 <span><span class="co">#&gt; </span></span>
-<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (fixed effects) models. Std. errors: plm, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; plm, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. plm, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression (fixed effects) models. Std. errors: plm, CR1S: cluster-robust (CR1S, t(G−1)), clusters by state; plm, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. plm, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>A random-effects or instrumented model keeps the z test of its
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> under a cluster-robust variance. A regressor that
 does not vary within a state has no within coefficient: plm drops it
@@ -1360,23 +1360,23 @@ models of the beer tax, with standard errors clustered by state, as a
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpiEnw0P-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpiEnw0P-1 table {
+<div id="spicy-gt-RtmpPxXvtY-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpPxXvtY-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpiEnw0P-1 thead, #spicy-gt-RtmpiEnw0P-1 tbody, #spicy-gt-RtmpiEnw0P-1 tfoot, #spicy-gt-RtmpiEnw0P-1 tr, #spicy-gt-RtmpiEnw0P-1 td, #spicy-gt-RtmpiEnw0P-1 th {
+#spicy-gt-RtmpPxXvtY-1 thead, #spicy-gt-RtmpPxXvtY-1 tbody, #spicy-gt-RtmpPxXvtY-1 tfoot, #spicy-gt-RtmpPxXvtY-1 tr, #spicy-gt-RtmpPxXvtY-1 td, #spicy-gt-RtmpPxXvtY-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpiEnw0P-1 p {
+#spicy-gt-RtmpPxXvtY-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_table {
+#spicy-gt-RtmpPxXvtY-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1402,12 +1402,12 @@ models of the beer tax, with standard errors clustered by state, as a
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_caption {
+#spicy-gt-RtmpPxXvtY-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_title {
+#spicy-gt-RtmpPxXvtY-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1419,7 +1419,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_subtitle {
+#spicy-gt-RtmpPxXvtY-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1431,7 +1431,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_heading {
+#spicy-gt-RtmpPxXvtY-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1443,13 +1443,13 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_bottom_border {
+#spicy-gt-RtmpPxXvtY-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_col_headings {
+#spicy-gt-RtmpPxXvtY-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1464,7 +1464,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_col_heading {
+#spicy-gt-RtmpPxXvtY-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1484,7 +1484,7 @@ models of the beer tax, with standard errors clustered by state, as a
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpPxXvtY-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1496,15 +1496,15 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpPxXvtY-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpPxXvtY-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_column_spanner {
+#spicy-gt-RtmpPxXvtY-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1516,11 +1516,11 @@ models of the beer tax, with standard errors clustered by state, as a
   width: 100%;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_spanner_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_group_heading {
+#spicy-gt-RtmpPxXvtY-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1546,7 +1546,7 @@ models of the beer tax, with standard errors clustered by state, as a
   text-align: left;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_empty_group_heading {
+#spicy-gt-RtmpPxXvtY-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1561,15 +1561,15 @@ models of the beer tax, with standard errors clustered by state, as a
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpPxXvtY-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpPxXvtY-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1588,7 +1588,7 @@ models of the beer tax, with standard errors clustered by state, as a
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_stub {
+#spicy-gt-RtmpPxXvtY-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1601,7 +1601,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_stub_row_group {
+#spicy-gt-RtmpPxXvtY-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1615,15 +1615,15 @@ models of the beer tax, with standard errors clustered by state, as a
   vertical-align: top;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_row_group_first td {
+#spicy-gt-RtmpPxXvtY-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_row_group_first th {
+#spicy-gt-RtmpPxXvtY-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_summary_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1633,16 +1633,16 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_first_summary_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpPxXvtY-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_last_summary_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1652,7 +1652,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_grand_summary_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1662,7 +1662,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1672,7 +1672,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpPxXvtY-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1682,11 +1682,11 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_striped {
+#spicy-gt-RtmpPxXvtY-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_table_body {
+#spicy-gt-RtmpPxXvtY-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1695,7 +1695,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_footnotes {
+#spicy-gt-RtmpPxXvtY-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1709,7 +1709,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_footnote {
+#spicy-gt-RtmpPxXvtY-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1718,7 +1718,7 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_sourcenotes {
+#spicy-gt-RtmpPxXvtY-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1732,7 +1732,7 @@ models of the beer tax, with standard errors clustered by state, as a
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_sourcenote {
+#spicy-gt-RtmpPxXvtY-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1740,112 +1740,112 @@ models of the beer tax, with standard errors clustered by state, as a
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_left {
+#spicy-gt-RtmpPxXvtY-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_center {
+#spicy-gt-RtmpPxXvtY-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_right {
+#spicy-gt-RtmpPxXvtY-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_font_normal {
+#spicy-gt-RtmpPxXvtY-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_font_bold {
+#spicy-gt-RtmpPxXvtY-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_font_italic {
+#spicy-gt-RtmpPxXvtY-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_super {
+#spicy-gt-RtmpPxXvtY-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_footnote_marks {
+#spicy-gt-RtmpPxXvtY-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_asterisk {
+#spicy-gt-RtmpPxXvtY-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_indent_1 {
+#spicy-gt-RtmpPxXvtY-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_indent_2 {
+#spicy-gt-RtmpPxXvtY-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_indent_3 {
+#spicy-gt-RtmpPxXvtY-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_indent_4 {
+#spicy-gt-RtmpPxXvtY-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_indent_5 {
+#spicy-gt-RtmpPxXvtY-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .katex-display {
+#spicy-gt-RtmpPxXvtY-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpPxXvtY-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_sourcenote {
+#spicy-gt-RtmpPxXvtY-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_sourcenote {
+#spicy-gt-RtmpPxXvtY-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpPxXvtY-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpPxXvtY-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpiEnw0P-1 .gt_spanner_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpPxXvtY-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_col_heading {
+#spicy-gt-RtmpPxXvtY-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpPxXvtY-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_column_spanner {
+#spicy-gt-RtmpPxXvtY-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpPxXvtY-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1854,12 +1854,12 @@ models of the beer tax, with standard errors clustered by state, as a
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpiEnw0P-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpPxXvtY-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpiEnw0P-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpPxXvtY-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

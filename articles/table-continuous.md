@@ -12,7 +12,7 @@ console and for publication-ready outputs in rendered documents. When
 `by` is supplied, it can also add group-comparison tests, test
 statistics, and effect sizes. Formatting follows APA conventions by
 default; `style = "jama"` (or `"nejm"`, `"lancet"`, `"annals"`, `"aer"`)
-switches the whole table to that journal’s published rules — the *House
+switches the whole table to that journal’s published rules. The *House
 styles* section of [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md)
 shows each style and the guideline sentence behind every rule.
@@ -398,10 +398,9 @@ table_continuous(
 #> Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
 ```
 
-The two arguments are independent — turning the SMD on turns nothing
-else off, so you have to write both. The rule of thumb the table note
-quotes is \|SMD\| \> 0.1; spicy prints the number and never highlights
-it.
+The two arguments are independent: turning the SMD on turns nothing else
+off, so you have to write both. The rule of thumb the table note quotes
+is \|SMD\| \> 0.1; spicy prints the number and never highlights it.
 
 The column is **signed**, group 1 minus group 2 in the order the table
 displays the groups, so the direction of an imbalance is readable
@@ -458,7 +457,7 @@ the small-sample correction *J*. Two consequences, both worth knowing:
 
 Read each for what it is: the SMD is a balance diagnostic, *g* is an
 effect size. It also follows that the SMD carries **no confidence
-interval and no *p*-value** — attaching one would put back the test
+interval and no *p*-value**: attaching one would put back the test
 reasoning the balance literature asks the reader to drop.
 
 ## Selecting variables
@@ -652,8 +651,8 @@ table_continuous(
 ## Weights
 
 Survey data usually comes with case weights, and `sochealth` carries
-one. Passing it weights every displayed statistic — mean, SD, quantiles,
-extremes, and the CI of the mean — and the table says so in its note:
+one. Passing it weights every displayed statistic (mean, SD, quantiles,
+extremes, and the CI of the mean) and the table says so in its note:
 
 ``` r
 
@@ -678,9 +677,9 @@ table_continuous(
 Two conventions coexist for weighted statistics, and spicy makes the
 choice explicit instead of silent. Without `rescale`, weights are taken
 as *frequencies*: integer weights reproduce, exactly, the statistics of
-the data with each row repeated `w` times — the reading of SPSS’s
+the data with each row repeated `w` times, the reading of SPSS’s
 `WEIGHT BY` and Stata’s `fweight`. With `rescale = TRUE`, weights are
-first normalized to sum to the number of observations — the
+first normalized to sum to the number of observations: the
 *sampling-weights* reading, invariant to the scale of the weights, whose
 SD matches Stata’s `aweight` and
 [`survey::svyvar()`](https://rdrr.io/pkg/survey/man/surveysummary.html).
@@ -692,7 +691,7 @@ correspondence are in the Weights section of
 
 Two things are deliberately refused under weights rather than silently
 wrong: the median confidence interval (an order-statistic interval with
-no weighted version), and the group tests and effect sizes — a *t*-test
+no weighted version), and the group tests and effect sizes. A *t*-test
 printed next to weighted descriptives would itself be unweighted. For
 weighted group comparisons,
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
@@ -742,9 +741,9 @@ table_continuous(
 #> Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| > 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.
 ```
 
-It is a descriptive balance diagnostic with no *p* and no interval —
+It is a descriptive balance diagnostic with no *p* and no interval,
 which is precisely why the balance literature substitutes it for the
-test — and it is computed from the same weighted means and variances the
+test, and it is computed from the same weighted means and variances the
 M and SD columns display, so it cannot be unweighted inference sitting
 next to weighted descriptives. One consequence of that shared producer:
 without `rescale`, the weighted SMD inherits the frequency reading and
@@ -1020,7 +1019,7 @@ table_continuous(
 
 [TABLE]
 
-Descriptive statistics by education {#tinytable_hd7o0vb5e5p3jc0asd78
+Descriptive statistics by education {#tinytable_vf5zlsls2u7vgcz0pbis
 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}

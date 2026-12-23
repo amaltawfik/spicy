@@ -4,8 +4,8 @@
 the table
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 displays, with its numbers: exactly what `output = "data.frame"`
-returns. One row per printed row – the coefficients, the header and the
-levels of each factor, the reference levels, the fit statistics – with
+returns. One row per printed row (the coefficients, the header and the
+levels of each factor, the reference levels, the fit statistics), with
 the key columns `variable` (the variable of the row: the term of a
 coefficient, the factor of a level, the token of a fit statistic such as
 `"nobs"` or `"r2"`), `label` (the label displayed for that variable, or
@@ -43,7 +43,7 @@ as_tibble(x, ...)
 
   Standard
   [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html)
-  arguments (currently ignored – the table's row layout is preserved).
+  arguments (currently ignored: the table's row layout is preserved).
 
 - ...:
 

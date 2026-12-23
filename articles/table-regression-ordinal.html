@@ -121,7 +121,7 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://amaltawfik.github.io/spicy/">spicy</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="http://www.stats.ox.ac.uk/pub/MASS4/" class="external-link">MASS</a></span><span class="op">)</span>        <span class="co"># polr()</span></span></code></pre></div>
-<p>This article covers <strong>ordinal regression</strong> — models for
+<p>This article covers <strong>ordinal regression</strong>: models for
 an <em>ordered</em> categorical response such as a Poor &lt; Fair &lt;
 Good &lt; Very good health rating or a Likert agreement scale. The
 companion article <a href="table-regression.html"><em>Publication-ready
@@ -134,11 +134,11 @@ fits.</p>
 independent observations:</p>
 <ul>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></strong> — proportional-odds
+<strong><code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr()</a></code></strong>: proportional-odds
 cumulative logit (also probit / cloglog / cauchit via
 <code>method =</code>);</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></strong> — the more flexible
+<strong><code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code></strong>: the more flexible
 cumulative link model, with optional scale and partial-proportional-odds
 (nominal) effects.</li>
 </ul>
@@ -161,21 +161,21 @@ age, sex, smoking, and physical activity, using the bundled
 <span><span class="co">#&gt; [1] "Poor"      "Fair"      "Good"      "Very good"</span></span></code></pre></div>
 <p>Check this before fitting anything. <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">polr()</a></code> and
 <code>clm()</code> estimate on the factor’s level order <em>as
-given</em> — they do not warn when the outcome is a plain (unordered)
+given</em>. They do not warn when the outcome is a plain (unordered)
 factor, or when the levels sit in the wrong order. Data read from text
 files is particularly exposed: <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code> defaults to
 alphabetical levels (here <code>Fair, Good, Poor, Very good</code>),
 which would silently fit a nonsensical scale. And reversing the order
 negates every coefficient and threshold; the per-category marginal
-effects keep their values, but the category columns — and every
-directional reading built on them — reverse. Every interpretation below
-hinges on knowing the direction of the scale — here worst to best.</p>
+effects keep their values, but the category columns, and every
+directional reading built on them, reverse. Every interpretation below
+hinges on knowing the direction of the scale, here worst to best.</p>
 <div class="section level2">
 <h2 id="the-proportional-odds-model">The proportional-odds model<a class="anchor" aria-label="anchor" href="#the-proportional-odds-model"></a>
 </h2>
 <p>A cumulative logit model with <span class="math inline">\(K\)</span>
 ordered response categories estimates <strong>one slope per
-predictor</strong> (shared across all <span class="math inline">\(K-1\)</span> cumulative splits — the
+predictor</strong> (shared across all <span class="math inline">\(K-1\)</span> cumulative splits, the
 <em>proportional-odds assumption</em>) plus <span class="math inline">\(K-1\)</span> ordered <strong>thresholds</strong>
 (cut-points). A positive location (proportional-odds) slope means that
 higher values of the predictor push the response toward <em>higher</em>
@@ -184,7 +184,7 @@ coefficient</strong>: the proportional-odds restriction collapses the
 effect into a single slope per predictor, trading per-category detail
 for one interpretable number. The per-category structure reappears in
 the <em>marginal effects</em> (below), where a one-unit change has a
-different effect on the probability of each category — and in the
+different effect on the probability of each category, and in the
 relaxations of the shared-slope restriction that
 <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm()</a></code> offers (tested and demonstrated below).</p>
 </div>
@@ -245,13 +245,13 @@ the cut-points (<code>Poor | Fair</code>, <code>Fair | Good</code>,
 <code>Good | Very good</code>) with B / SE / CI / p, like the predictor
 rows. They locate the category boundaries on the latent logit scale and
 replace the single intercept of a binary logit. They are reported on the
-log-odds scale and are <strong>never exponentiated</strong>. The <span class="math inline">\(z\)</span>-test against zero is rarely of interest
-— it only asks whether the cumulative split sits at 50/50 at the profile
-where <em>every</em> predictor equals zero, here a respondent aged 0,
-not a meaningful case — so do not over-read a “significant” threshold;
-the substance lies in the odds ratios and marginal effects below. Hide
-the block with <code>show_thresholds = FALSE</code> to fall back to a
-compact footer line.</li>
+log-odds scale and are <strong>never exponentiated</strong>. The <span class="math inline">\(z\)</span>-test against zero is rarely of
+interest: it only asks whether the cumulative split sits at 50/50 at the
+profile where <em>every</em> predictor equals zero, here a respondent
+aged 0, not a meaningful case, so do not over-read a “significant”
+threshold; the substance lies in the odds ratios and marginal effects
+below. Hide the block with <code>show_thresholds = FALSE</code> to fall
+back to a compact footer line.</li>
 <li>Below the fit-stats rule, the model-fit block reports
 <strong>n</strong>, <strong>McFadden’s pseudo-<span class="math inline">\(R^2\)</span></strong> (the one Stata’s
 <code>ologit</code> prints) and <strong>AIC</strong>. McFadden’s <span class="math inline">\(R^2\)</span> compares the fitted log-likelihood to
@@ -275,7 +275,7 @@ instead, exponentiating the estimate and its CI bounds and relabeling
 the column header accordingly. This is link-specific: under
 <code>method = "cloglog"</code> the table reports a <strong>hazard
 ratio</strong> (the grouped-time proportional-hazards reading of
-Prentice &amp; Gloeckler 1978), and the sign convention matters —
+Prentice &amp; Gloeckler 1978), and the sign convention matters:
 <code>polr</code> and <code>clm</code> parametrize the model as
 <code>cloglog P(Y ≤ j) = ζ_j − xB</code>, which places the hazard of the
 grouped event on <code>−B</code>, so the HR the table displays is
@@ -313,14 +313,14 @@ clear error.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cumulative logit regression (proportional odds). Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). Rows with missing values removed: 44. Std. errors: classical (Fisher information). Thresholds: latent-scale category cut-points (log-odds scale, not exponentiated). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The OR here is a <em>cumulative</em> odds ratio: it multiplies the
 odds of scoring <strong>above</strong> any given cut-point rather than
-at or below it, and — because the model is proportional-odds — the same
+at or below it, and, because the model is proportional-odds, the same
 ratio applies at every cut-point (<code>Poor | Fair</code>,
 <code>Fair | Good</code>, <code>Good | Very good</code>). It is
 <em>not</em> the odds of landing in one specific category; that
 per-category detail is what the AME matrix below provides. For a
 location (proportional) coefficient, an OR above 1 raises the cumulative
 odds of being in a <em>higher</em> health category and an OR below 1
-lowers them — the non-proportional block later in this article follows
+lowers them. The non-proportional block later in this article follows
 the opposite convention. Exact reading for the one borderline effect
 here: smoking’s OR of 0.76 means that, at every cut-point, smokers have
 about 24% lower odds of being in a higher health category rather than a
@@ -340,7 +340,7 @@ not probabilities directly. For a reader-friendly,
 <strong>probability-scale</strong> summary, request average marginal
 effects (AME). Because an ordinal model predicts a probability for
 <em>every</em> response category, each predictor has <strong>one AME per
-category</strong> — the effect of the predictor on the probability of
+category</strong>, the effect of the predictor on the probability of
 that category. <code><a href="../reference/table_regression.html">table_regression()</a></code> lays these out as the
 field-standard <strong>matrix</strong>: predictors in rows, response
 categories in columns (Long &amp; Freese 2014; Williams 2012).</p>
@@ -379,19 +379,19 @@ holding the other predictors at their observed values.</li>
 <li>The effects <strong>sum to ≈ 0 across the row</strong>: a predictor
 <em>redistributes</em> probability mass between categories (the total
 probability is always 1). Here smoking moves mass out of the better
-categories and into the worse ones — about 4.8 points out of
+categories and into the worse ones: about 4.8 points out of
 <code>Very good</code>, 4.2 into <code>Fair</code>.</li>
 <li>Cells are <strong>probabilities</strong> (the 0–1 scale, matching
 <code><a href="https://rdrr.io/pkg/marginaleffects/man/slopes.html" class="external-link">marginaleffects::avg_slopes()</a></code> and the
 binary-<code>glm</code> AME). An AME of <code>0.04</code> is a change of
-<strong>4 percentage points</strong> — <em>not</em> 4 percent. The
-footer note states this; reserve “percent” for multiplicative quantities
-such as odds ratios.</li>
+<strong>4 percentage points</strong>, <em>not</em> 4 percent. The footer
+note states this; reserve “percent” for multiplicative quantities such
+as odds ratios.</li>
 </ul>
 <p>An AME is the single-number summary of a fuller object: the predicted
 probability of each category as the predictor varies. When the story
-deserves more than one number per category — or to check that an average
-is not masking a non-monotone pattern — tabulate those probabilities
+deserves more than one number per category, or to check that an average
+is not masking a non-monotone pattern, tabulate those probabilities
 directly:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">marginaleffects</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/marginaleffects/man/predictions.html" class="external-link">avg_predictions</a></span><span class="op">(</span><span class="va">fit</span>, by <span class="op">=</span> <span class="st">"smoking"</span><span class="op">)</span></span>
@@ -408,12 +408,12 @@ directly:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; Type: probs</span></span></code></pre></div>
 <p>Smokers’ expected distribution sits lower on the scale than
-non-smokers’ — <code>Very good</code> 20.9% versus 25.8%,
-<code>Fair</code> 26.1% versus 21.9% — and the smoking AME row above
+non-smokers’ (<code>Very good</code> 20.9% versus 25.8%,
+<code>Fair</code> 26.1% versus 21.9%), and the smoking AME row above
 closely tracks the gap between these two profiles. The two are not the
 same estimand: the AME averages the Yes-versus-No contrast over the
 <em>whole</em> sample, while these profiles average within each observed
-group, each with its own covariate mix — here they agree to three
+group, each with its own covariate mix. Here they agree to three
 decimals and diverge in the fourth. For predicted-probability curves
 along a continuous predictor,
 <code><a href="https://rdrr.io/pkg/marginaleffects/man/plot_predictions.html" class="external-link">marginaleffects::plot_predictions()</a></code> plots the same
@@ -446,7 +446,7 @@ quantities.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cumulative logit regression (proportional odds). Thresholds: Poor|Fair = -2.98, Fair|Good = -1.02, Good|Very good = 1.04. Rows with missing values removed: 44. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect on a response-category probability; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Marginal effects are the response-scale (probability) output of <a href="https://marginaleffects.com" class="external-link"><code>marginaleffects::avg_slopes()</code></a>.
 For a single-outcome model (binary <code>glm</code>, <code>lm</code>,
-mixed) the AME stays a single column — the per-category matrix appears
+mixed) the AME stays a single column: the per-category matrix appears
 only when the response has more than two categories.</p>
 </div>
 <div class="section level2">
@@ -456,8 +456,8 @@ only when the response has more than two categories.</p>
 cluster-robust estimator, <code>vcov = "CR1"</code>, computed by
 <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code>: the CR0 sandwich scaled by G/(G − 1)
 for G clusters. The CR2 / CR3 small-sample bias-reduction adjustments
-are defined for (generalized) linear models — <code>clubSandwich</code>
-has no method for an ordinal MLE — so <code>"CR0"</code>,
+are defined for (generalized) linear models (<code>clubSandwich</code>
+has no method for an ordinal MLE), so <code>"CR0"</code>,
 <code>"CR2"</code> and <code>"CR3"</code> are refused rather than mapped
 onto CR1. Pass the cluster as a formula, a column name, or a vector (the
 three accepted forms are detailed in the main article’s
@@ -500,14 +500,13 @@ variable. The clustering is applied <em>consistently</em>: the
 <code>Thresholds</code> rows and the AME columns are reweighted from the
 same <code>vcovCL</code> matrix as the slopes, so no row of the table
 quietly keeps model-based standard errors under a cluster-robust footer.
-Heteroskedasticity-consistent (<code>HC*</code>) estimators are refused
-— <code>HC2</code> / <code>HC3</code> need hat values that an ordinal
-MLE does not have, and the plain <code>HC0</code>-type sandwich is
-deliberately not offered without clustering — and the
-<code>bootstrap</code> / <code>jackknife</code> resamplers are not yet
-wired for ordinal fits. Both refusals raise a clear
-<code>spicy_unsupported_vcov</code> error rather than a silent
-fallback.</p>
+Heteroskedasticity-consistent (<code>HC*</code>) estimators are refused:
+<code>HC2</code> / <code>HC3</code> need hat values that an ordinal MLE
+does not have, and the plain <code>HC0</code>-type sandwich is
+deliberately not offered without clustering. The <code>bootstrap</code>
+/ <code>jackknife</code> resamplers are not yet wired for ordinal fits.
+Both refusals raise a clear <code>spicy_unsupported_vcov</code> error
+rather than a silent fallback.</p>
 </div>
 <div class="section level2">
 <h2 id="standard-errors-and-confidence-intervals">Standard errors and confidence intervals<a class="anchor" aria-label="anchor" href="#standard-errors-and-confidence-intervals"></a>
@@ -518,17 +517,17 @@ and the confidence interval relate</strong>:</p>
 <li>
 <strong>Wald</strong> (default): both come from the model
 information matrix. The CI is <code>estimate ± z × SE</code> (symmetric)
-and the <em>p</em>-value uses the same SE — SE, CI and <em>p</em> are
+and the <em>p</em>-value uses the same SE, so SE, CI and <em>p</em> are
 one coherent set.</li>
 <li>
 <strong>Robust / cluster-robust</strong>
 (<code>vcov = "CR*"</code>): the whole set switches to the sandwich
-estimator — SE, CI (<code>± z × SE_robust</code>) and <em>p</em> shift
+estimator. SE, CI (<code>± z × SE_robust</code>) and <em>p</em> shift
 together, still coupled.</li>
 <li>
 <strong>Profile likelihood</strong>
 (<code>ci_method = "profile"</code>): the CI is inverted from the
-likelihood-ratio statistic and is <strong>asymmetric</strong> —
+likelihood-ratio statistic and is <strong>asymmetric</strong>,
 <em>not</em> <code>estimate ± z × SE</code>. Profile is a
 <strong>CI-only refinement</strong>: the estimate, SE, statistic and
 <em>p</em>-value stay Wald; only the CI changes. It covers the predictor
@@ -538,7 +537,7 @@ requesting both uses the robust Wald CIs.</li>
 </ul>
 <p>Because a profile CI cannot be reconstructed from the SE, the footer
 <strong>discloses</strong> it
-(<code>95% CIs: profile likelihood.</code>) alongside the SE method —
+(<code>95% CIs: profile likelihood.</code>) alongside the SE method,
 following APA 7 / SAMPL / STROBE and matching
 <code><a href="https://easystats.github.io/parameters/reference/model_parameters.html" class="external-link">parameters::model_parameters()</a></code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
@@ -618,7 +617,7 @@ others equal (p. 374). <code>ordinal</code> provides a likelihood-ratio
 test per predictor: <code>nominal_test()</code> refits the model freeing
 each predictor across the cut-points and compares, and
 <code>scale_test()</code> does the same for a scale (dispersion) effect.
-For <code>polr</code> there is no built-in equivalent — the classic
+For <code>polr</code> there is no built-in equivalent: the classic
 logit-specific check is Brant’s (1990) test (package
 <code>brant</code>); <code>clm</code>’s tests are the likelihood-based
 generalization.</p>
@@ -651,15 +650,15 @@ extra parameters) improve the fit? No term clearly fails. Smoking is the
 one borderline case (LRT = 5.15, df = 2, p = .076); age, sex and
 physical activity are firmly consistent with proportional odds (p &gt;
 .66), and no term shows a scale effect (p &gt; .21). The decision rule
-is to relax <em>only</em> the terms that fail — here none clearly does,
+is to relax <em>only</em> the terms that fail. Here none clearly does,
 so the proportional-odds table above is adequate as the primary
 analysis. Two caveats temper the rule: at moderate sample sizes these
 per-term tests have limited power, and one test per predictor invites
-multiplicity — so a borderline result argues for reporting the relaxed
+multiplicity, so a borderline result argues for reporting the relaxed
 fit as a <em>sensitivity analysis</em>, not for switching automatically.
 In large samples the opposite failure dominates: the tests reject
-routinely — Long &amp; Freese (2014) describe the assumption as
-frequently violated in practice — while also being sensitive to other
+routinely (Long &amp; Freese (2014) describe the assumption as
+frequently violated in practice) while also being sensitive to other
 kinds of misspecification, and the freed model’s <em>predictions</em>
 often barely differ from the proportional fit’s. When a test rejects,
 compare predicted probabilities across the two fits before restructuring
@@ -674,10 +673,10 @@ term.</p>
 </h3>
 <p>A <strong>nominal</strong> component frees a predictor’s effect
 across the cut-points: a separate coefficient <em>per cut-point</em>
-instead of one shared slope — Peterson &amp; Harrell’s (1990)
+instead of one shared slope. This is Peterson &amp; Harrell’s (1990)
 <em>partial</em> proportional odds. These render as a labeled
-<strong><code>Non-proportional effects</code></strong> block — one row
-per cut-point — between the proportional coefficients and the
+<strong><code>Non-proportional effects</code></strong> block, one row
+per cut-point, between the proportional coefficients and the
 thresholds:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">clm_npo</span> <span class="op">&lt;-</span> <span class="fu">ordinal</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">clm</a></span><span class="op">(</span></span>
@@ -713,25 +712,25 @@ effect is concentrated at the lowest split (<code>Poor | Fair</code>: B
 away, and what relaxing proportional odds buys.</p>
 <p>One trap, and it matters: <strong>nominal coefficients carry the
 opposite sign to location coefficients.</strong> <code>clm</code> folds
-nominal terms into the threshold side of the model — they shift the
+nominal terms into the threshold side of the model (they shift the
 cut-points <span class="math inline">\(\theta_j\)</span> rather than
-enter the slope — so a <em>positive</em> nominal coefficient raises the
+enter the slope), so a <em>positive</em> nominal coefficient raises the
 cumulative odds of being <strong>at or below</strong> that cut-point,
 pushing toward the <em>lower</em> categories there. Under
 <code>exponentiate = TRUE</code> the smoking row at
 <code>Poor | Fair</code> becomes OR = 2.28: a smoker’s odds of rating
 health <em>Poor</em> (rather than Fair or better) are 2.28 times a
 non-smoker’s. That is the same worsening of health the proportional fit
-expressed as OR = 0.76 (&lt; 1) on the higher-category side — reverse
-polarity, because the nominal term enters the threshold, not the slope.
-Do not apply the earlier location-coefficient sign rules to this
+expressed as OR = 0.76 (&lt; 1) on the higher-category side, with
+reverse polarity because the nominal term enters the threshold, not the
+slope. Do not apply the earlier location-coefficient sign rules to this
 block.</p>
-<p>Two caveats for the non-proportional terms: robust / cluster SEs are
-<strong>not available</strong> — <code>sandwich</code> does ship an
+<p>Two caveats for the non-proportional terms. Robust / cluster SEs are
+<strong>not available</strong>: <code>sandwich</code> does ship an
 <code>estfun()</code> method for <code>clm</code>, but it does not (yet)
 implement the nominal and scale parts, so no cluster sandwich can be
 formed and <code>CR*</code> is refused (the scale section below shows
-the error) — and <code>ci_method = "profile"</code> covers the
+the error). In addition, <code>ci_method = "profile"</code> covers the
 proportional coefficients only (the non-proportional and threshold rows
 stay Wald).</p>
 </div>
@@ -764,13 +763,14 @@ non-smokers? Test it like any nested pair:</p>
 <span><span class="co">#&gt; clm_scale      6 2757.8 -1372.9   1.506  1     0.2197</span></span></code></pre></div>
 <p>No evidence here (LR = 1.51, df = 1, p = .220). The scale coefficient
 lives on the <strong>log standard-deviation</strong> metric: the
-estimate of 0.09 says smokers’ latent SD is exp(0.09) ≈ 1.10 — about 10%
-larger — but the CI includes 0 on the log scale, so the data cannot
+estimate of 0.09 says smokers’ latent SD is exp(0.09) ≈ 1.10 (about 10%
+larger), but the CI includes 0 on the log scale, so the data cannot
 distinguish it from equal spread. The table renders the location
 coefficients, a subordinate <strong><code>Scale effects</code></strong>
 block for the scale coefficients, and the thresholds; the footer states
-the log-SD scale. Scale rows are never exponentiated — their exponential
-is a ratio of latent standard deviations, not an odds ratio:</p>
+the log-SD scale. Scale rows are never exponentiated, because their
+exponential is a ratio of latent standard deviations, not an odds
+ratio:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">clm_scale</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Cumulative logit regression (proportional odds): self_rated_health</span></span></span>
@@ -812,7 +812,7 @@ implemented yet”), so no cluster sandwich can be formed and
 <div class="section level3">
 <h3 id="choosing-an-ordinal-specification">Choosing an ordinal specification<a class="anchor" aria-label="anchor" href="#choosing-an-ordinal-specification"></a>
 </h3>
-<p>The driving question is what to do when proportional odds fails — or
+<p>The driving question is what to do when proportional odds fails, or
 was never plausible.</p>
 <ul>
 <li>When the tests pass, the shared-slope cumulative model is the most
@@ -822,14 +822,14 @@ parsimonious choice: one slope per predictor, one table row each.</li>
 sensitivity analysis.</li>
 <li>When the assumption fails <em>broadly</em>, or the ordering of the
 response is itself doubtful, abandon ordinality for <strong>multinomial
-logit</strong> — the standard unconstrained alternative (Long &amp;
-Freese 2014), compared to the ordinal fit by AIC — covered in the <a href="table-regression-multinomial.html">multinomial article</a>.</li>
+logit</strong>, the standard unconstrained alternative (Long &amp;
+Freese 2014), compared to the ordinal fit by AIC and covered in the <a href="table-regression-multinomial.html">multinomial article</a>.</li>
 <li>For asymmetric responses and grouped survival times, the
 <strong>cloglog</strong> link (<code>method = "cloglog"</code> in
 <code>polr</code>, <code>link = "cloglog"</code> in <code>clm</code>)
-replaces the odds-ratio reading with a hazard-ratio one — displayed as
+replaces the odds-ratio reading with a hazard-ratio one, displayed as
 <code>exp(−B)</code> under the cumulative parametrization, as explained
-in the exponentiate section above — connecting the link menu to a
+in the exponentiate section above. This connects the link menu to a
 modeling rationale.</li>
 </ul>
 </div>
@@ -924,7 +924,7 @@ supplied as a list:</p>
 </h2>
 <p>The default console table shown above is one of several targets. The
 <code>output</code> argument also produces a raw data frame, a long
-broom-style tibble, and — with the corresponding Suggests package — rich
+broom-style tibble, and (with the corresponding Suggests package) rich
 <code>gt</code>, <code>flextable</code>, <code>tinytable</code>, Excel,
 or Word tables. The structure (the per-category AME matrix included)
 carries through to every format.</p>
@@ -946,23 +946,23 @@ carries through to every format.</p>
 <span><span class="co">#&gt; 6            NA            NA            NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ame"</span><span class="op">)</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpU2v6sc-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpU2v6sc-1 table {
+<div id="spicy-gt-RtmpklsrAq-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpklsrAq-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpU2v6sc-1 thead, #spicy-gt-RtmpU2v6sc-1 tbody, #spicy-gt-RtmpU2v6sc-1 tfoot, #spicy-gt-RtmpU2v6sc-1 tr, #spicy-gt-RtmpU2v6sc-1 td, #spicy-gt-RtmpU2v6sc-1 th {
+#spicy-gt-RtmpklsrAq-1 thead, #spicy-gt-RtmpklsrAq-1 tbody, #spicy-gt-RtmpklsrAq-1 tfoot, #spicy-gt-RtmpklsrAq-1 tr, #spicy-gt-RtmpklsrAq-1 td, #spicy-gt-RtmpklsrAq-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpU2v6sc-1 p {
+#spicy-gt-RtmpklsrAq-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_table {
+#spicy-gt-RtmpklsrAq-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -988,12 +988,12 @@ carries through to every format.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_caption {
+#spicy-gt-RtmpklsrAq-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_title {
+#spicy-gt-RtmpklsrAq-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1005,7 +1005,7 @@ carries through to every format.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_subtitle {
+#spicy-gt-RtmpklsrAq-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1017,7 +1017,7 @@ carries through to every format.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_heading {
+#spicy-gt-RtmpklsrAq-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1029,13 +1029,13 @@ carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_bottom_border {
+#spicy-gt-RtmpklsrAq-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_col_headings {
+#spicy-gt-RtmpklsrAq-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1050,7 +1050,7 @@ carries through to every format.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_col_heading {
+#spicy-gt-RtmpklsrAq-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1070,7 +1070,7 @@ carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpklsrAq-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1082,15 +1082,15 @@ carries through to every format.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpklsrAq-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpklsrAq-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_column_spanner {
+#spicy-gt-RtmpklsrAq-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1102,11 +1102,11 @@ carries through to every format.</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_spanner_row {
+#spicy-gt-RtmpklsrAq-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_group_heading {
+#spicy-gt-RtmpklsrAq-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1132,7 +1132,7 @@ carries through to every format.</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_empty_group_heading {
+#spicy-gt-RtmpklsrAq-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1147,15 +1147,15 @@ carries through to every format.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpklsrAq-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpklsrAq-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_row {
+#spicy-gt-RtmpklsrAq-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1174,7 +1174,7 @@ carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_stub {
+#spicy-gt-RtmpklsrAq-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1187,7 +1187,7 @@ carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_stub_row_group {
+#spicy-gt-RtmpklsrAq-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1201,15 +1201,15 @@ carries through to every format.</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_row_group_first td {
+#spicy-gt-RtmpklsrAq-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_row_group_first th {
+#spicy-gt-RtmpklsrAq-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_summary_row {
+#spicy-gt-RtmpklsrAq-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1219,16 +1219,16 @@ carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_first_summary_row {
+#spicy-gt-RtmpklsrAq-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpklsrAq-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_last_summary_row {
+#spicy-gt-RtmpklsrAq-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1238,7 +1238,7 @@ carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_grand_summary_row {
+#spicy-gt-RtmpklsrAq-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1248,7 +1248,7 @@ carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpklsrAq-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1258,7 +1258,7 @@ carries through to every format.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpklsrAq-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1268,11 +1268,11 @@ carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_striped {
+#spicy-gt-RtmpklsrAq-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_table_body {
+#spicy-gt-RtmpklsrAq-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1281,7 +1281,7 @@ carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_footnotes {
+#spicy-gt-RtmpklsrAq-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1295,7 +1295,7 @@ carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_footnote {
+#spicy-gt-RtmpklsrAq-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1304,7 +1304,7 @@ carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_sourcenotes {
+#spicy-gt-RtmpklsrAq-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1318,7 +1318,7 @@ carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_sourcenote {
+#spicy-gt-RtmpklsrAq-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1326,112 +1326,112 @@ carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_left {
+#spicy-gt-RtmpklsrAq-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_center {
+#spicy-gt-RtmpklsrAq-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_right {
+#spicy-gt-RtmpklsrAq-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_font_normal {
+#spicy-gt-RtmpklsrAq-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_font_bold {
+#spicy-gt-RtmpklsrAq-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_font_italic {
+#spicy-gt-RtmpklsrAq-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_super {
+#spicy-gt-RtmpklsrAq-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_footnote_marks {
+#spicy-gt-RtmpklsrAq-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_asterisk {
+#spicy-gt-RtmpklsrAq-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_indent_1 {
+#spicy-gt-RtmpklsrAq-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_indent_2 {
+#spicy-gt-RtmpklsrAq-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_indent_3 {
+#spicy-gt-RtmpklsrAq-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_indent_4 {
+#spicy-gt-RtmpklsrAq-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_indent_5 {
+#spicy-gt-RtmpklsrAq-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .katex-display {
+#spicy-gt-RtmpklsrAq-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpklsrAq-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_sourcenote {
+#spicy-gt-RtmpklsrAq-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_sourcenote {
+#spicy-gt-RtmpklsrAq-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpklsrAq-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpklsrAq-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpU2v6sc-1 .gt_spanner_row {
+#spicy-gt-RtmpklsrAq-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpklsrAq-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_col_heading {
+#spicy-gt-RtmpklsrAq-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpklsrAq-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_column_spanner {
+#spicy-gt-RtmpklsrAq-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpklsrAq-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1440,12 +1440,12 @@ carries through to every format.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpU2v6sc-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpklsrAq-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpU2v6sc-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpklsrAq-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

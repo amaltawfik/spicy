@@ -319,7 +319,7 @@ with haven), <code><a href="../reference/freq.html">freq()</a></code> shows them
 <div class="section level3">
 <h3 id="custom-missing-values">Custom missing values<a class="anchor" aria-label="anchor" href="#custom-missing-values"></a>
 </h3>
-<p>Raw data files often store nonresponse as an ordinary level – a
+<p>Raw data files often store nonresponse as an ordinary level: a
 “Refused” or “Don’t know” answer sitting next to the substantive
 categories. <code>na_val</code> reclassifies such a value as missing: it
 moves to the Missing block and valid percentages are computed without
@@ -367,7 +367,7 @@ it.</p>
 <h3 id="declared-missing-values">Declared missing values<a class="anchor" aria-label="anchor" href="#declared-missing-values"></a>
 </h3>
 <p>Survey files imported with haven often declare codes as missing at
-the source – <code>8 = Refused</code>, <code>9 = Don't know</code> –
+the source (<code>8 = Refused</code>, <code>9 = Don't know</code>)
 through <code>na_values</code>/<code>na_range</code> (SPSS-style) or
 tagged NAs (Stata-style). The two behave differently in R. SPSS-style
 codes are <em>not</em> <code>NA</code>, so most packages silently treat
@@ -719,7 +719,7 @@ unweighted sample size:</p>
 </h3>
 <p>The chi-squared test relies on an asymptotic approximation that
 degrades when expected cell counts are small. <code><a href="../reference/cross_tab.html">cross_tab()</a></code>
-checks Cochran’s rule and warns when a table is too sparse – as in this
+checks Cochran’s rule and warns when a table is too sparse, as in this
 student subsample:</p>
 <div class="sourceCode" id="cb21"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">students</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/subset.html" class="external-link">subset</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">employment_status</span> <span class="op">==</span> <span class="st">"Student"</span><span class="op">)</span></span>

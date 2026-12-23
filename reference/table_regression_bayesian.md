@@ -154,7 +154,12 @@ Only MCMC fits are read: a fit with `algorithm = "meanfield"` or
 ## Fit statistics
 
 - `"r2_bayes"`: the posterior-median Bayesian R-squared (Gelman et al.
-  2019), shown by default with `n`.
+  2019), shown by default with `n`. For a grouped binomial fit it is
+  that of the 0/1 trials, not that of the numbers of successes, which
+  [`rstanarm::bayes_R2()`](https://mc-stan.org/rstantools/reference/bayes_R2.html)
+  and
+  [`brms::bayes_R2()`](https://mc-stan.org/rstantools/reference/bayes_R2.html)
+  return.
 
 - `"elpd_loo"` and `"looic"`: the PSIS-LOO expected log predictive
   density and its deviance-scale twin (Vehtari et al. 2017), on request,

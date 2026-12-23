@@ -388,8 +388,8 @@ table_continuous_lm(
 ```
 
 By default every `table_*` helper formats to APA conventions. To match a
-journal instead, pass `style =` — `"jama"`, `"nejm"`, `"lancet"`,
-`"annals"`, `"apa"`, `"aer"`;
+journal instead, pass `style =` (`"jama"`, `"nejm"`, `"lancet"`,
+`"annals"`, `"apa"`, `"aer"`).
 [`spicy_style_names()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
 lists them all. Set it once for a whole document with
 `options(spicy.style = "nejm")`, or compose a custom variant with
@@ -481,12 +481,12 @@ table_multiresponse(
 ## Regression tables
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-reports the full coefficient table for one or several fitted models — 48
-classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) /
+reports the full coefficient table for one or several fitted models of
+48 classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) /
 [`glm()`](https://rdrr.io/r/stats/glm.html) to mixed-effects, ordinal,
 survival and Bayesian engines (the full map is the [Supported
 models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
-article) — with APA formatting by default and the same journal styles on
+article), with APA formatting by default and the same journal styles on
 demand (`style = "jama"`, `"nejm"`, `"lancet"` and more), factor
 grouping with reference rows, robust variance, standardized
 coefficients, average marginal effects, hierarchical comparisons, and
@@ -570,48 +570,48 @@ kept alongside the reference pages and rebuilt with each release.
 **Explore and tabulate**
 
 - [Explore variables and build
-  codebooks](https://amaltawfik.github.io/spicy/articles/variable-exploration.html)
-  — inspect variables, labels, and missing values, and build a codebook
-  in the console, Excel, or PDF
+  codebooks](https://amaltawfik.github.io/spicy/articles/variable-exploration.html):
+  inspect variables, labels, and missing values, and build a codebook in
+  the console, Excel, or PDF
   ([`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md),
   [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md),
   [`label_from_names()`](https://amaltawfik.github.io/spicy/reference/label_from_names.md)).
 - [Frequency tables and
-  cross-tabulations](https://amaltawfik.github.io/spicy/articles/frequency-tables.html)
-  — [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) and
+  cross-tabulations](https://amaltawfik.github.io/spicy/articles/frequency-tables.html):
+  [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) and
   [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
   in depth (weights, simulation, labelled data).
 - [Cramér’s V, Phi, and association
-  measures](https://amaltawfik.github.io/spicy/articles/association-measures.html)
-  — choosing the right effect size for a contingency table.
+  measures](https://amaltawfik.github.io/spicy/articles/association-measures.html):
+  choosing the right effect size for a contingency table.
 
 **Summary tables**
 
 - [Categorical summary
   tables](https://amaltawfik.github.io/spicy/articles/table-categorical.html)
   and [Continuous summary
-  tables](https://amaltawfik.github.io/spicy/articles/table-continuous.html)
-  — the Table 1 / 2 builders (APA by default, other journal styles via
+  tables](https://amaltawfik.github.io/spicy/articles/table-continuous.html):
+  the Table 1 / 2 builders (APA by default, other journal styles via
   `style =`).
 - [One outcome across several
-  groupings](https://amaltawfik.github.io/spicy/articles/table-outcome.html)
-  — one continuous outcome across several groupings, one block of rows
-  per grouping.
+  groupings](https://amaltawfik.github.io/spicy/articles/table-outcome.html):
+  one continuous outcome across several groupings, one block of rows per
+  grouping.
 - [Multiple-response
-  questions](https://amaltawfik.github.io/spicy/articles/table-multiresponse.html)
-  — “check all that apply” questions, one row per item, with the tests
+  questions](https://amaltawfik.github.io/spicy/articles/table-multiresponse.html):
+  “check all that apply” questions, one row per item, with the tests
   that allow for several answers per respondent.
 - [Item
-  batteries](https://amaltawfik.github.io/spicy/articles/table-battery.html)
-  — several items rated on one scale, one row per item and one column
-  per level, with a test per item across groups.
+  batteries](https://amaltawfik.github.io/spicy/articles/table-battery.html):
+  several items rated on one scale, one row per item and one column per
+  level, with a test per item across groups.
 - [Model-based continuous summary
-  tables](https://amaltawfik.github.io/spicy/articles/table-continuous-lm.html)
-  — model-based group comparisons (robust SE, weights, covariate
+  tables](https://amaltawfik.github.io/spicy/articles/table-continuous-lm.html):
+  model-based group comparisons (robust SE, weights, covariate
   adjustment).
 - [Summary tables from a survey
-  design](https://amaltawfik.github.io/spicy/articles/survey-tables.html)
-  — the same two tables from a `survey` design: design-based standard
+  design](https://amaltawfik.github.io/spicy/articles/survey-tables.html):
+  the same two tables from a `survey` design: design-based standard
   errors, degrees of freedom and tests
   ([`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
   [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)).
@@ -619,68 +619,66 @@ kept alongside the reference pages and rebuilt with each release.
 **Regression tables**
 
 - [Publication-ready regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression.html)
-  — the core guide, including the univariable screen
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression.html):
+  the core guide, including the univariable screen
   ([`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md))
   and the table of one exposure across several outcomes
   ([`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)).
 - [Supported
-  models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
-  — the class-by-class capability map (48 model classes).
+  models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html):
+  the class-by-class capability map (48 model classes).
 - [The structured
-  view](https://amaltawfik.github.io/spicy/articles/as-structured.html)
-  — the typed view behind every regression table: filter, aggregate, or
+  view](https://amaltawfik.github.io/spicy/articles/as-structured.html):
+  the typed view behind every regression table: filter, aggregate, or
   build a custom renderer.
 - [Robust, IV, quantile and panel regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html)
-  — robust and clustered standard errors, fixed effects, instrumental
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.html):
+  robust and clustered standard errors, fixed effects, instrumental
   variables, tobit and quantile regression.
 - [Mixed-effects regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html)
-  — mixed-effects (multilevel) models, random effects as table rows,
-  ICC.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.html):
+  mixed-effects (multilevel) models, random effects as table rows, ICC.
 - [GEE regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html)
-  — GEE (population-averaged) models, working-correlation choice via
-  QIC, sandwich inference.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html):
+  GEE (population-averaged) models, working-correlation choice via QIC,
+  sandwich inference.
 - [Count and two-part regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-counts.html)
-  — Poisson, negative-binomial, zero-inflated and hurdle models.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-counts.html):
+  Poisson, negative-binomial, zero-inflated and hurdle models.
 - [Survival regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-survival.html)
-  — Cox hazard ratios and accelerated failure time models.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-survival.html):
+  Cox hazard ratios and accelerated failure time models.
 - [Ordinal regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-ordinal.html)
-  — proportional-odds models, thresholds, per-category marginal effects.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-ordinal.html):
+  proportional-odds models, thresholds, per-category marginal effects.
 - [Multinomial regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-multinomial.html)
-  — multinomial logit with outcome categories as columns.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-multinomial.html):
+  multinomial logit with outcome categories as columns.
 - [Additive, beta and selection regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-additive.html)
-  — GAMs, beta regression and sample-selection models, with their smooth
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-additive.html):
+  GAMs, beta regression and sample-selection models, with their smooth
   terms, precision submodel and error terms as blocks of rows.
 - [Regression tables for rms
-  fits](https://amaltawfik.github.io/spicy/articles/table-regression-rms.html)
-  — `lrm()`, `ols()`, `Glm()` and `cph()` fits, restricted cubic
-  splines, penalized estimation.
+  fits](https://amaltawfik.github.io/spicy/articles/table-regression-rms.html):
+  `lrm()`, `ols()`, `Glm()` and `cph()` fits, restricted cubic splines,
+  penalized estimation.
 - [Regression tables for survey
-  designs](https://amaltawfik.github.io/spicy/articles/table-regression-survey.html)
-  — `svyglm()`, `svyolr()` and `svycoxph()` fits under a declared
-  design.
+  designs](https://amaltawfik.github.io/spicy/articles/table-regression-survey.html):
+  `svyglm()`, `svyolr()` and `svycoxph()` fits under a declared design.
 - [Bayesian regression
-  tables](https://amaltawfik.github.io/spicy/articles/table-regression-bayesian.html)
-  — posterior medians, credible intervals, convergence checks.
+  tables](https://amaltawfik.github.io/spicy/articles/table-regression-bayesian.html):
+  posterior medians, credible intervals, convergence checks.
 - [Categorical
-  predictors](https://amaltawfik.github.io/spicy/articles/categorical-predictors.html)
-  — reference levels, joint tests, contrasts — across all of the above.
+  predictors](https://amaltawfik.github.io/spicy/articles/categorical-predictors.html):
+  reference levels, joint tests and contrasts across all of the above.
 
 **Putting it together**
 
 - [Summary tables for
-  reporting](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html)
-  — the end-to-end reporting sequence tying the `table_*()` functions
+  reporting](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.html):
+  the end-to-end reporting sequence tying the `table_*()` functions
   together.
 - [`?mean_n`](https://amaltawfik.github.io/spicy/reference/mean_n.md),
   [`?sum_n`](https://amaltawfik.github.io/spicy/reference/sum_n.md),
-  [`?count_n`](https://amaltawfik.github.io/spicy/reference/count_n.md)
-  — row-wise summaries with minimum-valid-values rules.
+  [`?count_n`](https://amaltawfik.github.io/spicy/reference/count_n.md):
+  row-wise summaries with minimum-valid-values rules.

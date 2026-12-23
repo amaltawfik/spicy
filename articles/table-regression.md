@@ -66,15 +66,15 @@ for `lrm`, `ols`, `Glm` and `cph`, [*Regression tables for survey
 designs*](https://amaltawfik.github.io/spicy/articles/table-regression-survey.md)
 for `svyglm`, `svyolr` and `svycoxph`, and [*Bayesian regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-bayesian.md)
-for Bayesian fits (`rstanarm`, `brms`). The mechanics covered here —
-confidence levels, multi-model and nested layouts, p-value adjustment,
-coefficient filtering, output formats, and the broom methods — apply
+for Bayesian fits (`rstanarm`, `brms`). The mechanics covered here
+(confidence levels, multi-model and nested layouts, p-value adjustment,
+coefficient filtering, output formats, and the broom methods) apply
 across every supported class; variance-estimator availability varies by
-family, and the complete map — every supported class with its estimands,
-variance estimators and fit statistics — is [*Supported
+family, and the complete map (every supported class with its estimands,
+variance estimators and fit statistics) is [*Supported
 models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md).
-One decision cuts across all of them — how to code, test, and present
-categorical *predictors* — and has its own article: [*Categorical
+One decision cuts across all of them (how to code, test, and present
+categorical *predictors*) and has its own article: [*Categorical
 predictors*](https://amaltawfik.github.io/spicy/articles/categorical-predictors.md).
 
 ## Basic usage
@@ -115,20 +115,20 @@ Reading the table:
   columns, so the substantive comparison is visible in a single glance
   (NEJM / BMJ clinical convention).
 - The `95% CI` column reports a symmetric Wald interval at the level set
-  by `ci_level` (default 0.95). The CI header tracks the chosen level —
+  by `ci_level` (default 0.95). The CI header tracks the chosen level:
   switching to `ci_level = 0.99` re-labels the column accordingly.
 - The footer line names the variance estimator in plain English so the
   reader can find the inferential regime without leaving the table. The
   estimator switches with `vcov` (covered in *Robust variance* below).
 - Read substantively, one sentence per coefficient, from the exact
-  numbers shown: `Male` — B = 3.86, 95% CI \[2.08, 5.63\], p \< .001 —
-  holding age and smoking constant, men score on average 3.9 points
-  higher than women on the 0–100 WHO-5 wellbeing index. `age` — B =
-  0.05, 95% CI \[-0.01, 0.11\], p = .130 — the interval spans effects
-  from slightly negative to about a tenth of a point per year, so the
-  data do not establish an adjusted age gradient.
+  numbers shown. For `Male` (B = 3.86, 95% CI \[2.08, 5.63\], p \<
+  .001), holding age and smoking constant, men score on average 3.9
+  points higher than women on the 0–100 WHO-5 wellbeing index. For `age`
+  (B = 0.05, 95% CI \[-0.01, 0.11\], p = .130), the interval spans
+  effects from slightly negative to about a tenth of a point per year,
+  so the data do not establish an adjusted age gradient.
 
-One argument re-typesets the same table for another journal — here
+One argument re-typesets the same table for another journal, here with
 NEJM’s statistical-reporting rules: leading zero kept, two decimals
 above 0.01, floor `<0.001`:
 
@@ -155,8 +155,8 @@ table_regression(fit, style = "nejm")
 #> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
-The complete tour of the named styles — what each journal specifies,
-with the guideline sentence behind every rule — is in the *House styles*
+The complete tour of the named styles (what each journal specifies, with
+the guideline sentence behind every rule) is in the *House styles*
 section of [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md).
 
@@ -169,36 +169,37 @@ Manual 7 (Table 7.15, p. 219) reports `B` and `β` side by side, so the
 unstandardized effect (natural units, interpretable) stays alongside the
 standardized effect (comparable across predictors).
 
-`standardized` selects the method. Four apply to linear models — a
-fifth, glm-specific `"pseudo"`, is covered in the *Generalized linear
-models* section — and the choice is consequential and well-documented
-(Cohen, Cohen, West, and Aiken 2003 §8.2.5, p. 316; Gelman 2008). The
-methods differ most visibly in how they treat factor dummies:
+`standardized` selects the method. Four apply to linear models (a fifth,
+glm-specific `"pseudo"`, is covered in the *Generalized linear models*
+section), and the choice is consequential and well-documented (Cohen,
+Cohen, West, and Aiken 2003 §8.2.5, p. 316; Gelman 2008). The methods
+differ most visibly in how they treat factor dummies:
 
-- `"refit"` — refit the model on the z-scored outcome and z-scored
+- `"refit"`: refit the model on the z-scored outcome and z-scored
   *numeric* predictors; factors stay factors, so their dummies keep the
   0/1 scale (the Cohen et al. 2003 convention, matching the `effectsize`
   package). A dummy’s `β` is its group contrast in `SD(Y)` units.
-- `"posthoc"` — the same estimand as `"refit"`, obtained by algebraic
+- `"posthoc"`: the same estimand as `"refit"`, obtained by algebraic
   rescaling of the original fit: `β = B × SD(X) / SD(Y)` for numeric
   predictors, `β = B / SD(Y)` for factor dummies (which stay on 0/1).
   Numerically identical to `"refit"` for purely linear-additive Gaussian
   models; preferred when refitting is expensive or when
   [`lm()`](https://rdrr.io/r/stats/lm.html) was wrapped in a pipeline
   that resists re-execution.
-- `"basic"` — algebraic, but *every* design column is scaled by its
+- `"basic"`: algebraic, but *every* design column is scaled by its
   column SD, factor dummies included: `β = B × SD(column) / SD(Y)`. This
   is the Beta definition of SPSS `REGRESSION` and Stata `regress, beta`
   (spicy’s oracle tests pin it against PSPP): reach for it when you need
   numbers that reproduce those packages, at the price of a dummy `β`
   that depends on the level’s base rate through `SD(dummy)`.
-- `"smart"` — Gelman’s (2008) input scaling: numeric predictors divided
-  by `2 × SD(X)`; binary predictors and factor dummies kept on their 0/1
-  scale. The resulting `β` is the change in `Y`, in `SD(Y)` units, for a
-  two-standard-deviation change in `X` (from mean − SD to mean + SD),
-  which puts a continuous predictor’s ±1 SD swing on the same footing as
-  a binary’s 0 → 1 step. Where the paper leaves `Y` raw, spicy divides
-  by `SD(Y)` so `β` stays comparable across the four methods.
+- `"smart"`: Gelman’s (2008) input scaling, with numeric predictors
+  divided by `2 × SD(X)`; binary predictors and factor dummies kept on
+  their 0/1 scale. The resulting `β` is the change in `Y`, in `SD(Y)`
+  units, for a two-standard-deviation change in `X` (from mean − SD to
+  mean + SD), which puts a continuous predictor’s ±1 SD swing on the
+  same footing as a binary’s 0 → 1 step. Where the paper leaves `Y` raw,
+  spicy divides by `SD(Y)` so `β` stays comparable across the four
+  methods.
 
 When `standardized != "none"`, the `"beta"` token is auto-injected into
 `show_columns` immediately after `"b"`:
@@ -231,7 +232,7 @@ On the standardized scale the predictors become directly comparable:
 being male predicts a 0.25-SD higher wellbeing score, the largest
 standardized effect in the model, while a one-SD increase in age
 predicts a change of only 0.04 SD. The raw `B` column could not support
-that ranking — 3.86 versus 0.05 compares a factor contrast with a
+that ranking: 3.86 versus 0.05 compares a factor contrast with a
 per-year slope, two different units.
 
 **Caveat: standardized coefficients with interactions or transformed
@@ -250,7 +251,7 @@ blocking the table.
 ## Per-coefficient effect sizes
 
 For each predictor, you can request a partial effect-size column. Three
-measures are available — Cohen’s `f²` (`partial_f2`), Pearson’s partial
+measures are available: Cohen’s `f²` (`partial_f2`), Pearson’s partial
 `η²` (`partial_eta2`), and the Olejnik–Algina bias-corrected partial
 `ω²` (`partial_omega2`). Each carries a confidence interval derived from
 noncentral-`F` inversion (Smithson 2003; Steiger 2004), exposed as a
@@ -261,7 +262,7 @@ CI column. The partial F the three are built on is a column of its own,
 then the residual degrees of freedom of the model.
 
 `sochealth$education` is stored as an ordered factor, which R codes with
-polynomial contrasts (`.L` = linear, `.Q` = quadratic) — trend
+polynomial contrasts (`.L` = linear, `.Q` = quadratic), that is, trend
 components across the ordered levels, not per-level effects against a
 reference. For a coefficient table read level-against-reference, convert
 it to a plain factor; we reuse this copy throughout the article:
@@ -321,8 +322,8 @@ Methodology notes:
 - The partial F-test is a Type-II test (marginality-respecting,
   contrast-invariant; Fox 2016; Fox and Weisberg 2019): the focal term
   is tested by comparing the two nested models that both exclude every
-  higher-order term containing it — `A` in `y ~ A * B` is `SS(A | B)`,
-  with `A:B` left out of both sides — over the full model’s mean squared
+  higher-order term containing it (`A` in `y ~ A * B` is `SS(A | B)`,
+  with `A:B` left out of both sides) over the full model’s mean squared
   error. This matches `car::Anova(type = 2)`. For additive models it
   reduces to the classic “each term after all the others” partial F, and
   the result does not depend on the factor coding (treatment, sum,
@@ -337,8 +338,8 @@ Methodology notes:
   F-distribution at the lower and upper confidence levels (Steiger 2004,
   pp. 167–168), anchored at the bias-corrected `F` implied by `ω²`
   rather than at the observed `F`. Population partial `η²` and partial
-  `ω²` are the same quantity — `ω²` is simply the less-biased
-  small-sample estimator — so both columns share that single interval,
+  `ω²` are the same quantity (`ω²` is simply the less-biased
+  small-sample estimator), so both columns share that single interval,
   and it always brackets the bias-corrected point estimate, even when
   the lower bound clips at zero (common for near-null terms). Expect
   small differences from the `effectsize` package on *both* columns: it
@@ -351,25 +352,24 @@ Methodology notes:
 
 ## Average marginal effects (AME)
 
-The `B` coefficient is the model’s *structural* effect — the change in
+The `B` coefficient is the model’s *structural* effect: the change in
 the linear predictor `Xβ` for a one-unit change in `x`, holding the
 other predictors constant. The **average marginal effect (AME)** is the
 *observable* effect on the response. For a numeric predictor it is, by
 default, the average partial derivative `dE[Y|X] / dx` over the sample;
-for a factor level it is the average **discrete change** — the
-difference in predicted response between that level and the reference,
-averaged over the sample (Long and Freese 2014 §6.2 distinguish the
-two). For a purely linear-additive
-[`lm()`](https://rdrr.io/r/stats/lm.html) both coincide with `B`. For
-models with interactions or transformed terms, and for any
-[`glm()`](https://rdrr.io/r/stats/glm.html) with a non-identity link,
-the AME is the quantity the substantive reader actually needs. The
-*average* in the name is load-bearing: the effect is computed for every
-observation and then averaged over the sample, not evaluated once at the
-covariate means — the marginal effect at the mean (MEM), a point at
-which no actual observation may sit. The two generally differ in
-nonlinear models; Long and Freese (2014, §6.2.3) discuss the choice in
-detail.
+for a factor level it is the average **discrete change**, the difference
+in predicted response between that level and the reference, averaged
+over the sample (Long and Freese 2014 §6.2 distinguish the two). For a
+purely linear-additive [`lm()`](https://rdrr.io/r/stats/lm.html) both
+coincide with `B`. For models with interactions or transformed terms,
+and for any [`glm()`](https://rdrr.io/r/stats/glm.html) with a
+non-identity link, the AME is the quantity the substantive reader
+actually needs. The *average* in the name is load-bearing: the effect is
+computed for every observation and then averaged over the sample, not
+evaluated once at the covariate means (the marginal effect at the mean,
+MEM), a point at which no actual observation may sit. The two generally
+differ in nonlinear models; Long and Freese (2014, §6.2.3) discuss the
+choice in detail.
 
 Add `"ame"` to `show_columns` for the point estimate. Companion tokens
 display the SE, CI, and p-value: `"ame_se"`, `"ame_ci"`, `"ame_p"`. The
@@ -407,8 +407,8 @@ Reading conventions:
 - `"p"` always refers to the `B` (or `β`) coefficient, never to the AME.
   Use `"ame_p"` for the AME-specific p-value.
 - Placing `"ame"` after `"p"` keeps the attribution of each p-value
-  unambiguous — the B-block (`B / SE / p`) is closed before the
-  AME-block opens.
+  unambiguous: the B-block (`B / SE / p`) is closed before the AME-block
+  opens.
 - For non-linear models the AME is reported on the **response scale**,
   not the link scale. The *Generalized linear models* section below
   works out a logistic-regression example.
@@ -478,7 +478,7 @@ table_regression(list(m_wellbeing, m_bmi))
 ```
 
 When all models share the same DV, the DV appears in the title. Use a
-named list — e.g. `list(Crude = m1, Adjusted = m2)` — to set the spanner
+named list (e.g. `list(Crude = m1, Adjusted = m2)`) to set the spanner
 labels explicitly; pass `model_labels = c(...)` to override the names
 from the list. Labels given to every model head the columns as typed, in
 place of the names of different DVs; `outcome_labels = c(...)` adds an
@@ -602,14 +602,15 @@ none, and neither does a table built with `outcome_labels = FALSE`.
 ## Univariable screening
 
 Epidemiological reporting often starts one step *before* the
-side-by-side table: a **univariable screen** — one simple regression per
-candidate predictor — set against the multivariable model, the classic
+side-by-side table: a **univariable screen** (one simple regression per
+candidate predictor) set against the multivariable model, the classic
 “Table 2” of clinical and epidemiological journals (the layout of
 `gtsummary::tbl_uvregression()` and the EpiRHandbook workflow).
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
 builds that entire layout in one call: pass the data, the outcome, and
-the candidate predictors — reusing `sh`, the unordered-`education` copy
-of `sochealth` introduced in *Per-coefficient effect sizes*:
+the candidate predictors. The example reuses `sh`, the
+unordered-`education` copy of `sochealth` introduced in *Per-coefficient
+effect sizes*:
 
 ``` r
 
@@ -658,19 +659,19 @@ table_regression_uv(sh, outcome = smoking,
 ```
 
 Reading it: each *Univariable* row is its own simple logistic regression
-— the `n` column is per predictor, because listwise deletion can differ
-across candidates — while the *Multivariable* column group is the single
+(the `n` column is per predictor, because listwise deletion can differ
+across candidates), while the *Multivariable* column group is the single
 joint model on the same candidates (`multivariable = FALSE` drops it,
 `complete_cases = TRUE` aligns every fit on the common complete cases).
 Comparing the two columns per row is the point of the layout: an
 association that survives adjustment reads differently from one that
-collapses. The multivariable `n` appears once, as a fit statistic — it
+collapses. The multivariable `n` appears once, as a fit statistic: it
 belongs to the joint model, not to any predictor. A `p_adjust` argument
 treats the screen as one family of tests. For a time-to-event screen the
 same call takes `method = "coxph"` with a
-[`Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) outcome — see
+[`Surv()`](https://rdrr.io/pkg/survival/man/Surv.html) outcome (see
 [*Survival regression
-tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.md).
+tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.md)).
 
 ## One exposure, several outcomes
 
@@ -754,8 +755,8 @@ Hierarchical regression requires every model in the sequence to share
 the same analytic sample: identical `nobs` and an identical response
 variable. R’s listwise deletion otherwise produces different `n` per
 model as soon as a predictor introduced by M2 or M3 has missing values
-that M1 did not see — a silent bias on the change statistics. We
-restrict to complete cases on the union of predictors up front:
+that M1 did not see, a silent bias on the change statistics. We restrict
+to complete cases on the union of predictors up front:
 
 ``` r
 
@@ -821,10 +822,10 @@ Reading the change rows: each test carries its degrees of freedom,
 `2.28 (1, 1159)` for an F on 1 and 1159 df (the added term and the
 residual df of the larger model), as Stata prints F(1, 1159). Adding
 `smoking` in Model 2 does not improve fit over the age + sex baseline
-(ΔR² = +0.00, F-change = 2.28, p = .132) — with a single added term,
-this test is equivalent to the test on the `smoking` coefficient itself
-(p = .132 in the Model 2 column). Adding `bmi` in Model 3 does (ΔR² =
-+0.02, F-change = 28.13, p \< .001). The hierarchical sequence therefore
+(ΔR² = +0.00, F-change = 2.28, p = .132). With a single added term, this
+test is equivalent to the test on the `smoking` coefficient itself (p =
+.132 in the Model 2 column). Adding `bmi` in Model 3 does (ΔR² = +0.02,
+F-change = 28.13, p \< .001). The hierarchical sequence therefore
 supports retaining `bmi` and provides no incremental evidence for
 `smoking`.
 
@@ -837,7 +838,7 @@ hierarchical-regression standard), `c("lrt_change", "p_change")` for
 Gaussian, Tweedie and quasi families),
 `c("aic_change", "bic_change", "lrt_change", "p_change")` for
 mixed-effects fits (`lmer` / `glmer` / `glmmTMB` /
-[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) — Pinheiro & Bates
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html); Pinheiro & Bates
 2000 §2.4.1). Customize via `show_fit_stats`; the order of tokens
 controls the order of the rows. Other change tokens are available:
 `"adj_r2_change"`, `"f2_change"`, `"deviance_change"`, `"aic_change"` /
@@ -1008,21 +1009,21 @@ requests cluster-robust variance via
 with the cluster identifier supplied through `cluster`. Three forms are
 accepted:
 
-- **Formula** — `cluster = ~region`. The variables are looked up in
+- **Formula**: `cluster = ~region`. The variables are looked up in
   `model.frame(fit)` first, then in the model’s original `data`
   argument. Recommended: independent of the dataset’s name. Two
   variables give the clusters of their cells (`cluster = ~region:year`),
   not a two-way variance.
-- **String** — `cluster = "region"`. Single column name resolved the
-  same way. Convenient but cannot express interactions.
-- **Vector** — `cluster = df$region`. Atomic vector with one value per
+- **String**: `cluster = "region"`. Single column name resolved the same
+  way. Convenient but cannot express interactions.
+- **Vector**: `cluster = df$region`. Atomic vector with one value per
   row the model used. When the model dropped rows with missing values, a
   vector with one value per row of its data is matched to the rows it
   kept. Use this when the cluster key is derived on the fly
   (`cluster = interaction(df$region, df$year)`) or pulled from a
   different dataset with matching row order.
 
-Bare unquoted names (`cluster = region`) are **not** accepted — they
+Bare unquoted names (`cluster = region`) are **not** accepted: they
 would require non-standard evaluation that breaks under programmatic use
 (function wrapping, loops, dynamic column choice).
 
@@ -1135,13 +1136,13 @@ reflects this consensus.
 Adjustment is nonetheless legitimate in three contexts:
 
 1.  **Mass screening** with many candidate predictors and no prior
-    hypothesis — typically `"BH"` (Benjamini–Hochberg, false discovery
+    hypothesis: typically `"BH"` (Benjamini–Hochberg, false discovery
     rate).
-2.  **Pre-registered multi-endpoint confirmatory designs** — typically
+2.  **Pre-registered multi-endpoint confirmatory designs**: typically
     `"holm"` (Holm’s step-down, strong family-wise error rate control).
 3.  **When a reviewer, an editor, or a statistical analysis plan
-    explicitly requests it** — apply the requested method and document
-    it in the footer.
+    explicitly requests it**: apply the requested method and document it
+    in the footer.
 
 The argument follows the same *transparency over rejection* rule as
 `standardized`: the method is available, the choice among methods is the
@@ -1152,7 +1153,7 @@ analyst’s, and the footer makes that choice visible to the reader.
 `keep` and `drop` accept regular expressions matched against coefficient
 names (as returned by
 [`stats::coef()`](https://rdrr.io/r/stats/coef.html)). They are mutually
-exclusive — use `keep` to retain the focal predictors, or `drop` to hide
+exclusive: use `keep` to retain the focal predictors, or `drop` to hide
 a few control variables. Multiple patterns combine with logical OR. The
 intercept is not filtered: `show_intercept` decides whether it shows.
 
@@ -1203,7 +1204,7 @@ table_regression(fit, drop = "^education")
 ```
 
 Together with `p_adjust`, this is the article-ready workflow: adjust on
-the full model, display only the rows the reader cares about —
+the full model, display only the rows the reader cares about, as in
 `table_regression(fit, p_adjust = "BH", keep = "^treatment")`.
 
 ## Significance stars
@@ -1312,11 +1313,11 @@ and negative binomial models McFadden’s alone, and the gaussian, Gamma,
 inverse Gaussian and Tweedie families the deviance R² (`r2_deviance`).
 
 We illustrate with a logistic regression of `smoking` on `sex`, `age`,
-and `education` from `sochealth`, reusing `sh` — the copy of `sochealth`
+and `education` from `sochealth`, reusing `sh` (the copy of `sochealth`
 with `education` as a plain (unordered) factor, introduced in
-*Per-coefficient effect sizes* — so contrasts are dummy-coded, one row
+*Per-coefficient effect sizes*), so contrasts are dummy-coded, one row
 per level. The model mixes a binary factor (`sex`), a numeric predictor
-(`age`), and a 3-level factor (`education`) — enough to exercise every
+(`age`), and a 3-level factor (`education`), enough to exercise every
 glm-specific feature below.
 
 ``` r
@@ -1377,18 +1378,19 @@ and relabel its header according to the family and link: `OR` for
 `binomial(logit)`, `IRR` for `poisson(log)`, `HR` for
 `binomial(cloglog)`, `RR` for `binomial(log)`, `MR` for `Gamma(log)`,
 and the generic `exp(B)` for other log-link families (a genuine ratio of
-means). Links whose exponential is *not* a ratio — probit, cauchit,
-inverse (the [`Gamma()`](https://rdrr.io/r/stats/family.html) default),
-among others — are refused with a clear error rather than silently
-mislabeled; report response-scale effects for those models via the AME
-column instead. The standard error follows the delta-method
-approximation `SE_OR = OR × SE_log-odds` (the Stata `logit, or`
-convention). The test statistic and the p-value stay on the link scale,
-where `B = 0` and `OR = 1` are the same hypothesis and the Wald
-approximation is most accurate, so they match the unexponentiated table
-verbatim. (Wald tests are not invariant to reparameterization — a z
-rebuilt from `SE_OR` would give a different statistic and p-value, which
-is why the link-scale test is kept; Long & Freese 2014 §7.3.2, p. 323.):
+means). Links whose exponential is *not* a ratio, among them probit,
+cauchit and inverse (the
+[`Gamma()`](https://rdrr.io/r/stats/family.html) default), are refused
+with a clear error rather than silently mislabeled; report
+response-scale effects for those models via the AME column instead. The
+standard error follows the delta-method approximation
+`SE_OR = OR × SE_log-odds` (the Stata `logit, or` convention). The test
+statistic and the p-value stay on the link scale, where `B = 0` and
+`OR = 1` are the same hypothesis and the Wald approximation is most
+accurate, so they match the unexponentiated table verbatim. (Wald tests
+are not invariant to reparameterization: a z rebuilt from `SE_OR` would
+give a different statistic and p-value, which is why the link-scale test
+is kept; Long & Freese 2014 §7.3.2, p. 323.):
 
 ``` r
 
@@ -1416,7 +1418,7 @@ table_regression(fit, exponentiate = TRUE)
 ```
 
 Read exponentiated rows with the factor-change template (Long and Freese
-2014 §6.1.1): for `Tertiary`, OR = 0.40, 95% CI \[0.27, 0.59\] — holding
+2014 §6.1.1): for `Tertiary`, OR = 0.40, 95% CI \[0.27, 0.59\]. Holding
 sex and age constant, the odds of smoking for a tertiary-educated
 respondent are 0.40 times the odds for one with lower secondary
 education, a 60% decrease in the odds (percentage change = 100 × (OR −
@@ -1440,8 +1442,8 @@ woman at the mean age.
 Clinical and epidemiological tables conventionally carry the raw
 **events / N** next to each odds ratio (STROBE checklist item 15; the
 NEJM house style). The opt-in `"n_events"` column token renders exactly
-that — per factor level, with the full-sample count on numeric
-predictors and the intercept row:
+that, per factor level, with the full-sample count on numeric predictors
+and the intercept row:
 
 ``` r
 
@@ -1471,7 +1473,7 @@ table_regression(fit, show_columns = c("n_events", "b", "ci", "p"))
 The token is off by default and *deliberately narrow*: it is defined for
 binomial models with an ungrouped 0/1 response and for right-censored
 Cox models (events per factor level; Cox tables also carry `Events` as a
-default fit statistic — see [*Survival regression
+default fit statistic, see [*Survival regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-survival.md)).
 Requesting it anywhere else is a hard, classed error rather than a
 silently empty column.
@@ -1480,7 +1482,7 @@ silently empty column.
 
 `partial_chi2` is the glm analog of `partial_f2`: for each model term,
 the partial likelihood-ratio chi-square from the same Type-II nested
-comparison — both models exclude any higher-order term containing the
+comparison. Both models exclude any higher-order term containing the
 tested one, so the test respects marginality and is contrast-invariant
 (Fox and Weisberg 2019; equal to `drop1(test = "LRT")` for additive
 models; on the LRT itself see Long & Freese 2014 §3.2.2, §3.2.4).
@@ -1512,10 +1514,10 @@ table_regression(fit2, show_columns = c("b", "partial_chi2", "p"))
 
 The `p` column and the `χ²` column answer different questions. Each
 per-level p-value compares one education level with the reference, so it
-changes when the reference level changes; the joint test — 21.70 on 2
-df, p \< .001 — asks whether `education` as a whole improves the model,
-and is invariant to the reference choice. When a factor’s levels
-straddle significance, the joint test is the one to report. Wald and
+changes when the reference level changes; the joint test (21.70 on 2 df,
+p \< .001) asks whether `education` as a whole improves the model, and
+is invariant to the reference choice. When a factor’s levels straddle
+significance, the joint test is the one to report. Wald and
 likelihood-ratio tests of the same joint hypothesis are asymptotically
 equivalent but differ in finite samples; many statisticians prefer the
 likelihood-ratio form when both are available (Long & Freese 2014
@@ -1546,7 +1548,7 @@ conventions coincide for models without interactions.
 ### Standardized coefficients: `refit` and `pseudo`
 
 For `glm`, `standardized = "refit"` z-scores numeric *predictors* only
-and refits the model — the response stays on its observed scale because
+and refits the model: the response stays on its observed scale because
 the link function is fixed. This is the “x-standardization” convention
 (Long and Freese 2014 §4.7.2). The other algebraic methods (`"posthoc"`,
 `"basic"`, `"smart"`) apply X-only scaling using the same algebra as in
@@ -1558,7 +1560,7 @@ variable on the link scale, with
 `SD(Y*) = sqrt(var(linear-predictor) + var_link)` and `var_link` = π²/3
 for logit, 1 for probit, π²/6 for cloglog. Numeric predictors scale by
 `SD(X) / SD(Y*)`; factor dummies stay on their 0/1 scale and divide by
-`SD(Y*)` only — the same dummy convention as the other methods, which is
+`SD(Y*)` only, the same dummy convention as the other methods, which is
 why the factor rows in the table below are not `B × SD(X) / SD(Y*)`.
 Defined for binomial families; non-binomial returns NA with a
 `spicy_caveat`:
@@ -1590,9 +1592,9 @@ table_regression(fit, standardized = "pseudo")
 
 ### Average marginal effects: probability units, not log-odds
 
-For `glm`, AME is averaged over the observed sample — by default the
+For `glm`, AME is averaged over the observed sample (by default the
 partial derivative for numeric predictors, the discrete change for
-factor levels — **on the response scale, not the link scale**. For
+factor levels), **on the response scale, not the link scale**. For
 logistic regression this means the displayed AME is in **probability
 units, not log-odds**: an AME of `-0.15` for `education = Tertiary`
 reads “on average, holding sex and age constant, a respondent with
@@ -1748,8 +1750,8 @@ The default is `ci_method = "wald"` (symmetric `estimate ± q × SE`, with
 [`summary.glm()`](https://rdrr.io/r/stats/summary.glm.html) reports it).
 For `glm` you can also request `ci_method = "profile"`, which calls
 [`MASS::confint.glm()`](https://rdrr.io/pkg/MASS/man/confint.html) to
-compute the profile-likelihood CI — asymmetric, obtained by inverting
-the likelihood-ratio statistic rather than the quadratic Wald
+compute the profile-likelihood CI, which is asymmetric, obtained by
+inverting the likelihood-ratio statistic rather than the quadratic Wald
 approximation, and the preferred choice under sparse data or
 near-boundary estimates (Venables & Ripley *MASS* §7.2, p. 198, and
 §8.4, pp. 220–221). The estimate, SE, statistic, and p-value all remain
@@ -1782,22 +1784,22 @@ table_regression(fit, ci_method = "profile")
 
 One consequence worth naming when combining with `exponentiate = TRUE`:
 the CI bounds are the exponentiated profile bounds (asymmetric), while
-the `SE` column is the delta-method SE on the ratio scale — the interval
-can no longer be reconstructed as `estimate ± q × SE`. Both choices are
-disclosed in the footer, which is why the table names them rather than
-leaving the mismatch for a careful reader to discover.
+the `SE` column is the delta-method SE on the ratio scale, so the
+interval can no longer be reconstructed as `estimate ± q × SE`. Both
+choices are disclosed in the footer, which is why the table names them
+rather than leaving the mismatch for a careful reader to discover.
 
 ### Hierarchical glm (LRT)
 
 `nested = TRUE` on a list of nested glm fits appends `Δχ²` and
-`p (change)` rows to the fit-statistics block — default change tokens
+`p (change)` rows to the fit-statistics block (default change tokens
 `c("lrt_change", "p_change")`, as in *Hierarchical / nested regression*
-above — the APA-conventional layout for hierarchical logistic
+above), the APA-conventional layout for hierarchical logistic
 regression, whose likelihood-ratio test of nested models is that of
 Hosmer, Lemeshow & Sturdivant (2013 §2.4, pp. 39–41) and Long & Freese
 (2014 §3.2.4). The chi-square statistic comes from
 `anova(test = "LRT")`. The variance-explained change tokens
-(`r2_change`, `f_change`) are not defined for glm — requesting them in
+(`r2_change`, `f_change`) are not defined for glm. Requesting them in
 `show_fit_stats` raises a `spicy_invalid_input` error that points to the
 pseudo-R² family and to `lrt_change` + `p_change` instead:
 
@@ -1877,13 +1879,13 @@ ordinal outcome, of
 glmmTMB’s ordinal family (see *Ordinal regression tables*). The
 fixed-effects section of the table follows the same conventions as `lm`
 / `glm`. Below it, a subordinate **Random effects** block reports the
-variance components as rows — one per random standard deviation (σ),
-correlation (ρ), and the residual — each with its estimate, SE, and CI
-in the shared coefficient columns. The number of groups — one
+variance components as rows, one per random standard deviation (σ),
+correlation (ρ), and the residual, each with its estimate, SE, and CI in
+the shared coefficient columns. The number of groups (one
 `Groups (<grouping factor>)` row per grouping factor, here
-`Groups (Subject)` — and the Nakagawa marginal / conditional R²
-(Nakagawa & Schielzeth 2013) join the fit-statistic rows, so they align
-per model in a comparison table:
+`Groups (Subject)`) and the Nakagawa marginal / conditional R² (Nakagawa
+& Schielzeth 2013) join the fit-statistic rows, so they align per model
+in a comparison table:
 
 ``` r
 
@@ -1927,14 +1929,14 @@ Two deliberate conventions:
   signal for the random part is the footer’s **likelihood-ratio test**
   against the no-random-effects model, whose p-value applies a boundary
   correction. With a single variance component the halving
-  `p = 0.5 × P(χ²₁ > LR)` is the exact Self & Liang (1987) 50:50 mixture
-  — the `chibar2(01)` line Stata’s `mixed` prints. With more random
-  parameters, as here (two variances and a correlation), the exact
-  reference is a multi-component mixture (Stram & Lee 1994); spicy
+  `p = 0.5 × P(χ²₁ > LR)` is the exact Self & Liang (1987) 50:50
+  mixture, the `chibar2(01)` line Stata’s `mixed` prints. With more
+  random parameters, as here (two variances and a correlation), the
+  exact reference is a multi-component mixture (Stram & Lee 1994); spicy
   reports the pragmatic halved `χ²_q`, less conservative than the plain
   `χ²_q` that Stata prints for joint tests with a caveat that it is
   conservative.
-- The footer also carries the estimator label — `(REML)` for restricted
+- The footer also carries the estimator label: `(REML)` for restricted
   maximum likelihood (the `lmer` / `lme` default) or `(ML)` for full ML
   (`glmer`, `glmmTMB` default, and `lmer(..., REML = FALSE)`). The label
   is informational: it tells the reader which likelihood the variance
@@ -1949,12 +1951,12 @@ components with boundary-respecting profile-likelihood CIs (Wald is the
 default because profiling is far slower), and `re_test = "lrt"` or
 `"rlrt"` adds an opt-in per-component test (“do we need this random
 slope?”) with the boundary correction applied. The footer names the
-fixed-effect inference method per engine — Satterthwaite t when
+fixed-effect inference method per engine: Satterthwaite t when
 `lmerTest` is loaded, Wald-z for `glmer` / `glmmTMB` and plain `lmer`,
 containment-df t for
 [`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html). The AME tokens of
 `show_columns` and `ame_type` (see *Average marginal effects* above)
-work identically for mixed-effects fits — always on the response scale,
+work identically for mixed-effects fits, always on the response scale,
 with Wald-z inference.
 
 `nested = TRUE` works on mixed-effects fits with the change tokens
@@ -1966,8 +1968,8 @@ boundary.
 For the model-building sequence, the REML/ML estimator choice, the
 Nakagawa R² and ICC mechanics, per-class inference paths, singular fits,
 testing random components, and the `glmmTMB` /
-[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) specifics —
-including a worked `glmer` AME example — see [*Mixed-effects regression
+[`nlme::lme`](https://rdrr.io/pkg/nlme/man/lme.html) specifics
+(including a worked `glmer` AME example), see [*Mixed-effects regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md).
 
 ## Output formats
@@ -2078,8 +2080,8 @@ broom::glance(out)
 ```
 
 The long format is the right entry point when the table is one step in a
-larger pipeline — saving to disk for the manuscript appendix, faceting
-by subgroup, or feeding a downstream post-estimation analysis. The
+larger pipeline: saving to disk for the manuscript appendix, faceting by
+subgroup, or feeding a downstream post-estimation analysis. The
 [`tidy()`](https://generics.r-lib.org/reference/tidy.html) output keeps
 the `estimate_type` column so the same data frame can hold rows for B,
 β, AME, and per-coefficient effect-size estimates without ambiguity.
@@ -2087,8 +2089,8 @@ the `estimate_type` column so the same data frame can hold rows for B,
 ## See also
 
 - [*Supported
-  models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md)
-  — the map of every supported class: estimands, variance estimators,
+  models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md):
+  the map of every supported class, with estimands, variance estimators,
   standardized-coefficient scope, and fit statistics per family.
 - [*Categorical
   predictors*](https://amaltawfik.github.io/spicy/articles/categorical-predictors.md)

@@ -60,7 +60,7 @@ the outcome is fixed and the variable changes, so a single `outcome`
 column would have to mean two different things down the frame. The
 schema reads without knowing which function produced it.
 
-`glance()` returns one row per grouping – one BLOCK – with that block's
+`glance()` returns one row per grouping (one BLOCK), with that block's
 own comparison. Columns: `outcome`, `variable`, `label`, `n_levels`,
 `test_type`, `statistic`, `df`, `df.residual`, `p.value`, `es_type`,
 `es_value`, `es_ci_lower`, `es_ci_upper`, `nobs` (the rows of the

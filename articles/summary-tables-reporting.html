@@ -24,9 +24,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Summary tables for reporting">
-<meta name="description" content="Learn when to use each function of the spicy table family -- from table_categorical() to table_regression(), including table_outcome() and the survey-design twins -- how their shared arguments fit together, and which output format to choose for console, Quarto, Word, or Excel workflows.
+<meta name="description" content="Learn when to use each function of the spicy table family, from table_categorical() to table_regression(), including table_outcome() and the survey-design twins. See how their shared arguments fit together, and which output format to choose for console, Quarto, Word, or Excel workflows.
 ">
-<meta property="og:description" content="Learn when to use each function of the spicy table family -- from table_categorical() to table_regression(), including table_outcome() and the survey-design twins -- how their shared arguments fit together, and which output format to choose for console, Quarto, Word, or Excel workflows.
+<meta property="og:description" content="Learn when to use each function of the spicy table family, from table_categorical() to table_regression(), including table_outcome() and the survey-design twins. See how their shared arguments fit together, and which output format to choose for console, Quarto, Word, or Excel workflows.
 ">
 <meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg">
 </head>
@@ -130,31 +130,31 @@ build <strong>Table 1</strong> (sample characteristics) and
 <li>
 <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code> extends Table 2 to the
 linear-model regime when group means need robust or cluster-robust SE,
-covariate adjustment, or group tests under case weights — the
-descriptive families take <code>weights =</code> natively for the
-estimates themselves, and <code><a href="../reference/table_continuous.html">table_continuous()</a></code> points here
-the moment weighted <em>means</em> are to be tested;</li>
+covariate adjustment, or group tests under case weights: the descriptive
+families take <code>weights =</code> natively for the estimates
+themselves, and <code><a href="../reference/table_continuous.html">table_continuous()</a></code> points here the moment
+weighted <em>means</em> are to be tested;</li>
 <li>
 <code><a href="../reference/table_continuous_svy.html">table_continuous_svy()</a></code> and
 <code><a href="../reference/table_categorical_svy.html">table_categorical_svy()</a></code> build the same Tables 1 and 2 from
 a <code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign</a></code> object, when the sample is stratified,
-clustered, or carried by replicate weights — design-based SEs and CIs,
-design degrees of freedom, design tests (see <a href="survey-tables.html"><em>Summary tables from a survey
+clustered, or carried by replicate weights, with design-based SEs and
+CIs, design degrees of freedom and design tests (see <a href="survey-tables.html"><em>Summary tables from a survey
 design</em></a>);</li>
 <li>
 <code><a href="../reference/table_regression.html">table_regression()</a></code> builds <strong>Table 3</strong> (the
-coefficient table) from one or several fitted models — <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>
-/ <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> through the 48 supported classes listed by
-<code><a href="../reference/table_regression_models.html">table_regression_models()</a></code>.</li>
+coefficient table) from one or several fitted models, from
+<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> / <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> through the 48 supported classes
+listed by <code><a href="../reference/table_regression_models.html">table_regression_models()</a></code>.</li>
 </ul>
-<p>These functions share the same output grammar — the same
+<p>These functions share the same output grammar: the same
 <code>output</code> formats (<code>default</code> console ASCII,
 <code>gt</code>, <code>tinytable</code>, <code>flextable</code>,
 <code>word</code>, <code>excel</code>, <code>clipboard</code>), the same
 <code>decimal_mark</code>, <code>p_digits</code>, <code>labels</code>,
 and <code>align</code> arguments, and the same <code>digits</code>
 control for numeric cells (the categorical table’s cells are
-percentages, so it spells the argument <code>percent_digits</code>) — so
+percentages, so it spells the argument <code>percent_digits</code>), so
 a single reporting workflow can move smoothly from descriptive to
 inferential without juggling different APIs. This article focuses on
 that shared logic; the function-specific articles cover the
@@ -262,7 +262,7 @@ counts</td>
 </tr>
 <tr class="even">
 <td align="left"><code><a href="../reference/table_regression.html">table_regression()</a></code></td>
-<td align="left">One or several fitted models — 48 classes, from
+<td align="left">One or several fitted models of 48 classes, from
 <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> / <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> to mixed, ordinal, survival and
 Bayesian engines (see <a href="table-regression-supported-models.html"><em>Supported
 models</em></a>)</td>
@@ -278,29 +278,29 @@ variance, side-by-side and hierarchical layouts</td>
 <p>In practice, follow the APA sequence:</p>
 <ul>
 <li>start with <code><a href="../reference/table_categorical.html">table_categorical()</a></code> for smoking, education,
-or activity — APA Table 1 categorical descriptors;</li>
-<li>use <code><a href="../reference/table_continuous.html">table_continuous()</a></code> for BMI, well-being, or income —
-Table 1 continuous descriptors and Table 2 unadjusted group
-comparisons;</li>
+or activity (APA Table 1 categorical descriptors);</li>
+<li>use <code><a href="../reference/table_continuous.html">table_continuous()</a></code> for BMI, well-being, or income
+(Table 1 continuous descriptors and Table 2 unadjusted group
+comparisons);</li>
 <li>transpose to <code><a href="../reference/table_outcome.html">table_outcome()</a></code> when the question is about
 <em>one</em> outcome and many groupings rather than many outcomes and
-one grouping – a well-being score described by sex, by education and by
+one grouping: a well-being score described by sex, by education and by
 region, block after block;</li>
 <li>move to <code><a href="../reference/table_continuous_svy.html">table_continuous_svy()</a></code> /
 <code><a href="../reference/table_categorical_svy.html">table_categorical_svy()</a></code> when the data are a survey design
-rather than a plain sample – the numbers then come from the survey
+rather than a plain sample: the numbers then come from the survey
 package, with the design’s SEs, degrees of freedom and tests;</li>
 <li>switch to <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code> when the same
 comparison must account for case weights, robust SE, or covariate
 adjustment;</li>
 <li>finish with <code><a href="../reference/table_regression.html">table_regression()</a></code> once the substantive
-model is fitted — APA Table 3 with all predictors, factor groupings,
+model is fitted: APA Table 3 with all predictors, factor groupings,
 reference rows, and (optionally) standardized coefficients, marginal
 effects, or nested model comparisons.</li>
 </ul>
-<p>The descriptive functions share one selection grammar — on a data
-frame, or on a <code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign</a></code> for the <code>_svy</code>
-twins; <code><a href="../reference/table_regression.html">table_regression()</a></code> is <strong>fit-first</strong> —
+<p>The descriptive functions share one selection grammar, on a data
+frame or on a <code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign</a></code> for the <code>_svy</code>
+twins; <code><a href="../reference/table_regression.html">table_regression()</a></code> is <strong>fit-first</strong>:
 you build the model the usual R way (<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>,
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, or any other supported engine) and hand the object
 in. All of them share the post-construction grammar
@@ -425,10 +425,10 @@ variables, every one of them carrying a variable label (see
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted): Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Statistics weighted by weight. Missing values removed: 12 for bmi, 8 for life_sat_health. P-values: F-test from the linear model. Std. errors: heteroskedasticity-robust (HC3).</span></span></span></code></pre></div>
 <p>Two words on the weighted example. <code>weights</code> supplies
-<strong>case weights</strong>, passed to <code>lm(weights = )</code> —
-appropriate for weighted article tables, but not a substitute for a full
-complex-survey design (strata, clusters, calibration), which is the
-<code>survey</code> package’s domain. And because
+<strong>case weights</strong>, passed to <code>lm(weights = )</code>.
+They are appropriate for weighted article tables, but not a substitute
+for a full complex-survey design (strata, clusters, calibration), which
+is the <code>survey</code> package’s domain. And because
 <code>sochealth$weight</code> holds calibrated sampling weights, the
 example pairs them with a heteroskedasticity-robust variance
 (<code>vcov = "HC3"</code>): the default <code>"classical"</code> WLS
@@ -491,13 +491,12 @@ pass one or several already-fitted <code><a href="https://rdrr.io/r/stats/lm.htm
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
 <p>This split is intentional. The descriptive functions report the
-<em>data</em> — <code>select</code> and <code>by</code> describe what
-you want to see. <code><a href="../reference/table_regression.html">table_regression()</a></code> reports the
-<em>model</em> — the model formula has already declared which
-predictors, interactions, polynomials, transformations, splines, and
-contrasts to report, so passing those again through <code>select</code>
-/ <code>by</code> would duplicate the model object’s information and
-risk diverging from it.</p>
+<em>data</em>: <code>select</code> and <code>by</code> describe what you
+want to see. <code><a href="../reference/table_regression.html">table_regression()</a></code> reports the <em>model</em>:
+the model formula has already declared which predictors, interactions,
+polynomials, transformations, splines, and contrasts to report, so
+passing those again through <code>select</code> / <code>by</code> would
+duplicate the model object’s information and risk diverging from it.</p>
 </div>
 <div class="section level2">
 <h2 id="a-practical-reporting-sequence">A practical reporting sequence<a class="anchor" aria-label="anchor" href="#a-practical-reporting-sequence"></a>
@@ -857,7 +856,7 @@ incidence rate ratios, etc.):</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). CI = confidence interval; AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Average marginal effects (<code>ame</code>) are useful next to the
 odds ratio because they report each predictor’s effect on the
-probability scale — the quantity most reviewers want to interpret
+probability scale, the quantity most reviewers want to interpret
 directly. For a factor it is a difference in probability; for a
 continuous predictor such as <code>age</code> it is the average slope,
 as the note says, and <code>ame_type = "unit"</code> reports the change
@@ -868,8 +867,8 @@ ratio), <code>ame_p</code> tests the average marginal effect itself. The
 two can differ under non-linear links or interactions, which is why
 <code><a href="../reference/table_regression.html">table_regression()</a></code> warns if you request <code>ame</code>
 alongside <code>p</code> without also requesting <code>ame_p</code>.</p>
-<p>For the epidemiological variant of Table 2 — a univariable screen of
-every candidate predictor set against the multivariable model —
+<p>For the epidemiological variant of Table 2 (a univariable screen of
+every candidate predictor set against the multivariable model),
 <code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code> builds the whole two-part layout in
 one call; see the <em>Univariable screening</em> section of <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a>.</p>
@@ -968,7 +967,7 @@ the script again starts a new file.</p>
 <p>Everything above uses spicy’s defaults: two decimals, APA-style
 <em>p</em> values (leading zero dropped, <code>&lt; .001</code> floor),
 confidence intervals in brackets. Those defaults are one house style
-among several. <code><a href="../reference/spicy_style.html">spicy_style()</a></code> names the others — each rule
+among several. <code><a href="../reference/spicy_style.html">spicy_style()</a></code> names the others, each rule
 sourced from the journal’s published author guidelines:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_categorical.html">table_categorical</a></span><span class="op">(</span><span class="va">sochealth</span>, select <span class="op">=</span> <span class="va">smoking</span>, by <span class="op">=</span> <span class="va">sex</span>, style <span class="op">=</span> <span class="st">"jama"</span><span class="op">)</span></span>
@@ -996,8 +995,8 @@ column, “Female (n = 620)”, as in JAMA’s model tables, and the note
 keeps the overall N; <code>spicy_style(sample_size = )</code> sets that
 place for any style.</p>
 <p>Two properties make styles safe to adopt. A style only moves
-<em>display</em> defaults — decimals, <em>p</em> notation, interval
-punctuation, the word that opens the note — never the statistics
+<em>display</em> defaults (decimals, <em>p</em> notation, interval
+punctuation, the word that opens the note), never the statistics
 underneath; and an argument you set explicitly always wins over it, so
 <code>style = "jama"</code> with <code>p_digits = 3</code> keeps your
 three decimals. The style travels with the table: the same call rendered
@@ -1011,8 +1010,8 @@ with the sentence it comes from.</p>
 </h2>
 <p>A style is what a journal asks for. A language is what your reader
 reads. <code>options(spicy.language = "fr")</code> prints the table in
-French — headers, row labels, titles and table notes, and the numbers
-with them:</p>
+French (headers, row labels, titles and table notes, and the numbers
+with them):</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">options</a></span><span class="op">(</span>spicy.language <span class="op">=</span> <span class="st">"fr"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_continuous.html">table_continuous</a></span><span class="op">(</span><span class="va">sochealth</span>, select <span class="op">=</span> <span class="va">bmi</span>, by <span class="op">=</span> <span class="va">sex</span><span class="op">)</span></span>
@@ -1039,8 +1038,8 @@ figures are frozen when a table is built, words when it is printed,
 which is one more reason the language belongs in the setup chunk.</p>
 <p>A journal style composes with the language rather than replacing it.
 A theme encodes only what its own author guidelines state, so whatever
-it leaves open the language still fills — JAMA fixes no decimal mark,
-and a French JAMA table keeps the comma:</p>
+it leaves open the language still fills. JAMA fixes no decimal mark, and
+a French JAMA table keeps the comma:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_continuous.html">table_continuous</a></span><span class="op">(</span><span class="va">sochealth</span>, select <span class="op">=</span> <span class="va">bmi</span>, by <span class="op">=</span> <span class="va">sex</span>, style <span class="op">=</span> <span class="st">"jama"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Statistiques descriptives selon sex</span></span></span>
@@ -1054,7 +1053,7 @@ and a French JAMA table keeps the comma:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Abréviations : IC, intervalle de confiance de la moyenne ; LI, limite inférieure ; LS, limite supérieure.</span></span></span>
 <span><span class="co"><span style="color: #9E9E9E;">#&gt; N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch.</span></span></span></code></pre></div>
-<p>Where the two do meet, the theme wins — you asked for it by name.
+<p>Where the two do meet, the theme wins: you asked for it by name.
 JAMA’s own rule drops the leading zero of a <em>p</em> value, so the
 table above writes <code>,02</code> rather than <code>0,02</code>;
 <code>style = "lancet"</code> keeps the journal’s midline decimal point
@@ -1062,7 +1061,7 @@ instead of the comma. To keep a theme’s other rules and restore the
 zero, compose the variant:
 <code>style = spicy_style("jama", p_style = "standard")</code>.</p>
 <p>An argument you type wins over both, which is the escape hatch for a
-bilingual table — French words, decimal point. It moves only the mark:
+bilingual table: French words, decimal point. It moves only the mark:
 the <em>p</em> value keeps its French leading zero (<code>0.018</code>),
 since the leading-zero rule is a style lever, not an argument:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
@@ -1077,8 +1076,8 @@ since the leading-zero rule is a style lever, not an argument:</p>
 <span><span class="co">#&gt;           <span style="color: #9E9E9E;">│</span> Male    26.20  3.64  16.00  37.70  25.90  26.50  572        </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch. IC = intervalle de confiance de la moyenne ; LI = limite inférieure ; LS = limite supérieure.</span></span></span></code></pre></div>
-<p>When one word has to change and a language does not — a questionnaire
-where a missing category means a refusal, not an absent value —
+<p>When one word has to change and a language does not (a questionnaire
+where a missing category means a refusal, not an absent value),
 <code>options(spicy.labels = )</code> overrides labels one at a time, on
 top of whatever language is in force:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
@@ -1101,7 +1100,7 @@ want to change: it returns every key with the text it currently resolves
 to.</p>
 <p>Two things a language deliberately does not move. The column names of
 the exported frames are a contract your code indexes into, so
-<code>out[["Yes %"]]</code> resolves whatever the language — spicy
+<code>out[["Yes %"]]</code> resolves whatever the language: spicy
 translates its own vocabulary, never your data. And errors and warnings
 stay in English, because they are read by developers and quoted in bug
 reports.</p>
@@ -1118,7 +1117,7 @@ it.</p>
 <div class="section level2">
 <h2 id="citing-table-values-in-the-text">Citing table values in the text<a class="anchor" aria-label="anchor" href="#citing-table-values-in-the-text"></a>
 </h2>
-<p>The number a sentence quotes should be the number the table prints —
+<p>The number a sentence quotes should be the number the table prints:
 retyping it is how a manuscript ends up saying 3.9 where the table says
 3.90, or keeping a <em>p</em> value a revision changed.
 <code><a href="../reference/inline.html">inline()</a></code> returns one cell of a spicy table as text,
@@ -1138,7 +1137,7 @@ fragment in one call:</p>
 <code>style = "jama"</code>, <code>decimal_mark = ","</code> or a table
 language, the cited string changes with the printed one. And the
 addressing survives relabeling: rows are found by the source variable
-and level — not by the displayed label — so
+and level, not by the displayed label, so
 <code>labels = c(sex = "Administrative sex")</code> changes the table,
 not your calls. Misaddressing never fails silently: an unknown variable,
 level, or column token errors with the list of available choices, and a
@@ -1175,23 +1174,23 @@ changes what the rendering engine produces.</p>
 <span>  <span class="fu">gt</span><span class="fu">::</span><span class="fu"><a href="https://gt.rstudio.com/reference/tab_source_note.html" class="external-link">tab_source_note</a></span><span class="op">(</span></span>
 <span>    <span class="fu">gt</span><span class="fu">::</span><span class="fu"><a href="https://gt.rstudio.com/reference/md.html" class="external-link">md</a></span><span class="op">(</span><span class="st">"*Source: sochealth, a simulated survey of 1,200 adults.*"</span><span class="op">)</span></span>
 <span>  <span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpaLEZN8-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpaLEZN8-1 table {
+<div id="spicy-gt-RtmpGCdFyB-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpGCdFyB-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpaLEZN8-1 thead, #spicy-gt-RtmpaLEZN8-1 tbody, #spicy-gt-RtmpaLEZN8-1 tfoot, #spicy-gt-RtmpaLEZN8-1 tr, #spicy-gt-RtmpaLEZN8-1 td, #spicy-gt-RtmpaLEZN8-1 th {
+#spicy-gt-RtmpGCdFyB-1 thead, #spicy-gt-RtmpGCdFyB-1 tbody, #spicy-gt-RtmpGCdFyB-1 tfoot, #spicy-gt-RtmpGCdFyB-1 tr, #spicy-gt-RtmpGCdFyB-1 td, #spicy-gt-RtmpGCdFyB-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpaLEZN8-1 p {
+#spicy-gt-RtmpGCdFyB-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_table {
+#spicy-gt-RtmpGCdFyB-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1217,12 +1216,12 @@ changes what the rendering engine produces.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_caption {
+#spicy-gt-RtmpGCdFyB-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_title {
+#spicy-gt-RtmpGCdFyB-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -1234,7 +1233,7 @@ changes what the rendering engine produces.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_subtitle {
+#spicy-gt-RtmpGCdFyB-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1246,7 +1245,7 @@ changes what the rendering engine produces.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_heading {
+#spicy-gt-RtmpGCdFyB-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1258,13 +1257,13 @@ changes what the rendering engine produces.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_bottom_border {
+#spicy-gt-RtmpGCdFyB-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_col_headings {
+#spicy-gt-RtmpGCdFyB-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1279,7 +1278,7 @@ changes what the rendering engine produces.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_col_heading {
+#spicy-gt-RtmpGCdFyB-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1299,7 +1298,7 @@ changes what the rendering engine produces.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpGCdFyB-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1311,15 +1310,15 @@ changes what the rendering engine produces.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpGCdFyB-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpGCdFyB-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_column_spanner {
+#spicy-gt-RtmpGCdFyB-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -1331,11 +1330,11 @@ changes what the rendering engine produces.</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_spanner_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_group_heading {
+#spicy-gt-RtmpGCdFyB-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1361,7 +1360,7 @@ changes what the rendering engine produces.</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_empty_group_heading {
+#spicy-gt-RtmpGCdFyB-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1376,15 +1375,15 @@ changes what the rendering engine produces.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpGCdFyB-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpGCdFyB-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1403,7 +1402,7 @@ changes what the rendering engine produces.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_stub {
+#spicy-gt-RtmpGCdFyB-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1416,7 +1415,7 @@ changes what the rendering engine produces.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_stub_row_group {
+#spicy-gt-RtmpGCdFyB-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1430,15 +1429,15 @@ changes what the rendering engine produces.</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_row_group_first td {
+#spicy-gt-RtmpGCdFyB-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_row_group_first th {
+#spicy-gt-RtmpGCdFyB-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_summary_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1448,16 +1447,16 @@ changes what the rendering engine produces.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_first_summary_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpGCdFyB-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_last_summary_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1467,7 +1466,7 @@ changes what the rendering engine produces.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_grand_summary_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1477,7 +1476,7 @@ changes what the rendering engine produces.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1487,7 +1486,7 @@ changes what the rendering engine produces.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpGCdFyB-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1497,11 +1496,11 @@ changes what the rendering engine produces.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_striped {
+#spicy-gt-RtmpGCdFyB-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_table_body {
+#spicy-gt-RtmpGCdFyB-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1510,7 +1509,7 @@ changes what the rendering engine produces.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_footnotes {
+#spicy-gt-RtmpGCdFyB-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1524,7 +1523,7 @@ changes what the rendering engine produces.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_footnote {
+#spicy-gt-RtmpGCdFyB-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1533,7 +1532,7 @@ changes what the rendering engine produces.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_sourcenotes {
+#spicy-gt-RtmpGCdFyB-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1547,7 +1546,7 @@ changes what the rendering engine produces.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_sourcenote {
+#spicy-gt-RtmpGCdFyB-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1555,112 +1554,112 @@ changes what the rendering engine produces.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_left {
+#spicy-gt-RtmpGCdFyB-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_center {
+#spicy-gt-RtmpGCdFyB-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_right {
+#spicy-gt-RtmpGCdFyB-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_font_normal {
+#spicy-gt-RtmpGCdFyB-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_font_bold {
+#spicy-gt-RtmpGCdFyB-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_font_italic {
+#spicy-gt-RtmpGCdFyB-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_super {
+#spicy-gt-RtmpGCdFyB-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_footnote_marks {
+#spicy-gt-RtmpGCdFyB-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_asterisk {
+#spicy-gt-RtmpGCdFyB-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_indent_1 {
+#spicy-gt-RtmpGCdFyB-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_indent_2 {
+#spicy-gt-RtmpGCdFyB-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_indent_3 {
+#spicy-gt-RtmpGCdFyB-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_indent_4 {
+#spicy-gt-RtmpGCdFyB-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_indent_5 {
+#spicy-gt-RtmpGCdFyB-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .katex-display {
+#spicy-gt-RtmpGCdFyB-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpGCdFyB-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_sourcenote {
+#spicy-gt-RtmpGCdFyB-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_sourcenote {
+#spicy-gt-RtmpGCdFyB-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpGCdFyB-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpGCdFyB-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpaLEZN8-1 .gt_spanner_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpGCdFyB-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_col_heading {
+#spicy-gt-RtmpGCdFyB-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpGCdFyB-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_column_spanner {
+#spicy-gt-RtmpGCdFyB-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpGCdFyB-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1669,12 +1668,12 @@ changes what the rendering engine produces.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpaLEZN8-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpGCdFyB-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpaLEZN8-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpGCdFyB-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1902,30 +1901,30 @@ table-specific styling:</p>
     <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_bh9l3i935357dn6bbdn3");
+        window.TinyTableRules.tables.add("tinytable_yunhcip79ypmzqk6r96e");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_1, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tt-s2, #tinytable_bh9l3i935357dn6bbdn3 th.tt-s2 { position: relative; text-align: center; white-space: nowrap; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_3, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_4, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_4 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_5, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tt-s6, #tinytable_bh9l3i935357dn6bbdn3 th.tt-s6 { position: relative; font-weight: bold; text-align: center; color: white; background-color: #FF0000; --tt-line-color: var(--tt-print-line, black) }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tt-s7, #tinytable_bh9l3i935357dn6bbdn3 th.tt-s7 { position: relative; text-align: center }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_8, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_9, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_10, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_10 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_11, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_11 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tt-s12, #tinytable_bh9l3i935357dn6bbdn3 th.tt-s12 { position: relative; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tt-s13, #tinytable_bh9l3i935357dn6bbdn3 th.tt-s13 { position: relative; text-align: left }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_14, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_14 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_bh9l3i935357dn6bbdn3 td.tinytable_css_15, #tinytable_bh9l3i935357dn6bbdn3 th.tinytable_css_15 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_1, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tt-s2, #tinytable_yunhcip79ypmzqk6r96e th.tt-s2 { position: relative; text-align: center; white-space: nowrap; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_3, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_4, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_4 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_5, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_yunhcip79ypmzqk6r96e td.tt-s6, #tinytable_yunhcip79ypmzqk6r96e th.tt-s6 { position: relative; font-weight: bold; text-align: center; color: white; background-color: #FF0000; --tt-line-color: var(--tt-print-line, black) }
+    #tinytable_yunhcip79ypmzqk6r96e td.tt-s7, #tinytable_yunhcip79ypmzqk6r96e th.tt-s7 { position: relative; text-align: center }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_8, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_9, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_10, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_10 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_11, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_11 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tt-s12, #tinytable_yunhcip79ypmzqk6r96e th.tt-s12 { position: relative; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_yunhcip79ypmzqk6r96e td.tt-s13, #tinytable_yunhcip79ypmzqk6r96e th.tt-s13 { position: relative; text-align: left }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_14, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_14 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_yunhcip79ypmzqk6r96e td.tinytable_css_15, #tinytable_yunhcip79ypmzqk6r96e th.tinytable_css_15 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
-<style>.reveal #tinytable_bh9l3i935357dn6bbdn3 { font-size: 16px; }</style>
+<style>.reveal #tinytable_yunhcip79ypmzqk6r96e { font-size: 16px; }</style>
 <div class="container" style="overflow-x: auto; max-width: 100%;">
-      <table class="table tinytable" id="tinytable_bh9l3i935357dn6bbdn3" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_yunhcip79ypmzqk6r96e" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <caption>Categorical table by education</caption>
         <thead>
 <tr>

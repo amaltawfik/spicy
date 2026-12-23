@@ -529,12 +529,12 @@ declaration only with <code>user_na = TRUE</code>: its default turns the
 declared codes into <code>NA</code> on import.</p>
 <p>spicy honors the declaration by default (<code>user_na = TRUE</code>):
 declared missing values are excluded from every statistic exactly
-like <code>NA</code> – valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions –
-but they are not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed
-declared value as its own row of the Missing block, with its value
-label; <code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and
-<code><a href="table_continuous.html">table_continuous()</a></code> disclose the exclusion in the table note
+like <code>NA</code> (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed declared value
+as its own row of the Missing block, with its value label;
+<code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and <code><a href="table_continuous.html">table_continuous()</a></code>
+disclose the exclusion in the table note
 (<code>Declared missing values removed: 2 for x.</code>); <code><a href="varlist.html">varlist()</a></code> counts
 them as missing in <code>N_valid</code> / <code>NAs</code> / <code>N_distinct</code> while still
 listing the declared codes in <code>Values</code>; <code>code_book()</code> counts them in

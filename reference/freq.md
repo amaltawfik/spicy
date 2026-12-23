@@ -163,8 +163,8 @@ freq(
   French words and a decimal point. The resolved mark is frozen on the
   object when it is built: a table built under a French language still
   prints its commas when it is printed later with the language option
-  cleared. Its words are not – `freq()` resolves its labels at print
-  time – so that table prints English headings over French numbers.
+  cleared. Its words are not: `freq()` resolves its labels at print
+  time, so that table prints English headings over French numbers.
 
 - output:
 
@@ -255,9 +255,9 @@ keeps the `na_values` / `na_range` declaration only with
 import.
 
 spicy honors the declaration by default (`user_na = TRUE`): declared
-missing values are excluded from every statistic exactly like `NA` –
-valid percentages, means, chi-squared tests, association measures,
-row-wise summaries, and group definitions – but they are not erased from
+missing values are excluded from every statistic exactly like `NA`
+(valid percentages, means, chi-squared tests, association measures,
+row-wise summaries, and group definitions), but they are not erased from
 display. `freq()` lists each observed declared value as its own row of
 the Missing block, with its value label;
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md),

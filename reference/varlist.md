@@ -89,7 +89,7 @@ vl(
   missing in `N_valid`, `NAs`, and `N_distinct` (all three columns share
   one missing definition). If `FALSE`, they count as valid. Either way,
   the declared codes remain listed in `Values` (with their value labels
-  when declared) – a codebook documents the full coding scheme. See the
+  when declared): a codebook documents the full coding scheme. See the
   "Declared missing values" section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
 
@@ -163,9 +163,9 @@ keeps the `na_values` / `na_range` declaration only with
 import.
 
 spicy honors the declaration by default (`user_na = TRUE`): declared
-missing values are excluded from every statistic exactly like `NA` –
-valid percentages, means, chi-squared tests, association measures,
-row-wise summaries, and group definitions – but they are not erased from
+missing values are excluded from every statistic exactly like `NA`
+(valid percentages, means, chi-squared tests, association measures,
+row-wise summaries, and group definitions), but they are not erased from
 display.
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) lists
 each observed declared value as its own row of the Missing block, with

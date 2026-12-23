@@ -15,7 +15,7 @@ arguments, the values the shared arguments take for it, and what it
 refuses.
 
 If a class is not listed: fit the model and call `table_regression(fit)`
-anyway – unsupported classes error with a clear message naming the
+anyway. Unsupported classes error with a clear message naming the
 supported set. Feature requests are welcome on the issue tracker.
 
 A class listed here does not cover the objects that inherit from it
@@ -41,7 +41,10 @@ fit, the `lme` and `gam` parts of a
 low-level
 [`mmrm::fit_mmrm()`](https://openpharma.github.io/mmrm/latest-tag/reference/fit_mmrm.html)
 fit and the other estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`,
-`pmg`) are refused by name too.
+`pmg`) are refused by name too. For some of them `fallback` builds the
+table from the output of broom or parameters: see *Classes without a
+table of their own* in
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
 ## Usage
 
@@ -213,17 +216,17 @@ regression) fit is refused.
 [`geepack::geeglm()`](https://rdrr.io/pkg/geepack/man/geeglm.html) fits
 are read on their own terms: the sandwich standard errors the fit
 computed (its `std.err =` option, clustered on its `id =`) are the
-displayed inference – GEE is robust by construction, so spicy's `HC*`
-and `CR*` tokens, the resamplers and `cluster` are refused with a
-pointer to the fit options. Coefficients are population-averaged
-(marginal) effects; the footer discloses the working correlation
-structure with its estimated alpha. Wald z inference; `exponentiate`
-follows the usual link gates (OR / IRR / RR). Default fit statistics
-report the cluster structure (n, `Groups (<id>)`, largest cluster); the
-quasi-likelihood information criteria `"qic"` / `"qicu"` (Pan 2001) and
-the `"scale"` (dispersion) parameter are opt-in – there is no
-likelihood, so AIC, pseudo-R-squared, `nested = TRUE`, and
-`standardized` are refused. See the [GEE regression
+displayed inference. GEE is robust by construction, so spicy's `HC*` and
+`CR*` tokens, the resamplers and `cluster` are refused with a pointer to
+the fit options. Coefficients are population-averaged (marginal)
+effects; the footer discloses the working correlation structure with its
+estimated alpha. Wald z inference; `exponentiate` follows the usual link
+gates (OR / IRR / RR). Default fit statistics report the cluster
+structure (n, `Groups (<id>)`, largest cluster); the quasi-likelihood
+information criteria `"qic"` / `"qicu"` (Pan 2001) and the `"scale"`
+(dispersion) parameter are opt-in. There is no likelihood, so AIC,
+pseudo-R-squared, `nested = TRUE`, and `standardized` are refused. See
+the [GEE regression
 tables](https://amaltawfik.github.io/spicy/articles/table-regression-gee.html)
 article, and the population-averaged section of the [Mixed-effects
 regression
@@ -660,7 +663,7 @@ table_regression_models()
 #> 14                                                                                                                                                                                                                                                                                                                                                                        nobs
 #> 15                                                                                                                                                                                                                                                                                                                                                 nobs, sigma (Gaussian), aic
 #> 16                                                                                                                                                                                                                                                                                                                                                                   nobs, aic
-#> 17                                                                                                                                                                                        fixed_effects (with fixed effects), nobs, theta (negative binomial), r2 (feols, not IV), within_r2 (feols with fixed effects, not IV), pseudo_r2_mcfadden (GLM family), aic (not IV)
+#> 17                                                                                                                               fixed_effects (with fixed effects), nobs, theta (negative binomial), r2 (feols, not IV), within_r2 (feols with fixed effects, not IV), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma), aic (not IV)
 #> 18                                                                                                                                                                fixed_effects (within), nobs, n_groups, r2 (pooling, fd or between, not IV), adj_r2 (pooling, fd or between, not IV), within_r2 (within, not IV), overall_r2 (random, not IV), icc (random, one-way, not IV)
 #> 19                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic
 #> 20                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic
@@ -709,7 +712,7 @@ table_regression_models()
 #> 14                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2, adj_r2, sigma
 #> 15                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik
 #> 16                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    nobs, aic, aicc, log_lik
-#> 17                                                                                                                                                                                                                                                                          nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (GLM family), theta (negative binomial), alpha (negative binomial), fixed_effects (with fixed effects), within_r2 (feols with fixed effects), n_groups (with fixed effects), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
+#> 17                                                                                                                                                                                                                 nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma), theta (negative binomial), alpha (negative binomial), fixed_effects (with fixed effects), within_r2 (feols with fixed effects), n_groups (with fixed effects), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik
 #> 18                                                                                                                                                                                                                                                                         nobs, r2 (not random, not IV), adj_r2 (pooling, fd or between, not IV), fixed_effects (within), within_r2 (within or random or between, not IV), between_r2 (within or random or between, unweighted), overall_r2 (within or random or between, unweighted), n_groups, icc (random, one-way), sigma
 #> 19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, deviance, log_lik
 #> 20                                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), alpha (negative binomial), r2_marginal, r2_conditional, n_groups, icc (binomial or Poisson family), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik

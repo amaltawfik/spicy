@@ -21,12 +21,12 @@ rather than a technical one.
 
 The rule fits on one line.
 
-- **Several outcomes across one grouping** —
+- **Several outcomes across one grouping**:
   `table_continuous(select = , by = )`. The classic Table 1: age, BMI
   and well-being compared between two arms.
-- **One outcome across one or several groupings** —
+- **One outcome across one or several groupings**:
   `table_outcome(outcome = , select = )`. The classic “correlates of”
-  table: who has a higher BMI — men or women, smokers or not, which
+  table: who has a higher BMI, men or women, smokers or not, which
   region?
 
 Both are legitimate with a single `select`. If you already know that
@@ -61,7 +61,7 @@ table_outcome(sochealth, outcome = bmi, select = c(sex, smoking))
 Four things to notice, because each is a decision:
 
 1.  **The title names the outcome.** The groupings are the rows, so a
-    title listing them would repeat the stub — and with six blocks there
+    title listing them would repeat the stub, and with six blocks there
     would be no title left.
 2.  **One stub column.** The block header carries the *variable*; its
     levels are indented underneath. Nothing else is a label column.
@@ -77,7 +77,7 @@ common denominator every block partitions.
 
 Under the default `drop_na = FALSE`, that statement is exact. Each block
 shows a `(Missing)` level for the rows whose grouping value is missing,
-so the block’s counts add up to the `Overall` count — whatever the
+so the block’s counts add up to the `Overall` count, whatever the
 grouping.
 
 ``` r
@@ -98,7 +98,7 @@ tapply(described$n, described$variable, sum)
 
 The outcome’s own missing values are removed **once, globally**, before
 any block, and the note says how many. That is the sentence that
-reconciles the `Overall` count with the raw data — 1188 here, not 1200.
+reconciles the `Overall` count with the raw data: 1188 here, not 1200.
 
 `drop_na = TRUE` removes each block’s missing-grouping rows instead of
 showing them. The blocks then no longer share a denominator, and the
@@ -138,7 +138,7 @@ reading error carried into every translation of the table.
 
 `show_columns` takes exactly the tokens
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
-takes, with the same meanings — `"m"`, `"sd"`, `"med"`, `"iqr"`,
+takes, with the same meanings: `"m"`, `"sd"`, `"med"`, `"iqr"`,
 `"med_iqr"`, `"q1"`, `"q3"`, `"min"`, `"max"`, `"ci"`, `"med_ci"`,
 `"n"`, `"weighted_n"`. See the *Choosing the statistics* section of
 [`?table_continuous`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
@@ -180,8 +180,8 @@ would name nothing here: there is one outcome.
 One consequence of that vocabulary is worth stating, because it is
 automatic. **The table tests what it shows.** A display carrying a
 median without a mean switches the default comparison to the rank-based
-family — the Wilcoxon rank-sum test with two levels, the Kruskal-Wallis
-test with three or more — so the table never tests a mean it does not
+family (the Wilcoxon rank-sum test with two levels, the Kruskal-Wallis
+test with three or more), so the table never tests a mean it does not
 print. The note above says so. An explicit `test =` is sovereign and
 warns instead.
 
@@ -251,7 +251,7 @@ or
 with covariates.
 
 Each block chooses its own test from its own level count. With
-`test = "welch"` — the default — a two-level block gets the Welch
+`test = "welch"` (the default), a two-level block gets the Welch
 *t*-test and a three-or-more-level block gets the Welch one-way ANOVA,
 which is why the note above names both. `effect_size = "auto"` follows
 the test the block actually ran: Hedges’s *g* beside a *t*-test, eta
@@ -396,7 +396,7 @@ table_outcome(
 Negation (`select = -c(x, y)`) is **not** recommended, and the reason is
 worth a paragraph. It sweeps in every remaining column, and a numeric
 one becomes a block with one *level* per distinct value, in ascending
-order — a single block sixty rows long, where a reader expects a handful
+order: a single block sixty rows long, where a reader expects a handful
 of categories. The comparison still runs, so the block is not empty; it
 is unreadable, which is worse, because it looks like an answer. A
 variable producing more than twenty levels raises a warning for that
@@ -416,15 +416,15 @@ and as the rows of a labelled variable read in
 
 The order of the blocks is the order you write, and the order of the
 levels inside a block is the variable’s own: a factor keeps its declared
-level order (empty levels included — a level nobody chose is information
+level order (empty levels included: a level nobody chose is information
 about the instrument), anything else is sorted, text in the C locale
 (capitals before lower case, the same on every machine), `FALSE` before
 `TRUE`, numbers and codes ascending, whatever the order of the rows.
 
 ## Weights
 
-Two conventions coexist, and `rescale` is the switch between them — the
-same choice [*Continuous summary
+Two conventions coexist, and `rescale` is the switch between them. It is
+the same choice [*Continuous summary
 tables*](https://amaltawfik.github.io/spicy/articles/table-continuous.md)
 sets out in full.
 
@@ -475,8 +475,8 @@ in the one place a reader cannot check. For a weighted comparison, use
 `table_continuous_lm(weights = )`.
 
 `weighted_n` shows the sum of weights beside the raw count, because the
-two answer different questions — how many people the estimate
-represents, and how many rows carried it.
+two answer different questions: how many people the estimate represents,
+and how many rows carried it.
 
 And `rescale` normalizes over the outcome’s whole surviving sample,
 once, never per level. A per-level rescale would destroy the relative
@@ -496,8 +496,8 @@ design*](https://amaltawfik.github.io/spicy/articles/survey-tables.md).
 
 Every cell is addressable by identity, so a number quoted in a sentence
 cannot drift from the number printed in the table. A level’s statistic
-needs its level; a **block’s** statistic — the *p*, the effect size, the
-test — has no level to name, and is addressed without one.
+needs its level; a **block’s** statistic (the *p*, the effect size, the
+test) has no level to name, and is addressed without one.
 
 ``` r
 
@@ -516,7 +516,7 @@ The last call is the most natural citation this table offers: a bare
 the outcome cites the marginal mean, from the `Overall` row.
 
 Patterns compose several cells into one fragment, and follow the same
-rule — every token must live on the same row:
+rule. Every token must live on the same row:
 
 ``` r
 
@@ -560,8 +560,8 @@ head(table_outcome(sochealth, bmi, select = sex, output = "long"), 4)
 #> 4          NA          NA
 ```
 
-`tidy()` returns the described rows — the marginal row and one row per
-(grouping x level) — and `glance()` returns one row per **block**,
+`tidy()` returns the described rows, the marginal row and one row per
+(grouping x level), and `glance()` returns one row per **block**,
 carrying that block’s own comparison:
 
 ``` r
@@ -601,15 +601,14 @@ present and `NA`. Index by name, never by position.
 builds the same shape. Where the two differ, each difference is a
 decision:
 
-- **the outcome is named** — in our title, on every engine; in gtsummary
+- **the outcome is named**: in our title, on every engine; in gtsummary
   the column header reads only the sample size (`N = 1,200` on this
   data) and the outcome appears nowhere;
-- **a marginal row** — we open on `Overall`, gtsummary has none;
-- **missing groupings are shown** — a `(Missing)` level, so the block
+- **a marginal row**: we open on `Overall`, gtsummary has none;
+- **missing groupings are shown**: a `(Missing)` level, so the block
   counts still add up; at its defaults gtsummary renders no such row;
-- **the comparison is on by default** — gtsummary adds it with
-  `add_p()`;
-- **the quartiles are R’s** — `med` / `q1` / `q3` equal
+- **the comparison is on by default**: gtsummary adds it with `add_p()`;
+- **the quartiles are R’s**: `med` / `q1` / `q3` equal
   [`stats::median()`](https://rdrr.io/r/stats/median.html) and
   [`stats::quantile()`](https://rdrr.io/r/stats/quantile.html) on the
   same vector (type 7, R’s default), while gtsummary computes type 2,
@@ -703,7 +702,7 @@ table_outcome(
 [TABLE]
 
 Descriptive statistics of wellbeing_score
-{#tinytable_uyrmvs77kxcustpa83zd .table .tinytable
+{#tinytable_p8ik4pxcpq2nv9lkqnz6 .table .tinytable
 style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 
@@ -711,7 +710,7 @@ quarto-disable-processing="true"}
 
 - [*Continuous summary
   tables*](https://amaltawfik.github.io/spicy/articles/table-continuous.md)
-  for the transposed shape — several outcomes across one grouping — and
+  for the transposed shape (several outcomes across one grouping) and
   for the statistic vocabulary in full.
 - [*Categorical summary
   tables*](https://amaltawfik.github.io/spicy/articles/table-categorical.md)

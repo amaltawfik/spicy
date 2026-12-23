@@ -37,8 +37,8 @@ somers_d(
 
   A single number strictly between 0 and 1 giving the confidence level
   (default `0.95`). Only used when `detail = TRUE`. Set to `NULL` to
-  omit the confidence interval. Any other value – including percentages
-  such as `95` – raises a classed error (`spicy_invalid_input`).
+  omit the confidence interval. Any other value (including percentages
+  such as `95`) raises a classed error (`spicy_invalid_input`).
 
 - digits:
 
@@ -63,13 +63,12 @@ the *geometric* mean of the same two quantities), although the two often
 agree to two decimals. It is computed via the equivalent closed form
 \\2(C - D)\\ divided by the sum of the two asymmetric denominators, so a
 table with exactly as many concordant as discordant pairs (e.g. an
-independence pattern) yields the well-defined value 0 – the
-harmonic-mean form is 0/0 there – as printed by SPSS / PSPP. The
-symmetric estimate is `NA` only when one of the asymmetric directions is
-itself undefined (with the same `spicy_undefined_stat` warning). No
-analytic SE / CI is reported for the symmetric form: its `se` is always
-`NA`, matching PSPP, which prints no ASE for it (DescTools offers no
-symmetric form at all).
+independence pattern) yields the well-defined value 0 (the harmonic-mean
+form is 0/0 there), as printed by SPSS / PSPP. The symmetric estimate is
+`NA` only when one of the asymmetric directions is itself undefined
+(with the same `spicy_undefined_stat` warning). No analytic SE / CI is
+reported for the symmetric form: its `se` is always `NA`, matching PSPP,
+which prints no ASE for it (DescTools offers no symmetric form at all).
 
 The default `direction = "row"` differs deliberately from
 [`lambda_gk()`](https://amaltawfik.github.io/spicy/reference/lambda_gk.md)

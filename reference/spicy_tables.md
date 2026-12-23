@@ -12,25 +12,25 @@ and horizontal paneling for tables wider than the console.
 
 ## User-facing entry points
 
-- [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) –
+- [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md):
   one-way frequency tables
 
-- [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
-  – two-way cross-tabulations
+- [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md):
+  two-way cross-tabulations
 
 - [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
-  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
-  – multi-variable summary tables
+  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md):
+  multi-variable summary tables
 
 ## Rendering primitives (internal API)
 
-- [`spicy_print_table()`](https://amaltawfik.github.io/spicy/reference/spicy_print_table.md)
-  – user-facing wrapper that adds title, note, table-type-aware
-  alignment defaults, and paneling.
+- [`spicy_print_table()`](https://amaltawfik.github.io/spicy/reference/spicy_print_table.md):
+  user-facing wrapper that adds title, note, table-type-aware alignment
+  defaults, and paneling.
 
-- [`build_ascii_table()`](https://amaltawfik.github.io/spicy/reference/build_ascii_table.md)
-  – the underlying string renderer.
+- [`build_ascii_table()`](https://amaltawfik.github.io/spicy/reference/build_ascii_table.md):
+  the underlying string renderer.
 
 ## See also
 

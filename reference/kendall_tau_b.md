@@ -25,8 +25,8 @@ kendall_tau_b(x, detail = FALSE, conf_level = 0.95, digits = 3L)
 
   A single number strictly between 0 and 1 giving the confidence level
   (default `0.95`). Only used when `detail = TRUE`. Set to `NULL` to
-  omit the confidence interval. Any other value – including percentages
-  such as `95` – raises a classed error (`spicy_invalid_input`).
+  omit the confidence interval. Any other value (including percentages
+  such as `95`) raises a classed error (`spicy_invalid_input`).
 
 - digits:
 

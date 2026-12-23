@@ -1,12 +1,12 @@
 # Column and fit-statistic tokens in table_regression()
 
-Two vector arguments – `show_columns` and `show_fit_stats` – accept
-named tokens that select **what** to display and in **what order**. All
-tokens are lowercase (snake_case for compound tokens). Group tokens
-(`"all_b"`, `"all_ame"`, ...) expand to a fixed vector of atomic tokens;
-see `show_columns` below.
+Two vector arguments (`show_columns` and `show_fit_stats`) accept named
+tokens that select **what** to display and in **what order**. All tokens
+are lowercase (snake_case for compound tokens). Group tokens (`"all_b"`,
+`"all_ame"`, ...) expand to a fixed vector of atomic tokens; see
+`show_columns` below.
 
-## `show_columns` – per-coefficient columns
+## `show_columns`: per-coefficient columns
 
 Each token = one displayed column.
 
@@ -33,13 +33,13 @@ Each token = one displayed column.
   `vcov = "CR2"`), under the header of `"df"` and with its rules: blank
   under a z test, refused when no AME of the table has a t test.
 
-- Partial effect sizes – `lm` only: `"partial_f2"`, `"partial_eta2"`,
+- Partial effect sizes (`lm` only): `"partial_f2"`, `"partial_eta2"`,
   `"partial_omega2"`, each with a paired `_ci` companion
   (`"partial_f2_ci"`, `"partial_eta2_ci"`, `"partial_omega2_ci"`).
 
-- Term-level test – `lm`, `glm`, `coxph`, `survreg`, `polr` and
-  mixed-effects models: `"partial_chi2"` and its twin `"partial_f"`, the
-  term-level test. By default (`partial_type = "II"`) each term is
+- Term-level test (`lm`, `glm`, `coxph`, `survreg`, `polr` and
+  mixed-effects models): `"partial_chi2"` and its twin `"partial_f"`,
+  the term-level test. By default (`partial_type = "II"`) each term is
   tested under the marginality-respecting hypothesis that excludes any
   higher-order interaction containing it (the `car::Anova(type = 2)`
   convention), so the value does not depend on the factor coding.
@@ -164,7 +164,7 @@ Each token = one displayed column.
   they form a family of their own over the regression tables that show
   the column.
 
-- Variance explained per fit – `lm` only: `"r2"`, `"adj_r2"`. Like
+- Variance explained per fit (`lm` only): `"r2"`, `"adj_r2"`. Like
   `"n"`, these are *per-fit* columns: they are populated by
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   screens, where each predictor block is its own model (its value on the
@@ -177,18 +177,18 @@ Each token = one displayed column.
   `coxph`, ...), where only competing pseudo-\\R^2\\ measures exist:
   name the one you want in `show_fit_stats`.
 
-- Sample columns: `"n"` – per-row n, headed "n", populated by
+- Sample columns: `"n"`, the per-row n, headed "n", populated by
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
   screens (each predictor block is its own fit); models without per-row
-  n data drop the column. `"n_events"` – outcome event counts as
+  n data drop the column. `"n_events"`, the outcome event counts as
   `events/total`, per factor level (reference row included) and model
   totals on continuous rows, computed on each model's own estimation
   sample (STROBE item 16's "data behind the measures of association";
   NEJM-style `no. of events/total no.`). Binary (binomial) outcomes and
-  right-censored `coxph` fits – other models raise
+  right-censored `coxph` fits only. Other models raise
   `spicy_invalid_input`.
 
-- Survival estimands – `coxph` and `survreg`: `"rmst"`, `"rmst_se"`,
+- Survival estimands (`coxph` and `survreg`): `"rmst"`, `"rmst_se"`,
   `"rmst_ci"`, `"rmst_p"` (restricted-mean- survival-time difference
   over `[0, tau]`) and `"risk_diff"`, `"risk_diff_se"`,
   `"risk_diff_ci"`, `"risk_diff_p"` (cumulative-incidence difference at
@@ -267,7 +267,7 @@ cites a statistic of a model: `inline(tbl, "aic", model = 2)`.
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
 refuses the token.
 
-## `show_fit_stats` – model-level rows below the coefficients
+## `show_fit_stats`: model-level rows below the coefficients
 
 - Counts: `"nobs"`, `"weighted_nobs"`, `"n_events"` (Cox models: number
   of events, reported alongside `n` per the field convention; blank for
@@ -310,18 +310,21 @@ refuses the token.
   [`estimatr::lm_robust()`](https://declaredesign.org/r/estimatr/reference/lm_robust.html),
   [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
   and `ivreg`, where an IV fit takes the residuals of its structural
-  equation. For glm and the GLM-like `fixest` fits, it is the square
-  root of the dispersion (so a gaussian glm reads as lm), and 1 when the
-  family fixes it (binomial, Poisson). For `survreg`, it is the scale
-  \\\sigma\\ of \\\log T = X'\beta + \sigma W\\ for the distributions
-  fitted on \\\log T\\ (the standard deviation of \\\log T\\ for the
-  log-normal), and of \\T = X'\beta + \sigma W\\ for those that model
-  \\T\\ itself (gaussian, logistic, extreme value, t), blank when strata
-  give one scale per stratum. For `glmmTMB`, it is the same square root
-  for the gaussian, Gamma and Tweedie families, and the fixed 1 of
-  Poisson and binomial. It is blank for the negative-binomial and beta
-  fits below, whose dispersion has its own row, and for the other
-  `glmmTMB` families, whose
+  equation. Under weights, it is the residual standard deviation of an
+  observation of weight 1, as in
+  [`summary()`](https://rdrr.io/r/base/summary.html), and it changes
+  with the scale of the weights. For glm and the GLM-like `fixest` fits,
+  it is the square root of the dispersion (so a gaussian glm reads as
+  lm), and 1 when the family fixes it (binomial, Poisson). For
+  `survreg`, it is the scale \\\sigma\\ of \\\log T = X'\beta + \sigma
+  W\\ for the distributions fitted on \\\log T\\ (the standard deviation
+  of \\\log T\\ for the log-normal), and of \\T = X'\beta + \sigma W\\
+  for those that model \\T\\ itself (gaussian, logistic, extreme value,
+  t), blank when strata give one scale per stratum. For `glmmTMB`, it is
+  the same square root for the gaussian, Gamma and Tweedie families, and
+  the fixed 1 of Poisson and binomial. It is blank for the
+  negative-binomial and beta fits below, whose dispersion has its own
+  row, and for the other `glmmTMB` families, whose
   [`sigma()`](https://rdrr.io/r/stats/sigma.html) is a family-specific
   parameter. For [`mgcv::gam`](https://rdrr.io/pkg/mgcv/man/gam.html)
   and `bam`, a glm family follows the glm rule; an extended family shows
@@ -352,7 +355,7 @@ refuses the token.
   design-based AIC of Lumley & Scott (2015). Blank for other classes.
 
 - Bayesian fits only: `"r2_bayes"` (posterior-median Bayesian \\R^2\\,
-  Gelman et al. 2019 – in the all-Bayesian default), `"elpd_loo"` and
+  Gelman et al. 2019, in the all-Bayesian default), `"elpd_loo"` and
   `"looic"` (PSIS-LOO expected log predictive density and its
   deviance-scale twin, Vehtari et al. 2017; opt-in, a few seconds per
   model; the footer discloses the elpd standard error), and `"waic"`
@@ -412,33 +415,33 @@ refuses the token.
   `dispformula`, `Dispersion` for the other `glmmTMB` families.
 
 - GEE ([`geepack::geeglm`](https://rdrr.io/pkg/geepack/man/geeglm.html)
-  only): `"qic"` and `"qicu"` – the quasi-likelihood information
-  criteria (Pan 2001; QIC for working-correlation choice, QICu for
-  covariate choice) via
+  only): `"qic"` and `"qicu"`, the quasi-likelihood information criteria
+  (Pan 2001; QIC for working-correlation choice, QICu for covariate
+  choice) via
   [`geepack::QIC()`](https://rdrr.io/pkg/geepack/man/QIC.html), computed
   only when requested (QIC silently refits the independence working
-  model); `"scale"` – the estimated scale (dispersion) parameter, shown
+  model); `"scale"`, the estimated scale (dispersion) parameter, shown
   only when the fit estimated it (blank under `scale.fix = TRUE`,
-  matching geepack's own summary); `"max_cluster_size"` – the largest
+  matching geepack's own summary); `"max_cluster_size"`, the largest
   cluster in the estimation sample (on by default with `"n_groups"`,
   which renders the `Groups (<id>)` cluster count). Cluster statistics
   count the clusters geepack itself used (`geese$clusz`, consecutive
   runs of `id =` values), so they always describe the displayed sandwich
   inference. Refused when no model in the table is a geeglm fit; the
   likelihood-based tokens (`"aic"`, pseudo-\\R^2\\, ...) are refused in
-  return for all-GEE tables – quasi-likelihood has no likelihood.
+  return for all-GEE tables: quasi-likelihood has no likelihood.
 
 - Absorbed fixed effects (`fixest` fits, and `estimatr` fits built with
   `fixed_effects =`): `"fixed_effects"` renders a `Fixed effects:` block
-  at the top of the fit statistics – one Yes / No row per absorbed
-  factor (the `etable` / `esttab` convention), blank cells for models
-  without the concept in mixed tables – and is on by default for both.
+  at the top of the fit statistics, one Yes / No row per absorbed factor
+  (the `etable` / `esttab` convention) and blank cells for models
+  without the concept in mixed tables, and is on by default for both.
   Varying-slope-only factors (`Origin[[x]]`) absorb no intercept: they
   read No when another model absorbs that factor, and contribute no row
   otherwise. `"within_r2"` is the FE-partialed within R-squared (a
-  default for `feols`, except an IV one; opt-in for `estimatr`;
-  GLM-family fixest fits report fixest's McFadden `pr2` instead). Both
-  tokens are refused when no model in the table absorbs fixed effects,
+  default for `feols`, except an IV one; opt-in for `estimatr`; a fixest
+  GLM reports McFadden's or the deviance R-squared instead). Both tokens
+  are refused when no model in the table absorbs fixed effects,
   `"within_r2"` except beside a panel model.
 
 - Panel models (`plm`): `"within_r2"`, `"between_r2"` and `"overall_r2"`
@@ -622,13 +625,15 @@ lists are the columns `fit_stats_default` and `fit_stats` of
 
 - `fixest`. Default: `"fixed_effects"` (with fixed effects), `"nobs"`,
   `"theta"` (negative binomial), `"r2"` (feols, not IV), `"within_r2"`
-  (feols with fixed effects, not IV), `"pseudo_r2_mcfadden"` (GLM
-  family), `"aic"` (not IV). Available: `"nobs"`, `"r2"` (feols),
-  `"adj_r2"` (feols), `"pseudo_r2_mcfadden"` (GLM family), `"theta"`
-  (negative binomial), `"alpha"` (negative binomial), `"fixed_effects"`
-  (with fixed effects), `"within_r2"` (feols with fixed effects),
-  `"n_groups"` (with fixed effects), `"sigma"` (not negative binomial),
-  `"aic"`, `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
+  (feols with fixed effects, not IV), `"pseudo_r2_mcfadden"` (binomial,
+  Poisson, negative binomial), `"r2_deviance"` (Gaussian, Gamma),
+  `"aic"` (not IV). Available: `"nobs"`, `"r2"` (feols), `"adj_r2"`
+  (feols), `"pseudo_r2_mcfadden"` (binomial, Poisson, negative
+  binomial), `"r2_deviance"` (Gaussian, Gamma), `"theta"` (negative
+  binomial), `"alpha"` (negative binomial), `"fixed_effects"` (with
+  fixed effects), `"within_r2"` (feols with fixed effects), `"n_groups"`
+  (with fixed effects), `"sigma"` (not negative binomial), `"aic"`,
+  `"aicc"`, `"bic"`, `"deviance"`, `"log_lik"`.
 
 - `plm`. Default: `"fixed_effects"` (within), `"nobs"`, `"n_groups"`,
   `"r2"` (pooling, fd or between, not IV), `"adj_r2"` (pooling, fd or

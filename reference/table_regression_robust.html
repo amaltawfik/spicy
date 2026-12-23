@@ -300,12 +300,16 @@ twin with the fixed effects as dummies; see
 after <code>n</code>, and a Gaussian <code><a href="https://rdrr.io/pkg/AER/man/tobit.html" class="external-link">AER::tobit</a></code> fit its scale <code>"sigma"</code>.</p><ul><li><p><code>"fixed_effects"</code>: the <code>Fixed effects:</code> block, on by default.</p></li>
 <li><p><code>"within_r2"</code>: the R-squared of the model with the fixed effects
 partialed out, a default for <code>feols</code> except an IV one, on request
-for <code>estimatr</code>. GLM-family <code>fixest</code> fits report McFadden's
-R-squared instead, fixest's <code>pr2</code>. A Poisson, binomial or negative
+for <code>estimatr</code>. A <code>fixest</code> GLM reports the R-squared of the same
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> instead: the deviance R-squared (<code>"r2_deviance"</code>) for a
+Gaussian, Gamma, inverse Gaussian or Tweedie family, McFadden's,
+fixest's <code>pr2</code>, for a Poisson, binomial or negative binomial one. A
+quasi family has none by default. A Poisson, binomial or negative
 binomial fit with weights or an offset shows the value of the same
 <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> or <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> model, whose null model keeps the
-weights and the offset: fixest's own null model does not. A fit of
-this kind made with <code>lean = TRUE</code> has no value.</p></li>
+weights and the offset: fixest's own null model does not. A fit
+made with <code>lean = TRUE</code> has no fitted values: it has no deviance
+R-squared, and no McFadden's with weights or an offset.</p></li>
 <li><p><code>"n_groups"</code>: one <code>Groups (&lt;factor&gt;)</code> row per absorbed factor, on
 request.</p></li>
 </ul><p>Named in the call, <code>"fixed_effects"</code>, <code>"within_r2"</code> and <code>"n_groups"</code>

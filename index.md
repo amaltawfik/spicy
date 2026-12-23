@@ -9,7 +9,7 @@ survey data workflows.
 
 Every summary and regression table prints as readable text in the
 console and exports to gt, tinytable, flextable, Excel, Word, or the
-clipboard, following rigorous reporting conventions – APA by default,
+clipboard, following rigorous reporting conventions: APA by default,
 with named journal styles. Around the tables, spicy provides the
 survey-data tools that feed them: variable inspection, codebooks, label
 extraction, and row-wise summaries.
@@ -47,7 +47,7 @@ extraction, and row-wise summaries.
   [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md):
   one continuous outcome described across several groupings, one block
   of rows per grouping variable, a group comparison per block, and a
-  marginal `Overall` row – the transpose of
+  marginal `Overall` row. It is the transpose of
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
   with the same statistic vocabulary and output engines.
 - **Design-based summary tables** with
@@ -58,8 +58,8 @@ extraction, and row-wise summaries.
   [`survey::svydesign`](https://rdrr.io/pkg/survey/man/svydesign.html)
   object: estimates, SEs and CIs from the `survey` package (Taylor
   linearization or replicate weights), design degrees of freedom,
-  observed and weighted counts – the design twins of the two families
-  above, with the same statistic vocabulary and output engines.
+  observed and weighted counts. They are the design twins of the two
+  families above, with the same statistic vocabulary and output engines.
   [`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md)
   is the design twin of
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md):
@@ -138,7 +138,7 @@ extraction, and row-wise summaries.
   with explicit control over missing values.
 
 Works with `labelled`, `factor`, `ordered`, `Date`, `POSIXct`, and other
-common variable types – and honors **declared missing values** (haven’s
+common variable types and honors **declared missing values** (haven’s
 `na_values`/`na_range`, tagged NAs) across the descriptive functions,
 with disclosure notes and a `user_na` escape hatch. For a full
 introduction, see [Getting started with
@@ -148,9 +148,9 @@ spicy](https://amaltawfik.github.io/spicy/articles/spicy.html).
 
 - **One table, every output, verified.** The console rendering and the
   gt, tinytable, flextable, Word, Excel, and clipboard outputs are kept
-  cell-for-cell identical by dedicated parity test batteries –
-  significance stars, `events/total` counts, reference rows, block
-  structure, captions, and disclosure notes included. What you publish
+  cell-for-cell identical by dedicated parity test batteries
+  (significance stars, `events/total` counts, reference rows, block
+  structure, captions, and disclosure notes included). What you publish
   is what you saw.
 - **Numbers validated against reference implementations.** Estimates,
   standard errors, and association measures are pinned, to the digit,
@@ -165,12 +165,12 @@ spicy](https://amaltawfik.github.io/spicy/articles/spicy.html).
   multiple-comparison families.
 - **A typed, versioned table contract.**
   [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
-  returns the complete typed view of a regression or summary table –
-  values, precisions, significance markers, row roles – with an explicit
-  contract version, so custom renderers and downstream pipelines can
-  detect changes instead of silently mis-reading them.
+  returns the complete typed view of a regression or summary table
+  (values, precisions, significance markers, row roles), with an
+  explicit contract version, so custom renderers and downstream
+  pipelines can detect changes instead of silently mis-reading them.
 - **Hard errors over silent guesses.** Requests a model class cannot
-  honor are refused with a classed, actionable error – never rendered as
+  honor are refused with a classed, actionable error, never rendered as
   an empty column or a silently substituted statistic.
 
 ## Supported models
@@ -202,9 +202,9 @@ components. Robust variance requests use each class’s field-standard
 backend and are refused with a clear message when no valid backend
 exists.
 
-The full capability map – each family’s marginal-effects estimand,
+The full capability map (each family’s marginal-effects estimand,
 `exponentiate` semantics, robust-variance backends and
-standardized-coefficient support – is the [Supported
+standardized-coefficient support) is the [Supported
 models](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.html)
 article;
 [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md)
@@ -563,9 +563,9 @@ table_regression(fit)
 
 Regression tables cover 48 model classes with the conventions of each
 family. A mixed-effects fit, for example, reports its random effects as
-rows (SD, correlation, residual – each with SE and CI), the ICC and
-group sizes as fit statistics, and the likelihood-ratio test of the
-random part with the boundary-correct chi-bar-squared p-value:
+rows (SD, correlation, residual, each with SE and CI), the ICC and group
+sizes as fit statistics, and the likelihood-ratio test of the random
+part with the boundary-correct chi-bar-squared p-value:
 
 ``` r
 
@@ -799,8 +799,8 @@ Key reference pages:
 [`mean_n()`](https://amaltawfik.github.io/spicy/reference/mean_n.html),
 [`sum_n()`](https://amaltawfik.github.io/spicy/reference/sum_n.html),
 and
-[`count_n()`](https://amaltawfik.github.io/spicy/reference/count_n.html)
-– see the [full function
+[`count_n()`](https://amaltawfik.github.io/spicy/reference/count_n.html).
+See the [full function
 index](https://amaltawfik.github.io/spicy/reference/index.html) for
 everything else.
 

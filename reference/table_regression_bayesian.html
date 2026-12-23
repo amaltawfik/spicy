@@ -241,7 +241,9 @@ is recomputed on the exponentiated draws.</p>
 
 
 <ul><li><p><code>"r2_bayes"</code>: the posterior-median Bayesian R-squared (Gelman et
-al. 2019), shown by default with <code>n</code>.</p></li>
+al. 2019), shown by default with <code>n</code>. For a grouped binomial fit it
+is that of the 0/1 trials, not that of the numbers of successes,
+which <code><a href="https://mc-stan.org/rstantools/reference/bayes_R2.html" class="external-link">rstanarm::bayes_R2()</a></code> and <code><a href="https://mc-stan.org/rstantools/reference/bayes_R2.html" class="external-link">brms::bayes_R2()</a></code> return.</p></li>
 <li><p><code>"elpd_loo"</code> and <code>"looic"</code>: the PSIS-LOO expected log
 predictive density and its deviance-scale twin (Vehtari et al.
 2017), on request, a few seconds per model. The note gives the

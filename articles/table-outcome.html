@@ -24,9 +24,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="One outcome across several groupings">
-<meta name="description" content="Build the transposed summary table in R with table_outcome(): one continuous outcome described across the levels of several categorical variables, one block of rows per variable, a group comparison per block, and a marginal Overall row — with the same statistic vocabulary and the same output engines as table_continuous().
+<meta name="description" content="Build the transposed summary table in R with table_outcome(): one continuous outcome described across the levels of several categorical variables, one block of rows per variable, a group comparison per block, and a marginal Overall row. The statistics and the output engines are those of table_continuous().
 ">
-<meta property="og:description" content="Build the transposed summary table in R with table_outcome(): one continuous outcome described across the levels of several categorical variables, one block of rows per variable, a group comparison per block, and a marginal Overall row — with the same statistic vocabulary and the same output engines as table_continuous().
+<meta property="og:description" content="Build the transposed summary table in R with table_outcome(): one continuous outcome described across the levels of several categorical variables, one block of rows per variable, a group comparison per block, and a marginal Overall row. The statistics and the output engines are those of table_continuous().
 ">
 <meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg">
 </head>
@@ -135,13 +135,13 @@ technical one.</p>
 <p>The rule fits on one line.</p>
 <ul>
 <li>
-<strong>Several outcomes across one grouping</strong> —
+<strong>Several outcomes across one grouping</strong>:
 <code>table_continuous(select = , by = )</code>. The classic Table 1:
 age, BMI and well-being compared between two arms.</li>
 <li>
-<strong>One outcome across one or several groupings</strong> —
+<strong>One outcome across one or several groupings</strong>:
 <code>table_outcome(outcome = , select = )</code>. The classic
-“correlates of” table: who has a higher BMI — men or women, smokers or
+“correlates of” table: who has a higher BMI, men or women, smokers or
 not, which region?</li>
 </ul>
 <p>Both are legitimate with a single <code>select</code>. If you already
@@ -176,8 +176,8 @@ changes.</p>
 <ol style="list-style-type: decimal">
 <li>
 <strong>The title names the outcome.</strong> The groupings are the
-rows, so a title listing them would repeat the stub — and with six
-blocks there would be no title left.</li>
+rows, so a title listing them would repeat the stub, and with six blocks
+there would be no title left.</li>
 <li>
 <strong>One stub column.</strong> The block header carries the
 <em>variable</em>; its levels are indented underneath. Nothing else is a
@@ -198,7 +198,7 @@ together: it is the common denominator every block partitions.</p>
 <p>Under the default <code>drop_na = FALSE</code>, that statement is
 exact. Each block shows a <code>(Missing)</code> level for the rows
 whose grouping value is missing, so the block’s counts add up to the
-<code>Overall</code> count — whatever the grouping.</p>
+<code>Overall</code> count, whatever the grouping.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_outcome.html">table_outcome</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">bmi</span>, select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sex</span>, <span class="va">smoking</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">raw</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span></span>
@@ -215,7 +215,7 @@ whose grouping value is missing, so the block’s counts add up to the
 <p>The outcome’s own missing values are removed <strong>once,
 globally</strong>, before any block, and the note says how many. That is
 the sentence that reconciles the <code>Overall</code> count with the raw
-data — 1188 here, not 1200.</p>
+data: 1188 here, not 1200.</p>
 <p><code>drop_na = TRUE</code> removes each block’s missing-grouping
 rows instead of showing them. The blocks then no longer share a
 denominator, and the note reports the loss per variable:</p>
@@ -252,7 +252,7 @@ reading error carried into every translation of the table.</p>
 <h2 id="choosing-the-statistics">Choosing the statistics<a class="anchor" aria-label="anchor" href="#choosing-the-statistics"></a>
 </h2>
 <p><code>show_columns</code> takes exactly the tokens
-<code><a href="../reference/table_continuous.html">table_continuous()</a></code> takes, with the same meanings —
+<code><a href="../reference/table_continuous.html">table_continuous()</a></code> takes, with the same meanings:
 <code>"m"</code>, <code>"sd"</code>, <code>"med"</code>,
 <code>"iqr"</code>, <code>"med_iqr"</code>, <code>"q1"</code>,
 <code>"q3"</code>, <code>"min"</code>, <code>"max"</code>,
@@ -290,8 +290,8 @@ is one outcome.</p>
 <p>One consequence of that vocabulary is worth stating, because it is
 automatic. <strong>The table tests what it shows.</strong> A display
 carrying a median without a mean switches the default comparison to the
-rank-based family — the Wilcoxon rank-sum test with two levels, the
-Kruskal-Wallis test with three or more — so the table never tests a mean
+rank-based family (the Wilcoxon rank-sum test with two levels, the
+Kruskal-Wallis test with three or more), so the table never tests a mean
 it does not print. The note above says so. An explicit
 <code>test =</code> is sovereign and warns instead.</p>
 </div>
@@ -355,7 +355,7 @@ the question is “does this hold when the others are accounted for”, the
 table you want is <code><a href="../reference/table_regression.html">table_regression()</a></code>, or
 <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code> with covariates.</p>
 <p>Each block chooses its own test from its own level count. With
-<code>test = "welch"</code> — the default — a two-level block gets the
+<code>test = "welch"</code> (the default), a two-level block gets the
 Welch <em>t</em>-test and a three-or-more-level block gets the Welch
 one-way ANOVA, which is why the note above names both.
 <code>effect_size = "auto"</code> follows the test the block actually
@@ -494,7 +494,7 @@ forms are an explicit enumeration or <code>where(is.factor)</code>:</p>
 <p>Negation (<code>select = -c(x, y)</code>) is <strong>not</strong>
 recommended, and the reason is worth a paragraph. It sweeps in every
 remaining column, and a numeric one becomes a block with one
-<em>level</em> per distinct value, in ascending order — a single block
+<em>level</em> per distinct value, in ascending order: a single block
 sixty rows long, where a reader expects a handful of categories. The
 comparison still runs, so the block is not empty; it is unreadable,
 which is worse, because it looks like an answer. A variable producing
@@ -511,7 +511,7 @@ code otherwise, as a labelled <code>by</code> names its groups in
 read in <code><a href="../reference/table_categorical.html">table_categorical()</a></code>.</p>
 <p>The order of the blocks is the order you write, and the order of the
 levels inside a block is the variable’s own: a factor keeps its declared
-level order (empty levels included — a level nobody chose is information
+level order (empty levels included: a level nobody chose is information
 about the instrument), anything else is sorted, text in the C locale
 (capitals before lower case, the same on every machine),
 <code>FALSE</code> before <code>TRUE</code>, numbers and codes
@@ -521,7 +521,7 @@ ascending, whatever the order of the rows.</p>
 <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a>
 </h2>
 <p>Two conventions coexist, and <code>rescale</code> is the switch
-between them — the same choice <a href="table-continuous.html"><em>Continuous summary tables</em></a> sets
+between them. It is the same choice <a href="table-continuous.html"><em>Continuous summary tables</em></a> sets
 out in full.</p>
 <p>Without <code>rescale</code>, weights are read as
 <strong>frequencies</strong>: all weights 1 reproduces the unweighted
@@ -564,7 +564,7 @@ descriptives would be silently wrong in the one place a reader cannot
 check. For a weighted comparison, use
 <code>table_continuous_lm(weights = )</code>.</p>
 <p><code>weighted_n</code> shows the sum of weights beside the raw
-count, because the two answer different questions — how many people the
+count, because the two answer different questions: how many people the
 estimate represents, and how many rows carried it.</p>
 <p>And <code>rescale</code> normalizes over the outcome’s whole
 surviving sample, once, never per level. A per-level rescale would
@@ -584,8 +584,8 @@ design</em></a>.</p>
 </h2>
 <p>Every cell is addressable by identity, so a number quoted in a
 sentence cannot drift from the number printed in the table. A level’s
-statistic needs its level; a <strong>block’s</strong> statistic — the
-<em>p</em>, the effect size, the test — has no level to name, and is
+statistic needs its level; a <strong>block’s</strong> statistic (the
+<em>p</em>, the effect size, the test) has no level to name, and is
 addressed without one.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tbl</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_outcome.html">table_outcome</a></span><span class="op">(</span><span class="va">sochealth</span>, <span class="va">bmi</span>, select <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">sex</span>, <span class="va">smoking</span><span class="op">)</span><span class="op">)</span></span>
@@ -600,7 +600,7 @@ addressed without one.</p>
 <code><a href="../reference/inline.html">inline()</a></code> on the outcome cites the marginal mean, from the
 <code>Overall</code> row.</p>
 <p>Patterns compose several cells into one fragment, and follow the same
-rule — every token must live on the same row:</p>
+rule. Every token must live on the same row:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/inline.html">inline</a></span><span class="op">(</span><span class="va">tbl</span>, <span class="va">sex</span>, <span class="st">"Female"</span>, <span class="st">"{m} ({ci_label} {ci})"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "25.69 (95% CI [25.39, 25.98])"</span></span>
@@ -639,8 +639,8 @@ columns.</p>
 <span><span class="co">#&gt; 2          NA          NA</span></span>
 <span><span class="co">#&gt; 3          NA          NA</span></span>
 <span><span class="co">#&gt; 4          NA          NA</span></span></code></pre></div>
-<p><code>tidy()</code> returns the described rows — the marginal row and
-one row per (grouping x level) — and <code>glance()</code> returns one
+<p><code>tidy()</code> returns the described rows, the marginal row and
+one row per (grouping x level), and <code>glance()</code> returns one
 row per <strong>block</strong>, carrying that block’s own
 comparison:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -680,22 +680,22 @@ builds the same shape. Where the two differ, each difference is a
 decision:</p>
 <ul>
 <li>
-<strong>the outcome is named</strong> — in our title, on every
+<strong>the outcome is named</strong>: in our title, on every
 engine; in gtsummary the column header reads only the sample size
 (<code>N = 1,200</code> on this data) and the outcome appears
 nowhere;</li>
 <li>
-<strong>a marginal row</strong> — we open on <code>Overall</code>,
+<strong>a marginal row</strong>: we open on <code>Overall</code>,
 gtsummary has none;</li>
 <li>
-<strong>missing groupings are shown</strong> — a
+<strong>missing groupings are shown</strong>: a
 <code>(Missing)</code> level, so the block counts still add up; at its
 defaults gtsummary renders no such row;</li>
 <li>
-<strong>the comparison is on by default</strong> — gtsummary adds it
+<strong>the comparison is on by default</strong>: gtsummary adds it
 with <code>add_p()</code>;</li>
 <li>
-<strong>the quartiles are R’s</strong> — <code>med</code> /
+<strong>the quartiles are R’s</strong>: <code>med</code> /
 <code>q1</code> / <code>q3</code> equal <code><a href="https://rdrr.io/r/stats/median.html" class="external-link">stats::median()</a></code> and
 <code><a href="https://rdrr.io/r/stats/quantile.html" class="external-link">stats::quantile()</a></code> on the same vector (type 7, R’s default),
 while gtsummary computes type 2, the averaged-order-statistic definition
@@ -767,23 +767,23 @@ does elsewhere in the family:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmp8lOAIZ-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmp8lOAIZ-1 table {
+<div id="spicy-gt-RtmptJFMoh-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmptJFMoh-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 thead, #spicy-gt-Rtmp8lOAIZ-1 tbody, #spicy-gt-Rtmp8lOAIZ-1 tfoot, #spicy-gt-Rtmp8lOAIZ-1 tr, #spicy-gt-Rtmp8lOAIZ-1 td, #spicy-gt-Rtmp8lOAIZ-1 th {
+#spicy-gt-RtmptJFMoh-1 thead, #spicy-gt-RtmptJFMoh-1 tbody, #spicy-gt-RtmptJFMoh-1 tfoot, #spicy-gt-RtmptJFMoh-1 tr, #spicy-gt-RtmptJFMoh-1 td, #spicy-gt-RtmptJFMoh-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 p {
+#spicy-gt-RtmptJFMoh-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_table {
+#spicy-gt-RtmptJFMoh-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -809,12 +809,12 @@ does elsewhere in the family:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_caption {
+#spicy-gt-RtmptJFMoh-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_title {
+#spicy-gt-RtmptJFMoh-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -826,7 +826,7 @@ does elsewhere in the family:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_subtitle {
+#spicy-gt-RtmptJFMoh-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -838,7 +838,7 @@ does elsewhere in the family:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_heading {
+#spicy-gt-RtmptJFMoh-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -850,13 +850,13 @@ does elsewhere in the family:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_bottom_border {
+#spicy-gt-RtmptJFMoh-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_col_headings {
+#spicy-gt-RtmptJFMoh-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -871,7 +871,7 @@ does elsewhere in the family:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_col_heading {
+#spicy-gt-RtmptJFMoh-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -891,7 +891,7 @@ does elsewhere in the family:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_column_spanner_outer {
+#spicy-gt-RtmptJFMoh-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -903,15 +903,15 @@ does elsewhere in the family:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmptJFMoh-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmptJFMoh-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_column_spanner {
+#spicy-gt-RtmptJFMoh-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -923,11 +923,11 @@ does elsewhere in the family:</p>
   width: 100%;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_spanner_row {
+#spicy-gt-RtmptJFMoh-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_group_heading {
+#spicy-gt-RtmptJFMoh-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -953,7 +953,7 @@ does elsewhere in the family:</p>
   text-align: left;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_empty_group_heading {
+#spicy-gt-RtmptJFMoh-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -968,15 +968,15 @@ does elsewhere in the family:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_from_md > :first-child {
+#spicy-gt-RtmptJFMoh-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_from_md > :last-child {
+#spicy-gt-RtmptJFMoh-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_row {
+#spicy-gt-RtmptJFMoh-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -995,7 +995,7 @@ does elsewhere in the family:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_stub {
+#spicy-gt-RtmptJFMoh-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1008,7 +1008,7 @@ does elsewhere in the family:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_stub_row_group {
+#spicy-gt-RtmptJFMoh-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1022,15 +1022,15 @@ does elsewhere in the family:</p>
   vertical-align: top;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_row_group_first td {
+#spicy-gt-RtmptJFMoh-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_row_group_first th {
+#spicy-gt-RtmptJFMoh-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_summary_row {
+#spicy-gt-RtmptJFMoh-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1040,16 +1040,16 @@ does elsewhere in the family:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_first_summary_row {
+#spicy-gt-RtmptJFMoh-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmptJFMoh-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_last_summary_row {
+#spicy-gt-RtmptJFMoh-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1059,7 +1059,7 @@ does elsewhere in the family:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_grand_summary_row {
+#spicy-gt-RtmptJFMoh-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1069,7 +1069,7 @@ does elsewhere in the family:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmptJFMoh-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1079,7 +1079,7 @@ does elsewhere in the family:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmptJFMoh-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1089,11 +1089,11 @@ does elsewhere in the family:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_striped {
+#spicy-gt-RtmptJFMoh-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_table_body {
+#spicy-gt-RtmptJFMoh-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1102,7 +1102,7 @@ does elsewhere in the family:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_footnotes {
+#spicy-gt-RtmptJFMoh-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1116,7 +1116,7 @@ does elsewhere in the family:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_footnote {
+#spicy-gt-RtmptJFMoh-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1125,7 +1125,7 @@ does elsewhere in the family:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_sourcenotes {
+#spicy-gt-RtmptJFMoh-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1139,7 +1139,7 @@ does elsewhere in the family:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_sourcenote {
+#spicy-gt-RtmptJFMoh-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1147,112 +1147,112 @@ does elsewhere in the family:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_left {
+#spicy-gt-RtmptJFMoh-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_center {
+#spicy-gt-RtmptJFMoh-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_right {
+#spicy-gt-RtmptJFMoh-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_font_normal {
+#spicy-gt-RtmptJFMoh-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_font_bold {
+#spicy-gt-RtmptJFMoh-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_font_italic {
+#spicy-gt-RtmptJFMoh-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_super {
+#spicy-gt-RtmptJFMoh-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_footnote_marks {
+#spicy-gt-RtmptJFMoh-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_asterisk {
+#spicy-gt-RtmptJFMoh-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_indent_1 {
+#spicy-gt-RtmptJFMoh-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_indent_2 {
+#spicy-gt-RtmptJFMoh-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_indent_3 {
+#spicy-gt-RtmptJFMoh-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_indent_4 {
+#spicy-gt-RtmptJFMoh-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_indent_5 {
+#spicy-gt-RtmptJFMoh-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .katex-display {
+#spicy-gt-RtmptJFMoh-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmptJFMoh-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_sourcenote {
+#spicy-gt-RtmptJFMoh-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_sourcenote {
+#spicy-gt-RtmptJFMoh-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmptJFMoh-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmptJFMoh-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp8lOAIZ-1 .gt_spanner_row {
+#spicy-gt-RtmptJFMoh-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmptJFMoh-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_col_heading {
+#spicy-gt-RtmptJFMoh-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmptJFMoh-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_column_spanner {
+#spicy-gt-RtmptJFMoh-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmptJFMoh-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1261,12 +1261,12 @@ does elsewhere in the family:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmptJFMoh-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmp8lOAIZ-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmptJFMoh-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1451,25 +1451,25 @@ does elsewhere in the family:</p>
     <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_uyrmvs77kxcustpa83zd");
+        window.TinyTableRules.tables.add("tinytable_p8ik4pxcpq2nv9lkqnz6");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_1, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_uyrmvs77kxcustpa83zd td.tt-s2, #tinytable_uyrmvs77kxcustpa83zd th.tt-s2 { position: relative; text-align: center }
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_3, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_4, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_5, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_6, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_uyrmvs77kxcustpa83zd td.tt-s7, #tinytable_uyrmvs77kxcustpa83zd th.tt-s7 { position: relative; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_uyrmvs77kxcustpa83zd td.tt-s8, #tinytable_uyrmvs77kxcustpa83zd th.tt-s8 { position: relative; text-align: left }
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_9, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_uyrmvs77kxcustpa83zd td.tinytable_css_10, #tinytable_uyrmvs77kxcustpa83zd th.tinytable_css_10 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_1, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tt-s2, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tt-s2 { position: relative; text-align: center }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_3, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_4, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_5, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_6, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tt-s7, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tt-s7 { position: relative; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tt-s8, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tt-s8 { position: relative; text-align: left }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_9, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_p8ik4pxcpq2nv9lkqnz6 td.tinytable_css_10, #tinytable_p8ik4pxcpq2nv9lkqnz6 th.tinytable_css_10 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
-<style>.reveal #tinytable_uyrmvs77kxcustpa83zd { font-size: 16px; }</style>
+<style>.reveal #tinytable_p8ik4pxcpq2nv9lkqnz6 { font-size: 16px; }</style>
 <div class="container" style="overflow-x: auto; max-width: 100%;">
-      <table class="table tinytable" id="tinytable_uyrmvs77kxcustpa83zd" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_p8ik4pxcpq2nv9lkqnz6" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <caption>Descriptive statistics of wellbeing_score</caption>
         <thead><tr>
 <th scope="col" data-row="0" data-col="1" class="tinytable_css_10">Variable</th>
@@ -1545,8 +1545,8 @@ does elsewhere in the family:</p>
 <ul>
 <li>
 <a href="table-continuous.html"><em>Continuous summary
-tables</em></a> for the transposed shape — several outcomes across one
-grouping — and for the statistic vocabulary in full.</li>
+tables</em></a> for the transposed shape (several outcomes across one
+grouping) and for the statistic vocabulary in full.</li>
 <li>
 <a href="table-categorical.html"><em>Categorical summary
 tables</em></a> for categorical outcomes.</li>

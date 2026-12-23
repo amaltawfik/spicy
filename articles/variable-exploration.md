@@ -580,10 +580,10 @@ shows only the **observed** factor levels in its `Values` column (the
 convention of Stata `tab` and of the SPSS `FREQUENCIES` default, which
 both list only values present in the data), whereas
 [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
-lists **all declared** levels in `values`, unused ones with a count of 0
-– the full coding scheme, as a data dictionary or SPSS `CTABLES` would
-report it. Pass `factor_levels =` explicitly to either function to
-override the default.
+lists **all declared** levels in `values`, unused ones with a count of
+0, which is the full coding scheme, as a data dictionary or SPSS
+`CTABLES` would report it. Pass `factor_levels =` explicitly to either
+function to override the default.
 
 Their `values` arguments differ as well: in
 [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md),

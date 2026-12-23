@@ -99,7 +99,7 @@ table_regression(
 
   A fitted model object, or a list of such fits (named or unnamed;
   classes may be mixed). Single fits are auto-promoted to a 1-element
-  list. A broad set of model classes is supported – linear / generalized
+  list. A broad set of model classes is supported: linear / generalized
   linear (`lm`, `glm`,
   [`MASS::glm.nb`](https://rdrr.io/pkg/MASS/man/glm.nb.html)),
   mixed-effects (`lmer`, `lme`, `glmmTMB`), survival (`coxph`,
@@ -111,7 +111,7 @@ table_regression(
   [`survey::svyglm`](https://rdrr.io/pkg/survey/man/svyglm.html), `rms`
   (`ols`/`lrm`/`cph`/`Glm`), and Bayesian (`rstanarm`/`brms`), among
   others. An unsupported class raises `spicy_unsupported`, unless
-  `fallback` is set. Raw data + formula is not accepted – fit-only API.
+  `fallback` is set. Raw data + formula is not accepted (fit-only API).
 
 - vcov:
 
@@ -123,7 +123,7 @@ table_regression(
   refit each replicate on resampled rows of the fixed evaluated design;
   for `glm.nb` the dispersion parameter theta is held at its full-sample
   estimate (Stata's `nbreg, vce(bootstrap)` re-estimates it per
-  replicate – the two conventions differ slightly). Resampling that
+  replicate, so the two conventions differ slightly). Resampling that
   fails on nearly every replicate raises `spicy_resampling_failed`
   rather than silently reporting a different estimator. Quantile
   regression
@@ -174,9 +174,9 @@ table_regression(
   [`MASS::polr`](https://rdrr.io/pkg/MASS/man/polr.html) /
   [`ordinal::clm`](https://rdrr.io/pkg/ordinal/man/clm.html)) uses the
   profile-likelihood CI from
-  [`stats::confint()`](https://rdrr.io/r/stats/confint.html) –
-  [`MASS::confint.glm()`](https://rdrr.io/pkg/MASS/man/confint.html) for
-  `glm`, `confint.polr()` / `confint.clm()` for ordinal fits –
+  [`stats::confint()`](https://rdrr.io/r/stats/confint.html)
+  ([`MASS::confint.glm()`](https://rdrr.io/pkg/MASS/man/confint.html)
+  for `glm`, `confint.polr()` / `confint.clm()` for ordinal fits),
   asymmetric, exact for likelihood-based inference (Venables & Ripley
   2002, Section 7.2, p. 198, and Section 8.4, pp. 220-221). Only the CI
   bounds change; estimate, SE, statistic and p-value remain Wald. For
@@ -190,7 +190,7 @@ table_regression(
   `type = "perc"` convention; Davison & Hinkley 1997, ch. 5), reusing
   the same resamples as the bootstrap SEs. Only the CI bounds change;
   estimate, SE, statistic and p-value remain Wald from the bootstrap
-  covariance – the Stata convention (normal-based table CIs by default,
+  covariance, the Stata convention (normal-based table CIs by default,
   percentile on request via `estat bootstrap`). AME and
   standardized-beta CIs are not covered. With `exponentiate = TRUE` the
   percentile bounds are exponentiated (percentile intervals are
@@ -333,7 +333,7 @@ table_regression(
   `SE_OR = OR x SE_log-odds`) are
   [`exp()`](https://rdrr.io/r/base/Log.html)-transformed for links where
   the result is a ratio: logit (`OR`), log (`IRR` / `RR` / `MR` per
-  family, generic `exp(B)` for other log-link families – a genuine ratio
+  family, generic `exp(B)` for other log-link families, a genuine ratio
   of means), and binomial / ordinal cloglog (`HR`; grouped-time
   proportional hazards, Prentice & Gloeckler 1978). For the *ordinal*
   (cumulative) cloglog model the displayed `HR` is `exp(-B)`, not
@@ -343,8 +343,8 @@ table_regression(
   monotone transformation). Identity-link fits are left untouched (a
   `spicy_ignored_arg` warning fires when no model in the table
   exponentiates), so mixed `lm` + logit tables keep working. Any other
-  link (probit, cauchit, inverse – the
-  [`Gamma()`](https://rdrr.io/r/stats/family.html) default –, `1/mu^2`,
+  link (probit, cauchit, inverse (the
+  [`Gamma()`](https://rdrr.io/r/stats/family.html) default), `1/mu^2`,
   sqrt, ordinal `loglog`, ...) raises `spicy_invalid_input`: the
   exponential of such a coefficient has no ratio interpretation, and
   reporting it would mislabel the estimate. Report response-scale
@@ -561,7 +561,7 @@ table_regression(
   for the full enumeration. Default `NULL` selects a context-aware
   layout: `"all_b"` (single model) or `"all_b_compact"` (multi-model,
   and the single-multinomial outcome-as-columns layout, which has the
-  same width pressure – restore CIs with atomic tokens, e.g.
+  same width pressure: restore CIs with atomic tokens, e.g.
   `c("b", "se", "ci", "p")`). Under the default, a `"se"`, `"ci"` or
   `"p"` column that no model of the table fills is left out; asked for
   by name, it is shown. The `"p"` token is always the B / beta p-value;
@@ -585,9 +585,9 @@ table_regression(
 - keep:
 
   Character vector of term names or regexes. Only coefficient rows whose
-  term name (as in [`stats::coef()`](https://rdrr.io/r/stats/coef.html)
-  – e.g. `"wt"`, `"cyl6"`, `"factor(cyl)8"`; the terms of an `rms` fit
-  in the spelling of [`lm()`](https://rdrr.io/r/stats/lm.html), `"cyl6"`
+  term name (as in [`stats::coef()`](https://rdrr.io/r/stats/coef.html),
+  e.g. `"wt"`, `"cyl6"`, `"factor(cyl)8"`; the terms of an `rms` fit in
+  the spelling of [`lm()`](https://rdrr.io/r/stats/lm.html), `"cyl6"`
   for rms's `"cyl=6"` and `"wt:cyl6"` for `"wt * cyl=6"`) matches at
   least one pattern are kept. A pattern is a Perl regular expression,
   and one identical to a term name also selects that term as written,
@@ -671,9 +671,9 @@ table_regression(
 
 - factor_layout:
 
-  Layout of factor predictors. Applies to **any categorical predictor**
-  – `factor`, `ordered`, `character`, or `logical` (R coerces the latter
-  two to factors at fit time) – and to a term of several columns
+  Layout of factor predictors. Applies to **any categorical predictor**,
+  that is `factor`, `ordered`, `character`, or `logical` (R coerces the
+  latter two to factors at fit time), and to a term of several columns
   ([`poly()`](https://rdrr.io/r/stats/poly.html),
   [`splines::ns()`](https://rdrr.io/r/splines/ns.html),
   [`splines::bs()`](https://rdrr.io/r/splines/bs.html), rms's `rcs()`,
@@ -755,7 +755,7 @@ table_regression(
     [`estimatr::iv_robust()`](https://declaredesign.org/r/estimatr/reference/iv_robust.html)
     gets `"nobs"` alone, and an IV
     [`fixest::feols()`](https://lrberge.github.io/fixest/reference/feols.html)
-    neither R-squared nor AIC – the 2SLS R-squared is not the classical
+    neither R-squared nor AIC: the 2SLS R-squared is not the classical
     one. Asked for, it is the R-squared of `ivreg()`, on the structural
     residuals.
 
@@ -1039,7 +1039,7 @@ table_regression(
 - stars:
 
   Significance asterisks. `FALSE` (default; the APA Manual 7, Section
-  7.14, p. 204, prefers exact p-values) – no stars. `TRUE` – APA cutoffs
+  7.14, p. 204, prefers exact p-values): no stars. `TRUE`: APA cutoffs
   `c("*" = 0.05, "**" = 0.01, "***" = 0.001)`. A named numeric vector
   specifies custom thresholds, e.g.
   `c("+" = 0.10, "*" = 0.05, "**" = 0.01, "***" = 0.001)`. With
@@ -1049,8 +1049,8 @@ table_regression(
 - nested:
 
   Whether to inject pairwise change-statistic rows for adjacent models
-  (M2 vs M1, M3 vs M2, ...). `FALSE` (default) – pure side-by-side
-  display. `TRUE` – requires identical `nobs` and identical response
+  (M2 vs M1, M3 vs M2, ...). `FALSE` (default): pure side-by-side
+  display. `TRUE` requires identical `nobs` and identical response
   variable across all models, listed from the smallest to the largest:
   each model must have more parameters than the previous one, or the
   table is refused, and a model that drops a term of the previous one
@@ -1107,7 +1107,7 @@ table_regression(
 
 - align:
 
-  Numeric column alignment. `"decimal"` (default) – pre-pad cells so
+  Numeric column alignment. `"decimal"` (default): pre-pad cells so
   decimal marks line up vertically (publication-style). For CI cells
   (`[LL, UL]`) the left bracket, the LL decimal point, the comma
   separator, the UL decimal point, and the right bracket are
@@ -1126,10 +1126,9 @@ table_regression(
 
   Non-negative integer giving the extra characters added to each data
   column's auto-computed width when the default `print` method renders
-  the table. Default `0L` (compact – fits more models in the same
-  console / page width). Use `2L` (Stata-like) or `4L` for a more
-  spacious look. Headers stay centered above the data region regardless
-  of padding.
+  the table. Default `0L` (compact: fits more models in the same console
+  / page width). Use `2L` (Stata-like) or `4L` for a more spacious look.
+  Headers stay centered above the data region regardless of padding.
 
 - labels:
 
@@ -1283,7 +1282,7 @@ table_regression(
     printed as typed.
 
   Validation messages, the spanner row, and the in-body change- stat
-  rows are *not* affected – they belong to the table structure, not to
+  rows are *not* affected: they belong to the table structure, not to
   the banner.
 
 - note_add:
@@ -1363,7 +1362,7 @@ table_regression(
   Field delimiter for `output = "clipboard"`. Default `"\t"`
   (tab-separated, pastes cleanly into Excel / Google Sheets / Word). The
   clipboard payload mirrors the Excel layout (title row, spanner row,
-  header, body, footer note) but is plain text – horizontal rules, cell
+  header, body, footer note) but is plain text: horizontal rules, cell
   merging, decimal alignment and the monospace font cannot be encoded in
   delimited text and are therefore absent from the paste. A cell holding
   the delimiter itself (a label with a comma under
@@ -1375,7 +1374,7 @@ table_regression(
 
   - **Excel / Google Sheets:** numerics are auto-detected and
     right-aligned; text cells stay left-aligned. (P-values such as
-    `.005` get re-parsed as `0.005` by Excel's auto-format – to preserve
+    `.005` get re-parsed as `0.005` by Excel's auto-format. To preserve
     the APA leading-zero-dropped display, prefer `output = "excel"`.)
 
   - **Word:** the paste is converted to a Word table; all cells start
@@ -1462,7 +1461,7 @@ table_regression(
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
   `"annals"`, `"apa"`, `"aer"`), a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  object, or `NULL` (the default). A style only changes DEFAULTS – any
+  object, or `NULL` (the default). A style only changes DEFAULTS: any
   argument you pass explicitly wins over it. Set
   `options(spicy.style = )` for document-wide scope. A theme covers
   numeric formatting, the word that opens the note and the abbreviations
@@ -1644,9 +1643,7 @@ of the standard errors, and the fit statistics are n, AIC, BIC and the
 log-likelihood when the fit returns them. spicy does not know how these
 numbers were computed, so a robust `vcov`, `cluster`, the AME columns,
 `standardized`, `exponentiate` and `nested` are refused for such a
-model. A class that spicy refuses by name (see
-[`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md))
-stays refused.
+model.
 
 A fit whose class sits in front of a supported one, such as
 `c("lm.beta", "lm")`, is not read as its parent: the parent's table
@@ -1659,10 +1656,30 @@ spicy has checked that it is the table of the model:
 a `coxph()` fit with a `ridge()` or a sparse `frailty()` term, a
 `survreg()` fit with a `ridge()` term, and `svyglm()` and `svycoxph()`
 fits on replicate weights. Any other subclass is refused
-(`spicy_unsupported_class`), with or without `fallback`. The message
-names the class and, when there is one, a supported way to fit the
-model. A class you added to a fit yourself, without changing the fit, is
-removed first: `class(fit) <- setdiff(class(fit), "myclass")`.
+(`spicy_unsupported_class`). The message names the class and, when there
+is one, a supported way to fit the model. A class you added to a fit
+yourself, without changing the fit, is removed first:
+`class(fit) <- setdiff(class(fit), "myclass")`.
+
+`fallback` also builds the table of a subclass spicy does not know, and
+of those it refuses by name when a tidier returns the numbers of their
+[`summary()`](https://rdrr.io/r/base/summary.html). With either value:
+[`survival::clogit()`](https://rdrr.io/pkg/survival/man/clogit.html),
+[`brglm2::bracl()`](https://rdrr.io/pkg/brglm2/man/bracl.html),
+`gnm::gnm()` and
+[`survey::svysurvreg()`](https://rdrr.io/pkg/survey/man/svysurvreg.html).
+With `"parameters"`: `blme::blmer()` and `bglmer()`,
+[`brglm2::brmultinom()`](https://rdrr.io/pkg/brglm2/man/brmultinom.html),
+`gamlss::gamlss()`,
+[`mclogit::mclogit()`](https://melff.github.io/mclogit/reference/mclogit.html),
+[`nlme::nlme()`](https://rdrr.io/pkg/nlme/man/nlme.html) and `gnls()`,
+[`robustbase::nlrob()`](https://rdrr.io/pkg/robustbase/man/nlrob.html),
+`scam::scam()` and
+[`survey::svyivreg()`](https://rdrr.io/pkg/survey/man/svyivreg.html).
+With `"broom"`: a `coxph()` fit with a `pspline()` or a non-sparse
+`frailty()` term. Every other class refused by name stays refused: its
+message names a supported fit of the same model, or no tidier reads it
+right.
 
 ## Vocabulary tokens
 
@@ -1840,7 +1857,7 @@ the model; the column names of
 keep the English one (`"Model 1: B"`).
 
 Duplicate explicit names in the list are rejected
-(`spicy_invalid_input`) – they would silently collide in the internal
+(`spicy_invalid_input`): they would silently collide in the internal
 model_id key. So is a name that collides with the auto-filled label of
 another slot (`list("Model 2" = m1, m2)`): two models under one spanner
 cannot be told apart in the table, nor addressed by
@@ -1886,21 +1903,21 @@ model keeps its fit statistics beside the others.
 
 `vcov` selects the variance-covariance estimator:
 
-- `"classical"` – OLS, or WLS for a weighted fit (lm) / Fisher
+- `"classical"`: OLS, or WLS for a weighted fit (lm) / Fisher
   information (glm).
 
-- `"HC0"` to `"HC5"` – heteroskedasticity-consistent (via
+- `"HC0"` to `"HC5"`: heteroskedasticity-consistent (via
   [`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)).
 
-- `"CR0"` to `"CR3"` – cluster-robust with Satterthwaite-corrected df
+- `"CR0"` to `"CR3"`: cluster-robust with Satterthwaite-corrected df
   (via
   [`clubSandwich::vcovCR()`](http://jepusto.github.io/clubSandwich/reference/vcovCR.md)).
   Requires `cluster`.
 
-- `"bootstrap"` – nonparametric or cluster bootstrap (`boot_n`
+- `"bootstrap"`: nonparametric or cluster bootstrap (`boot_n`
   replicates).
 
-- `"jackknife"` – leave-one-out / leave-one-cluster-out.
+- `"jackknife"`: leave-one-out / leave-one-cluster-out.
 
 For multi-model use, both `vcov` and `cluster` accept a single value
 (recycled to all models) or a list (one per model). The same fit can
@@ -2111,21 +2128,23 @@ choice situation) and censored `coxph` (one per subject).
 
 Three accepted forms, in order of preference:
 
-1.  **Formula** – `cluster = ~region` (or `cluster = ~region:year` for
+1.  **Formula**: `cluster = ~region` (or `cluster = ~region:year` for
     the interaction of two variables). The variables are looked up in
     `model.frame(fit)` first, then in the original `data` argument
     captured by the fit. **Recommended**: independent of the dataset's
-    name. Several variables form one set of clusters, their cells:
-    `~region + year` is read as `~region:year`, where
+    name. Several variables form one set of clusters, their cells.
+    `~region + year` is an error: it could also mean two-way clustering,
+    as in
     [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
-    and fixest compute a two-way variance. No two-way variance is
-    computed here: a fixest model fitted with two-way clusters keeps its
-    own, and a panel model (plm) takes one cluster variable.
+    and fixest, which is not computed here. A formula that computes its
+    clusters, such as `~I(age > 30)`, is one too: make them a column
+    first. A fixest model fitted with two-way clusters keeps its own
+    variance, and a panel model (plm) takes one cluster variable.
 
-2.  **String** – `cluster = "region"`. A single column name resolved the
+2.  **String**: `cluster = "region"`. A single column name resolved the
     same way as the formula. Convenient but cannot express interactions.
 
-3.  **Vector** – `cluster = df$region`. An atomic vector with one value
+3.  **Vector**: `cluster = df$region`. An atomic vector with one value
     per row the model used. When the model dropped rows with missing
     values, a vector with one value per row of its data is matched to
     the rows it kept. A model fitted with `subset` needs the formula or
@@ -2140,8 +2159,8 @@ it is evaluated as an ordinary R variable. If an object `region` exists
 in the calling environment, its value is used as the **vector** form
 above; if it does not (the typical "unquoted column name" intent), the
 call fails with a migration error pointing at `~region` / `"region"`.
-Bare-name column selection is deliberately unsupported – it would
-require non-standard evaluation magic that breaks under programmatic use
+Bare-name column selection is deliberately unsupported: it would require
+non-standard evaluation magic that breaks under programmatic use
 (function wrapping, dynamic column choice, loops).
 
 For multi-model use, mix forms freely:
@@ -2179,7 +2198,7 @@ cells:
   M-estimation minimizes a bounded loss on the scaled residuals: it
   partitions no sums of squares and it is not a likelihood, so there is
   neither a likelihood-ratio test nor a partial F to report. Every
-  change token is refused – including on a single fit or a
+  change token is refused, including on a single fit or a
   `nested = FALSE` pair, where the token is the explicit request.
   Compare the least-squares fits
   ([`lm()`](https://rdrr.io/r/stats/lm.html)) if the hierarchy itself is
@@ -2196,11 +2215,11 @@ for penalized estimates.
 Default change tokens auto-injected when `show_fit_stats` is `NULL`:
 
 - All-lm ([`rms::ols`](https://rdrr.io/pkg/rms/man/ols.html) and `nls`
-  included): `c("r2_change", "f_change", "p_change")` – APA hierarchical
-  regression standard.
+  included): `c("r2_change", "f_change", "p_change")` (APA hierarchical
+  regression standard).
 
-- All-glm: `c("lrt_change", "p_change")` – Hosmer, Lemeshow & Sturdivant
-  2013 Section 2.4; Long & Freese 2014 Section 3.2.4.
+- All-glm: `c("lrt_change", "p_change")` (Hosmer, Lemeshow & Sturdivant
+  2013 Section 2.4; Long & Freese 2014 Section 3.2.4).
 
 - All-glm whose dispersion is estimated (gaussian, Gamma, inverse
   Gaussian, Tweedie, quasi families), and the `feglm` fits of these
@@ -2216,16 +2235,16 @@ Default change tokens auto-injected when `show_fit_stats` is `NULL`:
 - Mixed-effects: see
   [table_regression_mixed](https://amaltawfik.github.io/spicy/reference/table_regression_mixed.md).
 
-- Quantile (`rq`): `c("f_change", "p_change")` – the Wald-type test
+- Quantile (`rq`): `c("f_change", "p_change")`, the Wald-type test
   [`quantreg::anova.rq()`](https://rdrr.io/pkg/quantreg/man/anova.rq.html)
   reports.
 
 To customize, pass the change tokens directly to `show_fit_stats`. The
 variance-explained change tokens (`"r2_change"`, `"adj_r2_change"`,
 `"f_change"`, `"f2_change"`) raise `spicy_invalid_input` on any
-hierarchy whose nested comparison is a likelihood-ratio test – `glm`
+hierarchy whose nested comparison is a likelihood-ratio test: `glm`
 (`"f_change"` excepted when its dispersion is estimated), and equally
-every other likelihood class and the mixed-effects families: that
+every other likelihood class and the mixed-effects families. That
 comparison reports a chi-square, not a variance-explained change, and
 the message points at `"lrt_change"` + `"p_change"`. A quantile
 hierarchy refuses them too, and `"lrt_change"` with them, pointing at
@@ -2301,55 +2320,55 @@ classically and 9.06 as a Wald HC3 test. The HTZ correction under
 
 `standardized` controls the method when `"beta"` is in `show_columns`:
 
-- `"refit"` – refit on z-scored data. For `lm` both X and Y are z-scored
+- `"refit"`: refit on z-scored data. For `lm` both X and Y are z-scored
   (Cohen et al. 2003); for `glm` only numeric X (Long & Freese 2014
   Section 4.7.2 "x-standardization"). The intercept is the intercept of
   the refitted model: the linear predictor at the mean of each numeric
   predictor, at the reference level of each factor and, with an offset,
   at an offset of 0.
 
-- `"posthoc"` – post-hoc scaling. lm: \\\beta = B \times SD(X) /
-  SD(Y)\\; glm: X-only \\\beta = B \times SD(X)\\ (Y is undefined on the
-  link scale).
+- `"posthoc"`: post-hoc scaling. lm: \\\beta = B \times SD(X) / SD(Y)\\;
+  glm: X-only \\\beta = B \times SD(X)\\ (Y is undefined on the link
+  scale).
 
-- `"basic"` – like `"posthoc"` but factor dummies are scaled by their
+- `"basic"`: like `"posthoc"` but factor dummies are scaled by their
   column SD.
 
-- `"smart"` – Gelman (2008): continuous numeric inputs are scaled by
+- `"smart"`: Gelman (2008): continuous numeric inputs are scaled by
   `2 * SD(X)` (a +/-1 SD swing then spans the same range as a binary's 0
-  to 1 step); binary inputs – numeric 0/1 and factor dummies – are left
+  to 1 step); binary inputs (numeric 0/1 and factor dummies) are left
   unscaled. (Before 0.13.0 the rule was applied inverted; see NEWS.)
 
-- `"pseudo"` – *glm only*. Menard (2004, 2011) fully-standardized
-  \\\beta = B \times SD(X) / SD(Y^\*)\\, with \\Y^\*\\ the latent
-  variable on the link scale and \\SD(Y^\*) = \sqrt{Var(\hat{\eta}) +
-  Var\_{link}}\\ (\\\pi^2/3\\ logit, `1` probit, \\\pi^2/6\\ cloglog).
-  Binomial families only; non-binomial returns NA with a `spicy_caveat`.
+- `"pseudo"`: *glm only*. Menard (2004, 2011) fully-standardized \\\beta
+  = B \times SD(X) / SD(Y^\*)\\, with \\Y^\*\\ the latent variable on
+  the link scale and \\SD(Y^\*) = \sqrt{Var(\hat{\eta}) + Var\_{link}}\\
+  (\\\pi^2/3\\ logit, `1` probit, \\\pi^2/6\\ cloglog). Binomial
+  families only; non-binomial returns NA with a `spicy_caveat`.
 
-- `"none"` (default) – no \\\beta\\ computed.
+- `"none"` (default): no \\\beta\\ computed.
 
 **Weights.** For a weighted fit, every method uses weighted standard
 deviations, and `"refit"` weighted means. The weights are scaled to sum
 to n, the number of rows of positive weight, and the variance takes the
 denominator n - 1, so the result does not depend on the scale of the
 weights. The integer prior weights of a binomial or quasi-binomial fit
-(`glm`, `glmer`, `glmmTMB`) are numbers of trials, as R defines them:
-the denominator is sum(w) - 1, and a grouped fit gives the \\\beta\\ of
-its 0/1 rows. The weights of a Bayesian fit weight the likelihood and
-follow the general rule. Its trials (`trials()` of brms, a two-column
-response of rstanarm) are not counted: a grouped Bayesian fit gives the
-\\\beta\\ of its grouped rows.
+(`glm`, `glmer`, `glmmTMB`) are numbers of trials, as R defines them,
+and so are the trials of a grouped Bayesian fit (`trials()` of brms, a
+two-column response of rstanarm): the denominator is sum(w) - 1, and a
+grouped fit gives the \\\beta\\ of its 0/1 rows. The weights of a
+Bayesian fit without trials weight the likelihood and follow the general
+rule.
 
 **Interactions and transforms.** Under `"refit"`, an interaction's
-\\\beta\\ is the coefficient of the product of the z-scored components –
+\\\beta\\ is the coefficient of the product of the z-scored components,
 the recommended treatment for such models (Cohen et al. 2003 Section
 7.5; Aiken & West 1991; Friedrich 1982). Under `"posthoc"`, `"basic"`,
 and `"smart"`, the product / transformed design column is treated as a
 single numeric column and scaled by its own SD (under `"smart"`, by
-`2 * SD` when the product column is continuous; a binary product column
-– e.g. a binary-by-binary interaction – stays unscaled like any binary
-input) – the convention of SPSS beta, Stata `regress, beta`, SAS PROC
-REG `STB`, and `lm.beta::lm.beta()`, identical to
+`2 * SD` when the product column is continuous; a binary product column,
+e.g. a binary-by-binary interaction, stays unscaled like any binary
+input), the convention of SPSS beta, Stata `regress, beta`, SAS PROC REG
+`STB`, and `lm.beta::lm.beta()`, identical to
 `effectsize::standardize_parameters(method = "basic")` on those columns.
 The two conventions differ whenever the components are correlated; a
 `spicy_caveat` warns and the footer names the convention actually used.
@@ -2358,7 +2377,7 @@ The two conventions differ whenever the components are correlated; a
 [`factor()`](https://rdrr.io/r/base/factor.html) written in the
 formula): the model frame's evaluated columns cannot be re-evaluated on
 z-scored data, so spicy falls back to `"posthoc"` with a warning
-(`effectsize`'s refit instead standardizes *before* the transform – a
+(`effectsize`'s refit instead standardizes *before* the transform, a
 different estimand). Pre-build transformed columns in `data` for an
 exact refit.
 
@@ -2366,7 +2385,7 @@ exact refit.
 
 Adjusting the p-values of all coefficients of a single regression model
 is **not** the standard convention. Each coefficient tests a distinct
-hypothesis on a distinct predictor – not the situation multiple-testing
+hypothesis on a distinct predictor, not the situation multiple-testing
 procedures were designed for (Rothman 1990; Greenland 2017; see also
 Gelman, Hill & Yajima 2012). Hence the default `p_adjust = "none"`.
 
@@ -2377,27 +2396,27 @@ requests it.
 
 The adjustment runs **before** any `keep` / `drop` filtering, so the
 family is the model's full coefficient set (intercept and reference rows
-excluded), not the displayed subset – filtering is a display choice and
+excluded), not the displayed subset: filtering is a display choice and
 must not change the inferential family.
 
 ## Output formats and broom integration
 
 `output` selects the return type:
 
-- `"default"` – a `spicy_regression_table` (`data.frame` subclass)
+- `"default"`: a `spicy_regression_table` (`data.frame` subclass)
   printed via
   [`spicy_print_table()`](https://amaltawfik.github.io/spicy/reference/spicy_print_table.md).
 
-- `"data.frame"` – the displayed table with its numbers,
+- `"data.frame"`: the displayed table with its numbers,
   [as.data.frame()](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_regression_table.md)
   of the default object: one row per printed row, the key columns
   `variable`, `label`, `level` and `.row_role`, then the printed
   columns, numeric, each interval split into its two bounds.
 
-- `"long"` – the long-format tibble, one row per
+- `"long"`: the long-format tibble, one row per
   `(model_id, term, estimate_type)`, with broom's column names.
 
-- `"tinytable"` / `"gt"` / `"flextable"` – rich-format HTML / Word / PDF
+- `"tinytable"` / `"gt"` / `"flextable"`: rich-format HTML / Word / PDF
   tables (require the corresponding Suggests package). In a Quarto
   document, the title of a `"flextable"` table is set above it,
   unnumbered, when the block has no `tbl-cap` option; a `tbl-cap`
@@ -2418,15 +2437,15 @@ must not change the inferential family.
   of the table: for a `.docx`, use `"word"`, or `"flextable"` in a
   document knitted to Word.
 
-- `"excel"` – writes to `excel_path` via
+- `"excel"`: writes to `excel_path` via
   [`openxlsx2::wb_save()`](https://janmarvin.github.io/openxlsx2/reference/wb_save.html)
   and returns the path invisibly.
 
-- `"word"` – writes to `word_path` via
+- `"word"`: writes to `word_path` via
   [`flextable::save_as_docx()`](https://davidgohel.github.io/flextable/reference/save_as_docx.html)
   and returns the path invisibly.
 
-- `"clipboard"` – copies to the system clipboard via
+- `"clipboard"`: copies to the system clipboard via
   [`clipr::write_clip()`](http://matthewlincoln.net/clipr/reference/write_clip.md).
 
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html)
@@ -2439,19 +2458,11 @@ is kept numeric so cluster-robust Satterthwaite df is preserved.
 
 ## Global options
 
-- **`options(spicy.style = )`** – the journal style applied by default
-  to all nine table functions
-  ([`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
-  [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md),
-  [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
-  [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
-  [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
-  [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
-  [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md),
-  `table_regression()` and
-  [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)).
-  Takes a theme name (`"jama"`, `"nejm"`, `"lancet"`, `"annals"`,
-  `"apa"`, `"aer"`) or a
+- **`options(spicy.style = )`**: the journal style applied by default to
+  every function that takes a `style`
+  ([`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
+  lists them). Takes a theme name (`"jama"`, `"nejm"`, `"lancet"`,
+  `"annals"`, `"apa"`, `"aer"`) or a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
   object. The style of a report is a property of the document, so it is
   set once in the setup chunk; the `style` argument overrides it per
@@ -2461,7 +2472,7 @@ is kept numeric so cluster-robust Satterthwaite df is preserved.
   for the exact rules each theme encodes and the official document they
   come from.
 
-- **`options(spicy.note_style = )`** – how the table note is rendered by
+- **`options(spicy.note_style = )`**: how the table note is rendered by
   the `"tinytable"` engine (every table function). A note is subordinate
   to the table it documents, so it is set one size down, in black:
   `0.9em` (`\small` in LaTeX), matching the `"gt"` engine and the
@@ -2469,10 +2480,10 @@ is kept numeric so cluster-robust Satterthwaite df is preserved.
   `tinytable::style_tt(fontsize = )` resizes the whole body, the note
   takes 0.9 of that size. Two opt-ins:
 
-  - `"none"` – no intervention; the note is rendered exactly as the
+  - `"none"`: no intervention; the note is rendered exactly as the
     receiving document template styles it.
 
-  - any other string – extra arguments for the Typst
+  - any other string: extra arguments for the Typst
     [`text()`](https://rdrr.io/r/graphics/text.html) call around the
     note, appended to the size (e.g.
     `options(spicy.note_style = "fill: luma(89)")` for a gray note).
@@ -2487,6 +2498,24 @@ No `weights` argument: weights are a property of the fit (extracted via
 when fitting: `lm(y ~ x, data = df, weights = w)`. All downstream
 computations (vcov, AME, standardization, `weighted_nobs`) extract them
 automatically.
+
+The fitting function decides what a weight means, and the table keeps
+it. In [`lm()`](https://rdrr.io/r/stats/lm.html),
+[`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) and a
+[`glm()`](https://rdrr.io/r/stats/glm.html) with an estimated dispersion
+(Gaussian, Gamma), a weight is a precision: the residual variance of a
+row is \\\sigma^2 / w\\, and the standard errors count rows. In a
+binomial [`glm()`](https://rdrr.io/r/stats/glm.html), it is a number of
+trials. In a Poisson [`glm()`](https://rdrr.io/r/stats/glm.html),
+[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), `polr()`,
+`clm()` and `multinom()`, it multiplies the log-likelihood of its row,
+and an integer weight gives the estimates and standard errors of that
+many identical rows. Sampling weights have none of these meanings:
+declare them with
+[`survey::svydesign()`](https://rdrr.io/pkg/survey/man/svydesign.html)
+and fit the model with
+[`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) or
+[`survey::svycoxph()`](https://rdrr.io/pkg/survey/man/svycoxph.html).
 
 ## Internationalization
 
@@ -2707,7 +2736,7 @@ for the registry of supported model classes; the pages of the model
 families listed under *Pages by model family*;
 [table_regression_tokens](https://amaltawfik.github.io/spicy/reference/table_regression_tokens.md)
 for the tokens of `show_columns` and `show_fit_stats`. If a class is not
-listed there, try `table_regression(fit)` anyway – unsupported classes
+listed there, try `table_regression(fit)` anyway: unsupported classes
 error with a clear message. Other regression-table functions:
 [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
 to stack regression tables one under the other;

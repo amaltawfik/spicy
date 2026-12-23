@@ -6,7 +6,7 @@ library(spicy)
 library(MASS)        # polr()
 ```
 
-This article covers **ordinal regression** — models for an *ordered*
+This article covers **ordinal regression**: models for an *ordered*
 categorical response such as a Poor \< Fair \< Good \< Very good health
 rating or a Likert agreement scale. The companion article
 [*Publication-ready regression
@@ -20,10 +20,10 @@ here we focus on what is *specific* to ordinal fits.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 supports two ordinal engines for independent observations:
 
-- **[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html)** —
+- **[`MASS::polr()`](https://rdrr.io/pkg/MASS/man/polr.html)**:
   proportional-odds cumulative logit (also probit / cloglog / cauchit
   via `method =`);
-- **[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html)** — the
+- **[`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html)**: the
   more flexible cumulative link model, with optional scale and
   partial-proportional-odds (nominal) effects.
 
@@ -53,22 +53,22 @@ levels(sochealth$self_rated_health)
 
 Check this before fitting anything.
 [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html) and `clm()` estimate
-on the factor’s level order *as given* — they do not warn when the
+on the factor’s level order *as given*. They do not warn when the
 outcome is a plain (unordered) factor, or when the levels sit in the
 wrong order. Data read from text files is particularly exposed:
 [`factor()`](https://rdrr.io/r/base/factor.html) defaults to
 alphabetical levels (here `Fair, Good, Poor, Very good`), which would
 silently fit a nonsensical scale. And reversing the order negates every
 coefficient and threshold; the per-category marginal effects keep their
-values, but the category columns — and every directional reading built
-on them — reverse. Every interpretation below hinges on knowing the
-direction of the scale — here worst to best.
+values, but the category columns, and every directional reading built on
+them, reverse. Every interpretation below hinges on knowing the
+direction of the scale, here worst to best.
 
 ## The proportional-odds model
 
 A cumulative logit model with \\K\\ ordered response categories
 estimates **one slope per predictor** (shared across all \\K-1\\
-cumulative splits — the *proportional-odds assumption*) plus \\K-1\\
+cumulative splits, the *proportional-odds assumption*) plus \\K-1\\
 ordered **thresholds** (cut-points). A positive location
 (proportional-odds) slope means that higher values of the predictor push
 the response toward *higher* categories. There is deliberately **no
@@ -76,7 +76,7 @@ per-category coefficient**: the proportional-odds restriction collapses
 the effect into a single slope per predictor, trading per-category
 detail for one interpretable number. The per-category structure
 reappears in the *marginal effects* (below), where a one-unit change has
-a different effect on the probability of each category — and in the
+a different effect on the probability of each category, and in the
 relaxations of the shared-slope restriction that
 [`ordinal::clm()`](https://rdrr.io/pkg/ordinal/man/clm.html) offers
 (tested and demonstrated below).
@@ -138,10 +138,10 @@ Reading the table:
   p, like the predictor rows. They locate the category boundaries on the
   latent logit scale and replace the single intercept of a binary logit.
   They are reported on the log-odds scale and are **never
-  exponentiated**. The \\z\\-test against zero is rarely of interest —
-  it only asks whether the cumulative split sits at 50/50 at the profile
+  exponentiated**. The \\z\\-test against zero is rarely of interest: it
+  only asks whether the cumulative split sits at 50/50 at the profile
   where *every* predictor equals zero, here a respondent aged 0, not a
-  meaningful case — so do not over-read a “significant” threshold; the
+  meaningful case, so do not over-read a “significant” threshold; the
   substance lies in the odds ratios and marginal effects below. Hide the
   block with `show_thresholds = FALSE` to fall back to a compact footer
   line.
@@ -164,7 +164,7 @@ On the logit scale a coefficient is a log cumulative-odds ratio.
 the estimate and its CI bounds and relabeling the column header
 accordingly. This is link-specific: under `method = "cloglog"` the table
 reports a **hazard ratio** (the grouped-time proportional-hazards
-reading of Prentice & Gloeckler 1978), and the sign convention matters —
+reading of Prentice & Gloeckler 1978), and the sign convention matters:
 `polr` and `clm` parametrize the model as `cloglog P(Y ≤ j) = ζ_j − xB`,
 which places the hazard of the grouped event on `−B`, so the HR the
 table displays is `exp(−B)`, not `exp(B)` (a table note discloses this
@@ -203,13 +203,13 @@ table_regression(fit, exponentiate = TRUE)
 ```
 
 The OR here is a *cumulative* odds ratio: it multiplies the odds of
-scoring **above** any given cut-point rather than at or below it, and —
-because the model is proportional-odds — the same ratio applies at every
+scoring **above** any given cut-point rather than at or below it, and,
+because the model is proportional-odds, the same ratio applies at every
 cut-point (`Poor | Fair`, `Fair | Good`, `Good | Very good`). It is
 *not* the odds of landing in one specific category; that per-category
 detail is what the AME matrix below provides. For a location
 (proportional) coefficient, an OR above 1 raises the cumulative odds of
-being in a *higher* health category and an OR below 1 lowers them — the
+being in a *higher* health category and an OR below 1 lowers them. The
 non-proportional block later in this article follows the opposite
 convention. Exact reading for the one borderline effect here: smoking’s
 OR of 0.76 means that, at every cut-point, smokers have about 24% lower
@@ -227,7 +227,7 @@ Odds ratios are multiplicative and describe the (cumulative) odds, not
 probabilities directly. For a reader-friendly, **probability-scale**
 summary, request average marginal effects (AME). Because an ordinal
 model predicts a probability for *every* response category, each
-predictor has **one AME per category** — the effect of the predictor on
+predictor has **one AME per category**, the effect of the predictor on
 the probability of that category.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 lays these out as the field-standard **matrix**: predictors in rows,
@@ -271,17 +271,17 @@ How to read it, with the `smoking = Yes` row:
 - The effects **sum to ≈ 0 across the row**: a predictor *redistributes*
   probability mass between categories (the total probability is always
   1). Here smoking moves mass out of the better categories and into the
-  worse ones — about 4.8 points out of `Very good`, 4.2 into `Fair`.
+  worse ones: about 4.8 points out of `Very good`, 4.2 into `Fair`.
 - Cells are **probabilities** (the 0–1 scale, matching
   [`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)
   and the binary-`glm` AME). An AME of `0.04` is a change of **4
-  percentage points** — *not* 4 percent. The footer note states this;
+  percentage points**, *not* 4 percent. The footer note states this;
   reserve “percent” for multiplicative quantities such as odds ratios.
 
 An AME is the single-number summary of a fuller object: the predicted
 probability of each category as the predictor varies. When the story
-deserves more than one number per category — or to check that an average
-is not masking a non-monotone pattern — tabulate those probabilities
+deserves more than one number per category, or to check that an average
+is not masking a non-monotone pattern, tabulate those probabilities
 directly:
 
 ``` r
@@ -302,12 +302,12 @@ marginaleffects::avg_predictions(fit, by = "smoking")
 ```
 
 Smokers’ expected distribution sits lower on the scale than non-smokers’
-— `Very good` 20.9% versus 25.8%, `Fair` 26.1% versus 21.9% — and the
+(`Very good` 20.9% versus 25.8%, `Fair` 26.1% versus 21.9%), and the
 smoking AME row above closely tracks the gap between these two profiles.
 The two are not the same estimand: the AME averages the Yes-versus-No
 contrast over the *whole* sample, while these profiles average within
-each observed group, each with its own covariate mix — here they agree
-to three decimals and diverge in the fourth. For predicted-probability
+each observed group, each with its own covariate mix. Here they agree to
+three decimals and diverge in the fourth. For predicted-probability
 curves along a continuous predictor,
 [`marginaleffects::plot_predictions()`](https://rdrr.io/pkg/marginaleffects/man/plot_predictions.html)
 plots the same quantities.
@@ -344,7 +344,7 @@ table_regression(fit, show_columns = "ame")
 Marginal effects are the response-scale (probability) output of
 [`marginaleffects::avg_slopes()`](https://marginaleffects.com). For a
 single-outcome model (binary `glm`, `lm`, mixed) the AME stays a single
-column — the per-category matrix appears only when the response has more
+column: the per-category matrix appears only when the response has more
 than two categories.
 
 ## Cluster-robust standard errors
@@ -354,7 +354,7 @@ The `polr` and `clm` fits accept one cluster-robust estimator,
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html):
 the CR0 sandwich scaled by G/(G − 1) for G clusters. The CR2 / CR3
 small-sample bias-reduction adjustments are defined for (generalized)
-linear models — `clubSandwich` has no method for an ordinal MLE — so
+linear models (`clubSandwich` has no method for an ordinal MLE), so
 `"CR0"`, `"CR2"` and `"CR3"` are refused rather than mapped onto CR1.
 Pass the cluster as a formula, a column name, or a vector (the three
 accepted forms are detailed in the main article’s *Cluster-robust (CR)*
@@ -401,10 +401,10 @@ The clustering is applied *consistently*: the `Thresholds` rows and the
 AME columns are reweighted from the same `vcovCL` matrix as the slopes,
 so no row of the table quietly keeps model-based standard errors under a
 cluster-robust footer. Heteroskedasticity-consistent (`HC*`) estimators
-are refused — `HC2` / `HC3` need hat values that an ordinal MLE does not
+are refused: `HC2` / `HC3` need hat values that an ordinal MLE does not
 have, and the plain `HC0`-type sandwich is deliberately not offered
-without clustering — and the `bootstrap` / `jackknife` resamplers are
-not yet wired for ordinal fits. Both refusals raise a clear
+without clustering. The `bootstrap` / `jackknife` resamplers are not yet
+wired for ordinal fits. Both refusals raise a clear
 `spicy_unsupported_vcov` error rather than a silent fallback.
 
 ## Standard errors and confidence intervals
@@ -414,12 +414,12 @@ confidence interval relate**:
 
 - **Wald** (default): both come from the model information matrix. The
   CI is `estimate ± z × SE` (symmetric) and the *p*-value uses the same
-  SE — SE, CI and *p* are one coherent set.
+  SE, so SE, CI and *p* are one coherent set.
 - **Robust / cluster-robust** (`vcov = "CR*"`): the whole set switches
-  to the sandwich estimator — SE, CI (`± z × SE_robust`) and *p* shift
+  to the sandwich estimator. SE, CI (`± z × SE_robust`) and *p* shift
   together, still coupled.
 - **Profile likelihood** (`ci_method = "profile"`): the CI is inverted
-  from the likelihood-ratio statistic and is **asymmetric** — *not*
+  from the likelihood-ratio statistic and is **asymmetric**, *not*
   `estimate ± z × SE`. Profile is a **CI-only refinement**: the
   estimate, SE, statistic and *p*-value stay Wald; only the CI changes.
   It covers the predictor coefficients (via
@@ -429,7 +429,7 @@ confidence interval relate**:
 
 Because a profile CI cannot be reconstructed from the SE, the footer
 **discloses** it (`95% CIs: profile likelihood.`) alongside the SE
-method — following APA 7 / SAMPL / STROBE and matching
+method, following APA 7 / SAMPL / STROBE and matching
 [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html):
 
 ``` r
@@ -512,7 +512,7 @@ some coefficients and keeps the others equal (p. 374). `ordinal`
 provides a likelihood-ratio test per predictor: `nominal_test()` refits
 the model freeing each predictor across the cut-points and compares, and
 `scale_test()` does the same for a scale (dispersion) effect. For `polr`
-there is no built-in equivalent — the classic logit-specific check is
+there is no built-in equivalent: the classic logit-specific check is
 Brant’s (1990) test (package `brant`); `clm`’s tests are the
 likelihood-based generalization.
 
@@ -547,15 +547,15 @@ Each `nominal_test` row asks: does freeing this predictor across the
 clearly fails. Smoking is the one borderline case (LRT = 5.15, df = 2, p
 = .076); age, sex and physical activity are firmly consistent with
 proportional odds (p \> .66), and no term shows a scale effect (p \>
-.21). The decision rule is to relax *only* the terms that fail — here
+.21). The decision rule is to relax *only* the terms that fail. Here
 none clearly does, so the proportional-odds table above is adequate as
 the primary analysis. Two caveats temper the rule: at moderate sample
 sizes these per-term tests have limited power, and one test per
-predictor invites multiplicity — so a borderline result argues for
+predictor invites multiplicity, so a borderline result argues for
 reporting the relaxed fit as a *sensitivity analysis*, not for switching
 automatically. In large samples the opposite failure dominates: the
-tests reject routinely — Long & Freese (2014) describe the assumption as
-frequently violated in practice — while also being sensitive to other
+tests reject routinely (Long & Freese (2014) describe the assumption as
+frequently violated in practice) while also being sensitive to other
 kinds of misspecification, and the freed model’s *predictions* often
 barely differ from the proportional fit’s. When a test rejects, compare
 predicted probabilities across the two fits before restructuring the
@@ -568,9 +568,9 @@ relaxations, using smoking precisely because it is the borderline term.
 
 A **nominal** component frees a predictor’s effect across the
 cut-points: a separate coefficient *per cut-point* instead of one shared
-slope — Peterson & Harrell’s (1990) *partial* proportional odds. These
-render as a labeled **`Non-proportional effects`** block — one row per
-cut-point — between the proportional coefficients and the thresholds:
+slope. This is Peterson & Harrell’s (1990) *partial* proportional odds.
+These render as a labeled **`Non-proportional effects`** block, one row
+per cut-point, between the proportional coefficients and the thresholds:
 
 ``` r
 
@@ -610,22 +610,22 @@ proportional odds buys.
 
 One trap, and it matters: **nominal coefficients carry the opposite sign
 to location coefficients.** `clm` folds nominal terms into the threshold
-side of the model — they shift the cut-points \\\theta_j\\ rather than
-enter the slope — so a *positive* nominal coefficient raises the
+side of the model (they shift the cut-points \\\theta_j\\ rather than
+enter the slope), so a *positive* nominal coefficient raises the
 cumulative odds of being **at or below** that cut-point, pushing toward
 the *lower* categories there. Under `exponentiate = TRUE` the smoking
 row at `Poor | Fair` becomes OR = 2.28: a smoker’s odds of rating health
 *Poor* (rather than Fair or better) are 2.28 times a non-smoker’s. That
 is the same worsening of health the proportional fit expressed as OR =
-0.76 (\< 1) on the higher-category side — reverse polarity, because the
-nominal term enters the threshold, not the slope. Do not apply the
+0.76 (\< 1) on the higher-category side, with reverse polarity because
+the nominal term enters the threshold, not the slope. Do not apply the
 earlier location-coefficient sign rules to this block.
 
-Two caveats for the non-proportional terms: robust / cluster SEs are
-**not available** — `sandwich` does ship an `estfun()` method for `clm`,
+Two caveats for the non-proportional terms. Robust / cluster SEs are
+**not available**: `sandwich` does ship an `estfun()` method for `clm`,
 but it does not (yet) implement the nominal and scale parts, so no
 cluster sandwich can be formed and `CR*` is refused (the scale section
-below shows the error) — and `ci_method = "profile"` covers the
+below shows the error). In addition, `ci_method = "profile"` covers the
 proportional coefficients only (the non-proportional and threshold rows
 stay Wald).
 
@@ -661,12 +661,12 @@ anova(clm_loc, clm_scale)
 
 No evidence here (LR = 1.51, df = 1, p = .220). The scale coefficient
 lives on the **log standard-deviation** metric: the estimate of 0.09
-says smokers’ latent SD is exp(0.09) ≈ 1.10 — about 10% larger — but the
+says smokers’ latent SD is exp(0.09) ≈ 1.10 (about 10% larger), but the
 CI includes 0 on the log scale, so the data cannot distinguish it from
 equal spread. The table renders the location coefficients, a subordinate
 **`Scale effects`** block for the scale coefficients, and the
 thresholds; the footer states the log-SD scale. Scale rows are never
-exponentiated — their exponential is a ratio of latent standard
+exponentiated, because their exponential is a ratio of latent standard
 deviations, not an odds ratio:
 
 ``` r
@@ -713,7 +713,7 @@ table_regression(clm_scale, vcov = "CR1", cluster = ~region)
 
 ### Choosing an ordinal specification
 
-The driving question is what to do when proportional odds fails — or was
+The driving question is what to do when proportional odds fails, or was
 never plausible.
 
 - When the tests pass, the shared-slope cumulative model is the most
@@ -721,15 +721,15 @@ never plausible.
 - When a *few* predictors fail, free just those with `nominal = ~` and
   report the freed fit, at least as a sensitivity analysis.
 - When the assumption fails *broadly*, or the ordering of the response
-  is itself doubtful, abandon ordinality for **multinomial logit** — the
+  is itself doubtful, abandon ordinality for **multinomial logit**, the
   standard unconstrained alternative (Long & Freese 2014), compared to
-  the ordinal fit by AIC — covered in the [multinomial
+  the ordinal fit by AIC and covered in the [multinomial
   article](https://amaltawfik.github.io/spicy/articles/table-regression-multinomial.md).
 - For asymmetric responses and grouped survival times, the **cloglog**
   link (`method = "cloglog"` in `polr`, `link = "cloglog"` in `clm`)
-  replaces the odds-ratio reading with a hazard-ratio one — displayed as
+  replaces the odds-ratio reading with a hazard-ratio one, displayed as
   `exp(−B)` under the cumulative parametrization, as explained in the
-  exponentiate section above — connecting the link menu to a modeling
+  exponentiate section above. This connects the link menu to a modeling
   rationale.
 
 ## Several models side by side
@@ -822,7 +822,7 @@ table_regression(
 
 The default console table shown above is one of several targets. The
 `output` argument also produces a raw data frame, a long broom-style
-tibble, and — with the corresponding Suggests package — rich `gt`,
+tibble, and (with the corresponding Suggests package) rich `gt`,
 `flextable`, `tinytable`, Excel, or Word tables. The structure (the
 per-category AME matrix included) carries through to every format.
 

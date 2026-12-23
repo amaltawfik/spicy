@@ -5,14 +5,14 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Extract the typed (structured) view of a spicy table — as_structured"><meta name="description" content="spicy's tables return a display representation by default – a
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Extract the typed (structured) view of a spicy table — as_structured"><meta name="description" content="spicy's tables return a display representation by default: a
 character data.frame with stars suffixes, en-dash for reference
 rows, bracketed &quot;[L, U]&quot; confidence intervals, and APA padding on
 p-values. This accessor returns the typed view that the output
 engines (Excel, gt, tinytable, flextable, clipboard) consume
 internally: a fully numeric body with CI pre-split into LL / UL
 columns, NAs for non-applicable / reference cells, plus per-cell
-markers and a format specification."><meta property="og:description" content="spicy's tables return a display representation by default – a
+markers and a format specification."><meta property="og:description" content="spicy's tables return a display representation by default: a
 character data.frame with stars suffixes, en-dash for reference
 rows, bracketed &quot;[L, U]&quot; confidence intervals, and APA padding on
 p-values. This accessor returns the typed view that the output
@@ -91,7 +91,7 @@ markers and a format specification."><meta property="og:image" content="https://
     </div>
 
     <div class="ref-description section level2">
-    <p>spicy's tables return a <em>display</em> representation by default – a
+    <p>spicy's tables return a <em>display</em> representation by default: a
 character <code>data.frame</code> with stars suffixes, en-dash for reference
 rows, bracketed <code>"[L, U]"</code> confidence intervals, and APA padding on
 p-values. This accessor returns the <em>typed</em> view that the output
@@ -131,8 +131,8 @@ view of the table stacked in that panel.</p>
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>This is the right entry point for users who want to:</p><ul><li><p><strong>Filter coefficients programmatically</strong>, e.g.
 <code>as_structured(tbl)$body[which(as_structured(tbl)$body$p &lt; 0.05), ]</code>
-(<code><a href="https://rdrr.io/r/base/which.html" class="external-link">which()</a></code> drops the structurally empty rows – factor headers,
-reference levels – whose <code>p</code> is <code>NA</code>; a bare logical index
+(<code><a href="https://rdrr.io/r/base/which.html" class="external-link">which()</a></code> drops the structurally empty rows, factor headers and
+reference levels, whose <code>p</code> is <code>NA</code>; a bare logical index
 would keep them as all-<code>NA</code> rows).</p></li>
 <li><p><strong>Aggregate raw values across rows</strong>, e.g.
 <code>mean(as_structured(tbl)$body[["B"]], na.rm = TRUE)</code>.</p></li>
@@ -143,8 +143,8 @@ structured contract as spicy's built-in engines.</p></li>
     <h2 id="schema">Schema<a class="anchor" aria-label="anchor" href="#schema"></a></h2>
 
 
-<ul><li><p><code>version</code> – integer contract version (see <em>Versioning</em> below).</p></li>
-<li><p><code>body</code> – <code>data.frame</code> with a <code>Variable</code> character column, one or
+<ul><li><p><code>version</code>: integer contract version (see <em>Versioning</em> below).</p></li>
+<li><p><code>body</code>: <code>data.frame</code> with a <code>Variable</code> character column, one or
 more numeric value columns, and four dot-prefixed <em>identity</em>
 columns at the end. Confidence intervals are split into a lower and
 an upper column, named as each family names them: <code>"95% CI: LL"</code> /
@@ -157,26 +157,25 @@ association measure of <code><a href="table_categorical.html">table_categorical(
 <code><a href="table_categorical_svy.html">table_categorical_svy()</a></code>. A cell with
 no value (reference level, term absent from a model, factor
 header) is <code>NA</code>.</p></li>
-<li><p><code>body$.variable</code> – source variable of the row: the factor name on
+<li><p><code>body$.variable</code>: source variable of the row: the factor name on
 a factor header / level / reference row, the interaction term
 (<code>"hp:cyl"</code>) on the header and rows of an interaction a factor
 enters or of several rows (an interaction block), the term
 otherwise, and the fit-statistic token (<code>"nobs"</code>, <code>"r2"</code>,
 <code>"fixed_effects"</code>, ...) on a fit-statistic row.</p></li>
-<li><p><code>body$.level</code> – the factor level as the model names it (or the
+<li><p><code>body$.level</code>: the factor level as the model names it (or the
 coefficient name, <code>"hp:cyl8"</code>, on a row of an interaction block,
 or the absorbed factor of a fixed-effects block, or the grouping
 factor of a <code>"Groups (...)"</code> row, or the outcome category of a
 multinomial model's row under the header of its term); <code>NA</code>
 outside a factor.</p></li>
-<li><p><code>body$.row_role</code> – what the row <em>is</em>: <code>"coef"</code>,
-<code>"factor_header"</code>, <code>"level"</code>, <code>"reference"</code>, <code>"fit_stat"</code>,
-<code>"outcome"</code>, <code>"vc"</code> (variance component), <code>"added"</code> (a row of
-<code>add_rows</code>, whose cells are text, in <code>display_cells</code>), <code>"below_se"</code>
-and <code>"below_ci"</code> (the row under an estimate that prints its SE or
-interval, under <code>se_layout</code> / <code>ci_layout = "below"</code>: the identity of
-the estimate's row, an empty label, <code>NA</code> cells) in a
-regression table,
+<li><p><code>body$.row_role</code>: what the row <em>is</em>: <code>"coef"</code>, <code>"factor_header"</code>,
+<code>"level"</code>, <code>"reference"</code>, <code>"fit_stat"</code>, <code>"outcome"</code>, <code>"vc"</code>
+(variance component), <code>"added"</code> (a row of <code>add_rows</code>, whose cells
+are text, in <code>display_cells</code>), <code>"below_se"</code> and <code>"below_ci"</code> (the
+row under an estimate that prints its SE or interval, under
+<code>se_layout</code> / <code>ci_layout = "below"</code>: the identity of the estimate's
+row, an empty label, <code>NA</code> cells) in a regression table,
 plus <code>"summary"</code> (a row summarizing one variable), <code>"group"</code> (a
 row keyed by one level of <code>by</code>), <code>"missing"</code> (a row keyed by
 the <em>missing</em> value), <code>"none"</code> (the respondents who chose no
@@ -184,59 +183,60 @@ item of a multiple-response question) and <code>"total"</code> (the Total row
 of <code><a href="table_categorical.html">table_categorical()</a></code> under <code>total_row = TRUE</code>) in the
 descriptive ones. The
 role is the key a consumer matches on: <code>"(Missing)"</code> is a display
-label – translatable, and relabeled through <code>options(spicy.labels)</code>
-– and the role survives both.</p></li>
-<li><p><code>body$.indent</code> – display indent depth of the label (<code>0</code> or <code>1</code>).
+label (translatable, and relabeled through <code>options(spicy.labels)</code>),
+and the role survives both.</p></li>
+<li><p><code>body$.indent</code>: display indent depth of the label (<code>0</code> or <code>1</code>).
 Renderers indent <code>.indent &gt; 0</code> rows; the label text itself is
 already indented in the character body only.</p></li>
-<li><p><code>cell_status</code> – per-<strong>cell</strong> semantics, keyed by column name, one
+<li><p><code>cell_status</code>: per-<strong>cell</strong> semantics, keyed by column name, one
 character vector as long as <code>body</code> per column that needs one:
 <code>"reference"</code> (reference level, <em>in this estimate block and this
 model</em>), <code>"undefined"</code> (the statistic applies to the row but no
-number expresses it – an unavailable variance-component standard
+number expresses it: an unavailable variance-component standard
 error, a fit statistic undefined for one model's class), <code>""</code>
 otherwise. Both marked statuses display as an en-dash. A cell
 whose value is <code>NA</code> with no status is <em>absent</em> and displays
 blank. Columns with no marked cell are omitted.</p></li>
-<li><p><code>outcome_labels_by_col</code> – for the outcome row (explicit
+<li><p><code>outcome_labels_by_col</code>: for the outcome row (explicit
 <code>outcome_labels</code>, one model included, or models with different
 outcomes that the column headers do not name; under
 <code>layout = "stacked"</code>, the view of each panel carries its own), the
 display label keyed by each model's first structured column name.</p></li>
-<li><p><code>col_meta</code> – per-column metadata keyed by structured column
+<li><p><code>col_meta</code>: per-column metadata keyed by structured column
 name (token, model_id, precision, p-style, below-threshold,
-CI pair / role / label). A column whose cells cannot be
-reconstructed from one number – the <code>"events/total"</code> counts of
+CI pair / role / label). The cells of some columns cannot be
+reconstructed from one number: the <code>"events/total"</code> counts of
 <code>show_columns = "n_events"</code>, a change test with its degrees of
 freedom (<code>"12.38 (1, 29)"</code>, the statistic in <code>body</code>), a partial
 chi-square or partial F with its degrees of freedom (<code>"4.52 (2)"</code>,
 <code>"18.08 (1, 28)"</code>, the statistic in its column and the df in the
 columns <code>"&lt;column&gt;: df"</code> and <code>"&lt;column&gt;: residual df"</code>, which the
-rich outputs do not print) – also
-carries <code>display_cells</code>, a
-character vector as long as <code>body</code> holding the display string
-of each cell (<code>NA</code> where the number formats normally). A
-renderer must prefer it over the numeric value. The df columns of
-a term-level test carry <code>is_df = TRUE</code> in <code>col_meta</code>, so a renderer
-that prints <code>display_cells</code> can leave them out. Under <code>se_layout = "inline"</code> or <code>ci_layout = "inline"</code> in <code><a href="table_regression.html">table_regression()</a></code>, the
-column of an estimate whose cell holds its SE or interval carries
-<code>in_cell</code>: <code>label</code> (the header of the cell, <code>"B (SE) [95% CI]"</code>),
-<code>name</code> (its column name in <code>data.frame</code>), <code>se</code> and <code>ci</code> (the column
-of the SE and the two bound columns, <code>NULL</code> when the cell takes
-none), <code>se_brackets</code>, <code>brackets</code> and <code>sep</code> (the delimiters). Those
-columns stay numbers in <code>body</code>. Under <code>se_layout = "below"</code> or
-<code>ci_layout = "below"</code>, the column of an estimate whose rows below
-print its SE or interval carries <code>below</code>: <code>se</code>, <code>ci</code>, <code>se_brackets</code>,
-<code>brackets</code> and <code>sep</code>, as in <code>in_cell</code>; the rows below hold <code>NA</code>.</p></li>
-<li><p><code>stars</code> – <code>NULL</code> unless <code>stars</code> was requested, otherwise a list
+rich outputs do not print). Such a column also carries
+<code>display_cells</code>, a character vector as long as <code>body</code> holding the
+display string of each cell (<code>NA</code> where the number formats
+normally). A renderer must prefer it over the numeric value. The df
+columns of a term-level test carry <code>is_df = TRUE</code> in <code>col_meta</code>, so
+a renderer that prints <code>display_cells</code> can leave them out. Under
+<code>se_layout = "inline"</code> or <code>ci_layout = "inline"</code> in
+<code><a href="table_regression.html">table_regression()</a></code>, the column of an estimate whose cell holds its
+SE or interval carries <code>in_cell</code>: <code>label</code> (the header of the cell,
+<code>"B (SE) [95% CI]"</code>), <code>name</code> (its column name in <code>data.frame</code>), <code>se</code>
+and <code>ci</code> (the column of the SE and the two bound columns, <code>NULL</code>
+when the cell takes none), <code>se_brackets</code>, <code>brackets</code> and <code>sep</code> (the
+delimiters). Those columns stay numbers in <code>body</code>. Under
+<code>se_layout = "below"</code> or <code>ci_layout = "below"</code>, the column of an
+estimate whose rows below print its SE or interval carries <code>below</code>:
+<code>se</code>, <code>ci</code>, <code>se_brackets</code>, <code>brackets</code> and <code>sep</code>, as in <code>in_cell</code>;
+the rows below hold <code>NA</code>.</p></li>
+<li><p><code>stars</code>: <code>NULL</code> unless <code>stars</code> was requested, otherwise a list
 with <code>thresholds</code> (symbol to p cutoff) and <code>markers</code> (per-cell
 marker strings, keyed by column name, <code>""</code> where a cell takes
 none).</p></li>
-<li><p><code>spanners</code> – named list mapping a grouping label to its column
+<li><p><code>spanners</code>: named list mapping a grouping label to its column
 indices in <code>body</code>: the model labels of a multi-model regression
 table, the <code>by</code> levels of a categorical one (each spanning its
 <code>n</code> / <code>%</code> pair).</p></li>
-<li><p><code>ci_pairs</code> – list of <code>(label, cols)</code> entries describing each
+<li><p><code>ci_pairs</code>: list of <code>(label, cols)</code> entries describing each
 CI pair in <code>body</code>. Under <code>ci_layout = "joined"</code> in
 <code><a href="table_regression.html">table_regression()</a></code>, an entry also carries <code>layout</code> (<code>"joined"</code>),
 <code>name</code> (the one column the rendered outputs print, <code>"95% CI"</code>),
@@ -246,7 +246,7 @@ stay numbers in <code>body</code>. Under <code>ci_layout = "inline"</code>, <cod
 holds the interval (its <code>in_cell</code> in <code>col_meta</code>); an interval whose
 estimate the table does not show is <code>"joined"</code>. Under <code>ci_layout = "below"</code>, <code>layout</code> is <code>"below"</code> and <code>anchor</code> names the estimate's
 column (its <code>below</code> in <code>col_meta</code>).</p></li>
-<li><p><code>format_spec</code> – global format defaults (decimal mark, digits,
+<li><p><code>format_spec</code>: global format defaults (decimal mark, digits,
 p-style, CI level, etc.).</p></li>
 </ul></div>
     <div class="section level2">
@@ -260,7 +260,7 @@ a <code>"summary"</code> row for the whole sample, then a <code>"factor_header"<
 per grouping and its <code>"level"</code> (or <code>"missing"</code>) rows. The survey twins
 follow the table they twin, <code><a href="table_categorical_svy.html">table_categorical_svy()</a></code> with the
 interval of each percentage (token <code>"prop_ci"</code>) and no association
-measure.</p><ul><li><p><code><a href="table_categorical.html">table_categorical()</a></code> – one <code>"factor_header"</code> row per variable
+measure.</p><ul><li><p><code><a href="table_categorical.html">table_categorical()</a></code>: one <code>"factor_header"</code> row per variable
 then one <code>"level"</code> (or <code>"missing"</code>) row per category, and under
 <code>total_row = TRUE</code> the <code>"total"</code> row that closes each block, exactly
 as the console lays them out. Tokens: <code>"n"</code>, <code>"pct"</code>, <code>"p"</code>,
@@ -269,19 +269,19 @@ and <code>"smd"</code> (the standardized mean difference, when
 <code>smd = TRUE</code>). In a <code>by</code> table each group owns an <code>n</code> / <code>%</code> pair with
 its own spanner, and the margin column is flagged
 <code>col_meta$&lt;col&gt;$total</code>, never matched on the label <code>"Total"</code>.</p></li>
-<li><p><code><a href="table_continuous.html">table_continuous()</a></code> – one <code>"summary"</code> row per variable, or one
+<li><p><code><a href="table_continuous.html">table_continuous()</a></code>: one <code>"summary"</code> row per variable, or one
 <code>"group"</code> row per level of <code>by</code> (<code>"missing"</code> for the missing-<code>by</code>
 group), with the level in <code>.level</code>. Tokens are the
 <code>show_columns</code> vocabulary itself (<code>"m"</code>, <code>"sd"</code>, <code>"med"</code>,
 <code>"iqr"</code>, <code>"med_iqr"</code>, <code>"q1"</code>, <code>"q3"</code>, <code>"min"</code>, <code>"max"</code>, <code>"ci"</code>,
 <code>"med_ci"</code>, <code>"n"</code>, <code>"weighted_n"</code>) plus <code>"statistic"</code>, <code>"p"</code>,
-<code>"es"</code> and <code>"smd"</code> for the group comparison – the last four are
+<code>"es"</code> and <code>"smd"</code> for the group comparison. The last four are
 <code>col_meta</code> tokens without being <code>show_columns</code> values, because
 they belong to a comparison BETWEEN groups rather than to any one
 group. A statistic another variable displays is
 <em>absent</em> (<code>NA</code>, no status); one that applies but has no value is
 <code>"undefined"</code>.</p></li>
-<li><p><code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> – one <code>"summary"</code> row per outcome.
+<li><p><code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>: one <code>"summary"</code> row per outcome.
 Tokens: <code>"emmean"</code> (a marginal mean; the column says which level
 in <code>col_meta$&lt;col&gt;$level</code>, also its <code>display_label</code>: the table heads
 each mean by its level under the mean symbol, which the column
@@ -290,7 +290,7 @@ carries in <code>col_meta$&lt;col&gt;$spanner_label</code>, <code>""</code> when
 group of <code>by</code>), <code>"delta"</code> (the
 contrast), <code>"b"</code> (a numeric predictor's slope), <code>"ci"</code>,
 <code>"statistic"</code>, <code>"p"</code>, <code>"r2"</code>, <code>"es"</code>, <code>"n"</code>, <code>"weighted_n"</code>.</p></li>
-<li><p><code><a href="table_multiresponse.html">table_multiresponse()</a></code> – one <code>"summary"</code> row per item, then the
+<li><p><code><a href="table_multiresponse.html">table_multiresponse()</a></code>: one <code>"summary"</code> row per item, then the
 rows of <code>none_row</code>: a <code>"none"</code> row (<code>.variable == "none"</code>) for the
 respondents of the base with no item chosen and a <code>"missing"</code> row
 (<code>.variable == "no_data"</code>) for those with no data for the question,
@@ -299,15 +299,15 @@ respondents of each group. Tokens: <code>"n"</code>, <code>"pct"</code> (percent
 cases), <code>"pct_responses"</code> (percentage of responses), <code>"statistic"</code>
 and <code>"p"</code>. Each group owns its columns under its own spanner, and the
 margin is flagged <code>col_meta$&lt;col&gt;$total</code>.</p></li>
-<li><p><code><a href="table_battery.html">table_battery()</a></code> – one <code>"summary"</code> row per item. Tokens: <code>"pct"</code>
+<li><p><code><a href="table_battery.html">table_battery()</a></code>: one <code>"summary"</code> row per item. Tokens: <code>"pct"</code>
 (a row percentage: <code>col_meta$&lt;col&gt;$level</code> names the level it shows,
 <code>missing</code> flags the column of missing answers, and <code>top</code> the summary
 column, with the levels it adds up in <code>top_levels</code>), <code>"n"</code> (the base of
 the row) and <code>"p"</code>. Under <code>by</code>, each group owns its columns under its
 own spanner. <code><a href="table_battery_svy.html">table_battery_svy()</a></code> has the same view, its <code>"n"</code> the
 observed count.</p></li>
-</ul><p>Cells the console builds from more than one number – a
-<code>"Mdn [Q1, Q3]"</code>, a test gloss, an effect size with its interval –
+</ul><p>Cells the console builds from more than one number (a
+<code>"Mdn [Q1, Q3]"</code>, a test gloss, an effect size with its interval)
 keep their numeric anchor in <code>body</code> and their exact printed string
 in <code>col_meta$&lt;col&gt;$display_cells</code>. So does a cell of a variable that a
 named <code>digits</code> gives decimals other than the column's <code>precision</code>,
@@ -334,7 +334,7 @@ p-value).</p>
 <p><code>version</code> says which contract an object carries. Version <code>3</code> moved
 row identity out of index vectors and into the body itself:</p><ul><li><p><code>reference_rows</code> and <code>reference_models_by_row</code> become
 <code>cell_status</code>, which marks the reference cell instead of the whole
-row – the row-scoped flag was blanking estimate blocks that have
+row: the row-scoped flag was blanking estimate blocks that have
 no per-level reference at all.</p></li>
 <li><p><code>factor_header_rows</code> becomes <code>.row_role == "factor_header"</code>.</p></li>
 <li><p><code>fit_stat_rows</code> becomes <code>.row_role == "fit_stat"</code>.</p></li>
@@ -350,7 +350,7 @@ spicy reading it is refused as well.</p>
 which had no typed view before: <code>.row_role</code> gained <code>"summary"</code>,
 <code>"group"</code> and <code>"missing"</code>, then <code>"none"</code> with <code><a href="table_multiresponse.html">table_multiresponse()</a></code>
 and <code>"total"</code> with the <code>total_row</code> of <code><a href="table_categorical.html">table_categorical()</a></code>.
-The vocabulary is extended by addition – an existing role never
+The vocabulary is extended by addition: an existing role never
 changes meaning.</p>
 <p>Version <code>4</code> renames one component: in the <code>format_spec</code> of
 <code><a href="table_categorical.html">table_categorical()</a></code>, the number of decimals of the association

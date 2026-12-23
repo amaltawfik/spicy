@@ -1,7 +1,7 @@
 # Cite a table cell in inline text
 
 Returns one cell of a spicy table as a character scalar, formatted
-exactly as the table displays it – same decimals, same *p* style, same
+exactly as the table displays it: same decimals, same *p* style, same
 interval punctuation, same journal style. Designed for inline R chunks
 in Quarto / R Markdown:
 
@@ -28,7 +28,7 @@ inline(x, variable, level = NULL, column = NULL, model = NULL)
   [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)
   or
   [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md)
-  (default output) – every family
+  (default output): every family
   [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
   accepts. A stacked table of
   [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
@@ -55,8 +55,8 @@ inline(x, variable, level = NULL, column = NULL, model = NULL)
   the estimate-like column of the row when it is unambiguous: the
   family's primary estimate. That is the coefficient for
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-  – always token `"b"`: an exponentiated table changes its header to OR,
-  IRR or HR, never its token – the contrast (`"delta"`) or, across a
+  (always token `"b"`: an exponentiated table changes its header to OR,
+  IRR or HR, never its token), the contrast (`"delta"`) or, across a
   numeric `by`, the slope (`"b"`) for
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
   the mean (`"m"`) or, on a median-only table, the median (`"med"`,
@@ -194,7 +194,7 @@ the item `p` are cited without `level`.
 ## Columns
 
 The column is a **token** of the typed contract (`"b"`, `"se"`, `"p"`,
-`"ci"`, `"or"`, `"ame"`, `"n"`, `"pct"`, `"m"`, ... – see
+`"ci"`, `"or"`, `"ame"`, `"n"`, `"pct"`, `"m"`, ..., see
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)'s
 `col_meta`), never a display header. `"ci"` composes the interval with
 the style's brackets and separator, and so does every other interval
@@ -215,7 +215,7 @@ the corresponding cell, so one call quotes a full sentence fragment:
     inline(tbl, smoking, "Yes", "{or} ({ci_label} {ci}; p = {p})")
 
 `{ci_label}` inserts the interval label of the interval the pattern
-cites (`95% CI`, or `Mdn 95% CI` in a pattern quoting `{med_ci}`) – the
+cites (`95% CI`, or `Mdn 95% CI` in a pattern quoting `{med_ci}`): the
 first one when it cites several, the table's first when it cites none.
 Note that `{p}` carries the floor operator when the table does
 (`<.001`), so write `p {p}` rather than `p = {p}` in patterns that may

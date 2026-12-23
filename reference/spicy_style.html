@@ -5,25 +5,23 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Build or select a table style — spicy_style"><meta name="description" content="A style is a small set of number-formatting rules – how many
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Build or select a table style — spicy_style"><meta name="description" content="A style is a small set of number-formatting rules (how many
 decimals a p-value gets, where it bottoms out, whether it keeps its
 leading zero, what the decimal mark is, how a confidence interval is
-written – with the word that opens the note under the table and the
+written) with the word that opens the note under the table and the
 abbreviations that note defines.
 spicy_style() composes one by hand; the named themes
-(&quot;jama&quot;, &quot;nejm&quot;, &quot;lancet&quot;, &quot;annals&quot;, &quot;apa&quot;, &quot;aer&quot; –
-spicy_style_names() returns the list) are pre-composed ones, each
-encoding rules taken verbatim from an official document of the
-institution."><meta property="og:description" content="A style is a small set of number-formatting rules – how many
+(&quot;jama&quot;, &quot;nejm&quot;, &quot;lancet&quot;, &quot;annals&quot;, &quot;apa&quot;, &quot;aer&quot;, listed
+by spicy_style_names()) are pre-composed ones, each encoding rules
+taken verbatim from an official document of the institution."><meta property="og:description" content="A style is a small set of number-formatting rules (how many
 decimals a p-value gets, where it bottoms out, whether it keeps its
 leading zero, what the decimal mark is, how a confidence interval is
-written – with the word that opens the note under the table and the
+written) with the word that opens the note under the table and the
 abbreviations that note defines.
 spicy_style() composes one by hand; the named themes
-(&quot;jama&quot;, &quot;nejm&quot;, &quot;lancet&quot;, &quot;annals&quot;, &quot;apa&quot;, &quot;aer&quot; –
-spicy_style_names() returns the list) are pre-composed ones, each
-encoding rules taken verbatim from an official document of the
-institution."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+(&quot;jama&quot;, &quot;nejm&quot;, &quot;lancet&quot;, &quot;annals&quot;, &quot;apa&quot;, &quot;aer&quot;, listed
+by spicy_style_names()) are pre-composed ones, each encoding rules
+taken verbatim from an official document of the institution."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -95,16 +93,15 @@ institution."><meta property="og:image" content="https://amaltawfik.github.io/sp
     </div>
 
     <div class="ref-description section level2">
-    <p>A <em>style</em> is a small set of number-formatting rules – how many
+    <p>A <em>style</em> is a small set of number-formatting rules (how many
 decimals a p-value gets, where it bottoms out, whether it keeps its
 leading zero, what the decimal mark is, how a confidence interval is
-written – with the word that opens the note under the table and the
+written) with the word that opens the note under the table and the
 abbreviations that note defines.
 <code>spicy_style()</code> composes one by hand; the named themes
-(<code>"jama"</code>, <code>"nejm"</code>, <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code> –
-<code>spicy_style_names()</code> returns the list) are pre-composed ones, each
-encoding rules taken verbatim from an official document of the
-institution.</p>
+(<code>"jama"</code>, <code>"nejm"</code>, <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>, listed
+by <code>spicy_style_names()</code>) are pre-composed ones, each encoding rules
+taken verbatim from an official document of the institution.</p>
     </div>
 
     <div class="section level2">
@@ -144,8 +141,8 @@ institution.</p>
 
 
 <dl><dt id="arg-base">base<a class="anchor" aria-label="anchor" href="#arg-base"></a></dt>
-<dd><p>Optional theme to start from – a theme name or another
-<code>spicy_style</code> – whose levers the arguments below override. This
+<dd><p>Optional theme to start from (a theme name or another
+<code>spicy_style</code>), whose levers the arguments below override. This
 is the composition escape hatch: <code>spicy_style("lancet", ci_sep = " to ")</code> is The Lancet's rules with one of them changed.
 The theme's provenance travels with the result and names the
 levers you overrode, so a modified theme never passes for the
@@ -309,8 +306,8 @@ a table's note (a hyphen before a digit, after a space, <code>=</code>, <code>(<
 <code>,</code> or <code>;</code>: a date or <code>N-1</code> keep theirs), not to the labels, the codes
 of a codebook or the headers. LaTeX sets the sign in math mode, which
 every engine and font has. The outputs whose text is copied or read
-back keep the hyphen-minus – the data frame, the console,
-<code>output = "excel"</code>, <code>"clipboard"</code>, markdown and the long output: a
+back keep the hyphen-minus (the data frame, the console,
+<code>output = "excel"</code>, <code>"clipboard"</code>, markdown and the long output): a
 spreadsheet or a parser reads a minus sign as text, not as part of a
 number. A printed table pasted into a spreadsheet therefore gives
 text; build it with <code>minus_sign = "ascii"</code> for that use. No theme
@@ -383,21 +380,22 @@ available theme names.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>A style is accepted by the <code>style</code> argument of the nine table
-functions (<code><a href="table_categorical.html">table_categorical()</a></code>, <code><a href="table_categorical_svy.html">table_categorical_svy()</a></code>,
+    <p>A style is accepted by the <code>style</code> argument of the table functions
+(<code><a href="table_categorical.html">table_categorical()</a></code>, <code><a href="table_categorical_svy.html">table_categorical_svy()</a></code>,
 <code><a href="table_continuous.html">table_continuous()</a></code>, <code><a href="table_continuous_svy.html">table_continuous_svy()</a></code>,
-<code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>, <code><a href="table_outcome.html">table_outcome()</a></code>, <code><a href="table_multiresponse.html">table_multiresponse()</a></code>,
-<code><a href="table_regression.html">table_regression()</a></code> and <code><a href="table_regression_uv.html">table_regression_uv()</a></code>), either as a theme
-name or as the object returned here, and by
-<code>options(spicy.style = )</code> for document-wide scope.</p>
+<code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>, <code><a href="table_outcome.html">table_outcome()</a></code>, <code><a href="table_outcome_svy.html">table_outcome_svy()</a></code>,
+<code><a href="table_multiresponse.html">table_multiresponse()</a></code>, <code><a href="table_battery.html">table_battery()</a></code>, <code><a href="table_battery_svy.html">table_battery_svy()</a></code>,
+<code><a href="table_regression.html">table_regression()</a></code>, <code><a href="table_regression_uv.html">table_regression_uv()</a></code> and
+<code><a href="table_regression_outcomes.html">table_regression_outcomes()</a></code>), either as a theme name or as the
+object returned here, and by <code>options(spicy.style = )</code> for
+document-wide scope.</p>
     </div>
     <div class="section level2">
     <h2 id="what-a-theme-claims-and-what-it-does-not">What a theme claims, and what it does not<a class="anchor" aria-label="anchor" href="#what-a-theme-claims-and-what-it-does-not"></a></h2>
     <p>A theme covers <strong>numeric formatting conformity</strong>, the word that opens
 the table note, the abbreviations that note defines, where the sample
 size goes and, in English, how the mean and the median are headed,
-<strong>only</strong> –
-not full editorial conformity. It does not check reporting
+<strong>only</strong>, not full editorial conformity. It does not check reporting
 guidelines, table structure, footnote symbols, units, or anything else
 a journal's instructions ask of a manuscript. Each theme below
 lists the exact rules it encodes, with the sentence it encodes them
@@ -408,8 +406,8 @@ theme, always: <code>table_regression(fit, style = "lancet", digits = 3)</code>
 is a Lancet table with three decimals. One consequence worth
 stating: typing <code>p_digits</code> is a request for that many decimals on
 every p-value, so it also switches off the theme's own ways of
-choosing p-precision – <code>p_bands</code>, <code>p_sigfig</code>, and the <code>p_floor</code>
-derived from them. The leading-zero rule is orthogonal and stays.</p>
+choosing p-precision (<code>p_bands</code>, <code>p_sigfig</code>, and the <code>p_floor</code>
+derived from them). The leading-zero rule is orthogonal and stays.</p>
     </div>
     <div class="section level2">
     <h2 id="resolution-order">Resolution order<a class="anchor" aria-label="anchor" href="#resolution-order"></a></h2>
@@ -423,7 +421,7 @@ the same lever.</p>
     <h2 id="the-language-s-locale">The language's locale<a class="anchor" aria-label="anchor" href="#the-language-s-locale"></a></h2>
     <p>A language brings its typography with it, at the bottom of that
 order. <code>options(spicy.language = "fr")</code> is therefore one gesture
-for a coherent French report table – French words, and numbers
+for a coherent French report table, with French words and numbers
 written the French way: comma decimal mark, and the leading zero
 French typography keeps on a p-value (<code>0,003</code>). "La virgule est
 utilisée pour séparer les unités des décimales" (European Union,
@@ -442,16 +440,16 @@ locale reaches the exploration pair as well:
 <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code> have no style layer, so the language
 sets the DEFAULT of their <code>decimal_mark</code> and nothing else. An
 argument you type still wins. The leading zero of a p-value works
-the same way in both worlds: its DEFAULT follows the mark – a
-comma keeps it (<code>0,003</code>), a point drops it (<code>.003</code>) – and
-<code>p_style</code> is the explicit lever that overrides that default
-wherever there is one, which is why a theme's rule survives any
-mark in the <code>table_*()</code> families while the pair, having no such
-lever, always follows its mark.</p>
+the same way in both worlds: its DEFAULT follows the mark. A
+comma keeps it (<code>0,003</code>), a point drops it (<code>.003</code>), and <code>p_style</code> is
+the explicit lever that overrides that default wherever there is one,
+which is why a theme's rule survives any mark in the <code>table_*()</code>
+families while the pair, having no such lever, always follows its
+mark.</p>
 <p>A theme composes with a locale rather than fighting it, because a
 theme encodes only what its own source states: <code>"jama"</code> fixes no
 decimal mark, so JAMA under a French language gives JAMA's p-value
-rules and the French comma. Where the two do meet, the theme wins –
+rules and the French comma. Where the two do meet, the theme wins:
 you asked for it by name. <code>"lancet"</code> keeps its midline decimal
 point; <code>"apa"</code> keeps its missing leading zero, which under a comma
 prints <code>,003</code>, a form the SI brochure forbids. That is the price of
@@ -459,7 +457,7 @@ an explicit gesture; to keep APA's other rules and restore the
 zero, compose the way out yourself:
 <code>style = spicy_style("apa", p_style = "standard")</code>. One lever bends
 the other way: a theme's <code>", "</code> interval separator was sourced
-under a dot mark, and under a comma mark it would BE the mark – so
+under a dot mark, and under a comma mark it would BE the mark, so
 it yields to the derived <code>"; "</code>, exactly as the French adaptations
 of APA style themselves write (<code>[3,45; 6,78]</code>). Any other
 separator (<code>" to "</code>, an en dash) is unambiguous and stays.</p>
@@ -467,7 +465,7 @@ separator (<code>" to "</code>, an en dash) is unambiguous and stays.</p>
 table: <code>decimal_mark = "."</code> under a French language gives French
 words and a decimal point. It moves only the mark: the p-value
 keeps the locale's leading zero (<code>0.003</code>), because <code>p_style</code> is a
-style lever with no argument of its own –
+style lever with no argument of its own.
 <code>style = spicy_style(p_style = "apa")</code> drops it again.</p>
 <p>See <code><a href="spicy_labels.html">spicy_labels()</a></code> for the language option itself.</p>
     </div>
@@ -475,7 +473,7 @@ style lever with no argument of its own –
     <h2 id="themes">Themes<a class="anchor" aria-label="anchor" href="#themes"></a></h2>
 
 <div class="section">
-<h3 id="-jama-jama-jama-network"><code>"jama"</code> – JAMA / JAMA Network<a class="anchor" aria-label="anchor" href="#-jama-jama-jama-network"></a></h3>
+<h3 id="-jama-jama-jama-network"><code>"jama"</code>: JAMA / JAMA Network<a class="anchor" aria-label="anchor" href="#-jama-jama-jama-network"></a></h3>
 
 
 <p>Source: <em>Instructions for Table Creation</em>, JAMA Network author
@@ -483,7 +481,7 @@ document, undated (PDF file created 23 February 2016)
 (<code>https://jamanetwork.com/DocumentLibrary/InstructionsForAuthors/InstructionsForTableCreation.pdf</code>),
 consulted 2026-08-14.</p>
 <p>Encoded:</p><ul><li><p>p-values on two decimals, three below <code>.01</code>, floored at
-<code>&lt;.001</code>, with no leading zero – "All P values should be
+<code>&lt;.001</code>, with no leading zero: "All P values should be
 reported to exact numbers to 2 digits past the decimal point,
 regardless of statistical significance. For values lower than
 .01, present the P value to 3 digits. Express any values lower
@@ -498,13 +496,13 @@ expressing the 3 values related to probability: P,
 another statistic: "But: \(\kappa\) = 0.87"). The rule
 holds under a comma: P = ,16 in French.</p></li>
 <li><p>no lead-in word before the note under the table
-(<code>note_label = ""</code>) – the <em>AMA Manual of Style</em>, 11th edition
+(<code>note_label = ""</code>). The <em>AMA Manual of Style</em>, 11th edition
 (2020), section 4.1.4.10, gives table footnotes none: a footnote
 on the whole table is called by a letter "placed after the table
 title".</p></li>
 <li><p>the abbreviations of the note on its first line,
 <code>Abbreviations: HR, hazard ratio; OR, odds ratio.</code>, in alphabetical
-order, <code>Abbreviation:</code> for one – section 4.1.4.10 again: that
+order, <code>Abbreviation:</code> for one. Section 4.1.4.10 again: that
 footnote comes first, "set off with an introductory word or phrase
 instead of a letter", and "abbreviations are expanded in
 alphabetical order". SD, SE and CI are not expanded (section
@@ -515,7 +513,7 @@ that do not carry "expand at first mention" (<em>n</em>, <em>N</em>, <em>P</em>,
 writes <em>b</em> and \(\bar{x}\): it lists them as usable
 "without expansion except where noted".</p></li>
 <li><p>the mean and the median headed <code>Mean</code> and <code>Median</code>, not <code>M</code> and
-<code>Mdn</code> – section 4.1.5 writes "mean (SD)" and "median (IQR)" in full.</p></li>
+<code>Mdn</code>: section 4.1.5 writes "mean (SD)" and "median (IQR)" in full.</p></li>
 <li><p>the n of each group in its column header
 (<code>sample_size = "header"</code>), as the model Table 1 of the document
 heads its groups: "Intervention (n=200)", "Control (n=201)". spicy
@@ -528,20 +526,20 @@ separator or the decimal mark, so spicy's defaults apply.</p>
 </div>
 
 <div class="section">
-<h3 id="-nejm-the-new-england-journal-of-medicine"><code>"nejm"</code> – The New England Journal of Medicine<a class="anchor" aria-label="anchor" href="#-nejm-the-new-england-journal-of-medicine"></a></h3>
+<h3 id="-nejm-the-new-england-journal-of-medicine"><code>"nejm"</code>: The New England Journal of Medicine<a class="anchor" aria-label="anchor" href="#-nejm-the-new-england-journal-of-medicine"></a></h3>
 
 
 <p>Source: NEJM Author Center, <em>New Manuscripts</em>, section <em>Statistical
 Reporting Guidelines</em>
 (<code>https://www.nejm.org/author-center/new-manuscripts</code>), a living
 page; its full text was read in a browser by the package maintainer
-on 2026-08-14 – the site refuses automated retrieval, which is why
+on 2026-08-14. The site refuses automated retrieval, which is why
 earlier surveys reported these rules as unavailable.</p>
-<p>Encoded:</p><ul><li><p>tiered p-values, leading zero kept – the guidelines ask for
+<p>Encoded:</p><ul><li><p>tiered p-values, leading zero kept: the guidelines ask for
 two decimal places above 0.01, three between 0.01 and 0.001, and
 P&lt;0.001 below. The guideline's own text writes <code>0.01</code> / <code>0.001</code>:
 unlike JAMA, the leading zero stays.</p></li>
-<li><p>measures of association on two decimals – the guidelines
+<li><p>measures of association on two decimals: the guidelines
 ask for two decimal places for measures of association such as
 odds ratios (a pin of spicy's default).</p></li>
 </ul><p>Not encoded: the guideline's stated exceptions to the p rule
@@ -549,14 +547,14 @@ odds ratios (a pin of spicy's default).</p></li>
 style layer cannot see; its inference policy (no p-values without a
 prespecified multiplicity plan, estimates + 95% CI instead, no
 p-values in the Table 1 of a randomized trial) is about what to
-report, not how to format it – request those layouts through
+report, not how to format it. Request those layouts through
 <code>show_columns</code> and <code>p_value = FALSE</code> where you need them. No rule on
 the abbreviations of a table note was found, so the note defines them
 as spicy's default does.</p>
 </div>
 
 <div class="section">
-<h3 id="-lancet-the-lancet"><code>"lancet"</code> – The Lancet<a class="anchor" aria-label="anchor" href="#-lancet-the-lancet"></a></h3>
+<h3 id="-lancet-the-lancet"><code>"lancet"</code>: The Lancet<a class="anchor" aria-label="anchor" href="#-lancet-the-lancet"></a></h3>
 
 
 <p>Sources: <em>Information for Authors</em>, April 2026; <em>Randomised trials
@@ -567,11 +565,11 @@ consulted 2026-08-14.</p>
 <p>Below, the journal's midline decimal point (Unicode U+00B7, MIDDLE
 DOT) is written <code>[.]</code> so it cannot be confused with an ordinary
 period.</p>
-<p>Encoded:</p><ul><li><p>midline decimal mark, U+00B7, on every number in the table
-– "Type decimal points midline (ie, 23<code>[.]</code>4, not 23.4)."</p></li>
+<p>Encoded:</p><ul><li><p>midline decimal mark, U+00B7, on every number in the table:
+"Type decimal points midline (ie, 23<code>[.]</code>4, not 23.4)."</p></li>
 <li><p>p-values on two significant figures, capped at four
-decimals, floored at <code>p&lt;0[.]0001</code>, leading zero kept – the two
-formatting guidelines, p. 4 of each: "Supply p values to two
+decimals, floored at <code>p&lt;0[.]0001</code>, leading zero kept (the two
+formatting guidelines, p. 4 of each): "Supply p values to two
 significant figures (capped at four
 decimal places), or p&lt;0<code>[.]</code>0001."</p></li>
 <li><p>en dash between the bounds of a confidence interval. <strong>This
@@ -614,7 +612,7 @@ when it arises:
 </div>
 
 <div class="section">
-<h3 id="-annals-annals-of-internal-medicine"><code>"annals"</code> – Annals of Internal Medicine<a class="anchor" aria-label="anchor" href="#-annals-annals-of-internal-medicine"></a></h3>
+<h3 id="-annals-annals-of-internal-medicine"><code>"annals"</code>: Annals of Internal Medicine<a class="anchor" aria-label="anchor" href="#-annals-annals-of-internal-medicine"></a></h3>
 
 
 <p>Source: <em>Information for Authors</em>, American College of Physicians,
@@ -622,7 +620,7 @@ document publication date 08/04/2026
 (<code>https://www.acpjournals.org/pb-assets/pdf/AnnalsAuthorInfo-1755188286957.pdf</code>),
 consulted 2026-08-14.</p>
 <p>Encoded:</p><ul><li><p>p-values on three decimals up to 0.20 and two decimals above
-it, floored at <code>P&lt;0.001</code>, leading zero kept – "For P values
+it, floored at <code>P&lt;0.001</code>, leading zero kept: "For P values
 between 0.001 and 0.20, please report the value to the nearest
 thousandth. For P values greater than 0.20, please report the
 value to the nearest hundredth. For P values less than 0.001,
@@ -638,7 +636,7 @@ spicy's default does.</p>
 </div>
 
 <div class="section">
-<h3 id="-apa-apa-style-th-edition"><code>"apa"</code> – APA Style, 7th edition<a class="anchor" aria-label="anchor" href="#-apa-apa-style-th-edition"></a></h3>
+<h3 id="-apa-apa-style-th-edition"><code>"apa"</code>: APA Style, 7th edition<a class="anchor" aria-label="anchor" href="#-apa-apa-style-th-edition"></a></h3>
 
 
 <p>Sources: <em>APA Style numbers and statistics guide</em>, last updated
@@ -647,30 +645,30 @@ spicy's default does.</p>
 <em>Sample tables</em>, last updated June 2024
 (<code>https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables</code>),
 both consulted 2026-08-14.</p>
-<p>Encoded – and this theme <strong>pins</strong> rather than changes: spicy's
+<p>Encoded, and this theme <strong>pins</strong> rather than changes: spicy's
 defaults already follow the guide, so <code>style = "apa"</code> is a promise
 that a future change of those defaults will not move an
 APA-formatted table.</p><ul><li><p>p-values on three decimals, floored at <code>&lt;.001</code>, no leading
-zero – "Report exact p values to two or three decimals (e.g.,
+zero: "Report exact p values to two or three decimals (e.g.,
 p = .006, p = .03)", "report p values less than .001 as
 'p &lt; .001.'", and "Do not use a zero before a decimal when the
 statistic cannot be greater than 1 (proportion, correlation,
 level of statistical significance)."</p></li>
-<li><p>estimates and dispersion on two decimals – "Report other
+<li><p>estimates and dispersion on two decimals: "Report other
 means and standard deviations and correlations, proportions,
 and inferential statistics (t, F, chi-square) to two decimals."</p></li>
 <li><p>confidence intervals in square brackets, bounds separated by
-a comma – the <em>Publication Manual</em>, 7th edition (2020), Table
+a comma: the <em>Publication Manual</em>, 7th edition (2020), Table
 7.16 (p. 219), prints them <code>[LL, UL]</code> in a single column, the
 alternative the <em>Sample tables</em> page names to its separate <code>LL</code>
 and <code>UL</code> columns.</p></li>
 <li><p>the note under the table opens with "Note." in italics
-(<code>note_label = "Note."</code>) – the <em>Publication Manual</em>, 7th edition
+(<code>note_label = "Note."</code>). The <em>Publication Manual</em>, 7th edition
 (2020), section 7.14: the general note is "designated by the word
 'Note' (italicized) followed by a period".</p></li>
 <li><p>the abbreviations defined at the end of the general note,
 <code>CI = confidence interval; LL = lower limit</code>, in the order they
-appear in the table – sections 7.14 and 7.15 ("define the
+appear in the table: sections 7.14 and 7.15 ("define the
 abbreviations in the order that they appear in the table"); AIC and
 BIC are among those section 6.44 names. The symbols that represent
 statistics are left undefined ("Do not define symbols or
@@ -687,7 +685,7 @@ Cohen's <em>d</em>). This is also spicy's default rule, the one <code>"nejm"</co
 and the thousands separator, which no theme sets: add
 <code>big_mark = ","</code> (<code>spicy_style("apa", big_mark = ",")</code>). Nor the star
 thresholds. The official correlation and ANOVA sample tables mark
-<code>.05</code> / <code>.01</code> / <code>.001</code>, which is what <code>stars = TRUE</code> gives you –
+<code>.05</code> / <code>.01</code> / <code>.001</code>, which is what <code>stars = TRUE</code> gives you,
 but as spicy's own default, not as anything this theme pins: one
 <code>stars</code> lever carries both the thresholds and the decision to show
 them, and the APA regression sample table shows none. So the theme
@@ -695,17 +693,17 @@ sets no <code>stars</code>, and <code>style = "apa"</code> never switches them o
 </div>
 
 <div class="section">
-<h3 id="-aer-american-economic-review-aea-journals"><code>"aer"</code> – American Economic Review / AEA journals<a class="anchor" aria-label="anchor" href="#-aer-american-economic-review-aea-journals"></a></h3>
+<h3 id="-aer-american-economic-review-aea-journals"><code>"aer"</code>: American Economic Review / AEA journals<a class="anchor" aria-label="anchor" href="#-aer-american-economic-review-aea-journals"></a></h3>
 
 
 <p>Source: <em>AER Style Guide</em>, American Economic Association
 (<code>https://www.aeaweb.org/journals/aer/style-guide</code>), consulted
 2026-08-14. The Tables section is shared with AEJ: Applied, AEJ:
 Macro, AEJ: Policy, JEL and AEA P&amp;P.</p>
-<p>Encoded:</p><ul><li><p>leading zero on every decimal fraction, p-values included –
+<p>Encoded:</p><ul><li><p>leading zero on every decimal fraction, p-values included:
 "Place a zero in front of the decimal point in all decimal
 fractions (e.g., 0.357, not .357)."</p></li>
-<li><p>no significance stars, pinned – "Do not use asterisks to
+<li><p>no significance stars, pinned: "Do not use asterisks to
 denote significance of estimation results. Report the standard
 errors in parentheses." This is the only outright written ban on
 stars in the whole surveyed corpus, so it is encoded even though

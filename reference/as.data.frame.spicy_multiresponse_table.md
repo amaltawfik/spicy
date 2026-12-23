@@ -4,8 +4,8 @@
 the table
 [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md)
 displays, with its numbers: exactly what `output = "data.frame"`
-returns. One row per printed row – the items, the rows of `none_row`,
-then the base – with the key columns `variable` (the item's column, or
+returns. One row per printed row (the items, the rows of `none_row`,
+then the base), with the key columns `variable` (the item's column, or
 the token of a row the table adds: `"none"`, `"no_data"`, `"nobs"` for
 the base), `label` (the label displayed) and `.row_role` (`"summary"`
 for an item, `"none"`, `"missing"`, or `"fit_stat"` for the base), then

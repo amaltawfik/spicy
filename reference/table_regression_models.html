@@ -17,7 +17,7 @@ rules all classes share, and the page of each family, which gives its
 arguments, the values the shared arguments take for it, and what it
 refuses.
 If a class is not listed: fit the model and call table_regression(fit)
-anyway – unsupported classes error with a clear message naming the
+anyway. Unsupported classes error with a clear message naming the
 supported set. Feature requests are welcome on the issue tracker.
 A class listed here does not cover the objects that inherit from it
 without being that model. These are refused by name: clogit,
@@ -31,7 +31,9 @@ regression) selection fit, the lme and gam parts of a
 mgcv::gamm() fit, and the rms::Rq(), rms::Gls() and rms::psm()
 wrappers. The low-level mmrm::fit_mmrm() fit and the other
 estimators of plm (pgmm, pvcm, pggls, pcce, pmg) are
-refused by name too."><meta property="og:description" content="table_regression_models() returns the registry of model classes
+refused by name too. For some of them fallback builds the table from
+the output of broom or parameters: see Classes without a table of
+their own in table_regression()."><meta property="og:description" content="table_regression_models() returns the registry of model classes
 supported by table_regression(), one row per engine, with each class's
 family, average-marginal-effects estimand, exponentiate semantics,
 labeled table blocks, accepted vcov values and fit statistics. The
@@ -43,7 +45,7 @@ rules all classes share, and the page of each family, which gives its
 arguments, the values the shared arguments take for it, and what it
 refuses.
 If a class is not listed: fit the model and call table_regression(fit)
-anyway – unsupported classes error with a clear message naming the
+anyway. Unsupported classes error with a clear message naming the
 supported set. Feature requests are welcome on the issue tracker.
 A class listed here does not cover the objects that inherit from it
 without being that model. These are refused by name: clogit,
@@ -57,7 +59,9 @@ regression) selection fit, the lme and gam parts of a
 mgcv::gamm() fit, and the rms::Rq(), rms::Gls() and rms::psm()
 wrappers. The low-level mmrm::fit_mmrm() fit and the other
 estimators of plm (pgmm, pvcm, pggls, pcce, pmg) are
-refused by name too."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
+refused by name too. For some of them fallback builds the table from
+the output of broom or parameters: see Classes without a table of
+their own in table_regression()."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -141,7 +145,7 @@ rules all classes share, and the page of each family, which gives its
 arguments, the values the shared arguments take for it, and what it
 refuses.</p>
 <p>If a class is not listed: fit the model and call <code>table_regression(fit)</code>
-anyway – unsupported classes error with a clear message naming the
+anyway. Unsupported classes error with a clear message naming the
 supported set. Feature requests are welcome on the issue tracker.</p>
 <p>A class listed here does not cover the objects that inherit from it
 without being that model. These are refused by name: <code>clogit</code>,
@@ -155,7 +159,9 @@ regression) <code>selection</code> fit, the <code>lme</code> and <code>gam</code
 <code><a href="https://rdrr.io/pkg/mgcv/man/gamm.html" class="external-link">mgcv::gamm()</a></code> fit, and the <code><a href="https://rdrr.io/pkg/rms/man/Rq.html" class="external-link">rms::Rq()</a></code>, <code><a href="https://rdrr.io/pkg/rms/man/Gls.html" class="external-link">rms::Gls()</a></code> and <code><a href="https://rdrr.io/pkg/rms/man/psm.html" class="external-link">rms::psm()</a></code>
 wrappers. The low-level <code><a href="https://openpharma.github.io/mmrm/latest-tag/reference/fit_mmrm.html" class="external-link">mmrm::fit_mmrm()</a></code> fit and the other
 estimators of plm (<code>pgmm</code>, <code>pvcm</code>, <code>pggls</code>, <code>pcce</code>, <code>pmg</code>) are
-refused by name too.</p>
+refused by name too. For some of them <code>fallback</code> builds the table from
+the output of broom or parameters: see <em>Classes without a table of
+their own</em> in <code><a href="table_regression.html">table_regression()</a></code>.</p>
     </div>
 
     <div class="section level2">
@@ -258,7 +264,7 @@ with a pointer to the right ones).</p></li>
 
 <p><code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code> fits are read on their own terms: the sandwich
 standard errors the fit computed (its <code>std.err =</code> option, clustered
-on its <code>id =</code>) are the displayed inference – GEE is robust by
+on its <code>id =</code>) are the displayed inference. GEE is robust by
 construction, so spicy's <code>HC*</code> and <code>CR*</code> tokens, the resamplers and
 <code>cluster</code> are refused with a pointer to the fit options. Coefficients
 are population-averaged (marginal) effects; the footer discloses the
@@ -267,7 +273,7 @@ inference; <code>exponentiate</code> follows the usual link gates (OR / IRR /
 RR). Default fit statistics report the cluster structure (n,
 <code>Groups (&lt;id&gt;)</code>, largest cluster); the quasi-likelihood information
 criteria <code>"qic"</code> / <code>"qicu"</code> (Pan 2001) and the <code>"scale"</code>
-(dispersion) parameter are opt-in – there is no likelihood, so
+(dispersion) parameter are opt-in. There is no likelihood, so
 AIC, pseudo-R-squared, <code>nested = TRUE</code>, and <code>standardized</code> are
 refused. See the
 <a href="https://amaltawfik.github.io/spicy/articles/table-regression-gee.html">GEE regression tables</a>
@@ -704,7 +710,7 @@ articles.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14                                                                                                                                                                                                                                                                                                                                                                        nobs</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15                                                                                                                                                                                                                                                                                                                                                 nobs, sigma (Gaussian), aic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16                                                                                                                                                                                                                                                                                                                                                                   nobs, aic</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                                                                                                                                                        fixed_effects (with fixed effects), nobs, theta (negative binomial), r2 (feols, not IV), within_r2 (feols with fixed effects, not IV), pseudo_r2_mcfadden (GLM family), aic (not IV)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                                                                                               fixed_effects (with fixed effects), nobs, theta (negative binomial), r2 (feols, not IV), within_r2 (feols with fixed effects, not IV), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma), aic (not IV)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18                                                                                                                                                                fixed_effects (within), nobs, n_groups, r2 (pooling, fd or between, not IV), adj_r2 (pooling, fd or between, not IV), within_r2 (within, not IV), overall_r2 (random, not IV), icc (random, one-way, not IV)</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19                                                                                                                                                                                                                                                                                                                  nobs, n_groups, icc, r2_marginal, r2_conditional, aic, bic</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20                                                                                                                                                                                                                                                          nobs, n_groups, theta (negative binomial), icc (binomial or Poisson family), r2_marginal, r2_conditional, aic, bic</span>
@@ -753,7 +759,7 @@ articles.</p></div>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 14                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     nobs, r2, adj_r2, sigma</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 15                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        nobs, sigma, aic, aicc, bic, log_lik</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 16                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    nobs, aic, aicc, log_lik</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                                                                                                                                                                                                                                          nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (GLM family), theta (negative binomial), alpha (negative binomial), fixed_effects (with fixed effects), within_r2 (feols with fixed effects), n_groups (with fixed effects), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 17                                                                                                                                                                                                                 nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (binomial, Poisson, negative binomial), r2_deviance (Gaussian, Gamma), theta (negative binomial), alpha (negative binomial), fixed_effects (with fixed effects), within_r2 (feols with fixed effects), n_groups (with fixed effects), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 18                                                                                                                                                                                                                                                                         nobs, r2 (not random, not IV), adj_r2 (pooling, fd or between, not IV), fixed_effects (within), within_r2 (within or random or between, not IV), between_r2 (within or random or between, unweighted), overall_r2 (within or random or between, unweighted), n_groups, icc (random, one-way), sigma</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 19                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  nobs, r2_marginal, r2_conditional, n_groups, icc, sigma, aic, aicc, bic, deviance, log_lik</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> 20                                                                                                                                                                                                                                                                                                                                                                       nobs, theta (negative binomial), alpha (negative binomial), r2_marginal, r2_conditional, n_groups, icc (binomial or Poisson family), sigma (not negative binomial), aic, aicc, bic, deviance, log_lik</span>

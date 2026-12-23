@@ -34,8 +34,8 @@ label_from_names(df, sep = ". ")
 
 ## Value
 
-An object of the **same class as `df`** – a base `data.frame` if `df`
-was a base `data.frame`, a `tbl_df` if `df` was a tibble. The output has
+An object of the **same class as `df`**: a base `data.frame` if `df` was
+a base `data.frame`, a `tbl_df` if `df` was a tibble. The output has
 column names equal to the trimmed names (before `sep`) and, for every
 column whose original name contained `sep`, a `"label"` attribute equal
 to the label (after `sep`). Columns whose name does not contain `sep`
@@ -49,7 +49,7 @@ Question code & question text*, which produce column names like
 export.
 
 LimeSurvey question codes (the part *before* `sep`) are restricted to
-alphanumerics, must start with a letter, and contain no spaces – so the
+alphanumerics, must start with a letter, and contain no spaces, so the
 column name has to carry both the code and the question text. If your
 export uses *Headings: Question code* (codes only), re-export with
 *Question code & question text* before calling this function; there is
@@ -60,15 +60,15 @@ surrounding whitespace, because R column names are intended to be
 referenced bare (without backticks) and leading / trailing whitespace
 would force quoting throughout the user's downstream code. The **label**
 (right of `sep`) is preserved verbatim, following the Stata / SPSS
-convention that variable labels are faithful user content – spicy does
+convention that variable labels are faithful user content: spicy does
 not silently mutate label strings. To trim labels yourself, post-process
 with
 `labelled::var_label(df) <- lapply(labelled::var_label(df), trimws)`.
 
 ## Errors
 
-The function raises an actionable error – rather than letting the
-downstream constructor raise a cryptic one – when the split produces:
+The function raises an actionable error, rather than letting the
+downstream constructor raise a cryptic one, when the split produces:
 
 - duplicate column names that the renaming itself creates (two original
   names share the same prefix before `sep`, or a new name collides with

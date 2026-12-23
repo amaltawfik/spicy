@@ -120,7 +120,7 @@ cramer_v(tbl, detail = TRUE)
 ### Phi coefficient
 
 For 2x2 tables, Phi is equivalent to Cramér’s V. spicy implements Phi as
-\\\sqrt{\chi^2 / n}\\, matching the DescTools and PSPP conventions – the
+\\\sqrt{\chi^2 / n}\\, matching the DescTools and PSPP conventions: the
 value is always non-negative and reports only the *strength* of
 association, not its direction. SPSS itself signs Phi on 2x2 tables
 (there it equals the Pearson correlation between the two variables coded
@@ -196,11 +196,11 @@ kendall_tau_b(tbl_ord, detail = TRUE)
 
 ### Stuart’s Tau-c
 
-Stuart’s Tau-c – the label spicy shares with SAS, after Stuart (1953) –
-is also known as Kendall’s Tau-c, the name SPSS and PSPP print for the
-same statistic. It is similar to Tau-b but adjusts for rectangular
-tables where the number of rows and columns differ. The p-value tests
-H0: Tau-c = 0 (Wald z-test).
+Stuart’s Tau-c, the label spicy shares with SAS, after Stuart (1953), is
+also known as Kendall’s Tau-c, the name SPSS and PSPP print for the same
+statistic. It is similar to Tau-b but adjusts for rectangular tables
+where the number of rows and columns differ. The p-value tests H0: Tau-c
+= 0 (Wald z-test).
 
 ``` r
 
@@ -219,7 +219,7 @@ by
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
 reports the *symmetric* variant of Somers’ D, while the standalone
 [`somers_d()`](https://amaltawfik.github.io/spicy/reference/somers_d.md)
-defaults to the row-dependent D(R\|C) — the two values differ by
+defaults to the row-dependent D(R\|C), so the two values differ by
 construction.
 
 ``` r
@@ -279,8 +279,8 @@ lambda_gk(tbl_ord, direction = "row", detail = TRUE)
 The row-dependent result illustrates a well-known caveat: Lambda can
 equal zero even when the variables are associated, if the modal category
 of the dependent variable does not change across the categories of the
-predictor. That is exactly what happens here – “Good” is the modal
-health category at every education level, so the row-dependent Lambda is
+predictor. That is exactly what happens here: “Good” is the modal health
+category at every education level, so the row-dependent Lambda is
 exactly 0 even though the same table shows a clear association (Cramér’s
 V = 0.176, chi-squared p \< .001). When the estimate is zero its
 asymptotic SE is zero as well, and no test is printed (`–`). Otherwise
@@ -402,8 +402,9 @@ never reports one (no standard asymptotic SE exists for the contingency
 coefficient), and `somers_d(direction = "symmetric")` reports the
 estimate only. Cramér’s V and Phi also omit the interval silently in
 degenerate cases (estimate exactly 0, or n \<= 3). The confidence level
-defaults to 95% and can be changed with `conf_level` – here both levels
-on the smoking-by-education table from the beginning of the article:
+defaults to 95% and can be changed with `conf_level`. Here are both
+levels on the smoking-by-education table from the beginning of the
+article:
 
 ``` r
 

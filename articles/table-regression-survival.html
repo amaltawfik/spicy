@@ -122,7 +122,7 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://amaltawfik.github.io/spicy/">spicy</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/therneau/survival" class="external-link">survival</a></span><span class="op">)</span></span></code></pre></div>
 <p>This article covers <strong>survival (time-to-event)
-regression</strong> — models for the <strong>time until an event
+regression</strong>: models for the <strong>time until an event
 occurs</strong>, with censoring for the subjects whose event is not
 observed within follow-up. The companion article <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a> covers the shared mechanics (<code>vcov</code>,
@@ -135,16 +135,16 @@ variance estimators of multi-center studies.</p>
 data frame:</p>
 <ul>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></strong> — the semiparametric
+<strong><code><a href="https://rdrr.io/pkg/survival/man/coxph.html" class="external-link">survival::coxph()</a></code></strong>: the semiparametric
 Cox proportional hazards model, the field default;</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></strong> — parametric
+<strong><code><a href="https://rdrr.io/pkg/survival/man/survreg.html" class="external-link">survival::survreg()</a></code></strong>: parametric
 accelerated failure time (AFT) models;</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></strong> — the Cox model in the
+<strong><code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code></strong>: the Cox model in the
 <code>rms</code> ecosystem;</li>
 <li>
-<strong><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></strong> — fully
+<strong><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code></strong>: fully
 parametric models over a wide family of distributions.</li>
 </ul>
 <p>The Cox model of a survey design, <code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code>, is
@@ -154,7 +154,7 @@ design</em></a>.</p>
 patients with advanced lung cancer, with age, sex, and the ECOG
 performance score (0 = fully active, higher is worse) as predictors. One
 row lacks <code>ph.ecog</code> and one lacks the enrolling institution,
-so we declare the analytic sample explicitly — the same 226 rows serve
+so we declare the analytic sample explicitly. The same 226 rows serve
 every model and, later, supply the cluster variable:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">lung2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/na.fail.html" class="external-link">na.omit</a></span><span class="op">(</span><span class="va">lung</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"time"</span>, <span class="st">"status"</span>, <span class="st">"age"</span>, <span class="st">"sex"</span>,</span>
@@ -166,19 +166,19 @@ every model and, later, supply the cluster variable:</p>
 <div class="section level2">
 <h2 id="the-cox-model-in-one-paragraph">The Cox model in one paragraph<a class="anchor" aria-label="anchor" href="#the-cox-model-in-one-paragraph"></a>
 </h2>
-<p>The Cox model works on the <strong>hazard</strong> — the
-instantaneous event rate among those still at risk. A one-unit increase
-in a predictor multiplies that hazard by a constant factor — the
-exponentiated coefficient — at every point in time (the
-<strong>proportional-hazards assumption</strong>), and the baseline
-hazard itself is left completely unspecified: that is the semiparametric
-trick that made the model ubiquitous in applied work (Cox 1972; Therneau
-&amp; Grambsch 2000). Everything below also assumes censoring is
+<p>The Cox model works on the <strong>hazard</strong>, the instantaneous
+event rate among those still at risk. A one-unit increase in a predictor
+multiplies that hazard by a constant factor (the exponentiated
+coefficient) at every point in time (the <strong>proportional-hazards
+assumption</strong>), and the baseline hazard itself is left completely
+unspecified: that is the semiparametric trick that made the model
+ubiquitous in applied work (Cox 1972; Therneau &amp; Grambsch 2000).
+Everything below also assumes censoring is
 <strong>uninformative</strong>: given the covariates, subjects censored
 at time <em>t</em> must be representative of those still at risk at
-<em>t</em> — an assumption the observed data cannot verify. Two
+<em>t</em>, an assumption the observed data cannot verify. Two
 consequences shape the table. There is <strong>no intercept row</strong>
-— the baseline hazard absorbs it — and there is no residual variance, so
+(the baseline hazard absorbs it), and there is no residual variance, so
 the model-fit block reports what a survival reader expects instead: the
 <strong>number of events</strong> and the
 <strong>concordance</strong>.</p>
@@ -208,8 +208,8 @@ the model-fit block reports what a survival reader expects instead: the
 <ul>
 <li>
 <code>exponentiate = TRUE</code> turns each log-hazard coefficient
-into a <strong>hazard ratio</strong>. Women’s hazard is 0.57 times men’s
-— a 43% lower hazard at any given moment, all else equal; each ECOG
+into a <strong>hazard ratio</strong>. Women’s hazard is 0.57 times
+men’s, a 43% lower hazard at any given moment, all else equal; each ECOG
 point multiplies the hazard by 1.60. Leave <code>exponentiate</code> off
 for the log-hazard <code>B</code> column.</li>
 <li>Inference is <strong>Wald-z</strong> on the log scale, matching
@@ -217,24 +217,20 @@ for the log-hazard <code>B</code> column.</li>
 and p-value are invariant under the exponentiation.</li>
 <li>The fit block carries the Cox default,
 <code>show_fit_stats = c("nobs", "n_events", "aic")</code>:
-<strong>Events</strong> (163 deaths among 226 patients — the precision
-and power of a survival model are governed chiefly by its event count,
-not its
-<ol start="14" style="list-style-type: lower-alpha">
-<li>sits next to <code>n</code> as its own row. The footer adds the
-<strong>concordance</strong> C = 0.64: the probability that, of two
-comparable patients, the one predicted to fail earlier actually does.
-0.5 is a coin flip (Harrell 2015, p. 505); 0.64 is modest
+<strong>Events</strong> (163 deaths among 226 patients) sits next to
+<code>n</code> as its own row. The precision and power of a survival
+model are governed chiefly by its event count, not its n. The footer
+adds the <strong>concordance</strong> C = 0.64: the probability that, of
+two comparable patients, the one predicted to fail earlier actually
+does. 0.5 is a coin flip (Harrell 2015, p. 505); 0.64 is modest
 discrimination.
 <code>show_fit_stats = c("nobs", "n_events", "concordance", "aic")</code>
 moves it into the fit block as a row, and out of the footer. The
-<code>n_events</code> token also renders as a per-level <em>column</em>
-— <code>show_columns = c("n_events", "b", "ci", "p")</code> gives
+<code>n_events</code> token also renders as a per-level <em>column</em>:
+<code>show_columns = c("n_events", "b", "ci", "p")</code> gives
 events/total next to each hazard ratio, the univariable screen below
 uses it, and binomial tables share the convention (see the core
 article).</li>
-</ol>
-</li>
 </ul>
 <p>The table reports the model, not its assumption: check
 proportionality with <code><a href="https://rdrr.io/pkg/survival/man/cox.zph.html" class="external-link">survival::cox.zph()</a></code> before publishing
@@ -248,18 +244,18 @@ proportionality with <code><a href="https://rdrr.io/pkg/survival/man/cox.zph.htm
 <span><span class="co">#&gt; GLOBAL  4.975  3 0.17</span></span></code></pre></div>
 <p>Each covariate gets its own test of the proportional-hazards
 assumption, plus a global test. The smallest p here is .12 (sex) and the
-global test gives p = .17 — little evidence against proportionality.
-When the test rejects, the two standard remedies flow through the same
-table without ceremony: stratify the offending categorical factor
+global test gives p = .17, little evidence against proportionality. When
+the test rejects, the two standard remedies flow through the same table
+without ceremony: stratify the offending categorical factor
 (<code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> terms are absorbed into the baseline hazard, no
 coefficient row) or give the covariate a time-varying effect via
 counting-process data (<code>Surv(tstart, tstop, event)</code>); both
 render like any other fit. One planning note if absolute effects are on
 the menu: the RMST / risk-difference columns of the next-but-one section
-require a right-censored single-record fit — <code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> is
+require a right-censored single-record fit. <code><a href="https://rdrr.io/pkg/survival/man/strata.html" class="external-link">strata()</a></code> is
 supported (within-stratum baselines), but time-varying <code>tt()</code>
 terms, start–stop data and stratified <code>survreg</code> fits are
-refused for the estimands — so a remedy chosen here constrains what the
+refused for the estimands, so a remedy chosen here constrains what the
 table can report later.</p>
 </div>
 <div class="section level2">
@@ -268,19 +264,19 @@ table can report later.</p>
 <p>An <code>"ame"</code> request on a Cox fit is refused with an
 explanation rather than silently honored: an average marginal effect
 needs a response scale, and a Cox model deliberately does not commit to
-one — a per-coefficient “effect on survival” would be ambiguous (at what
+one. A per-coefficient “effect on survival” would be ambiguous (at what
 time? on which scale?), and the delta-method standard errors the generic
 AME machinery would attach to it are unreliable for Cox fits. The hazard
 ratio <em>is</em> the per-coefficient summary of this model.
 Absolute-scale summaries exist, but they require the analyst to choose a
-<strong>time horizon</strong> first — which is exactly what the next
+<strong>time horizon</strong> first, which is exactly what the next
 section does, with bootstrap inference in place of the delta method.</p>
 </div>
 <div class="section level2">
 <h2 id="absolute-effects-rmst-and-risk-differences">Absolute effects: RMST and risk differences<a class="anchor" aria-label="anchor" href="#absolute-effects-rmst-and-risk-differences"></a>
 </h2>
 <p>A hazard ratio answers “at what relative rate?”, never “how much
-longer?” or “how many fewer?”. Women’s hazard is 0.57 times men’s — but
+longer?” or “how many fewer?”. Women’s hazard is 0.57 times men’s, but
 how many extra months of life is that, and how many fewer deaths by the
 end of the first year? Those are the questions patients and policy
 makers actually ask, and the methodological literature increasingly
@@ -290,13 +286,13 @@ workflow question the assumption check left open: when
 <code><a href="https://rdrr.io/pkg/survival/man/cox.zph.html" class="external-link">cox.zph()</a></code> rejects proportionality, the hazard ratio
 degrades into a follow-up-weighted average of a changing effect, while
 the RMST difference over <code>[0, tau]</code> remains a well-defined
-estimand — in that case the absolute summaries lead the report rather
+estimand. In that case the absolute summaries lead the report rather
 than accompany it (with one model-based caveat, taken up after the
 table). Two absolute summaries do the job:</p>
 <ul>
 <li>the <strong>restricted mean survival time (RMST)
 difference</strong>: the difference in mean event-free time over a fixed
-window <code>[0, tau]</code> — the area between the two survival curves
+window <code>[0, tau]</code>, the area between the two survival curves
 up to <code>tau</code>;</li>
 <li>the <strong>risk difference</strong>: the difference in the
 probability of having had the event by a landmark time.</li>
@@ -345,7 +341,7 @@ table.</p>
 <p>One display note before reading: five columns are one more than the
 default console width holds, so the last interval folds into a
 continuation panel printed below the fit block, its header naming its
-estimand — <code>95% CI (dRisk (365))</code> — rather than beside its
+estimand as <code>95% CI (dRisk (365))</code>, rather than beside its
 estimate (the output formats of the final section keep every column on
 one row). With the panels matched up, the numbers: being female adds an
 average of <strong>40.5 event-free days</strong> over the first year
@@ -354,27 +350,27 @@ percentage points</strong> (95% CI 8 to 30); each additional ECOG point
 costs 38 days and adds 15 percentage points to one-year risk. And the
 age row teaches that the contrast unit matters as much as the scale: per
 <strong>year</strong> of age the effect is invisible (HR 1.01, under a
-day of RMST), but per <strong>decade</strong> — the clinically natural
-unit — the same fit implies HR 1.12 and 8.6 fewer event-free days. Both
+day of RMST), but per <strong>decade</strong>, the clinically natural
+unit, the same fit implies HR 1.12 and 8.6 fewer event-free days. Both
 are one refit away: add a rescaled column
 (<code>lung2$age10 &lt;- lung2$age / 10</code>), and the
 <code>age10</code> row of the same table reads HR 1.12 (equivalently,
 exp(10 × B) on the original fit) with dRMST −8.6. Rescale the predictor
 when the per-unit contrast is not the meaningful one.</p>
 <p>The absolute columns re-express the same model on interpretable
-scales, each averaged over the sample’s covariate mix — and that cuts
+scales, each averaged over the sample’s covariate mix, and that cuts
 both ways. They are <strong>model-based</strong>: standardized from the
 fitted Cox curves, they inherit the model’s assumptions, and a badly
 misspecified fit biases them too. With proportionality in serious doubt,
 estimate the RMST nonparametrically (per-arm Kaplan–Meier, as in
 <code>survRM2</code>) rather than standardizing a misspecified model.
 Stratified fits work too: standardization keeps each subject’s own
-stratum baseline — only the exposure is set counterfactually — and the
+stratum baseline (only the exposure is set counterfactually), and the
 note discloses it; the strata variable itself gets no contrast row,
 exactly as it has no hazard ratio.</p>
 <p>Two design decisions shape these columns. First, <strong>the horizon
 is mandatory</strong>: an RMST without its <code>tau</code> is not an
-estimand, so <code><a href="../reference/table_regression.html">table_regression()</a></code> refuses to guess — pass a
+estimand, so <code><a href="../reference/table_regression.html">table_regression()</a></code> refuses to guess. Pass a
 clinically meaningful time, or <code>tau = "minmax"</code> for the
 largest window every compared group can support (the value used is
 disclosed in the table note). Second, the contrast is level against
@@ -393,15 +389,15 @@ follows the tie-handling convention of the fit, exactly as
 <code>ties = "breslow"</code> fit gives a Breslow baseline, the default
 Efron fit gives an Efron baseline. One rule, and it keeps the
 hazard-ratio column and the dRMST column coming from the same
-likelihood. To change the convention — to reproduce a Stata or SAS
-table, say — change it on the fit; the estimands follow.</p>
+likelihood. To change the convention (to reproduce a Stata or SAS table,
+say), change it on the fit; the estimands follow.</p>
 <p>When does it matter? Not simply “when there are many ties”. What
 governs it is the fraction of tied events <em>within the risk set</em>,
 together with the effect size and the spread of the covariates: a large
-risk set dilutes a tied block, a small one — fine strata, matched or
-nested case-control designs — does not. A file with hundreds of tied
-days can be quite insensitive to the convention while a small stratified
-one with a handful of ties is not.</p>
+risk set dilutes a tied block, a small one (fine strata, matched or
+nested case-control designs) does not. A file with hundreds of tied days
+can be quite insensitive to the convention while a small stratified one
+with a handful of ties is not.</p>
 <p>And Efron is the better default, not the correct answer. All the
 approximations are biased at finite sample size and agree
 asymptotically; Efron’s virtue is a much smaller small-sample bias, and
@@ -416,9 +412,9 @@ the convention when you have a reason, not on principle.</p>
 <p>The <code>lung</code> patients were enrolled by 18 institutions, and
 outcomes within an institution may correlate. <code>vcov = "CR0"</code>
 requests the <strong>Lin &amp; Wei (1989)</strong> robust variance
-summed over the institutions — the grouped score (dfbeta) sandwich, a
-grouped jackknife (Therneau &amp; Grambsch 2000, §8.2.1, pp. 170–171),
-that <code>coxph(..., cluster = )</code> and Stata
+summed over the institutions. This is the grouped score (dfbeta)
+sandwich, a grouped jackknife (Therneau &amp; Grambsch 2000, §8.2.1,
+pp. 170–171), that <code>coxph(..., cluster = )</code> and Stata
 <code>stcox, vce(cluster)</code> use. It has no small-sample factor,
 hence its token, and the other <code>CR*</code> tokens are refused:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
@@ -440,17 +436,17 @@ hence its token, and the other <code>CR*</code> tokens are refused:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; SE on the HR scale (delta method); CI bounds exponentiated (asymmetric). Std. errors: cluster-robust (Lin-Wei), clusters by inst. HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Two lessons here. First, the mechanics: the cluster variable must
-provide <strong>one value per row of the model data</strong> — declaring
+provide <strong>one value per row of the model data</strong>. Declaring
 the analytic sample up front (as we did) keeps the cluster aligned when
 predictors carry missing values. Second, the direction: robust standard
-errors are not always larger — the sex SE <em>shrinks</em> here.
+errors are not always larger, and the sex SE <em>shrinks</em> here.
 Clustering corrects the variance in whichever direction the
 within-center correlation points; treating it as a conservative
 inflation ritual misreads it. The robust variance corrects the standard
 errors while leaving the estimates marginal (population-averaged); the
-modeling alternative is a shared <strong>frailty</strong> term —
-<code>coxph(Surv(time, status) ~ age + sex + ph.ecog + frailty(inst), data = lung2)</code>
-— whose hazard ratios are instead conditional on the center effect
+modeling alternative is a shared <strong>frailty</strong> term,
+<code>coxph(Surv(time, status) ~ age + sex + ph.ecog + frailty(inst), data = lung2)</code>,
+whose hazard ratios are instead conditional on the center effect
 (Therneau &amp; Grambsch 2000, ch. 9). Which estimand the analysis needs
 decides between them.</p>
 </div>
@@ -486,7 +482,7 @@ decides between them.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Model 1: concordance C = 0.60 (SE = 0.03). Model 2: concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR. Std. errors: classical (Fisher information). HR = hazard ratio; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Adding <code>ph.ecog</code> buys a chi-squared change of 16.78 on one
 degree of freedom (p &lt; .001), an AIC drop of 14.8, and a rise in
-concordance from 0.60 to 0.64 — three readings of the same improvement,
+concordance from 0.60 to 0.64: three readings of the same improvement,
 on the likelihood, information, and discrimination scales
 respectively.</p>
 </div>
@@ -496,7 +492,7 @@ respectively.</p>
 <p>Epidemiological analyses often begin one step earlier: before any
 multivariable model, each candidate predictor is examined in its own Cox
 model, and the two stages are reported side by side.
-<code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code> runs that workflow in one call —
+<code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code> runs that workflow in one call.
 <code>outcome</code> takes the <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv()</a></code> expression, and each
 column group is fitted, and its n and events counted, on its own
 estimation sample:</p>
@@ -537,11 +533,11 @@ estimation sample:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Cox proportional hazards regression models. Concordance C = 0.64 (SE = 0.03). Coefficients exponentiated and displayed as HR; CI bounds exponentiated. Std. errors: classical (Fisher information). HR = hazard ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The <code>Events/total</code> column carries the information a
-survival reader checks first — 53 of the 90 women died against 110 of
-the 136 men — and the paired columns support the screen’s real question:
+survival reader checks first (53 of the 90 women died against 110 of the
+136 men), and the paired columns support the screen’s real question:
 <strong>does adjustment move an estimate?</strong> Age is the
 instructive row. Alone it looks significant (HR 1.02, p = .041);
-adjusted for sex and performance status it is not (p = .225) — its
+adjusted for sex and performance status it is not (p = .225). Its
 univariable signal was partly carried by the worse performance scores of
 the older patients. Reading the two columns together is what protects
 the final model from both false leads and premature exclusions: a
@@ -549,16 +545,16 @@ predictor should not enter or leave on its univariable p-value alone.
 The screen also takes the estimand columns: with
 <code>show_columns = c("b", "rmst")</code> and one shared numeric
 <code>tau</code>, each predictor’s unadjusted RMST difference sits next
-to the covariate-adjusted one from the multivariable fit — the same
+to the covariate-adjusted one from the multivariable fit, the same
 univariable-versus-adjusted reading, on the absolute scale.</p>
 <p>Two cautions complete the reading. The comparison is clean here only
 because the analytic sample was declared up front: every model uses the
 same 226 rows, so movement between the columns is adjustment, not sample
 change (with missing predictor values, each univariable model fits on
-its own larger complete cases — the <code>n</code> column and the table
-note disclose exactly that). And when the estimate is a hazard ratio,
-movement under adjustment is not by itself proof of confounding: hazard
-ratios are <strong>non-collapsible</strong>, so adding a strongly
+its own larger complete cases, and the <code>n</code> column and the
+table note disclose exactly that). And when the estimate is a hazard
+ratio, movement under adjustment is not by itself proof of confounding:
+hazard ratios are <strong>non-collapsible</strong>, so adding a strongly
 prognostic covariate shifts the estimate even when it is unrelated to
 the predictor.</p>
 </div>
@@ -568,9 +564,9 @@ the predictor.</p>
 <p>The parametric alternative models <strong>time itself</strong> (Wei
 1992): covariates stretch or compress survival time by a constant
 factor. When is it the better tool? When the audience needs the
-time-scale reading, when proportionality is in doubt — the AFT
-assumption of a constant time ratio is a <em>different</em> assumption,
-not a weaker one — or when the analysis needs a parametric baseline, for
+time-scale reading, when proportionality is in doubt (the AFT assumption
+of a constant time ratio is a <em>different</em> assumption, not a
+weaker one), or when the analysis needs a parametric baseline, for
 instance to extrapolate beyond the follow-up window. Under
 <code>exponentiate = TRUE</code> the coefficients become <strong>time
 ratios</strong> (TR):</p>
@@ -593,30 +589,30 @@ ratios</strong> (TR):</p>
 <span><span class="co">#&gt;  AIC           <span style="color: #9E9E9E;">│</span> 2261.7                                    </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Weibull AFT regression. Distribution: Weibull; scale = 0.73. Coefficients exponentiated and displayed as TR; SE on the TR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline 63.2nd percentile of survival time. Std. errors: classical (Fisher information). TR = time ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
-<p>The intercept is back — a parametric model must anchor the time
-scale, and exp(intercept) ≈ 801 days is that anchor (the extrapolated
+<p>The intercept is back: a parametric model must anchor the time scale,
+and exp(intercept) ≈ 801 days is that anchor (the extrapolated
 characteristic time at the reference levels and age 0, by which 63.2% of
 such patients would have died: the “63.2nd percentile of survival time”
 the note names), not a ratio despite the column header.</p>
 <p>Set the TR next to the Cox HR and the numbers <em>look</em>
 contradictory: women have TR 1.50 but HR 0.57. They are the same finding
-on opposite scales — a protective effect <strong>multiplies survival
-time up</strong> (50% longer) and <strong>multiplies the hazard
-down</strong> (43% lower). Neither direction is more correct; the
-Weibull is the one family that is simultaneously AFT and
-proportional-hazards, and the two scales are linked by an exact identity
-within the fit: HR = TR^(−1/scale) = 1.50^(−1/0.73) ≈ 0.574, with the
-scale parameter read from the footer — agreeing with the semiparametric
-Cox estimate (0.573 at full precision, 0.57 as the tables display). The
-footer names the distribution because the interpretation depends on it —
+on opposite scales: a protective effect <strong>multiplies survival time
+up</strong> (50% longer) and <strong>multiplies the hazard down</strong>
+(43% lower). Neither direction is more correct; the Weibull is the one
+family that is simultaneously AFT and proportional-hazards, and the two
+scales are linked by an exact identity within the fit: HR =
+TR^(−1/scale) = 1.50^(−1/0.73) ≈ 0.574, with the scale parameter read
+from the footer. This agrees with the semiparametric Cox estimate (0.573
+at full precision, 0.57 as the tables display). The footer names the
+distribution because the interpretation depends on it:
 <code>exponentiate</code> produces time ratios only for log-scale
 distributions (Weibull, exponential, lognormal, loglogistic); for an
 identity-scale distribution (<code>dist = "gaussian"</code>) the request
 is skipped with a warning, since the coefficients already act on the
 time scale.</p>
 <p>The RMST and risk-difference columns work here exactly as for the Cox
-model — same tokens, same <code>tau</code> / <code>at_time</code>, same
-bootstrap — with one advantage: the AFT curves are closed-form, so the
+model (same tokens, same <code>tau</code> / <code>at_time</code>, same
+bootstrap), with one advantage: the AFT curves are closed-form, so the
 standardized survival is smooth rather than a step function. The
 estimates answer the same absolute-scale question, computed under the
 parametric assumptions the footer names.</p>
@@ -625,13 +621,13 @@ parametric assumptions the footer names.</p>
 <h2 id="rmscph">
 <code>rms::cph()</code><a class="anchor" aria-label="anchor" href="#rmscph"></a>
 </h2>
-<p>Analysts working in the <code>rms</code> ecosystem (Harrell 2015) —
-for its validation, calibration, and nomogram tooling — fit the Cox
-model with <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code>, and <code><a href="../reference/table_regression.html">table_regression()</a></code>
+<p>Analysts working in the <code>rms</code> ecosystem (Harrell 2015),
+for its validation, calibration, and nomogram tooling, fit the Cox model
+with <code><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">rms::cph()</a></code>, and <code><a href="../reference/table_regression.html">table_regression()</a></code>
 renders it through the same layout. One requirement carried over from
 <code>rms</code> itself: cluster-robust variance uses
 <code><a href="https://rdrr.io/pkg/rms/man/robcov.html" class="external-link">rms::robcov()</a></code>, which needs the model matrix and response
-stored at fit time — fit with <code>x = TRUE, y = TRUE</code> or the
+stored at fit time. Fit with <code>x = TRUE, y = TRUE</code> or the
 robust request fails with exactly that instruction:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">cph_fit</span> <span class="op">&lt;-</span> <span class="fu">rms</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/rms/man/cph.html" class="external-link">cph</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv</a></span><span class="op">(</span><span class="va">time</span>, <span class="va">status</span><span class="op">)</span> <span class="op">~</span> <span class="va">age</span> <span class="op">+</span> <span class="va">sex</span>, data <span class="op">=</span> <span class="va">lung2</span>,</span>
@@ -659,7 +655,7 @@ robust request fails with exactly that instruction:</p>
 <p><code><a href="https://chjackson.github.io/flexsurv/reference/flexsurvreg.html" class="external-link">flexsurv::flexsurvreg()</a></code> (Jackson 2016) fits parametric
 survival models over a wide family of distributions (and the
 Royston–Parmar 2002 spline models). The location coefficients are
-exponentiated under a generic <code>exp(B)</code> header — the
+exponentiated under a generic <code>exp(B)</code> header. The
 substantive reading (time ratio, hazard ratio) depends on the
 distribution, which the footer names together with its ancillary
 parameters:</p>
@@ -691,8 +687,8 @@ fit rather than printing meaningless ratios for the ancillary rows.</p>
 <h2 id="output-formats">Output formats<a class="anchor" aria-label="anchor" href="#output-formats"></a>
 </h2>
 <p>Everything above used the default console output. The same table
-renders as a raw data frame, a long broom-style tibble, or — with the
-corresponding Suggests package — a rich <code>gt</code>,
+renders as a raw data frame, a long broom-style tibble, or (with the
+corresponding Suggests package) a rich <code>gt</code>,
 <code>flextable</code>, <code>tinytable</code>, Excel, or Word
 table:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -717,23 +713,23 @@ table:</p>
 <span><span class="co">#&gt; 8        NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">cx</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpODXLBj-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpODXLBj-1 table {
+<div id="spicy-gt-RtmpKWqId0-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpKWqId0-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpODXLBj-1 thead, #spicy-gt-RtmpODXLBj-1 tbody, #spicy-gt-RtmpODXLBj-1 tfoot, #spicy-gt-RtmpODXLBj-1 tr, #spicy-gt-RtmpODXLBj-1 td, #spicy-gt-RtmpODXLBj-1 th {
+#spicy-gt-RtmpKWqId0-1 thead, #spicy-gt-RtmpKWqId0-1 tbody, #spicy-gt-RtmpKWqId0-1 tfoot, #spicy-gt-RtmpKWqId0-1 tr, #spicy-gt-RtmpKWqId0-1 td, #spicy-gt-RtmpKWqId0-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpODXLBj-1 p {
+#spicy-gt-RtmpKWqId0-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_table {
+#spicy-gt-RtmpKWqId0-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -759,12 +755,12 @@ table:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_caption {
+#spicy-gt-RtmpKWqId0-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_title {
+#spicy-gt-RtmpKWqId0-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -776,7 +772,7 @@ table:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_subtitle {
+#spicy-gt-RtmpKWqId0-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -788,7 +784,7 @@ table:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_heading {
+#spicy-gt-RtmpKWqId0-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -800,13 +796,13 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_bottom_border {
+#spicy-gt-RtmpKWqId0-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_col_headings {
+#spicy-gt-RtmpKWqId0-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -821,7 +817,7 @@ table:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_col_heading {
+#spicy-gt-RtmpKWqId0-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -841,7 +837,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpKWqId0-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -853,15 +849,15 @@ table:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpKWqId0-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpKWqId0-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_column_spanner {
+#spicy-gt-RtmpKWqId0-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -873,11 +869,11 @@ table:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_spanner_row {
+#spicy-gt-RtmpKWqId0-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_group_heading {
+#spicy-gt-RtmpKWqId0-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -903,7 +899,7 @@ table:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_empty_group_heading {
+#spicy-gt-RtmpKWqId0-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -918,15 +914,15 @@ table:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpKWqId0-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpKWqId0-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_row {
+#spicy-gt-RtmpKWqId0-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -945,7 +941,7 @@ table:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_stub {
+#spicy-gt-RtmpKWqId0-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -958,7 +954,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_stub_row_group {
+#spicy-gt-RtmpKWqId0-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -972,15 +968,15 @@ table:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_row_group_first td {
+#spicy-gt-RtmpKWqId0-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_row_group_first th {
+#spicy-gt-RtmpKWqId0-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_summary_row {
+#spicy-gt-RtmpKWqId0-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -990,16 +986,16 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_first_summary_row {
+#spicy-gt-RtmpKWqId0-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpKWqId0-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_last_summary_row {
+#spicy-gt-RtmpKWqId0-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1009,7 +1005,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_grand_summary_row {
+#spicy-gt-RtmpKWqId0-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1019,7 +1015,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpKWqId0-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1029,7 +1025,7 @@ table:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpKWqId0-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1039,11 +1035,11 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_striped {
+#spicy-gt-RtmpKWqId0-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_table_body {
+#spicy-gt-RtmpKWqId0-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1052,7 +1048,7 @@ table:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_footnotes {
+#spicy-gt-RtmpKWqId0-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1066,7 +1062,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_footnote {
+#spicy-gt-RtmpKWqId0-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1075,7 +1071,7 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_sourcenotes {
+#spicy-gt-RtmpKWqId0-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1089,7 +1085,7 @@ table:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_sourcenote {
+#spicy-gt-RtmpKWqId0-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1097,112 +1093,112 @@ table:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_left {
+#spicy-gt-RtmpKWqId0-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_center {
+#spicy-gt-RtmpKWqId0-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_right {
+#spicy-gt-RtmpKWqId0-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_font_normal {
+#spicy-gt-RtmpKWqId0-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_font_bold {
+#spicy-gt-RtmpKWqId0-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_font_italic {
+#spicy-gt-RtmpKWqId0-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_super {
+#spicy-gt-RtmpKWqId0-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_footnote_marks {
+#spicy-gt-RtmpKWqId0-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_asterisk {
+#spicy-gt-RtmpKWqId0-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_indent_1 {
+#spicy-gt-RtmpKWqId0-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_indent_2 {
+#spicy-gt-RtmpKWqId0-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_indent_3 {
+#spicy-gt-RtmpKWqId0-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_indent_4 {
+#spicy-gt-RtmpKWqId0-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_indent_5 {
+#spicy-gt-RtmpKWqId0-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .katex-display {
+#spicy-gt-RtmpKWqId0-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpKWqId0-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_sourcenote {
+#spicy-gt-RtmpKWqId0-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_sourcenote {
+#spicy-gt-RtmpKWqId0-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpKWqId0-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpKWqId0-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpODXLBj-1 .gt_spanner_row {
+#spicy-gt-RtmpKWqId0-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpKWqId0-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_col_heading {
+#spicy-gt-RtmpKWqId0-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpKWqId0-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_column_spanner {
+#spicy-gt-RtmpKWqId0-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpKWqId0-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1211,12 +1207,12 @@ table:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpODXLBj-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpKWqId0-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpODXLBj-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpKWqId0-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

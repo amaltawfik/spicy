@@ -24,9 +24,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Categorical summary tables">
-<meta name="description" content="Build categorical summary tables in R with table_categorical(), including grouped cross-tabulations, effect sizes, confidence intervals, and export to gt, tinytable, flextable, Excel, or Word — APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
+<meta name="description" content="Build categorical summary tables in R with table_categorical(), including grouped cross-tabulations, effect sizes, confidence intervals, and export to gt, tinytable, flextable, Excel, or Word. APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
 ">
-<meta property="og:description" content="Build categorical summary tables in R with table_categorical(), including grouped cross-tabulations, effect sizes, confidence intervals, and export to gt, tinytable, flextable, Excel, or Word — APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
+<meta property="og:description" content="Build categorical summary tables in R with table_categorical(), including grouped cross-tabulations, effect sizes, confidence intervals, and export to gt, tinytable, flextable, Excel, or Word. APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
 ">
 <meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg">
 </head>
@@ -130,7 +130,7 @@ frequency-style tables for the selected variables. Export to gt,
 tinytable, flextable, Excel, or Word. Formatting follows APA conventions
 by default; <code>style = "jama"</code> (or <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"aer"</code>)
-switches the whole table to that journal’s published rules — the
+switches the whole table to that journal’s published rules. The
 <em>House styles</em> section of <a href="summary-tables-reporting.html"><em>Summary tables for
 reporting</em></a> shows each style and the guideline sentence behind
 every rule. This article walks through the main features.</p>
@@ -184,17 +184,17 @@ variables, and a grouping variable:</p>
 ASCII table to the console, folded into successive panels when it is
 wider than the console. Reading the table: each level of <code>by</code>
 gets a pair of columns, the count <code>n</code> and the <strong>column
-percentage</strong> computed within that group – percentages sum to 100
+percentage</strong> computed within that group. Percentages sum to 100
 down each education group (for smoking within “Lower secondary”: 69.6 +
 30.4 = 100.0, the four missing answers counted in their own row, out of
-the base) – and the <code>Total</code> pair is the margin over all
-groups combined. The note opens with the sample size and the size of
-each group, then says the direction of the percentages. In the last
-panel, <code>p</code> is the <em>p</em>-value of the test of association
+the base), and the <code>Total</code> pair is the margin over all groups
+combined. The note opens with the sample size and the size of each
+group, then says the direction of the percentages. In the last panel,
+<code>p</code> is the <em>p</em>-value of the test of association
 between the row variable and <code>by</code>, computed once per variable
 on its full cross-table (Pearson’s chi-squared here, as the note says;
 see the test section below), and the final column is the association
-measure – here Cramér’s V (covered below). Use
+measure, here Cramér’s V (covered below). Use
 <code>output = "data.frame"</code> for a plain data frame suitable for
 further processing.</p>
 <p><code>percent = "row"</code> reads the table the other way: each cell
@@ -255,8 +255,8 @@ selected variables:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200.</span></span></span></code></pre></div>
 <p><code>select</code> itself is optional: when omitted, the table
-includes every eligible categorical column in the data – factor,
-character, logical, and labelled (haven) columns – excluding the
+includes every eligible categorical column in the data, that is factor,
+character, logical, and labelled (haven) columns, excluding the
 <code>by</code> column, mirroring the select-less defaults of
 <code><a href="../reference/table_continuous.html">table_continuous()</a></code> and <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code>.
 An explicit <code>select</code> is taken verbatim, so numeric-coded
@@ -552,7 +552,7 @@ keeps the former and replaces the latter with Goodman-Kruskal Gamma:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Lower secondary (n = 261), Upper secondary (n = 539), Tertiary (n = 400). Percentages are column percentages. P-values: Pearson chi-squared test. Cramér's V: smoking. Goodman-Kruskal Gamma: self_rated_health.</span></span></span></code></pre></div>
 <p><code>smoking</code> keeps its automatic Cramér’s V (.14) while
 <code>self_rated_health</code> switches from the automatic Tau-b (.20)
-to Gamma (.31) – Gamma is larger on the same table because it ignores
+to Gamma (.31). Gamma is larger on the same table because it ignores
 tied pairs. Since the two measures differ, the header collapses to
 <code>"Effect size"</code> and the note documents the per-row
 choice.</p>
@@ -736,7 +736,7 @@ row beside <code>p</code>:</p>
 group 1 minus group 2 in the order the table displays them. Three or
 more give the multivariate (Mahalanobis) distance between the two
 profiles of proportions: a distance, so it has no sign and no upper
-bound of 1 — the table note says so whenever such a variable is present,
+bound of 1. The table note says so whenever such a variable is present,
 and the <code>"long"</code> output names the kernel each row took in
 <code>smd_type</code>.</p>
 <p>Exactly two groups are required, as in
@@ -763,7 +763,7 @@ default (<code>rescale = FALSE</code>) the weights are used as-is;
 <code>rescale = TRUE</code> rescales them so the total weighted N equals
 the number of observations (here 1200, against a raw weight sum of
 1196.474). Displayed counts are weighted counts rounded to integers at
-display time – the SPSS Crosstabs convention – while the machine formats
+display time (the SPSS Crosstabs convention), while the machine formats
 (<code>"data.frame"</code>, <code>"long"</code>) carry the exact
 fractional weighted counts:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -814,7 +814,7 @@ base, the percentages then summing over every observation, as before
 happens before each cross-tabulation, variable by variable: each row
 variable keeps its own complete cases (on itself and on
 <code>by</code>), so the count of a variable can differ from the N of
-the note and across variables within the same table – this is
+the note and across variables within the same table. This is
 available-case analysis per cross-table, not listwise deletion over the
 whole selection. The removal is disclosed in a table note rather than
 silent:</p>
@@ -899,9 +899,9 @@ placing “(Missing)” first to highlight missingness:</p>
 percentages, the chi-squared test, and the association measure are all
 still computed on the full cross-table. That is why the displayed
 percentages no longer sum to 100 (within “Lower secondary”: 33.7 + 8.1 =
-41.8 – the hidden “Lower middle” and “Upper middle” levels still count
-in the denominator), and why <em>p</em> and Tau-b are identical to the
-unfiltered table. To recompute the statistics on a subset of levels,
+41.8, because the hidden “Lower middle” and “Upper middle” levels still
+count in the denominator), and why <em>p</em> and Tau-b are identical to
+the unfiltered table. To recompute the statistics on a subset of levels,
 filter the data before calling <code><a href="../reference/table_categorical.html">table_categorical()</a></code>.</p>
 </div>
 <div class="section level2">
@@ -956,7 +956,7 @@ at the same internal position; centering those uniform-width strings
 then stacks the decimal points vertically. The same pad-then-center
 strategy is applied on every rendering engine (<code>gt</code>,
 <code>tinytable</code>, <code>flextable</code>, <code>word</code>, ASCII
-print) for a homogeneous rendering – same single-font policy as
+print) for a homogeneous rendering, with the same single-font policy as
 <code><a href="../reference/table_regression.html">table_regression()</a></code>. The clipboard is the exception: its
 payload is delimited text meant to be parsed, and a padded number would
 paste as text next to an unpadded number, so its cells travel unpadded.
@@ -1087,23 +1087,23 @@ APA-style borders, column spanners, and decimal alignment:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpjTztkR-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpjTztkR-1 table {
+<div id="spicy-gt-Rtmp3Yl4Bg-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-Rtmp3Yl4Bg-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpjTztkR-1 thead, #spicy-gt-RtmpjTztkR-1 tbody, #spicy-gt-RtmpjTztkR-1 tfoot, #spicy-gt-RtmpjTztkR-1 tr, #spicy-gt-RtmpjTztkR-1 td, #spicy-gt-RtmpjTztkR-1 th {
+#spicy-gt-Rtmp3Yl4Bg-1 thead, #spicy-gt-Rtmp3Yl4Bg-1 tbody, #spicy-gt-Rtmp3Yl4Bg-1 tfoot, #spicy-gt-Rtmp3Yl4Bg-1 tr, #spicy-gt-Rtmp3Yl4Bg-1 td, #spicy-gt-Rtmp3Yl4Bg-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpjTztkR-1 p {
+#spicy-gt-Rtmp3Yl4Bg-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_table {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1129,12 +1129,12 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_caption {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_title {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -1146,7 +1146,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_subtitle {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1158,7 +1158,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_heading {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1170,13 +1170,13 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_bottom_border {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_col_headings {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1191,7 +1191,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_col_heading {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1211,7 +1211,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_column_spanner_outer {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1223,15 +1223,15 @@ APA-style borders, column spanners, and decimal alignment:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -1243,11 +1243,11 @@ APA-style borders, column spanners, and decimal alignment:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_spanner_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_group_heading {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1273,7 +1273,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_empty_group_heading {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1288,15 +1288,15 @@ APA-style borders, column spanners, and decimal alignment:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_from_md > :first-child {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_from_md > :last-child {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1315,7 +1315,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_stub {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1328,7 +1328,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_stub_row_group {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1342,15 +1342,15 @@ APA-style borders, column spanners, and decimal alignment:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_row_group_first td {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_row_group_first th {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1360,16 +1360,16 @@ APA-style borders, column spanners, and decimal alignment:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_first_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_first_summary_row.thick {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_last_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1379,7 +1379,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_grand_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1389,7 +1389,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_first_grand_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1399,7 +1399,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_last_grand_summary_row_top {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1409,11 +1409,11 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_striped {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_table_body {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1422,7 +1422,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_footnotes {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1436,7 +1436,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_footnote {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1445,7 +1445,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_sourcenotes {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1459,7 +1459,7 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1467,112 +1467,112 @@ APA-style borders, column spanners, and decimal alignment:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_left {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_center {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_right {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_font_normal {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_font_bold {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_font_italic {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_super {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_footnote_marks {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_asterisk {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_indent_1 {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_indent_2 {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_indent_3 {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_indent_4 {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_indent_5 {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .katex-display {
+#spicy-gt-Rtmp3Yl4Bg-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-Rtmp3Yl4Bg-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpjTztkR-1 .gt_spanner_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp3Yl4Bg-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_col_heading {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_table tbody .gt_row {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1581,12 +1581,12 @@ APA-style borders, column spanners, and decimal alignment:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpjTztkR-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpjTztkR-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp3Yl4Bg-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1834,29 +1834,29 @@ table by sex):</p>
     <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_czxhb62io70alt67yppo");
+        window.TinyTableRules.tables.add("tinytable_ifemuqqn5ujlsjo3sya5");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_1, #tinytable_czxhb62io70alt67yppo th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
-    #tinytable_czxhb62io70alt67yppo td.tt-s2, #tinytable_czxhb62io70alt67yppo th.tt-s2 { position: relative; text-align: center; white-space: nowrap; }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_3, #tinytable_czxhb62io70alt67yppo th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_4, #tinytable_czxhb62io70alt67yppo th.tinytable_css_4 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_5, #tinytable_czxhb62io70alt67yppo th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_czxhb62io70alt67yppo td.tt-s6, #tinytable_czxhb62io70alt67yppo th.tt-s6 { position: relative; text-align: center }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_7, #tinytable_czxhb62io70alt67yppo th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_8, #tinytable_czxhb62io70alt67yppo th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_9, #tinytable_czxhb62io70alt67yppo th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_10, #tinytable_czxhb62io70alt67yppo th.tinytable_css_10 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_czxhb62io70alt67yppo td.tt-s11, #tinytable_czxhb62io70alt67yppo th.tt-s11 { position: relative; text-align: left; padding-left: 1em; padding-left: 1.4em; }
-    #tinytable_czxhb62io70alt67yppo td.tt-s12, #tinytable_czxhb62io70alt67yppo th.tt-s12 { position: relative; text-align: left }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_13, #tinytable_czxhb62io70alt67yppo th.tinytable_css_13 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_czxhb62io70alt67yppo td.tinytable_css_14, #tinytable_czxhb62io70alt67yppo th.tinytable_css_14 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_1, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tt-s2, #tinytable_ifemuqqn5ujlsjo3sya5 th.tt-s2 { position: relative; text-align: center; white-space: nowrap; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_3, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_3 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_4, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_4 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center; white-space: nowrap; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_5, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_5 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tt-s6, #tinytable_ifemuqqn5ujlsjo3sya5 th.tt-s6 { position: relative; text-align: center }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_7, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_7 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_8, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_9, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_9 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_10, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_10 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tt-s11, #tinytable_ifemuqqn5ujlsjo3sya5 th.tt-s11 { position: relative; text-align: left; padding-left: 1em; padding-left: 1.4em; }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tt-s12, #tinytable_ifemuqqn5ujlsjo3sya5 th.tt-s12 { position: relative; text-align: left }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_13, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_13 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_ifemuqqn5ujlsjo3sya5 td.tinytable_css_14, #tinytable_ifemuqqn5ujlsjo3sya5 th.tinytable_css_14 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
-<style>.reveal #tinytable_czxhb62io70alt67yppo { font-size: 16px; }</style>
+<style>.reveal #tinytable_ifemuqqn5ujlsjo3sya5 { font-size: 16px; }</style>
 <div class="container" style="overflow-x: auto; max-width: 100%;">
-      <table class="table tinytable" id="tinytable_czxhb62io70alt67yppo" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_ifemuqqn5ujlsjo3sya5" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <caption>Categorical table by sex</caption>
         <thead>
 <tr>
@@ -1978,23 +1978,23 @@ confidence interval inline after the association measure:</p>
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpjTztkR-2" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpjTztkR-2 table {
+<div id="spicy-gt-Rtmp3Yl4Bg-2" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-Rtmp3Yl4Bg-2 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpjTztkR-2 thead, #spicy-gt-RtmpjTztkR-2 tbody, #spicy-gt-RtmpjTztkR-2 tfoot, #spicy-gt-RtmpjTztkR-2 tr, #spicy-gt-RtmpjTztkR-2 td, #spicy-gt-RtmpjTztkR-2 th {
+#spicy-gt-Rtmp3Yl4Bg-2 thead, #spicy-gt-Rtmp3Yl4Bg-2 tbody, #spicy-gt-Rtmp3Yl4Bg-2 tfoot, #spicy-gt-Rtmp3Yl4Bg-2 tr, #spicy-gt-Rtmp3Yl4Bg-2 td, #spicy-gt-Rtmp3Yl4Bg-2 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpjTztkR-2 p {
+#spicy-gt-Rtmp3Yl4Bg-2 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_table {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2020,12 +2020,12 @@ confidence interval inline after the association measure:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_caption {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_title {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -2037,7 +2037,7 @@ confidence interval inline after the association measure:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_subtitle {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2049,7 +2049,7 @@ confidence interval inline after the association measure:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_heading {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2061,13 +2061,13 @@ confidence interval inline after the association measure:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_bottom_border {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_col_headings {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2082,7 +2082,7 @@ confidence interval inline after the association measure:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_col_heading {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2102,7 +2102,7 @@ confidence interval inline after the association measure:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_column_spanner_outer {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2114,15 +2114,15 @@ confidence interval inline after the association measure:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_column_spanner_outer:last-child {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -2134,11 +2134,11 @@ confidence interval inline after the association measure:</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_spanner_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_group_heading {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2164,7 +2164,7 @@ confidence interval inline after the association measure:</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_empty_group_heading {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2179,15 +2179,15 @@ confidence interval inline after the association measure:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_from_md > :first-child {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_from_md > :last-child {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2206,7 +2206,7 @@ confidence interval inline after the association measure:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_stub {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2219,7 +2219,7 @@ confidence interval inline after the association measure:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_stub_row_group {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2233,15 +2233,15 @@ confidence interval inline after the association measure:</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_row_group_first td {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_row_group_first th {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2251,16 +2251,16 @@ confidence interval inline after the association measure:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_first_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_first_summary_row.thick {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_last_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2270,7 +2270,7 @@ confidence interval inline after the association measure:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_grand_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2280,7 +2280,7 @@ confidence interval inline after the association measure:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_first_grand_summary_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2290,7 +2290,7 @@ confidence interval inline after the association measure:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_last_grand_summary_row_top {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2300,11 +2300,11 @@ confidence interval inline after the association measure:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_striped {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_table_body {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2313,7 +2313,7 @@ confidence interval inline after the association measure:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_footnotes {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2327,7 +2327,7 @@ confidence interval inline after the association measure:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_footnote {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2336,7 +2336,7 @@ confidence interval inline after the association measure:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_sourcenotes {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2350,7 +2350,7 @@ confidence interval inline after the association measure:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2358,112 +2358,112 @@ confidence interval inline after the association measure:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_left {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_center {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_right {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_font_normal {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_font_bold {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_font_italic {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_super {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_footnote_marks {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_asterisk {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_indent_1 {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_indent_2 {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_indent_3 {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_indent_4 {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_indent_5 {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .katex-display {
+#spicy-gt-Rtmp3Yl4Bg-2 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-Rtmp3Yl4Bg-2 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpjTztkR-2 .gt_spanner_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp3Yl4Bg-2 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_col_heading {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_table tbody .gt_row {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-2 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -2472,12 +2472,12 @@ confidence interval inline after the association measure:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpjTztkR-2 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-Rtmp3Yl4Bg-2 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpjTztkR-2 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmp3Yl4Bg-2 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

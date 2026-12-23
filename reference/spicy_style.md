@@ -1,14 +1,13 @@
 # Build or select a table style
 
-A *style* is a small set of number-formatting rules – how many decimals
-a p-value gets, where it bottoms out, whether it keeps its leading zero,
-what the decimal mark is, how a confidence interval is written – with
-the word that opens the note under the table and the abbreviations that
-note defines. `spicy_style()` composes one by hand; the named themes
-(`"jama"`, `"nejm"`, `"lancet"`, `"annals"`, `"apa"`, `"aer"` –
-`spicy_style_names()` returns the list) are pre-composed ones, each
-encoding rules taken verbatim from an official document of the
-institution.
+A *style* is a small set of number-formatting rules (how many decimals a
+p-value gets, where it bottoms out, whether it keeps its leading zero,
+what the decimal mark is, how a confidence interval is written) with the
+word that opens the note under the table and the abbreviations that note
+defines. `spicy_style()` composes one by hand; the named themes
+(`"jama"`, `"nejm"`, `"lancet"`, `"annals"`, `"apa"`, `"aer"`, listed by
+`spicy_style_names()`) are pre-composed ones, each encoding rules taken
+verbatim from an official document of the institution.
 
 ## Usage
 
@@ -47,7 +46,7 @@ spicy_style_names()
 
 - base:
 
-  Optional theme to start from – a theme name or another `spicy_style` –
+  Optional theme to start from (a theme name or another `spicy_style`),
   whose levers the arguments below override. This is the composition
   escape hatch: `spicy_style("lancet", ci_sep = " to ")` is The Lancet's
   rules with one of them changed. The theme's provenance travels with
@@ -219,9 +218,9 @@ spicy_style_names()
   space, `=`, `(`, `[`, `,` or `;`: a date or `N-1` keep theirs), not to
   the labels, the codes of a codebook or the headers. LaTeX sets the
   sign in math mode, which every engine and font has. The outputs whose
-  text is copied or read back keep the hyphen-minus – the data frame,
-  the console, `output = "excel"`, `"clipboard"`, markdown and the long
-  output: a spreadsheet or a parser reads a minus sign as text, not as
+  text is copied or read back keep the hyphen-minus (the data frame, the
+  console, `output = "excel"`, `"clipboard"`, markdown and the long
+  output): a spreadsheet or a parser reads a minus sign as text, not as
   part of a number. A printed table pasted into a spreadsheet therefore
   gives text; build it with `minus_sign = "ascii"` for that use. No
   theme sets it. Before tinytable 0.20.0,
@@ -301,17 +300,21 @@ names.
 
 ## Details
 
-A style is accepted by the `style` argument of the nine table functions
+A style is accepted by the `style` argument of the table functions
 ([`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
 [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md),
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
 [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
 [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
+[`table_outcome_svy()`](https://amaltawfik.github.io/spicy/reference/table_outcome_svy.md),
 [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md),
-[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
+[`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md),
+[`table_battery_svy()`](https://amaltawfik.github.io/spicy/reference/table_battery_svy.md),
+[`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
+[`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
 and
-[`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)),
+[`table_regression_outcomes()`](https://amaltawfik.github.io/spicy/reference/table_regression_outcomes.md)),
 either as a theme name or as the object returned here, and by
 `options(spicy.style = )` for document-wide scope.
 
@@ -320,7 +323,7 @@ either as a theme name or as the object returned here, and by
 A theme covers **numeric formatting conformity**, the word that opens
 the table note, the abbreviations that note defines, where the sample
 size goes and, in English, how the mean and the median are headed,
-**only** – not full editorial conformity. It does not check reporting
+**only**, not full editorial conformity. It does not check reporting
 guidelines, table structure, footnote symbols, units, or anything else a
 journal's instructions ask of a manuscript. Each theme below lists the
 exact rules it encodes, with the sentence it encodes them from; anything
@@ -330,8 +333,8 @@ Themes only move **defaults**. An argument you type wins over the theme,
 always: `table_regression(fit, style = "lancet", digits = 3)` is a
 Lancet table with three decimals. One consequence worth stating: typing
 `p_digits` is a request for that many decimals on every p-value, so it
-also switches off the theme's own ways of choosing p-precision –
-`p_bands`, `p_sigfig`, and the `p_floor` derived from them. The
+also switches off the theme's own ways of choosing p-precision
+(`p_bands`, `p_sigfig`, and the `p_floor` derived from them). The
 leading-zero rule is orthogonal and stays.
 
 ## Resolution order
@@ -345,10 +348,10 @@ explicit function argument beats the style's value for the same lever.
 
 A language brings its typography with it, at the bottom of that order.
 `options(spicy.language = "fr")` is therefore one gesture for a coherent
-French report table – French words, and numbers written the French way:
-comma decimal mark, and the leading zero French typography keeps on a
-p-value (`0,003`). "La virgule est utilisée pour séparer les unités des
-décimales" (European Union, *Code de rédaction interinstitutionnel*,
+French report table, with French words and numbers written the French
+way: comma decimal mark, and the leading zero French typography keeps on
+a p-value (`0,003`). "La virgule est utilisée pour séparer les unités
+des décimales" (European Union, *Code de rédaction interinstitutionnel*,
 French edition 2022, point 6.5, p. 110,
 `https://style-guide.europa.eu/fr`); "Si le nombre se situe entre +1 et
 -1, le séparateur décimal est toujours précédé d'un zéro" (BIPM, *Le
@@ -366,23 +369,23 @@ The locale reaches the exploration pair as well:
 have no style layer, so the language sets the DEFAULT of their
 `decimal_mark` and nothing else. An argument you type still wins. The
 leading zero of a p-value works the same way in both worlds: its DEFAULT
-follows the mark – a comma keeps it (`0,003`), a point drops it (`.003`)
-– and `p_style` is the explicit lever that overrides that default
-wherever there is one, which is why a theme's rule survives any mark in
-the `table_*()` families while the pair, having no such lever, always
+follows the mark. A comma keeps it (`0,003`), a point drops it (`.003`),
+and `p_style` is the explicit lever that overrides that default wherever
+there is one, which is why a theme's rule survives any mark in the
+`table_*()` families while the pair, having no such lever, always
 follows its mark.
 
 A theme composes with a locale rather than fighting it, because a theme
 encodes only what its own source states: `"jama"` fixes no decimal mark,
 so JAMA under a French language gives JAMA's p-value rules and the
-French comma. Where the two do meet, the theme wins – you asked for it
-by name. `"lancet"` keeps its midline decimal point; `"apa"` keeps its
+French comma. Where the two do meet, the theme wins: you asked for it by
+name. `"lancet"` keeps its midline decimal point; `"apa"` keeps its
 missing leading zero, which under a comma prints `,003`, a form the SI
 brochure forbids. That is the price of an explicit gesture; to keep
 APA's other rules and restore the zero, compose the way out yourself:
 `style = spicy_style("apa", p_style = "standard")`. One lever bends the
 other way: a theme's `", "` interval separator was sourced under a dot
-mark, and under a comma mark it would BE the mark – so it yields to the
+mark, and under a comma mark it would BE the mark, so it yields to the
 derived `"; "`, exactly as the French adaptations of APA style
 themselves write (`[3,45; 6,78]`). Any other separator (`" to "`, an en
 dash) is unambiguous and stays.
@@ -391,7 +394,7 @@ An argument beats both, which is the escape hatch for a bilingual table:
 `decimal_mark = "."` under a French language gives French words and a
 decimal point. It moves only the mark: the p-value keeps the locale's
 leading zero (`0.003`), because `p_style` is a style lever with no
-argument of its own – `style = spicy_style(p_style = "apa")` drops it
+argument of its own. `style = spicy_style(p_style = "apa")` drops it
 again.
 
 See
@@ -400,7 +403,7 @@ for the language option itself.
 
 ## Themes
 
-### `"jama"` – JAMA / JAMA Network
+### `"jama"`: JAMA / JAMA Network
 
 Source: *Instructions for Table Creation*, JAMA Network author document,
 undated (PDF file created 23 February 2016)
@@ -410,7 +413,7 @@ consulted 2026-08-14.
 Encoded:
 
 - p-values on two decimals, three below `.01`, floored at `<.001`, with
-  no leading zero – "All P values should be reported to exact numbers to
+  no leading zero: "All P values should be reported to exact numbers to
   2 digits past the decimal point, regardless of statistical
   significance. For values lower than .01, present the P value to 3
   digits. Express any values lower than .001 as P\<.001."
@@ -424,14 +427,14 @@ Encoded:
   example for another statistic: "But: \\\kappa\\ = 0.87"). The rule
   holds under a comma: P = ,16 in French.
 
-- no lead-in word before the note under the table (`note_label = ""`) –
-  the *AMA Manual of Style*, 11th edition (2020), section 4.1.4.10,
+- no lead-in word before the note under the table (`note_label = ""`).
+  The *AMA Manual of Style*, 11th edition (2020), section 4.1.4.10,
   gives table footnotes none: a footnote on the whole table is called by
   a letter "placed after the table title".
 
 - the abbreviations of the note on its first line,
   `Abbreviations: HR, hazard ratio; OR, odds ratio.`, in alphabetical
-  order, `Abbreviation:` for one – section 4.1.4.10 again: that footnote
+  order, `Abbreviation:` for one. Section 4.1.4.10 again: that footnote
   comes first, "set off with an introductory word or phrase instead of a
   letter", and "abbreviations are expanded in alphabetical order". SD,
   SE and CI are not expanded (section 13.11, "no need to expand"), nor
@@ -441,8 +444,8 @@ Encoded:
   \\\bar{x}\\: it lists them as usable "without expansion except where
   noted".
 
-- the mean and the median headed `Mean` and `Median`, not `M` and `Mdn`
-  – section 4.1.5 writes "mean (SD)" and "median (IQR)" in full.
+- the mean and the median headed `Mean` and `Median`, not `M` and `Mdn`:
+  section 4.1.5 writes "mean (SD)" and "median (IQR)" in full.
 
 - the n of each group in its column header (`sample_size = "header"`),
   as the model Table 1 of the document heads its groups: "Intervention
@@ -455,23 +458,23 @@ SI conversion factors) is table *construction*, not number formatting.
 The document states no rule for the confidence-interval separator or the
 decimal mark, so spicy's defaults apply.
 
-### `"nejm"` – The New England Journal of Medicine
+### `"nejm"`: The New England Journal of Medicine
 
 Source: NEJM Author Center, *New Manuscripts*, section *Statistical
 Reporting Guidelines*
 (`https://www.nejm.org/author-center/new-manuscripts`), a living page;
 its full text was read in a browser by the package maintainer on
-2026-08-14 – the site refuses automated retrieval, which is why earlier
+2026-08-14. The site refuses automated retrieval, which is why earlier
 surveys reported these rules as unavailable.
 
 Encoded:
 
-- tiered p-values, leading zero kept – the guidelines ask for two
-  decimal places above 0.01, three between 0.01 and 0.001, and P\<0.001
-  below. The guideline's own text writes `0.01` / `0.001`: unlike JAMA,
-  the leading zero stays.
+- tiered p-values, leading zero kept: the guidelines ask for two decimal
+  places above 0.01, three between 0.01 and 0.001, and P\<0.001 below.
+  The guideline's own text writes `0.01` / `0.001`: unlike JAMA, the
+  leading zero stays.
 
-- measures of association on two decimals – the guidelines ask for two
+- measures of association on two decimals: the guidelines ask for two
   decimal places for measures of association such as odds ratios (a pin
   of spicy's default).
 
@@ -480,11 +483,11 @@ Not encoded: the guideline's stated exceptions to the p rule
 style layer cannot see; its inference policy (no p-values without a
 prespecified multiplicity plan, estimates + 95% CI instead, no p-values
 in the Table 1 of a randomized trial) is about what to report, not how
-to format it – request those layouts through `show_columns` and
+to format it. Request those layouts through `show_columns` and
 `p_value = FALSE` where you need them. No rule on the abbreviations of a
 table note was found, so the note defines them as spicy's default does.
 
-### `"lancet"` – The Lancet
+### `"lancet"`: The Lancet
 
 Sources: *Information for Authors*, April 2026; *Randomised trials in
 The Lancet: formatting guidelines* and *Observational studies in The
@@ -497,13 +500,13 @@ is written `[.]` so it cannot be confused with an ordinary period.
 
 Encoded:
 
-- midline decimal mark, U+00B7, on every number in the table – "Type
+- midline decimal mark, U+00B7, on every number in the table: "Type
   decimal points midline (ie, 23`[.]`4, not 23.4)."
 
 - p-values on two significant figures, capped at four decimals, floored
-  at `p<0[.]0001`, leading zero kept – the two formatting guidelines, p.
-  4 of each: "Supply p values to two significant figures (capped at four
-  decimal places), or p\<0`[.]`0001."
+  at `p<0[.]0001`, leading zero kept (the two formatting guidelines, p.
+  4 of each): "Supply p values to two significant figures (capped at
+  four decimal places), or p\<0`[.]`0001."
 
 - en dash between the bounds of a confidence interval. **This one is not
   a written rule**: the journal states none. It matches the intervals
@@ -545,7 +548,7 @@ The journal states no rule for that case and none is invented here;
 override the separator when it arises:
 `spicy_style("lancet", ci_sep = " to ")`.
 
-### `"annals"` – Annals of Internal Medicine
+### `"annals"`: Annals of Internal Medicine
 
 Source: *Information for Authors*, American College of Physicians,
 document publication date 08/04/2026
@@ -555,7 +558,7 @@ consulted 2026-08-14.
 Encoded:
 
 - p-values on three decimals up to 0.20 and two decimals above it,
-  floored at `P<0.001`, leading zero kept – "For P values between 0.001
+  floored at `P<0.001`, leading zero kept: "For P values between 0.001
   and 0.20, please report the value to the nearest thousandth. For P
   values greater than 0.20, please report the value to the nearest
   hundredth. For P values less than 0.001, report as 'P\<0.001.'"
@@ -568,7 +571,7 @@ asks for, and its refusal of \\\pm\\, are already how spicy renders
 dispersion. No rule on the abbreviations of a table note was found, so
 the note defines them as spicy's default does.
 
-### `"apa"` – APA Style, 7th edition
+### `"apa"`: APA Style, 7th edition
 
 Sources: *APA Style numbers and statistics guide*, last updated 11
 September 2024
@@ -577,34 +580,34 @@ September 2024
 (`https://apastyle.apa.org/style-grammar-guidelines/tables-figures/sample-tables`),
 both consulted 2026-08-14.
 
-Encoded – and this theme **pins** rather than changes: spicy's defaults
+Encoded, and this theme **pins** rather than changes: spicy's defaults
 already follow the guide, so `style = "apa"` is a promise that a future
 change of those defaults will not move an APA-formatted table.
 
-- p-values on three decimals, floored at `<.001`, no leading zero –
+- p-values on three decimals, floored at `<.001`, no leading zero:
   "Report exact p values to two or three decimals (e.g., p = .006, p =
   .03)", "report p values less than .001 as 'p \< .001.'", and "Do not
   use a zero before a decimal when the statistic cannot be greater than
   1 (proportion, correlation, level of statistical significance)."
 
-- estimates and dispersion on two decimals – "Report other means and
+- estimates and dispersion on two decimals: "Report other means and
   standard deviations and correlations, proportions, and inferential
   statistics (t, F, chi-square) to two decimals."
 
-- confidence intervals in square brackets, bounds separated by a comma –
+- confidence intervals in square brackets, bounds separated by a comma:
   the *Publication Manual*, 7th edition (2020), Table 7.16 (p. 219),
   prints them `[LL, UL]` in a single column, the alternative the *Sample
   tables* page names to its separate `LL` and `UL` columns.
 
 - the note under the table opens with "Note." in italics
-  (`note_label = "Note."`) – the *Publication Manual*, 7th edition
+  (`note_label = "Note."`). The *Publication Manual*, 7th edition
   (2020), section 7.14: the general note is "designated by the word
   'Note' (italicized) followed by a period".
 
 - the abbreviations defined at the end of the general note,
   `CI = confidence interval; LL = lower limit`, in the order they appear
-  in the table – sections 7.14 and 7.15 ("define the abbreviations in
-  the order that they appear in the table"); AIC and BIC are among those
+  in the table: sections 7.14 and 7.15 ("define the abbreviations in the
+  order that they appear in the table"); AIC and BIC are among those
   section 6.44 names. The symbols that represent statistics are left
   undefined ("Do not define symbols or abbreviations that represent
   statistics (e.g., M, SD, F, t, df, p, N, n, OR, r)", section 6.44;
@@ -620,13 +623,13 @@ on what the variable measures, which spicy cannot know), and the
 thousands separator, which no theme sets: add `big_mark = ","`
 (`spicy_style("apa", big_mark = ",")`). Nor the star thresholds. The
 official correlation and ANOVA sample tables mark `.05` / `.01` /
-`.001`, which is what `stars = TRUE` gives you – but as spicy's own
+`.001`, which is what `stars = TRUE` gives you, but as spicy's own
 default, not as anything this theme pins: one `stars` lever carries both
 the thresholds and the decision to show them, and the APA regression
 sample table shows none. So the theme sets no `stars`, and
 `style = "apa"` never switches them on.
 
-### `"aer"` – American Economic Review / AEA journals
+### `"aer"`: American Economic Review / AEA journals
 
 Source: *AER Style Guide*, American Economic Association
 (`https://www.aeaweb.org/journals/aer/style-guide`), consulted
@@ -635,11 +638,11 @@ AEJ: Policy, JEL and AEA P&P.
 
 Encoded:
 
-- leading zero on every decimal fraction, p-values included – "Place a
+- leading zero on every decimal fraction, p-values included: "Place a
   zero in front of the decimal point in all decimal fractions (e.g.,
   0.357, not .357)."
 
-- no significance stars, pinned – "Do not use asterisks to denote
+- no significance stars, pinned: "Do not use asterisks to denote
   significance of estimation results. Report the standard errors in
   parentheses." This is the only outright written ban on stars in the
   whole surveyed corpus, so it is encoded even though spicy already

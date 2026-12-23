@@ -121,7 +121,7 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://amaltawfik.github.io/spicy/">spicy</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/atahk/pscl" class="external-link">pscl</a></span><span class="op">)</span>     <span class="co"># zeroinfl(), hurdle()</span></span></code></pre></div>
-<p>This article covers <strong>count regression</strong> — models for a
+<p>This article covers <strong>count regression</strong>: models for a
 non-negative integer outcome such as number of publications, doctor
 visits, or species counts. The companion article <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a> covers the shared mechanics (<code>vcov</code>,
@@ -135,24 +135,24 @@ renders as its own labeled block.</p>
 escalation:</p>
 <ul>
 <li>
-<strong><code>stats::glm(family = poisson())</code></strong> — the
+<strong><code>stats::glm(family = poisson())</code></strong>: the
 Poisson baseline;</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></strong> — negative binomial,
-for overdispersion;</li>
+<strong><code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code></strong>: negative binomial, for
+overdispersion;</li>
 <li>
 <strong><code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl()</a></code></strong> and
-<strong><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></strong> — the two-part models
+<strong><code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle()</a></code></strong>: the two-part models
 (Zeileis, Kleiber &amp; Jackman 2008);</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></strong> — all of the above
+<strong><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></strong>: all of the above
 with random effects.</li>
 </ul>
 <p>The running example is <code><a href="https://rdrr.io/pkg/pscl/man/bioChemists.html" class="external-link">pscl::bioChemists</a></code> (Long 1990):
 the number of articles published by 915 biochemistry PhD students in the
 last three years of their doctorate, with gender, marital status,
 children under six, and the mentor’s article count as predictors. Thirty
-percent of the students published nothing — a striking share that on its
+percent of the students published nothing, a striking share that on its
 own proves nothing: whether those zeros are <em>excess</em> is a
 question about a fitted count model, not about the raw percentage (Long
 1997). The model-comparison section below answers it.</p>
@@ -165,12 +165,12 @@ question about a fitted count model, not about the raw percentage (Long
 </h2>
 <p>A Poisson regression models the <em>rate</em> of events through a log
 link, so <code>exponentiate = TRUE</code> turns each coefficient into an
-<strong>incidence rate ratio</strong> (IRR) — a multiplicative effect on
+<strong>incidence rate ratio</strong> (IRR), a multiplicative effect on
 the expected count. Real count data usually violate the Poisson
 assumption in one or both of two ways: the conditional variance exceeds
-the conditional mean (<strong>overdispersion</strong> — the negative
+the conditional mean (<strong>overdispersion</strong>, the negative
 binomial’s job), and there are more zeros than the count process
-predicts (<strong>excess zeros</strong> — the job of the zero-inflated
+predicts (<strong>excess zeros</strong>, the job of the zero-inflated
 and hurdle models, which add a second, binary submodel for the zeros).
 The two are entangled: unmodeled dispersion surfaces as apparent excess
 zeros, so the model comparison at the end of this article, not the raw
@@ -214,11 +214,11 @@ baseline rate, the expected count of a single man without young children
 whose mentor published nothing, 1.41 articles.</p>
 <p>One remark for rate data: the observation window here is a fixed
 three years for everyone, so no exposure adjustment is needed. With
-unequal exposure — person-years, plot area, time at risk — add
+unequal exposure (person-years, plot area, time at risk), add
 <code>offset(log(exposure))</code> to the formula as usual; the offset
 is absorbed silently (no spurious coefficient row). The model then
-targets the rate per unit of exposure — articles per person-year, counts
-per hectare — and the exponentiated coefficients are still rate ratios,
+targets the rate per unit of exposure (articles per person-year, counts
+per hectare), and the exponentiated coefficients are still rate ratios,
 read exactly as before.</p>
 </div>
 <div class="section level2">
@@ -226,8 +226,8 @@ read exactly as before.</p>
 </h2>
 <p>Poisson regression assumes the <strong>conditional</strong> variance
 equals the conditional mean. A raw comparison of the marginal moments
-does not by itself establish otherwise — covariates alone push the
-marginal variance above the marginal mean — so the check belongs to the
+does not by itself establish otherwise (covariates alone push the
+marginal variance above the marginal mean), so the check belongs to the
 fitted model: the Pearson dispersion statistic of the Poisson fit is
 1.82, where equidispersion would give roughly 1.</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
@@ -238,8 +238,8 @@ fitted model: the Pearson dispersion statistic of the Poisson fit is
 <span><span class="co">#&gt; [1] 1.824161</span></span></code></pre></div>
 <p>A Poisson model answers such overdispersion by <strong>understating
 the standard errors</strong>. <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code> fits the NB2
-model, adding a dispersion parameter <span class="math inline">\(\theta\)</span> with <span class="math inline">\(V(Y \mid x) = \mu + \mu^2/\theta\)</span> —
-smaller <span class="math inline">\(\theta\)</span> means stronger
+model, adding a dispersion parameter <span class="math inline">\(\theta\)</span> with <span class="math inline">\(V(Y \mid x) = \mu + \mu^2/\theta\)</span>. Smaller
+<span class="math inline">\(\theta\)</span> means stronger
 overdispersion, and the Poisson is the limiting case as <span class="math inline">\(\theta\)</span> grows without bound:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_nb</span> <span class="op">&lt;-</span> <span class="fu">MASS</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">glm.nb</a></span><span class="op">(</span><span class="va">art</span> <span class="op">~</span> <span class="va">fem</span> <span class="op">+</span> <span class="va">mar</span> <span class="op">+</span> <span class="va">kid5</span> <span class="op">+</span> <span class="va">ment</span>, data <span class="op">=</span> <span class="va">bioChemists</span><span class="op">)</span></span>
@@ -267,10 +267,10 @@ overdispersion, and the Poisson is the limiting case as <span class="math inline
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Negative-binomial regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>The dispersion estimate sits in the table itself: the opt-in
 <code>θ (dispersion)</code> row shows <span class="math inline">\(\hat\theta\)</span> = 2.26, and
-<code>α (= 1/θ)</code> its reciprocal 0.44 — the parameterization
-Stata’s <code>nbreg</code> reports, so readers of either tradition find
-their number. <code><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">glmmTMB::nbinom2</a></code>, used in the mixed-model
-section below, is the same NB2 parameterization.</p>
+<code>α (= 1/θ)</code> its reciprocal 0.44, the parameterization Stata’s
+<code>nbreg</code> reports, so readers of either tradition find their
+number. <code><a href="https://rdrr.io/pkg/glmmTMB/man/nbinom2.html" class="external-link">glmmTMB::nbinom2</a></code>, used in the mixed-model section
+below, is the same NB2 parameterization.</p>
 <p>The likelihood-ratio test of the Poisson restriction rejects
 decisively. The Poisson sits on the <em>boundary</em> of the negative
 binomial’s parameter space (<span class="math inline">\(\theta =
@@ -284,7 +284,7 @@ binomial’s parameter space (<span class="math inline">\(\theta =
 <p>LR = 180.3; even halved, the p-value is far below any conventional
 threshold.</p>
 <p>The IRRs barely move, but the inference does: the evidence for
-marriage weakens (p = .013 under Poisson, p = .072 here) — the Poisson
+marriage weakens (p = .013 under Poisson, p = .072 here). The Poisson
 significance was an artifact of ignored overdispersion. AIC falls from
 3312.3 to 3134.1, and that comparison returns below.</p>
 </div>
@@ -303,26 +303,26 @@ Its zero component models the probability of being such a
 1986) says all zeros have a single source, the hurdle: first you publish
 at all or you do not; a truncated count process then decides how many.
 Its zero component models the probability of a <strong>nonzero
-count</strong> — the <em>opposite direction</em>.</li>
+count</strong>, the <em>opposite direction</em>.</li>
 </ul>
 <p><code><a href="../reference/table_regression.html">table_regression()</a></code> renders the count coefficients first
 and the zero component as a labeled block, with a footer line stating
 exactly what the block models. Under <code>exponentiate = TRUE</code>
 the exponentiation is <strong>per block</strong>: count coefficients
-become IRRs for the underlying count process — for
-<code>zeroinfl</code>, the rate among units not in the structural-zero
-class; for <code>hurdle</code>, the latent untruncated rate — not
-multiplicative effects on the overall expected count E(Y); the zero
-component’s logit coefficients become odds ratios. (For a single number
-on the E(Y) scale, see the combined AME below.)</p>
+become IRRs for the underlying count process (for <code>zeroinfl</code>,
+the rate among units not in the structural-zero class; for
+<code>hurdle</code>, the latent untruncated rate), not multiplicative
+effects on the overall expected count E(Y); the zero component’s logit
+coefficients become odds ratios. (For a single number on the E(Y) scale,
+see the combined AME below.)</p>
 <p>In the two-part formula the segment after <code>|</code> specifies
-the zero model — restricted here to <code>ment</code> alone, a
-deliberate restriction of the full zero equation (Zeileis et al. 2008).
-What each side means differs by model, exactly as in the bullets above.
-In the <code>zeroinfl</code> fit, the four covariates drive the count
-rate among units <em>outside</em> the structural-zero class — a class
-that still produces sampling zeros — while the mentor’s productivity
-alone governs membership in the never-publishing class (the inflation
+the zero model, restricted here to <code>ment</code> alone, a deliberate
+restriction of the full zero equation (Zeileis et al. 2008). What each
+side means differs by model, exactly as in the bullets above. In the
+<code>zeroinfl</code> fit, the four covariates drive the count rate
+among units <em>outside</em> the structural-zero class (a class that
+still produces sampling zeros), while the mentor’s productivity alone
+governs membership in the never-publishing class (the inflation
 equation). In the <code>hurdle</code> fit, the same right-hand side
 drives the truncated count rate <em>among those who published</em>,
 while the mentor’s productivity alone governs clearing the hurdle.
@@ -380,13 +380,13 @@ not a default to accept.</p>
 <span><span class="co">#&gt;  AIC                     <span style="color: #9E9E9E;">│</span> 3233.8                             </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Poisson hurdle regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero hurdle, Pr(y &gt; 0) component: log-odds of a nonzero count. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
-<p>Compare the <code>ment</code> row in the two zero blocks — the same
-predictor, the same substantive finding, and <em>opposite-looking</em>
-odds ratios:</p>
+<p>Compare the <code>ment</code> row in the two zero blocks, with the
+same predictor, the same substantive finding, and
+<em>opposite-looking</em> odds ratios:</p>
 <ul>
-<li>Zero-inflation block: OR 0.88 — each mentor publication
+<li>Zero-inflation block: OR 0.88. Each mentor publication
 <strong>lowers the odds of being a structural zero</strong>.</li>
-<li>Zero hurdle, Pr(y &gt; 0) block: OR 1.08 — each mentor publication
+<li>Zero hurdle, Pr(y &gt; 0) block: OR 1.08. Each mentor publication
 <strong>raises the odds of publishing at all</strong>.</li>
 </ul>
 <p>Both blocks say the same thing: a productive mentor makes an observed
@@ -395,19 +395,19 @@ a sign error; the block labels and their footer lines exist to prevent
 it.</p>
 <p>As for choosing between the two: AIC leans toward the zero-inflated
 variant here (3225.5 vs 3233.8; the two models have the same number of
-parameters, so this is a pure likelihood comparison) — though both
+parameters, so this is a pure likelihood comparison), though both
 Poisson two-part models still trail the plain negative binomial of the
 previous section, a comparison the next section takes up. The real
 choice is substantive, not statistical: no information criterion can
 tell you whether the zeros are structural or sampling zeros.
 Zero-inflation fits when some units plausibly <em>can never</em>
 experience the event (a latent never-publisher class); a hurdle fits
-when no one is immune — all zeros arise from a single all-or-nothing
+when no one is immune: all zeros arise from a single all-or-nothing
 first stage, one process, with its own covariates, deciding whether
 anything is published at all. One mechanical difference also separates
 them: zero inflation can only <em>add</em> zeros to the count process,
-whereas the hurdle frees the zero probability in either direction — it
-alone can accommodate <em>fewer</em> zeros than the count process
+whereas the hurdle frees the zero probability in either direction, and
+it alone can accommodate <em>fewer</em> zeros than the count process
 implies (Cameron &amp; Trivedi 2013).</p>
 <p>Zero-component coefficients test substantive hypotheses: they take
 significance stars, and <code>p_adjust</code> corrections treat them as
@@ -429,11 +429,11 @@ Compare the observed zero share with the share each model predicts:</p>
 <span><span class="co">#&gt; 0.3005464 0.2090480 0.3035314</span></span></code></pre></div>
 <p>The Poisson underpredicts the zeros badly (0.21 against 0.30
 observed), but the negative binomial reproduces them almost exactly
-(0.30) — <em>without any zero component at all</em>. The apparent excess
+(0.30), <em>without any zero component at all</em>. The apparent excess
 of zeros was overdispersion. This is the point Long (1997) and Cameron
 &amp; Trivedi (2013) make, and the AIC row now confirms it. (The
 once-standard Vuong test is not used here: it is no longer recommended
-for testing zero-inflation — Wilson 2015 — so information criteria and
+for testing zero-inflation (Wilson 2015), so information criteria and
 substantive reasoning carry the comparison.)</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_zinb</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">zeroinfl</a></span><span class="op">(</span><span class="va">art</span> <span class="op">~</span> <span class="va">fem</span> <span class="op">+</span> <span class="va">mar</span> <span class="op">+</span> <span class="va">kid5</span> <span class="op">+</span> <span class="va">ment</span> <span class="op">|</span> <span class="va">ment</span>,</span>
@@ -476,11 +476,11 @@ inflation part adds only a modest further gain (3134.1 → 3122.5). The
 hurdle (AIC 3233.8) sits with the ZIP, and the previous section argued
 that choosing between those two is substantive, not fit-based. The zero
 block simply stays empty in the columns of models that have none, and
-substantively the IRRs agree across all four — what changes is the
+substantively the IRRs agree across all four. What changes is the
 inference and the account of the zeros.</p>
 <p>A last comparison shape worth knowing: a <em>univariable screen</em>
-of candidate predictors — one Poisson IRR per candidate, set against the
-multivariable model — is one call away with
+of candidate predictors (one Poisson IRR per candidate, set against the
+multivariable model) is one call away with
 <code>table_regression_uv(..., family = poisson(), exponentiate = TRUE)</code>
 (<code>family</code> switches the engine to Poisson;
 <code>exponentiate</code> is still needed to display IRRs rather than
@@ -523,7 +523,7 @@ on the full model):</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Zero-inflated Poisson regression. Std. errors: classical (Fisher information). AME of a continuous predictor: average slope (dY/dX). Zero-inflation component: log-odds of a structural (excess) zero. AME = average marginal effect; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Averaged over the sample’s covariate values, women are expected to
 publish 0.36 fewer articles over the three years than comparable men
-(AME −0.36) — one number combining both components; the zero-component
+(AME −0.36), one number combining both components; the zero-component
 rows carry no AME of their own because the combined effect already
 includes them.</p>
 <div class="section level3">
@@ -589,9 +589,9 @@ the most in the data, to four, a value no student has. Their part of the
 average is an extrapolation of the model, outside the support of the
 data within which Gelman and Pardoe (2007, p. 32) keep such
 comparisons.</p>
-<p>For the remaining standard interpretive devices — predicted counts,
-or the probability of specific counts such as Pr(Y = 0), at
-substantively chosen covariate values — go back to the fitted model:
+<p>For the remaining standard interpretive devices (predicted counts, or
+the probability of specific counts such as Pr(Y = 0), at substantively
+chosen covariate values), go back to the fitted model:
 <code>predict(fit_zip, newdata = ..., type = "prob")</code>, or
 <code><a href="https://rdrr.io/pkg/marginaleffects/man/predictions.html" class="external-link">marginaleffects::predictions()</a></code> with
 <code>datagrid()</code>.</p>
@@ -602,7 +602,7 @@ substantively chosen covariate values — go back to the fitted model:
 </h2>
 <p>Students cluster in labs, cohorts, mentor groups.
 <code>vcov = "CR1"</code> covers <strong>both components with one
-estimator</strong> — <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> on the full score
+estimator</strong>, <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> on the full score
 matrix, so the count and zero rows shift together. It is the one cluster
 estimator <code>vcovCL()</code> computes here, the CR0 sandwich scaled
 by G/(G − 1) for G clusters, so <code>"CR0"</code>, <code>"CR2"</code>
@@ -670,9 +670,9 @@ hurdle whose zero part alone is negative binomial keeps
 <p>When counts are also grouped, <code>glmmTMB</code> (Brooks et
 al. 2017) combines everything above with random effects: the
 zero-inflation block, the random-effects block, and per-block
-exponentiation appear in one table — here salamander counts in mined and
-unmined streams (Price et al. 2016). One scope note: the clustering
-lives in the random-effects structure itself, as the
+exponentiation appear in one table. The example uses salamander counts
+in mined and unmined streams (Price et al. 2016). One scope note: the
+clustering lives in the random-effects structure itself, as the
 <code>(1 | site)</code> term below does, and the standard errors are
 model-based by default. <code>vcov = "CR0"</code> replaces them with
 cluster-robust ones from glmmTMB’s own sandwich (glmmTMB &gt;= 1.1.15),
@@ -712,8 +712,8 @@ tables</em></a> article:</p>
 <span><span class="co">#&gt;  n                    <span style="color: #9E9E9E;">│</span>  644                               </span></span>
 <span><span class="co">#&gt;  Groups (site)        <span style="color: #9E9E9E;">│</span>   23                               </span></span>
 <span><span class="co">#&gt;  θ (dispersion)       <span style="color: #9E9E9E;">│</span>    0.97                            </span></span>
-<span><span class="co">#&gt;  R² (marginal)        <span style="color: #9E9E9E;">│</span>    0.32                            </span></span>
-<span><span class="co">#&gt;  R² (conditional)     <span style="color: #9E9E9E;">│</span>    0.40                            </span></span>
+<span><span class="co">#&gt;  R² (marginal)        <span style="color: #9E9E9E;">│</span>    0.26                            </span></span>
+<span><span class="co">#&gt;  R² (conditional)     <span style="color: #9E9E9E;">│</span>    0.32                            </span></span>
 <span><span class="co">#&gt;  AIC                  <span style="color: #9E9E9E;">│</span> 1741.4                             </span></span>
 <span><span class="co">#&gt;  BIC                  <span style="color: #9E9E9E;">│</span> 1768.2                             </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -724,16 +724,16 @@ are also far less likely to be structural zeros in the first place (OR
 0.10). Because the two components compound, the overall abundance gap is
 larger than either alone. The model-implied expected count E(Y) is the
 count rate times the probability of <em>not</em> being a structural
-zero, so the two pieces multiply — and because the count model is
-log-linear and the zero model has no random effect, the site intercept
-cancels and the ratio holds at any given site:</p>
+zero, so the two pieces multiply. Because the count model is log-linear
+and the zero model has no random effect, the site intercept cancels and
+the ratio holds at any given site:</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fe</span> <span class="op">&lt;-</span> <span class="fu">glmmTMB</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/fixed.effects.html" class="external-link">fixef</a></span><span class="op">(</span><span class="va">fit_mix</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/unname.html" class="external-link">unname</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">fe</span><span class="op">$</span><span class="va">cond</span><span class="op">[</span><span class="st">"minedno"</span><span class="op">]</span><span class="op">)</span> <span class="op">*</span>         <span class="co"># count-rate ratio (IRR 4.34)</span></span>
 <span>  <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">fe</span><span class="op">$</span><span class="va">zi</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span>             <span class="co"># P(not structural zero), unmined</span></span>
 <span>  <span class="op">(</span><span class="fl">1</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Logistic.html" class="external-link">plogis</a></span><span class="op">(</span><span class="va">fe</span><span class="op">$</span><span class="va">zi</span><span class="op">[[</span><span class="st">"(Intercept)"</span><span class="op">]</span><span class="op">]</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>  <span class="co"># P(not structural zero), mined</span></span>
 <span><span class="co">#&gt; [1] 8.696186</span></span></code></pre></div>
-<p>The expected count is about 8.7 times higher in unmined streams — one
+<p>The expected count is about 8.7 times higher in unmined streams, one
 coherent ecological story told in two parts. The random-effects block
 and its conventions are covered in the companion article <a href="table-regression-mixed.html"><em>Mixed-effects regression
 tables</em></a>.</p>
@@ -742,12 +742,12 @@ tables</em></a>.</p>
 <h2 id="counts-with-high-dimensional-fixed-effects-fixest">Counts with high-dimensional fixed effects: <code>fixest</code><a class="anchor" aria-label="anchor" href="#counts-with-high-dimensional-fixed-effects-fixest"></a>
 </h2>
 <p>Econometric count models often absorb thousands of group intercepts
-rather than model them as random effects — the Poisson
+rather than model them as random effects. The Poisson
 pseudo-maximum-likelihood (PPML) gravity model of trade economics is the
 canonical case (Santos Silva &amp; Tenreyro 2006).
 <code><a href="https://lrberge.github.io/fixest/reference/feglm.html" class="external-link">fixest::fepois()</a></code> fits it, and the table discloses the
 absorbed structure as a default-on <strong>Fixed effects:</strong> block
-— one Yes/No row per factor — with fixest’s McFadden pseudo-R² among the
+(one Yes/No row per factor) with fixest’s McFadden pseudo-R² among the
 fit statistics:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"trade"</span>, package <span class="op">=</span> <span class="st">"fixest"</span><span class="op">)</span></span>
@@ -779,7 +779,7 @@ mean is correctly specified, even though the outcome is no count (Santos
 Silva &amp; Tenreyro 2006). The price of that bargain is the variance:
 the Poisson assumption <span class="math inline">\(V(Y \mid x) =
 \mu\)</span> is exactly what QMLE gives up, and on trade data it is
-violated by orders of magnitude — which is why the model-based interval
+violated by orders of magnitude, which is why the model-based interval
 above collapses to a degenerate [0.22, 0.22]. Those standard errors are
 not usable; PPML inference must be heteroskedasticity-robust and, in
 gravity practice, clustered. <code><a href="../reference/table_regression.html">table_regression()</a></code> reports the
@@ -808,9 +808,9 @@ footer included, follows:</p>
 <p>Same coefficient, honest interval: [0.18, 0.28] under clustering by
 origin, in place of the degenerate model-based one.</p>
 <p>Second, ignore the AIC’s magnitude. The Poisson log-likelihood is
-evaluated at the raw outcome values — trade flows in the millions and
+evaluated at the raw outcome values (trade flows in the millions and
 billions of Euros enter through the <span class="math inline">\(y \log
-\mu\)</span> and <span class="math inline">\(\log y!\)</span> terms — so
+\mu\)</span> and <span class="math inline">\(\log y!\)</span> terms), so
 the astronomical AIC is a scale artifact, not evidence about fit:
 refitting with the outcome rounded to whole Euros (a genuine count of
 the same magnitude) reproduces it exactly, while dividing the outcome by
@@ -820,7 +820,7 @@ specifications of the <em>same</em> outcome. The McFadden pseudo-R² is a
 ratio of log-likelihoods on the same data, so the scale-driven terms
 largely cancel and it stays readable.</p>
 <p>Third, <code>fixest</code>’s absorbed factors are <em>fixed</em>
-effects in the econometric sense — compare the <code>glmmTMB</code>
+effects in the econometric sense. Compare the <code>glmmTMB</code>
 section above, where the grouping structure is modeled as random effects
 with variance components instead; <code>fenegbin()</code> runs the same
 layout for the negative binomial.</p>
@@ -829,8 +829,8 @@ layout for the negative binomial.</p>
 <h2 id="output-formats">Output formats<a class="anchor" aria-label="anchor" href="#output-formats"></a>
 </h2>
 <p>Everything above used the default console output. The same structure
-— zero block included, as the last coefficient rows just above the fit
-statistics below — carries to a raw data frame, a long broom-style
+(zero block included, as the last coefficient rows just above the fit
+statistics below) carries to a raw data frame, a long broom-style
 tibble, and the rich <code>gt</code>, <code>flextable</code>,
 <code>tinytable</code>, Excel, or Word targets:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
@@ -867,23 +867,23 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
 <span><span class="co">#&gt; 14          NA           NA          NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit_zip</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmp212YcE-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmp212YcE-1 table {
+<div id="spicy-gt-RtmpKfeNCI-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpKfeNCI-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmp212YcE-1 thead, #spicy-gt-Rtmp212YcE-1 tbody, #spicy-gt-Rtmp212YcE-1 tfoot, #spicy-gt-Rtmp212YcE-1 tr, #spicy-gt-Rtmp212YcE-1 td, #spicy-gt-Rtmp212YcE-1 th {
+#spicy-gt-RtmpKfeNCI-1 thead, #spicy-gt-RtmpKfeNCI-1 tbody, #spicy-gt-RtmpKfeNCI-1 tfoot, #spicy-gt-RtmpKfeNCI-1 tr, #spicy-gt-RtmpKfeNCI-1 td, #spicy-gt-RtmpKfeNCI-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmp212YcE-1 p {
+#spicy-gt-RtmpKfeNCI-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_table {
+#spicy-gt-RtmpKfeNCI-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -909,12 +909,12 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_caption {
+#spicy-gt-RtmpKfeNCI-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_title {
+#spicy-gt-RtmpKfeNCI-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -926,7 +926,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_subtitle {
+#spicy-gt-RtmpKfeNCI-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -938,7 +938,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_heading {
+#spicy-gt-RtmpKfeNCI-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -950,13 +950,13 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_bottom_border {
+#spicy-gt-RtmpKfeNCI-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_col_headings {
+#spicy-gt-RtmpKfeNCI-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -971,7 +971,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_col_heading {
+#spicy-gt-RtmpKfeNCI-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -991,7 +991,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpKfeNCI-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1003,15 +1003,15 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpKfeNCI-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpKfeNCI-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_column_spanner {
+#spicy-gt-RtmpKfeNCI-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1023,11 +1023,11 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   width: 100%;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_spanner_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_group_heading {
+#spicy-gt-RtmpKfeNCI-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1053,7 +1053,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   text-align: left;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_empty_group_heading {
+#spicy-gt-RtmpKfeNCI-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1068,15 +1068,15 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpKfeNCI-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpKfeNCI-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1095,7 +1095,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_stub {
+#spicy-gt-RtmpKfeNCI-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1108,7 +1108,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_stub_row_group {
+#spicy-gt-RtmpKfeNCI-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1122,15 +1122,15 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   vertical-align: top;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_row_group_first td {
+#spicy-gt-RtmpKfeNCI-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_row_group_first th {
+#spicy-gt-RtmpKfeNCI-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_summary_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1140,16 +1140,16 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_first_summary_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpKfeNCI-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_last_summary_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1159,7 +1159,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_grand_summary_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1169,7 +1169,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1179,7 +1179,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpKfeNCI-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1189,11 +1189,11 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_striped {
+#spicy-gt-RtmpKfeNCI-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_table_body {
+#spicy-gt-RtmpKfeNCI-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1202,7 +1202,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_footnotes {
+#spicy-gt-RtmpKfeNCI-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1216,7 +1216,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_footnote {
+#spicy-gt-RtmpKfeNCI-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1225,7 +1225,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_sourcenotes {
+#spicy-gt-RtmpKfeNCI-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1239,7 +1239,7 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_sourcenote {
+#spicy-gt-RtmpKfeNCI-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1247,112 +1247,112 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_left {
+#spicy-gt-RtmpKfeNCI-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_center {
+#spicy-gt-RtmpKfeNCI-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_right {
+#spicy-gt-RtmpKfeNCI-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_font_normal {
+#spicy-gt-RtmpKfeNCI-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_font_bold {
+#spicy-gt-RtmpKfeNCI-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_font_italic {
+#spicy-gt-RtmpKfeNCI-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_super {
+#spicy-gt-RtmpKfeNCI-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_footnote_marks {
+#spicy-gt-RtmpKfeNCI-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_asterisk {
+#spicy-gt-RtmpKfeNCI-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_indent_1 {
+#spicy-gt-RtmpKfeNCI-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_indent_2 {
+#spicy-gt-RtmpKfeNCI-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_indent_3 {
+#spicy-gt-RtmpKfeNCI-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_indent_4 {
+#spicy-gt-RtmpKfeNCI-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_indent_5 {
+#spicy-gt-RtmpKfeNCI-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .katex-display {
+#spicy-gt-RtmpKfeNCI-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpKfeNCI-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_sourcenote {
+#spicy-gt-RtmpKfeNCI-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_sourcenote {
+#spicy-gt-RtmpKfeNCI-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpKfeNCI-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpKfeNCI-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp212YcE-1 .gt_spanner_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpKfeNCI-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_col_heading {
+#spicy-gt-RtmpKfeNCI-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpKfeNCI-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_column_spanner {
+#spicy-gt-RtmpKfeNCI-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpKfeNCI-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1361,12 +1361,12 @@ tibble, and the rich <code>gt</code>, <code>flextable</code>,
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp212YcE-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpKfeNCI-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmp212YcE-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpKfeNCI-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

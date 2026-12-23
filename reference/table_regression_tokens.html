@@ -5,12 +5,12 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Column and fit-statistic tokens in table_regression() — table_regression_tokens"><meta name="description" content="Two vector arguments – show_columns and show_fit_stats –
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Column and fit-statistic tokens in table_regression() — table_regression_tokens"><meta name="description" content="Two vector arguments (show_columns and show_fit_stats)
 accept named tokens that select what to display and in
 what order. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
 (&quot;all_b&quot;, &quot;all_ame&quot;, ...) expand to a fixed vector of
-atomic tokens; see show_columns below."><meta property="og:description" content="Two vector arguments – show_columns and show_fit_stats –
+atomic tokens; see show_columns below."><meta property="og:description" content="Two vector arguments (show_columns and show_fit_stats)
 accept named tokens that select what to display and in
 what order. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
@@ -87,7 +87,7 @@ atomic tokens; see show_columns below."><meta property="og:image" content="https
     </div>
 
     <div class="ref-description section level2">
-    <p>Two vector arguments – <code>show_columns</code> and <code>show_fit_stats</code> –
+    <p>Two vector arguments (<code>show_columns</code> and <code>show_fit_stats</code>)
 accept named tokens that select <strong>what</strong> to display and in
 <strong>what order</strong>. All tokens are lowercase
 (snake_case for compound tokens). Group tokens
@@ -97,7 +97,7 @@ atomic tokens; see <code>show_columns</code> below.</p>
 
 
     <div class="section level2">
-    <h2 id="show-columns-per-coefficient-columns"><code>show_columns</code> – per-coefficient columns<a class="anchor" aria-label="anchor" href="#show-columns-per-coefficient-columns"></a></h2>
+    <h2 id="show-columns-per-coefficient-columns"><code>show_columns</code>: per-coefficient columns<a class="anchor" aria-label="anchor" href="#show-columns-per-coefficient-columns"></a></h2>
     <p>Each token = one displayed column.</p>
 <ul><li><p>Coefficient family: <code>"b"</code>, <code>"beta"</code> (standardized),
 <code>"se"</code>, <code>"ci"</code>, <code>"t"</code>, <code>"p"</code>.</p></li>
@@ -121,21 +121,20 @@ gives the degrees of freedom of each AME's t test (the
 Satterthwaite df under <code>vcov = "CR2"</code>), under the header of
 <code>"df"</code> and with its rules: blank under a z test, refused when no
 AME of the table has a t test.</p></li>
-<li><p>Partial effect sizes – <code>lm</code> only: <code>"partial_f2"</code>,
+<li><p>Partial effect sizes (<code>lm</code> only): <code>"partial_f2"</code>,
 <code>"partial_eta2"</code>, <code>"partial_omega2"</code>, each with a paired
 <code>_ci</code> companion (<code>"partial_f2_ci"</code>, <code>"partial_eta2_ci"</code>,
 <code>"partial_omega2_ci"</code>).</p></li>
-<li><p>Term-level test – <code>lm</code>, <code>glm</code>, <code>coxph</code>, <code>survreg</code>, <code>polr</code>
-and mixed-effects models:
-<code>"partial_chi2"</code> and its twin <code>"partial_f"</code>, the term-level
-test. By default (<code>partial_type = "II"</code>) each term is tested
-under the marginality-respecting hypothesis that excludes any
-higher-order interaction containing it (the
-<code>car::Anova(type = 2)</code> convention), so the value does not
-depend on the factor coding. <code>partial_type = "III"</code> keeps the
-interactions and tests the term in a sum-to-zero coding (see
-<code>partial_type</code> in <code><a href="table_regression.html">table_regression()</a></code>). For <code>glm</code> the term-level
-test is
+<li><p>Term-level test (<code>lm</code>, <code>glm</code>, <code>coxph</code>, <code>survreg</code>, <code>polr</code>
+and mixed-effects models): <code>"partial_chi2"</code> and its twin
+<code>"partial_f"</code>, the term-level test. By default
+(<code>partial_type = "II"</code>) each term is tested under the
+marginality-respecting hypothesis that excludes any higher-order
+interaction containing it (the <code>car::Anova(type = 2)</code> convention),
+so the value does not depend on the factor coding.
+<code>partial_type = "III"</code> keeps the interactions and tests the term
+in a sum-to-zero coding (see <code>partial_type</code> in
+<code><a href="table_regression.html">table_regression()</a></code>). For <code>glm</code> the term-level test is
 the F that <code>anova(reduced, full, test = "F")</code> reports when the
 dispersion is estimated, the likelihood-ratio chi-square
 otherwise: <code>"partial_f"</code>,
@@ -239,30 +238,29 @@ model are a family of their own, one test per term, and the note
 gives that adjustment under the header of the column. In
 <code><a href="p_adjust_tables.html">p_adjust_tables()</a></code>, they form a family of their own over the
 regression tables that show the column.</p></li>
-<li><p>Variance explained per fit – <code>lm</code> only: <code>"r2"</code>,
-<code>"adj_r2"</code>. Like <code>"n"</code>, these are <em>per-fit</em> columns: they are
-populated by <code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens, where each
-predictor block is its own model (its value on the predictor's
-row, or on the header row of a factor) and the \(R^2\)
-answers "how much of the outcome does this predictor explain
-on its own". A model whose \(R^2\) is a single
-model-level number drops the column and reports it in the
-fit-statistics rows instead (the <code>"r2"</code> / <code>"adj_r2"</code> tokens of
-<code>show_fit_stats</code>, on by default for <code>lm</code>). Refused for classes
-with no least-squares variance partition (<code>glm</code>, <code>coxph</code>,
-...), where only competing pseudo-\(R^2\) measures
-exist: name the one you want in <code>show_fit_stats</code>.</p></li>
-<li><p>Sample columns: <code>"n"</code> – per-row n, headed "n", populated by
+<li><p>Variance explained per fit (<code>lm</code> only): <code>"r2"</code>, <code>"adj_r2"</code>.
+Like <code>"n"</code>, these are <em>per-fit</em> columns: they are populated by
+<code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens, where each predictor block is
+its own model (its value on the predictor's row, or on the header
+row of a factor) and the \(R^2\) answers "how much of the
+outcome does this predictor explain on its own". A model whose
+\(R^2\) is a single model-level number drops the column
+and reports it in the fit-statistics rows instead (the <code>"r2"</code> /
+<code>"adj_r2"</code> tokens of <code>show_fit_stats</code>, on by default for <code>lm</code>).
+Refused for classes with no least-squares variance partition
+(<code>glm</code>, <code>coxph</code>, ...), where only competing pseudo-\(R^2\)
+measures exist: name the one you want in <code>show_fit_stats</code>.</p></li>
+<li><p>Sample columns: <code>"n"</code>, the per-row n, headed "n", populated by
 <code><a href="table_regression_uv.html">table_regression_uv()</a></code> screens (each predictor block is its
 own fit); models without per-row n data drop the column.
-<code>"n_events"</code> – outcome event counts as <code>events/total</code>, per
+<code>"n_events"</code>, the outcome event counts as <code>events/total</code>, per
 factor level (reference row included) and model totals on
 continuous rows, computed on each model's own estimation
 sample (STROBE item 16's "data behind the measures of association";
 NEJM-style <code>no. of events/total no.</code>). Binary (binomial)
-outcomes and right-censored <code>coxph</code> fits – other models
+outcomes and right-censored <code>coxph</code> fits only. Other models
 raise <code>spicy_invalid_input</code>.</p></li>
-<li><p>Survival estimands – <code>coxph</code> and <code>survreg</code>: <code>"rmst"</code>,
+<li><p>Survival estimands (<code>coxph</code> and <code>survreg</code>): <code>"rmst"</code>,
 <code>"rmst_se"</code>, <code>"rmst_ci"</code>, <code>"rmst_p"</code> (restricted-mean-
 survival-time difference over <code>[0, tau]</code>) and
 <code>"risk_diff"</code>, <code>"risk_diff_se"</code>, <code>"risk_diff_ci"</code>,
@@ -326,7 +324,7 @@ raises a <code>spicy_caveat</code> warning: its differences compare nothing.
 <code><a href="inline.html">inline()</a></code> cites a statistic of a model: <code>inline(tbl, "aic", model = 2)</code>. <code><a href="table_regression_uv.html">table_regression_uv()</a></code> refuses the token.</p>
     </div>
     <div class="section level2">
-    <h2 id="show-fit-stats-model-level-rows-below-the-coefficients"><code>show_fit_stats</code> – model-level rows below the coefficients<a class="anchor" aria-label="anchor" href="#show-fit-stats-model-level-rows-below-the-coefficients"></a></h2>
+    <h2 id="show-fit-stats-model-level-rows-below-the-coefficients"><code>show_fit_stats</code>: model-level rows below the coefficients<a class="anchor" aria-label="anchor" href="#show-fit-stats-model-level-rows-below-the-coefficients"></a></h2>
     <p></p><ul><li><p>Counts: <code>"nobs"</code>, <code>"weighted_nobs"</code>, <code>"n_events"</code> (Cox
 models: number of events, reported alongside <code>n</code> per the
 field convention; blank for other classes). <code>"nobs"</code> and the
@@ -356,7 +354,9 @@ Cribari-Neto 2004), the value <code><a href="https://rdrr.io/r/base/summary.html
 <li><p>Residual scale: <code>"sigma"</code>, <code>"rmse"</code>. <code>"sigma"</code> is the lm
 \(\hat{\sigma}\), also for <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>,
 <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code> and <code>ivreg</code>, where an IV fit takes the
-residuals of its structural equation. For glm and the GLM-like <code>fixest</code>
+residuals of its structural equation. Under weights, it is the
+residual standard deviation of an observation of weight 1, as in
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>, and it changes with the scale of the weights. For glm and the GLM-like <code>fixest</code>
 fits, it is the square root of the dispersion (so a gaussian glm
 reads as lm), and 1 when the family fixes it (binomial, Poisson).
 For <code>survreg</code>, it is the scale \(\sigma\) of
@@ -394,13 +394,12 @@ of survey's <code>extractAIC</code>, the sum of the Rao-Scott eigenvalues).
 Opt-in and distinct from <code>"aic"</code>, which reports the design-based
 AIC of Lumley &amp; Scott (2015). Blank for other classes.</p></li>
 <li><p>Bayesian fits only: <code>"r2_bayes"</code> (posterior-median
-Bayesian \(R^2\), Gelman et al. 2019 – in the
-all-Bayesian default), <code>"elpd_loo"</code> and <code>"looic"</code> (PSIS-LOO
-expected log predictive density and its deviance-scale twin,
-Vehtari et al. 2017; opt-in, a few seconds per model; the
-footer discloses the elpd standard error), and <code>"waic"</code>
-(Watanabe-Akaike; PSIS-LOO is generally preferred). See
-<a href="table_regression_bayesian.html">table_regression_bayesian</a>.</p></li>
+Bayesian \(R^2\), Gelman et al. 2019, in the all-Bayesian
+default), <code>"elpd_loo"</code> and <code>"looic"</code> (PSIS-LOO expected log
+predictive density and its deviance-scale twin, Vehtari et al.
+2017; opt-in, a few seconds per model; the footer discloses the
+elpd standard error), and <code>"waic"</code> (Watanabe-Akaike; PSIS-LOO is
+generally preferred). See <a href="table_regression_bayesian.html">table_regression_bayesian</a>.</p></li>
 <li><p>Negative-binomial dispersion. NB2 fits (<code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>,
 <code><a href="https://rdrr.io/pkg/lme4/man/glmer.nb.html" class="external-link">lme4::glmer.nb</a></code>, <code><a href="https://lrberge.github.io/fixest/reference/femlm.html" class="external-link">fixest::fenegbin</a></code>, <code><a href="https://rdrr.io/pkg/mgcv/man/gam.html" class="external-link">mgcv::gam</a></code> with <code>nb()</code>,
 <code><a href="https://rdrr.io/pkg/pscl/man/zeroinfl.html" class="external-link">pscl::zeroinfl</a></code> and <code><a href="https://rdrr.io/pkg/pscl/man/hurdle.html" class="external-link">pscl::hurdle</a></code> with <code>dist = "negbin"</code>, whose
@@ -443,14 +442,14 @@ so the parameter is not a single number. Those covariates are
 shown as a block of rows instead (<code>show_components</code>): <code>Precision</code>
 for a betareg <code>y ~ x | z</code> and a <code>beta_family()</code> <code>dispformula</code>,
 <code>Dispersion</code> for the other <code>glmmTMB</code> families.</p></li>
-<li><p>GEE (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code> only): <code>"qic"</code> and <code>"qicu"</code> – the
+<li><p>GEE (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm</a></code> only): <code>"qic"</code> and <code>"qicu"</code>, the
 quasi-likelihood information criteria (Pan 2001; QIC for
 working-correlation choice, QICu for covariate choice) via
 <code><a href="https://rdrr.io/pkg/geepack/man/QIC.html" class="external-link">geepack::QIC()</a></code>, computed only when requested (QIC silently
-refits the independence working model); <code>"scale"</code> – the
+refits the independence working model); <code>"scale"</code>, the
 estimated scale (dispersion) parameter, shown only when the
 fit estimated it (blank under <code>scale.fix = TRUE</code>, matching
-geepack's own summary); <code>"max_cluster_size"</code> – the largest
+geepack's own summary); <code>"max_cluster_size"</code>, the largest
 cluster in the estimation sample (on by default with
 <code>"n_groups"</code>, which renders the <code>Groups (&lt;id&gt;)</code> cluster count).
 Cluster statistics count the clusters geepack itself used
@@ -458,21 +457,19 @@ Cluster statistics count the clusters geepack itself used
 always describe the displayed sandwich inference.
 Refused when no model in the table is a geeglm fit; the
 likelihood-based tokens (<code>"aic"</code>, pseudo-\(R^2\), ...)
-are refused in return for all-GEE tables – quasi-likelihood
+are refused in return for all-GEE tables: quasi-likelihood
 has no likelihood.</p></li>
 <li><p>Absorbed fixed effects (<code>fixest</code> fits, and <code>estimatr</code> fits
 built with <code>fixed_effects =</code>): <code>"fixed_effects"</code> renders a
-<code>Fixed effects:</code> block at the top of the fit statistics –
+<code>Fixed effects:</code> block at the top of the fit statistics,
 one Yes / No row per absorbed factor (the <code>etable</code> / <code>esttab</code>
-convention), blank cells for models without the concept in
-mixed tables – and is on by default for both.
-Varying-slope-only factors (<code>Origin[[x]]</code>) absorb no
-intercept: they read No when another model absorbs that
-factor, and contribute no row otherwise.
-<code>"within_r2"</code> is the FE-partialed within
-R-squared (a default for <code>feols</code>, except an IV one; opt-in
-for <code>estimatr</code>;
-GLM-family fixest fits report fixest's McFadden <code>pr2</code>
+convention) and blank cells for models without the concept in
+mixed tables, and is on by default for both. Varying-slope-only
+factors (<code>Origin[[x]]</code>) absorb no intercept: they read No when
+another model absorbs that factor, and contribute no row
+otherwise. <code>"within_r2"</code> is the FE-partialed within R-squared (a
+default for <code>feols</code>, except an IV one; opt-in for <code>estimatr</code>;
+a fixest GLM reports McFadden's or the deviance R-squared
 instead). Both tokens are refused when no model in the table
 absorbs fixed effects, <code>"within_r2"</code> except beside a panel model.</p></li>
 <li><p>Panel models (<code>plm</code>): <code>"within_r2"</code>, <code>"between_r2"</code> and
@@ -585,7 +582,7 @@ tokens need
 <li><p><code>ivreg</code>. Default: <code>"nobs"</code>. Available: <code>"nobs"</code>, <code>"r2"</code>, <code>"adj_r2"</code>, <code>"sigma"</code>.</p></li>
 <li><p><code>tobit</code>. Default: <code>"nobs"</code>, <code>"sigma"</code> (Gaussian), <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>rq</code>. Default: <code>"nobs"</code>, <code>"aic"</code>. Available: <code>"nobs"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"log_lik"</code>.</p></li>
-<li><p><code>fixest</code>. Default: <code>"fixed_effects"</code> (with fixed effects), <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"r2"</code> (feols, not IV), <code>"within_r2"</code> (feols with fixed effects, not IV), <code>"pseudo_r2_mcfadden"</code> (GLM family), <code>"aic"</code> (not IV). Available: <code>"nobs"</code>, <code>"r2"</code> (feols), <code>"adj_r2"</code> (feols), <code>"pseudo_r2_mcfadden"</code> (GLM family), <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"fixed_effects"</code> (with fixed effects), <code>"within_r2"</code> (feols with fixed effects), <code>"n_groups"</code> (with fixed effects), <code>"sigma"</code> (not negative binomial), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
+<li><p><code>fixest</code>. Default: <code>"fixed_effects"</code> (with fixed effects), <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"r2"</code> (feols, not IV), <code>"within_r2"</code> (feols with fixed effects, not IV), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"aic"</code> (not IV). Available: <code>"nobs"</code>, <code>"r2"</code> (feols), <code>"adj_r2"</code> (feols), <code>"pseudo_r2_mcfadden"</code> (binomial, Poisson, negative binomial), <code>"r2_deviance"</code> (Gaussian, Gamma), <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"fixed_effects"</code> (with fixed effects), <code>"within_r2"</code> (feols with fixed effects), <code>"n_groups"</code> (with fixed effects), <code>"sigma"</code> (not negative binomial), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>plm</code>. Default: <code>"fixed_effects"</code> (within), <code>"nobs"</code>, <code>"n_groups"</code>, <code>"r2"</code> (pooling, fd or between, not IV), <code>"adj_r2"</code> (pooling, fd or between, not IV), <code>"within_r2"</code> (within, not IV), <code>"overall_r2"</code> (random, not IV), <code>"icc"</code> (random, one-way, not IV). Available: <code>"nobs"</code>, <code>"r2"</code> (not random, not IV), <code>"adj_r2"</code> (pooling, fd or between, not IV), <code>"fixed_effects"</code> (within), <code>"within_r2"</code> (within or random or between, not IV), <code>"between_r2"</code> (within or random or between, unweighted), <code>"overall_r2"</code> (within or random or between, unweighted), <code>"n_groups"</code>, <code>"icc"</code> (random, one-way), <code>"sigma"</code>.</p></li>
 </ul><p><strong>Mixed effects</strong></p><ul><li><p><code>lmerMod</code>. Default: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"icc"</code>, <code>"r2_marginal"</code>, <code>"r2_conditional"</code>, <code>"aic"</code>, <code>"bic"</code>. Available: <code>"nobs"</code>, <code>"r2_marginal"</code>, <code>"r2_conditional"</code>, <code>"n_groups"</code>, <code>"icc"</code>, <code>"sigma"</code>, <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>
 <li><p><code>glmerMod</code>. Default: <code>"nobs"</code>, <code>"n_groups"</code>, <code>"theta"</code> (negative binomial), <code>"icc"</code> (binomial or Poisson family), <code>"r2_marginal"</code>, <code>"r2_conditional"</code>, <code>"aic"</code>, <code>"bic"</code>. Available: <code>"nobs"</code>, <code>"theta"</code> (negative binomial), <code>"alpha"</code> (negative binomial), <code>"r2_marginal"</code>, <code>"r2_conditional"</code>, <code>"n_groups"</code>, <code>"icc"</code> (binomial or Poisson family), <code>"sigma"</code> (not negative binomial), <code>"aic"</code>, <code>"aicc"</code>, <code>"bic"</code>, <code>"deviance"</code>, <code>"log_lik"</code>.</p></li>

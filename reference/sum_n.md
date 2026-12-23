@@ -54,11 +54,11 @@ sum_n(
 
   Minimum number of valid (non-`NA`) values required per row. Accepts:
 
-  - `NULL` (the default) – every selected column must be valid.
+  - `NULL` (the default): every selected column must be valid.
 
-  - a proportion in `(0, 1)` – `round(ncol(x) * min_valid)` valid
-    columns required (e.g. `min_valid = 0.5` requires at least half of
-    the selected columns to be non-`NA`).
+  - a proportion in `(0, 1)`: `round(ncol(x) * min_valid)` valid columns
+    required (e.g. `min_valid = 0.5` requires at least half of the
+    selected columns to be non-`NA`).
 
   - a non-negative integer count up to the number of selected numeric
     columns.
@@ -90,7 +90,7 @@ sum_n(
 - user_na:
 
   Logical. If `TRUE` (the default), declared missing values count as
-  missing – both in the computed summary and in the `min_valid`
+  missing, both in the computed summary and in the `min_valid`
   valid-count gate. If `FALSE`, the declared codes are treated as
   ordinary numbers. See the "Declared missing values" section of
   [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md).
@@ -115,9 +115,9 @@ keeps the `na_values` / `na_range` declaration only with
 import.
 
 spicy honors the declaration by default (`user_na = TRUE`): declared
-missing values are excluded from every statistic exactly like `NA` –
-valid percentages, means, chi-squared tests, association measures,
-row-wise summaries, and group definitions – but they are not erased from
+missing values are excluded from every statistic exactly like `NA`
+(valid percentages, means, chi-squared tests, association measures,
+row-wise summaries, and group definitions), but they are not erased from
 display.
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) lists
 each observed declared value as its own row of the Missing block, with

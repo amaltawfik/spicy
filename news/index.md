@@ -178,6 +178,29 @@ averaged over its random effects.
   and 0.19 for [`lme4::cbpp`](https://rdrr.io/pkg/lme4/man/cbpp.html),
   where it read 0.35 and 0.78.
 
+- The Nakagawa R2 and the ICC of a weighted
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html) model, and of an
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html) model with a variance
+  function, take the residual variance of an average observation. They
+  changed with the scale of the weights: with every weight multiplied by
+  10, the marginal R2 of the same model went from 0.37 to 0.08. The
+  weights of a Poisson or negative-binomial mixed model count its
+  observations, and a weighted Gamma
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model shows no
+  R2.
+
+- A Gaussian, Gamma, or inverse Gaussian
+  [`feglm()`](https://lrberge.github.io/fixest/reference/feglm.html)
+  model shows the deviance R-squared of the same
+  [`glm()`](https://rdrr.io/r/stats/glm.html), and refuses McFadden’s.
+
+- A grouped binomial Bayesian model (`trials()` of brms, a two-column
+  response of rstanarm) gives the standardized coefficients, the AME,
+  and the Bayesian R-squared of its 0/1 rows. The AME of such a brms
+  model was a number of successes, not a probability, and its R-squared
+  counted the differences between the numbers of trials: 0.81 where the
+  0/1 rows give 0.12.
+
 - For [`glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html), the null
   model of a pseudo-R-squared estimates its own theta, which lowers the
   values. For [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html),
@@ -194,9 +217,33 @@ averaged over its random effects.
   is 0.04. A model fitted with `censored = TRUE` takes the null model of
   its candidate outcomes.
 
-- A beta, ordered beta, beta-binomial, or Conway-Maxwell binomial
-  `glmmTMB()` mixed model no longer reports the Nakagawa R2, which was
-  wrong for these families.
+- The Nakagawa R2 is blank for the mixed models whose family gives no
+  variance on the scale of the link: beta, ordered beta, beta-binomial,
+  Conway-Maxwell and zero-inflated binomial, inverse Gaussian, a
+  Gaussian with another link than the identity, a Gamma with another
+  link than the log. So is the ICC of such a
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) model. With
+  `gaussian("log")`, the conditional R2 of one model went from 0.020 to
+  0.0002 when the outcome was multiplied by 10.
+
+- The Nakagawa R2 of a `glmmTMB()` model counts each random term once,
+  as that of the same [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html)
+  model. With a nested grouping, `(1 | g/b)`, a conditional R2 of 0.61
+  read 0.08.
+
+- A random effect with one level per row (overdispersion) counts in the
+  total variance of the Nakagawa R2, no longer in the explained part. A
+  conditional R2 read 0.74 for
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) and 0.39 for
+  `glmmTMB()`, and is 0.41 for both.
+
+- The Nakagawa R2 of a Poisson or negative-binomial model with a random
+  slope no longer moves with the origin of its variable: on one model it
+  read 0.51, or 0.78 with 5 added to the variable, and is 0.53.
+
+- The Nakagawa R2 of a `t_family()`, `nbinom1()`, `nbinom12()`, or
+  zero-inflated `ziGamma()` model uses the variance of that family. The
+  R2 of a t model changed with the unit of the outcome.
 
 - An IV
   [`feols()`](https://lrberge.github.io/fixest/reference/feols.html)
@@ -512,7 +559,8 @@ averaged over its random effects.
   names its psi function, and the title of `rlm(method = "MM")` says
   “MM-estimator”, where it said “M-estimator”.
 
-- The note of `standardized = "basic"` no longer names SPSS and Stata.
+- The note of `standardized = "basic"` no longer names SPSS and Stata,
+  nor that of `vcov = "CR1S"` Stata.
 
 - In French, the titles and the note of
   [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
@@ -621,10 +669,8 @@ averaged over its random effects.
 - tinytable outputs need tinytable 0.17.0 or later. The flextable and
   Word outputs need flextable 0.9.10, and the Excel file of
   [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
-  needs openxlsx2 1.1. What spicy reads through insight needs insight
-  1.8.0: the AME column, the Nakagawa R-squared of a negative-binomial,
-  Gamma, Tweedie, or zero-inflated mixed model, and the standardized
-  coefficients of a brms model.
+  needs openxlsx2 1.1. The AME column and the standardized coefficients
+  of a brms model need insight 1.8.0.
 
 - `cluster` given as a data frame is an error: give the column
   (`cluster = data$region`) or a formula (`cluster = ~region`). An
@@ -633,6 +679,11 @@ averaged over its random effects.
   computation, and a [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html)
   model took two columns as a two-way clustering, which was not
   documented.
+
+- `cluster = ~a + b` is an error. It was read as the cells of the two
+  variables, which `~a:b` says, where the same formula asks sandwich and
+  fixest for a two-way clustering. A formula that names no variable,
+  such as `cluster = ~ I(age > 30)`, is an error too.
 
 ### New features
 
@@ -745,6 +796,11 @@ output may still change.
   `"parameters"` builds the rows from
   [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) or
   [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html).
+  It also builds the classes refused by name whose tidier returns the
+  numbers of their [`summary()`](https://rdrr.io/r/base/summary.html),
+  such as [`clogit()`](https://rdrr.io/pkg/survival/man/clogit.html),
+  `gamlss()`, [`nlme()`](https://rdrr.io/pkg/nlme/man/nlme.html) and
+  `blmer()`; the error names the value to use.
 
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   supports Firth logistic regression, fitted by
@@ -1228,7 +1284,8 @@ output may still change.
 
 - The Nakagawa R2 of a mixed model is computed only when the table shows
   it: a table without its rows no longer refits the null model, which
-  took minutes on some `glmmTMB()` fits.
+  took minutes on some `glmmTMB()` fits. It no longer needs the
+  performance package for any family.
 
 - With `show_re = FALSE`, the table of an lme4 model no longer computes
   the standard errors of its random effects: on a million rows it takes
@@ -1461,6 +1518,26 @@ output may still change.
   term. With an `offset =` argument, the test ignored the offset and was
   wrong.
 
+- The random-effects test in the note counts the parameters of the
+  covariance structure: 2 degrees of freedom for `diag(x | g)`,
+  `(x || g)` in `glmmTMB()`, and
+  [`pdDiag()`](https://rdrr.io/pkg/nlme/man/pdDiag.html) in
+  [`lme()`](https://rdrr.io/pkg/nlme/man/lme.html), where it had 3, and
+  2 for `ar1()` over five times, where it had 15.
+
+- The two terms of `(x || g)` in
+  [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html), or of
+  `(1 | g) + (0 + x | g)`, are shown under `g`. The second was named
+  `g.1`, the note spoke of several grouping factors, and
+  `re_test = "lrt"` left its p-value blank.
+
+- An lme4 [`diag()`](https://rdrr.io/r/base/diag.html) structure no
+  longer has a correlation row, which read
+
+  0.  With this or another covariance structure, `re_test = "lrt"`
+      leaves the p-values blank with a warning: it compared the model
+      with one of another structure.
+
 - When the model without random effects cannot be fitted, the note
   leaves the random-effects test out and a warning says why.
 
@@ -1655,8 +1732,15 @@ output may still change.
   keeps. They came from a refit on the data of the call, read again:
   rows dropped or a variable recoded since the fit changed them without
   a message, by 45 % in one case. A model fitted inside a function, read
-  from a file or with an aliased predictor stopped on an R error. One
-  fitted with `model = FALSE` and without `Hess = TRUE` is refused.
+  from a file or with an aliased predictor stopped on an R error.
+
+- A [`polr()`](https://rdrr.io/pkg/MASS/man/polr.html), `clm()`, or
+  `clmm()` model fitted with `model = FALSE` is refused: its data would
+  be read again, and the AME rows of a factor did not name their level.
+
+- `vcov = "HC0"` and `"HC1"` warn in spicy’s words when an observation
+  has a leverage of 1: the standard error of a term that only it defines
+  is too small.
 
 - The cluster-robust variance of a weighted
   [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) model

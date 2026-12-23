@@ -122,30 +122,30 @@
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://amaltawfik.github.io/spicy/">spicy</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/runehaubo/lmerTestR" class="external-link">lmerTest</a></span><span class="op">)</span>   <span class="co"># masks lme4::lmer() with the Satterthwaite-aware version</span></span></code></pre></div>
 <p>This article covers <strong>mixed-effects (multilevel)
-regression</strong> — models for data with a grouping structure, such as
+regression</strong>: models for data with a grouping structure, such as
 repeated measurements nested in subjects or respondents nested in
 regions. The companion article <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a> covers the shared mechanics (<code>vcov</code>,
 <code>ci_level</code>, output formats, multi-model layouts, broom
 integration; the class-by-class map is <a href="table-regression-supported-models.html"><em>Supported
 models</em></a>); here we focus on what is <em>specific</em> to mixed
-fits — above all, how the <strong>random effects</strong> are
+fits, above all how the <strong>random effects</strong> are
 reported.</p>
 <p><code><a href="../reference/table_regression.html">table_regression()</a></code> supports these mixed engines:</p>
 <ul>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code></strong> — linear mixed models.
+<strong><code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lme4::lmer()</a></code></strong>: linear mixed models.
 Load <strong><code>lmerTest</code></strong> before fitting to get
 Satterthwaite degrees of freedom; plain <code>lme4</code> fits fall back
 to a large-sample Wald-z (the footer says which you got).</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code></strong> — generalized linear
+<strong><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">lme4::glmer()</a></code></strong>: generalized linear
 mixed models (Wald-z).</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></strong> — a wider family
+<strong><code><a href="https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html" class="external-link">glmmTMB::glmmTMB()</a></code></strong>: a wider family
 space, plus zero-inflation and dispersion components.</li>
 <li>
-<strong><code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code></strong> — the classical engine
+<strong><code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme()</a></code></strong>: the classical engine
 (containment-df t-tests).</li>
 </ul>
 <p>An ordered outcome takes a cumulative-link mixed model:
@@ -158,15 +158,15 @@ effects are refused for both.</p>
 <p>The Bayesian mixed engines (<code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_lmer()</a></code> /
 <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_glmer()</a></code>, <code>brm()</code> with grouping terms)
 render the same <em>Random effects</em> block from their posterior draws
-— see <a href="table-regression-bayesian.html"><em>Bayesian regression
-tables</em></a>.</p>
+(see <a href="table-regression-bayesian.html"><em>Bayesian regression
+tables</em></a>).</p>
 <p>Two datasets carry the main narrative. The table anatomy is shown on
-<code><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">lme4::sleepstudy</a></code> — reaction times of 18 subjects measured
-on 10 consecutive days of a sleep-restriction study, the canonical case
-for a random intercept and slope. The model-<em>building</em> sequence —
-from a naive OLS to cross-level interactions — then runs on the High
-School &amp; Beyond data of the multilevel textbooks (7,185 pupils in
-160 schools; the data ship with <code>nlme</code>, but the models are
+<code><a href="https://rdrr.io/pkg/lme4/man/sleepstudy.html" class="external-link">lme4::sleepstudy</a></code>: reaction times of 18 subjects measured on
+10 consecutive days of a sleep-restriction study, the canonical case for
+a random intercept and slope. The model-<em>building</em> sequence, from
+a naive OLS to cross-level interactions, then runs on the High School
+&amp; Beyond data of the multilevel textbooks (7,185 pupils in 160
+schools; the data ship with <code>nlme</code>, but the models are
 <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer()</a></code> fits).</p>
 <div class="section level2">
 <h2 id="the-mixed-model-in-one-paragraph">The mixed model in one paragraph<a class="anchor" aria-label="anchor" href="#the-mixed-model-in-one-paragraph"></a>
@@ -178,7 +178,7 @@ coefficients vary across groups: <code>(Days | Subject)</code> gives
 every subject their own intercept and their own <code>Days</code> slope,
 drawn from a common distribution. What the model <em>estimates</em> for
 the random part is not 18 pairs of coefficients but the <strong>variance
-components</strong> of that distribution — how much subjects differ at
+components</strong> of that distribution: how much subjects differ at
 baseline, how much their slopes differ, and how the two go together. A
 regression table therefore needs two kinds of rows, and that is exactly
 what <code><a href="../reference/table_regression.html">table_regression()</a></code> prints.</p>
@@ -215,30 +215,30 @@ what <code><a href="../reference/table_regression.html">table_regression()</a></
 <li>
 <strong>Fixed effects</strong> first, as in any regression table.
 With <code>lmerTest</code> loaded, inference is a <strong>t-test with
-Satterthwaite degrees of freedom</strong> — the <code>lmerTest</code>
+Satterthwaite degrees of freedom</strong>, the <code>lmerTest</code>
 default (Kuznetsova et al. 2017), offered by SAS PROC MIXED as
 <code>DDFM=SATTERTHWAITE</code>, and the method the small-sample
-comparison of Luke (2017) recommends when groups are few — and the
-footer says so.</li>
+comparison of Luke (2017) recommends when groups are few. The footer
+says so.</li>
 <li>The <strong><code>Random effects:</code></strong> block reports the
 variance components as rows, each with its own SE and CI: the
 between-subject SD of the intercept and of the <code>Days</code> slope
 (<code>σ</code>), their correlation (<code>ρ</code>), and the residual
 SD. The SD scale is the default because each SD is on the same scale as
-the coefficient it modifies (Gelman &amp; Hill 2007) — ms for the
-intercept, ms per day for the <code>Days</code> slope: sleep deprivation
+the coefficient it modifies (Gelman &amp; Hill 2007): ms for the
+intercept, ms per day for the <code>Days</code> slope. Sleep deprivation
 adds about 10.5 ms per day on average (fixed <code>Days</code>), while
 individual slopes spread around that mean with an SD of about 5.9 ms per
 day.</li>
 <li>The p column of the random-effect rows shows a <strong>dash, by
-design</strong> — see the next section.</li>
+design</strong> (see the next section).</li>
 <li>Below the rule: <code>n</code> (observations),
 <strong><code>Groups (Subject)</code></strong> (groups), and the
-<strong>Nakagawa marginal / conditional R²</strong> — the variance
+<strong>Nakagawa marginal / conditional R²</strong>, the variance
 explained by the fixed effects alone versus fixed and random together
 (Nakagawa &amp; Schielzeth 2013). The gap between the two (0.28 vs 0.80
 here) is itself a summary of how much the grouping structure matters.
-AIC and BIC complete the block — read them under the REML/ML rule
+AIC and BIC complete the block. Read them under the REML/ML rule
 explained in the model-building sequence below.</li>
 <li>The footer closes with the <strong>likelihood-ratio test of the
 whole random part</strong> against the same model without random
@@ -255,36 +255,36 @@ parameter space. There, the sampling distribution of a variance estimate
 is skewed and truncated at zero, so the Wald z has no valid normal
 reference and its p-value is unreliable. The likelihood-ratio test
 misbehaves too: referred to a plain chi-squared, it is conservative at
-the boundary (Self &amp; Liang 1987) — which is what motivates the
+the boundary (Self &amp; Liang 1987), which is what motivates the
 corrected reference below. Printing a Wald p next to each <code>σ</code>
 would look rigorous and be meaningless. None of the dedicated
-mixed-model engines prints one by default — <code>lme4</code>,
+mixed-model engines prints one by default: <code>lme4</code>,
 <code>nlme</code>, Stata <code>mixed</code>, and MLwiN all decline; SAS
 PROC MIXED offers a Wald Z only behind its <code>COVTEST</code> option,
 with documented cautions.</p>
 <p>What <em>is</em> valid is a <strong>likelihood-ratio test with a
 boundary-corrected reference</strong>: a mixture of chi-squared
 distributions (chi-bar-squared; Self &amp; Liang 1987; Stram &amp; Lee
-1994) — for a single tested component, a 50:50 mixture of adjacent
-degrees of freedom. The footer reports such a test for the random part
-as a whole. Across several parameters jointly the mixture weights depend
-on the model’s geometry, so the footer falls back on a pragmatic halved
-chi-squared; Stata’s <code>mixed</code> approaches the same case from
-the opposite side, printing the chi-squared without halving, under the
-note “LR test is conservative and provided only for reference” (Stata
-manual, <em>[ME] mixed</em>, Example 2). The per-term tests below each
-constrain a single component and refer the statistic to the 50:50
-mixture itself. Here chi-bar-squared(3) = 150.04, p &lt; .001: the
-random structure earns its place.</p>
+1994), which for a single tested component is a 50:50 mixture of
+adjacent degrees of freedom. The footer reports such a test for the
+random part as a whole. Across several parameters jointly the mixture
+weights depend on the model’s geometry, so the footer falls back on a
+pragmatic halved chi-squared; Stata’s <code>mixed</code> approaches the
+same case from the opposite side, printing the chi-squared without
+halving, under the note “LR test is conservative and provided only for
+reference” (Stata manual, <em>[ME] mixed</em>, Example 2). The per-term
+tests below each constrain a single component and refer the statistic to
+the 50:50 mixture itself. Here chi-bar-squared(3) = 150.04, p &lt; .001:
+the random structure earns its place.</p>
 </div>
 <div class="section level2">
 <h2 id="from-ols-to-a-multilevel-model-step-by-step">From OLS to a multilevel model, step by step<a class="anchor" aria-label="anchor" href="#from-ols-to-a-multilevel-model-step-by-step"></a>
 </h2>
 <p>The sections above dissect one fitted table. This one walks the
-model-building path most multilevel analyses follow — the sequence
+model-building path most multilevel analyses follow, the sequence
 codified by Raudenbush &amp; Bryk (2002) and taught across the
 multilevel literature (Hox et al. 2018; Snijders &amp; Bosker 2012;
-Bressoux 2010) — on the data those books made canonical: the High School
+Bressoux 2010), on the data those books made canonical: the High School
 &amp; Beyond sample of 7,185 pupils in 160 U.S. schools, modeling
 mathematics achievement from pupil socio-economic status (SES) and
 school sector. SES is a standardized composite of parental education,
@@ -329,7 +329,7 @@ teachers, and neighborhoods. The next steps make the grouping structure
 part of the model.</p>
 </div>
 <div class="section level3">
-<h3 id="step-1-the-empty-model-how-much-do-schools-matter">Step 1: the empty model — how much do schools matter?<a class="anchor" aria-label="anchor" href="#step-1-the-empty-model-how-much-do-schools-matter"></a>
+<h3 id="step-1-the-empty-model">Step 1: the empty model<a class="anchor" aria-label="anchor" href="#step-1-the-empty-model"></a>
 </h3>
 <p>The multilevel analysis starts with a model containing <em>no
 predictors at all</em>, only a school random intercept. Its job is a
@@ -358,12 +358,12 @@ single number:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 986.12, p &lt; .001. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>The <strong>ICC of 0.18</strong> is nothing but the two σ rows
 combined: 2.93² / (2.93² + 6.26²) ≈ 0.18. Eighteen percent of the
-achievement variance lies <em>between</em> schools — the variance
+achievement variance lies <em>between</em> schools: the variance
 partition that justifies everything that follows (and matches the number
 Raudenbush &amp; Bryk report for these data). With 160 schools, the
 design sits comfortably above the roughly 50 groups Maas &amp; Hox
 (2005) find necessary for reliable standard errors and interval coverage
-of the variance components — the point estimates themselves hold up with
+of the variance components. The point estimates themselves hold up with
 fewer.</p>
 </div>
 <div class="section level3">
@@ -404,19 +404,20 @@ OLS treats 7,185 pupils as independent evidence about school-shared
 quantities; the multilevel model counts the 160 schools it actually has.
 The OLS precision was borrowed, not earned.</li>
 <li>The <strong>SES coefficient itself moves</strong> (3.18 → 2.39): a
-raw SES slope mixes two sources of information — pupils compared within
-schools, and schools compared with schools — and the multilevel fit
+raw SES slope mixes two sources of information (pupils compared within
+schools, and schools compared with schools), and the multilevel fit
 reweights them toward the within-school comparison. Step 3 separates the
 two outright.</li>
 <li>The <strong>ICC row reads 0.11</strong>, not step 1’s 0.18: it
-partitions the variance that SES leaves unexplained — not a
-contradiction, a conditional version of the same quantity.</li>
+partitions the variance that SES leaves unexplained. It is a conditional
+version of the same quantity and does not contradict the first
+figure.</li>
 <li>The footer’s chi-bar-squared test (458.9 on 1 df) says the school
 effect is not optional.</li>
 <li>
 <strong>One pair of rows not to read across:</strong> the OLS AIC
 rests on the full ML likelihood, the mixed model’s on the REML
-likelihood — different objectives, not a common scale. The valid
+likelihood, two different objectives without a common scale. The valid
 whole-model comparison is the chi-bar-squared test above; ML-refit
 information criteria are <code>nested = TRUE</code>’s job.</li>
 <li>And the <strong>marginal R² (0.08) sits below the OLS R²
@@ -427,7 +428,7 @@ denominator still counts it.</li>
 </ul>
 </div>
 <div class="section level3">
-<h3 id="step-3-one-variable-two-effects-the-contextual-split">Step 3: one variable, two effects — the contextual split<a class="anchor" aria-label="anchor" href="#step-3-one-variable-two-effects-the-contextual-split"></a>
+<h3 id="step-3-the-contextual-split">Step 3: the contextual split<a class="anchor" aria-label="anchor" href="#step-3-the-contextual-split"></a>
 </h3>
 <p>A pupil’s SES and a school’s SES composition are different variables
 with different effects, and entering raw <code>SES</code> estimates an
@@ -461,12 +462,12 @@ within-school part and the school mean separately (Enders &amp; Tofighi
 <p>Within a school, a one-point difference in SES is associated with
 2.19 more points of achievement (<code>cses</code>); <em>between</em>
 schools, a one-point difference in composition is associated with 5.87
-(<code>meanses</code>) — more than twice the individual effect. The
-<strong>contextual effect</strong> proper — what better-off schoolmates
-add for the <em>same</em> pupil, over and above their own SES — is the
+(<code>meanses</code>), more than twice the individual effect. The
+<strong>contextual effect</strong> proper (what better-off schoolmates
+add for the <em>same</em> pupil, over and above their own SES) is the
 difference, 5.87 − 2.19 = 3.68 (Raudenbush &amp; Bryk 2002). To give it
 its own inference, refit with raw <code>SES</code> in place of
-<code>cses</code> — an equivalent reparameterization of the same model —
+<code>cses</code>, an equivalent reparameterization of the same model,
 and the <code>meanses</code> coefficient <em>is</em> the contextual
 effect: 3.68 (SE 0.38, p &lt; .001). The OLS slope of 3.18 in step 0 was
 a weighted blend of the within and between effects, answering neither
@@ -475,13 +476,13 @@ question.</p>
 <div class="section level3">
 <h3 id="step-4-does-the-ses-slope-vary-across-schools">Step 4: does the SES slope vary across schools?<a class="anchor" aria-label="anchor" href="#step-4-does-the-ses-slope-vary-across-schools"></a>
 </h3>
-<p>So far every school shares one SES slope. Freeing it —
-<code>(cses | School)</code> — asks whether SES matters <em>more in some
+<p>So far every school shares one SES slope. Freeing it with
+<code>(cses | School)</code> asks whether SES matters <em>more in some
 schools than others</em>, and <code>re_test = "lrt"</code> attaches a
 p-value to the answer with a boundary-corrected likelihood-ratio test:
 the model is refit without the varying slope, and the REML deviance
-difference is referred to the chi-bar-squared mixture (the mechanics —
-and which components are testable at all — are dissected in <em>Testing
+difference is referred to the chi-bar-squared mixture (the mechanics,
+and which components are testable at all, are dissected in <em>Testing
 individual components</em> below):</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m_rs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">MathAch</span> <span class="op">~</span> <span class="va">cses</span> <span class="op">+</span> <span class="va">meanses</span> <span class="op">+</span> <span class="op">(</span><span class="va">cses</span> <span class="op">|</span> <span class="va">School</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">hsb</span><span class="op">)</span></span>
@@ -509,24 +510,24 @@ individual components</em> below):</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(3) = 276.05, p &lt; .001. Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference. AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>The slope SD is 0.83 achievement points around the average slope of
-2.19, and its test reads p = .003 — solid evidence that the slope
-genuinely varies across schools — so the random slope stays. Taking the
+2.19, and its test reads p = .003, solid evidence that the slope
+genuinely varies across schools, so the random slope stays. Taking the
 school slopes as roughly normal, 95% of them lie within 2.19 ± 1.96 ×
-0.83 — about 0.6 to 3.8, the plausible value range of Raudenbush &amp;
+0.83 (about 0.6 to 3.8), the plausible value range of Raudenbush &amp;
 Bryk (2002): SES pays off in virtually every school, but six to seven
 times more in the steepest than in the flattest. (The full anatomy of
-this decision — what the side-by-side comparison does and does not test,
-how the R² pair moves, what happens to the fixed SE — is dissected on
-<code>sleepstudy</code> in <em>Random intercept or random slope?</em>
-below.)</p>
+this decision is dissected on <code>sleepstudy</code> in <em>Random
+intercept or random slope?</em> below: what the side-by-side comparison
+does and does not test, how the R² pair moves, what happens to the fixed
+SE.)</p>
 </div>
 <div class="section level3">
 <h3 id="step-5-why-do-slopes-differ-a-cross-level-interaction">Step 5: why do slopes differ? A cross-level interaction<a class="anchor" aria-label="anchor" href="#step-5-why-do-slopes-differ-a-cross-level-interaction"></a>
 </h3>
 <p>A varying slope is a question, not an answer: what is it <em>about a
 school</em> that flattens or steepens its SES gradient? Interacting the
-pupil-level slope with a school-level predictor — a <strong>cross-level
-interaction</strong> — is the multilevel move that answers it, here with
+pupil-level slope with a school-level predictor, a <strong>cross-level
+interaction</strong>, is the multilevel move that answers it, here with
 school sector:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m_cl</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">MathAch</span> <span class="op">~</span> <span class="va">cses</span> <span class="op">*</span> <span class="va">Sector</span> <span class="op">+</span> <span class="va">meanses</span> <span class="op">+</span> <span class="op">(</span><span class="va">cses</span> <span class="op">|</span> <span class="va">School</span><span class="op">)</span>,</span>
@@ -560,14 +561,14 @@ school sector:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(3) = 221.24, p &lt; .001. AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>In public schools the within-school SES slope is 2.79; in Catholic
-schools it is 2.79 − 1.35 = 1.44 — half as steep, while their intercept
+schools it is 2.79 − 1.35 = 1.44, half as steep, while their intercept
 sits 1.25 points higher (both conditional on school composition, since
 <code>meanses</code> stays in the model). This is the classic finding of
 Raudenbush &amp; Bryk’s own analysis of these data: Catholic schooling
 weakens the link between a pupil’s background and achievement. The
 interaction row’s p tests the <em>difference</em> between the two
 slopes, not the Catholic slope itself; 1.44 as printed carries no
-standard error — refit with <code>Sector</code> releveled
+standard error. Refit with <code>Sector</code> releveled
 (<code>relevel(hsb$Sector, "Catholic")</code>) and it becomes a
 first-row coefficient with its own inference (1.44, SE 0.18). Note where
 the answer lives: the interaction is a <em>fixed</em> effect, carried by
@@ -575,14 +576,14 @@ its own row and Satterthwaite p; the slope heterogeneity it accounts for
 shows in the σ <code>cses</code> row shrinking from 0.83 to 0.52.</p>
 <p><strong>The likelihood rule this sequence obeyed.</strong>
 <code><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer()</a></code> estimates by REML by default, and a REML likelihood
-is only comparable between models with the <em>same fixed part</em> —
+is only comparable between models with the <em>same fixed part</em>,
 which is why the random-structure decisions above could read REML
 deviances and AICs directly (steps 3 and 4: 46,578.6 → 46,571.7).
 Comparing fixed parts requires ML: <code>nested = TRUE</code> performs
 that refit for you, as <code>lme4::anova()</code> does, and a note under
 the table says so. The footer’s <code>(REML)</code>/<code>(ML)</code>
 tag on the random-effects test line always states which likelihood the
-fitted model — and hence that test — used.</p>
+fitted model, and hence that test, used.</p>
 <p><strong>Before reporting any of these tables.</strong> The sequence
 above runs estimation, testing, and interpretation; every textbook it
 follows puts three checks before the reporting step. Confirm that the
@@ -600,9 +601,9 @@ battery in one call.</p>
 <h2 id="three-levels-and-crossed-designs">Three levels, and crossed designs<a class="anchor" aria-label="anchor" href="#three-levels-and-crossed-designs"></a>
 </h2>
 <p>Nothing above is limited to two levels. A third level enters through
-the grouping formula — <code>(1 | batch/cask)</code> reads “casks nested
-in batches” — and the table gains one variance row and one group count
-per level:</p>
+the grouping formula, where <code>(1 | batch/cask)</code> reads “casks
+nested in batches”, and the table gains one variance row and one group
+count per level:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lmerTest/man/lmer.html" class="external-link">lmer</a></span><span class="op">(</span><span class="va">strength</span> <span class="op">~</span> <span class="fl">1</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">batch</span><span class="op">/</span><span class="va">cask</span><span class="op">)</span>, data <span class="op">=</span> <span class="va">Pastes</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">p3</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"se"</span><span class="op">)</span><span class="op">)</span></span>
@@ -630,17 +631,17 @@ per level:</p>
 <code>Groups (cask:batch)</code> / <code>Groups (batch)</code> row
 counts each level, and the footer’s chi-bar-squared test covers the
 random part jointly (2 df here); at n = 60, far below the size cap, the
-Wald SE of the variance components is back — and the CI with it, trimmed
+Wald SE of the variance components is back, and the CI with it, trimmed
 from this display by <code>show_columns</code>. Random slopes can sit at
-any level — <code>(x | school) + (1 | class)</code> renders each block
-under its grouping factor — and <strong>crossed</strong> (non-nested)
+any level (<code>(x | school) + (1 | class)</code> renders each block
+under its grouping factor), and <strong>crossed</strong> (non-nested)
 structures such as <code>(1 | plate) + (1 | sample)</code> flow through
 the same machinery: one block per factor, no extra syntax.</p>
 </div>
 <div class="section level2">
 <h2 id="when-the-fit-is-singular">When the fit is singular<a class="anchor" aria-label="anchor" href="#when-the-fit-is-singular"></a>
 </h2>
-<p>The boundary is not only a testing problem — estimates land
+<p>The boundary is not only a testing problem: estimates land
 <em>on</em> it. When a variance component collapses onto zero, or a
 random-effect correlation onto ±1 (<code>lme4</code> calls this a
 <strong>singular fit</strong>), the Wald SE and CI are meaningless, so
@@ -675,7 +676,7 @@ fits, whose optimizers work on a log scale and therefore land
 <span><span class="co">#&gt;  BIC               <span style="color: #9E9E9E;">│</span> 353.1                             </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Singular fit: the random-effect structure is at or near the boundary of the parameter space (a variance of 0, or a correlation of ±1); the Wald SE and CI of the variance components are omitted. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(1) = 0.00, p = 1.000. CI = confidence interval; ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
-<p>The chi-bar-squared test reads p = 1.000 — the boundary case. The
+<p>The chi-bar-squared test reads p = 1.000, the boundary case. The
 likelihood-ratio statistic is exactly zero, and half of the
 chi-bar-squared null distribution is a point mass <em>at</em> zero, so
 the observed value carries no evidence whatever against the
@@ -690,8 +691,8 @@ invented uncertainty.</p>
 <div class="section level2">
 <h2 id="testing-individual-components-re_test">Testing individual components: <code>re_test</code><a class="anchor" aria-label="anchor" href="#testing-individual-components-re_test"></a>
 </h2>
-<p>When a reviewer asks about one <em>specific</em> component — “do you
-really need the random slope?” — request an opt-in per-term test.
+<p>When a reviewer asks about one <em>specific</em> component (“do you
+really need the random slope?”), request an opt-in per-term test.
 <code>re_test = "lrt"</code> refits the model without each testable
 component and fills the p column of its row with the boundary-corrected
 likelihood-ratio test. The statistic is the one
@@ -723,12 +724,12 @@ the boundary, so spicy applies the chi-bar-squared mixture instead:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression. Std. errors: classical (model-based). P-values and CIs: t distribution with Satterthwaite df. Random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. Random-effect p-values: LR test vs the reduced random structure, chi-bar-squared reference. CI = confidence interval; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
 <p>Only the <code>Days</code> slope row gains a p-value: following the
 marginality rule of <code><a href="https://rdrr.io/pkg/lmerTest/man/ranova.html" class="external-link">lmerTest::ranova()</a></code>, an intercept is
-tested only when it stands alone on the left of the <code>|</code> — as
-in <code>(1 | g)</code> — and a correlation is not removable on its own.
+tested only when it stands alone on the left of the <code>|</code>, as
+in <code>(1 | g)</code>, and a correlation is not removable on its own.
 The footer names the test.</p>
-<p>For a model with a <strong>single</strong> variance component — here
+<p>For a model with a <strong>single</strong> variance component (here
 the random-intercept-only baseline, which returns in the comparison
-below — <code>re_test = "rlrt"</code> instead uses the exact restricted
+below), <code>re_test = "rlrt"</code> instead uses the exact restricted
 likelihood-ratio test of Crainiceanu &amp; Ruppert (2004), with the null
 distribution simulated by <code><a href="https://rdrr.io/pkg/RLRsim/man/exactRLRT.html" class="external-link">RLRsim::exactRLRT()</a></code>. This exact
 test is preferable in small samples, where the chi-bar-squared
@@ -766,7 +767,7 @@ approximation is at its weakest:</p>
 (<code>σ</code>) to variance (<code>σ²</code>); <code>re_columns</code>
 restricts which quantities the variance-component rows display (the SE
 and CI on a variance component are Wald quantities and are themselves
-boundary-fragile — dropping them is a defensible editorial choice);
+boundary-fragile, so dropping them is a defensible editorial choice);
 <code>show_re = FALSE</code> removes the block and all random-effects
 footer lines, leaving a fixed-effects-only table (the per-factor
 <code>Groups (&lt;factor&gt;)</code> and R² fit-stat rows remain):</p>
@@ -806,8 +807,8 @@ scales by the delta method (<code>SE(σ) = SE(σ²) / 2σ</code>), so the
 displayed values agree with <code><a href="https://rdrr.io/pkg/nlme/man/VarCorr.html" class="external-link">VarCorr()</a></code> on either scale up to
 rounding.</p>
 <p>Whatever the display, <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> always carries the
-full set (estimate, SE, CI) for the variance-component rows — display
-and data are decoupled.</p>
+full set (estimate, SE, CI) for the variance-component rows: display and
+data are decoupled.</p>
 </div>
 <div class="section level2">
 <h2 id="random-intercept-or-random-slope-models-side-by-side">Random intercept or random slope? Models side by side<a class="anchor" aria-label="anchor" href="#random-intercept-or-random-slope-models-side-by-side"></a>
@@ -847,28 +848,28 @@ each model gets its own footer line.</p>
 <span><span class="co">#&gt;  BIC                             <span style="color: #9E9E9E;">│</span> 1807.2                1774.8               </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear mixed-effects regression models. Std. errors: classical (model-based). P-values: t distribution with Satterthwaite df. Intercept only: random effects (REML): LR test vs linear regression, χ̄²(1) = 107.20, p &lt; .001. + random slope: random effects (REML): LR test vs linear regression, χ̄²(3) = 150.04, p &lt; .001. ICC = intraclass correlation coefficient; AIC = Akaike information criterion; BIC = Bayesian information criterion.</span></span></span></code></pre></div>
-<p><strong>What is — and is not — being tested here.</strong> Each
-footer’s chi-bar-squared line answers one question only: <em>does this
-model need its random part at all?</em> — the fit against a plain linear
-regression. Neither footer compares the two columns to each other. That
-comparison — <em>does the slope earn its place on top of the
-intercept?</em> — is the per-term test of <em>Testing individual
+<p><strong>What is and is not being tested here.</strong> Each footer’s
+chi-bar-squared line answers one question only: <em>does this model need
+its random part at all?</em> (the fit against a plain linear
+regression). Neither footer compares the two columns to each other. That
+comparison (<em>does the slope earn its place on top of the
+intercept?</em>) is the per-term test of <em>Testing individual
 components</em> above: <code>re_test = "lrt"</code> on the slope model
 refits exactly the intercept-only model of column 1 and refers the REML
 deviance difference (42.8) to the 50:50 mixture of χ²(1) and χ²(2), p ≈
-3 × 10⁻¹⁰ — the textbook procedure for retaining a random slope
-(Snijders &amp; Bosker 2012, §6.2; Stram &amp; Lee 1994). AIC and BIC
-agree (1794.5 → 1755.6; 1807.2 → 1774.8). For hierarchies that grow the
+3 × 10⁻¹⁰, the textbook procedure for retaining a random slope (Snijders
+&amp; Bosker 2012, §6.2; Stram &amp; Lee 1994). AIC and BIC agree
+(1794.5 → 1755.6; 1807.2 → 1774.8). For hierarchies that grow the
 <em>fixed</em> part instead, <code>nested = TRUE</code> adds
-chi-squared, AIC, and BIC change rows — an ML-refit test with a plain χ²
+chi-squared, AIC, and BIC change rows: an ML-refit test with a plain χ²
 reference, appropriate there but conservative for random-structure
 changes, which is why the slope decision belongs to
 <code>re_test</code>.</p>
-<p><strong>Reading the two R² rows — without over-reading them.</strong>
+<p><strong>Reading the two R² rows without over-reading them.</strong>
 The Nakagawa pair is descriptive, and each member answers a different
 question. <em>Marginal</em> R² is the share of variance explained by the
-fixed effects alone: it reads 0.28 in both columns — 0.280 versus 0.279
-before rounding — because the two models share a fixed part and the
+fixed effects alone: it reads 0.28 in both columns (0.280 versus 0.279
+before rounding) because the two models share a fixed part and the
 balanced design leaves the numerator identical. The near-equality is a
 property of this fit, not a theorem: the random-effect variances enter
 the denominator of the marginal R², so it can shift when the random
@@ -877,42 +878,43 @@ rises (0.70 → 0.80) because individual slopes let each subject’s own
 trajectory absorb variance the first model left in the residual. The
 trap: a conditional R² can hardly go <em>down</em> when the random
 structure grows, so its increase is <strong>not</strong> evidence that
-the slope is needed — it measures how much the grouping structure
+the slope is needed. It measures how much the grouping structure
 explains, never whether a component earns its place. Selection belongs
 to the boundary-corrected test and the information criteria; the R² pair
-then describes the model you selected. (Where the numbers come from:
-spicy computes the pair natively from the closed-form decomposition for
-Gaussian, single-trial binomial — logit, probit, cloglog — and Poisson
-log fits, cross-validated against
-<code><a href="https://easystats.github.io/performance/reference/r2_nakagawa.html" class="external-link">performance::r2_nakagawa()</a></code> to 10⁻¹⁰, and delegates the
-remaining families — multi-trial binomial, negative binomial, Gamma,
-zero-inflation — to <code>performance</code>, a Suggests dependency:
-absent, the R² rows render as NA and the rest of the table is
-unaffected. A beta, ordered beta, beta-binomial or Conway-Maxwell
-binomial fit gets no R² rows. The distribution variance
-<code>performance</code> uses for these families is the approximation of
-a log link, applied to their logit link: the R² of a beta fit changes
-when the outcome y is recoded 1 − y, and the conditional R² of a
-beta-binomial fit tends to 1 as the overdispersion vanishes, instead of
-joining the binomial’s.)</p>
+then describes the model you selected.</p>
+<p>The denominator adds three variances: that of the fixed part, that of
+the random part, and one that depends on the family and its link. The
+last one is σ² for a Gaussian model. For a binomial model it is that of
+the latent distribution: π²/3 for the logit, 1 for the probit, π²/6 for
+the cloglog. For a family with a log link (Poisson, negative binomial,
+Gamma, Tweedie) it is log(1 + Var(y) / E(y)²), at the mean of the model
+without predictors (Nakagawa, Johnson &amp; Schielzeth 2017). With
+random slopes, the variance of the random part is its mean over the
+observations (Johnson 2014). A random effect with one level per
+observation, which models overdispersion, stays out of the numerator of
+the conditional R². Some families have no such variance, and their R²
+rows are left out: the beta, the beta-binomial, a Gaussian model with a
+log link.</p>
 <p><strong>The ICC row is an interpretation, not a test.</strong> For
 the intercept-only model it comes straight from the two σ rows above it:
 ICC = σ²(Subject) / (σ²(Subject) + σ²(Residual)) = 37.12² / (37.12² +
-30.99²) ≈ 0.59 — squares, because the block displays standard deviations
-(<code>re_scale = "variance"</code> shows the variances directly). Read
-it two equivalent ways: 59% of the variance remaining after the fixed
-effects lies <em>between</em> subjects rather than within them — the
-variance partition coefficient of the multilevel textbooks (Snijders
-&amp; Bosker 2012, §3.3) — and, equivalently, two observations from the
-same subject are expected to correlate at 0.59. It appears only for the
-intercept-only model: with a random slope, the correlation between two
-observations from the same subject depends on <em>when</em> they were
-taken, so a single ICC no longer exists — none is printed.</p>
+30.99²) ≈ 0.59. The terms are squares because the block displays
+standard deviations (<code>re_scale = "variance"</code> shows the
+variances directly). Read it two equivalent ways: 59% of the variance
+remaining after the fixed effects lies <em>between</em> subjects rather
+than within them, the variance partition coefficient of the multilevel
+textbooks (Snijders &amp; Bosker 2012, §3.3), and, equivalently, two
+observations from the same subject are expected to correlate at 0.59. It
+appears only for the intercept-only model: with a random slope, the
+correlation between two observations from the same subject depends on
+<em>when</em> they were taken, so a single ICC no longer exists and none
+is printed.</p>
 <p>One further detail repays attention: the fixed <code>Days</code> SE
 <strong>nearly doubles</strong> (0.80 → 1.55). A model without the
 random slope overstates the precision of the average slope by ignoring
-between-subject slope variation (Schielzeth &amp; Forstmeier 2009) — the
-inferential stake of the decision, visible in the table itself.</p>
+between-subject slope variation (Schielzeth &amp; Forstmeier 2009). This
+is the inferential stake of the decision, visible in the table
+itself.</p>
 <p>Whether to <em>test</em> the slope at all is its own debate. The
 design-driven position includes every slope the design permits (Barr et
 al. 2013); parsimony advocates prune components the data cannot support
@@ -932,21 +934,21 @@ the BMI coefficient blends two different associations: how people who
 are <em>heavier than their region’s norm</em> differ from their
 neighbors (the <strong>within</strong> effect), and how regions with a
 <em>higher average BMI</em> differ from other regions (the
-<strong>between</strong> effect). Nothing forces those two to be equal —
-they need not even share a sign — yet the naive model reports their
+<strong>between</strong> effect). Nothing forces those two to be equal
+(they need not even share a sign), yet the naive model reports their
 variance-weighted blend as if it were one number. Three literatures
 rediscovered this independently: multilevel analysis as <em>within- and
-between-group relations</em> (Snijders &amp; Bosker 2012, §3.6 — their
+between-group relations</em> (Snijders &amp; Bosker 2012, §3.6, whose
 Figure 3.4, five ascending within-group lines crossed by a steep
 descending between-group line, is the picture to keep in mind),
 econometrics as the <em>correlated random effects</em> device (Mundlak
 1978), and the French school of educational sociology as <em>l’analyse
 de contexte</em> (Bressoux 2010, ch. 6). Gelman, Hill &amp; Vehtari
 (2020, §21.4) state the modern causal reading: including the group means
-of a level-1 predictor adjusts for group-level unobserved confounders —
+of a level-1 predictor adjusts for group-level unobserved confounders,
 the very thing a random intercept alone assumes away.</p>
-<p>The construction takes two lines. The group mean — constant within
-each region — enters as its own level-2 predictor, and the level-1
+<p>The construction takes two lines. The group mean, constant within
+each region, enters as its own level-2 predictor, and the level-1
 variable is centered on it:</p>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sh</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame</a></span><span class="op">(</span><span class="va">sochealth</span><span class="op">)</span></span>
@@ -1003,11 +1005,11 @@ outside either’s confidence interval.</li>
 <li>
 <code>bmi_within</code> (−0.64): a person one BMI point above
 <em>their own region’s average</em> scores 0.64 points lower on the
-WHO-5 — the individual-level association, purged of regional
+WHO-5, the individual-level association, purged of regional
 composition.</li>
 <li>
 <code>bmi_region</code> (+5.08): regions whose <em>average</em> BMI
-is one point higher score five points <em>higher</em> on average —
+is one point higher score five points <em>higher</em> on average,
 opposite in sign to the within effect. This is Snijders &amp; Bosker’s
 figure in numbers: ascending within-lines, descending between-line.
 Whatever regional circumstance raises mean BMI here travels with higher
@@ -1023,10 +1025,10 @@ not as a finding about regions.</li>
 <code>Within-between</code> column’s chi-bar-squared line reports p =
 1.000 and the region variance sits at the boundary: once
 <code>bmi_region</code> enters, nothing is left for the random intercept
-to absorb. That is not a malfunction — it is Mundlak’s equation
-<code>u_i = γ·x̄_i + a_i</code> doing exactly what it claims, the group
-means soaking up the group-level heterogeneity (see <em>When the fit is
-singular</em> above for the general reading of that footer).</p>
+to absorb. That is not a malfunction. Mundlak’s equation
+<code>u_i = γ·x̄_i + a_i</code> does exactly what it claims, with the
+group means soaking up the group-level heterogeneity (see <em>When the
+fit is singular</em> above for the general reading of that footer).</p>
 <p><strong>The raw parameterization, and its trap.</strong> Mundlak’s
 original form keeps the uncentered predictor and merely adds the
 mean:</p>
@@ -1038,27 +1040,27 @@ mean:</p>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/pkg/nlme/man/fixed.effects.html" class="external-link">fixef</a></span><span class="op">(</span><span class="va">fit_raw</span><span class="op">)</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"bmi"</span>, <span class="st">"bmi_region"</span><span class="op">)</span><span class="op">]</span>, <span class="fl">3</span><span class="op">)</span></span>
 <span><span class="co">#&gt;        bmi bmi_region </span></span>
 <span><span class="co">#&gt;     -0.643      5.721</span></span></code></pre></div>
-<p>The two parameterizations are the same model — same fit, same
-likelihood — but the coefficients answer different questions. Here
+<p>The two parameterizations are the same model (same fit, same
+likelihood), but the coefficients answer different questions. Here
 <code>bmi</code> (−0.643) <em>is</em> the within effect, unchanged; the
 between effect is <strong>not</strong> the <code>bmi_region</code>
-coefficient (5.721) but the <em>sum</em> −0.643 + 5.721 = 5.077 — the
+coefficient (5.721) but the <em>sum</em> −0.643 + 5.721 = 5.077, the
 value the centered form displays directly. The <code>bmi_region</code>
-coefficient in the raw form is the <em>contextual effect</em> — the
+coefficient in the raw form is the <em>contextual effect</em>: the
 between-minus-within difference, the quantity Bressoux’s tradition names
 and tests. Both forms are legitimate; report whichever your
 coefficients-as-displayed can be read without arithmetic, which is
 usually the centered one.</p>
 <p>Two closing notes. Mundlak’s classical result is that the within
 coefficient of this specification equals the fixed-effects
-(within-group) estimator — the correlated-random-effects bridge that
+(within-group) estimator, the correlated-random-effects bridge that
 reconciles the econometric distrust of random effects with the
 multilevel tradition (Mundlak 1978). And when the within effect itself
 may vary across groups, the specification extends to a random slope on
-the <em>centered</em> term — the “random effects within-between” model
-of Bell &amp; Jones (2015), which is this section’s construction plus
-the <em>Random intercept or random slope?</em> decision above applied to
-<code>bmi_within</code>.</p>
+the <em>centered</em> term. This is the “random effects within-between”
+model of Bell &amp; Jones (2015), which is this section’s construction
+plus the <em>Random intercept or random slope?</em> decision above
+applied to <code>bmi_within</code>.</p>
 </div>
 <div class="section level2">
 <h2 id="generalized-linear-mixed-models">Generalized linear mixed models<a class="anchor" aria-label="anchor" href="#generalized-linear-mixed-models"></a>
@@ -1066,10 +1068,10 @@ the <em>Random intercept or random slope?</em> decision above applied to
 <p><code><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer()</a></code> fits render identically, with two family-driven
 changes: inference is <strong>Wald-z</strong> (no Satterthwaite for
 GLMMs), and <code>exponentiate = TRUE</code> is link-gated exactly as
-for <code>glm</code> — odds ratios under logit, rate ratios under log,
-and a hard error on links whose exponential has no meaning (probit). The
-example is <code><a href="https://rdrr.io/pkg/lme4/man/cbpp.html" class="external-link">lme4::cbpp</a></code>, herd-level incidence of a cattle
-disease across four periods:</p>
+for <code>glm</code>, with odds ratios under logit, rate ratios under
+log, and a hard error on links whose exponential has no meaning
+(probit). The example is <code><a href="https://rdrr.io/pkg/lme4/man/cbpp.html" class="external-link">lme4::cbpp</a></code>, herd-level incidence
+of a cattle disease across four periods:</p>
 <div class="sourceCode" id="cb20"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">gfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/lme4/man/glmer.html" class="external-link">glmer</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="va">incidence</span>, <span class="va">size</span> <span class="op">-</span> <span class="va">incidence</span><span class="op">)</span> <span class="op">~</span> <span class="va">period</span> <span class="op">+</span> <span class="op">(</span><span class="fl">1</span> <span class="op">|</span> <span class="va">herd</span><span class="op">)</span>,</span>
@@ -1103,8 +1105,8 @@ disease across four periods:</p>
 (the linear predictor’s scale), not the outcome scale: σ = 0.64 means a
 herd one SD above the average carries about e^0.64 ≈ 1.9 times the
 baseline <em>odds</em> of infection, so between-herd variation in
-susceptibility is far from negligible. Incidence falls across the trial
-— relative to period 1, the odds of new infection are 0.37 (period 2),
+susceptibility is far from negligible. Incidence falls across the trial:
+relative to period 1, the odds of new infection are 0.37 (period 2),
 0.32 (period 3), and 0.21 (period 4). The <code>(Intercept)</code> row,
 the baseline odds of the note, is conditional like every row above it:
 the odds of infection in period 1, 0.25, for a herd whose random effect
@@ -1142,7 +1144,7 @@ as for <code>glm</code>, delegated to
 <code>glmer</code> / <code>glmmTMB</code> Poisson: <strong>count
 scale</strong> (units of the outcome), not log-rate;</li>
 <li>Gaussian fits (identity link): for additive terms the AME equals the
-<code>B</code> coefficient — the column is filled but redundant. Under
+<code>B</code> coefficient, so the column is filled but redundant. Under
 interactions or inline transforms it becomes the average total
 derivative and the two differ.</li>
 </ul>
@@ -1188,7 +1190,7 @@ the random effects. In a linear mixed model with random intercepts only,
 the three are equal.</p>
 <p>Factor predictors are handled level-by-level: AME rows align under
 the same factor header (<code>cat: A (ref.) / B / C</code>), each level
-sharing a row with its <code>B</code> coefficient — for a factor level
+sharing a row with its <code>B</code> coefficient. For a factor level
 the AME is the average <em>discrete</em> change against the reference,
 not a derivative.</p>
 <p>Inference on the AME rows is Wald-z asymptotic
@@ -1198,8 +1200,8 @@ rows: model-based by default, the cluster-robust one under a
 <code>glmer</code> and <code>glmmTMB</code>, which are Wald-z
 themselves; it does <em>not</em> match the t-based B rows of
 <code>lmerTest</code> fits (Satterthwaite df), <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>
-(containment df) or a <code>CR*</code> variance (Satterthwaite df) —
-there the AME row keeps its large-sample z while the B row keeps its t,
+(containment df) or a <code>CR*</code> variance (Satterthwaite df).
+There the AME row keeps its large-sample z while the B row keeps its t,
 so under an identity link the same estimate can carry two different
 p-values in the same row. Treat the AME p as a large-sample
 approximation for those classes.</p>
@@ -1212,8 +1214,8 @@ approximation for those classes.</p>
 path, and bring two extra components. A zero-inflation
 (<code>ziformula =</code>) or dispersion (<code>dispformula =</code>)
 component renders as its own labeled block of rows, with a footer line
-stating what the component models and on which scale — here with the
-<code>Salamanders</code> count data. Sixty percent of these stream
+stating what the component models and on which scale. The example uses
+the <code>Salamanders</code> count data. Sixty percent of these stream
 surveys count no salamanders, and the zeros cluster in mined sites (84%
 zero, against 38% elsewhere): some are ordinary sampling zeros, others
 sites that mining has rendered uninhabitable. The <code>ziformula</code>
@@ -1246,8 +1248,8 @@ abundance where salamanders can occur:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌┼╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌╌</span></span></span>
 <span><span class="co">#&gt;  n                    <span style="color: #9E9E9E;">│</span>  644                               </span></span>
 <span><span class="co">#&gt;  Groups (site)        <span style="color: #9E9E9E;">│</span>   23                               </span></span>
-<span><span class="co">#&gt;  R² (marginal)        <span style="color: #9E9E9E;">│</span>    0.27                            </span></span>
-<span><span class="co">#&gt;  R² (conditional)     <span style="color: #9E9E9E;">│</span>    0.34                            </span></span>
+<span><span class="co">#&gt;  R² (marginal)        <span style="color: #9E9E9E;">│</span>    0.21                            </span></span>
+<span><span class="co">#&gt;  R² (conditional)     <span style="color: #9E9E9E;">│</span>    0.27                            </span></span>
 <span><span class="co">#&gt;  AIC                  <span style="color: #9E9E9E;">│</span> 1908.5                             </span></span>
 <span><span class="co">#&gt;  BIC                  <span style="color: #9E9E9E;">│</span> 1930.8                             </span></span>
 <span><span class="co">#&gt; </span></span>
@@ -1267,7 +1269,7 @@ two-part regression tables</em></a>; opt out with
 <code>nlme::lme</code><a class="anchor" aria-label="anchor" href="#nlmelme"></a>
 </h2>
 <p>Beyond legacy code, <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">lme()</a></code> remains the engine of choice
-when the residuals need structure <code>lme4</code> cannot fit —
+when the residuals need structure <code>lme4</code> cannot fit:
 heteroscedasticity across groups (<code>weights = varIdent()</code>) or
 serial correlation within them (<code>correlation = corAR1()</code>).
 Such fits flow through the same layout, and the footer’s
@@ -1308,14 +1310,14 @@ when their predictor changes, holding their random effect fixed.
 Generalized estimating equations (<code><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geepack::geeglm()</a></code>) answer
 the <strong>population-averaged</strong> (marginal) question instead:
 how does the <em>average</em> outcome in the population differ between
-groups that differ in the predictor — the natural estimand for policy
-and epidemiology. For a linear model the two coincide; on a logit link
-they do not — the conditional odds ratio is farther from 1 than the
+groups that differ in the predictor. This is the natural estimand for
+policy and epidemiology. For a linear model the two coincide; on a logit
+link they do not: the conditional odds ratio is farther from 1 than the
 marginal one, and the gap grows with the between-subject variance. The
-full GEE workflow — working-correlation choice via QIC, jackknife
+full GEE workflow (working-correlation choice via QIC, jackknife
 variants for few clusters, event counts, population-averaged marginal
 effects, and why spicy’s <code>vcov</code> / <code>cluster</code>
-arguments are refused for these fits — is the dedicated <a href="table-regression-gee.html"><em>GEE regression tables</em></a>
+arguments are refused for these fits) is covered in the dedicated <a href="table-regression-gee.html"><em>GEE regression tables</em></a>
 article; here is the contrast itself, in one table:</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">respiratory</span>, package <span class="op">=</span> <span class="st">"geepack"</span><span class="op">)</span></span>
@@ -1373,7 +1375,7 @@ accordingly farther from 1.</p>
 <p><code>lmer</code> and <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> fits honor the
 cluster-robust family (<code>"CR0"</code>–<code>"CR3"</code>) through
 <code>clubSandwich</code>, with Satterthwaite small-sample degrees of
-freedom computed from the robust covariance — the footer attributes them
+freedom computed from the robust covariance. The footer attributes them
 accordingly. Reach for <code>CR*</code> when you suspect the
 random-effects structure does not fully capture the within-group
 dependence:</p>
@@ -1407,8 +1409,8 @@ holds are listed in <a href="table-regression-supported-models.html"><em>Support
 models</em></a>.</p>
 <p>Requests that have no valid backend are refused with a clear error
 rather than silently ignored: <code>HC*</code> (a single-level estimator
-whose sandwich assumes independent observations — the very dependence
-the random effects exist to model; use <code>CR*</code> instead),
+whose sandwich assumes independent observations, the very dependence the
+random effects exist to model; use <code>CR*</code> instead),
 <code>CR*</code> on <code>glmer</code> (no <code>clubSandwich</code>
 method), <code>"CR2"</code> and <code>"CR3"</code> on
 <code>glmmTMB</code> (its sandwich has one score per cluster, with no
@@ -1417,7 +1419,7 @@ residuals and no hat values), and the resampling estimators.</p>
 <div class="section level2">
 <h2 id="standardized-coefficients">Standardized coefficients<a class="anchor" aria-label="anchor" href="#standardized-coefficients"></a>
 </h2>
-<p>Mixed fits support <code>standardized = "refit"</code> — the model is
+<p>Mixed fits support <code>standardized = "refit"</code>: the model is
 refit on z-scored data (Cohen et al. 2003), for mixed models the only
 well-posed approach, since the marginal SD(y) has no unique
 decomposition across levels. The β rows inherit the same Satterthwaite
@@ -1458,8 +1460,8 @@ exact refit.</p>
 <h2 id="output-formats">Output formats<a class="anchor" aria-label="anchor" href="#output-formats"></a>
 </h2>
 <p>Everything above used the default console output. The same table
-renders as a raw data frame, a long broom-style tibble, or — with the
-corresponding Suggests package — a rich <code>gt</code>,
+renders as a raw data frame, a long broom-style tibble, or (with the
+corresponding Suggests package) a rich <code>gt</code>,
 <code>flextable</code>, <code>tinytable</code>, Excel, or Word table;
 the random-effects block carries through to every format.</p>
 <div class="sourceCode" id="cb27"><pre class="downlit sourceCode r">
@@ -1484,23 +1486,23 @@ the random-effects block carries through to every format.</p>
 <span><span class="co">#&gt; 8          NA          NA           NA</span></span></code></pre></div>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmpm3iUiO-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmpm3iUiO-1 table {
+<div id="spicy-gt-RtmphTsIwx-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmphTsIwx-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 thead, #spicy-gt-Rtmpm3iUiO-1 tbody, #spicy-gt-Rtmpm3iUiO-1 tfoot, #spicy-gt-Rtmpm3iUiO-1 tr, #spicy-gt-Rtmpm3iUiO-1 td, #spicy-gt-Rtmpm3iUiO-1 th {
+#spicy-gt-RtmphTsIwx-1 thead, #spicy-gt-RtmphTsIwx-1 tbody, #spicy-gt-RtmphTsIwx-1 tfoot, #spicy-gt-RtmphTsIwx-1 tr, #spicy-gt-RtmphTsIwx-1 td, #spicy-gt-RtmphTsIwx-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 p {
+#spicy-gt-RtmphTsIwx-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_table {
+#spicy-gt-RtmphTsIwx-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1526,12 +1528,12 @@ the random-effects block carries through to every format.</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_caption {
+#spicy-gt-RtmphTsIwx-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_title {
+#spicy-gt-RtmphTsIwx-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -1543,7 +1545,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_subtitle {
+#spicy-gt-RtmphTsIwx-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1555,7 +1557,7 @@ the random-effects block carries through to every format.</p>
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_heading {
+#spicy-gt-RtmphTsIwx-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1567,13 +1569,13 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_bottom_border {
+#spicy-gt-RtmphTsIwx-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_col_headings {
+#spicy-gt-RtmphTsIwx-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1588,7 +1590,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_col_heading {
+#spicy-gt-RtmphTsIwx-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1608,7 +1610,7 @@ the random-effects block carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_column_spanner_outer {
+#spicy-gt-RtmphTsIwx-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1620,15 +1622,15 @@ the random-effects block carries through to every format.</p>
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmphTsIwx-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmphTsIwx-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_column_spanner {
+#spicy-gt-RtmphTsIwx-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -1640,11 +1642,11 @@ the random-effects block carries through to every format.</p>
   width: 100%;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_spanner_row {
+#spicy-gt-RtmphTsIwx-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_group_heading {
+#spicy-gt-RtmphTsIwx-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1670,7 +1672,7 @@ the random-effects block carries through to every format.</p>
   text-align: left;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_empty_group_heading {
+#spicy-gt-RtmphTsIwx-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1685,15 +1687,15 @@ the random-effects block carries through to every format.</p>
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_from_md > :first-child {
+#spicy-gt-RtmphTsIwx-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_from_md > :last-child {
+#spicy-gt-RtmphTsIwx-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_row {
+#spicy-gt-RtmphTsIwx-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1712,7 +1714,7 @@ the random-effects block carries through to every format.</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_stub {
+#spicy-gt-RtmphTsIwx-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1725,7 +1727,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_stub_row_group {
+#spicy-gt-RtmphTsIwx-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1739,15 +1741,15 @@ the random-effects block carries through to every format.</p>
   vertical-align: top;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_row_group_first td {
+#spicy-gt-RtmphTsIwx-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_row_group_first th {
+#spicy-gt-RtmphTsIwx-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_summary_row {
+#spicy-gt-RtmphTsIwx-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1757,16 +1759,16 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_first_summary_row {
+#spicy-gt-RtmphTsIwx-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmphTsIwx-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_last_summary_row {
+#spicy-gt-RtmphTsIwx-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1776,7 +1778,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_grand_summary_row {
+#spicy-gt-RtmphTsIwx-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1786,7 +1788,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmphTsIwx-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1796,7 +1798,7 @@ the random-effects block carries through to every format.</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmphTsIwx-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1806,11 +1808,11 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_striped {
+#spicy-gt-RtmphTsIwx-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_table_body {
+#spicy-gt-RtmphTsIwx-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1819,7 +1821,7 @@ the random-effects block carries through to every format.</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_footnotes {
+#spicy-gt-RtmphTsIwx-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1833,7 +1835,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_footnote {
+#spicy-gt-RtmphTsIwx-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1842,7 +1844,7 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_sourcenotes {
+#spicy-gt-RtmphTsIwx-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1856,7 +1858,7 @@ the random-effects block carries through to every format.</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_sourcenote {
+#spicy-gt-RtmphTsIwx-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1864,112 +1866,112 @@ the random-effects block carries through to every format.</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_left {
+#spicy-gt-RtmphTsIwx-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_center {
+#spicy-gt-RtmphTsIwx-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_right {
+#spicy-gt-RtmphTsIwx-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_font_normal {
+#spicy-gt-RtmphTsIwx-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_font_bold {
+#spicy-gt-RtmphTsIwx-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_font_italic {
+#spicy-gt-RtmphTsIwx-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_super {
+#spicy-gt-RtmphTsIwx-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_footnote_marks {
+#spicy-gt-RtmphTsIwx-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_asterisk {
+#spicy-gt-RtmphTsIwx-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_indent_1 {
+#spicy-gt-RtmphTsIwx-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_indent_2 {
+#spicy-gt-RtmphTsIwx-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_indent_3 {
+#spicy-gt-RtmphTsIwx-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_indent_4 {
+#spicy-gt-RtmphTsIwx-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_indent_5 {
+#spicy-gt-RtmphTsIwx-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .katex-display {
+#spicy-gt-RtmphTsIwx-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmphTsIwx-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_sourcenote {
+#spicy-gt-RtmphTsIwx-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_sourcenote {
+#spicy-gt-RtmphTsIwx-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmphTsIwx-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmphTsIwx-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmpm3iUiO-1 .gt_spanner_row {
+#spicy-gt-RtmphTsIwx-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmphTsIwx-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_col_heading {
+#spicy-gt-RtmphTsIwx-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmphTsIwx-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_column_spanner {
+#spicy-gt-RtmphTsIwx-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmphTsIwx-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1978,12 +1980,12 @@ the random-effects block carries through to every format.</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmphTsIwx-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmpm3iUiO-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmphTsIwx-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -2185,19 +2187,19 @@ their terms are prefixed <code>re::</code> (correlations carry a
 <ul>
 <li>
 <a href="table-regression.html"><em>Publication-ready regression
-tables</em></a> — the shared mechanics: output formats, multi-model
-layouts, <code>p_adjust</code>, broom methods.</li>
+tables</em></a>: the shared mechanics (output formats, multi-model
+layouts, <code>p_adjust</code>, broom methods).</li>
 <li>
 <a href="table-regression-counts.html"><em>Count and two-part
-regression tables</em></a> — zero-inflation and dispersion component
+regression tables</em></a>: zero-inflation and dispersion component
 blocks in depth.</li>
 <li>
 <a href="table-regression-bayesian.html"><em>Bayesian regression
-tables</em></a> — the same <em>Random effects</em> block from posterior
+tables</em></a>: the same <em>Random effects</em> block from posterior
 draws (<code>stan_glmer</code>, <code>brm</code>).</li>
 <li>
 <a href="table-regression-supported-models.html"><em>Supported
-models</em></a> — the class-by-class capability map.</li>
+models</em></a>: the class-by-class capability map.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -2232,6 +2234,9 @@ Other Stories</em>. Cambridge University Press.</li>
 <li>Hox, J. J., Moerbeek, M., &amp; van de Schoot, R. (2018).
 <em>Multilevel Analysis: Techniques and Applications</em> (3rd ed.).
 Routledge.</li>
+<li>Johnson, P. C. D. (2014). Extension of Nakagawa &amp; Schielzeth’s
+R²GLMM to random slopes models. <em>Methods in Ecology and
+Evolution</em>, 5(9), 944–946.</li>
 <li>Luke, S. G. (2017). Evaluating significance in linear mixed-effects
 models in R. <em>Behavior Research Methods</em>, 49(4), 1494-1502.</li>
 <li>Kuznetsova, A., Brockhoff, P. B., &amp; Christensen, R. H. B.

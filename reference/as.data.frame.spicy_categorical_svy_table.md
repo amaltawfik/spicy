@@ -4,8 +4,8 @@
 the table
 [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
 displays, with its numbers: exactly what `output = "data.frame"`
-returns. One row per printed row – the header row of each variable,
-which carries its *p*-value, then one row per level – and one column per
+returns. One row per printed row (the header row of each variable, which
+carries its *p*-value, then one row per level) and one column per
 displayed column (`"Female n"`, `"Female %"`, the interval bounds
 `"Female 95% CI LL"` and `"Female 95% CI UL"`, `"Female DEff"`, ...,
 `"p"`), the name of a column of a domain joining the domain printed

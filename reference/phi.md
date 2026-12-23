@@ -24,8 +24,8 @@ phi(x, detail = FALSE, conf_level = 0.95, digits = 3L)
 
   A single number strictly between 0 and 1 giving the confidence level
   (default `0.95`). Only used when `detail = TRUE`. Set to `NULL` to
-  omit the confidence interval. Any other value – including percentages
-  such as `95` – raises a classed error (`spicy_invalid_input`).
+  omit the confidence interval. Any other value (including percentages
+  such as `95`) raises a classed error (`spicy_invalid_input`).
 
 - digits:
 
@@ -44,7 +44,7 @@ test).
 
 The phi coefficient is \\\phi = \sqrt{\chi^2 / n}\\. It is equivalent to
 Cramér's V for 2x2 tables and equals the absolute value of the Pearson
-correlation between the two binary variables – spicy returns only the
+correlation between the two binary variables. spicy returns only the
 magnitude (always non-negative), matching the DescTools (Signorell et
 al., 2024) and PSPP conventions. SPSS itself SIGNS phi on 2x2 tables
 (its CROSSTABS algorithm sets the sign to that of the Pearson

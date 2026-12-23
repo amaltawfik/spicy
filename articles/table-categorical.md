@@ -14,7 +14,7 @@ headers. Without `by`, it produces one-way frequency-style tables for
 the selected variables. Export to gt, tinytable, flextable, Excel, or
 Word. Formatting follows APA conventions by default; `style = "jama"`
 (or `"nejm"`, `"lancet"`, `"annals"`, `"aer"`) switches the whole table
-to that journal’s published rules — the *House styles* section of
+to that journal’s published rules. The *House styles* section of
 [*Summary tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md)
 shows each style and the guideline sentence behind every rule. This
@@ -72,16 +72,16 @@ table_categorical(
 The default output is `"default"`, which prints a styled ASCII table to
 the console, folded into successive panels when it is wider than the
 console. Reading the table: each level of `by` gets a pair of columns,
-the count `n` and the **column percentage** computed within that group –
-percentages sum to 100 down each education group (for smoking within
+the count `n` and the **column percentage** computed within that group.
+Percentages sum to 100 down each education group (for smoking within
 “Lower secondary”: 69.6 + 30.4 = 100.0, the four missing answers counted
-in their own row, out of the base) – and the `Total` pair is the margin
+in their own row, out of the base), and the `Total` pair is the margin
 over all groups combined. The note opens with the sample size and the
 size of each group, then says the direction of the percentages. In the
 last panel, `p` is the *p*-value of the test of association between the
 row variable and `by`, computed once per variable on its full
 cross-table (Pearson’s chi-squared here, as the note says; see the test
-section below), and the final column is the association measure – here
+section below), and the final column is the association measure, here
 Cramér’s V (covered below). Use `output = "data.frame"` for a plain data
 frame suitable for further processing.
 
@@ -148,9 +148,9 @@ table_categorical(
 ```
 
 `select` itself is optional: when omitted, the table includes every
-eligible categorical column in the data – factor, character, logical,
-and labelled (haven) columns – excluding the `by` column, mirroring the
-select-less defaults of
+eligible categorical column in the data, that is factor, character,
+logical, and labelled (haven) columns, excluding the `by` column,
+mirroring the select-less defaults of
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 and
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md).
@@ -423,7 +423,7 @@ table_categorical(
 ```
 
 `smoking` keeps its automatic Cramér’s V (.14) while `self_rated_health`
-switches from the automatic Tau-b (.20) to Gamma (.31) – Gamma is larger
+switches from the automatic Tau-b (.20) to Gamma (.31). Gamma is larger
 on the same table because it ignores tied pairs. Since the two measures
 differ, the header collapses to `"Effect size"` and the note documents
 the per-row choice.
@@ -614,7 +614,7 @@ table_categorical(
 Two categories give the Bernoulli form, **signed**, group 1 minus group
 2 in the order the table displays them. Three or more give the
 multivariate (Mahalanobis) distance between the two profiles of
-proportions: a distance, so it has no sign and no upper bound of 1 — the
+proportions: a distance, so it has no sign and no upper bound of 1. The
 table note says so whenever such a variable is present, and the `"long"`
 output names the kernel each row took in `smd_type`.
 
@@ -638,8 +638,8 @@ Pass survey weights with the `weights` argument. By default
 (`rescale = FALSE`) the weights are used as-is; `rescale = TRUE`
 rescales them so the total weighted N equals the number of observations
 (here 1200, against a raw weight sum of 1196.474). Displayed counts are
-weighted counts rounded to integers at display time – the SPSS Crosstabs
-convention – while the machine formats (`"data.frame"`, `"long"`) carry
+weighted counts rounded to integers at display time (the SPSS Crosstabs
+convention), while the machine formats (`"data.frame"`, `"long"`) carry
 the exact fractional weighted counts:
 
 ``` r
@@ -690,7 +690,7 @@ observation, as before 0.14.0. Set `drop_na = TRUE` to remove them. The
 removal happens before each cross-tabulation, variable by variable: each
 row variable keeps its own complete cases (on itself and on `by`), so
 the count of a variable can differ from the N of the note and across
-variables within the same table – this is available-case analysis per
+variables within the same table. This is available-case analysis per
 cross-table, not listwise deletion over the whole selection. The removal
 is disclosed in a table note rather than silent:
 
@@ -780,8 +780,8 @@ table_categorical(
 `levels_keep` filters the display only: counts, percentages, the
 chi-squared test, and the association measure are all still computed on
 the full cross-table. That is why the displayed percentages no longer
-sum to 100 (within “Lower secondary”: 33.7 + 8.1 = 41.8 – the hidden
-“Lower middle” and “Upper middle” levels still count in the
+sum to 100 (within “Lower secondary”: 33.7 + 8.1 = 41.8, because the
+hidden “Lower middle” and “Upper middle” levels still count in the
 denominator), and why *p* and Tau-b are identical to the unfiltered
 table. To recompute the statistics on a subset of levels, filter the
 data before calling
@@ -840,7 +840,7 @@ has the same width with the decimal mark at the same internal position;
 centering those uniform-width strings then stacks the decimal points
 vertically. The same pad-then-center strategy is applied on every
 rendering engine (`gt`, `tinytable`, `flextable`, `word`, ASCII print)
-for a homogeneous rendering – same single-font policy as
+for a homogeneous rendering, with the same single-font policy as
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 The clipboard is the exception: its payload is delimited text meant to
 be parsed, and a padded number would paste as text next to an unpadded
@@ -1002,7 +1002,7 @@ table_categorical(
 
 [TABLE]
 
-Categorical table by sex {#tinytable_czxhb62io70alt67yppo .table
+Categorical table by sex {#tinytable_ifemuqqn5ujlsjo3sya5 .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

@@ -37,16 +37,16 @@
 
   Build categorical summary tables in R with table_categorical(),
   including grouped cross-tabulations, effect sizes, confidence
-  intervals, and export to gt, tinytable, flextable, Excel, or Word —
-  APA formatting by default, named journal styles (JAMA, NEJM, The
-  Lancet, …) by argument.
+  intervals, and export to gt, tinytable, flextable, Excel, or Word. APA
+  formatting by default, named journal styles (JAMA, NEJM, The Lancet,
+  …) by argument.
 
 - [Continuous summary
   tables](https://amaltawfik.github.io/spicy/articles/table-continuous.md):
 
   Build continuous summary tables in R with table_continuous(),
   including grouped descriptives, group-comparison tests, effect sizes,
-  and export to console, gt, tinytable, flextable, Excel, or Word — APA
+  and export to console, gt, tinytable, flextable, Excel, or Word. APA
   formatting by default, named journal styles (JAMA, NEJM, The Lancet,
   …) by argument.
 
@@ -68,8 +68,8 @@
   Build the transposed summary table in R with table_outcome(): one
   continuous outcome described across the levels of several categorical
   variables, one block of rows per variable, a group comparison per
-  block, and a marginal Overall row — with the same statistic vocabulary
-  and the same output engines as table_continuous().
+  block, and a marginal Overall row. The statistics and the output
+  engines are those of table_continuous().
 
 - [Multiple-response
   questions](https://amaltawfik.github.io/spicy/articles/table-multiresponse.md):
@@ -132,7 +132,7 @@
   and the survey twins: a numeric body with per-row identity columns,
   per-column metadata, per-cell status, and the format specification.
   Filter rows programmatically, aggregate raw values, or build a custom
-  renderer – against one schema for all of them.
+  renderer, with one schema for all of them.
 
 - [Robust, IV, quantile and panel regression
   tables](https://amaltawfik.github.io/spicy/articles/table-regression-robust.md):
@@ -274,8 +274,8 @@
 - [Summary tables for
   reporting](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md):
 
-  Learn when to use each function of the spicy table family – from
+  Learn when to use each function of the spicy table family, from
   table_categorical() to table_regression(), including table_outcome()
-  and the survey-design twins – how their shared arguments fit together,
-  and which output format to choose for console, Quarto, Word, or Excel
-  workflows.
+  and the survey-design twins. See how their shared arguments fit
+  together, and which output format to choose for console, Quarto, Word,
+  or Excel workflows.

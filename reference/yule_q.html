@@ -106,7 +106,7 @@ including confidence interval and p-value.</p></dd>
 <dd><p>A single number strictly between 0 and 1 giving
 the confidence level (default <code>0.95</code>). Only used when
 <code>detail = TRUE</code>. Set to <code>NULL</code> to omit the confidence interval.
-Any other value – including percentages such as <code>95</code> – raises
+Any other value (including percentages such as <code>95</code>) raises
 a classed error (<code>spicy_invalid_input</code>).</p></dd>
 
 
@@ -131,7 +131,7 @@ error is
 <p>Edge cases: when <code>ad + bc = 0</code>, Q itself is undefined and the
 function returns <code>NA</code> with a <code>spicy_undefined_stat</code> warning.
 When any cell is zero (and <code>ad + bc &gt; 0</code>), Q is well-defined
-but the SE formula divides by zero – the point estimate is
+but the SE formula divides by zero: the point estimate is
 returned, and <code>se</code>, <code>ci_lower</code>, <code>ci_upper</code>, and <code>p_value</code> are
 all <code>NA</code>.</p>
 <p>Standard error formulas follow the DescTools implementations

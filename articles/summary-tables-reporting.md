@@ -16,8 +16,8 @@ used in empirical articles:
 - [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
   extends Table 2 to the linear-model regime when group means need
   robust or cluster-robust SE, covariate adjustment, or group tests
-  under case weights — the descriptive families take `weights =`
-  natively for the estimates themselves, and
+  under case weights: the descriptive families take `weights =` natively
+  for the estimates themselves, and
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
   points here the moment weighted *means* are to be tested;
 - [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
@@ -26,25 +26,25 @@ used in empirical articles:
   build the same Tables 1 and 2 from a
   [`survey::svydesign`](https://rdrr.io/pkg/survey/man/svydesign.html)
   object, when the sample is stratified, clustered, or carried by
-  replicate weights — design-based SEs and CIs, design degrees of
-  freedom, design tests (see [*Summary tables from a survey
+  replicate weights, with design-based SEs and CIs, design degrees of
+  freedom and design tests (see [*Summary tables from a survey
   design*](https://amaltawfik.github.io/spicy/articles/survey-tables.md));
 - [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
   builds **Table 3** (the coefficient table) from one or several fitted
-  models — [`lm()`](https://rdrr.io/r/stats/lm.html) /
+  models, from [`lm()`](https://rdrr.io/r/stats/lm.html) /
   [`glm()`](https://rdrr.io/r/stats/glm.html) through the 48 supported
   classes listed by
   [`table_regression_models()`](https://amaltawfik.github.io/spicy/reference/table_regression_models.md).
 
-These functions share the same output grammar — the same `output`
-formats (`default` console ASCII, `gt`, `tinytable`, `flextable`,
-`word`, `excel`, `clipboard`), the same `decimal_mark`, `p_digits`,
-`labels`, and `align` arguments, and the same `digits` control for
-numeric cells (the categorical table’s cells are percentages, so it
-spells the argument `percent_digits`) — so a single reporting workflow
-can move smoothly from descriptive to inferential without juggling
-different APIs. This article focuses on that shared logic; the
-function-specific articles cover the methodological options in depth.
+These functions share the same output grammar: the same `output` formats
+(`default` console ASCII, `gt`, `tinytable`, `flextable`, `word`,
+`excel`, `clipboard`), the same `decimal_mark`, `p_digits`, `labels`,
+and `align` arguments, and the same `digits` control for numeric cells
+(the categorical table’s cells are percentages, so it spells the
+argument `percent_digits`), so a single reporting workflow can move
+smoothly from descriptive to inferential without juggling different
+APIs. This article focuses on that shared logic; the function-specific
+articles cover the methodological options in depth.
 
 ## Choose the right function
 
@@ -59,28 +59,28 @@ Use the function that matches the unit you want to report:
 | [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md) (experimental) | A “check all that apply” question, one row per item | `select` (the items), `by` | Chi-squared or Fisher’s exact test per item with a Holm adjustment, a global test that allows for several answers per respondent |
 | [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md) (experimental) | Several items rated on one scale, one row per item and one column per level | `select` (the items), `by` | Row percentages and their base, a summary column of the top of the scale, a chi-squared or Fisher’s exact test per item with a Holm adjustment |
 | [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md), [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md) | The same descriptive tables from a [`survey::svydesign`](https://rdrr.io/pkg/survey/man/svydesign.html) (stratified, clustered, replicate-weight samples) | design-first: `design`, then `select`, `by` | Design-based SE and CI, design df, Rao–Scott and design *t*/*F* tests, design effects, observed and weighted counts |
-| [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md) | One or several fitted models — 48 classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) / [`glm()`](https://rdrr.io/r/stats/glm.html) to mixed, ordinal, survival and Bayesian engines (see [*Supported models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md)) | Fit-first: pass the model object(s) directly, no `select` / `by` | APA-aligned coefficient table with `B`, `β`, `95% CI`, `p`, AME, robust variance, side-by-side and hierarchical layouts |
+| [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md) | One or several fitted models of 48 classes, from [`lm()`](https://rdrr.io/r/stats/lm.html) / [`glm()`](https://rdrr.io/r/stats/glm.html) to mixed, ordinal, survival and Bayesian engines (see [*Supported models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-models.md)) | Fit-first: pass the model object(s) directly, no `select` / `by` | APA-aligned coefficient table with `B`, `β`, `95% CI`, `p`, AME, robust variance, side-by-side and hierarchical layouts |
 
 In practice, follow the APA sequence:
 
 - start with
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
-  for smoking, education, or activity — APA Table 1 categorical
-  descriptors;
+  for smoking, education, or activity (APA Table 1 categorical
+  descriptors);
 - use
   [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
-  for BMI, well-being, or income — Table 1 continuous descriptors and
-  Table 2 unadjusted group comparisons;
+  for BMI, well-being, or income (Table 1 continuous descriptors and
+  Table 2 unadjusted group comparisons);
 - transpose to
   [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md)
   when the question is about *one* outcome and many groupings rather
-  than many outcomes and one grouping – a well-being score described by
+  than many outcomes and one grouping: a well-being score described by
   sex, by education and by region, block after block;
 - move to
   [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md)
   /
   [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
-  when the data are a survey design rather than a plain sample – the
+  when the data are a survey design rather than a plain sample: the
   numbers then come from the survey package, with the design’s SEs,
   degrees of freedom and tests;
 - switch to
@@ -89,17 +89,16 @@ In practice, follow the APA sequence:
   covariate adjustment;
 - finish with
   [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-  once the substantive model is fitted — APA Table 3 with all
-  predictors, factor groupings, reference rows, and (optionally)
-  standardized coefficients, marginal effects, or nested model
-  comparisons.
+  once the substantive model is fitted: APA Table 3 with all predictors,
+  factor groupings, reference rows, and (optionally) standardized
+  coefficients, marginal effects, or nested model comparisons.
 
-The descriptive functions share one selection grammar — on a data frame,
+The descriptive functions share one selection grammar, on a data frame
 or on a
 [`survey::svydesign`](https://rdrr.io/pkg/survey/man/svydesign.html) for
 the `_svy` twins;
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-is **fit-first** — you build the model the usual R way
+is **fit-first**: you build the model the usual R way
 ([`lm()`](https://rdrr.io/r/stats/lm.html),
 [`glm()`](https://rdrr.io/r/stats/glm.html), or any other supported
 engine) and hand the object in. All of them share the post-construction
@@ -233,13 +232,13 @@ table_continuous_lm(
 ```
 
 Two words on the weighted example. `weights` supplies **case weights**,
-passed to `lm(weights = )` — appropriate for weighted article tables,
-but not a substitute for a full complex-survey design (strata, clusters,
-calibration), which is the `survey` package’s domain. And because
-`sochealth$weight` holds calibrated sampling weights, the example pairs
-them with a heteroskedasticity-robust variance (`vcov = "HC3"`): the
-default `"classical"` WLS variance would treat the weights as precision
-weights, which sampling weights are not.
+passed to `lm(weights = )`. They are appropriate for weighted article
+tables, but not a substitute for a full complex-survey design (strata,
+clusters, calibration), which is the `survey` package’s domain. And
+because `sochealth$weight` holds calibrated sampling weights, the
+example pairs them with a heteroskedasticity-robust variance
+(`vcov = "HC3"`): the default `"classical"` WLS variance would treat the
+weights as precision weights, which sampling weights are not.
 
 The same argument pattern is used in all three cases:
 
@@ -296,10 +295,10 @@ table_regression(
 #> Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.
 ```
 
-This split is intentional. The descriptive functions report the *data* —
+This split is intentional. The descriptive functions report the *data*:
 `select` and `by` describe what you want to see.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
-reports the *model* — the model formula has already declared which
+reports the *model*: the model formula has already declared which
 predictors, interactions, polynomials, transformations, splines, and
 contrasts to report, so passing those again through `select` / `by`
 would duplicate the model object’s information and risk diverging from
@@ -686,7 +685,7 @@ table_regression(
 ```
 
 Average marginal effects (`ame`) are useful next to the odds ratio
-because they report each predictor’s effect on the probability scale —
+because they report each predictor’s effect on the probability scale,
 the quantity most reviewers want to interpret directly. For a factor it
 is a difference in probability; for a continuous predictor such as `age`
 it is the average slope, as the note says, and `ame_type = "unit"`
@@ -699,8 +698,8 @@ non-linear links or interactions, which is why
 warns if you request `ame` alongside `p` without also requesting
 `ame_p`.
 
-For the epidemiological variant of Table 2 — a univariable screen of
-every candidate predictor set against the multivariable model —
+For the epidemiological variant of Table 2 (a univariable screen of
+every candidate predictor set against the multivariable model),
 [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
 builds the whole two-part layout in one call; see the *Univariable
 screening* section of [*Publication-ready regression
@@ -779,7 +778,7 @@ Everything above uses spicy’s defaults: two decimals, APA-style *p*
 values (leading zero dropped, `< .001` floor), confidence intervals in
 brackets. Those defaults are one house style among several.
 [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-names the others — each rule sourced from the journal’s published author
+names the others, each rule sourced from the journal’s published author
 guidelines:
 
 ``` r
@@ -810,8 +809,8 @@ the φ of the header, which the APA default leaves undefined.
 overall N; `spicy_style(sample_size = )` sets that place for any style.
 
 Two properties make styles safe to adopt. A style only moves *display*
-defaults — decimals, *p* notation, interval punctuation, the word that
-opens the note — never the statistics underneath; and an argument you
+defaults (decimals, *p* notation, interval punctuation, the word that
+opens the note), never the statistics underneath; and an argument you
 set explicitly always wins over it, so `style = "jama"` with
 `p_digits = 3` keeps your three decimals. The style travels with the
 table: the same call rendered to Word, Excel, or HTML follows it, and
@@ -822,8 +821,9 @@ lists every style and every rule with the sentence it comes from.
 ## Table language
 
 A style is what a journal asks for. A language is what your reader
-reads. `options(spicy.language = "fr")` prints the table in French —
-headers, row labels, titles and table notes, and the numbers with them:
+reads. `options(spicy.language = "fr")` prints the table in French
+(headers, row labels, titles and table notes, and the numbers with
+them):
 
 ``` r
 
@@ -857,7 +857,7 @@ setup chunk.
 
 A journal style composes with the language rather than replacing it. A
 theme encodes only what its own author guidelines state, so whatever it
-leaves open the language still fills — JAMA fixes no decimal mark, and a
+leaves open the language still fills. JAMA fixes no decimal mark, and a
 French JAMA table keeps the comma:
 
 ``` r
@@ -876,7 +876,7 @@ table_continuous(sochealth, select = bmi, by = sex, style = "jama")
 #> N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch.
 ```
 
-Where the two do meet, the theme wins — you asked for it by name. JAMA’s
+Where the two do meet, the theme wins: you asked for it by name. JAMA’s
 own rule drops the leading zero of a *p* value, so the table above
 writes `,02` rather than `0,02`; `style = "lancet"` keeps the journal’s
 midline decimal point instead of the comma. To keep a theme’s other
@@ -884,7 +884,7 @@ rules and restore the zero, compose the variant:
 `style = spicy_style("jama", p_style = "standard")`.
 
 An argument you type wins over both, which is the escape hatch for a
-bilingual table — French words, decimal point. It moves only the mark:
+bilingual table: French words, decimal point. It moves only the mark:
 the *p* value keeps its French leading zero (`0.018`), since the
 leading-zero rule is a style lever, not an argument:
 
@@ -903,8 +903,8 @@ table_continuous(sochealth, select = bmi, by = sex, decimal_mark = ".")
 #> Note. N = 1200 : Female (n = 620), Male (n = 580). Valeurs manquantes retirées : 12 pour bmi. Valeur p : test t de Welch. IC = intervalle de confiance de la moyenne ; LI = limite inférieure ; LS = limite supérieure.
 ```
 
-When one word has to change and a language does not — a questionnaire
-where a missing category means a refusal, not an absent value —
+When one word has to change and a language does not (a questionnaire
+where a missing category means a refusal, not an absent value),
 `options(spicy.labels = )` overrides labels one at a time, on top of
 whatever language is in force:
 
@@ -932,7 +932,7 @@ key with the text it currently resolves to.
 
 Two things a language deliberately does not move. The column names of
 the exported frames are a contract your code indexes into, so
-`out[["Yes %"]]` resolves whatever the language — spicy translates its
+`out[["Yes %"]]` resolves whatever the language: spicy translates its
 own vocabulary, never your data. And errors and warnings stay in
 English, because they are read by developers and quoted in bug reports.
 
@@ -946,7 +946,7 @@ selects that column, build its name from
 
 ## Citing table values in the text
 
-The number a sentence quotes should be the number the table prints —
+The number a sentence quotes should be the number the table prints:
 retyping it is how a manuscript ends up saying 3.9 where the table says
 3.90, or keeping a *p* value a revision changed.
 [`inline()`](https://amaltawfik.github.io/spicy/reference/inline.md)
@@ -973,12 +973,12 @@ inline(tbl, sex, "Male", "{b} ({ci_label} {ci}; p {p})")
 Two properties carry the guarantee. The text follows the table: under
 `style = "jama"`, `decimal_mark = ","` or a table language, the cited
 string changes with the printed one. And the addressing survives
-relabeling: rows are found by the source variable and level — not by the
-displayed label — so `labels = c(sex = "Administrative sex")` changes
-the table, not your calls. Misaddressing never fails silently: an
-unknown variable, level, or column token errors with the list of
-available choices, and a reference or non-estimable cell refuses with
-its reason instead of pasting a dash into a sentence.
+relabeling: rows are found by the source variable and level, not by the
+displayed label, so `labels = c(sex = "Administrative sex")` changes the
+table, not your calls. Misaddressing never fails silently: an unknown
+variable, level, or column token errors with the list of available
+choices, and a reference or non-estimable cell refuses with its reason
+instead of pasting a dash into a sentence.
 
 ## Post-process the returned table object
 
@@ -1044,7 +1044,7 @@ tab |>
 
 [TABLE]
 
-Categorical table by education {#tinytable_bh9l3i935357dn6bbdn3 .table
+Categorical table by education {#tinytable_yunhcip79ypmzqk6r96e .table
 .tinytable style="width: auto; margin-left: auto; margin-right: auto;"
 quarto-disable-processing="true"}
 

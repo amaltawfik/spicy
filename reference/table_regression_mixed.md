@@ -190,7 +190,9 @@ on fits without random effects.
   (`test_type` `"chibar2"` or `"rlrt"`). The test of the whole block in
   the note is unchanged. Correlation and residual rows are never tested.
   Each random term costs one refit; a refit that fails leaves its row
-  untested, with a `spicy_fallback` warning. For other structures,
+  untested, with a `spicy_fallback` warning. So does a covariance
+  structure other than the unstructured one of `(x | g)`, such as
+  [`diag()`](https://rdrr.io/r/base/diag.html) or `ar1()`. For these,
   [`pbkrtest::PBmodcomp()`](https://rdrr.io/pkg/pbkrtest/man/pb__modcomp.html)
   gives a parametric-bootstrap test of the same pair of fits (Halekoh &
   Højsgaard 2014), to report beside the table.
@@ -441,30 +443,58 @@ its n. `"sigma"`, the R-squared tokens and `"icc"` are refused for
   argument. The latent variance does not depend on the trials of a row:
   a binomial [`cbind()`](https://rdrr.io/r/base/cbind.html) response, or
   proportions with the trials as `weights`, has the ICC of the same
-  model fitted to its expanded 0/1 rows. For `glmmTMB` the ICC is
-  computed for the Gaussian identity family only. A model with random
-  slopes has no ICC: its cell is empty. With several grouping factors
-  there is no single ICC, and the note says so.
+  model fitted to its expanded 0/1 rows. The other families of `glmer`
+  have no ICC, and for `glmmTMB` it is computed for the Gaussian
+  identity family only. Under precision weights (see the R-squared
+  below), the residual variance is the weighted mean of those of the
+  rows. A model with random slopes has no ICC: its cell is empty. With
+  several grouping factors there is no single ICC, and the note says so.
 
 - `"r2_marginal"`, `"r2_conditional"`: the R-squared of Nakagawa &
   Schielzeth (2013), the variance explained by the fixed effects alone
-  and by the fixed and random effects together. Without an offset, the
-  values match
-  [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html).
-  The variance of the fixed effects is that of \\X\beta\\, without the
-  offset, which has no coefficient. With an offset, the mean of a count
-  family comes from the intercept-only model fitted without it, as for
-  the ICC above, and the values can then differ from those of
+  and by the fixed and random effects together. The total is the sum of
+  three variances (Nakagawa, Johnson & Schielzeth 2017):
+
+  - that of the fixed effects, \\X\beta\\, without the offset, which has
+    no coefficient.
+
+  - that of the random effects. With random slopes it is the mean over
+    the observations (Johnson 2014). A term with one level per
+    observation models overdispersion: it counts in the total and not in
+    the explained part.
+
+  - that of the distribution on the scale of the link: the residual
+    variance of a Gaussian, skew-normal or t model, the latent variance
+    of a binomial one, as for the ICC above, 1/4 for a Poisson model
+    with a square-root link, and \\\log(1 + V(y) / E(y)^2)\\ for a count
+    or positive family with a log link, truncated and zero-inflated ones
+    included, at the mean of the intercept-only model fitted without the
+    offset.
+
+  For Gaussian, Bernoulli, Poisson, negative binomial (`nbinom2`) and
+  Gamma models with random intercepts, without weights or an offset, the
+  values are those of
   [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html).
   A binomial model is measured on its trials, as the pseudo-\\R^2\\ of a
   [`glm()`](https://rdrr.io/r/stats/glm.html): a
   [`cbind()`](https://rdrr.io/r/base/cbind.html) response, proportions
   with the trials as `weights`, and weighted 0/1 rows give the values of
-  the expanded 0/1 rows, with the latent variance \\\pi^2/3\\ of the
-  logit whatever the number of trials (Nakagawa, Johnson & Schielzeth
-  2017, Table 2), where
-  [`performance::r2_nakagawa()`](https://easystats.github.io/performance/reference/r2_nakagawa.html)
-  divides it by the mean number of trials. Empty for `gls`.
+  the expanded 0/1 rows. With other prior weights, the variances of the
+  fixed and random effects are taken over the weighted rows. In
+  `glmmTMB()` and a Poisson
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html), a weight is a
+  number of rows. In [`lmer()`](https://rdrr.io/pkg/lme4/man/lmer.html),
+  as in an `lme()` with a variance function, it is a precision: the
+  residual variance is the weighted mean of those of the rows,
+  \\\sigma^2_e / \bar{w}\\, so that the scale of the weights changes
+  neither the R-squared nor the ICC. Empty where the distribution has no
+  established variance on the scale of the link: the beta, ordered beta,
+  beta-binomial, Conway-Maxwell binomial, zero-inflated binomial and
+  inverse Gaussian families, a Gaussian family with another link than
+  the identity, a Gamma with another link than the log. Empty too for
+  `gls`, for a dispersion that depends on covariates, and for a weighted
+  [`glmer()`](https://rdrr.io/pkg/lme4/man/glmer.html) of a family with
+  a scale.
 
 - `"theta"`, `"delta"`, `"phi"`: the dispersion of a negative-binomial
   family or the precision of a beta family, a row of the default table
@@ -539,6 +569,10 @@ Halekoh, U. & Højsgaard, S. (2014). A Kenward-Roger approximation and
 parametric bootstrap methods for tests in linear mixed models: The R
 package pbkrtest. *Journal of Statistical Software*, 59(9).
 [doi:10.18637/jss.v059.i09](https://doi.org/10.18637/jss.v059.i09)
+
+Johnson, P.C.D. (2014). Extension of Nakagawa & Schielzeth's R2GLMM to
+random slopes models. *Methods in Ecology and Evolution*, 5(9), 944-946.
+[doi:10.1111/2041-210X.12225](https://doi.org/10.1111/2041-210X.12225)
 
 Liang, K.-Y. & Zeger, S.L. (1986). Longitudinal data analysis using
 generalized linear models. *Biometrika*, 73(1), 13-22.

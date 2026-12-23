@@ -168,14 +168,14 @@ and <code>cph</code>, <a href="table-regression-survey.html"><em>Regression tabl
 designs</em></a> for <code>svyglm</code>, <code>svyolr</code> and
 <code>svycoxph</code>, and <a href="table-regression-bayesian.html"><em>Bayesian regression
 tables</em></a> for Bayesian fits (<code>rstanarm</code>,
-<code>brms</code>). The mechanics covered here — confidence levels,
+<code>brms</code>). The mechanics covered here (confidence levels,
 multi-model and nested layouts, p-value adjustment, coefficient
-filtering, output formats, and the broom methods — apply across every
+filtering, output formats, and the broom methods) apply across every
 supported class; variance-estimator availability varies by family, and
-the complete map — every supported class with its estimands, variance
-estimators and fit statistics — is <a href="table-regression-supported-models.html"><em>Supported
-models</em></a>. One decision cuts across all of them — how to code,
-test, and present categorical <em>predictors</em> — and has its own
+the complete map (every supported class with its estimands, variance
+estimators and fit statistics) is <a href="table-regression-supported-models.html"><em>Supported
+models</em></a>. One decision cuts across all of them (how to code,
+test, and present categorical <em>predictors</em>) and has its own
 article: <a href="categorical-predictors.html"><em>Categorical
 predictors</em></a>.</p>
 <div class="section level2">
@@ -215,22 +215,23 @@ statistic columns, so the substantive comparison is visible in a single
 glance (NEJM / BMJ clinical convention).</li>
 <li>The <code>95% CI</code> column reports a symmetric Wald interval at
 the level set by <code>ci_level</code> (default 0.95). The CI header
-tracks the chosen level — switching to <code>ci_level = 0.99</code>
+tracks the chosen level: switching to <code>ci_level = 0.99</code>
 re-labels the column accordingly.</li>
 <li>The footer line names the variance estimator in plain English so the
 reader can find the inferential regime without leaving the table. The
 estimator switches with <code>vcov</code> (covered in <em>Robust
 variance</em> below).</li>
 <li>Read substantively, one sentence per coefficient, from the exact
-numbers shown: <code>Male</code> — B = 3.86, 95% CI [2.08, 5.63], p &lt;
-.001 — holding age and smoking constant, men score on average 3.9 points
-higher than women on the 0–100 WHO-5 wellbeing index. <code>age</code> —
-B = 0.05, 95% CI [-0.01, 0.11], p = .130 — the interval spans effects
-from slightly negative to about a tenth of a point per year, so the data
-do not establish an adjusted age gradient.</li>
+numbers shown. For <code>Male</code> (B = 3.86, 95% CI [2.08, 5.63], p
+&lt; .001), holding age and smoking constant, men score on average 3.9
+points higher than women on the 0–100 WHO-5 wellbeing index. For
+<code>age</code> (B = 0.05, 95% CI [-0.01, 0.11], p = .130), the
+interval spans effects from slightly negative to about a tenth of a
+point per year, so the data do not establish an adjusted age
+gradient.</li>
 </ul>
-<p>One argument re-typesets the same table for another journal — here
-NEJM’s statistical-reporting rules: leading zero kept, two decimals
+<p>One argument re-typesets the same table for another journal, here
+with NEJM’s statistical-reporting rules: leading zero kept, two decimals
 above 0.01, floor <code>&lt;0.001</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, style <span class="op">=</span> <span class="st">"nejm"</span><span class="op">)</span></span>
@@ -252,8 +253,8 @@ above 0.01, floor <code>&lt;0.001</code>:</p>
 <span><span class="co">#&gt;  Adj. R²         <span style="color: #9E9E9E;">│</span>    0.02                               </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 25. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
-<p>The complete tour of the named styles — what each journal specifies,
-with the guideline sentence behind every rule — is in the <em>House
+<p>The complete tour of the named styles (what each journal specifies,
+with the guideline sentence behind every rule) is in the <em>House
 styles</em> section of <a href="summary-tables-reporting.html"><em>Summary tables for
 reporting</em></a>.</p>
 </div>
@@ -268,20 +269,20 @@ p. 219) reports <code>B</code> and <code>β</code> side by side, so the
 unstandardized effect (natural units, interpretable) stays alongside the
 standardized effect (comparable across predictors).</p>
 <p><code>standardized</code> selects the method. Four apply to linear
-models — a fifth, glm-specific <code>"pseudo"</code>, is covered in the
-<em>Generalized linear models</em> section — and the choice is
+models (a fifth, glm-specific <code>"pseudo"</code>, is covered in the
+<em>Generalized linear models</em> section), and the choice is
 consequential and well-documented (Cohen, Cohen, West, and Aiken 2003
 §8.2.5, p. 316; Gelman 2008). The methods differ most visibly in how
 they treat factor dummies:</p>
 <ul>
 <li>
-<code>"refit"</code> — refit the model on the z-scored outcome and
+<code>"refit"</code>: refit the model on the z-scored outcome and
 z-scored <em>numeric</em> predictors; factors stay factors, so their
 dummies keep the 0/1 scale (the Cohen et al. 2003 convention, matching
 the <code>effectsize</code> package). A dummy’s <code>β</code> is its
 group contrast in <code>SD(Y)</code> units.</li>
 <li>
-<code>"posthoc"</code> — the same estimand as <code>"refit"</code>,
+<code>"posthoc"</code>: the same estimand as <code>"refit"</code>,
 obtained by algebraic rescaling of the original fit:
 <code>β = B × SD(X) / SD(Y)</code> for numeric predictors,
 <code>β = B / SD(Y)</code> for factor dummies (which stay on 0/1).
@@ -290,8 +291,8 @@ Gaussian models; preferred when refitting is expensive or when
 <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> was wrapped in a pipeline that resists
 re-execution.</li>
 <li>
-<code>"basic"</code> — algebraic, but <em>every</em> design column
-is scaled by its column SD, factor dummies included:
+<code>"basic"</code>: algebraic, but <em>every</em> design column is
+scaled by its column SD, factor dummies included:
 <code>β = B × SD(column) / SD(Y)</code>. This is the Beta definition of
 SPSS <code>REGRESSION</code> and Stata <code>regress, beta</code>
 (spicy’s oracle tests pin it against PSPP): reach for it when you need
@@ -299,7 +300,7 @@ numbers that reproduce those packages, at the price of a dummy
 <code>β</code> that depends on the level’s base rate through
 <code>SD(dummy)</code>.</li>
 <li>
-<code>"smart"</code> — Gelman’s (2008) input scaling: numeric
+<code>"smart"</code>: Gelman’s (2008) input scaling, with numeric
 predictors divided by <code>2 × SD(X)</code>; binary predictors and
 factor dummies kept on their 0/1 scale. The resulting <code>β</code> is
 the change in <code>Y</code>, in <code>SD(Y)</code> units, for a
@@ -337,7 +338,7 @@ token is auto-injected into <code>show_columns</code> immediately after
 being male predicts a 0.25-SD higher wellbeing score, the largest
 standardized effect in the model, while a one-SD increase in age
 predicts a change of only 0.04 SD. The raw <code>B</code> column could
-not support that ranking — 3.86 versus 0.05 compares a factor contrast
+not support that ranking: 3.86 versus 0.05 compares a factor contrast
 with a per-year slope, two different units.</p>
 <p><strong>Caveat: standardized coefficients with interactions or
 transformed terms.</strong> When the model contains a product term, an
@@ -354,7 +355,7 @@ table.</p>
 <h2 id="per-coefficient-effect-sizes">Per-coefficient effect sizes<a class="anchor" aria-label="anchor" href="#per-coefficient-effect-sizes"></a>
 </h2>
 <p>For each predictor, you can request a partial effect-size column.
-Three measures are available — Cohen’s <code>f²</code>
+Three measures are available: Cohen’s <code>f²</code>
 (<code>partial_f2</code>), Pearson’s partial <code>η²</code>
 (<code>partial_eta2</code>), and the Olejnik–Algina bias-corrected
 partial <code>ω²</code> (<code>partial_omega2</code>). Each carries a
@@ -369,10 +370,10 @@ the term’s degrees of freedom, then the residual degrees of freedom of
 the model.</p>
 <p><code>sochealth$education</code> is stored as an ordered factor,
 which R codes with polynomial contrasts (<code>.L</code> = linear,
-<code>.Q</code> = quadratic) — trend components across the ordered
-levels, not per-level effects against a reference. For a coefficient
-table read level-against-reference, convert it to a plain factor; we
-reuse this copy throughout the article:</p>
+<code>.Q</code> = quadratic), that is, trend components across the
+ordered levels, not per-level effects against a reference. For a
+coefficient table read level-against-reference, convert it to a plain
+factor; we reuse this copy throughout the article:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sh</span> <span class="op">&lt;-</span> <span class="va">sochealth</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>education <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">education</span>, ordered <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">)</span></span>
@@ -425,9 +426,9 @@ reuse this copy throughout the article:</p>
 <li>The partial F-test is a Type-II test (marginality-respecting,
 contrast-invariant; Fox 2016; Fox and Weisberg 2019): the focal term is
 tested by comparing the two nested models that both exclude every
-higher-order term containing it — <code>A</code> in
+higher-order term containing it (<code>A</code> in
 <code>y ~ A * B</code> is <code>SS(A | B)</code>, with <code>A:B</code>
-left out of both sides — over the full model’s mean squared error. This
+left out of both sides) over the full model’s mean squared error. This
 matches <code>car::Anova(type = 2)</code>. For additive models it
 reduces to the classic “each term after all the others” partial F, and
 the result does not depend on the factor coding (treatment, sum,
@@ -444,8 +445,8 @@ F-distribution at the lower and upper confidence levels (Steiger 2004,
 pp. 167–168), anchored at the bias-corrected <code>F</code> implied by
 <code>ω²</code> rather than at the observed <code>F</code>. Population
 partial <code>η²</code> and partial <code>ω²</code> are the same
-quantity — <code>ω²</code> is simply the less-biased small-sample
-estimator — so both columns share that single interval, and it always
+quantity (<code>ω²</code> is simply the less-biased small-sample
+estimator), so both columns share that single interval, and it always
 brackets the bias-corrected point estimate, even when the lower bound
 clips at zero (common for near-null terms). Expect small differences
 from the <code>effectsize</code> package on <em>both</em> columns: it
@@ -461,24 +462,24 @@ row leaves the effect-size cells blank.</li>
 <h2 id="average-marginal-effects-ame">Average marginal effects (AME)<a class="anchor" aria-label="anchor" href="#average-marginal-effects-ame"></a>
 </h2>
 <p>The <code>B</code> coefficient is the model’s <em>structural</em>
-effect — the change in the linear predictor <code>Xβ</code> for a
+effect: the change in the linear predictor <code>Xβ</code> for a
 one-unit change in <code>x</code>, holding the other predictors
 constant. The <strong>average marginal effect (AME)</strong> is the
 <em>observable</em> effect on the response. For a numeric predictor it
 is, by default, the average partial derivative <code>dE[Y|X] / dx</code>
 over the sample; for a factor level it is the average <strong>discrete
-change</strong> — the difference in predicted response between that
-level and the reference, averaged over the sample (Long and Freese 2014
-§6.2 distinguish the two). For a purely linear-additive
-<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> both coincide with <code>B</code>. For models with
-interactions or transformed terms, and for any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> with a
-non-identity link, the AME is the quantity the substantive reader
-actually needs. The <em>average</em> in the name is load-bearing: the
-effect is computed for every observation and then averaged over the
-sample, not evaluated once at the covariate means — the marginal effect
-at the mean (MEM), a point at which no actual observation may sit. The
-two generally differ in nonlinear models; Long and Freese (2014, §6.2.3)
-discuss the choice in detail.</p>
+change</strong>, the difference in predicted response between that level
+and the reference, averaged over the sample (Long and Freese 2014 §6.2
+distinguish the two). For a purely linear-additive <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>
+both coincide with <code>B</code>. For models with interactions or
+transformed terms, and for any <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> with a non-identity
+link, the AME is the quantity the substantive reader actually needs. The
+<em>average</em> in the name is load-bearing: the effect is computed for
+every observation and then averaged over the sample, not evaluated once
+at the covariate means (the marginal effect at the mean, MEM), a point
+at which no actual observation may sit. The two generally differ in
+nonlinear models; Long and Freese (2014, §6.2.3) discuss the choice in
+detail.</p>
 <p>Add <code>"ame"</code> to <code>show_columns</code> for the point
 estimate. Companion tokens display the SE, CI, and p-value:
 <code>"ame_se"</code>, <code>"ame_ci"</code>, <code>"ame_p"</code>. The
@@ -514,7 +515,7 @@ shortcut <code>"all_ame"</code> expands to the full set.</p>
 <code>β</code>) coefficient, never to the AME. Use <code>"ame_p"</code>
 for the AME-specific p-value.</li>
 <li>Placing <code>"ame"</code> after <code>"p"</code> keeps the
-attribution of each p-value unambiguous — the B-block
+attribution of each p-value unambiguous: the B-block
 (<code>B / SE / p</code>) is closed before the AME-block opens.</li>
 <li>For non-linear models the AME is reported on the <strong>response
 scale</strong>, not the link scale. The <em>Generalized linear
@@ -582,7 +583,7 @@ options</em>):</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Model 1: rows with missing values removed: 25. Model 2: rows with missing values removed: 37. Std. errors: classical (OLS).</span></span></span></code></pre></div>
 <p>When all models share the same DV, the DV appears in the title. Use a
-named list — e.g. <code>list(Crude = m1, Adjusted = m2)</code> — to set
+named list (e.g. <code>list(Crude = m1, Adjusted = m2)</code>) to set
 the spanner labels explicitly; pass <code>model_labels = c(...)</code>
 to override the names from the list. Labels given to every model head
 the columns as typed, in place of the names of different DVs;
@@ -702,13 +703,13 @@ with <code>outcome_labels = FALSE</code>.</p>
 <h2 id="univariable-screening">Univariable screening<a class="anchor" aria-label="anchor" href="#univariable-screening"></a>
 </h2>
 <p>Epidemiological reporting often starts one step <em>before</em> the
-side-by-side table: a <strong>univariable screen</strong> — one simple
-regression per candidate predictor — set against the multivariable
-model, the classic “Table 2” of clinical and epidemiological journals
-(the layout of <code>gtsummary::tbl_uvregression()</code> and the
+side-by-side table: a <strong>univariable screen</strong> (one simple
+regression per candidate predictor) set against the multivariable model,
+the classic “Table 2” of clinical and epidemiological journals (the
+layout of <code>gtsummary::tbl_uvregression()</code> and the
 EpiRHandbook workflow). <code><a href="../reference/table_regression_uv.html">table_regression_uv()</a></code> builds that
 entire layout in one call: pass the data, the outcome, and the candidate
-predictors — reusing <code>sh</code>, the
+predictors. The example reuses <code>sh</code>, the
 unordered-<code>education</code> copy of <code>sochealth</code>
 introduced in <em>Per-coefficient effect sizes</em>:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -755,20 +756,19 @@ introduced in <em>Per-coefficient effect sizes</em>:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Coefficients exponentiated and displayed as OR; CI bounds exponentiated. Multivariable: rows with missing values removed: 25. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Reading it: each <em>Univariable</em> row is its own simple logistic
-regression — the <code>n</code> column is per predictor, because
-listwise deletion can differ across candidates — while the
-<em>Multivariable</em> column group is the single joint model on the
-same candidates (<code>multivariable = FALSE</code> drops it,
+regression (the <code>n</code> column is per predictor, because listwise
+deletion can differ across candidates), while the <em>Multivariable</em>
+column group is the single joint model on the same candidates
+(<code>multivariable = FALSE</code> drops it,
 <code>complete_cases = TRUE</code> aligns every fit on the common
 complete cases). Comparing the two columns per row is the point of the
 layout: an association that survives adjustment reads differently from
 one that collapses. The multivariable <code>n</code> appears once, as a
-fit statistic — it belongs to the joint model, not to any predictor. A
+fit statistic: it belongs to the joint model, not to any predictor. A
 <code>p_adjust</code> argument treats the screen as one family of tests.
 For a time-to-event screen the same call takes
-<code>method = "coxph"</code> with a <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv()</a></code> outcome — see
-<a href="table-regression-survival.html"><em>Survival regression
-tables</em></a>.</p>
+<code>method = "coxph"</code> with a <code><a href="https://rdrr.io/pkg/survival/man/Surv.html" class="external-link">Surv()</a></code> outcome (see <a href="table-regression-survival.html"><em>Survival regression
+tables</em></a>).</p>
 </div>
 <div class="section level2">
 <h2 id="one-exposure-several-outcomes">One exposure, several outcomes<a class="anchor" aria-label="anchor" href="#one-exposure-several-outcomes"></a>
@@ -843,7 +843,7 @@ previous model to compare to).</p>
 the same analytic sample: identical <code>nobs</code> and an identical
 response variable. R’s listwise deletion otherwise produces different
 <code>n</code> per model as soon as a predictor introduced by M2 or M3
-has missing values that M1 did not see — a silent bias on the change
+has missing values that M1 did not see, a silent bias on the change
 statistics. We restrict to complete cases on the union of predictors up
 front:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
@@ -904,7 +904,7 @@ front:</p>
 <code>2.28 (1, 1159)</code> for an F on 1 and 1159 df (the added term
 and the residual df of the larger model), as Stata prints F(1, 1159).
 Adding <code>smoking</code> in Model 2 does not improve fit over the age
-+ sex baseline (ΔR² = +0.00, F-change = 2.28, p = .132) — with a single
++ sex baseline (ΔR² = +0.00, F-change = 2.28, p = .132). With a single
 added term, this test is equivalent to the test on the
 <code>smoking</code> coefficient itself (p = .132 in the Model 2
 column). Adding <code>bmi</code> in Model 3 does (ΔR² = +0.02, F-change
@@ -922,10 +922,10 @@ reports for gaussian, Gamma, inverse Gaussian, Tweedie and quasi
 families),
 <code>c("aic_change", "bic_change", "lrt_change", "p_change")</code> for
 mixed-effects fits (<code>lmer</code> / <code>glmer</code> /
-<code>glmmTMB</code> / <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> — Pinheiro &amp; Bates
-2000 §2.4.1). Customize via <code>show_fit_stats</code>; the order of
-tokens controls the order of the rows. Other change tokens are
-available: <code>"adj_r2_change"</code>, <code>"f2_change"</code>,
+<code>glmmTMB</code> / <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>; Pinheiro &amp; Bates 2000
+§2.4.1). Customize via <code>show_fit_stats</code>; the order of tokens
+controls the order of the rows. Other change tokens are available:
+<code>"adj_r2_change"</code>, <code>"f2_change"</code>,
 <code>"deviance_change"</code>, <code>"aic_change"</code> /
 <code>"aicc_change"</code> / <code>"bic_change"</code>.
 Variance-explained change tokens (Δr², Δf²) are undefined for
@@ -1092,18 +1092,18 @@ students within schools, observations within regions),
 supplied through <code>cluster</code>. Three forms are accepted:</p>
 <ul>
 <li>
-<strong>Formula</strong> — <code>cluster = ~region</code>. The
+<strong>Formula</strong>: <code>cluster = ~region</code>. The
 variables are looked up in <code>model.frame(fit)</code> first, then in
 the model’s original <code>data</code> argument. Recommended:
 independent of the dataset’s name. Two variables give the clusters of
 their cells (<code>cluster = ~region:year</code>), not a two-way
 variance.</li>
 <li>
-<strong>String</strong> — <code>cluster = "region"</code>. Single
+<strong>String</strong>: <code>cluster = "region"</code>. Single
 column name resolved the same way. Convenient but cannot express
 interactions.</li>
 <li>
-<strong>Vector</strong> — <code>cluster = df$region</code>. Atomic
+<strong>Vector</strong>: <code>cluster = df$region</code>. Atomic
 vector with one value per row the model used. When the model dropped
 rows with missing values, a vector with one value per row of its data is
 matched to the rows it kept. Use this when the cluster key is derived on
@@ -1111,7 +1111,7 @@ the fly (<code>cluster = interaction(df$region, df$year)</code>) or
 pulled from a different dataset with matching row order.</li>
 </ul>
 <p>Bare unquoted names (<code>cluster = region</code>) are
-<strong>not</strong> accepted — they would require non-standard
+<strong>not</strong> accepted: they would require non-standard
 evaluation that breaks under programmatic use (function wrapping, loops,
 dynamic column choice).</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
@@ -1215,16 +1215,16 @@ that family-wise procedures were designed for. The default
 <ol style="list-style-type: decimal">
 <li>
 <strong>Mass screening</strong> with many candidate predictors and
-no prior hypothesis — typically <code>"BH"</code> (Benjamini–Hochberg,
+no prior hypothesis: typically <code>"BH"</code> (Benjamini–Hochberg,
 false discovery rate).</li>
 <li>
-<strong>Pre-registered multi-endpoint confirmatory designs</strong>
-— typically <code>"holm"</code> (Holm’s step-down, strong family-wise
+<strong>Pre-registered multi-endpoint confirmatory designs</strong>:
+typically <code>"holm"</code> (Holm’s step-down, strong family-wise
 error rate control).</li>
 <li>
 <strong>When a reviewer, an editor, or a statistical analysis plan
-explicitly requests it</strong> — apply the requested method and
-document it in the footer.</li>
+explicitly requests it</strong>: apply the requested method and document
+it in the footer.</li>
 </ol>
 <p>The argument follows the same <em>transparency over rejection</em>
 rule as <code>standardized</code>: the method is available, the choice
@@ -1236,7 +1236,7 @@ to the reader.</p>
 </h2>
 <p><code>keep</code> and <code>drop</code> accept regular expressions
 matched against coefficient names (as returned by
-<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">stats::coef()</a></code>). They are mutually exclusive — use
+<code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">stats::coef()</a></code>). They are mutually exclusive: use
 <code>keep</code> to retain the focal predictors, or <code>drop</code>
 to hide a few control variables. Multiple patterns combine with logical
 OR. The intercept is not filtered: <code>show_intercept</code> decides
@@ -1283,7 +1283,7 @@ whether it shows.</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 37. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
 <p>Together with <code>p_adjust</code>, this is the article-ready
 workflow: adjust on the full model, display only the rows the reader
-cares about —
+cares about, as in
 <code>table_regression(fit, p_adjust = "BH", keep = "^treatment")</code>.</p>
 </div>
 <div class="section level2">
@@ -1392,12 +1392,12 @@ inverse Gaussian and Tweedie families the deviance R²
 (<code>r2_deviance</code>).</p>
 <p>We illustrate with a logistic regression of <code>smoking</code> on
 <code>sex</code>, <code>age</code>, and <code>education</code> from
-<code>sochealth</code>, reusing <code>sh</code> — the copy of
+<code>sochealth</code>, reusing <code>sh</code> (the copy of
 <code>sochealth</code> with <code>education</code> as a plain
-(unordered) factor, introduced in <em>Per-coefficient effect sizes</em>
-— so contrasts are dummy-coded, one row per level. The model mixes a
-binary factor (<code>sex</code>), a numeric predictor
-(<code>age</code>), and a 3-level factor (<code>education</code>) —
+(unordered) factor, introduced in <em>Per-coefficient effect
+sizes</em>), so contrasts are dummy-coded, one row per level. The model
+mixes a binary factor (<code>sex</code>), a numeric predictor
+(<code>age</code>), and a 3-level factor (<code>education</code>),
 enough to exercise every glm-specific feature below.</p>
 <div class="sourceCode" id="cb24"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span>,</span>
@@ -1455,19 +1455,19 @@ and link: <code>OR</code> for <code>binomial(logit)</code>,
 <code>binomial(cloglog)</code>, <code>RR</code> for
 <code>binomial(log)</code>, <code>MR</code> for <code>Gamma(log)</code>,
 and the generic <code>exp(B)</code> for other log-link families (a
-genuine ratio of means). Links whose exponential is <em>not</em> a ratio
-— probit, cauchit, inverse (the <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma()</a></code> default), among
-others — are refused with a clear error rather than silently mislabeled;
-report response-scale effects for those models via the AME column
-instead. The standard error follows the delta-method approximation
-<code>SE_OR = OR × SE_log-odds</code> (the Stata <code>logit, or</code>
-convention). The test statistic and the p-value stay on the link scale,
-where <code>B = 0</code> and <code>OR = 1</code> are the same hypothesis
-and the Wald approximation is most accurate, so they match the
-unexponentiated table verbatim. (Wald tests are not invariant to
-reparameterization — a z rebuilt from <code>SE_OR</code> would give a
-different statistic and p-value, which is why the link-scale test is
-kept; Long &amp; Freese 2014 §7.3.2, p. 323.):</p>
+genuine ratio of means). Links whose exponential is <em>not</em> a
+ratio, among them probit, cauchit and inverse (the <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma()</a></code>
+default), are refused with a clear error rather than silently
+mislabeled; report response-scale effects for those models via the AME
+column instead. The standard error follows the delta-method
+approximation <code>SE_OR = OR × SE_log-odds</code> (the Stata
+<code>logit, or</code> convention). The test statistic and the p-value
+stay on the link scale, where <code>B = 0</code> and <code>OR = 1</code>
+are the same hypothesis and the Wald approximation is most accurate, so
+they match the unexponentiated table verbatim. (Wald tests are not
+invariant to reparameterization: a z rebuilt from <code>SE_OR</code>
+would give a different statistic and p-value, which is why the
+link-scale test is kept; Long &amp; Freese 2014 §7.3.2, p. 323.):</p>
 <div class="sourceCode" id="cb25"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
@@ -1492,7 +1492,7 @@ kept; Long &amp; Freese 2014 §7.3.2, p. 323.):</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression. Coefficients exponentiated and displayed as OR; SE on the OR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline odds. Rows with missing values removed: 25. Std. errors: classical (Fisher information). CI = confidence interval; AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Read exponentiated rows with the factor-change template (Long and
 Freese 2014 §6.1.1): for <code>Tertiary</code>, OR = 0.40, 95% CI [0.27,
-0.59] — holding sex and age constant, the odds of smoking for a
+0.59]. Holding sex and age constant, the odds of smoking for a
 tertiary-educated respondent are 0.40 times the odds for one with lower
 secondary education, a 60% decrease in the odds (percentage change = 100
 × (OR − 1)). An odds ratio is a ratio of <em>odds</em>, not of
@@ -1515,7 +1515,7 @@ make it the odds of such a woman at the mean age.</p>
 <p>Clinical and epidemiological tables conventionally carry the raw
 <strong>events / N</strong> next to each odds ratio (STROBE checklist
 item 15; the NEJM house style). The opt-in <code>"n_events"</code>
-column token renders exactly that — per factor level, with the
+column token renders exactly that, per factor level, with the
 full-sample count on numeric predictors and the intercept row:</p>
 <div class="sourceCode" id="cb26"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"n_events"</span>, <span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">)</span></span>
@@ -1542,7 +1542,7 @@ full-sample count on numeric predictors and the intercept row:</p>
 <p>The token is off by default and <em>deliberately narrow</em>: it is
 defined for binomial models with an ungrouped 0/1 response and for
 right-censored Cox models (events per factor level; Cox tables also
-carry <code>Events</code> as a default fit statistic — see <a href="table-regression-survival.html"><em>Survival regression
+carry <code>Events</code> as a default fit statistic, see <a href="table-regression-survival.html"><em>Survival regression
 tables</em></a>). Requesting it anywhere else is a hard, classed error
 rather than a silently empty column.</p>
 </div>
@@ -1551,8 +1551,8 @@ rather than a silently empty column.</p>
 </h3>
 <p><code>partial_chi2</code> is the glm analog of
 <code>partial_f2</code>: for each model term, the partial
-likelihood-ratio chi-square from the same Type-II nested comparison —
-both models exclude any higher-order term containing the tested one, so
+likelihood-ratio chi-square from the same Type-II nested comparison.
+Both models exclude any higher-order term containing the tested one, so
 the test respects marginality and is contrast-invariant (Fox and
 Weisberg 2019; equal to <code>drop1(test = "LRT")</code> for additive
 models; on the LRT itself see Long &amp; Freese 2014 §3.2.2, §3.2.4).
@@ -1581,7 +1581,7 @@ df) and numeric terms (1 df) read at a glance:</p>
 <p>The <code>p</code> column and the <code>χ²</code> column answer
 different questions. Each per-level p-value compares one education level
 with the reference, so it changes when the reference level changes; the
-joint test — 21.70 on 2 df, p &lt; .001 — asks whether
+joint test (21.70 on 2 df, p &lt; .001) asks whether
 <code>education</code> as a whole improves the model, and is invariant
 to the reference choice. When a factor’s levels straddle significance,
 the joint test is the one to report. Wald and likelihood-ratio tests of
@@ -1617,7 +1617,7 @@ interactions.</p>
 <code>pseudo</code><a class="anchor" aria-label="anchor" href="#standardized-coefficients-refit-and-pseudo"></a>
 </h3>
 <p>For <code>glm</code>, <code>standardized = "refit"</code> z-scores
-numeric <em>predictors</em> only and refits the model — the response
+numeric <em>predictors</em> only and refits the model: the response
 stays on its observed scale because the link function is fixed. This is
 the “x-standardization” convention (Long and Freese 2014 §4.7.2). The
 other algebraic methods (<code>"posthoc"</code>, <code>"basic"</code>,
@@ -1629,9 +1629,9 @@ coefficient: <code>Y*</code> is the latent variable on the link scale,
 with <code>SD(Y*) = sqrt(var(linear-predictor) + var_link)</code> and
 <code>var_link</code> = π²/3 for logit, 1 for probit, π²/6 for cloglog.
 Numeric predictors scale by <code>SD(X) / SD(Y*)</code>; factor dummies
-stay on their 0/1 scale and divide by <code>SD(Y*)</code> only — the
-same dummy convention as the other methods, which is why the factor rows
-in the table below are not <code>B × SD(X) / SD(Y*)</code>. Defined for
+stay on their 0/1 scale and divide by <code>SD(Y*)</code> only, the same
+dummy convention as the other methods, which is why the factor rows in
+the table below are not <code>B × SD(X) / SD(Y*)</code>. Defined for
 binomial families; non-binomial returns NA with a
 <code>spicy_caveat</code>:</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
@@ -1660,9 +1660,9 @@ binomial families; non-binomial returns NA with a
 <div class="section level3">
 <h3 id="average-marginal-effects-probability-units-not-log-odds">Average marginal effects: probability units, not log-odds<a class="anchor" aria-label="anchor" href="#average-marginal-effects-probability-units-not-log-odds"></a>
 </h3>
-<p>For <code>glm</code>, AME is averaged over the observed sample — by
+<p>For <code>glm</code>, AME is averaged over the observed sample (by
 default the partial derivative for numeric predictors, the discrete
-change for factor levels — <strong>on the response scale, not the link
+change for factor levels), <strong>on the response scale, not the link
 scale</strong>. For logistic regression this means the displayed AME is
 in <strong>probability units, not log-odds</strong>: an AME of
 <code>-0.15</code> for <code>education = Tertiary</code> reads “on
@@ -1814,13 +1814,13 @@ plus half, whatever its own value: 0.114 on this model, against
 coefficient’s test, t or z as <code><a href="https://rdrr.io/r/stats/summary.glm.html" class="external-link">summary.glm()</a></code> reports it).
 For <code>glm</code> you can also request
 <code>ci_method = "profile"</code>, which calls
-<code><a href="https://rdrr.io/pkg/MASS/man/confint.html" class="external-link">MASS::confint.glm()</a></code> to compute the profile-likelihood CI —
-asymmetric, obtained by inverting the likelihood-ratio statistic rather
-than the quadratic Wald approximation, and the preferred choice under
-sparse data or near-boundary estimates (Venables &amp; Ripley
-<em>MASS</em> §7.2, p. 198, and §8.4, pp. 220–221). The estimate, SE,
-statistic, and p-value all remain Wald; <code>"profile"</code> only
-refines the CI bounds:</p>
+<code><a href="https://rdrr.io/pkg/MASS/man/confint.html" class="external-link">MASS::confint.glm()</a></code> to compute the profile-likelihood CI,
+which is asymmetric, obtained by inverting the likelihood-ratio
+statistic rather than the quadratic Wald approximation, and the
+preferred choice under sparse data or near-boundary estimates (Venables
+&amp; Ripley <em>MASS</em> §7.2, p. 198, and §8.4, pp. 220–221). The
+estimate, SE, statistic, and p-value all remain Wald;
+<code>"profile"</code> only refines the CI bounds:</p>
 <div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, ci_method <span class="op">=</span> <span class="st">"profile"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Logistic regression: smoking</span></span></span>
@@ -1846,7 +1846,7 @@ refines the CI bounds:</p>
 <p>One consequence worth naming when combining with
 <code>exponentiate = TRUE</code>: the CI bounds are the exponentiated
 profile bounds (asymmetric), while the <code>SE</code> column is the
-delta-method SE on the ratio scale — the interval can no longer be
+delta-method SE on the ratio scale, so the interval can no longer be
 reconstructed as <code>estimate ± q × SE</code>. Both choices are
 disclosed in the footer, which is why the table names them rather than
 leaving the mismatch for a careful reader to discover.</p>
@@ -1856,14 +1856,14 @@ leaving the mismatch for a careful reader to discover.</p>
 </h3>
 <p><code>nested = TRUE</code> on a list of nested glm fits appends
 <code>Δχ²</code> and <code>p (change)</code> rows to the fit-statistics
-block — default change tokens <code>c("lrt_change", "p_change")</code>,
-as in <em>Hierarchical / nested regression</em> above — the
+block (default change tokens <code>c("lrt_change", "p_change")</code>,
+as in <em>Hierarchical / nested regression</em> above), the
 APA-conventional layout for hierarchical logistic regression, whose
 likelihood-ratio test of nested models is that of Hosmer, Lemeshow &amp;
 Sturdivant (2013 §2.4, pp. 39–41) and Long &amp; Freese (2014 §3.2.4).
 The chi-square statistic comes from <code>anova(test = "LRT")</code>.
 The variance-explained change tokens (<code>r2_change</code>,
-<code>f_change</code>) are not defined for glm — requesting them in
+<code>f_change</code>) are not defined for glm. Requesting them in
 <code>show_fit_stats</code> raises a <code>spicy_invalid_input</code>
 error that points to the pseudo-R² family and to <code>lrt_change</code>
 + <code>p_change</code> instead:</p>
@@ -1940,11 +1940,11 @@ ordinal family (see <em>Ordinal regression tables</em>). The
 fixed-effects section of the table follows the same conventions as
 <code>lm</code> / <code>glm</code>. Below it, a subordinate
 <strong>Random effects</strong> block reports the variance components as
-rows — one per random standard deviation (σ), correlation (ρ), and the
-residual — each with its estimate, SE, and CI in the shared coefficient
-columns. The number of groups — one
+rows, one per random standard deviation (σ), correlation (ρ), and the
+residual, each with its estimate, SE, and CI in the shared coefficient
+columns. The number of groups (one
 <code>Groups (&lt;grouping factor&gt;)</code> row per grouping factor,
-here <code>Groups (Subject)</code> — and the Nakagawa marginal /
+here <code>Groups (Subject)</code>) and the Nakagawa marginal /
 conditional R² (Nakagawa &amp; Schielzeth 2013) join the fit-statistic
 rows, so they align per model in a comparison table:</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
@@ -1987,21 +1987,20 @@ random part is the footer’s <strong>likelihood-ratio test</strong>
 against the no-random-effects model, whose p-value applies a boundary
 correction. With a single variance component the halving
 <code>p = 0.5 × P(χ²₁ &gt; LR)</code> is the exact Self &amp; Liang
-(1987) 50:50 mixture — the <code>chibar2(01)</code> line Stata’s
+(1987) 50:50 mixture, the <code>chibar2(01)</code> line Stata’s
 <code>mixed</code> prints. With more random parameters, as here (two
 variances and a correlation), the exact reference is a multi-component
 mixture (Stram &amp; Lee 1994); spicy reports the pragmatic halved
 <code>χ²_q</code>, less conservative than the plain <code>χ²_q</code>
 that Stata prints for joint tests with a caveat that it is
 conservative.</li>
-<li>The footer also carries the estimator label — <code>(REML)</code>
-for restricted maximum likelihood (the <code>lmer</code> /
-<code>lme</code> default) or <code>(ML)</code> for full ML
-(<code>glmer</code>, <code>glmmTMB</code> default, and
-<code>lmer(..., REML = FALSE)</code>). The label is informational: it
-tells the reader which likelihood the variance estimates are anchored
-to, without implying that REML and ML estimates are interchangeable for
-inference.</li>
+<li>The footer also carries the estimator label: <code>(REML)</code> for
+restricted maximum likelihood (the <code>lmer</code> / <code>lme</code>
+default) or <code>(ML)</code> for full ML (<code>glmer</code>,
+<code>glmmTMB</code> default, and <code>lmer(..., REML = FALSE)</code>).
+The label is informational: it tells the reader which likelihood the
+variance estimates are anchored to, without implying that REML and ML
+estimates are interchangeable for inference.</li>
 </ul>
 <p>The display and inference controls are arguments, not conventions:
 <code>show_re = FALSE</code> hides the block,
@@ -2013,12 +2012,12 @@ default because profiling is far slower), and
 <code>re_test = "lrt"</code> or <code>"rlrt"</code> adds an opt-in
 per-component test (“do we need this random slope?”) with the boundary
 correction applied. The footer names the fixed-effect inference method
-per engine — Satterthwaite t when <code>lmerTest</code> is loaded,
-Wald-z for <code>glmer</code> / <code>glmmTMB</code> and plain
+per engine: Satterthwaite t when <code>lmerTest</code> is loaded, Wald-z
+for <code>glmer</code> / <code>glmmTMB</code> and plain
 <code>lmer</code>, containment-df t for <code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code>. The AME
 tokens of <code>show_columns</code> and <code>ame_type</code> (see
 <em>Average marginal effects</em> above) work identically for
-mixed-effects fits — always on the response scale, with Wald-z
+mixed-effects fits, always on the response scale, with Wald-z
 inference.</p>
 <p><code>nested = TRUE</code> works on mixed-effects fits with the
 change tokens listed in <em>Hierarchical / nested regression</em>; note
@@ -2028,8 +2027,8 @@ whose reference respects the boundary.</p>
 <p>For the model-building sequence, the REML/ML estimator choice, the
 Nakagawa R² and ICC mechanics, per-class inference paths, singular fits,
 testing random components, and the <code>glmmTMB</code> /
-<code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> specifics — including a worked <code>glmer</code>
-AME example — see <a href="table-regression-mixed.html"><em>Mixed-effects regression
+<code><a href="https://rdrr.io/pkg/nlme/man/lme.html" class="external-link">nlme::lme</a></code> specifics (including a worked <code>glmer</code>
+AME example), see <a href="table-regression-mixed.html"><em>Mixed-effects regression
 tables</em></a>.</p>
 </div>
 <div class="section level2">
@@ -2084,23 +2083,23 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
 <span>    output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span>  <span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmp3SJg6A-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmp3SJg6A-1 table {
+<div id="spicy-gt-RtmpnBrNqX-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpnBrNqX-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 thead, #spicy-gt-Rtmp3SJg6A-1 tbody, #spicy-gt-Rtmp3SJg6A-1 tfoot, #spicy-gt-Rtmp3SJg6A-1 tr, #spicy-gt-Rtmp3SJg6A-1 td, #spicy-gt-Rtmp3SJg6A-1 th {
+#spicy-gt-RtmpnBrNqX-1 thead, #spicy-gt-RtmpnBrNqX-1 tbody, #spicy-gt-RtmpnBrNqX-1 tfoot, #spicy-gt-RtmpnBrNqX-1 tr, #spicy-gt-RtmpnBrNqX-1 td, #spicy-gt-RtmpnBrNqX-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 p {
+#spicy-gt-RtmpnBrNqX-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_table {
+#spicy-gt-RtmpnBrNqX-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -2126,12 +2125,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_caption {
+#spicy-gt-RtmpnBrNqX-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_title {
+#spicy-gt-RtmpnBrNqX-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -2143,7 +2142,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_subtitle {
+#spicy-gt-RtmpnBrNqX-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -2155,7 +2154,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_heading {
+#spicy-gt-RtmpnBrNqX-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -2167,13 +2166,13 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_bottom_border {
+#spicy-gt-RtmpnBrNqX-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_col_headings {
+#spicy-gt-RtmpnBrNqX-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2188,7 +2187,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_col_heading {
+#spicy-gt-RtmpnBrNqX-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2208,7 +2207,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpnBrNqX-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2220,15 +2219,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpnBrNqX-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpnBrNqX-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_column_spanner {
+#spicy-gt-RtmpnBrNqX-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -2240,11 +2239,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   width: 100%;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_spanner_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_group_heading {
+#spicy-gt-RtmpnBrNqX-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2270,7 +2269,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   text-align: left;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_empty_group_heading {
+#spicy-gt-RtmpnBrNqX-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -2285,15 +2284,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpnBrNqX-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpnBrNqX-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2312,7 +2311,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_stub {
+#spicy-gt-RtmpnBrNqX-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2325,7 +2324,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_stub_row_group {
+#spicy-gt-RtmpnBrNqX-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -2339,15 +2338,15 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   vertical-align: top;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_row_group_first td {
+#spicy-gt-RtmpnBrNqX-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_row_group_first th {
+#spicy-gt-RtmpnBrNqX-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_summary_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2357,16 +2356,16 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_first_summary_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpnBrNqX-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_last_summary_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2376,7 +2375,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_grand_summary_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -2386,7 +2385,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2396,7 +2395,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpnBrNqX-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -2406,11 +2405,11 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_striped {
+#spicy-gt-RtmpnBrNqX-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_table_body {
+#spicy-gt-RtmpnBrNqX-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -2419,7 +2418,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_footnotes {
+#spicy-gt-RtmpnBrNqX-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2433,7 +2432,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_footnote {
+#spicy-gt-RtmpnBrNqX-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -2442,7 +2441,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_sourcenotes {
+#spicy-gt-RtmpnBrNqX-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -2456,7 +2455,7 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_sourcenote {
+#spicy-gt-RtmpnBrNqX-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -2464,112 +2463,112 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_left {
+#spicy-gt-RtmpnBrNqX-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_center {
+#spicy-gt-RtmpnBrNqX-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_right {
+#spicy-gt-RtmpnBrNqX-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_font_normal {
+#spicy-gt-RtmpnBrNqX-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_font_bold {
+#spicy-gt-RtmpnBrNqX-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_font_italic {
+#spicy-gt-RtmpnBrNqX-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_super {
+#spicy-gt-RtmpnBrNqX-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_footnote_marks {
+#spicy-gt-RtmpnBrNqX-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_asterisk {
+#spicy-gt-RtmpnBrNqX-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_indent_1 {
+#spicy-gt-RtmpnBrNqX-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_indent_2 {
+#spicy-gt-RtmpnBrNqX-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_indent_3 {
+#spicy-gt-RtmpnBrNqX-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_indent_4 {
+#spicy-gt-RtmpnBrNqX-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_indent_5 {
+#spicy-gt-RtmpnBrNqX-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .katex-display {
+#spicy-gt-RtmpnBrNqX-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpnBrNqX-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_sourcenote {
+#spicy-gt-RtmpnBrNqX-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_sourcenote {
+#spicy-gt-RtmpnBrNqX-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpnBrNqX-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpnBrNqX-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp3SJg6A-1 .gt_spanner_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpnBrNqX-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_col_heading {
+#spicy-gt-RtmpnBrNqX-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpnBrNqX-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_column_spanner {
+#spicy-gt-RtmpnBrNqX-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpnBrNqX-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -2578,12 +2577,12 @@ as a rich-format table for <code>gt</code>, <code>tinytable</code>,
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpnBrNqX-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmp3SJg6A-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpnBrNqX-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -2794,7 +2793,7 @@ Satterthwaite df flows through verbatim:</p>
 <span><span class="co">#&gt; <span style="color: #949494;">#   pseudo.r.squared.ferrari &lt;dbl&gt;, r.squared.deviance &lt;dbl&gt;,</span></span></span>
 <span><span class="co">#&gt; <span style="color: #949494;">#   within.r.squared &lt;dbl&gt;, between.r.squared &lt;dbl&gt;, overall.r.squared &lt;dbl&gt;, …</span></span></span></code></pre></div>
 <p>The long format is the right entry point when the table is one step
-in a larger pipeline — saving to disk for the manuscript appendix,
+in a larger pipeline: saving to disk for the manuscript appendix,
 faceting by subgroup, or feeding a downstream post-estimation analysis.
 The <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">tidy()</a></code> output keeps the <code>estimate_type</code>
 column so the same data frame can hold rows for B, β, AME, and
@@ -2806,9 +2805,9 @@ per-coefficient effect-size estimates without ambiguity.</p>
 <ul>
 <li>
 <a href="table-regression-supported-models.html"><em>Supported
-models</em></a> — the map of every supported class: estimands, variance
-estimators, standardized-coefficient scope, and fit statistics per
-family.</li>
+models</em></a>: the map of every supported class, with estimands,
+variance estimators, standardized-coefficient scope, and fit statistics
+per family.</li>
 <li>
 <a href="categorical-predictors.html"><em>Categorical
 predictors</em></a> for categorical <em>predictors</em> across all model

@@ -4,9 +4,9 @@
 the table
 [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md)
 displays, with its numbers: exactly what `output = "data.frame"`
-returns. One row per printed row – the `Overall` row, then for each
+returns. One row per printed row (the `Overall` row, then for each
 grouping its header row, which carries the block's comparison, and its
-levels – with the key columns `variable` (the outcome on the `Overall`
+levels), with the key columns `variable` (the outcome on the `Overall`
 row, the grouping elsewhere), `label`, `level` and `.row_role`
 (`"summary"`, `"factor_header"`, `"level"`, or `"missing"`), then the
 printed columns under their names (`"M"`, `"SD"`, ..., `"n"`, `"p"`). A

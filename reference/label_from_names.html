@@ -127,13 +127,13 @@ such as <code>.</code> or <code>|</code> carry no special meaning.</p></dd>
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
-    <p>An object of the <strong>same class as <code>df</code></strong> – a base
-<code>data.frame</code> if <code>df</code> was a base <code>data.frame</code>, a <code>tbl_df</code> if <code>df</code>
-was a tibble. The output has column names equal to the trimmed
-names (before <code>sep</code>) and, for every column whose original name
-contained <code>sep</code>, a <code>"label"</code> attribute equal to the label (after
-<code>sep</code>). Columns whose name does not contain <code>sep</code> are passed
-through unchanged with no label attached.</p>
+    <p>An object of the <strong>same class as <code>df</code></strong>: a base <code>data.frame</code>
+if <code>df</code> was a base <code>data.frame</code>, a <code>tbl_df</code> if <code>df</code> was a tibble.
+The output has column names equal to the trimmed names (before
+<code>sep</code>) and, for every column whose original name contained <code>sep</code>, a
+<code>"label"</code> attribute equal to the label (after <code>sep</code>). Columns whose
+name does not contain <code>sep</code> are passed through unchanged with no
+label attached.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
@@ -143,7 +143,7 @@ Question code &amp; question text</em>, which produce column names like
 that export.</p>
 <p>LimeSurvey question codes (the part <em>before</em> <code>sep</code>) are
 restricted to alphanumerics, must start with a letter, and
-contain no spaces – so the column name has to carry both the
+contain no spaces, so the column name has to carry both the
 code and the question text. If your export uses <em>Headings:
 Question code</em> (codes only), re-export with <em>Question code &amp;
 question text</em> before calling this function; there is no way to
@@ -154,7 +154,7 @@ to be referenced bare (without backticks) and leading / trailing
 whitespace would force quoting throughout the user's downstream
 code. The <strong>label</strong> (right of <code>sep</code>) is preserved verbatim,
 following the Stata / SPSS convention that variable labels are
-faithful user content – spicy does not silently mutate label
+faithful user content: spicy does not silently mutate label
 strings. To trim labels yourself, post-process with
 <code>labelled::var_label(df) &lt;- lapply(labelled::var_label(df), trimws)</code>.</p>
     </div>
@@ -162,8 +162,8 @@ strings. To trim labels yourself, post-process with
     <h2 id="errors">Errors<a class="anchor" aria-label="anchor" href="#errors"></a></h2>
 
 
-<p>The function raises an actionable error – rather than letting the
-downstream constructor raise a cryptic one – when the split
+<p>The function raises an actionable error, rather than letting the
+downstream constructor raise a cryptic one, when the split
 produces:</p><ul><li><p>duplicate column names that the renaming itself creates
 (two original names share the same prefix before <code>sep</code>, or a
 new name collides with an existing one). Names that were

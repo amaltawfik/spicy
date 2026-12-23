@@ -5,11 +5,11 @@
       fontURL: "https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/output/chtml/fonts/woff-v2"
     }
   };
-</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Table labels and their language — spicy_labels"><meta name="description" content="Every string a reader of a spicy table sees – column headers, row
-labels, titles, table footnotes – is held under a stable key, and
+</script><script src="../lightswitch.js"></script><script src="../deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"><link href="../deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet"><script src="../deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="../deps/IBM_Plex_Sans-0.5.0/font.css" rel="stylesheet"><link href="../deps/IBM_Plex_Mono-0.5.0/font.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet"><link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet"><script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet"><meta property="og:title" content="Table labels and their language — spicy_labels"><meta name="description" content="Every string a reader of a spicy table sees (column headers, row
+labels, titles, table footnotes) is held under a stable key, and
 spicy_labels() returns those keys with the label each one currently
-resolves to. It is the companion of the two options that move them."><meta property="og:description" content="Every string a reader of a spicy table sees – column headers, row
-labels, titles, table footnotes – is held under a stable key, and
+resolves to. It is the companion of the two options that move them."><meta property="og:description" content="Every string a reader of a spicy table sees (column headers, row
+labels, titles, table footnotes) is held under a stable key, and
 spicy_labels() returns those keys with the label each one currently
 resolves to. It is the companion of the two options that move them."><meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -83,8 +83,8 @@ resolves to. It is the companion of the two options that move them."><meta prope
     </div>
 
     <div class="ref-description section level2">
-    <p>Every string a reader of a spicy table sees – column headers, row
-labels, titles, table footnotes – is held under a stable key, and
+    <p>Every string a reader of a spicy table sees (column headers, row
+labels, titles, table footnotes) is held under a stable key, and
 <code>spicy_labels()</code> returns those keys with the label each one currently
 resolves to. It is the companion of the two options that move them.</p>
     </div>
@@ -114,7 +114,7 @@ order.</p>
 
 
 <ul><li><p><strong><code>options(spicy.language = "fr")</code></strong>
-The language of the table, for the whole document – its labels and
+The language of the table, for the whole document: its labels and
 the typography its numbers are written in. Two sets ship:
 <code>"en"</code> (the default) and <code>"fr"</code>. The language of a report is a
 property of the report, so this is set once in a setup chunk rather
@@ -155,7 +155,7 @@ encoded cell tokens and the mathematical glyphs. Errors, warnings and
 messages stay English: they are read by developers and quoted in bug
 reports.</p>
 <p>One exception, and it follows from the same rule. A column named
-after a LEVEL of <code>by</code> takes that level's own spelling – which is why
+after a LEVEL of <code>by</code> takes that level's own spelling, which is why
 <code>"Yes %"</code> stays <code>"Yes %"</code>: your data is never translated. spicy's own
 missing category is such a level, so it is the one name that does
 move: <code>table_categorical(by = )</code> on a variable with missing values
@@ -177,18 +177,18 @@ de redaction interinstitutionnel</em>; <code><a href="spicy_style.html">spicy_st
 <code>"en"</code> brings no locale, and nothing changes for anyone who sets no
 language.</p>
 <p>The locale rides the style layer, so it reaches the reporting
-families – <code><a href="table_regression.html">table_regression()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>,
+families: <code><a href="table_regression.html">table_regression()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>,
 <code><a href="table_continuous.html">table_continuous()</a></code>, <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>, <code><a href="table_outcome.html">table_outcome()</a></code>
 and the survey twins. The language reaches every table, the
 exploration pair included: <code><a href="freq.html">freq()</a></code> and <code><a href="cross_tab.html">cross_tab()</a></code> have no
-style layer, so it sets the DEFAULT of their <code>decimal_mark</code> – the
-one typographic lever they carry – and an argument you type wins
+style layer, so it sets the DEFAULT of their <code>decimal_mark</code>, the
+one typographic lever they carry, and an argument you type wins
 over it. Under a comma their p-value keeps its leading zero
 (<code>p = 0,659</code>), the form French typography requires.</p>
 <p>The locale sits at the BOTTOM of the formatting resolution. A
-journal style outranks it – <code>style = "jama"</code> under <code>"fr"</code> gives
+journal style outranks it (<code>style = "jama"</code> under <code>"fr"</code> gives
 JAMA's p-values and the French comma, <code>style = "lancet"</code> keeps the
-journal's midline decimal point – and an argument you type outranks
+journal's midline decimal point), and an argument you type outranks
 both, so <code>decimal_mark = "."</code> gives French words with a decimal
 point (the p-value keeps its locale zero; <code><a href="spicy_style.html">spicy_style()</a></code> documents
 that lever).</p>

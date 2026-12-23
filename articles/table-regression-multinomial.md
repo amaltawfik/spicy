@@ -6,7 +6,7 @@ library(spicy)
 library(nnet)
 ```
 
-This article covers **multinomial logistic regression** — models for a
+This article covers **multinomial logistic regression**, used for a
 *nominal* outcome, a categorical response whose categories have no
 natural order: employment status, party choice, transport mode. The
 companion article [*Publication-ready regression
@@ -18,8 +18,8 @@ models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-
 and [*Ordinal regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-ordinal.md)
 covers the case where the categories *are* ordered. Order alone does not
-decide the model: the ordinal model buys parsimony — one slope per
-predictor instead of \\J-1\\ — at the price of the parallel-regressions
+decide the model: the ordinal model buys parsimony (one slope per
+predictor instead of \\J-1\\) at the price of the parallel-regressions
 constraint, and when that constraint is implausible, the multinomial
 model is the standard unconstrained alternative (Long & Freese 2014), at
 the cost of extra coefficients and category-by-category interpretation.
@@ -32,17 +32,17 @@ effect on a probability.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 supports two engines:
 
-- **[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)** —
+- **[`nnet::multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html)**:
   the baseline-category logit model on characteristics of the *person*
   (case-specific covariates); the social-science standard.
-- **[`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html)** —
+- **[`mlogit::mlogit()`](https://rdrr.io/pkg/mlogit/man/mlogit.html)**:
   McFadden’s conditional logit on characteristics of the *alternatives*
   (discrete-choice data).
 
 The running example is employment status in the bundled `sochealth`
 survey
-([`?sochealth`](https://amaltawfik.github.io/spicy/reference/sochealth.md))
-— four categories with `Employed` by far the most frequent:
+([`?sochealth`](https://amaltawfik.github.io/spicy/reference/sochealth.md)),
+with four categories, `Employed` being by far the most frequent:
 
 ``` r
 
@@ -54,7 +54,7 @@ table(d$employment_status)
 ```
 
 One recoding first. `education` is stored as an *ordered* factor, and R
-gives ordered factors polynomial contrasts by default — the model would
+gives ordered factors polynomial contrasts by default: the model would
 estimate `.L` (linear) and `.Q` (quadratic) components that fit
 identically but are awkward to report. R’s default coding of an
 unordered factor, treatment dummies against a reference level, is the
@@ -75,18 +75,18 @@ equations simultaneously by maximum likelihood, each comparing one
 category against a common reference (the *baseline*): \\\log\[P(Y =
 j)/P(Y = J)\] = \alpha_j + x^\top\beta_j\\ (Agresti 2013, ch. 8). Two
 consequences shape the table. Each predictor gets **one coefficient per
-non-reference outcome** — there is no single “effect of education”, only
-its effect on each comparison — and the \\J-1\\ fitted equations
+non-reference outcome** (there is no single “effect of education”, only
+its effect on each comparison), and the \\J-1\\ fitted equations
 determine the logit for *every* pair of categories, so nothing is lost
 by picking one baseline. Fitting separate binary logits instead of the
 simultaneous model is consistent but less efficient; the loss is minor
 when the baseline is the most frequent category (Begg & Gray 1984). In
 the simultaneous fit the baseline changes nothing about the model, but
-it does set which contrasts the table displays — and contrasts against a
+it does set which contrasts the table displays. Contrasts against a
 well-populated category are precisely estimated, which is why Stata’s
 `mlogit` defaults to the most frequent outcome.
 [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) uses the
-factor’s first level — here `Employed`. Since `Employed` is also the
+factor’s first level, here `Employed`. Since `Employed` is also the
 modal category, R’s positional default coincides with the
 frequency-based choice: the displayed contrasts are precisely estimated,
 and the benchmark is substantively meaningful.
@@ -128,24 +128,24 @@ table_regression(fit)
 This is the layout multinomial results are published in: predictors as
 rows, **one column group per non-reference outcome category**, so a
 predictor’s effects on the \\J-1\\ comparisons sit side by side on its
-row — the arrangement most journals print. Raw `mlogit` and NOMREG
-output instead stack the same \\J-1\\ equations as row blocks; side by
-side is the publication convention. Reading it:
+row, the arrangement most journals print. Raw `mlogit` and NOMREG output
+instead stack the same \\J-1\\ equations as row blocks; side by side is
+the publication convention. Reading it:
 
 - Each column group is one **equation against the reference**: the
   `Tertiary` cell under `Unemployed` is the tertiary-education
   coefficient in the *Unemployed-versus-Employed* logit. The footer
-  names the baseline once — `Reference outcome: Employed.` — Stata’s
-  “base outcome” line; every cell in the table answers “compared to
+  names the baseline once (`Reference outcome: Employed.`, Stata’s “base
+  outcome” line); every cell in the table answers “compared to
   `Employed`”.
 - The table is wide by construction, so the default trims each group to
-  **B, SE, p** — the same compaction applied to multi-model tables.
+  **B, SE, p**, the same compaction applied to multi-model tables.
   Atomic tokens restore anything, e.g.
   `show_columns = c("b", "ci", "p")` for CIs.
-- To label the comparisons explicitly — the style some journals ask for
-  — relabel the spanners:
+- To label the comparisons explicitly (the style some journals ask for),
+  relabel the spanners:
   `outcome_labels = c("Student vs Employed", "Unemployed vs Employed", "Inactive vs Employed")`.
-- The `(Intercept)` row is one intercept per equation — the log-odds of
+- The `(Intercept)` row is one intercept per equation: the log-odds of
   each category against `Employed` at the reference levels and age 0. It
   anchors the equations rather than carrying substantive interest.
 - Inference is **Wald-z** (`df = Inf`), matching
@@ -156,7 +156,7 @@ side is the publication convention. Reading it:
   an equation.
 
 Before reading any cell, the whole model must earn its keep: the joint
-likelihood-ratio test against the intercept-only fit — the test Stata
+likelihood-ratio test against the intercept-only fit, the test Stata
 prints in its `mlogit` header and the first number Long & Freese read.
 In R it is one [`anova()`](https://rdrr.io/r/stats/anova.html) call away
 (fitting the null on `model.frame(fit)` guarantees the same estimation
@@ -177,9 +177,9 @@ c(full = logLik(fit), null = logLik(fit0))
 
 The likelihood-ratio chi-squared is 41.9 on 12 degrees of freedom (p \<
 .001). The two log-likelihoods also decompose the table’s
-`R² (McFadden)` row: 0.02 is precisely 1 − (−1242.9)/(−1263.8) = 0.017 —
-a pseudo-R², which only resembles the R² of the linear model (Long &
-Freese 2014, p. 126) and is not a share of explained variance; the
+`R² (McFadden)` row: 0.02 is precisely 1 − (−1242.9)/(−1263.8) = 0.017.
+It is a pseudo-R², which only resembles the R² of the linear model (Long
+& Freese 2014, p. 126) and is not a share of explained variance; the
 contrast between the tiny value and the decisive test is exactly why it
 should not be read as one.
 
@@ -187,8 +187,8 @@ One scope note on inference: alongside the classical Wald-z default,
 `multinom` fits support **cluster-robust standard errors**
 (`vcov = "CR1"` with `cluster = ~id`, one cluster value per observation;
 requires sandwich ≥ 3.1-2, whose new `estfun()` method unlocked the
-cluster sandwich) — and the AME columns honor the same estimator.
-Heteroskedasticity-robust `HC*` remains refused — a multi-equation model
+cluster sandwich), and the AME columns honor the same estimator.
+Heteroskedasticity-robust `HC*` remains refused: a multi-equation model
 has no working residuals, so no HC sandwich exists to compute; the error
 lists the estimators this class does support, and the rationale is
 documented in
@@ -226,19 +226,19 @@ table_regression(fit, exponentiate = TRUE, show_columns = c("b", "ci", "p"))
 ```
 
 Each predictor cell is an **odds ratio against the reference outcome**
-(the exponentiated intercepts are baseline *odds*, as the note says —
-each category’s odds versus `Employed` at the reference levels and age 0
-— not ratios): compared with lower-secondary graduates of the same age
-and sex, tertiary graduates’ odds of being unemployed rather than
-employed are 0.29 times as large — a 71% reduction in those odds, the
+(the exponentiated intercepts are baseline *odds*, as the note says,
+each category’s odds versus `Employed` at the reference levels and age
+0, and not ratios): compared with lower-secondary graduates of the same
+age and sex, tertiary graduates’ odds of being unemployed rather than
+employed are 0.29 times as large, a 71% reduction in those odds, the
 education gradient the table is really about. Formally it is the odds
 ratio of the *conditional* distribution restricted to the two categories
 in the comparison (Agresti 2013).
 
 One terminology note, because readers will meet it: Stata’s
-`mlogit, rrr` labels these same numbers **relative-risk ratios** —
-\\e^\beta\\ is also the multiplicative change in the probability ratio
-of outcome \\j\\ versus the baseline — while SAS prints “Odds Ratio
+`mlogit, rrr` labels these same numbers **relative-risk ratios**
+(\\e^\beta\\ is also the multiplicative change in the probability ratio
+of outcome \\j\\ versus the baseline), while SAS prints “Odds Ratio
 Estimates” for its generalized logits. Same quantity, two readings;
 `spicy` labels it `OR`, the reading that generalizes from binary
 logistic regression.
@@ -246,8 +246,8 @@ logistic regression.
 ## Changing the reference category
 
 The reference is a *presentation* choice, not a modeling one: refit with
-another baseline and it is the same model, reparameterized — same
-likelihood, same AIC, same fitted probabilities; only the comparisons
+another baseline and it is the same model, reparameterized, with the
+same likelihood, AIC and fitted probabilities; only the comparisons
 displayed change.
 
 ``` r
@@ -287,7 +287,7 @@ contrast; against `Unemployed`, the whole `Tertiary` row is strong (OR
 3.94, p \< .001 in the `Student` group; even the `Inactive` group
 reaches p = .005; only `Upper secondary` in the `Inactive` group stays
 inconclusive). The p-values moved because the *questions* changed, not
-the model — a multinomial table only ever shows \\J-1\\ of the
+the model: a multinomial table only ever shows \\J-1\\ of the
 \\J(J-1)/2\\ pairwise comparisons, and any of the others can be
 recovered by releveling (Agresti 2013; Long 1997). Report the baseline
 that makes your substantive comparisons direct.
@@ -297,7 +297,7 @@ that makes your substantive comparisons direct.
 The per-cell p-values just moved with the baseline, so none of them
 answers the question a reviewer asks first. The baseline-invariant
 answer is the **joint likelihood-ratio test** that all \\J-1\\
-coefficients of a predictor are zero — the first testing step of Long &
+coefficients of a predictor are zero, the first testing step of Long &
 Freese (2014):
 
 ``` r
@@ -310,10 +310,10 @@ anova(fit_noeduc, fit)
 #> 2 age + sex + education      3585   2485.786 1 vs 2     6 36.29259 2.41817e-06
 ```
 
-Education matters decisively — chi-squared 36.29 on 6 degrees of freedom
-(2 parameters in each of 3 equations), p \< .001 — even though its
-`Student`-equation cells looked unconvincing one table ago.
-`car::Anova(fit)` runs this test for every predictor in one call — the
+Education matters decisively, with chi-squared 36.29 on 6 degrees of
+freedom (2 parameters in each of 3 equations), p \< .001, even though
+its `Student`-equation cells looked unconvincing one table ago.
+`car::Anova(fit)` runs this test for every predictor in one call, the
 equivalent of Stata’s `mlogtest, lr`:
 
 ``` r
@@ -362,7 +362,7 @@ anova(glm(y ~ 1, binomial(), sub),
 #> 2       259     357.20  4   6.9505   0.1385
 ```
 
-`Student` and `Inactive` are not separated — chi-squared 6.95 on 4
+`Student` and `Inactive` are not separated: chi-squared 6.95 on 4
 degrees of freedom, p = .139. Running all six pairs tells the honest
 story of these data: `Unemployed` is sharply distinguished from
 `Employed` (chi-squared 33.6) and from `Student` (22.6), both p \< .001,
@@ -371,7 +371,7 @@ but only marginally from `Inactive` (8.49 on 4 df, p = .075), while
 sex, and education (the two pairs not yet shown: `Employed` versus
 `Student`, p = .293; `Employed` versus `Inactive`, p = .561). Two
 cautions close the step: failing to reject does not prove
-interchangeability — the smaller cells give the test little power — and
+interchangeability (the smaller cells give the test little power), and
 combining is ultimately a substantive decision: employment states remain
 distinct constructs even when these covariates do not separate them.
 
@@ -382,8 +382,8 @@ coefficient’s sign as the direction of the effect on that category’s
 *probability*. The two need not agree: for a continuous \\x_k\\, the
 marginal effect on \\P(Y=m)\\ is \\P_m(\beta\_{k,m} - \sum\_{j=1}^{J}
 \beta\_{k,j} P_j)\\, with \\\beta\_{k,J} = 0\\ for the baseline so the
-sum runs over all \\J\\ categories — the coefficient *minus a
-probability-weighted average of every category’s coefficient* — so its
+sum runs over all \\J\\ categories. This is the coefficient *minus a
+probability-weighted average of every category’s coefficient*, so its
 sign can differ from the coefficient’s, and can even change across the
 range of \\x_k\\ (Long & Freese 2014; Wulff 2015). For a factor, the AME
 below is instead the average difference in predicted probabilities
@@ -422,7 +422,7 @@ table_regression(fit, show_columns = c("b", "ame"))
 
 Three things to read off, using the `Tertiary` row:
 
-- The **reference category is back** — as a last, AME-only column group.
+- The **reference category is back**, as a last, AME-only column group.
   `Employed` has no coefficients (it is the baseline of every equation,
   so its `B` cells are empty), yet it carries the largest *positive*
   probability effect in the table (+0.14 for `Tertiary`, second in
@@ -431,7 +431,7 @@ Three things to read off, using the `Tertiary` row:
   categories **sum to exactly zero** across each row (the \\J\\
   probabilities sum to 1, so whatever probability a predictor moves out
   of one category must land in the others; displayed values can miss 0
-  only by rounding) — the mass that tertiary education moves out of
+  only by rounding). The mass that tertiary education moves out of
   `Unemployed` lands mainly in `Employed`.
 - Cells are **on the probability scale**: −0.16 is a drop of 16
   **percentage points** in the probability of unemployment for tertiary
@@ -443,7 +443,7 @@ Three things to read off, using the `Tertiary` row:
 - Here every AME happens to share its coefficient’s sign; do not count
   on it. When an outcome’s coefficient sits close to the
   probability-weighted average of all the coefficients, the probability
-  effect can flip sign — the reason Wulff (2015) recommends never
+  effect can flip sign, the reason Wulff (2015) recommends never
   interpreting a multinomial model from its coefficient signs alone.
 
 An AME is an average of *changes*; the concrete interpretation device of
@@ -465,10 +465,10 @@ round(predict(fit, newdata = profiles, type = "probs"), 3)
 ```
 
 Read the `Unemployed` column down the education gradient: 0.235, 0.121,
-0.084. For this profile — a woman of average age — the −0.16 AME is a
+0.084. For this profile (a woman of average age), the −0.16 AME is a
 fall from roughly one in four to under one in ten; the baseline matters
 as much as the change. (The profile’s own gap, −0.151, sits close to the
-sample-averaged −0.160 — they answer slightly different questions.) Base
+sample-averaged −0.160: they answer slightly different questions.) Base
 [`predict()`](https://rdrr.io/r/stats/predict.html) returns no standard
 errors for these predictions;
 [`marginaleffects::avg_predictions()`](https://rdrr.io/pkg/marginaleffects/man/predictions.html)
@@ -476,12 +476,12 @@ supplies delta-method inference on the same quantities.
 
 ## An ordinal predictor: scores or dummies?
 
-`education` is ordered — Lower secondary \< Upper secondary \< Tertiary
-— and the dummy coding above ignores that. Whether to enter an ordinal
+`education` is ordered (Lower secondary \< Upper secondary \< Tertiary),
+and the dummy coding above ignores that. Whether to enter an ordinal
 predictor as **numeric scores** (one slope) or as dummies is a general
-model-building decision, not a multinomial one: the workflow — fit both
+model-building decision, not a multinomial one: the workflow (fit both
 codings, compare with `nested = TRUE`, and keep the scores only when the
-likelihood-ratio test finds no departure from a linear trend — is
+likelihood-ratio test finds no departure from a linear trend) is
 developed with its caveats in [*Categorical
 predictors*](https://amaltawfik.github.io/spicy/articles/categorical-predictors.md).
 One point *is* multinomial-specific: each freed coding costs one
@@ -543,27 +543,27 @@ table_regression(list(fit_lin, fit), nested = TRUE,
 ```
 
 Freeing education from the linear trend buys a chi-squared of 4.52 on 3
-degrees of freedom (one per equation), p = .211 — no evidence the
-dummies improve on the scores, and AIC agrees (2514.3 vs 2515.8). On
-Agresti’s (2007, sec. 4.4.3) grounds the scores model is then
-preferable: simpler to report, and more powerful against a genuine trend
-— an advantage that reverses if the true pattern is non-monotone. See
-the categorical-predictors article for the caveats that keep this
-decision honest (equal spacing, pre-testing, and when to simply keep the
+degrees of freedom (one per equation), p = .211: no evidence the dummies
+improve on the scores, and AIC agrees (2514.3 vs 2515.8). On Agresti’s
+(2007, sec. 4.4.3) grounds the scores model is then preferable: simpler
+to report, and more powerful against a genuine trend, an advantage that
+reverses if the true pattern is non-monotone. See the
+categorical-predictors article for the caveats that keep this decision
+honest (equal spacing, pre-testing, and when to simply keep the
 dummies).
 
 ## Independence of irrelevant alternatives, briefly
 
 The multinomial logit assumes the odds between any two categories do not
-depend on what other alternatives exist — the *independence of
-irrelevant alternatives* (IIA), of red-bus/blue-bus fame (the critique
-goes back to Debreu 1960). Formal tests exist (Hausman & McFadden 1984;
-Small & Hsiao 1985), but simulation evidence shows them to be
-unsatisfactory for applied work — different tests reach conflicting
-verdicts on the same data (Cheng & Long 2007) — and Long & Freese (2014)
-do not recommend them. The working advice remains McFadden’s (1974): use
-the model when the alternatives are “distinct and weighed independently”
-— not close substitutes. For a fixed, exhaustive set like employment
+depend on what other alternatives exist, the *independence of irrelevant
+alternatives* (IIA), of red-bus/blue-bus fame (the critique goes back to
+Debreu 1960). Formal tests exist (Hausman & McFadden 1984; Small & Hsiao
+1985), but simulation evidence shows them to be unsatisfactory for
+applied work, since different tests reach conflicting verdicts on the
+same data (Cheng & Long 2007), and Long & Freese (2014) do not recommend
+them. The working advice remains McFadden’s (1974): use the model when
+the alternatives are “distinct and weighed independently”, not when they
+are close substitutes. For a fixed, exhaustive set like employment
 status, where no alternative is ever added or removed, IIA is rarely the
 practical concern it is in choice modeling; where alternatives genuinely
 substitute (two bus lines), the remedy is a different model (nested or
@@ -573,8 +573,8 @@ mixed logit), not a mechanical test.
 
 [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html) models the
 chooser; McFadden’s **conditional logit** models the *choices*. When
-covariates describe the alternatives — the price of each travel mode,
-the catch rate of each fishing mode — the coefficient is one per
+covariates describe the alternatives (the price of each travel mode, the
+catch rate of each fishing mode), the coefficient is one per
 *attribute*, shared across alternatives (McFadden 1974; Croissant 2020).
 The `mlogit` engine renders both kinds of covariate in one table. The
 classic `Fishing` data: 1182 anglers choose among four modes; `price`
@@ -617,14 +617,14 @@ table_regression(fit_choice, exponentiate = TRUE,
 The table comes in **two segments**, the presentation Stata’s `asclogit`
 prints. The `Alternative-invariant` section holds the model’s
 centerpiece: the attribute coefficients (`price`, `catch`), one row
-each, shared across alternatives — one more dollar on a mode’s own price
+each, shared across alternatives. One more dollar on a mode’s own price
 multiplies the odds of choosing that mode over any other alternative by
 0.98, other modes’ prices held fixed, *whichever mode it is*. Then one
 section per non-reference alternative (`boat`, `charter`, `pier`)
 collects that alternative’s intercept and its **case-specific**
 coefficients: `income_k` enters as it would under
 [`multinom()`](https://rdrr.io/pkg/nnet/man/multinom.html), one
-coefficient per comparison against the reference — the footer’s
+coefficient per comparison against the reference. The footer’s
 `Reference alternative: beach.` names it, so each section reads “this
 alternative versus beach”. The footer’s `n` counts **choice situations**
 (1182 anglers), not the 4728 rows of the long-format data: each angler
@@ -633,14 +633,14 @@ contributes one choice, and that is the model’s sample size.
 Three guardrails: average marginal effects are refused for `mlogit`
 (`marginaleffects` has no slopes method for its one-row-per-choice
 structure); the one robust `vcov` is `CR1`, with one cluster value per
-choice situation, not per long-format row; and `HC*` is refused outright
-—
+choice situation, not per long-format row; and `HC*` is refused
+outright, because
 [`sandwich::vcovHC()`](https://zeileis.codeberg.page/sandwich/reference/vcovHC.html)
 mis-scales the sandwich for mlogit’s per-choice-situation scores.
 
 ## Several models side by side
 
-Multinomial fits can be compared like fits of any other model class —
+Multinomial fits can be compared like fits of any other model class,
 here the education gradient before and after adjustment. With several
 models the column groups are needed for the *models*, so the table falls
 back to the one-row-per-comparison layout, as does `nested = TRUE`
@@ -694,17 +694,17 @@ table_regression(list(Unadjusted = fit_min, Adjusted = fit),
 
 Adjustment barely moves anything here: five of the six education odds
 ratios agree to two decimals across the columns, and the sixth shifts by
-a single rounding step (`Student: Tertiary`, 1.14 to 1.15) — `Tertiary`
-is OR 0.29 in the `Unemployed`-versus-`Employed` equation both times —
-because age and sex, at best weakly related to employment status in this
-sample (their smallest p is .097), have nothing to confound the
-education gradient with.
+a single rounding step (`Student: Tertiary`, 1.14 to 1.15). `Tertiary`
+is OR 0.29 in the `Unemployed`-versus-`Employed` equation both times.
+The reason is that age and sex, at best weakly related to employment
+status in this sample (their smallest p is .097), have nothing to
+confound the education gradient with.
 
 ## Output formats
 
 Everything above used the default console output. The same table renders
-as a raw data frame, a long broom-style tibble, or — with the
-corresponding Suggests package — a rich `gt`, `flextable`, `tinytable`,
+as a raw data frame, a long broom-style tibble, or (with the
+corresponding Suggests package) a rich `gt`, `flextable`, `tinytable`,
 Excel, or Word table:
 
 ``` r
@@ -734,8 +734,8 @@ pkgdown_dark_gt(table_regression(fit, show_columns = c("b", "ame"), output = "gt
 [TABLE]
 
 [`broom::tidy()`](https://broom.tidymodels.org) always returns the long
-frame, one row per `(term, estimate_type)`, whatever the display layout
-— the per-outcome structure is carried in the term labels
+frame, one row per `(term, estimate_type)`, whatever the display layout.
+The per-outcome structure is carried in the term labels
 (`"Student: age"`), and AME rows cover all \\J\\ categories including
 the reference:
 

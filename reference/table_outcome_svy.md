@@ -320,7 +320,7 @@ table_outcome_svy(
   `"center"` and `"right"` reach the `excel` output too. `"decimal"`
   does not: Excel cells are written unpadded, because cell-string
   padding does not align decimals under a proportional font, so the
-  workbook keeps the engine's own convention instead – counts and the
+  workbook keeps the engine's own convention instead: counts and the
   *p*-value right-aligned, the other numeric columns centered. Same
   default and same three values as
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
@@ -513,7 +513,7 @@ table_outcome_svy(
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
   `"annals"`, `"apa"`, `"aer"`), a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  object, or `NULL` (the default). A style only changes DEFAULTS – any
+  object, or `NULL` (the default). A style only changes DEFAULTS: any
   argument you pass explicitly wins over it. Set
   `options(spicy.style = )` for document-wide scope. A theme covers
   numeric formatting, the word that opens the note and the abbreviations

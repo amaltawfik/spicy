@@ -6,7 +6,7 @@ library(spicy)
 library(rstanarm)
 ```
 
-This article covers **Bayesian regression tables** — the same
+This article covers **Bayesian regression tables**: the same
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 call on a posterior instead of a maximum-likelihood fit. The companion
 article [*Publication-ready regression
@@ -24,15 +24,16 @@ supports two engines:
 - **`rstanarm`**
   ([`stan_glm()`](https://mc-stan.org/rstanarm/reference/stan_glm.html),
   [`stan_lmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html),
-  [`stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html))
-  — ships precompiled models, so fits run in seconds and every
-  `rstanarm` chunk in this article executes live;
-- **`brms`** (`brm()`) — a wider model space, at the cost of compiling
+  [`stan_glmer()`](https://mc-stan.org/rstanarm/reference/stan_glmer.html)):
+  ships precompiled models, so fits run in seconds and every `rstanarm`
+  chunk in this article executes live;
+- **`brms`** (`brm()`): a wider model space, at the cost of compiling
   each model; shown at the end (the code is identical in spirit).
 
 The running example is the logistic regression of `smoking` from the
-main article’s glm section — same data (`sochealth`), same predictors —
-so the Bayesian table can be read against its frequentist twin.
+main article’s glm section, with the same data (`sochealth`) and the
+same predictors, so the Bayesian table can be read against its
+frequentist twin.
 
 ``` r
 
@@ -43,7 +44,7 @@ fit <- stan_glm(smoking ~ sex + age + education, data = sh,
                 iter = 1000, chains = 2, seed = 123, refresh = 0)
 ```
 
-The sampler settings are trimmed so this article builds in seconds — for
+The sampler settings are trimmed so this article builds in seconds. For
 real work, keep rstanarm’s defaults (four chains of 2,000 iterations):
 R-hat compares chains, so it needs several to compare, and credible
 bounds are tail quantiles, estimated exactly where draws are scarcest
@@ -76,14 +77,14 @@ table_regression(fit)
 
 Reading the columns against their frequentist counterparts:
 
-- **B is the posterior median** — the 50% quantile of each coefficient’s
+- **B is the posterior median**: the 50% quantile of each coefficient’s
   draws, robust to skewed posteriors (the `rstanarm` convention). It is
   not a maximum-likelihood point estimate, although under the default
   weakly informative priors and this sample size the two are nearly
   identical.
-- **SE is the posterior MAD SD** — the median absolute deviation of the
+- **SE is the posterior MAD SD**: the median absolute deviation of the
   draws, rescaled so it equals the standard deviation for a normal
-  posterior — and the footer says so
+  posterior. The footer says so
   (`Std. errors: posterior MAD SD (scaled median absolute deviation).`)
   rather than borrowing the frequentist term. Median + MAD SD is the
   robust pairing of *Regression and Other Stories* (§5.3) and of
@@ -100,7 +101,7 @@ Reading the columns against their frequentist counterparts:
   equal-tailed interval is the default because it is
   transformation-invariant (which is what makes the exact odds-ratio
   bounds below possible) and matches `rstanarm`; the Kruschke
-  tradition’s **highest-density interval** is one argument away —
+  tradition’s **highest-density interval** is one argument away:
   `ci_method = "hdi"` computes the shortest interval containing 95% of
   the draws (Kruschke 2015) and relabels the header `95% HDI`. For these
   near-symmetric posteriors the two differ only in the second decimal;
@@ -109,12 +110,12 @@ Reading the columns against their frequentist counterparts:
 - **There is no p column, by design.** A posterior has no p-value, and
   the Bayesian Analysis Reporting Guidelines (Kruschke 2021) ask that
   any decision rule be stated explicitly and kept separate from the
-  posterior summary itself — so the default table reports the posterior
+  posterior summary itself, so the default table reports the posterior
   and leaves decisions to the reader (requesting `"p"` explicitly is
   refused; in a mixed frequentist–Bayesian table the shared p column
-  simply dashes the Bayesian rows). The closest posterior summary — the
+  simply dashes the Bayesian rows). The closest posterior summary, the
   **probability of direction** (`pd`, the share of draws on the dominant
-  side of zero; Makowski et al. 2019) — is opt-in:
+  side of zero; Makowski et al. 2019), is opt-in:
 
 ``` r
 
@@ -141,26 +142,26 @@ table_regression(fit, show_columns = c("b", "ci", "pd"))
 
 Read against the table: `Male`, at .617, is barely better than a coin
 flip on sign; `age`, at .886, leans positive without settling the
-direction; the education contrasts show 1.000 and .999 — essentially
-every retained draw is negative (all 1,000 for `Tertiary`; 999 of 1,000
-for `Upper secondary` — the three-decimal display keeps the two cases
-distinguishable). A `pd` of .500 would say the draws split evenly, with
-zero at the posterior median. It reads as evidence of *direction*, never
-of practical size — and one disclosure keeps this section honest: under
-weak priors `pd` maps almost one-to-one onto the frequentist one-sided
-p-value (two-sided p ≈ 2(1 − pd), so `age`’s 0.89 corresponds to p ≈
-0.23; Makowski et al. 2019). `pd` is not a route around the p-value’s
-pathologies; it is the same directional information stated as a
-posterior probability.
+direction; the education contrasts show 1.000 and .999, meaning that
+essentially every retained draw is negative (all 1,000 for `Tertiary`;
+999 of 1,000 for `Upper secondary`, two cases that the three-decimal
+display keeps distinguishable). A `pd` of .500 would say the draws split
+evenly, with zero at the posterior median. It reads as evidence of
+*direction*, never of practical size. One disclosure keeps this section
+honest: under weak priors `pd` maps almost one-to-one onto the
+frequentist one-sided p-value (two-sided p ≈ 2(1 − pd), so `age`’s 0.89
+corresponds to p ≈ 0.23; Makowski et al. 2019). `pd` is not a route
+around the p-value’s pathologies; it is the same directional information
+stated as a posterior probability.
 
 For a claim of practical size, the Kruschke tradition asks how much of
 the posterior falls inside a **region of practical equivalence** (ROPE)
 around zero. spicy deliberately renders no ROPE column: the reporting
 guidelines require the equivalence limits to be *justified* (BARG step
-4.C), and limits are substantive, per-coefficient claims — ±0.05
-log-odds may be negligible for one predictor and consequential for
-another — that a package cannot default on the analyst’s behalf. When
-you can defend limits, compute the shares outside the table with
+4.C), and limits are substantive, per-coefficient claims (±0.05 log-odds
+may be negligible for one predictor and consequential for another) that
+a package cannot default on the analyst’s behalf. When you can defend
+limits, compute the shares outside the table with
 `bayestestR::rope(fit, range = c(-0.18, 0.18))` (or
 [`bayestestR::describe_posterior()`](https://easystats.github.io/bayestestR/reference/describe_posterior.html)),
 state the limits and their justification in the text, and keep the
@@ -169,25 +170,25 @@ table’s posterior summaries as they are.
 ## Check convergence before reading anything
 
 A frequentist table is wrong only if the model is wrong; a Bayesian
-table can additionally be wrong because the *sampler* has not converged
-— the draws then misrepresent the very posterior the columns summarize.
+table can additionally be wrong because the *sampler* has not converged:
+the draws then misrepresent the very posterior the columns summarize.
 spicy therefore checks every Bayesian fit before rendering: when any
-sampled parameter misses its target — R-hat at or above 1.01 or a
-rank-normalized effective sample size below 400 (Vehtari et al. 2021,
-pp. 671–672), which spicy raises to 100 per chain when there are more
-than four chains; any divergent transition (Stan guidance); E-BFMI below
-0.2 (Betancourt 2017) — the table gains a `Sampler diagnostics:` footer
-line naming the failure and a warning fires (classed
-`spicy_bayes_diagnostics`, so scripts can catch or mute this guard
-selectively with
-[`withCallingHandlers()`](https://rdrr.io/r/base/conditions.html)). A
-clean fit prints nothing: the publication table stays lean, and silence
-means the checks passed. The guard reads *all* sampled parameters —
-including the group-level ones a multilevel table summarizes — not just
-the displayed coefficients.
+sampled parameter misses its target, the table gains a
+`Sampler diagnostics:` footer line naming the failure and a warning
+fires (classed `spicy_bayes_diagnostics`, so scripts can catch or mute
+this guard selectively with
+[`withCallingHandlers()`](https://rdrr.io/r/base/conditions.html)). The
+failures are R-hat at or above 1.01 or a rank-normalized effective
+sample size below 400 (Vehtari et al. 2021, pp. 671–672), which spicy
+raises to 100 per chain when there are more than four chains; any
+divergent transition (Stan guidance); E-BFMI below 0.2 (Betancourt
+2017). A clean fit prints nothing: the publication table stays lean, and
+silence means the checks passed. The guard reads *all* sampled
+parameters, including the group-level ones a multilevel table
+summarizes, not just the displayed coefficients.
 
 For parameter-level triage the same three diagnostics are available as
-opt-in columns in all-Bayesian tables, together with a fourth, `mcse` —
+opt-in columns in all-Bayesian tables, together with a fourth, `mcse`,
 the Monte Carlo standard error of the displayed posterior median:
 
 ``` r
@@ -214,7 +215,7 @@ table_regression(fit, show_columns = c("b", "ci", "rhat", "mcse"))
 ```
 
 The `mcse` column answers a question the other diagnostics do not: *how
-many of the printed digits are real?* MCMC output is stochastic — rerun
+many of the printed digits are real?* MCMC output is stochastic: rerun
 the sampler with another seed and the third significant digit of most
 estimates will move. Following the reasoning of Gelman, Vehtari,
 McElreath et al. (2026, §11.6, pp. 202–203), who multiply the MCSE by 2
@@ -222,20 +223,19 @@ to get the likely range of Monte Carlo variation, spicy treats a
 displayed digit as Monte-Carlo stable when **twice the MCSE stays below
 one unit of that digit**. Here twice the MCSE of the coefficients is on
 the order of their second decimal: that digit sits near the stability
-edge — honest to report, and a reminder that a two-decimal table is
+edge. It is honest to report, and a reminder that a two-decimal table is
 close to the resolution limit of this deliberately short chain. Most of
 the time two *significant* digits are all a posterior summary can
 support, halving the MCSE costs four times the iterations, and tail
 quantities (the CrI bounds) are noisier than the median. When the
-displayed digits matter — a boundary against a clinical threshold, say —
+displayed digits matter (a boundary against a clinical threshold, say),
 check `mcse` before trusting the last one.
 
 Under the hood these are three numbers per parameter (Vehtari et al.
 2021): R-hat, which compares chains (at convergence, 1.00; worry above
 roughly 1.01), and two effective sample sizes that discount
-autocorrelation — bulk ESS, which governs point estimates such as the
-posterior median, and tail ESS, which governs the credible-interval
-bounds:
+autocorrelation. Bulk ESS governs point estimates such as the posterior
+median, and tail ESS governs the credible-interval bounds:
 
 ``` r
 
@@ -255,26 +255,25 @@ posterior::summarise_draws(
 
 Read the output rather than glossing it. R-hat sits at 1.00 for every
 slope but prints as 1.01 for the intercept in this
-three-significant-digit display — brushing the alert level, exactly what
-a deliberately short two-chain run invites. The exact value, 1.007
+three-significant-digit display. That brushes the alert level, exactly
+what a deliberately short two-chain run invites. The exact value, 1.007
 (visible in the `R-hat` column of the spicy table above), still clears
-the guard’s at-or-above-1.01 bar — which is why no
-`Sampler diagnostics:` footer appears on any table of this fit; a
-manuscript fit would simply use the defaults. Bulk effective sizes
-exceed the 1,000 retained draws — legitimate, since Hamiltonian Monte
-Carlo can produce anticorrelated draws that beat independence — while
-the tail effective sizes, near 700–800, are what guard the 2.5% and
-97.5% bounds the CI column reports: comfortable for two-decimal
-reporting. When these diagnostics genuinely fail, the remedy is more
-iterations or a reparameterized model — never a more optimistic reading
-of the table.
+the guard’s at-or-above-1.01 bar, which is why no `Sampler diagnostics:`
+footer appears on any table of this fit; a manuscript fit would simply
+use the defaults. Bulk effective sizes exceed the 1,000 retained draws,
+which is legitimate since Hamiltonian Monte Carlo can produce
+anticorrelated draws that beat independence, while the tail effective
+sizes, near 700–800, are what guard the 2.5% and 97.5% bounds the CI
+column reports: comfortable for two-decimal reporting. When these
+diagnostics genuinely fail, the remedy is more iterations or a
+reparameterized model, never a more optimistic reading of the table.
 
-## Priors are part of the model — disclose them
+## Priors are part of the model: disclose them
 
 The posterior blends data with priors, so a reported Bayesian model is
 incompletely specified until the priors are stated. `rstanarm`’s
 defaults are weakly informative (centered at zero, scaled to the data),
-which is why the table above sits so close to its frequentist twin — but
+which is why the table above sits so close to its frequentist twin, but
 that is a property to *verify and report*, not assume:
 
 ``` r
@@ -297,11 +296,11 @@ prior_summary(fit)
 The *Adjusted prior* line is the disclosure that matters: `rstanarm`
 rescales the default `normal(0, 2.5)` by each predictor’s spread (scale
 2.5/sd(x)), so the priors actually applied here are normal(0, 5.00) on
-the sex contrast and normal(0, 0.17) on age — equivalent to placing
+the sex contrast and normal(0, 0.17) on age, equivalent to placing
 normal(0, 2.5) on the coefficients of *standardized* predictors. For a
 manuscript, one sentence suffices (“rstanarm defaults: independent
-normal(0, 2.5) priors, autoscaled by each predictor’s SD — the *Adjusted
-prior* scales above”), and a sensitivity re-fit with wider or
+normal(0, 2.5) priors, autoscaled by each predictor’s SD (the *Adjusted
+prior* scales above)”), and a sensitivity re-fit with wider or
 substantive priors belongs in the appendix when the priors could
 plausibly matter.
 
@@ -311,16 +310,16 @@ The ratio scale works exactly as for `glm`, with one pleasant
 difference: every displayed quantity is computed from the exponentiated
 draws themselves, so all of them are exact posterior statements about
 the odds ratio. The credible bounds are the exponentiated quantiles, and
-the SE is the posterior MAD SD of `exp(draws)` — the same robust pairing
-as the log-odds table, median + MAD SD, now applied to the OR posterior
-— rather than the delta-method approximation (SE_OR = OR × SE_log-odds),
-which is accurate only while the posterior is narrow (on this fit the
-two agree to the displayed precision). Ratio-scale posteriors are
-right-tail-heavy, and no single scale number summarizes a heavy right
-tail well: on a wide posterior the delta approximation understates the
-ratio-scale *SD* severalfold, while the MAD SD deliberately discounts
-the tail. So the interval remains the primary uncertainty summary —
-never reconstruct one as B ± 2 SE:
+the SE is the posterior MAD SD of `exp(draws)`, the same robust pairing
+as the log-odds table (median + MAD SD), now applied to the OR
+posterior, rather than the delta-method approximation (SE_OR = OR ×
+SE_log-odds), which is accurate only while the posterior is narrow (on
+this fit the two agree to the displayed precision). Ratio-scale
+posteriors are right-tail-heavy, and no single scale number summarizes a
+heavy right tail well: on a wide posterior the delta approximation
+understates the ratio-scale *SD* severalfold, while the MAD SD
+deliberately discounts the tail. So the interval remains the primary
+uncertainty summary. Never reconstruct one as B ± 2 SE:
 
 ``` r
 
@@ -347,16 +346,15 @@ table_regression(fit, exponentiate = TRUE)
 
 Reading the `Tertiary` row with the factor-change template: holding sex
 and age constant, the odds of smoking for a tertiary-educated respondent
-are 0.40 times the odds for one with lower secondary education — and
-given model, priors, and data, that odds ratio lies between 0.27 and
-0.57 with 95% probability.
+are 0.40 times the odds for one with lower secondary education. Given
+model, priors, and data, that odds ratio lies between 0.27 and 0.57 with
+95% probability.
 
 ## Marginal effects, from the draws
 
 Odds ratios answer on the odds scale; the **average marginal effect**
-answers on the probability scale — here, changes in P(smoking),
-displayed as proportions. For a posterior, the AME is computed *per
-draw*
+answers on the probability scale, here changes in P(smoking), displayed
+as proportions. For a posterior, the AME is computed *per draw*
 ([`marginaleffects::avg_slopes()`](https://rdrr.io/pkg/marginaleffects/man/slopes.html)),
 and the table summarizes those draws under the same conventions as every
 other column: posterior median, MAD SD, and a credible interval that
@@ -386,20 +384,20 @@ table_regression(fit, show_columns = c("b", "ame", "ame_ci"))
 ```
 
 Reading the `Tertiary` row: averaged over the sample, tertiary education
-shifts the probability of smoking by −0.15 — 15 percentage points lower
-— and, given model, priors, and data, that shift lies in \[−0.22,
-−0.09\] with 95% probability, a statement no delta-method AME can make
-exactly. There is no `ame_p`, for the same reason there is no p column:
-the preset `"all_ame"` expands without it, the atomic token is refused,
-and in a mixed frequentist–Bayesian table the shared `ame_p` column
-dashes the Bayesian rows.
+shifts the probability of smoking by −0.15 (15 percentage points lower),
+and, given model, priors, and data, that shift lies in \[−0.22, −0.09\]
+with 95% probability, a statement no delta-method AME can make exactly.
+There is no `ame_p`, for the same reason there is no p column: the
+preset `"all_ame"` expands without it, the atomic token is refused, and
+in a mixed frequentist–Bayesian table the shared `ame_p` column dashes
+the Bayesian rows.
 
 ## The frequentist twin, side by side
 
 Because the layout machinery is shared, the comparison table is one
-[`list()`](https://rdrr.io/r/base/list.html) away — and with weak priors
-and n = 1,175 it mostly documents agreement, which is itself worth
-showing to a skeptical reader:
+[`list()`](https://rdrr.io/r/base/list.html) away. With weak priors and
+n = 1,175 it mostly documents agreement, which is itself worth showing
+to a skeptical reader:
 
 ``` r
 
@@ -435,19 +433,19 @@ table_regression(list("ML (glm)" = gf, "Bayes (stan_glm)" = fit),
 The intervals differ in *reading*, not much in width: the frequentist
 column’s CI is a coverage statement about the procedure, the Bayesian
 column’s CrI a probability statement about the parameter. The shared
-header stays `95% CI` here — the honest common label — and the footer
+header stays `95% CI` here, the honest common label, and the footer
 discloses per model that the Bayesian column is an equal-tailed
 posterior credible interval (the all-Bayesian table above relabels the
 header itself, `95% CrI`). In the fit-statistics block, `n` fills for
-both models; the remaining rows split by paradigm — `R² (Bayes)` fills
+both models; the remaining rows split by paradigm: `R² (Bayes)` fills
 only the Bayesian column, and the rows of the maximum-likelihood fit
 (Tjur’s and McFadden’s R², and AIC) only the frequentist one, because
 spicy computes none of them from a posterior. Which brings us to the fit
-statistics a posterior does have — and to those it lacks.
+statistics a posterior does have, and to those it lacks.
 
 ## Fit statistics for a posterior
 
-The default fit block reports `R² (Bayes)` — the posterior median of the
+The default fit block reports `R² (Bayes)`, the posterior median of the
 draws-based R² (Gelman et al. 2019), the one R² a posterior genuinely
 has. Predictive accuracy is opt-in, because it costs a few seconds of
 PSIS-LOO per model:
@@ -486,10 +484,10 @@ preferred.
 
 These predictive estimates come with their own reliability diagnostics,
 and spicy never mutes them: when PSIS-LOO flags observations with Pareto
-k above the sample-size-specific threshold — min(1 − 1/log10(S), 0.7),
+k above the sample-size-specific threshold, min(1 − 1/log10(S), 0.7),
 the same bound
 [`loo::loo()`](https://mc-stan.org/loo/reference/loo.html) itself prints
-(Vehtari et al. 2024) — or WAIC flags p_waic above 0.4, the footer says
+(Vehtari et al. 2024), or WAIC flags p_waic above 0.4, the footer says
 the estimate is unreliable and a `spicy_bayes_diagnostics` warning
 fires. The remediation ladder (Gelman, Vehtari, McElreath et al. 2026,
 ch. 24):
@@ -500,18 +498,18 @@ first, then refitting the flagged folds (`k_threshold = 0.7`, brms
 Model *comparison* belongs to
 [`loo::loo_compare()`](https://mc-stan.org/loo/reference/loo_compare.html)
 outside the table: the comparison uncertainty is the standard error of
-the elpd *difference* — not the per-model SEs shown here. Its normal
+the elpd *difference*, not the per-model SEs shown here. Its normal
 approximation is well calibrated when the difference exceeds about 4;
 below that, the standard error is likely underestimated, and the authors
 read a difference that small as no practical predictive difference
 between the models (Gelman, Vehtari, McElreath et al. 2026, §9.4,
 p. 163, and p. 291). The canonical fit *check* is the graphical
-posterior predictive check (`pp_check(fit)`; Gelman et al. 2013, ch. 6)
-— Bayes factors stay out by design (Gelman et al. 2013, §7.4).
+posterior predictive check (`pp_check(fit)`; Gelman et al. 2013, ch. 6).
+Bayes factors stay out by design (Gelman et al. 2013, §7.4).
 
 ## Standardized coefficients from the draws
 
-The algebraic flavors run natively on the draws — an exact affine
+The algebraic flavors run natively on the draws. This is an exact affine
 rescale, so the median, MAD SD and credible bounds all move by the same
 SD ratio and nothing is re-summarized:
 
@@ -541,12 +539,12 @@ table_regression(fit, standardized = "posthoc",
 
 On this logistic model the betas are x-standardized on the link scale
 (the glm convention): `age`, the only continuous predictor, moves from a
-per-year log-odds of 0.01 to 0.09 per SD of age — the dummies are left
+per-year log-odds of 0.01 to 0.09 per SD of age. The dummies are left
 unscaled under `"posthoc"`, so their rows match `B`. The same call works
 on standard-formula `brm()` fits (the design matrix is recovered through
 `insight`), and the scale factors are engine-invariant across rstanarm
-and brms. The refusals — multilevel and special-term formulas,
-`"refit"`, `"pseudo"` — are itemized in the next section.
+and brms. The refusals (multilevel and special-term formulas, `"refit"`,
+`"pseudo"`) are itemized in the next section.
 
 ## What is refused, and why
 
@@ -554,21 +552,21 @@ Several familiar requests are meaningless for a posterior, and spicy
 refuses them with an explanatory error rather than rendering something
 silently wrong:
 
-- `p_adjust` — there are no p-values to adjust;
-- likelihood-based fit statistics (`"aic"`, `"bic"`, pseudo-R²) — a
+- `p_adjust`: there are no p-values to adjust;
+- likelihood-based fit statistics (`"aic"`, `"bic"`, pseudo-R²): a
   posterior has no likelihood-based information criteria; the *Fit
   statistics* section above shows what replaces them (and the
   reliability guards that come with the replacements);
-- robust / cluster-robust `vcov` — a sandwich estimator corrects a
+- robust / cluster-robust `vcov`: a sandwich estimator corrects a
   misspecified likelihood’s standard errors; nothing standard plays that
   role for a posterior (misspecification-robust Bayesian procedures
   exist but remain research-grade), so model the clustering instead
   (next section);
-- `ci_method = "profile"` / `"boot_percentile"` — profile likelihood and
+- `ci_method = "profile"` / `"boot_percentile"`: profile likelihood and
   bootstrap replicates are frequentist constructions with no posterior
   analog (the credible interval is computed from the draws; `"hdi"` is
   the one alternative flavor);
-- `standardized = "refit"` and `"pseudo"` — refit would re-run the MCMC
+- `standardized = "refit"` and `"pseudo"`: refit would re-run the MCMC
   sampler on z-scored data inside a table call (minutes per model), and
   pseudo’s latent variance varies per draw (its draws-native version is
   planned). The algebraic flavors are demonstrated in *Standardized
@@ -579,9 +577,9 @@ silently wrong:
   and `"smart"` follows Gelman’s (2008) convention of leaving binary
   inputs and factor dummies raw (`effectsize`’s `two_sd = TRUE` variant
   2-SD-scales binary numerics). Multilevel fits (`stan_glmer`, `brm()`
-  with group-level terms) are refused — a standardized β would need an
-  explicit sd(Y) decomposition, the choice the frequentist mixed engines
-  make by refitting on z-scored data — and so are `stan_polr` /
+  with group-level terms) are refused, since a standardized β would need
+  an explicit sd(Y) decomposition, the choice the frequentist mixed
+  engines make by refitting on z-scored data. So are `stan_polr` /
   `stan_betareg` (no validated convention) and brms formulas with
   distributional, multivariate or special terms (`mo()`,
   [`s()`](https://rdrr.io/pkg/mgcv/man/s.html), …). Pre-standardizing
@@ -589,10 +587,10 @@ silently wrong:
   remains the cleanest route when the whole analysis should live on the
   standardized scale (and the route for every refused case);
 - variational and optimizing fits
-  (`stan_glm(..., algorithm = "meanfield")`, `"optimizing"`) — they
-  carry an *approximate* posterior on which the MCMC diagnostics above
-  would be vacuous; refit with `algorithm = "sampling"`;
-- a ROPE column — deliberately absent, as discussed in the `pd` section:
+  (`stan_glm(..., algorithm = "meanfield")`, `"optimizing"`): they carry
+  an *approximate* posterior on which the MCMC diagnostics above would
+  be vacuous; refit with `algorithm = "sampling"`;
+- a ROPE column, deliberately absent, as discussed in the `pd` section:
   equivalence limits are substantive claims the analyst must justify per
   coefficient
   ([`bayestestR::rope()`](https://easystats.github.io/bayestestR/reference/rope.html)
@@ -608,13 +606,13 @@ table_regression(fit, p_adjust = "holm")
 
 ## Multilevel models: random effects from the draws
 
-Clustered data is where the Bayesian machinery earns its keep — the
+Clustered data is where the Bayesian machinery earns its keep: the
 priors regularize the group-level variance exactly where a
 likelihood-based fit struggles (few groups, boundary estimates). The
 random effects render as the same block as for `lmer`, with every number
 taken directly from the posterior draws: the estimate is the posterior
-median of each SD, the interval its posterior quantiles — and there is
-no boundary-corrected test because nothing is being tested — the
+median of each SD, the interval its posterior quantiles. There is no
+boundary-corrected test because nothing is being tested. The
 chi-bar-squared machinery exists only because the frequentist null σ = 0
 sits on the edge of the parameter space, a situation a posterior
 quantile never encounters:
@@ -650,14 +648,14 @@ table_regression(mfit)
 Note the guard from the convergence section doing its job: this
 deliberately trimmed run (two short chains, a correlated random slope)
 misses the R-hat and ESS targets, so the table says so in its footer and
-a `spicy_bayes_diagnostics` warning fires — a manuscript fit with
+a `spicy_bayes_diagnostics` warning fires. A manuscript fit with
 rstanarm’s default sampler settings renders this same table clean.
 
 Compare this block with the `lmer` table of the [mixed-effects
 article](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md):
-same layout, but the credible interval on the `Days` slope SD — the
-`σ Subject Days` row — is a genuine posterior statement — no
-chi-bar-squared correction, no profile refit — and the footer reads
+same layout, but the credible interval on the `Days` slope SD (the
+`σ Subject Days` row) is a genuine posterior statement, with no
+chi-bar-squared correction and no profile refit, and the footer reads
 `Random effects (MCMC)`. The per-group deviations themselves (one per
 subject) are deliberately *not* listed as coefficient rows; they are
 shrinkage estimates, and their summary is the block’s SD.
@@ -667,7 +665,7 @@ shrinkage estimates, and their summary is the block’s SD.
 `brms` reaches the same table through the same code path; the only
 practical difference is that each model compiles before sampling
 (minutes, and a C++ toolchain), which is why this chunk is shown without
-being evaluated. Run it locally to see the table — it matches the
+being evaluated. Run it locally to see the table, which matches the
 `rstanarm` one above row for row, as the package’s shared frame tests
 verify:
 
@@ -684,13 +682,13 @@ Coefficients are posterior medians with equal-tailed credible intervals,
 the random-effect block is built from the `sd_*` / `cor_*` draws, and
 the refusals above apply identically. What `brms` buys is model space:
 distributional regression, non-linear formulas, and families neither
-`glm` nor `rstanarm` covers — all rendered through the same table.
+`glm` nor `rstanarm` covers, all rendered through the same table.
 
 ## Output formats
 
 The default console table is one of several targets. The `output`
 argument also produces a raw data frame, a long broom-style tibble, and
-— with the corresponding Suggests package — rich `gt`, `flextable`,
+(with the corresponding Suggests package) rich `gt`, `flextable`,
 `tinytable`, Excel, or Word tables. The Bayesian structure carries
 through: an all-Bayesian table carries no p column at all (in a mixed
 frequentist–Bayesian table the shared p column dashes on the Bayesian
@@ -698,7 +696,7 @@ side), and the posterior summaries keep full precision in the tidy
 frame. In [`broom::tidy()`](https://broom.tidymodels.org) the `estimate`
 column is the posterior median, `std.error` the posterior MAD SD, and
 `conf.low` / `conf.high` the credible bounds; `p.value`, `statistic`,
-and `df` are `NA` — pipelines that filter on `p.value` must switch to
+and `df` are `NA`, so pipelines that filter on `p.value` must switch to
 the interval (or `pd`):
 
 ``` r

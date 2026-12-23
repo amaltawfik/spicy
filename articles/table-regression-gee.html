@@ -137,9 +137,9 @@ models</em></a>.</p>
 measures on the same subjects, patients within clinics, residents within
 neighborhoods: observations within a cluster are correlated, and an
 ordinary GLM that assumes independence gets its coefficients roughly
-right but their <em>variances</em> wrong – the casualty is every
-standard error, confidence interval, and p-value in the table (Hubbard
-et al., 2010). Whenever the data are clustered and the within-cluster
+right but their <em>variances</em> wrong. The casualty is every standard
+error, confidence interval, and p-value in the table (Hubbard et al.,
+2010). Whenever the data are clustered and the within-cluster
 association is non-negligible, <em>some</em> cluster-aware model is
 required. That much a statistic can tell you.</p>
 <p><strong>The choice among cluster-aware models is not a statistical
@@ -158,14 +158,14 @@ non-smokers, while the subject-specific model estimates the change in an
 No index computed from the data arbitrates between those two targets. As
 Fitzmaurice, Laird and Ware (2011, p. 342) put it, the choice “cannot be
 made through any automatic procedure. Rather, the choice must be made on
-subject-matter grounds.” State the scientific question, and the estimand
-– hence the model family – follows (Hubbard et al., 2010). Fitzmaurice
-and colleagues’ own shorthand for the contrast: a physician weighing a
-treatment for the patient in front of them wants the subject-specific
-effect; a public-health researcher weighing the same treatment for a
-population wants the population-averaged one. And when both questions
-matter, “there is no contradiction in reporting estimates of both”
-(Fitzmaurice et al., 2011, Ch. 16) – which is precisely what a
+subject-matter grounds.” State the scientific question, and the
+estimand, hence the model family, follows (Hubbard et al., 2010).
+Fitzmaurice and colleagues’ own shorthand for the contrast: a physician
+weighing a treatment for the patient in front of them wants the
+subject-specific effect; a public-health researcher weighing the same
+treatment for a population wants the population-averaged one. And when
+both questions matter, “there is no contradiction in reporting estimates
+of both” (Fitzmaurice et al., 2011, Ch. 16), which is precisely what a
 side-by-side table does.</p>
 <p>For a linear model the two coincide, so the stakes are low. On a
 logit link they do not: with a random-intercept variance <span class="math inline">\(\sigma^2\)</span>, the population-averaged
@@ -174,7 +174,7 @@ the subject-specific one (Zeger et al., 1988; the constant is <span class="math 
 16\sqrt{3}/(15\pi)\)</span>), so the conditional odds ratio is always
 farther from 1. The magnitudes are worth knowing: at <span class="math inline">\(\sigma^2 = 3.5\)</span> the subject-specific
 coefficient is about 1.5 times the marginal one, at <span class="math inline">\(\sigma^2 = 9\)</span> about twice (Fitzmaurice et
-al., 2011). The log link is the notable exception – with a random
+al., 2011). The log link is the notable exception: with a random
 intercept, every coefficient except the intercept coincides, so
 conditional and marginal rate ratios are directly comparable. Neither
 estimand is “biased”: they answer different questions. The side-by-side
@@ -184,34 +184,34 @@ article</a> shows the gap on real data.</p>
 right one, GEE has three properties that likelihood-based alternatives
 cannot match. First, it needs no distributional assumptions: for
 discrete longitudinal data there is no convenient analog of the
-multivariate normal – a full joint distribution for ten binary repeated
-measures involves over a thousand association parameters (Fitzmaurice et
-al., 2011) – and GEE sidesteps the problem by modeling only the mean,
-the variance function, and the pairwise association – while remaining,
-in many longitudinal designs, nearly as efficient as maximum likelihood
-(Fitzmaurice et al., 2011). Second, the coefficient estimates are
-consistent even when the assumed within-cluster correlation structure is
-wrong (Liang &amp; Zeger, 1986). Third, the standard errors come from a
-cluster-robust sandwich estimator <em>by construction</em> – robustness
-is not an option bolted on after the fact, it is the method. A mixed
-model, by contrast, leans on an assumed random-effects distribution that
-the data cannot verify (Hubbard et al., 2010).</p>
-<p><strong>What GEE costs – the criteria that argue against it.</strong>
+multivariate normal, since a full joint distribution for ten binary
+repeated measures involves over a thousand association parameters
+(Fitzmaurice et al., 2011). GEE sidesteps the problem by modeling only
+the mean, the variance function, and the pairwise association, while
+remaining, in many longitudinal designs, nearly as efficient as maximum
+likelihood (Fitzmaurice et al., 2011). Second, the coefficient estimates
+are consistent even when the assumed within-cluster correlation
+structure is wrong (Liang &amp; Zeger, 1986). Third, the standard errors
+come from a cluster-robust sandwich estimator <em>by construction</em>.
+Robustness is not an option bolted on after the fact, it is the method.
+A mixed model, by contrast, leans on an assumed random-effects
+distribution that the data cannot verify (Hubbard et al., 2010).</p>
+<p><strong>What GEE costs: the criteria that argue against it.</strong>
 Three conditions are worth checking before committing.
 <em>Efficiency</em>: with a badly misspecified working correlation,
 coefficient estimation can lose substantial efficiency relative to the
-correct structure (Pan, 2001) – the QIC section below is the remedy.
+correct structure (Pan, 2001). The QIC section below is the remedy.
 <em>Missing data</em>: GEE estimates are consistent only when
 missingness is completely at random (MCAR, in Rubin’s 1976 sense;
 Halekoh, Højsgaard &amp; Yan, 2006; Fitzmaurice et al., 2011); when
 dropout depends on the observed history (MAR), the remedies are
 inverse-probability-weighted GEE or a likelihood-based mixed model.
 <em>Clusters</em>: the sandwich is asymptotic in the number of clusters
-– see the jackknife section below for the small-<span class="math inline">\(K\)</span> remedy. Finally, marginal models assume
-the current response depends only on current covariates; a time-varying
-covariate that responds to earlier outcomes (exercise adjusted after a
-bad glucose reading) violates that assumption and calls for greater care
-(Fitzmaurice et al., 2011).</p>
+(see the jackknife section below for the small-<span class="math inline">\(K\)</span> remedy). Finally, marginal models
+assume the current response depends only on current covariates; a
+time-varying covariate that responds to earlier outcomes (exercise
+adjusted after a bad glucose reading) violates that assumption and calls
+for greater care (Fitzmaurice et al., 2011).</p>
 </div>
 <div class="section level2">
 <h2 id="a-first-table">A first table<a class="anchor" aria-label="anchor" href="#a-first-table"></a>
@@ -256,14 +256,14 @@ regression (GEE)</em> – the estimand is named, not implied.</li>
 GEE literature (and Stata’s <code>xtgee</code> header) does: the number
 of observations, the number of clusters (<code>Groups (Pig)</code>), and
 the largest cluster. These are the clusters the sandwich variance is
-actually computed over – see the section on unsorted data below.</li>
+actually computed over (see the section on unsorted data below).</li>
 <li>
 <strong>The footer</strong> carries two disclosures.
 <code>Std. errors: robust sandwich (GEE), clusters by Pig</code> names
 the inference: the fit’s own sandwich estimator, clustered on its
 <code>id =</code> variable.
 <code>GEE working correlation: exchangeable (alpha = ...)</code> names
-the working correlation structure with its estimated parameter – two GEE
+the working correlation structure with its estimated parameter. Two GEE
 fits with the same formula but different structures are different
 models, so the structure is model-defining and always disclosed.</li>
 </ul>
@@ -276,7 +276,7 @@ assumed to correlate: <code>"independence"</code> (none),
 <code>"exchangeable"</code> (all pairs equally), <code>"ar1"</code>
 (decaying with distance), or <code>"unstructured"</code>. Point
 estimates are consistent under any of them; the choice affects
-efficiency. Because GEE has no likelihood, AIC is undefined – the
+efficiency. Because GEE has no likelihood, AIC is undefined. The
 comparison tool is Pan’s (2001) quasi-likelihood information criterion,
 available as opt-in fit statistics:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -329,20 +329,20 @@ available as opt-in fit statistics:</p>
 <p>The division of labor between the two criteria is Pan’s (2001): pick
 the working correlation by the smallest <strong>QIC</strong>; use
 <strong>QICu</strong> only for comparing <em>mean models</em> (covariate
-sets) under a fixed structure – it cannot select the correlation. Read
-the rule against the table honestly: here QIC rejects AR(1) decisively
-but scores independence and exchangeable a tenth of a point apart – a
-meaningless margin. A near-tie means the data cannot distinguish the
-structures, and the choice falls back on substantive grounds (repeated
-weight measurements of the same pig are exchangeable-shaped); the rule
-earns its keep on the decisions it <em>can</em> make, like ruling out
-AR(1) here. The stake is efficiency, not consistency: all three columns
-estimate the same population quantity and converge to it under any
-structure, but in a finite sample the weighting differs – compare the
-<code>Cu</code> rows under AR(1) with the other two columns – and a
-badly chosen structure can cost a substantial share of the precision the
-data could deliver (Pan, 2001). The footer discloses each model’s
-structure on its own line.</p>
+sets) under a fixed structure, since it cannot select the correlation.
+Read the rule against the table honestly: here QIC rejects AR(1)
+decisively but scores independence and exchangeable a tenth of a point
+apart, a meaningless margin. A near-tie means the data cannot
+distinguish the structures, and the choice falls back on substantive
+grounds (repeated weight measurements of the same pig are
+exchangeable-shaped); the rule earns its keep on the decisions it
+<em>can</em> make, like ruling out AR(1) here. The stake is efficiency,
+not consistency: all three columns estimate the same population quantity
+and converge to it under any structure, but in a finite sample the
+weighting differs (compare the <code>Cu</code> rows under AR(1) with the
+other two columns), and a badly chosen structure can cost a substantial
+share of the precision the data could deliver (Pan, 2001). The footer
+discloses each model’s structure on its own line.</p>
 <p><code>qic</code> and <code>qicu</code> are computed only when you ask
 for them: <code><a href="https://rdrr.io/pkg/geepack/man/QIC.html" class="external-link">geepack::QIC()</a></code> silently refits the independence
 model, and the default table should not pay that cost for a number it
@@ -355,7 +355,7 @@ does not display.</p>
 runs</strong> of identical <code>id =</code> values. If the data are not
 sorted by <code>id</code>, a subject whose rows are scattered becomes
 many small “clusters”, and the sandwich variance is computed over those
-fragments – a classic and silent GEE pitfall:</p>
+fragments, a classic and silent GEE pitfall:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="fl">3</span><span class="op">)</span></span>
 <span><span class="va">panel</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span>id <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span><span class="op">:</span><span class="fl">30</span>, each <span class="op">=</span> <span class="fl">4</span><span class="op">)</span>, x <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">120</span><span class="op">)</span><span class="op">)</span></span>
@@ -377,13 +377,13 @@ fragments – a classic and silent GEE pitfall:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged linear regression (GEE). GEE working correlation: independence. Std. errors: robust sandwich (GEE), clusters by id. CI = confidence interval.</span></span></span></code></pre></div>
 <p>The table reports well over a hundred clusters for what the analyst
-knows to be 30 subjects – because that is what the model actually used.
+knows to be 30 subjects, because that is what the model actually used.
 <code><a href="../reference/table_regression.html">table_regression()</a></code> deliberately reads the cluster structure
 from the fit (<code>geese$clusz</code>, what <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>
 reports as <em>Number of clusters</em>) rather than counting unique
 <code>id</code> values, so the table <em>diagnoses</em> the mistake
 instead of papering over it. The remedy is to sort by <code>id</code>
-before fitting – and, when series are incomplete or unequally spaced, to
+before fitting and, when series are incomplete or unequally spaced, to
 pass geeglm’s <code>waves =</code> argument so that time-dependent
 structures such as <code>"ar1"</code> know each observation’s position
 (Halekoh et al., 2006). Incomplete series also raise the missing-data
@@ -410,16 +410,16 @@ observations are MCAR.</p>
 <h2 id="few-clusters-the-jackknife-variants">Few clusters: the jackknife variants<a class="anchor" aria-label="anchor" href="#few-clusters-the-jackknife-variants"></a>
 </h2>
 <p>The sandwich estimator is asymptotic in the number of clusters: with
-few clusters it is biased <em>downward</em> – the nominal standard
-errors are too small, and the estimator itself becomes unstable
-(Fitzmaurice et al., 2011). At 30 clusters or fewer (the threshold the
-geepack authors cite, following Paik, 1988) the jackknife variance
-estimators are the recommended alternative (Halekoh et al., 2006).
-<code>geeglm</code> offers three (<code>std.err = "jack"</code>,
-<code>"j1s"</code>, <code>"fij"</code>); the approximate version is less
-demanding to compute than the fully iterated one and agrees well with it
-in simulations (Halekoh et al., 2006, p. 6). The estimator choice lives
-on the fit, and the table reads and names whatever the fit computed:</p>
+few clusters it is biased <em>downward</em>: the nominal standard errors
+are too small, and the estimator itself becomes unstable (Fitzmaurice et
+al., 2011). At 30 clusters or fewer (the threshold the geepack authors
+cite, following Paik, 1988) the jackknife variance estimators are the
+recommended alternative (Halekoh et al., 2006). <code>geeglm</code>
+offers three (<code>std.err = "jack"</code>, <code>"j1s"</code>,
+<code>"fij"</code>); the approximate version is less demanding to
+compute than the fully iterated one and agrees well with it in
+simulations (Halekoh et al., 2006, p. 6). The estimator choice lives on
+the fit, and the table reads and names whatever the fit computed:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">fit_j1s</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/pkg/geepack/man/geeglm.html" class="external-link">geeglm</a></span><span class="op">(</span></span>
 <span>  <span class="va">Weight</span> <span class="op">~</span> <span class="va">Time</span> <span class="op">+</span> <span class="va">Cu</span>,</span>
@@ -457,7 +457,7 @@ spicy recomputation.</p>
 illustrates the full workflow for a binary outcome.
 <code>exponentiate = TRUE</code> displays population-averaged odds
 ratios, and the opt-in <code>"n_events"</code> column adds events/total
-per group – computed on the estimation sample:</p>
+per group, computed on the estimation sample:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="va">respiratory</span>, package <span class="op">=</span> <span class="st">"geepack"</span><span class="op">)</span></span>
 <span><span class="va">respiratory</span><span class="op">$</span><span class="va">outcome</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">as.integer</a></span><span class="op">(</span><span class="va">respiratory</span><span class="op">$</span><span class="va">outcome</span><span class="op">)</span></span>
@@ -496,8 +496,8 @@ per group – computed on the estimation sample:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Population-averaged logistic regression (GEE). GEE working correlation: exchangeable (alpha = 0.35). Coefficients exponentiated and displayed as OR; CI bounds exponentiated. The (Intercept) row estimates the baseline odds. Std. errors: robust sandwich (GEE), clusters by subject. CI = confidence interval.</span></span></span></code></pre></div>
 <p>This odds ratio is marginal: it compares the odds of a positive
 outcome between the treated and untreated <em>populations</em>. The
-subject-specific odds ratio from the matching mixed model is larger –
-the attenuation of the first section – and the <a href="table-regression-mixed.html">mixed-effects article</a> shows the
+subject-specific odds ratio from the matching mixed model is larger (the
+attenuation of the first section), and the <a href="table-regression-mixed.html">mixed-effects article</a> shows the
 two side by side. The <code>(Intercept)</code> row is not an odds ratio:
 the note names it the baseline odds, here those of a placebo patient
 with every numeric predictor at zero, age 0 included, a profile outside

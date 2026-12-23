@@ -29,7 +29,7 @@ assoc_measures(
 
   A single number strictly between 0 and 1 giving the confidence level
   (default `0.95`). Set to `NULL` to omit the confidence interval. Any
-  other value – including percentages such as `95` – raises a classed
+  other value (including percentages such as `95`) raises a classed
   error (`spicy_invalid_input`).
 
 - digits:

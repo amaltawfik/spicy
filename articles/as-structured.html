@@ -24,9 +24,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="The structured view: programmatic access to spicy tables">
-<meta name="description" content="`as_structured()` exposes the typed representation behind every spicy table, from `table_regression()` to `table_categorical()`, `table_continuous()`, `table_continuous_lm()`, `table_outcome()`, `table_multiresponse()`, `table_battery()` and the survey twins: a numeric body with per-row identity columns, per-column metadata, per-cell status, and the format specification. Filter rows programmatically, aggregate raw values, or build a custom renderer -- against one schema for all of them.
+<meta name="description" content="`as_structured()` exposes the typed representation behind every spicy table, from `table_regression()` to `table_categorical()`, `table_continuous()`, `table_continuous_lm()`, `table_outcome()`, `table_multiresponse()`, `table_battery()` and the survey twins: a numeric body with per-row identity columns, per-column metadata, per-cell status, and the format specification. Filter rows programmatically, aggregate raw values, or build a custom renderer, with one schema for all of them.
 ">
-<meta property="og:description" content="`as_structured()` exposes the typed representation behind every spicy table, from `table_regression()` to `table_categorical()`, `table_continuous()`, `table_continuous_lm()`, `table_outcome()`, `table_multiresponse()`, `table_battery()` and the survey twins: a numeric body with per-row identity columns, per-column metadata, per-cell status, and the format specification. Filter rows programmatically, aggregate raw values, or build a custom renderer -- against one schema for all of them.
+<meta property="og:description" content="`as_structured()` exposes the typed representation behind every spicy table, from `table_regression()` to `table_categorical()`, `table_continuous()`, `table_continuous_lm()`, `table_outcome()`, `table_multiresponse()`, `table_battery()` and the survey twins: a numeric body with per-row identity columns, per-column metadata, per-cell status, and the format specification. Filter rows programmatically, aggregate raw values, or build a custom renderer, with one schema for all of them.
 ">
 <meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg">
 </head>
@@ -124,14 +124,14 @@
 representation: a character table with <code>(ref.)</code> annotations,
 en-dashes, bracketed <code>[LL, UL]</code> intervals, and APA-formatted
 p-values. That is the right thing to print and the right thing to
-publish – and the wrong thing to compute on. The companion accessor
+publish, and the wrong thing to compute on. The companion accessor
 <code><a href="../reference/as_structured.html">as_structured()</a></code> returns the <em>typed</em> view underneath:
 a fully numeric body, confidence intervals pre-split into their own
 columns, <code>NA</code> where a cell is structurally empty, plus the
 metadata a renderer needs to reconstruct the display. For regression
 tables it is the very contract spicy’s own output engines (Excel, gt,
-tinytable, flextable, clipboard) consume internally – nothing about it
-is second-class – and the descriptive tables
+tinytable, flextable, clipboard) consume internally (nothing about it is
+second-class), and the descriptive tables
 (<code><a href="../reference/table_categorical.html">table_categorical()</a></code>, <code><a href="../reference/table_continuous.html">table_continuous()</a></code>,
 <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code>, <code><a href="../reference/table_outcome.html">table_outcome()</a></code>,
 <code><a href="../reference/table_multiresponse.html">table_multiresponse()</a></code>, <code><a href="../reference/table_battery.html">table_battery()</a></code>, and
@@ -141,19 +141,19 @@ the end of this article. The tour below uses a regression table;
 everything it shows reads identically on the others.</p>
 <p>Two sibling tools serve different needs, and choosing well saves
 work. <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> returns the <em>statistical</em> long
-form – one row per term and estimate type per model, with
+form: one row per term and estimate type per model, with
 <code>estimate</code>, <code>std.error</code>, <code>conf.low</code>,
 <code>p.value</code>. A default table carries a single estimate type, so
 that is one row per coefficient; requesting standardized betas or AMEs
 adds a row per term for each. It is the right input for meta-analysis,
 further computation on estimates, or ggplot.
-<code><a href="../reference/as_structured.html">as_structured()</a></code> returns the <em>display geometry</em> –
-rows and columns exactly as the rendered table lays them out, factor
-headers and fit statistics included – and is the right input for
-filtering what a reader will see, post-processing numbers in table
-shape, or rendering the table with an engine spicy does not ship. This
-article covers the second tool. The shared mechanics of
-<code><a href="../reference/table_regression.html">table_regression()</a></code> are in <a href="table-regression.html"><em>Publication-ready regression
+<code><a href="../reference/as_structured.html">as_structured()</a></code> returns the <em>display geometry</em> (rows
+and columns exactly as the rendered table lays them out, factor headers
+and fit statistics included) and is the right input for filtering what a
+reader will see, post-processing numbers in table shape, or rendering
+the table with an engine spicy does not ship. This article covers the
+second tool. The shared mechanics of <code><a href="../reference/table_regression.html">table_regression()</a></code> are
+in <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a>; the class-by-class map is <a href="table-regression-supported-models.html"><em>Supported
 models</em></a>.</p>
 <div class="section level2">
@@ -226,12 +226,12 @@ arrives split into <code>LL</code> / <code>UL</code>:</p>
 <span><span class="co">#&gt; 11            NA      adj_r2   &lt;NA&gt;      fit_stat       0</span></span></code></pre></div>
 <p>Read it against the printed table and the structure becomes obvious:
 factor header rows (<code>sex:</code>, <code>smoking:</code>) and
-reference rows carry <code>NA</code> across the statistics –
-structurally empty, not missing data – and the fit-statistics rows
-(<code>n</code>, <code>R²</code>, …) put their value in the first
-numeric column. What each row <em>is</em> travels with the row itself,
-in four dot-prefixed identity columns at the end of <code>body</code> –
-never in positions you would have to track:</p>
+reference rows carry <code>NA</code> across the statistics (structurally
+empty, not missing data), and the fit-statistics rows (<code>n</code>,
+<code>R²</code>, …) put their value in the first numeric column. What
+each row <em>is</em> travels with the row itself, in four dot-prefixed
+identity columns at the end of <code>body</code>, never in positions you
+would have to track:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">s</span><span class="op">$</span><span class="va">body</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Variable"</span>, <span class="st">".variable"</span>, <span class="st">".level"</span>, <span class="st">".row_role"</span>, <span class="st">".indent"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;           Variable   .variable .level     .row_role .indent</span></span>
@@ -255,7 +255,7 @@ multinomial model or the equation of a Heckman model),
 <code>"reference"</code>, <code>"fit_stat"</code>,
 <code>"outcome"</code>, <code>"vc"</code>, and <code>.indent</code> the
 display indent depth. A row is addressable by
-<code>(.variable, .level)</code> rather than by its position – and
+<code>(.variable, .level)</code> rather than by its position, and
 because identity is data, not indices, it survives whatever you do to
 the body: subset it, reorder it, stack two tables with
 <code><a href="https://rdrr.io/r/base/cbind.html" class="external-link">rbind()</a></code>, and every row still says what it is.</p>
@@ -268,8 +268,8 @@ the body: subset it, reorder it, stack two tables with
 <span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">body</span><span class="op">$</span><span class="va">.row_role</span> <span class="op">==</span> <span class="st">"reference"</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4 7</span></span></code></pre></div>
 <p><code>col_meta</code> describes each column: which token produced it,
-which model it belongs to, its display precision, and – for p-value
-columns – the APA style and below-threshold rule, plus per-row
+which model it belongs to, its display precision, and, for p-value
+columns, the APA style and below-threshold rule, plus per-row
 <code>fit_stat_overrides</code> where a fit-statistic row departs from
 the column’s precision (put to work in the renderer below).
 <code>format_spec</code> carries the global defaults (decimal mark,
@@ -382,8 +382,8 @@ label (here, columns 4 and 5 under <code>95% CI</code>), and
 <code>outcome_labels_by_col</code>, which labels the Outcome row of a
 table that has one: models of different outcomes headed “Model 1”,
 “Model 2”, …, or an explicit <code>outcome_labels</code> (empty here).
-<code>version</code> names the contract the object carries – see <em>The
-contract</em> below. The complete schema, component by component, is in
+<code>version</code> names the contract the object carries (see <em>The
+contract</em> below). The complete schema, component by component, is in
 <code><a href="../reference/as_structured.html">?as_structured</a></code>.</p>
 </div>
 <div class="section level2">
@@ -408,8 +408,8 @@ attention to coefficient rows before any filter, select on the role:</p>
 <span><span class="co">#&gt; 2         age  0.04649213 -0.01373531  0.1067196</span></span>
 <span><span class="co">#&gt; 5        Male  3.85579323  2.07962217  5.6319643</span></span>
 <span><span class="co">#&gt; 8         Yes -1.71871310 -3.89164426  0.4542181</span></span></code></pre></div>
-<p>Aggregation is just as direct – the mean absolute coefficient, the
-range of CI widths:</p>
+<p>Aggregation is just as direct. Here are the mean absolute coefficient
+and the range of CI widths:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">s</span><span class="op">$</span><span class="va">body</span><span class="op">$</span><span class="va">B</span><span class="op">[</span><span class="va">coef_rows</span><span class="op">]</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 17.70546</span></span>
@@ -424,7 +424,7 @@ interval columns compact away by default, which is why each model shows
 <code>B</code> / <code>SE</code> / <code>p</code>). Two more components
 become useful. <code>spanners</code> maps each model label to its column
 indices in <code>body</code>; <code>cell_status</code> says, cell by
-cell, which ones carry the reference en-dash – only the models that
+cell, which ones carry the reference en-dash: only the models that
 actually contain the factor do. To see it discriminate, the
 <code>Minimal</code> model below omits <code>smoking</code>:</p>
 <div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
@@ -461,7 +461,7 @@ actually contain the factor do. To see it discriminate, the
 every column of row 4 is marked <code>"reference"</code>; only
 <code>Base</code> and <code>Extended</code> contain
 <code>smoking</code>, so on row 7 the <code>Minimal</code> columns are
-unmarked – a renderer draws the reference en-dash where the status says
+unmarked. A renderer draws the reference en-dash where the status says
 <code>"reference"</code> and leaves the rest blank.</p>
 <p>Model-wise extraction follows from the spanner map:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
@@ -490,8 +490,8 @@ never has to reconstruct them from the printed table.</p>
 <p>The event counts requested with
 <code>show_columns = "n_events"</code> print as
 <code>events/total</code>. The body keeps the numerator as a number, and
-the column’s <code>display_cells</code> carries the string of each cell
-– <code>NA</code> where the number formats normally, as on the
+the column’s <code>display_cells</code> carries the string of each cell,
+<code>NA</code> where the number formats normally, as on the
 fit-statistics rows in that same column:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">counts</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
@@ -506,7 +506,7 @@ fit-statistics rows in that same column:</p>
 <span><span class="co">#&gt; [1] "846/1200" "846/1200" NA         "437/620"  "409/580"  NA         NA        </span></span>
 <span><span class="co">#&gt; [8] NA         NA</span></span></code></pre></div>
 <p>Read the two together on the reference row: the level has 437 events
-out of 620, and it keeps them – the en-dash of a reference row means “no
+out of 620, and it keeps them. The en-dash of a reference row means “no
 estimate by design”, which says nothing about a count. A renderer that
 ignores <code>display_cells</code> prints a numerator under a header
 promising a ratio.</p>
@@ -534,7 +534,7 @@ none.</p>
 <code>cell_status</code> distinguishes the two reasons.
 <code>"reference"</code> is the reference level of a factor, in that
 estimate block and that model. <code>"undefined"</code> is a statistic
-that applies to the row but is not computable – the standard error of a
+that applies to the row but is not computable: the standard error of a
 variance component, or one a <code>re_columns</code> selection left out.
 Both display as an en-dash. A cell with no status whose value is
 <code>NA</code> is simply absent, and displays blank.</p>
@@ -557,7 +557,7 @@ coefficients and it renders the way it prints.</p>
 <code><a href="../reference/table_categorical.html">table_categorical()</a></code>, <code><a href="../reference/table_continuous.html">table_continuous()</a></code>,
 <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code>, <code><a href="../reference/table_outcome.html">table_outcome()</a></code>,
 <code><a href="../reference/table_multiresponse.html">table_multiresponse()</a></code>, <code><a href="../reference/table_battery.html">table_battery()</a></code> and the
-survey twins, and returns the same schema – the same identity columns,
+survey twins, and returns the same schema: the same identity columns,
 the same <code>cell_status</code>, the same <code>display_cells</code>
 mechanism for composite cells. A consumer written for one table reads
 the others. <code><a href="../reference/table_categorical.html">table_categorical()</a></code> lays out one factor header
@@ -598,7 +598,7 @@ consumer would have to match, and the margin column is flagged in
 <span><span class="va">sc</span><span class="op">$</span><span class="va">col_meta</span><span class="op">[[</span><span class="st">"Total n"</span><span class="op">]</span><span class="op">]</span><span class="op">$</span><span class="va">total</span></span>
 <span><span class="co">#&gt; [1] TRUE</span></span></code></pre></div>
 <p><code><a href="../reference/table_continuous.html">table_continuous()</a></code> puts one row per variable, or one row
-per level of <code>by</code> — the level lives in <code>.level</code>,
+per level of <code>by</code>. The level lives in <code>.level</code>,
 with role <code>"group"</code>. The <code>col_meta</code> tokens cover
 the <code>show_columns</code> vocabulary and add one per
 group-comparison column: <code>"statistic"</code>, <code>"p"</code>,
@@ -621,8 +621,8 @@ that vocabulary is a statistic OF a group, while these compare two:</p>
 <span><span class="co">#&gt;      "es"</span></span></code></pre></div>
 <p>Cells the console builds from more than one number keep their numeric
 anchor in <code>body</code> and their printed string in
-<code>display_cells</code> — the effect size and its interval, a compact
-<code>Mdn [Q1, Q3]</code>, a test gloss:</p>
+<code>display_cells</code> (the effect size and its interval, a compact
+<code>Mdn [Q1, Q3]</code>, a test gloss):</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">scn</span><span class="op">$</span><span class="va">col_meta</span><span class="op">$</span><span class="va">ES</span><span class="op">$</span><span class="va">display_cells</span></span>
 <span><span class="co">#&gt; [1] "g = 0.02"  NA          "g = -0.14" NA</span></span></code></pre></div>
@@ -675,7 +675,7 @@ tables is computed from it:</p>
 <span><span class="co">#&gt; 8   (Missing)   smoking (Missing)       missing       1</span></span></code></pre></div>
 <p>The statistics of the BLOCK sit on its header row and the statistics
 of the OUTCOME on the level rows, so a cell that is blank on one of them
-is an absence, not an undefined value – <code>cell_status</code> stays
+is an absence, not an undefined value. <code>cell_status</code> stays
 empty there, and is reserved for what the table itself marks:</p>
 <div class="sourceCode" id="cb22"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">so</span><span class="op">$</span><span class="va">body</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Variable"</span>, <span class="st">"M"</span>, <span class="st">"p"</span><span class="op">)</span><span class="op">]</span></span>
@@ -696,7 +696,7 @@ empty there, and is reserved for what the table itself marks:</p>
 <code><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">knitr::kable()</a></code> rendering takes a few lines: each column
 formats at its <code>col_meta</code> precision, and the
 <code>fit_stat_overrides</code> seen earlier supply the per-row
-exceptions – that is what renders the <code>n</code> row as
+exceptions. That is what renders the <code>n</code> row as
 <code>1175</code> rather than <code>1175.00</code>:</p>
 <div class="sourceCode" id="cb23"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">render_kable</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">tbl</span><span class="op">)</span> <span class="op">{</span></span>
@@ -828,8 +828,8 @@ exceptions – that is what renders the <code>n</code> row as
 </tr>
 </tbody>
 </table>
-<p>Anything more ambitious – a <code><a href="https://rdrr.io/pkg/DT/man/datatable.html" class="external-link">DT::datatable()</a></code> with
-significant rows highlighted, a LaTeX booktabs layout, an HTML widget –
+<p>Anything more ambitious (a <code><a href="https://rdrr.io/pkg/DT/man/datatable.html" class="external-link">DT::datatable()</a></code> with
+significant rows highlighted, a LaTeX booktabs layout, an HTML widget)
 follows the same pattern: <code>body</code> for the cells,
 <code>col_meta</code> for per-column formatting, <code>.row_role</code>
 / <code>.indent</code> for styling regions, <code>cell_status</code> for
@@ -861,22 +861,22 @@ in the <em>stabilizing</em> tier of the API (see <code><a href="../reference/spi
 section <em>API stability</em>). The rule the contract actually keeps in
 the <code>0.y</code> series is this: nothing ever changes
 <em>silently</em>. Components are added by default; when one must be
-removed or reshaped – as version 3 did with the row-index vectors, and
-version 4 with the <code>v_digits</code> key of a categorical table –
+removed or reshaped (as version 3 did with the row-index vectors, and
+version 4 with the <code>v_digits</code> key of a categorical table),
 the removal is announced under <em>Breaking changes</em> in
 <code>NEWS.md</code> with its replacement named, and the version guard
 below turns any version mismatch into an error instead of a wrong
 table.</li>
 <li>
 <strong>Version guard.</strong> <code>version</code> names the
-contract an object carries; it is <code>4</code> here. A table built by
-a spicy that speaks a different contract – older or newer – is refused
+contract an object carries; it is <code>5</code> here. A table built by
+a spicy that speaks a different contract, older or newer, is refused
 rather than mis-read, with the correspondence between the two named in
 the error. Objects from before the structured view existed are refused
 outright.</li>
 </ul>
-<p>For the statistical long form – estimates with standard errors and
-unformatted p-values, one row per term and estimate type across models –
+<p>For the statistical long form (estimates with standard errors and
+unformatted p-values, one row per term and estimate type across models),
 reach for <code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> on the same object; for one-line
 model summaries, <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">broom::glance()</a></code>. The three views are built
 from the same frames, so their numbers always agree.</p>

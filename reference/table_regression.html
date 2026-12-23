@@ -216,7 +216,7 @@ Gamma / inverse.gaussian / quasi families with any link.</p>
 <dd><p>A fitted model object, or a list of such fits
 (named or unnamed; classes may be mixed). Single fits are
 auto-promoted to a 1-element list. A broad set of model classes
-is supported – linear / generalized linear (<code>lm</code>, <code>glm</code>,
+is supported: linear / generalized linear (<code>lm</code>, <code>glm</code>,
 <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>), mixed-effects (<code>lmer</code>, <code>lme</code>, <code>glmmTMB</code>),
 survival (<code>coxph</code>, <code>survreg</code>), ordinal (<code>polr</code>, <code>clm</code>, and the
 cumulative-link mixed models <code><a href="https://rdrr.io/pkg/ordinal/man/clmm.html" class="external-link">ordinal::clmm</a></code> and <code>glmmTMB</code> with
@@ -225,7 +225,7 @@ cumulative-link mixed models <code><a href="https://rdrr.io/pkg/ordinal/man/clmm
 (<code>ols</code>/<code>lrm</code>/<code>cph</code>/<code>Glm</code>), and Bayesian (<code>rstanarm</code>/<code>brms</code>),
 among others. An unsupported class raises
 <code>spicy_unsupported</code>, unless <code>fallback</code> is set. Raw data + formula
-is not accepted – fit-only API.</p></dd>
+is not accepted (fit-only API).</p></dd>
 
 
 <dt id="arg-vcov">vcov<a class="anchor" aria-label="anchor" href="#arg-vcov"></a></dt>
@@ -237,7 +237,7 @@ is not accepted – fit-only API.</p></dd>
 including <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb</a></code>) refit each replicate on resampled rows
 of the fixed evaluated design; for <code>glm.nb</code> the dispersion
 parameter theta is held at its full-sample estimate (Stata's
-<code>nbreg, vce(bootstrap)</code> re-estimates it per replicate – the two
+<code>nbreg, vce(bootstrap)</code> re-estimates it per replicate, so the two
 conventions differ slightly). Resampling that fails on nearly
 every replicate raises <code>spicy_resampling_failed</code> rather than
 silently reporting a different estimator.
@@ -282,23 +282,21 @@ AME, partial effect sizes). Default <code>0.95</code>.</p></dd>
 <dd><p>CI construction. <code>"wald"</code> (default) uses
 <code>estimate +/- z x SE</code> (<code>t x SE</code> for <code>lm</code>). <code>"profile"</code>
 (<code>glm</code> and ordinal <code><a href="https://rdrr.io/pkg/MASS/man/polr.html" class="external-link">MASS::polr</a></code> / <code><a href="https://rdrr.io/pkg/ordinal/man/clm.html" class="external-link">ordinal::clm</a></code>) uses the
-profile-likelihood CI from <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">stats::confint()</a></code> –
-<code><a href="https://rdrr.io/pkg/MASS/man/confint.html" class="external-link">MASS::confint.glm()</a></code> for <code>glm</code>, <code>confint.polr()</code> / <code>confint.clm()</code>
-for ordinal fits – asymmetric, exact for likelihood-based
-inference (Venables &amp; Ripley 2002, Section 7.2, p. 198, and Section
-8.4, pp. 220-221). Only the CI bounds
-change; estimate, SE, statistic and p-value remain Wald. For ordinal
-fits, see <a href="table_regression_ordinal.html">table_regression_ordinal</a>.
-<code>"profile"</code> with <code>lm</code> raises <code>spicy_invalid_input</code>.
-<code>"boot_percentile"</code> (requires <code>vcov = "bootstrap"</code> for every
-model) replaces the coefficient CI bounds with equal-tailed
-percentile intervals of the bootstrap replicates (the
-<code><a href="https://rdrr.io/pkg/boot/man/boot.ci.html" class="external-link">boot::boot.ci()</a></code> <code>type = "perc"</code> convention; Davison &amp; Hinkley
-1997, ch. 5), reusing the same resamples as the bootstrap SEs.
-Only the CI bounds change; estimate, SE, statistic and p-value
-remain Wald from the bootstrap covariance – the Stata convention
-(normal-based table CIs by default, percentile on request via
-<code>estat bootstrap</code>). AME and standardized-beta CIs are not
+profile-likelihood CI from <code><a href="https://rdrr.io/r/stats/confint.html" class="external-link">stats::confint()</a></code> (<code><a href="https://rdrr.io/pkg/MASS/man/confint.html" class="external-link">MASS::confint.glm()</a></code>
+for <code>glm</code>, <code>confint.polr()</code> / <code>confint.clm()</code> for ordinal fits),
+asymmetric, exact for likelihood-based inference (Venables &amp; Ripley
+2002, Section 7.2, p. 198, and Section 8.4, pp. 220-221). Only the
+CI bounds change; estimate, SE, statistic and p-value remain Wald.
+For ordinal fits, see <a href="table_regression_ordinal.html">table_regression_ordinal</a>. <code>"profile"</code> with
+<code>lm</code> raises <code>spicy_invalid_input</code>. <code>"boot_percentile"</code> (requires
+<code>vcov = "bootstrap"</code> for every model) replaces the coefficient CI
+bounds with equal-tailed percentile intervals of the bootstrap
+replicates (the <code><a href="https://rdrr.io/pkg/boot/man/boot.ci.html" class="external-link">boot::boot.ci()</a></code> <code>type = "perc"</code> convention;
+Davison &amp; Hinkley 1997, ch. 5), reusing the same resamples as the
+bootstrap SEs. Only the CI bounds change; estimate, SE, statistic
+and p-value remain Wald from the bootstrap covariance, the Stata
+convention (normal-based table CIs by default, percentile on request
+via <code>estat bootstrap</code>). AME and standardized-beta CIs are not
 covered. With <code>exponentiate = TRUE</code> the percentile bounds are
 exponentiated (percentile intervals are
 transformation-respecting).
@@ -420,7 +418,7 @@ section.</p></dd>
 the SE (delta method: <code>SE_OR = OR x SE_log-odds</code>) are
 <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp()</a></code>-transformed for links where the result is a ratio:
 logit (<code>OR</code>), log (<code>IRR</code> / <code>RR</code> / <code>MR</code> per family, generic
-<code>exp(B)</code> for other log-link families – a genuine ratio of
+<code>exp(B)</code> for other log-link families, a genuine ratio of
 means), and binomial / ordinal cloglog (<code>HR</code>; grouped-time
 proportional hazards, Prentice &amp; Gloeckler 1978). For the
 <em>ordinal</em> (cumulative) cloglog model the displayed <code>HR</code> is
@@ -430,14 +428,13 @@ and p-value stay on the link scale (invariant under monotone
 transformation). Identity-link fits are left untouched (a
 <code>spicy_ignored_arg</code> warning fires when no model in the table
 exponentiates), so mixed <code>lm</code> + logit tables keep working. Any
-other link (probit, cauchit, inverse – the
-<code><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma()</a></code> default –, <code>1/mu^2</code>, sqrt, ordinal <code>loglog</code>, ...)
-raises <code>spicy_invalid_input</code>: the exponential of such a
-coefficient has no ratio interpretation, and reporting it
-would mislabel the estimate. Report response-scale effects for
-those models via the AME column instead. Note that the displayed
-CI is the link-scale CI with exponentiated endpoints (Wald or
-profile per <code>ci_method</code>), so it is asymmetric around the ratio
+other link (probit, cauchit, inverse (the <code><a href="https://rdrr.io/r/stats/family.html" class="external-link">Gamma()</a></code> default),
+<code>1/mu^2</code>, sqrt, ordinal <code>loglog</code>, ...) raises <code>spicy_invalid_input</code>:
+the exponential of such a coefficient has no ratio interpretation,
+and reporting it would mislabel the estimate. Report response-scale
+effects for those models via the AME column instead. Note that the
+displayed CI is the link-scale CI with exponentiated endpoints (Wald
+or profile per <code>ci_method</code>), so it is asymmetric around the ratio
 and cannot be reconstructed as <code>estimate ± q × SE</code>; the
 delta-method SE follows the Stata convention (<code>[R] logistic</code>,
 Methods and formulas: <code>se(OR) = OR × se(b)</code>) and the log-scale
@@ -637,7 +634,7 @@ the test <code>"partial_f"</code> or <code>"partial_chi2"</code> prints), <code>
 the full enumeration. Default <code>NULL</code> selects a context-aware
 layout: <code>"all_b"</code> (single model) or <code>"all_b_compact"</code>
 (multi-model, and the single-multinomial outcome-as-columns
-layout, which has the same width pressure – restore CIs with
+layout, which has the same width pressure: restore CIs with
 atomic tokens, e.g. <code>c("b", "se", "ci", "p")</code>). Under the
 default, a <code>"se"</code>, <code>"ci"</code> or <code>"p"</code> column that no model of the
 table fills is left out; asked for by name, it is shown. The <code>"p"</code>
@@ -663,7 +660,7 @@ header, are errors. Default <code>NULL</code> (spicy's headers).</p></dd>
 
 <dt id="arg-keep">keep<a class="anchor" aria-label="anchor" href="#arg-keep"></a></dt>
 <dd><p>Character vector of term names or regexes. Only
-coefficient rows whose term name (as in <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">stats::coef()</a></code> – e.g.
+coefficient rows whose term name (as in <code><a href="https://rdrr.io/r/stats/coef.html" class="external-link">stats::coef()</a></code>, e.g.
 <code>"wt"</code>, <code>"cyl6"</code>, <code>"factor(cyl)8"</code>; the terms of an <code>rms</code> fit in the
 spelling of <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code>"cyl6"</code> for rms's <code>"cyl=6"</code> and <code>"wt:cyl6"</code>
 for <code>"wt * cyl=6"</code>) matches at
@@ -747,11 +744,11 @@ intercept just above the fit-stats footer). Ignored when
 
 <dt id="arg-factor-layout">factor_layout<a class="anchor" aria-label="anchor" href="#arg-factor-layout"></a></dt>
 <dd><p>Layout of factor predictors. Applies to
-<strong>any categorical predictor</strong> – <code>factor</code>, <code>ordered</code>,
+<strong>any categorical predictor</strong>, that is <code>factor</code>, <code>ordered</code>,
 <code>character</code>, or <code>logical</code> (R coerces the latter two to
-factors at fit time) – and to a term of several columns
-(<code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, <code><a href="https://rdrr.io/r/splines/ns.html" class="external-link">splines::ns()</a></code>, <code><a href="https://rdrr.io/r/splines/bs.html" class="external-link">splines::bs()</a></code>, rms's <code>rcs()</code>,
-<code>pol()</code>, <code>lsp()</code>). Two options:</p><ul><li><p><code>"grouped"</code> (default): the variable name on its own
+factors at fit time), and to a term of several columns (<code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>,
+<code><a href="https://rdrr.io/r/splines/ns.html" class="external-link">splines::ns()</a></code>, <code><a href="https://rdrr.io/r/splines/bs.html" class="external-link">splines::bs()</a></code>, rms's <code>rcs()</code>, <code>pol()</code>, <code>lsp()</code>).
+Two options:</p><ul><li><p><code>"grouped"</code> (default): the variable name on its own
 header row ending with <code>:</code> (e.g., <code>education:</code>); each
 level follows as an indented sub-row with the bare level
 name. APA convention. The header of a term of several
@@ -818,7 +815,7 @@ reference out of the row.</p></dd>
 <dd><p>Character vector of tokens for the
 model-level rows below the coefficients; row order follows
 token order. <code>NULL</code> (default) resolves class-aware:</p><ul><li><p><code>lm</code>, <code><a href="https://declaredesign.org/r/estimatr/reference/lm_robust.html" class="external-link">estimatr::lm_robust()</a></code>: <code>c("nobs", "r2", "adj_r2")</code>. <code><a href="https://declaredesign.org/r/estimatr/reference/iv_robust.html" class="external-link">estimatr::iv_robust()</a></code> gets <code>"nobs"</code> alone,
-and an IV <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code> neither R-squared nor AIC – the
+and an IV <code><a href="https://lrberge.github.io/fixest/reference/feols.html" class="external-link">fixest::feols()</a></code> neither R-squared nor AIC: the
 2SLS R-squared is not the classical one. Asked for, it is
 the R-squared of <code>ivreg()</code>, on the structural residuals.</p></li>
 <li><p>a logit on a binary outcome (<code>glm</code> or binary <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm</a></code>):
@@ -1074,9 +1071,9 @@ their order (outcome, selection).</p></dd>
 
 <dt id="arg-stars">stars<a class="anchor" aria-label="anchor" href="#arg-stars"></a></dt>
 <dd><p>Significance asterisks. <code>FALSE</code> (default; the APA
-Manual 7, Section 7.14, p. 204, prefers exact p-values) – no stars. <code>TRUE</code> – APA cutoffs
-<code>c("*" = 0.05, "**" = 0.01, "***" = 0.001)</code>. A named numeric
-vector specifies custom thresholds, e.g.
+Manual 7, Section 7.14, p. 204, prefers exact p-values): no stars.
+<code>TRUE</code>: APA cutoffs <code>c("*" = 0.05, "**" = 0.01, "***" = 0.001)</code>. A
+named numeric vector specifies custom thresholds, e.g.
 <code>c("+" = 0.10, "*" = 0.05, "**" = 0.01, "***" = 0.001)</code>.
 With <code>output = "excel"</code> a marked estimate is written as text
 (<code>"64.63***"</code> is not a number); the cells with no marker stay
@@ -1086,17 +1083,17 @@ numeric.</p></dd>
 <dt id="arg-nested">nested<a class="anchor" aria-label="anchor" href="#arg-nested"></a></dt>
 <dd><p>Whether to inject pairwise change-statistic rows
 for adjacent models (M2 vs M1, M3 vs M2, ...). <code>FALSE</code>
-(default) – pure side-by-side display. <code>TRUE</code> – requires
-identical <code>nobs</code> and identical response variable across all
-models, listed from the smallest to the largest: each model must
-have more parameters than the previous one, or the table is
-refused, and a model that drops a term of the previous one gets a
-warning. Under a non-classical <code>vcov</code>, each pair is tested by a
-Wald test of the coefficients the current model adds, on that
-model's matrix, shown as "Wald F-change" or "Wald
-\(\chi^2\) (change)" by the regime of its coefficient
-tests. See <em>Hierarchical (nested) model comparison</em> for the rule,
-the classes it covers and its small-sample caution.</p></dd>
+(default): pure side-by-side display. <code>TRUE</code> requires identical
+<code>nobs</code> and identical response variable across all models, listed
+from the smallest to the largest: each model must have more
+parameters than the previous one, or the table is refused, and a
+model that drops a term of the previous one gets a warning. Under a
+non-classical <code>vcov</code>, each pair is tested by a Wald test of the
+coefficients the current model adds, on that model's matrix, shown
+as "Wald F-change" or "Wald \(\chi^2\) (change)" by the
+regime of its coefficient tests. See <em>Hierarchical (nested) model
+comparison</em> for the rule, the classes it covers and its
+small-sample caution.</p></dd>
 
 
 <dt id="arg-digits">digits<a class="anchor" aria-label="anchor" href="#arg-digits"></a></dt>
@@ -1148,7 +1145,7 @@ output</em> in <a href="spicy-package.html">spicy-package</a>.</p></dd>
 
 <dt id="arg-align">align<a class="anchor" aria-label="anchor" href="#arg-align"></a></dt>
 <dd><p>Numeric column alignment.
-<code>"decimal"</code> (default) – pre-pad cells so decimal marks line
+<code>"decimal"</code> (default): pre-pad cells so decimal marks line
 up vertically (publication-style). For CI cells (<code>[LL, UL]</code>)
 the left bracket, the LL decimal point, the comma separator,
 the UL decimal point, and the right bracket are independently
@@ -1168,10 +1165,9 @@ output but <code>excel</code>, in the rich outputs only under the other two.</p>
 <dd><p>Non-negative integer giving the extra characters
 added to each data column's auto-computed width when the
 default <code>print</code> method renders the table. Default <code>0L</code>
-(compact – fits more models in the same console / page
-width). Use <code>2L</code> (Stata-like) or <code>4L</code> for a more spacious
-look. Headers stay centered above the data region regardless
-of padding.</p></dd>
+(compact: fits more models in the same console / page width). Use
+<code>2L</code> (Stata-like) or <code>4L</code> for a more spacious look. Headers stay
+centered above the data region regardless of padding.</p></dd>
 
 
 <dt id="arg-labels">labels<a class="anchor" aria-label="anchor" href="#arg-labels"></a></dt>
@@ -1313,8 +1309,8 @@ below, and <code>note = ""</code> keeps that legend alone. A <code>note</code> i
 <code><a href="table_categorical.html">table_categorical()</a></code>; a <code>title</code> in <code><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I()</a></code> is still printed as
 typed.</p></li>
 </ul><p>Validation messages, the spanner row, and the in-body change-
-stat rows are <em>not</em> affected – they belong to the table
-structure, not to the banner.</p></dd>
+stat rows are <em>not</em> affected: they belong to the table structure,
+not to the banner.</p></dd>
 
 
 <dt id="arg-note-add">note_add<a class="anchor" aria-label="anchor" href="#arg-note-add"></a></dt>
@@ -1396,7 +1392,7 @@ first.</p></dd>
 <code>output = "clipboard"</code>. Default <code>"\t"</code> (tab-separated, pastes
 cleanly into Excel / Google Sheets / Word). The clipboard
 payload mirrors the Excel layout (title row, spanner row,
-header, body, footer note) but is plain text – horizontal
+header, body, footer note) but is plain text: horizontal
 rules, cell merging, decimal alignment and the monospace font
 cannot be encoded in delimited text and are therefore absent
 from the paste. A cell holding the delimiter itself (a label
@@ -1406,8 +1402,8 @@ RFC 4180-style, so the grid survives whatever delimiter you
 choose.</p>
 <p>Paste behavior by target:</p><ul><li><p><strong>Excel / Google Sheets:</strong> numerics are auto-detected and
 right-aligned; text cells stay left-aligned. (P-values such
-as <code>.005</code> get re-parsed as <code>0.005</code> by Excel's auto-format
-– to preserve the APA leading-zero-dropped display, prefer
+as <code>.005</code> get re-parsed as <code>0.005</code> by Excel's auto-format.
+To preserve the APA leading-zero-dropped display, prefer
 <code>output = "excel"</code>.)</p></li>
 <li><p><strong>Word:</strong> the paste is converted to a Word table; all
 cells start left-aligned. Apply a Table Style
@@ -1496,7 +1492,7 @@ tinytable, build the table with <code>output = "tinytable"</code> and pass it to
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
 <code><a href="spicy_style.html">spicy_style()</a></code> object, or <code>NULL</code> (the default). A style only
-changes DEFAULTS – any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set <code>options(spicy.style = )</code> for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -1648,8 +1644,7 @@ note names the tidier in place of the standard errors, and the fit
 statistics are n, AIC, BIC and the log-likelihood when the fit returns
 them. spicy does not know how these numbers were computed, so a robust
 <code>vcov</code>, <code>cluster</code>, the AME columns, <code>standardized</code>, <code>exponentiate</code> and
-<code>nested</code> are refused for such a model. A class that spicy refuses by
-name (see <code><a href="table_regression_models.html">table_regression_models()</a></code>) stays refused.</p>
+<code>nested</code> are refused for such a model.</p>
 <p>A fit whose class sits in front of a supported one, such as
 <code>c("lm.beta", "lm")</code>, is not read as its parent: the parent's table
 would describe the parent's model. Such a fit has a table only when
@@ -1658,11 +1653,21 @@ spicy has checked that it is the table of the model: <code><a href="https://rdrr
 <code>rsm::rsm()</code>, <code><a href="https://pkg.robjhyndman.com/forecast/reference/tslm.html" class="external-link">forecast::tslm()</a></code>, a <code>coxph()</code> fit with a <code>ridge()</code> or a
 sparse <code>frailty()</code> term, a <code>survreg()</code> fit with a <code>ridge()</code> term, and
 <code>svyglm()</code> and <code>svycoxph()</code> fits on replicate weights. Any other
-subclass is refused (<code>spicy_unsupported_class</code>), with or without
-<code>fallback</code>. The message names the class and, when there is one, a
-supported way to fit the model. A class you added to a fit yourself,
-without changing the fit, is removed first:
+subclass is refused (<code>spicy_unsupported_class</code>). The message names the
+class and, when there is one, a supported way to fit the model. A class
+you added to a fit yourself, without changing the fit, is removed first:
 <code>class(fit) &lt;- setdiff(class(fit), "myclass")</code>.</p>
+<p><code>fallback</code> also builds the table of a subclass spicy does not know, and
+of those it refuses by name when a tidier returns the numbers of their
+<code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code>. With either value: <code><a href="https://rdrr.io/pkg/survival/man/clogit.html" class="external-link">survival::clogit()</a></code>,
+<code><a href="https://rdrr.io/pkg/brglm2/man/bracl.html" class="external-link">brglm2::bracl()</a></code>, <code>gnm::gnm()</code> and <code><a href="https://rdrr.io/pkg/survey/man/svysurvreg.html" class="external-link">survey::svysurvreg()</a></code>. With
+<code>"parameters"</code>: <code>blme::blmer()</code> and <code>bglmer()</code>, <code><a href="https://rdrr.io/pkg/brglm2/man/brmultinom.html" class="external-link">brglm2::brmultinom()</a></code>,
+<code>gamlss::gamlss()</code>, <code><a href="https://melff.github.io/mclogit/reference/mclogit.html" class="external-link">mclogit::mclogit()</a></code>, <code><a href="https://rdrr.io/pkg/nlme/man/nlme.html" class="external-link">nlme::nlme()</a></code> and <code>gnls()</code>,
+<code><a href="https://rdrr.io/pkg/robustbase/man/nlrob.html" class="external-link">robustbase::nlrob()</a></code>, <code>scam::scam()</code> and <code><a href="https://rdrr.io/pkg/survey/man/svyivreg.html" class="external-link">survey::svyivreg()</a></code>. With
+<code>"broom"</code>: a <code>coxph()</code> fit with a <code>pspline()</code> or a non-sparse
+<code>frailty()</code> term. Every other class refused by name stays refused: its
+message names a supported fit of the same model, or no tidier reads it
+right.</p>
     </div>
     <div class="section level2">
     <h2 id="vocabulary-tokens">Vocabulary tokens<a class="anchor" aria-label="anchor" href="#vocabulary-tokens"></a></h2>
@@ -1814,7 +1819,7 @@ removes it.</p></li>
 cite the model; the column names of <code><a href="https://rdrr.io/r/base/as.data.frame.html" class="external-link">as.data.frame()</a></code> and
 <code><a href="as_structured.html">as_structured()</a></code> keep the English one (<code>"Model 1: B"</code>).</p>
 <p>Duplicate explicit names in the list are rejected
-(<code>spicy_invalid_input</code>) – they would silently collide in the
+(<code>spicy_invalid_input</code>): they would silently collide in the
 internal model_id key. So is a name that collides with the
 auto-filled label of another slot (<code>list("Model 2" = m1, m2)</code>):
 two models under one spanner cannot be told apart in the table,
@@ -1860,16 +1865,16 @@ such a model keeps its fit statistics beside the others.</p>
     <div class="section level2">
     <h2 id="inference-and-standard-errors">Inference and standard errors<a class="anchor" aria-label="anchor" href="#inference-and-standard-errors"></a></h2>
     <p><code>vcov</code> selects the variance-covariance estimator:</p>
-<ul><li><p><code>"classical"</code> – OLS, or WLS for a weighted fit (lm) /
+<ul><li><p><code>"classical"</code>: OLS, or WLS for a weighted fit (lm) /
 Fisher information (glm).</p></li>
-<li><p><code>"HC0"</code> to <code>"HC5"</code> – heteroskedasticity-consistent
+<li><p><code>"HC0"</code> to <code>"HC5"</code>: heteroskedasticity-consistent
 (via <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovHC.html" class="external-link">sandwich::vcovHC()</a></code>).</p></li>
-<li><p><code>"CR0"</code> to <code>"CR3"</code> – cluster-robust with
+<li><p><code>"CR0"</code> to <code>"CR3"</code>: cluster-robust with
 Satterthwaite-corrected df (via <code><a href="http://jepusto.github.io/clubSandwich/reference/vcovCR.html" class="external-link">clubSandwich::vcovCR()</a></code>).
 Requires <code>cluster</code>.</p></li>
-<li><p><code>"bootstrap"</code> – nonparametric or cluster bootstrap
+<li><p><code>"bootstrap"</code>: nonparametric or cluster bootstrap
 (<code>boot_n</code> replicates).</p></li>
-<li><p><code>"jackknife"</code> – leave-one-out / leave-one-cluster-out.</p></li>
+<li><p><code>"jackknife"</code>: leave-one-out / leave-one-cluster-out.</p></li>
 </ul><p>For multi-model use, both <code>vcov</code> and <code>cluster</code> accept a single
 value (recycled to all models) or a list (one per model). The
 same fit can appear several times with different estimators to
@@ -1999,21 +2004,22 @@ and censored <code>coxph</code> (one per subject).</p>
 
 
 <p>Three accepted forms, in order of preference:</p>
-<ol><li><p><strong>Formula</strong> – <code>cluster = ~region</code> (or
-<code>cluster = ~region:year</code> for the interaction of two
-variables). The variables are looked up in
-<code>model.frame(fit)</code> first, then in the original <code>data</code>
+<ol><li><p><strong>Formula</strong>: <code>cluster = ~region</code> (or <code>cluster = ~region:year</code>
+for the interaction of two variables). The variables are looked
+up in <code>model.frame(fit)</code> first, then in the original <code>data</code>
 argument captured by the fit. <strong>Recommended</strong>: independent
 of the dataset's name. Several variables form one set of
-clusters, their cells: <code>~region + year</code> is read as
-<code>~region:year</code>, where <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> and fixest compute a
-two-way variance. No two-way variance is computed here: a
-fixest model fitted with two-way clusters keeps its own, and
-a panel model (plm) takes one cluster variable.</p></li>
-<li><p><strong>String</strong> – <code>cluster = "region"</code>. A single column
+clusters, their cells. <code>~region + year</code> is an error: it could
+also mean two-way clustering, as in <code><a href="https://zeileis.codeberg.page/sandwich/reference/vcovCL.html" class="external-link">sandwich::vcovCL()</a></code> and
+fixest, which is not computed here. A formula that computes its
+clusters, such as <code>~I(age &gt; 30)</code>, is one too: make them a column
+first. A fixest model fitted with
+two-way clusters keeps its own variance, and a panel model (plm)
+takes one cluster variable.</p></li>
+<li><p><strong>String</strong>: <code>cluster = "region"</code>. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.</p></li>
-<li><p><strong>Vector</strong> – <code>cluster = df$region</code>. An atomic vector with
+<li><p><strong>Vector</strong>: <code>cluster = df$region</code>. An atomic vector with
 one value per row the model used. When the model dropped rows
 with missing values, a vector with one value per row of its data
 is matched to the rows it kept. A model fitted with <code>subset</code>
@@ -2028,9 +2034,9 @@ selection: it is evaluated as an ordinary R variable. If an object
 the <strong>vector</strong> form above; if it does not (the typical "unquoted
 column name" intent), the call fails with a migration error
 pointing at <code>~region</code> / <code>"region"</code>. Bare-name column selection is
-deliberately unsupported – it would require non-standard
-evaluation magic that breaks under programmatic use (function
-wrapping, dynamic column choice, loops).</p>
+deliberately unsupported: it would require non-standard evaluation
+magic that breaks under programmatic use (function wrapping, dynamic
+column choice, loops).</p>
 <p>For multi-model use, mix forms freely:
 <code>cluster = list(~region, "region", df$region)</code>.</p>
 </div>
@@ -2060,20 +2066,18 @@ effects</em>; see <a href="table_regression_robust.html">table_regression_robust
 bounded loss on the scaled residuals: it partitions no sums of
 squares and it is not a likelihood, so there is neither a
 likelihood-ratio test nor a partial F to report. Every change
-token is refused – including on a single fit or a
-<code>nested = FALSE</code> pair, where the token is the explicit
-request. Compare the least-squares fits (<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>) if the
-hierarchy itself is the question.</p></li>
+token is refused, including on a single fit or a <code>nested = FALSE</code> pair,
+where the token is the explicit request. Compare the least-squares fits
+(<code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>) if the hierarchy itself is the question.</p></li>
 </ul><p>In the first three, <code>nested = FALSE</code> renders the models side by
 side instead. A hierarchy holding an <code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols()</a></code> or <code><a href="https://rdrr.io/pkg/rms/man/lrm.html" class="external-link">rms::lrm()</a></code>
 fit estimated with <code>penalty =</code> is rendered side by side, without
 change statistics and with a warning: neither the partial F nor the
 likelihood-ratio test is valid for penalized estimates.</p>
 <p>Default change tokens auto-injected when <code>show_fit_stats</code> is
-<code>NULL</code>:</p><ul><li><p>All-lm (<code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols</a></code> and <code>nls</code> included): <code>c("r2_change", "f_change", "p_change")</code> – APA hierarchical regression standard.</p></li>
-<li><p>All-glm: <code>c("lrt_change", "p_change")</code> – Hosmer,
-Lemeshow &amp; Sturdivant 2013 Section 2.4; Long &amp; Freese 2014
-Section 3.2.4.</p></li>
+<code>NULL</code>:</p><ul><li><p>All-lm (<code><a href="https://rdrr.io/pkg/rms/man/ols.html" class="external-link">rms::ols</a></code> and <code>nls</code> included): <code>c("r2_change", "f_change", "p_change")</code> (APA hierarchical regression standard).</p></li>
+<li><p>All-glm: <code>c("lrt_change", "p_change")</code> (Hosmer, Lemeshow &amp;
+Sturdivant 2013 Section 2.4; Long &amp; Freese 2014 Section 3.2.4).</p></li>
 <li><p>All-glm whose dispersion is estimated (gaussian, Gamma,
 inverse Gaussian, Tweedie, quasi families), and the <code>feglm</code>
 fits of these families: <code>c("f_change", "p_change")</code>, the F test
@@ -2087,16 +2091,16 @@ refused for such a hierarchy.</p></li>
 <code>multinom</code>, <code>fixest</code>, ...): the same
 <code>c("lrt_change", "p_change")</code>.</p></li>
 <li><p>Mixed-effects: see <a href="table_regression_mixed.html">table_regression_mixed</a>.</p></li>
-<li><p>Quantile (<code>rq</code>): <code>c("f_change", "p_change")</code> – the
+<li><p>Quantile (<code>rq</code>): <code>c("f_change", "p_change")</code>, the
 Wald-type test <code><a href="https://rdrr.io/pkg/quantreg/man/anova.rq.html" class="external-link">quantreg::anova.rq()</a></code> reports.</p></li>
 </ul><p>To customize, pass the change tokens directly to
 <code>show_fit_stats</code>. The variance-explained change tokens
 (<code>"r2_change"</code>, <code>"adj_r2_change"</code>, <code>"f_change"</code>,
 <code>"f2_change"</code>) raise <code>spicy_invalid_input</code> on any hierarchy
-whose nested comparison is a likelihood-ratio test – <code>glm</code>
+whose nested comparison is a likelihood-ratio test: <code>glm</code>
 (<code>"f_change"</code> excepted when its dispersion is estimated),
 and equally every other likelihood class and the
-mixed-effects families: that comparison reports a chi-square,
+mixed-effects families. That comparison reports a chi-square,
 not a variance-explained change, and the message points at
 <code>"lrt_change"</code> + <code>"p_change"</code>. A quantile hierarchy refuses
 them too, and <code>"lrt_change"</code> with them, pointing at
@@ -2159,54 +2163,53 @@ correction under <code>"CR0"</code>-<code>"CR3"</code> mitigates it.</p>
     <div class="section level2">
     <h2 id="standardized-coefficients">Standardized coefficients<a class="anchor" aria-label="anchor" href="#standardized-coefficients"></a></h2>
     <p><code>standardized</code> controls the method when <code>"beta"</code> is in
-<code>show_columns</code>:</p><ul><li><p><code>"refit"</code> – refit on z-scored data. For <code>lm</code> both X
+<code>show_columns</code>:</p><ul><li><p><code>"refit"</code>: refit on z-scored data. For <code>lm</code> both X
 and Y are z-scored (Cohen et al. 2003); for
 <code>glm</code> only numeric X (Long &amp; Freese 2014 Section 4.7.2
 "x-standardization"). The intercept is the intercept of the
 refitted model: the linear predictor at the mean of each numeric
 predictor, at the reference level of each factor and, with an
 offset, at an offset of 0.</p></li>
-<li><p><code>"posthoc"</code> – post-hoc scaling. lm:
-\(\beta = B \times SD(X) / SD(Y)\);
-glm: X-only \(\beta = B \times SD(X)\)
-(Y is undefined on the link scale).</p></li>
-<li><p><code>"basic"</code> – like <code>"posthoc"</code> but factor dummies are
+<li><p><code>"posthoc"</code>: post-hoc scaling. lm: \(\beta = B \times
+    SD(X) / SD(Y)\); glm: X-only \(\beta
+    = B \times SD(X)\) (Y is undefined on the link
+scale).</p></li>
+<li><p><code>"basic"</code>: like <code>"posthoc"</code> but factor dummies are
 scaled by their column SD.</p></li>
-<li><p><code>"smart"</code> – Gelman (2008): continuous numeric inputs
+<li><p><code>"smart"</code>: Gelman (2008): continuous numeric inputs
 are scaled by <code>2 * SD(X)</code> (a +/-1 SD swing then spans the
-same range as a binary's 0 to 1 step); binary inputs –
-numeric 0/1 and factor dummies – are left unscaled. (Before
-0.13.0 the rule was applied inverted; see NEWS.)</p></li>
-<li><p><code>"pseudo"</code> – <em>glm only</em>. Menard (2004, 2011)
-fully-standardized \(\beta = B \times SD(X) / SD(Y^*)\),
-with \(Y^*\) the latent variable on the link scale and
-\(SD(Y^*) = \sqrt{Var(\hat{\eta}) + Var_{link}}\)
-(\(\pi^2/3\) logit, <code>1</code> probit,
-\(\pi^2/6\) cloglog). Binomial families only;
-non-binomial returns NA with a <code>spicy_caveat</code>.</p></li>
-<li><p><code>"none"</code> (default) – no \(\beta\) computed.</p></li>
+same range as a binary's 0 to 1 step); binary inputs (numeric 0/1
+and factor dummies) are left unscaled. (Before 0.13.0 the rule
+was applied inverted; see NEWS.)</p></li>
+<li><p><code>"pseudo"</code>: <em>glm only</em>. Menard (2004, 2011)
+fully-standardized \(\beta = B \times SD(X) / SD(Y^*)\), with \(Y^*\) the latent variable on
+the link scale and \(SD(Y^*) = \sqrt{Var(\hat{\eta}) +
+    Var_{link}}\)
+(\(\pi^2/3\) logit, <code>1</code> probit, \(\pi^2/6\)
+cloglog). Binomial families only; non-binomial returns NA with a
+<code>spicy_caveat</code>.</p></li>
+<li><p><code>"none"</code> (default): no \(\beta\) computed.</p></li>
 </ul><p><strong>Weights.</strong> For a weighted fit, every method uses weighted standard
 deviations, and <code>"refit"</code> weighted means. The weights are scaled to
 sum to n, the number of rows of positive weight, and the variance
 takes the denominator n - 1, so the result does not depend on the
 scale of the weights. The integer prior weights of a binomial or
 quasi-binomial fit (<code>glm</code>, <code>glmer</code>, <code>glmmTMB</code>) are numbers of trials,
-as R defines them: the denominator is sum(w) - 1, and a grouped fit
-gives the \(\beta\) of its 0/1 rows. The weights of a
-Bayesian fit weight the likelihood and follow the general rule. Its
-trials (<code>trials()</code> of brms, a two-column response of rstanarm) are
-not counted: a grouped Bayesian fit gives the \(\beta\) of
-its grouped rows.</p>
+as R defines them, and so are the trials of a grouped Bayesian fit
+(<code>trials()</code> of brms, a two-column response of rstanarm): the
+denominator is sum(w) - 1, and a grouped fit gives the
+\(\beta\) of its 0/1 rows. The weights of a Bayesian fit
+without trials weight the likelihood and follow the general rule.</p>
 <p><strong>Interactions and transforms.</strong> Under <code>"refit"</code>, an interaction's
 \(\beta\) is the coefficient of the product of the z-scored
-components – the recommended treatment for such models (Cohen et
+components, the recommended treatment for such models (Cohen et
 al. 2003 Section 7.5; Aiken &amp; West 1991; Friedrich 1982). Under
 <code>"posthoc"</code>, <code>"basic"</code>, and <code>"smart"</code>, the product / transformed
 design column is treated as a single numeric column and scaled by
 its own SD (under <code>"smart"</code>, by <code>2 * SD</code> when the product column is
-continuous; a binary product column – e.g. a binary-by-binary
-interaction – stays unscaled like any binary input) – the
-convention of SPSS beta, Stata <code>regress, beta</code>, SAS PROC REG <code>STB</code>, and
+continuous; a binary product column, e.g. a binary-by-binary
+interaction, stays unscaled like any binary input), the convention of
+SPSS beta, Stata <code>regress, beta</code>, SAS PROC REG <code>STB</code>, and
 <code>lm.beta::lm.beta()</code>, identical to
 <code>effectsize::standardize_parameters(method = "basic")</code> on those
 columns. The two conventions differ whenever the components are
@@ -2215,8 +2218,8 @@ convention actually used. <code>"refit"</code> declines formulas with inline
 transforms (<code>log(x)</code>, <code><a href="https://rdrr.io/r/stats/poly.html" class="external-link">poly()</a></code>, <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code> written in the formula):
 the model frame's evaluated columns cannot be re-evaluated on
 z-scored data, so spicy falls back to <code>"posthoc"</code> with a warning
-(<code>effectsize</code>'s refit instead standardizes <em>before</em> the transform
-– a different estimand). Pre-build transformed columns in <code>data</code>
+(<code>effectsize</code>'s refit instead standardizes <em>before</em> the transform,
+a different estimand). Pre-build transformed columns in <code>data</code>
 for an exact refit.</p>
     </div>
     <div class="section level2">
@@ -2224,8 +2227,8 @@ for an exact refit.</p>
     <p>Adjusting the p-values of all coefficients of a single
 regression model is <strong>not</strong> the standard convention. Each
 coefficient tests a distinct hypothesis on a distinct
-predictor – not the situation multiple-testing procedures
-were designed for (Rothman 1990; Greenland 2017; see also Gelman,
+predictor, not the situation multiple-testing procedures were
+designed for (Rothman 1990; Greenland 2017; see also Gelman,
 Hill &amp; Yajima 2012). Hence the default <code>p_adjust = "none"</code>.</p>
 <p>Adjustment is appropriate for: mass screening with no prior
 hypothesis (typically <code>"BH"</code> / FDR), pre-registered
@@ -2233,22 +2236,21 @@ multi-endpoint confirmatory designs (typically <code>"holm"</code>), or
 when a journal / SAP explicitly requests it.</p>
 <p>The adjustment runs <strong>before</strong> any <code>keep</code> / <code>drop</code> filtering,
 so the family is the model's full coefficient set (intercept
-and reference rows excluded), not the displayed subset –
-filtering is a display choice and must not change the
-inferential family.</p>
+and reference rows excluded), not the displayed subset: filtering is
+a display choice and must not change the inferential family.</p>
     </div>
     <div class="section level2">
     <h2 id="output-formats-and-broom-integration">Output formats and broom integration<a class="anchor" aria-label="anchor" href="#output-formats-and-broom-integration"></a></h2>
-    <p><code>output</code> selects the return type:</p><ul><li><p><code>"default"</code> – a <code>spicy_regression_table</code>
-(<code>data.frame</code> subclass) printed via <code><a href="spicy_print_table.html">spicy_print_table()</a></code>.</p></li>
-<li><p><code>"data.frame"</code> – the displayed table with its numbers,
+    <p><code>output</code> selects the return type:</p><ul><li><p><code>"default"</code>: a <code>spicy_regression_table</code> (<code>data.frame</code>
+subclass) printed via <code><a href="spicy_print_table.html">spicy_print_table()</a></code>.</p></li>
+<li><p><code>"data.frame"</code>: the displayed table with its numbers,
 <a href="as.data.frame.spicy_regression_table.html">as.data.frame()</a> of the
 default object: one row per printed row, the key columns
 <code>variable</code>, <code>label</code>, <code>level</code> and <code>.row_role</code>, then the printed
 columns, numeric, each interval split into its two bounds.</p></li>
-<li><p><code>"long"</code> – the long-format tibble, one row per
+<li><p><code>"long"</code>: the long-format tibble, one row per
 <code>(model_id, term, estimate_type)</code>, with broom's column names.</p></li>
-<li><p><code>"tinytable"</code> / <code>"gt"</code> / <code>"flextable"</code> – rich-format
+<li><p><code>"tinytable"</code> / <code>"gt"</code> / <code>"flextable"</code>: rich-format
 HTML / Word / PDF tables (require the corresponding
 Suggests package). In a Quarto document, the title of a
 <code>"flextable"</code> table is set above it, unnumbered, when the block
@@ -2269,11 +2271,11 @@ of header rows repeated), in the setup chunk of the document.
 gt's Word output does not keep the layout of the table: for a
 <code>.docx</code>, use <code>"word"</code>, or <code>"flextable"</code> in a document knitted to
 Word.</p></li>
-<li><p><code>"excel"</code> – writes to <code>excel_path</code> via
-<code><a href="https://janmarvin.github.io/openxlsx2/reference/wb_save.html" class="external-link">openxlsx2::wb_save()</a></code> and returns the path invisibly.</p></li>
-<li><p><code>"word"</code> – writes to <code>word_path</code> via
+<li><p><code>"excel"</code>: writes to <code>excel_path</code> via <code><a href="https://janmarvin.github.io/openxlsx2/reference/wb_save.html" class="external-link">openxlsx2::wb_save()</a></code>
+and returns the path invisibly.</p></li>
+<li><p><code>"word"</code>: writes to <code>word_path</code> via
 <code><a href="https://davidgohel.github.io/flextable/reference/save_as_docx.html" class="external-link">flextable::save_as_docx()</a></code> and returns the path invisibly.</p></li>
-<li><p><code>"clipboard"</code> – copies to the system clipboard via
+<li><p><code>"clipboard"</code>: copies to the system clipboard via
 <code><a href="http://matthewlincoln.net/clipr/reference/write_clip.html" class="external-link">clipr::write_clip()</a></code>.</p></li>
 </ul><p><code><a href="https://generics.r-lib.org/reference/tidy.html" class="external-link">broom::tidy()</a></code> returns a long tibble with one row per
 <code>(model_id, term, estimate_type)</code> and broom-canonical column
@@ -2285,12 +2287,9 @@ numeric so cluster-robust Satterthwaite df is preserved.</p>
     <div class="section level2">
     <h2 id="global-options">Global options<a class="anchor" aria-label="anchor" href="#global-options"></a></h2>
 
-<ul><li><p><strong><code>options(spicy.style = )</code></strong> – the journal style applied by
-default to all nine table functions (<code><a href="table_categorical.html">table_categorical()</a></code>,
-<code><a href="table_categorical_svy.html">table_categorical_svy()</a></code>, <code><a href="table_continuous.html">table_continuous()</a></code>,
-<code><a href="table_continuous_svy.html">table_continuous_svy()</a></code>, <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>,
-<code><a href="table_outcome.html">table_outcome()</a></code>, <code><a href="table_multiresponse.html">table_multiresponse()</a></code>, <code>table_regression()</code>
-and <code><a href="table_regression_uv.html">table_regression_uv()</a></code>). Takes a theme
+<ul><li><p><strong><code>options(spicy.style = )</code></strong>: the journal style applied by
+default to every function that takes a <code>style</code>
+(<code><a href="spicy_style.html">spicy_style()</a></code> lists them). Takes a theme
 name (<code>"jama"</code>, <code>"nejm"</code>, <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>,
 <code>"aer"</code>) or a <code><a href="spicy_style.html">spicy_style()</a></code> object. The style of a report is a
 property of the document, so it is set once in the setup chunk;
@@ -2299,15 +2298,15 @@ argument you type overrides both. <code>options(spicy.style = NULL)</code>
 restores spicy's own defaults. See <code><a href="spicy_style.html">spicy_style()</a></code> for the exact
 rules each theme encodes and the official document they come
 from.</p></li>
-<li><p><strong><code>options(spicy.note_style = )</code></strong> – how the table note is
+<li><p><strong><code>options(spicy.note_style = )</code></strong>: how the table note is
 rendered by the <code>"tinytable"</code> engine (every table function).
 A note is subordinate to the table it documents, so it is set
 one size down, in black: <code>0.9em</code> (<code>\small</code> in LaTeX), matching
 the <code>"gt"</code> engine and the 10pt-on-11pt of the Word engine. When
 <code>tinytable::style_tt(fontsize = )</code> resizes the whole body, the
-note takes 0.9 of that size. Two opt-ins:</p><ul><li><p><code>"none"</code> – no intervention; the note is rendered
+note takes 0.9 of that size. Two opt-ins:</p><ul><li><p><code>"none"</code>: no intervention; the note is rendered
 exactly as the receiving document template styles it.</p></li>
-<li><p>any other string – extra arguments for the Typst
+<li><p>any other string: extra arguments for the Typst
 <code><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text()</a></code> call around the note, appended to the size (e.g.
 <code>options(spicy.note_style = "fill: luma(89)")</code> for a gray
 note). Typst only: the HTML note keeps its size.</p></li>
@@ -2320,6 +2319,17 @@ note). Typst only: the HTML note keeps its size.</p></li>
 <code>lm(y ~ x, data = df, weights = w)</code>. All downstream
 computations (vcov, AME, standardization, <code>weighted_nobs</code>)
 extract them automatically.</p>
+<p>The fitting function decides what a weight means, and the table keeps
+it. In <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, <code><a href="https://rdrr.io/pkg/lme4/man/lmer.html" class="external-link">lmer()</a></code> and a <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code> with an estimated dispersion
+(Gaussian, Gamma), a weight is a precision: the residual variance of a
+row is \(\sigma^2 / w\), and the standard errors count
+rows. In a binomial <code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, it is a number of trials. In a Poisson
+<code><a href="https://rdrr.io/r/stats/glm.html" class="external-link">glm()</a></code>, <code><a href="https://rdrr.io/pkg/MASS/man/glm.nb.html" class="external-link">MASS::glm.nb()</a></code>, <code>polr()</code>, <code>clm()</code> and <code>multinom()</code>, it
+multiplies the log-likelihood of its row, and an integer weight
+gives the estimates and standard errors of that many identical rows.
+Sampling weights have none of these meanings: declare them with
+<code><a href="https://rdrr.io/pkg/survey/man/svydesign.html" class="external-link">survey::svydesign()</a></code> and fit the model with <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code> or
+<code><a href="https://rdrr.io/pkg/survey/man/svycoxph.html" class="external-link">survey::svycoxph()</a></code>.</p>
     </div>
     <div class="section level2">
     <h2 id="internationalization">Internationalization<a class="anchor" aria-label="anchor" href="#internationalization"></a></h2>
@@ -2495,7 +2505,7 @@ longitudinal data: A generalized estimating equation approach.
 classes; the pages of the model families listed under <em>Pages by model
 family</em>; <a href="table_regression_tokens.html">table_regression_tokens</a> for the tokens of <code>show_columns</code>
 and <code>show_fit_stats</code>. If a
-class is not listed there, try <code>table_regression(fit)</code> anyway –
+class is not listed there, try <code>table_regression(fit)</code> anyway:
 unsupported classes error with a clear message.
 Other regression-table functions:
 <code><a href="table_stack.html">table_stack()</a></code> to stack regression tables one under the other;

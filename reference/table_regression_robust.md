@@ -246,14 +246,18 @@ fit shows its theta after `n`, and a Gaussian
 
 - `"within_r2"`: the R-squared of the model with the fixed effects
   partialed out, a default for `feols` except an IV one, on request for
-  `estimatr`. GLM-family `fixest` fits report McFadden's R-squared
-  instead, fixest's `pr2`. A Poisson, binomial or negative binomial fit
-  with weights or an offset shows the value of the same
-  [`glm()`](https://rdrr.io/r/stats/glm.html) or
+  `estimatr`. A `fixest` GLM reports the R-squared of the same
+  [`glm()`](https://rdrr.io/r/stats/glm.html) instead: the deviance
+  R-squared (`"r2_deviance"`) for a Gaussian, Gamma, inverse Gaussian or
+  Tweedie family, McFadden's, fixest's `pr2`, for a Poisson, binomial or
+  negative binomial one. A quasi family has none by default. A Poisson,
+  binomial or negative binomial fit with weights or an offset shows the
+  value of the same [`glm()`](https://rdrr.io/r/stats/glm.html) or
   [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) model,
   whose null model keeps the weights and the offset: fixest's own null
-  model does not. A fit of this kind made with `lean = TRUE` has no
-  value.
+  model does not. A fit made with `lean = TRUE` has no fitted values: it
+  has no deviance R-squared, and no McFadden's with weights or an
+  offset.
 
 - `"n_groups"`: one `Groups (<factor>)` row per absorbed factor, on
   request.

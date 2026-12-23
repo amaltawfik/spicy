@@ -239,7 +239,7 @@ first.</p></dd>
 <code>output = "clipboard"</code>. Default <code>"\t"</code> (tab-separated, pastes
 cleanly into Excel / Google Sheets / Word). The clipboard
 payload mirrors the Excel layout (title row, spanner row,
-header, body, footer note) but is plain text – horizontal
+header, body, footer note) but is plain text: horizontal
 rules, cell merging, decimal alignment and the monospace font
 cannot be encoded in delimited text and are therefore absent
 from the paste. A cell holding the delimiter itself (a label
@@ -249,8 +249,8 @@ RFC 4180-style, so the grid survives whatever delimiter you
 choose.</p>
 <p>Paste behavior by target:</p><ul><li><p><strong>Excel / Google Sheets:</strong> numerics are auto-detected and
 right-aligned; text cells stay left-aligned. (P-values such
-as <code>.005</code> get re-parsed as <code>0.005</code> by Excel's auto-format
-– to preserve the APA leading-zero-dropped display, prefer
+as <code>.005</code> get re-parsed as <code>0.005</code> by Excel's auto-format.
+To preserve the APA leading-zero-dropped display, prefer
 <code>output = "excel"</code>.)</p></li>
 <li><p><strong>Word:</strong> the paste is converted to a Word table; all
 cells start left-aligned. Apply a Table Style

@@ -8,9 +8,9 @@ library(spicy)
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
 is the model-based companion to
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md).
-It fits one linear model per selected continuous outcome –
-`lm(outcome ~ by + covariate1 + covariate2 + ...)` if covariates are
-supplied, otherwise `lm(outcome ~ by)` – and returns a compact reporting
+It fits one linear model per selected continuous outcome
+(`lm(outcome ~ by + covariate1 + covariate2 + ...)` if covariates are
+supplied, otherwise `lm(outcome ~ by)`) and returns a compact reporting
 table. This is the right choice when you want to stay in a linear-model
 workflow with heteroskedasticity-consistent or cluster-robust standard
 errors, bootstrap / jackknife variance, case weights, additive covariate
@@ -18,7 +18,7 @@ adjustment, or one of four effect-size families (`f2`, Cohen’s *d*,
 Hedges’s *g*, Hays’s \\\omega^2\\) with noncentral CIs. Formatting
 follows APA conventions by default; `style = "jama"` (or `"nejm"`,
 `"lancet"`, `"annals"`, `"aer"`) switches the whole table to that
-journal’s published rules — the *House styles* section of [*Summary
+journal’s published rules. The *House styles* section of [*Summary
 tables for
 reporting*](https://amaltawfik.github.io/spicy/articles/summary-tables-reporting.md)
 shows each style and the guideline sentence behind every rule.
@@ -90,11 +90,11 @@ default, recommended for small to moderate samples by Long and Ervin
 
 When observations are not independent (repeated measurements per
 individual, students nested in classes, panel data), classical and `HC*`
-standard errors are typically biased downward — the direction holds
-under the positive intra-cluster correlation such designs usually
-induce; with negative intra-cluster correlation the bias reverses. Use
-the `CR*` family together with `cluster = id_var` to get cluster-robust
-inference, dispatched to `clubSandwich`:
+standard errors are typically biased downward. The direction holds under
+the positive intra-cluster correlation such designs usually induce; with
+negative intra-cluster correlation the bias reverses. Use the `CR*`
+family together with `cluster = id_var` to get cluster-robust inference,
+dispatched to `clubSandwich`:
 
 ``` r
 
@@ -126,8 +126,8 @@ e.g. `t(8.7)` or `F(2, 12.4)`; in the balanced `sleep` design above (10
 subjects, 2 observations each) the Satterthwaite df is exactly 9, hence
 the `t(9)` header. `"CR1"` applies the G/(G − 1) small-sample correction
 only. Stata’s `vce(cluster id)` uses the larger G(N − 1)/((G − 1)(N −
-p)) factor with t(G − 1) inference — clubSandwich’s `"CR1S"`, which
-spicy does not expose — so no `CR*` option here reproduces Stata’s
+p)) factor with t(G − 1) inference (clubSandwich’s `"CR1S"`, which spicy
+does not expose), so no `CR*` option here reproduces Stata’s
 cluster-robust output.
 
 ## Bootstrap and jackknife
@@ -281,7 +281,7 @@ exposes the choice via `adjustment`; both are valid but produce
 different numerical answers when at least one categorical covariate
 (factor, character, or logical) has non-uniform observed proportions.
 
-- `adjustment = "proportional"` (the **default**) — G-computation /
+- `adjustment = "proportional"` (the **default**): G-computation /
   population-weighted standardization. For each focal level of `by`,
   predictions are evaluated at every observation in the data with `by`
   replaced by that level (covariates kept at their observed values),
@@ -291,10 +291,10 @@ different numerical answers when at least one categorical covariate
   holding their actual covariate profile?”*. Best for causal /
   counterfactual reporting.
 
-- `adjustment = "balanced"` — equal-weight averaging on a synthetic
-  grid. Categorical-covariate level combinations are crossed and
-  weighted uniformly (`1 / k`); numeric covariates are fixed at their
-  sample mean. Logical covariates count as categorical here:
+- `adjustment = "balanced"`: equal-weight averaging on a synthetic grid.
+  Categorical-covariate level combinations are crossed and weighted
+  uniformly (`1 / k`); numeric covariates are fixed at their sample
+  mean. Logical covariates count as categorical here:
   [`lm()`](https://rdrr.io/r/stats/lm.html) encodes a logical as a
   treatment-contrast `TRUE` dummy, so the grid crosses `FALSE` / `TRUE`
   with equal weight. This is the convention of
@@ -306,8 +306,8 @@ different numerical answers when at least one categorical covariate
 The two methods coincide trivially when `covariates` is `NULL`, and also
 when all covariates are numeric: in a linear model, averaging
 predictions over the observed values of a numeric covariate equals
-predicting at its mean. They diverge whenever a categorical covariate —
-including a logical — has non-uniform observed proportions, because
+predicting at its mean. They diverge whenever a categorical covariate
+(including a logical) has non-uniform observed proportions, because
 `"proportional"` weights its levels by their empirical frequencies while
 `"balanced"` weights them equally.
 
@@ -342,8 +342,8 @@ Adding covariates changes which effect sizes remain meaningful:
   partial *ω²* via the partial *F* restricted to the focal term (the
   Type-II test of `by` after all covariates, equal to
   [`stats::drop1()`](https://rdrr.io/r/stats/add1.html) in this additive
-  setting) — the correct generalization of the bivariate effect size to
-  a covariate-adjusted model.
+  setting), the correct generalization of the bivariate effect size to a
+  covariate-adjusted model.
 - `effect_size = "cohens_d"` and `"hedges_g"` raise `spicy_unsupported`:
   Cohen’s *d* and Hedges’s *g* have no defined extension under
   adjustment (the pooled SD has no canonical analog). The error message
@@ -372,7 +372,7 @@ release. To fit a fully-specified model right now, do so with
 [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
 supports four effect sizes via the `effect_size` argument. All are
 derived from the **same fitted model** as the displayed coefficients and
-`R²`, so the table stays internally consistent — and all are **invariant
+`R²`, so the table stays internally consistent, and all are **invariant
 to `vcov`** (the choice of classical or `HC*` standard errors changes
 the contrast SE, CI, and test statistic but not the standardized effect
 size itself).
@@ -483,7 +483,7 @@ table_continuous_lm(
 
 Setting `effect_size_ci = TRUE` adds a confidence interval for the
 effect size. The implementation uses the modern noncentral-distribution
-inversion approach — the consensus standard in commercial statistical
+inversion approach, the consensus standard in commercial statistical
 software (Stata `esize` / `estat esize`, SAS `PROC TTEST` and
 `PROC GLM EFFECTSIZE`) and in mainstream R packages (`effectsize`,
 `MOTE`, `TOSTER`; `effsize` offers it as an option via

@@ -121,7 +121,7 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://amaltawfik.github.io/spicy/">spicy</a></span><span class="op">)</span></span></code></pre></div>
 <p>Every regression article in this collection is organized by the type
-of <em>outcome</em> — continuous, binary, count, ordinal, multinomial,
+of <em>outcome</em>: continuous, binary, count, ordinal, multinomial,
 survival. This one is organized by the type of <em>predictor</em>. How a
 categorical predictor is coded, tested, simplified, and presented is the
 same decision whether the model is an <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, a logistic
@@ -132,9 +132,9 @@ every family article. The examples use the bundled
 over to the other supported classes.</p>
 <p>The running order follows the analysis itself: how a factor enters
 the model, how to choose what it is compared against, how to test
-whether it matters at all, what changes when its levels are ordered, and
-— the reverse question — why a continuous predictor should not be turned
-into a factor.</p>
+whether it matters at all, what changes when its levels are ordered,
+and, as the reverse question, why a continuous predictor should not be
+turned into a factor.</p>
 <div class="section level2">
 <h2 id="how-a-factor-enters-the-model">How a factor enters the model<a class="anchor" aria-label="anchor" href="#how-a-factor-enters-the-model"></a>
 </h2>
@@ -166,14 +166,14 @@ parent variable and renders the reference level explicitly, with
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
 <p>Each coefficient is a comparison <strong>with the reference level,
-holding the other predictors constant</strong> — not an overall effect
-of the variable. Reading the rows against that reference: unemployed
+holding the other predictors constant</strong>, not an overall effect of
+the variable. Reading the rows against that reference: unemployed
 respondents score on average 3.6 points lower on the 0–100 wellbeing
 index than <em>employed</em> respondents of the same age (B = -3.60, 95%
 CI [-6.17, -1.03], p = .006); for students and inactive respondents the
 data show no clear difference <em>from the employed</em> (p = .441 and
-.854). Nothing in this table compares students with the unemployed —
-that contrast is the difference between the two coefficients, and its
+.854). Nothing in this table compares students with the unemployed. That
+contrast is the difference between the two coefficients, and its
 standard error is not printed here. If one specific non-reference
 contrast is the research question, the cleanest route is to make one of
 its ends the reference.</p>
@@ -183,7 +183,7 @@ its ends the reference.</p>
 </h2>
 <p>The reference level is a <strong>presentation choice, not a modeling
 one</strong>: refitting with another reference is the same model
-reparameterized — identical fit, likelihood, AIC, and fitted values;
+reparameterized, with identical fit, likelihood, AIC, and fitted values;
 only the comparisons displayed change (Gelman, Hill &amp; Vehtari 2020,
 §10.4).</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
@@ -209,23 +209,23 @@ only the comparisons displayed change (Gelman, Hill &amp; Vehtari 2020,
 <span><span class="co">#&gt;  Adj. R²             <span style="color: #9E9E9E;">│</span>    0.01                              </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
-<p>Every group now sits 3.6 to 4.7 points <em>above</em> the unemployed
-— the same fit read from the other end. Two practical rules:</p>
+<p>Every group now sits 3.6 to 4.7 points <em>above</em> the unemployed:
+the same fit read from the other end. Two practical rules:</p>
 <ul>
 <li>
 <strong>Do not let sort order decide.</strong> <code><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor()</a></code>
 builds its default levels with <code>sort(unique(x))</code> on the
-<em>original</em> vector: character input — the typical case when data
-come from text files — sorts alphabetically (in the locale’s collation
+<em>original</em> vector: character input (the typical case when data
+come from text files) sorts alphabetically (in the locale’s collation
 order), numeric codes sort numerically. Either way the reference is
-whichever category happens to sort first — rarely the one you would have
+whichever category happens to sort first, rarely the one you would have
 chosen, and a silent source of confusing signs.</li>
 <li>
 <strong>Choose a reference that makes every displayed contrast
 readable</strong>: the largest category (stable comparisons), an
 unexposed / control category (epidemiology), or the substantively
-natural baseline. A rare category makes a poor reference — every
-contrast inherits its noise.</li>
+natural baseline. A rare category makes a poor reference: every contrast
+inherits its noise.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -235,16 +235,16 @@ contrast inherits its noise.</li>
 matter?”: each one tests a single level against the reference, and the
 set of them changes with the reference choice. The question about the
 factor <em>as a whole</em> is a <strong>joint test of all
-<code>k − 1</code> coefficients at once</strong> — a
+<code>k − 1</code> coefficients at once</strong>, a
 multiple-degree-of-freedom test, invariant to the reference (Harrell
 2015, §2.6). Harrell’s rule is to run it <em>before</em> interpreting
 any individual contrast: when levels straddle significance, as here, the
 joint test is the honest headline.</p>
-<p>The change statistics of a nested comparison give exactly that test —
+<p>The change statistics of a nested comparison give exactly that test:
 adding the factor to a model that lacks it. One prerequisite: change
 statistics are only valid when both models are fit to the same rows, and
 R’s listwise deletion silently drops <em>different</em> rows when the
-added variable carries its own missing values — so the code below first
+added variable carries its own missing values, so the code below first
 restricts the data to cases complete on every variable involved.
 <code><a href="../reference/table_regression.html">table_regression()</a></code> enforces this: models with different
 <code>nobs</code> are refused, with instructions to refit on the common
@@ -279,8 +279,8 @@ subset.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS).</span></span></span></code></pre></div>
 <p>The <code>F-change</code> row is the joint 3-df test,
-<code>3.13 (3, 1195)</code>: F = 3.13 on 3 and 1195 df, p = .025 —
-employment status improves the model, driven by the unemployed contrast.
+<code>3.13 (3, 1195)</code>: F = 3.13 on 3 and 1195 df, p = .025.
+Employment status improves the model, driven by the unemployed contrast.
 It is not a spicy invention: base R’s <code><a href="https://rdrr.io/r/stats/anova.html" class="external-link">anova()</a></code> on the same
 two fits prints the identical canonical nested F-test, to the digit (F =
 3.13 on 3 and 1195 df, p = .025):</p>
@@ -362,18 +362,18 @@ above, without the second model.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS).</span></span></span></code></pre></div>
 <p>For <code>region</code>, the joint test gives F(5, 1193) = 0.89, p =
-.485 — no evidence that region matters at all. Fitting the factor anyway
+.485: no evidence that region matters at all. Fitting the factor anyway
 and scanning its five per-level p-values for a “significant” contrast to
-report alone would be a multiplicity artifact — “if the overall test is
+report alone would be a multiplicity artifact: “if the overall test is
 not significant, it can be dangerous to rely on individual pairwise
 comparisons” (Harrell 2015, §2.6).</p>
 </div>
 <div class="section level2">
 <h2 id="ordered-factors-rs-polynomial-contrasts">Ordered factors: R’s polynomial contrasts<a class="anchor" aria-label="anchor" href="#ordered-factors-rs-polynomial-contrasts"></a>
 </h2>
-<p>An <strong>ordinal</strong> predictor — levels with a natural order,
+<p>An <strong>ordinal</strong> predictor, levels with a natural order,
 like <code>self_rated_health</code> (Poor &lt; Fair &lt; Good &lt; Very
-good) — raises a coding decision that R quietly makes for you. For an
+good), raises a coding decision that R quietly makes for you. For an
 <code>ordered</code> factor, R does <em>not</em> use dummy coding: it
 uses <strong>orthogonal polynomial contrasts</strong>, and the table
 shows trend components instead of level comparisons. spicy flags this
@@ -402,12 +402,12 @@ the first time it happens and the footer names the coding:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Rows with missing values removed: 20. Std. errors: classical (OLS). Ordered factor self_rated_health: polynomial trends (.L = linear, .Q = quadratic, .C = cubic).</span></span></span></code></pre></div>
 <p>These rows answer trend questions across the ordered levels:
-<code>.L</code> (linear) is the dominant component here — wellbeing
-rises steeply across health ratings — while <code>.Q</code> (quadratic,
-B = -3.93, p &lt; .001) says the rise is <strong>concave</strong>: the
-steps get smaller toward the top of the scale. <code>.C</code> (cubic, p
-= .235) adds nothing. This decomposition is a legitimate reading — trend
-tests are exactly what polynomial contrasts are for — but it is
+<code>.L</code> (linear) is the dominant component here (wellbeing rises
+steeply across health ratings), while <code>.Q</code> (quadratic, B =
+-3.93, p &lt; .001) says the rise is <strong>concave</strong>: the steps
+get smaller toward the top of the scale. <code>.C</code> (cubic, p =
+.235) adds nothing. This decomposition is a legitimate reading (trend
+tests are exactly what polynomial contrasts are for), but it is
 <em>not</em> the level-versus-reference reading most regression tables
 intend. For that, convert to a plain factor
 (<code>factor(x, ordered = FALSE)</code>), as the message suggests and
@@ -417,15 +417,15 @@ as the other articles in this collection do.</p>
 <h2 id="scores-or-dummies">Scores or dummies?<a class="anchor" aria-label="anchor" href="#scores-or-dummies"></a>
 </h2>
 <p>An ordinal predictor poses a substantive decision: should it enter as
-<strong>numeric scores</strong> (1, 2, 3, … — one slope, read as “per
-step up the scale”) or as <strong>dummies</strong> (k − 1 coefficients,
-no order imposed)? The scores model is nested in the dummy model, so a
-likelihood-ratio test compares them: fit both codings and let the data
-say whether the level coefficients depart from a linear trend in the
-scores (Agresti 2007, §4.4.3). <code>nested = TRUE</code> runs the
-comparison. The two examples below land on opposite sides of the
-decision.</p>
-<p><strong>Case 1 — the scores suffice.</strong> Education (3 levels)
+<strong>numeric scores</strong> (1, 2, 3, …, with one slope, read as
+“per step up the scale”) or as <strong>dummies</strong> (k − 1
+coefficients, no order imposed)? The scores model is nested in the dummy
+model, so a likelihood-ratio test compares them: fit both codings and
+let the data say whether the level coefficients depart from a linear
+trend in the scores (Agresti 2007, §4.4.3). <code>nested = TRUE</code>
+runs the comparison. The two examples below land on opposite sides of
+the decision.</p>
+<p><strong>Case 1: the scores suffice.</strong> Education (3 levels)
 predicting smoking:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sh</span> <span class="op">&lt;-</span> <span class="va">sochealth</span></span>
@@ -467,7 +467,7 @@ predicting smoking:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Logistic regression models. Std. errors: classical (Fisher information). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Freeing education from the linear trend buys a chi-square of 0.03 on
-1 df, p = .852 — no evidence the dummies improve on the scores — and AIC
+1 df, p = .852 (no evidence the dummies improve on the scores), and AIC
 agrees (1198.9 vs 1200.9). The scores model is simpler to report (one
 coefficient: B = -0.45 per education step, on the log-odds scale) and
 more powerful against a genuine trend, because it spends one parameter
@@ -475,9 +475,9 @@ where the dummies spend two. With 3 levels the test has a familiar
 counterpart: it is the same 1-df question as the Wald test on the
 <code>.Q</code> contrast of the ordered coding (z-test p = .852 here; in
 a GLM the Wald and likelihood-ratio answers agree asymptotically, and
-exactly in a linear model) — the quadratic component <em>is</em> the
+exactly in a linear model). The quadratic component <em>is</em> the
 departure from linearity.</p>
-<p><strong>Case 2 — linearity is rejected.</strong> Self-rated health (4
+<p><strong>Case 2: linearity is rejected.</strong> Self-rated health (4
 levels) predicting wellbeing:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d3</span> <span class="op">&lt;-</span> <span class="va">sochealth</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/stats/complete.cases.html" class="external-link">complete.cases</a></span><span class="op">(</span></span>
@@ -517,7 +517,7 @@ levels) predicting wellbeing:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS).</span></span></span></code></pre></div>
 <p>Here the test rejects the single slope: F-change = 12.96 on 2 df, p
 &lt; .001. The dummy coefficients show why: the steps from Poor are
-+14.97 (Fair), +28.01 (Good), +35.13 (Very good) — increments of about
++14.97 (Fair), +28.01 (Good), +35.13 (Very good), increments of about
 15, 13, then 7 points. The effect flattens at the top of the scale,
 exactly the concavity the <code>.Q</code> contrast detected above (the
 2-df test here is identical to the joint test of <code>.Q</code> and
@@ -527,24 +527,24 @@ the last step and understate the first. Keep the dummies.</p>
 2.7.3; Grambsch &amp; O’Brien 1991):</p>
 <ul>
 <li>
-<strong>A non-significant test does not prove linearity</strong> —
-in modest samples several codings fit adequately, and integer scores
-assume the steps are <em>equally spaced</em>, a substantive claim about
-the scale, not a statistical default.</li>
+<strong>A non-significant test does not prove linearity</strong>: in
+modest samples several codings fit adequately, and integer scores assume
+the steps are <em>equally spaced</em>, a substantive claim about the
+scale, not a statistical default.</li>
 <li>
 <strong>Test-then-simplify inflates error.</strong> Reporting the
 scores model as if it had been chosen in advance makes the subsequent
 test’s distribution wrong. Grambsch and O’Brien showed, for the
 quadratic-versus-linear case, that the pre-specified 2-df joint test
 remains close to optimal <em>even when the truth is linear</em>; the
-same logic carries over to the factor’s full-df test — so when the
-factor is a control variable rather than the focus, the dummies cost
-little and assume nothing.</li>
+same logic carries over to the factor’s full-df test, so when the factor
+is a control variable rather than the focus, the dummies cost little and
+assume nothing.</li>
 <li>
 <strong>The stakes rise with the number of levels.</strong> With a
-handful of levels — three to five, in Harrell’s account — the variable
-is usually modeled as a polytomous factor: the dummies spend a parameter
-or two and assume nothing. The advantage of scores grows when
+handful of levels (three to five, in Harrell’s account) the variable is
+usually modeled as a polytomous factor: the dummies spend a parameter or
+two and assume nothing. The advantage of scores grows when
 <code>k</code> is larger or the model is dense relative to the
 sample.</li>
 </ul>
@@ -553,8 +553,8 @@ sample.</li>
 <h2 id="a-third-coding-successive-differences">A third coding: successive differences<a class="anchor" aria-label="anchor" href="#a-third-coding-successive-differences"></a>
 </h2>
 <p>Dummy coding answers “how far is each level from the reference”;
-scores answer “how much per step, forced equal”. A third question — “how
-big is <strong>each</strong> step?” — has its own coding: MASS’s
+scores answer “how much per step, forced equal”. A third question (“how
+big is <strong>each</strong> step?”) has its own coding: MASS’s
 successive-difference contrasts, whose coefficients are the differences
 between <em>adjacent</em> levels (Venables &amp; Ripley 2002). Harrell
 (2015, §2.7.3) reaches the same reading with threshold indicators
@@ -583,12 +583,13 @@ fits.</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression. Std. errors: classical (OLS). CI = confidence interval.</span></span></span></code></pre></div>
 <p>Each row is one step of the scale: Fair sits 14.97 points above Poor,
-Good 13.04 above Fair, Very good 7.12 above Good — the flattening
+Good 13.04 above Fair, Very good 7.12 above Good, the flattening
 gradient read directly, with a standard error per step. This is the
 natural display when the steps themselves are the finding. (Two notes:
-the rows group under the factor but carry no <code>(ref.)</code> row —
-no reference level exists under this coding; and the joint test of the
-factor is unchanged — same model, different questions asked of it.)</p>
+the rows group under the factor but carry no <code>(ref.)</code> row,
+because no reference level exists under this coding; and the joint test
+of the factor is unchanged: same model, different questions asked of
+it.)</p>
 </div>
 <div class="section level2">
 <h2 id="the-reverse-temptation-categorizing-a-continuous-predictor">The reverse temptation: categorizing a continuous predictor<a class="anchor" aria-label="anchor" href="#the-reverse-temptation-categorizing-a-continuous-predictor"></a>
@@ -629,15 +630,15 @@ cost can be shown directly:</p>
 <p>The continuous fit explains twice the variance with half the
 parameters (R² = .020 with 1 df against .010 with 2 df; AIC 9884.2 vs
 9898.1). That is Harrell’s argument in one table: categorization
-discards the variation <em>within</em> intervals — every BMI from 25.0
-to 29.9 is treated as the same exposure — and assumes wellbeing jumps at
-the cut-points and is flat between them, a far stronger assumption than
+discards the variation <em>within</em> intervals (every BMI from 25.0 to
+29.9 is treated as the same exposure) and assumes wellbeing jumps at the
+cut-points and is flat between them, a far stronger assumption than
 linearity. The estimates also stop being portable: the “Overweight vs
 Normal weight” coefficient (B = -1.69, p = .082) depends on where the
 sample sits inside the 25.0–29.9 interval, where the per-unit slope (B =
 -0.60 points per BMI unit, p &lt; .001) does not. And if a
 <em>nonlinear</em> effect is the worry, the remedy is a flexible
-continuous fit — a polynomial or a spline — not bins:</p>
+continuous fit (a polynomial or a spline), not bins:</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>Linear <span class="op">=</span> <span class="va">b_cont</span>, Quadratic <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/update.html" class="external-link">update</a></span><span class="op">(</span><span class="va">b_cont</span>, <span class="va">.</span> <span class="op">~</span> <span class="va">.</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/AsIs.html" class="external-link">I</a></span><span class="op">(</span><span class="va">bmi</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
@@ -661,23 +662,23 @@ continuous fit — a polynomial or a spline — not bins:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Linear regression models. Std. errors: classical (OLS). AIC = Akaike information criterion.</span></span></span></code></pre></div>
 <p>Read the <code>ΔAIC</code> row with the standard interpretive scale
 (Burnham and Anderson 2004): a difference of about 2 or less means the
-data cannot tell the models apart — and ties go to the simpler model —
+data cannot tell the models apart (and ties go to the simpler model),
 while a difference above 10 means the poorer model has essentially no
 support. In between, read the difference continuously as a relative
 likelihood, <code>exp(-Δ/2)</code>: a ΔAIC of 5 makes the better model
-about 12 times more likely, a ΔAIC of 7 about 33 times — real evidence
-that weakens the poorer model without dismissing it, where substantive
-grounds should complete the decision. Here the quadratic costs +1.7:
-indistinguishable from the linear fit, and its own coefficient is
-indistinguishable from zero, so the linear fit stands by parsimony. Now
-carry the same scale back to the previous table: the binned model’s AIC
-of 9898.1 sits <strong>13.9 above</strong> the linear fit — past the
-no-support threshold. The two tables together close the argument: the
-flexible-fit remedy costs one degree of freedom and loses nothing, while
-the bins cost more and threw the within-interval information away. For
-genuinely curved effects, the same workflow extends to a restricted
-cubic spline (Harrell 2015, §2.4) in place of the polynomial.
-(<code>"aic_change"</code> is one of the change tokens
+about 12 times more likely, a ΔAIC of 7 about 33 times. That is real
+evidence that weakens the poorer model without dismissing it, where
+substantive grounds should complete the decision. Here the quadratic
+costs +1.7: indistinguishable from the linear fit, and its own
+coefficient is indistinguishable from zero, so the linear fit stands by
+parsimony. Now carry the same scale back to the previous table: the
+binned model’s AIC of 9898.1 sits <strong>13.9 above</strong> the linear
+fit, past the no-support threshold. The two tables together close the
+argument: the flexible-fit remedy costs one degree of freedom and loses
+nothing, while the bins cost more and threw the within-interval
+information away. For genuinely curved effects, the same workflow
+extends to a restricted cubic spline (Harrell 2015, §2.4) in place of
+the polynomial. (<code>"aic_change"</code> is one of the change tokens
 <code>nested = TRUE</code> unlocks, alongside the default
 <code>ΔR²</code> / F-change rows; see
 <code><a href="../reference/table_regression.html">?table_regression</a></code>.)</p>
@@ -685,7 +686,7 @@ cubic spline (Harrell 2015, §2.4) in place of the polynomial.
 damage still: p-values and CIs for “optimal” cut-points are invalid
 without special corrections, and such cut-points fail to replicate
 across studies (Harrell 2015, §2.4.1). Categories remain fine for
-<em>descriptive</em> tables and for presentation-layer grouping — the
+<em>descriptive</em> tables and for presentation-layer grouping: the
 mistake is putting them in the model when the continuous measurement
 exists.</p>
 </div>
@@ -733,7 +734,7 @@ tables</em></a> for the shared table mechanics (variance estimators,
 nested layouts, filtering, output formats).</li>
 <li>
 <a href="table-regression-ordinal.html"><em>Ordinal regression
-tables</em></a> for ordinal <em>outcomes</em> — the proportional-odds
+tables</em></a> for ordinal <em>outcomes</em>: the proportional-odds
 model, its tests and relaxations.</li>
 <li>
 <a href="table-regression-multinomial.html"><em>Multinomial

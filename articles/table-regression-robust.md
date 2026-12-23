@@ -345,7 +345,7 @@ table_regression(
 #>  R²            │    0.30                                      0.30                                 
 #>  Adj. R²       │    0.30                                      0.30                                 
 #> 
-#> Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
+#> Note. Linear regression models. Std. errors: Classical: classical (OLS); CR1: cluster-robust (CR1), clusters by region; CR1S: cluster-robust (CR1S, t(G−1)), clusters by region; CR2: cluster-robust (CR2), clusters by region. CR1, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval.
 ```
 
 For the wage gap of African-American men, the three clustered columns
@@ -757,7 +757,7 @@ table_regression(
 #>  R² (within)    │     –                                       0.04                                
 #>  AIC            │ -118.1                                   -118.1                                 
 #> 
-#> Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Linear regression models. Std. errors: LSDV, CR1: cluster-robust (CR1), clusters by state; LSDV, CR1S: cluster-robust (CR1S, t(G−1)), clusters by state; LSDV, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. LSDV, CR1; LSDV, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 fixest counts fewer parameters than Stata’s formula applied to the
@@ -887,7 +887,7 @@ table_regression(
 #>  R² (within)    │    0.04                                
 #>  AIC            │ -118.1                                 
 #> 
-#> Note. Linear regression (fixed effects) models. Std. errors: plm, CR1S: cluster-robust (CR1S, Stata vce(cluster), t(G−1)), clusters by state; plm, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. plm, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
+#> Note. Linear regression (fixed effects) models. Std. errors: plm, CR1S: cluster-robust (CR1S, t(G−1)), clusters by state; plm, CR2: cluster-robust (CR2), clusters by state; feols, cluster: cluster-robust, clusters by state. plm, CR2: p-values and CIs: t distribution with cluster-robust Satterthwaite df. CI = confidence interval; AIC = Akaike information criterion.
 ```
 
 A random-effects or instrumented model keeps the z test of its

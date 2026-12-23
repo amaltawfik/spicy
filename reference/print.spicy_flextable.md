@@ -1,6 +1,6 @@
 # Print method for spicy-tagged flextables
 
-Prints a `spicy_flextable` object – the
+Prints a `spicy_flextable` object, the
 [`flextable::flextable()`](https://davidgohel.github.io/flextable/reference/flextable.html)
 returned by `output = "flextable"`, tagged so the table note keeps its
 styling in interactive HTML display. Every flextable verb works on the

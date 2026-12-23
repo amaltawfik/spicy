@@ -382,7 +382,7 @@ pastes as text next to an unpadded number).</p></li>
 </ul><p><code>"center"</code> and <code>"right"</code> reach the <code>excel</code> output too. <code>"decimal"</code>
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead – counts and
+workbook keeps the engine's own convention instead: counts and
 the <em>p</em>-value right-aligned, the other numeric columns centered.
 Same default and same three values as <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>,
 whose <code>excel</code> output still uses that convention at every <code>align</code>.</p></dd>
@@ -567,7 +567,7 @@ of <code><a href="freq.html">freq()</a></code>.</p></dd>
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
 <code><a href="spicy_style.html">spicy_style()</a></code> object, or <code>NULL</code> (the default). A style only
-changes DEFAULTS – any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set <code>options(spicy.style = )</code> for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;

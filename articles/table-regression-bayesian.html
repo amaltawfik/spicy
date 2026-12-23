@@ -121,7 +121,7 @@
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://amaltawfik.github.io/spicy/">spicy</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://mc-stan.org/rstanarm/" class="external-link">rstanarm</a></span><span class="op">)</span></span></code></pre></div>
-<p>This article covers <strong>Bayesian regression tables</strong> — the
+<p>This article covers <strong>Bayesian regression tables</strong>: the
 same <code><a href="../reference/table_regression.html">table_regression()</a></code> call on a posterior instead of a
 maximum-likelihood fit. The companion article <a href="table-regression.html"><em>Publication-ready regression
 tables</em></a> covers the shared mechanics (the class-by-class map is
@@ -134,26 +134,26 @@ to check before reading anything.</p>
 <ul>
 <li>
 <strong><code>rstanarm</code></strong> (<code><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm()</a></code>,
-<code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_lmer()</a></code>, <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_glmer()</a></code>) — ships precompiled
+<code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_lmer()</a></code>, <code><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_glmer()</a></code>): ships precompiled
 models, so fits run in seconds and every <code>rstanarm</code> chunk in
 this article executes live;</li>
 <li>
-<strong><code>brms</code></strong> (<code>brm()</code>) — a wider
+<strong><code>brms</code></strong> (<code>brm()</code>): a wider
 model space, at the cost of compiling each model; shown at the end (the
 code is identical in spirit).</li>
 </ul>
 <p>The running example is the logistic regression of
-<code>smoking</code> from the main article’s glm section — same data
-(<code>sochealth</code>), same predictors — so the Bayesian table can be
-read against its frequentist twin.</p>
+<code>smoking</code> from the main article’s glm section, with the same
+data (<code>sochealth</code>) and the same predictors, so the Bayesian
+table can be read against its frequentist twin.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">sh</span> <span class="op">&lt;-</span> <span class="va">sochealth</span></span>
 <span><span class="va">sh</span><span class="op">$</span><span class="va">education</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/factor.html" class="external-link">factor</a></span><span class="op">(</span><span class="va">sh</span><span class="op">$</span><span class="va">education</span>, ordered <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="va">fit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glm.html" class="external-link">stan_glm</a></span><span class="op">(</span><span class="va">smoking</span> <span class="op">~</span> <span class="va">sex</span> <span class="op">+</span> <span class="va">age</span> <span class="op">+</span> <span class="va">education</span>, data <span class="op">=</span> <span class="va">sh</span>,</span>
 <span>                family <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/stats/family.html" class="external-link">binomial</a></span><span class="op">(</span><span class="op">)</span>,</span>
 <span>                iter <span class="op">=</span> <span class="fl">1000</span>, chains <span class="op">=</span> <span class="fl">2</span>, seed <span class="op">=</span> <span class="fl">123</span>, refresh <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span></code></pre></div>
-<p>The sampler settings are trimmed so this article builds in seconds —
-for real work, keep rstanarm’s defaults (four chains of 2,000
+<p>The sampler settings are trimmed so this article builds in seconds.
+For real work, keep rstanarm’s defaults (four chains of 2,000
 iterations): R-hat compares chains, so it needs several to compare, and
 credible bounds are tail quantiles, estimated exactly where draws are
 scarcest (Vehtari et al. 2021).</p>
@@ -183,15 +183,15 @@ scarcest (Vehtari et al. 2021).</p>
 <p>Reading the columns against their frequentist counterparts:</p>
 <ul>
 <li>
-<strong>B is the posterior median</strong> — the 50% quantile of
-each coefficient’s draws, robust to skewed posteriors (the
+<strong>B is the posterior median</strong>: the 50% quantile of each
+coefficient’s draws, robust to skewed posteriors (the
 <code>rstanarm</code> convention). It is not a maximum-likelihood point
 estimate, although under the default weakly informative priors and this
 sample size the two are nearly identical.</li>
 <li>
-<strong>SE is the posterior MAD SD</strong> — the median absolute
+<strong>SE is the posterior MAD SD</strong>: the median absolute
 deviation of the draws, rescaled so it equals the standard deviation for
-a normal posterior — and the footer says so
+a normal posterior. The footer says so
 (<code>Std. errors: posterior MAD SD (scaled median absolute deviation).</code>)
 rather than borrowing the frequentist term. Median + MAD SD is the
 robust pairing of <em>Regression and Other Stories</em> (§5.3) and of
@@ -210,7 +210,7 @@ sampling is required. The equal-tailed interval is the default because
 it is transformation-invariant (which is what makes the exact odds-ratio
 bounds below possible) and matches <code>rstanarm</code>; the Kruschke
 tradition’s <strong>highest-density interval</strong> is one argument
-away — <code>ci_method = "hdi"</code> computes the shortest interval
+away: <code>ci_method = "hdi"</code> computes the shortest interval
 containing 95% of the draws (Kruschke 2015) and relabels the header
 <code>95% HDI</code>. For these near-symmetric posteriors the two differ
 only in the second decimal; they part ways on skewed posteriors, where
@@ -219,13 +219,13 @@ the HDI shifts toward the mode.</li>
 <strong>There is no p column, by design.</strong> A posterior has no
 p-value, and the Bayesian Analysis Reporting Guidelines (Kruschke 2021)
 ask that any decision rule be stated explicitly and kept separate from
-the posterior summary itself — so the default table reports the
-posterior and leaves decisions to the reader (requesting
-<code>"p"</code> explicitly is refused; in a mixed frequentist–Bayesian
-table the shared p column simply dashes the Bayesian rows). The closest
-posterior summary — the <strong>probability of direction</strong>
-(<code>pd</code>, the share of draws on the dominant side of zero;
-Makowski et al. 2019) — is opt-in:</li>
+the posterior summary itself, so the default table reports the posterior
+and leaves decisions to the reader (requesting <code>"p"</code>
+explicitly is refused; in a mixed frequentist–Bayesian table the shared
+p column simply dashes the Bayesian rows). The closest posterior
+summary, the <strong>probability of direction</strong> (<code>pd</code>,
+the share of draws on the dominant side of zero; Makowski et al. 2019),
+is opt-in:</li>
 </ul>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"pd"</span><span class="op">)</span><span class="op">)</span></span>
@@ -250,24 +250,24 @@ Makowski et al. 2019) — is opt-in:</li>
 <p>Read against the table: <code>Male</code>, at .617, is barely better
 than a coin flip on sign; <code>age</code>, at .886, leans positive
 without settling the direction; the education contrasts show 1.000 and
-.999 — essentially every retained draw is negative (all 1,000 for
-<code>Tertiary</code>; 999 of 1,000 for <code>Upper secondary</code> —
-the three-decimal display keeps the two cases distinguishable). A
-<code>pd</code> of .500 would say the draws split evenly, with zero at
-the posterior median. It reads as evidence of <em>direction</em>, never
-of practical size — and one disclosure keeps this section honest: under
-weak priors <code>pd</code> maps almost one-to-one onto the frequentist
-one-sided p-value (two-sided p ≈ 2(1 − pd), so <code>age</code>’s 0.89
-corresponds to p ≈ 0.23; Makowski et al. 2019). <code>pd</code> is not a
-route around the p-value’s pathologies; it is the same directional
-information stated as a posterior probability.</p>
+.999, meaning that essentially every retained draw is negative (all
+1,000 for <code>Tertiary</code>; 999 of 1,000 for
+<code>Upper secondary</code>, two cases that the three-decimal display
+keeps distinguishable). A <code>pd</code> of .500 would say the draws
+split evenly, with zero at the posterior median. It reads as evidence of
+<em>direction</em>, never of practical size. One disclosure keeps this
+section honest: under weak priors <code>pd</code> maps almost one-to-one
+onto the frequentist one-sided p-value (two-sided p ≈ 2(1 − pd), so
+<code>age</code>’s 0.89 corresponds to p ≈ 0.23; Makowski et al. 2019).
+<code>pd</code> is not a route around the p-value’s pathologies; it is
+the same directional information stated as a posterior probability.</p>
 <p>For a claim of practical size, the Kruschke tradition asks how much
 of the posterior falls inside a <strong>region of practical
 equivalence</strong> (ROPE) around zero. spicy deliberately renders no
 ROPE column: the reporting guidelines require the equivalence limits to
 be <em>justified</em> (BARG step 4.C), and limits are substantive,
-per-coefficient claims — ±0.05 log-odds may be negligible for one
-predictor and consequential for another — that a package cannot default
+per-coefficient claims (±0.05 log-odds may be negligible for one
+predictor and consequential for another) that a package cannot default
 on the analyst’s behalf. When you can defend limits, compute the shares
 outside the table with
 <code>bayestestR::rope(fit, range = c(-0.18, 0.18))</code> (or
@@ -280,24 +280,24 @@ summaries as they are.</p>
 </h2>
 <p>A frequentist table is wrong only if the model is wrong; a Bayesian
 table can additionally be wrong because the <em>sampler</em> has not
-converged — the draws then misrepresent the very posterior the columns
+converged: the draws then misrepresent the very posterior the columns
 summarize. spicy therefore checks every Bayesian fit before rendering:
-when any sampled parameter misses its target — R-hat at or above 1.01 or
-a rank-normalized effective sample size below 400 (Vehtari et al. 2021,
-pp. 671–672), which spicy raises to 100 per chain when there are more
-than four chains; any divergent transition (Stan guidance); E-BFMI below
-0.2 (Betancourt 2017) — the table gains a
+when any sampled parameter misses its target, the table gains a
 <code>Sampler diagnostics:</code> footer line naming the failure and a
 warning fires (classed <code>spicy_bayes_diagnostics</code>, so scripts
 can catch or mute this guard selectively with
-<code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers()</a></code>). A clean fit prints nothing: the
+<code><a href="https://rdrr.io/r/base/conditions.html" class="external-link">withCallingHandlers()</a></code>). The failures are R-hat at or above
+1.01 or a rank-normalized effective sample size below 400 (Vehtari et
+al. 2021, pp. 671–672), which spicy raises to 100 per chain when there
+are more than four chains; any divergent transition (Stan guidance);
+E-BFMI below 0.2 (Betancourt 2017). A clean fit prints nothing: the
 publication table stays lean, and silence means the checks passed. The
-guard reads <em>all</em> sampled parameters — including the group-level
-ones a multilevel table summarizes — not just the displayed
+guard reads <em>all</em> sampled parameters, including the group-level
+ones a multilevel table summarizes, not just the displayed
 coefficients.</p>
 <p>For parameter-level triage the same three diagnostics are available
 as opt-in columns in all-Bayesian tables, together with a fourth,
-<code>mcse</code> — the Monte Carlo standard error of the displayed
+<code>mcse</code>, the Monte Carlo standard error of the displayed
 posterior median:</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"ci"</span>, <span class="st">"rhat"</span>, <span class="st">"mcse"</span><span class="op">)</span><span class="op">)</span></span>
@@ -321,27 +321,26 @@ posterior median:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). CrI = credible interval; R-hat = potential scale reduction factor; MCSE = Monte Carlo standard error of the posterior median.</span></span></span></code></pre></div>
 <p>The <code>mcse</code> column answers a question the other diagnostics
 do not: <em>how many of the printed digits are real?</em> MCMC output is
-stochastic — rerun the sampler with another seed and the third
+stochastic: rerun the sampler with another seed and the third
 significant digit of most estimates will move. Following the reasoning
 of Gelman, Vehtari, McElreath et al. (2026, §11.6, pp. 202–203), who
 multiply the MCSE by 2 to get the likely range of Monte Carlo variation,
 spicy treats a displayed digit as Monte-Carlo stable when <strong>twice
 the MCSE stays below one unit of that digit</strong>. Here twice the
 MCSE of the coefficients is on the order of their second decimal: that
-digit sits near the stability edge — honest to report, and a reminder
-that a two-decimal table is close to the resolution limit of this
-deliberately short chain. Most of the time two <em>significant</em>
+digit sits near the stability edge. It is honest to report, and a
+reminder that a two-decimal table is close to the resolution limit of
+this deliberately short chain. Most of the time two <em>significant</em>
 digits are all a posterior summary can support, halving the MCSE costs
 four times the iterations, and tail quantities (the CrI bounds) are
-noisier than the median. When the displayed digits matter — a boundary
-against a clinical threshold, say — check <code>mcse</code> before
+noisier than the median. When the displayed digits matter (a boundary
+against a clinical threshold, say), check <code>mcse</code> before
 trusting the last one.</p>
 <p>Under the hood these are three numbers per parameter (Vehtari et al.
 2021): R-hat, which compares chains (at convergence, 1.00; worry above
 roughly 1.01), and two effective sample sizes that discount
-autocorrelation — bulk ESS, which governs point estimates such as the
-posterior median, and tail ESS, which governs the credible-interval
-bounds:</p>
+autocorrelation. Bulk ESS governs point estimates such as the posterior
+median, and tail ESS governs the credible-interval bounds:</p>
 <div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">posterior</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_summary.html" class="external-link">summarise_draws</a></span><span class="op">(</span></span>
 <span>  <span class="fu">posterior</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/subset_draws.html" class="external-link">subset_draws</a></span><span class="op">(</span><span class="fu">posterior</span><span class="fu">::</span><span class="fu"><a href="https://mc-stan.org/posterior/reference/draws_array.html" class="external-link">as_draws_array</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span>,</span>
@@ -357,28 +356,28 @@ bounds:</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> educationTertiary         1.00    <span style="text-decoration: underline;">1</span>133.     797.</span></span></code></pre></div>
 <p>Read the output rather than glossing it. R-hat sits at 1.00 for every
 slope but prints as 1.01 for the intercept in this
-three-significant-digit display — brushing the alert level, exactly what
-a deliberately short two-chain run invites. The exact value, 1.007
+three-significant-digit display. That brushes the alert level, exactly
+what a deliberately short two-chain run invites. The exact value, 1.007
 (visible in the <code>R-hat</code> column of the spicy table above),
-still clears the guard’s at-or-above-1.01 bar — which is why no
+still clears the guard’s at-or-above-1.01 bar, which is why no
 <code>Sampler diagnostics:</code> footer appears on any table of this
 fit; a manuscript fit would simply use the defaults. Bulk effective
-sizes exceed the 1,000 retained draws — legitimate, since Hamiltonian
-Monte Carlo can produce anticorrelated draws that beat independence —
-while the tail effective sizes, near 700–800, are what guard the 2.5%
-and 97.5% bounds the CI column reports: comfortable for two-decimal
-reporting. When these diagnostics genuinely fail, the remedy is more
-iterations or a reparameterized model — never a more optimistic reading
-of the table.</p>
+sizes exceed the 1,000 retained draws, which is legitimate since
+Hamiltonian Monte Carlo can produce anticorrelated draws that beat
+independence, while the tail effective sizes, near 700–800, are what
+guard the 2.5% and 97.5% bounds the CI column reports: comfortable for
+two-decimal reporting. When these diagnostics genuinely fail, the remedy
+is more iterations or a reparameterized model, never a more optimistic
+reading of the table.</p>
 </div>
 <div class="section level2">
-<h2 id="priors-are-part-of-the-model-disclose-them">Priors are part of the model — disclose them<a class="anchor" aria-label="anchor" href="#priors-are-part-of-the-model-disclose-them"></a>
+<h2 id="priors-are-part-of-the-model-disclose-them">Priors are part of the model: disclose them<a class="anchor" aria-label="anchor" href="#priors-are-part-of-the-model-disclose-them"></a>
 </h2>
 <p>The posterior blends data with priors, so a reported Bayesian model
 is incompletely specified until the priors are stated.
 <code>rstanarm</code>’s defaults are weakly informative (centered at
 zero, scaled to the data), which is why the table above sits so close to
-its frequentist twin — but that is a property to <em>verify and
+its frequentist twin, but that is a property to <em>verify and
 report</em>, not assume:</p>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://mc-stan.org/rstantools/reference/prior_summary.html" class="external-link">prior_summary</a></span><span class="op">(</span><span class="va">fit</span><span class="op">)</span></span>
@@ -398,11 +397,11 @@ report</em>, not assume:</p>
 <code>rstanarm</code> rescales the default <code>normal(0, 2.5)</code>
 by each predictor’s spread (scale 2.5/sd(x)), so the priors actually
 applied here are normal(0, 5.00) on the sex contrast and normal(0, 0.17)
-on age — equivalent to placing normal(0, 2.5) on the coefficients of
+on age, equivalent to placing normal(0, 2.5) on the coefficients of
 <em>standardized</em> predictors. For a manuscript, one sentence
 suffices (“rstanarm defaults: independent normal(0, 2.5) priors,
-autoscaled by each predictor’s SD — the <em>Adjusted prior</em> scales
-above”), and a sensitivity re-fit with wider or substantive priors
+autoscaled by each predictor’s SD (the <em>Adjusted prior</em> scales
+above)”), and a sensitivity re-fit with wider or substantive priors
 belongs in the appendix when the priors could plausibly matter.</p>
 </div>
 <div class="section level2">
@@ -413,15 +412,15 @@ pleasant difference: every displayed quantity is computed from the
 exponentiated draws themselves, so all of them are exact posterior
 statements about the odds ratio. The credible bounds are the
 exponentiated quantiles, and the SE is the posterior MAD SD of
-<code>exp(draws)</code> — the same robust pairing as the log-odds table,
-median + MAD SD, now applied to the OR posterior — rather than the
+<code>exp(draws)</code>, the same robust pairing as the log-odds table
+(median + MAD SD), now applied to the OR posterior, rather than the
 delta-method approximation (SE_OR = OR × SE_log-odds), which is accurate
 only while the posterior is narrow (on this fit the two agree to the
 displayed precision). Ratio-scale posteriors are right-tail-heavy, and
 no single scale number summarizes a heavy right tail well: on a wide
 posterior the delta approximation understates the ratio-scale
 <em>SD</em> severalfold, while the MAD SD deliberately discounts the
-tail. So the interval remains the primary uncertainty summary — never
+tail. So the interval remains the primary uncertainty summary. Never
 reconstruct one as B ± 2 SE:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
@@ -446,14 +445,14 @@ reconstruct one as B ± 2 SE:</p>
 <p>Reading the <code>Tertiary</code> row with the factor-change
 template: holding sex and age constant, the odds of smoking for a
 tertiary-educated respondent are 0.40 times the odds for one with lower
-secondary education — and given model, priors, and data, that odds ratio
-lies between 0.27 and 0.57 with 95% probability.</p>
+secondary education. Given model, priors, and data, that odds ratio lies
+between 0.27 and 0.57 with 95% probability.</p>
 </div>
 <div class="section level2">
 <h2 id="marginal-effects-from-the-draws">Marginal effects, from the draws<a class="anchor" aria-label="anchor" href="#marginal-effects-from-the-draws"></a>
 </h2>
 <p>Odds ratios answer on the odds scale; the <strong>average marginal
-effect</strong> answers on the probability scale — here, changes in
+effect</strong> answers on the probability scale, here changes in
 P(smoking), displayed as proportions. For a posterior, the AME is
 computed <em>per draw</em> (<code><a href="https://rdrr.io/pkg/marginaleffects/man/slopes.html" class="external-link">marginaleffects::avg_slopes()</a></code>),
 and the table summarizes those draws under the same conventions as every
@@ -481,8 +480,8 @@ request):</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). AME of a continuous predictor: average slope (dY/dX). AME = average marginal effect; CrI = credible interval.</span></span></span></code></pre></div>
 <p>Reading the <code>Tertiary</code> row: averaged over the sample,
-tertiary education shifts the probability of smoking by −0.15 — 15
-percentage points lower — and, given model, priors, and data, that shift
+tertiary education shifts the probability of smoking by −0.15 (15
+percentage points lower), and, given model, priors, and data, that shift
 lies in [−0.22, −0.09] with 95% probability, a statement no delta-method
 AME can make exactly. There is no <code>ame_p</code>, for the same
 reason there is no p column: the preset <code>"all_ame"</code> expands
@@ -494,7 +493,7 @@ the Bayesian rows.</p>
 <h2 id="the-frequentist-twin-side-by-side">The frequentist twin, side by side<a class="anchor" aria-label="anchor" href="#the-frequentist-twin-side-by-side"></a>
 </h2>
 <p>Because the layout machinery is shared, the comparison table is one
-<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> away — and with weak priors and n = 1,175 it mostly
+<code><a href="https://rdrr.io/r/base/list.html" class="external-link">list()</a></code> away. With weak priors and n = 1,175 it mostly
 documents agreement, which is itself worth showing to a skeptical
 reader:</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
@@ -528,21 +527,21 @@ reader:</p>
 <p>The intervals differ in <em>reading</em>, not much in width: the
 frequentist column’s CI is a coverage statement about the procedure, the
 Bayesian column’s CrI a probability statement about the parameter. The
-shared header stays <code>95% CI</code> here — the honest common label —
+shared header stays <code>95% CI</code> here, the honest common label,
 and the footer discloses per model that the Bayesian column is an
 equal-tailed posterior credible interval (the all-Bayesian table above
 relabels the header itself, <code>95% CrI</code>). In the fit-statistics
 block, <code>n</code> fills for both models; the remaining rows split by
-paradigm — <code>R² (Bayes)</code> fills only the Bayesian column, and
+paradigm: <code>R² (Bayes)</code> fills only the Bayesian column, and
 the rows of the maximum-likelihood fit (Tjur’s and McFadden’s R², and
 AIC) only the frequentist one, because spicy computes none of them from
-a posterior. Which brings us to the fit statistics a posterior does have
-— and to those it lacks.</p>
+a posterior. Which brings us to the fit statistics a posterior does
+have, and to those it lacks.</p>
 </div>
 <div class="section level2">
 <h2 id="fit-statistics-for-a-posterior">Fit statistics for a posterior<a class="anchor" aria-label="anchor" href="#fit-statistics-for-a-posterior"></a>
 </h2>
-<p>The default fit block reports <code>R² (Bayes)</code> — the posterior
+<p>The default fit block reports <code>R² (Bayes)</code>, the posterior
 median of the draws-based R² (Gelman et al. 2019), the one R² a
 posterior genuinely has. Predictive accuracy is opt-in, because it costs
 a few seconds of PSIS-LOO per model:</p>
@@ -576,10 +575,10 @@ McElreath et al. 2026, App. B), and <code>"waic"</code> exists with the
 same disclosures though PSIS-LOO is generally preferred.</p>
 <p>These predictive estimates come with their own reliability
 diagnostics, and spicy never mutes them: when PSIS-LOO flags
-observations with Pareto k above the sample-size-specific threshold —
+observations with Pareto k above the sample-size-specific threshold,
 min(1 − 1/log10(S), 0.7), the same bound <code><a href="https://mc-stan.org/loo/reference/loo.html" class="external-link">loo::loo()</a></code> itself
-prints (Vehtari et al. 2024) — or WAIC flags p_waic above 0.4, the
-footer says the estimate is unreliable and a
+prints (Vehtari et al. 2024), or WAIC flags p_waic above 0.4, the footer
+says the estimate is unreliable and a
 <code>spicy_bayes_diagnostics</code> warning fires. The remediation
 ladder (Gelman, Vehtari, McElreath et al. 2026, ch. 24):
 <code><a href="https://mc-stan.org/loo/reference/loo_moment_match.html" class="external-link">loo::loo_moment_match()</a></code> first, then refitting the flagged
@@ -587,22 +586,22 @@ folds (<code>k_threshold = 0.7</code>, brms <code>reloo = TRUE</code>),
 then K-fold cross-validation.</p>
 <p>Model <em>comparison</em> belongs to <code><a href="https://mc-stan.org/loo/reference/loo_compare.html" class="external-link">loo::loo_compare()</a></code>
 outside the table: the comparison uncertainty is the standard error of
-the elpd <em>difference</em> — not the per-model SEs shown here. Its
+the elpd <em>difference</em>, not the per-model SEs shown here. Its
 normal approximation is well calibrated when the difference exceeds
 about 4; below that, the standard error is likely underestimated, and
 the authors read a difference that small as no practical predictive
 difference between the models (Gelman, Vehtari, McElreath et al. 2026,
 §9.4, p. 163, and p. 291). The canonical fit <em>check</em> is the
 graphical posterior predictive check (<code>pp_check(fit)</code>; Gelman
-et al. 2013, ch. 6) — Bayes factors stay out by design (Gelman et
+et al. 2013, ch. 6). Bayes factors stay out by design (Gelman et
 al. 2013, §7.4).</p>
 </div>
 <div class="section level2">
 <h2 id="standardized-coefficients-from-the-draws">Standardized coefficients from the draws<a class="anchor" aria-label="anchor" href="#standardized-coefficients-from-the-draws"></a>
 </h2>
-<p>The algebraic flavors run natively on the draws — an exact affine
-rescale, so the median, MAD SD and credible bounds all move by the same
-SD ratio and nothing is re-summarized:</p>
+<p>The algebraic flavors run natively on the draws. This is an exact
+affine rescale, so the median, MAD SD and credible bounds all move by
+the same SD ratio and nothing is re-summarized:</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, standardized <span class="op">=</span> <span class="st">"posthoc"</span>,</span>
 <span>                 show_columns <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"b"</span>, <span class="st">"beta"</span><span class="op">)</span><span class="op">)</span></span>
@@ -626,13 +625,13 @@ SD ratio and nothing is re-summarized:</p>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. Bayesian logistic regression. Rows with missing values removed: 25. Std. errors: posterior MAD SD (scaled median absolute deviation). β = standardized coefficient ("posthoc": B × SD(X)/SD(Y) for numeric predictors, B/SD(Y) for factor dummies).</span></span></span></code></pre></div>
 <p>On this logistic model the betas are x-standardized on the link scale
 (the glm convention): <code>age</code>, the only continuous predictor,
-moves from a per-year log-odds of 0.01 to 0.09 per SD of age — the
+moves from a per-year log-odds of 0.01 to 0.09 per SD of age. The
 dummies are left unscaled under <code>"posthoc"</code>, so their rows
 match <code>B</code>. The same call works on standard-formula
 <code>brm()</code> fits (the design matrix is recovered through
 <code>insight</code>), and the scale factors are engine-invariant across
-rstanarm and brms. The refusals — multilevel and special-term formulas,
-<code>"refit"</code>, <code>"pseudo"</code> — are itemized in the next
+rstanarm and brms. The refusals (multilevel and special-term formulas,
+<code>"refit"</code>, <code>"pseudo"</code>) are itemized in the next
 section.</p>
 </div>
 <div class="section level2">
@@ -643,26 +642,26 @@ refuses them with an explanatory error rather than rendering something
 silently wrong:</p>
 <ul>
 <li>
-<code>p_adjust</code> — there are no p-values to adjust;</li>
+<code>p_adjust</code>: there are no p-values to adjust;</li>
 <li>likelihood-based fit statistics (<code>"aic"</code>,
-<code>"bic"</code>, pseudo-R²) — a posterior has no likelihood-based
+<code>"bic"</code>, pseudo-R²): a posterior has no likelihood-based
 information criteria; the <em>Fit statistics</em> section above shows
 what replaces them (and the reliability guards that come with the
 replacements);</li>
-<li>robust / cluster-robust <code>vcov</code> — a sandwich estimator
+<li>robust / cluster-robust <code>vcov</code>: a sandwich estimator
 corrects a misspecified likelihood’s standard errors; nothing standard
 plays that role for a posterior (misspecification-robust Bayesian
 procedures exist but remain research-grade), so model the clustering
 instead (next section);</li>
 <li>
-<code>ci_method = "profile"</code> / <code>"boot_percentile"</code>
-— profile likelihood and bootstrap replicates are frequentist
+<code>ci_method = "profile"</code> / <code>"boot_percentile"</code>:
+profile likelihood and bootstrap replicates are frequentist
 constructions with no posterior analog (the credible interval is
 computed from the draws; <code>"hdi"</code> is the one alternative
 flavor);</li>
 <li>
-<code>standardized = "refit"</code> and <code>"pseudo"</code> —
-refit would re-run the MCMC sampler on z-scored data inside a table call
+<code>standardized = "refit"</code> and <code>"pseudo"</code>: refit
+would re-run the MCMC sampler on z-scored data inside a table call
 (minutes per model), and pseudo’s latent variance varies per draw (its
 draws-native version is planned). The algebraic flavors are demonstrated
 in <em>Standardized coefficients from the draws</em> above; their
@@ -673,9 +672,9 @@ precision on <code>stanreg</code> fits (<code>"basic"</code> on
 (2008) convention of leaving binary inputs and factor dummies raw
 (<code>effectsize</code>’s <code>two_sd = TRUE</code> variant
 2-SD-scales binary numerics). Multilevel fits (<code>stan_glmer</code>,
-<code>brm()</code> with group-level terms) are refused — a standardized
-β would need an explicit sd(Y) decomposition, the choice the frequentist
-mixed engines make by refitting on z-scored data — and so are
+<code>brm()</code> with group-level terms) are refused, since a
+standardized β would need an explicit sd(Y) decomposition, the choice
+the frequentist mixed engines make by refitting on z-scored data. So are
 <code>stan_polr</code> / <code>stan_betareg</code> (no validated
 convention) and brms formulas with distributional, multivariate or
 special terms (<code>mo()</code>, <code><a href="https://rdrr.io/pkg/mgcv/man/s.html" class="external-link">s()</a></code>, …).
@@ -685,10 +684,10 @@ live on the standardized scale (and the route for every refused
 case);</li>
 <li>variational and optimizing fits
 (<code>stan_glm(..., algorithm = "meanfield")</code>,
-<code>"optimizing"</code>) — they carry an <em>approximate</em>
-posterior on which the MCMC diagnostics above would be vacuous; refit
-with <code>algorithm = "sampling"</code>;</li>
-<li>a ROPE column — deliberately absent, as discussed in the
+<code>"optimizing"</code>): they carry an <em>approximate</em> posterior
+on which the MCMC diagnostics above would be vacuous; refit with
+<code>algorithm = "sampling"</code>;</li>
+<li>a ROPE column, deliberately absent, as discussed in the
 <code>pd</code> section: equivalence limits are substantive claims the
 analyst must justify per coefficient (<code><a href="https://easystats.github.io/bayestestR/reference/rope.html" class="external-link">bayestestR::rope()</a></code>
 renders them once justified).</li>
@@ -702,15 +701,15 @@ renders them once justified).</li>
 <div class="section level2">
 <h2 id="multilevel-models-random-effects-from-the-draws">Multilevel models: random effects from the draws<a class="anchor" aria-label="anchor" href="#multilevel-models-random-effects-from-the-draws"></a>
 </h2>
-<p>Clustered data is where the Bayesian machinery earns its keep — the
+<p>Clustered data is where the Bayesian machinery earns its keep: the
 priors regularize the group-level variance exactly where a
 likelihood-based fit struggles (few groups, boundary estimates). The
 random effects render as the same block as for <code>lmer</code>, with
 every number taken directly from the posterior draws: the estimate is
-the posterior median of each SD, the interval its posterior quantiles —
-and there is no boundary-corrected test because nothing is being tested
-— the chi-bar-squared machinery exists only because the frequentist null
-σ = 0 sits on the edge of the parameter space, a situation a posterior
+the posterior median of each SD, the interval its posterior quantiles.
+There is no boundary-corrected test because nothing is being tested. The
+chi-bar-squared machinery exists only because the frequentist null σ = 0
+sits on the edge of the parameter space, a situation a posterior
 quantile never encounters:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mfit</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://mc-stan.org/rstanarm/reference/stan_glmer.html" class="external-link">stan_lmer</a></span><span class="op">(</span><span class="va">Reaction</span> <span class="op">~</span> <span class="va">Days</span> <span class="op">+</span> <span class="op">(</span><span class="va">Days</span> <span class="op">|</span> <span class="va">Subject</span><span class="op">)</span>,</span>
@@ -740,13 +739,13 @@ quantile never encounters:</p>
 <p>Note the guard from the convergence section doing its job: this
 deliberately trimmed run (two short chains, a correlated random slope)
 misses the R-hat and ESS targets, so the table says so in its footer and
-a <code>spicy_bayes_diagnostics</code> warning fires — a manuscript fit
+a <code>spicy_bayes_diagnostics</code> warning fires. A manuscript fit
 with rstanarm’s default sampler settings renders this same table
 clean.</p>
 <p>Compare this block with the <code>lmer</code> table of the <a href="table-regression-mixed.html">mixed-effects article</a>: same
-layout, but the credible interval on the <code>Days</code> slope SD —
-the <code>σ Subject Days</code> row — is a genuine posterior statement —
-no chi-bar-squared correction, no profile refit — and the footer reads
+layout, but the credible interval on the <code>Days</code> slope SD (the
+<code>σ Subject Days</code> row) is a genuine posterior statement, with
+no chi-bar-squared correction and no profile refit, and the footer reads
 <code>Random effects (MCMC)</code>. The per-group deviations themselves
 (one per subject) are deliberately <em>not</em> listed as coefficient
 rows; they are shrinkage estimates, and their summary is the block’s
@@ -759,7 +758,7 @@ SD.</p>
 <p><code>brms</code> reaches the same table through the same code path;
 the only practical difference is that each model compiles before
 sampling (minutes, and a C++ toolchain), which is why this chunk is
-shown without being evaluated. Run it locally to see the table — it
+shown without being evaluated. Run it locally to see the table, which
 matches the <code>rstanarm</code> one above row for row, as the
 package’s shared frame tests verify:</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
@@ -773,14 +772,14 @@ intervals, the random-effect block is built from the <code>sd_*</code> /
 <code>cor_*</code> draws, and the refusals above apply identically. What
 <code>brms</code> buys is model space: distributional regression,
 non-linear formulas, and families neither <code>glm</code> nor
-<code>rstanarm</code> covers — all rendered through the same table.</p>
+<code>rstanarm</code> covers, all rendered through the same table.</p>
 </div>
 <div class="section level2">
 <h2 id="output-formats">Output formats<a class="anchor" aria-label="anchor" href="#output-formats"></a>
 </h2>
 <p>The default console table is one of several targets. The
 <code>output</code> argument also produces a raw data frame, a long
-broom-style tibble, and — with the corresponding Suggests package — rich
+broom-style tibble, and (with the corresponding Suggests package) rich
 <code>gt</code>, <code>flextable</code>, <code>tinytable</code>, Excel,
 or Word tables. The Bayesian structure carries through: an all-Bayesian
 table carries no p column at all (in a mixed frequentist–Bayesian table
@@ -789,7 +788,7 @@ summaries keep full precision in the tidy frame. In <a href="https://broom.tidym
 <code>estimate</code> column is the posterior median,
 <code>std.error</code> the posterior MAD SD, and <code>conf.low</code> /
 <code>conf.high</code> the credible bounds; <code>p.value</code>,
-<code>statistic</code>, and <code>df</code> are <code>NA</code> —
+<code>statistic</code>, and <code>df</code> are <code>NA</code>, so
 pipelines that filter on <code>p.value</code> must switch to the
 interval (or <code>pd</code>):</p>
 <div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
@@ -806,23 +805,23 @@ interval (or <code>pd</code>):</p>
 <span><span class="co">#&gt; <span style="color: #BCBCBC;">5</span> educationTertiary        -<span style="color: #BB0000;">0.909</span>     0.197   -<span style="color: #BB0000;">1.31</span>      -<span style="color: #BB0000;">0.559</span>       <span style="color: #BB0000;">NA</span></span></span></code></pre></div>
 <div class="sourceCode" id="cb17"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">pkgdown_dark_gt</span><span class="op">(</span><span class="fu"><a href="../reference/table_regression.html">table_regression</a></span><span class="op">(</span><span class="va">fit</span>, exponentiate <span class="op">=</span> <span class="cn">TRUE</span>, output <span class="op">=</span> <span class="st">"gt"</span><span class="op">)</span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-RtmpB8rIK9-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-RtmpB8rIK9-1 table {
+<div id="spicy-gt-Rtmpc1IUV7-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-Rtmpc1IUV7-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-RtmpB8rIK9-1 thead, #spicy-gt-RtmpB8rIK9-1 tbody, #spicy-gt-RtmpB8rIK9-1 tfoot, #spicy-gt-RtmpB8rIK9-1 tr, #spicy-gt-RtmpB8rIK9-1 td, #spicy-gt-RtmpB8rIK9-1 th {
+#spicy-gt-Rtmpc1IUV7-1 thead, #spicy-gt-Rtmpc1IUV7-1 tbody, #spicy-gt-Rtmpc1IUV7-1 tfoot, #spicy-gt-Rtmpc1IUV7-1 tr, #spicy-gt-Rtmpc1IUV7-1 td, #spicy-gt-Rtmpc1IUV7-1 th {
   border-style: none;
 }
 
-#spicy-gt-RtmpB8rIK9-1 p {
+#spicy-gt-Rtmpc1IUV7-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_table {
+#spicy-gt-Rtmpc1IUV7-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -848,12 +847,12 @@ interval (or <code>pd</code>):</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_caption {
+#spicy-gt-Rtmpc1IUV7-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_title {
+#spicy-gt-Rtmpc1IUV7-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: normal;
@@ -865,7 +864,7 @@ interval (or <code>pd</code>):</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_subtitle {
+#spicy-gt-Rtmpc1IUV7-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -877,7 +876,7 @@ interval (or <code>pd</code>):</p>
   border-top-width: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_heading {
+#spicy-gt-Rtmpc1IUV7-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -889,13 +888,13 @@ interval (or <code>pd</code>):</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_bottom_border {
+#spicy-gt-Rtmpc1IUV7-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_col_headings {
+#spicy-gt-Rtmpc1IUV7-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -910,7 +909,7 @@ interval (or <code>pd</code>):</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_col_heading {
+#spicy-gt-Rtmpc1IUV7-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -930,7 +929,7 @@ interval (or <code>pd</code>):</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_column_spanner_outer {
+#spicy-gt-Rtmpc1IUV7-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -942,15 +941,15 @@ interval (or <code>pd</code>):</p>
   padding-right: 4px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmpc1IUV7-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-Rtmpc1IUV7-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_column_spanner {
+#spicy-gt-Rtmpc1IUV7-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 1px;
   border-bottom-color: #333333;
@@ -962,11 +961,11 @@ interval (or <code>pd</code>):</p>
   width: 100%;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_spanner_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_group_heading {
+#spicy-gt-Rtmpc1IUV7-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -992,7 +991,7 @@ interval (or <code>pd</code>):</p>
   text-align: left;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_empty_group_heading {
+#spicy-gt-Rtmpc1IUV7-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1007,15 +1006,15 @@ interval (or <code>pd</code>):</p>
   vertical-align: middle;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_from_md > :first-child {
+#spicy-gt-Rtmpc1IUV7-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_from_md > :last-child {
+#spicy-gt-Rtmpc1IUV7-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1034,7 +1033,7 @@ interval (or <code>pd</code>):</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_stub {
+#spicy-gt-Rtmpc1IUV7-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1047,7 +1046,7 @@ interval (or <code>pd</code>):</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_stub_row_group {
+#spicy-gt-Rtmpc1IUV7-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1061,15 +1060,15 @@ interval (or <code>pd</code>):</p>
   vertical-align: top;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_row_group_first td {
+#spicy-gt-Rtmpc1IUV7-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_row_group_first th {
+#spicy-gt-Rtmpc1IUV7-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_summary_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1079,16 +1078,16 @@ interval (or <code>pd</code>):</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_first_summary_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_first_summary_row.thick {
+#spicy-gt-Rtmpc1IUV7-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_last_summary_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1098,7 +1097,7 @@ interval (or <code>pd</code>):</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_grand_summary_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1108,7 +1107,7 @@ interval (or <code>pd</code>):</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_first_grand_summary_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1118,7 +1117,7 @@ interval (or <code>pd</code>):</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_last_grand_summary_row_top {
+#spicy-gt-Rtmpc1IUV7-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1128,11 +1127,11 @@ interval (or <code>pd</code>):</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_striped {
+#spicy-gt-Rtmpc1IUV7-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_table_body {
+#spicy-gt-Rtmpc1IUV7-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1141,7 +1140,7 @@ interval (or <code>pd</code>):</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_footnotes {
+#spicy-gt-Rtmpc1IUV7-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1155,7 +1154,7 @@ interval (or <code>pd</code>):</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_footnote {
+#spicy-gt-Rtmpc1IUV7-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1164,7 +1163,7 @@ interval (or <code>pd</code>):</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_sourcenotes {
+#spicy-gt-Rtmpc1IUV7-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1178,7 +1177,7 @@ interval (or <code>pd</code>):</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_sourcenote {
+#spicy-gt-Rtmpc1IUV7-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1186,112 +1185,112 @@ interval (or <code>pd</code>):</p>
   padding-right: 5px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_left {
+#spicy-gt-Rtmpc1IUV7-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_center {
+#spicy-gt-Rtmpc1IUV7-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_right {
+#spicy-gt-Rtmpc1IUV7-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_font_normal {
+#spicy-gt-Rtmpc1IUV7-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_font_bold {
+#spicy-gt-Rtmpc1IUV7-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_font_italic {
+#spicy-gt-Rtmpc1IUV7-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_super {
+#spicy-gt-Rtmpc1IUV7-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_footnote_marks {
+#spicy-gt-Rtmpc1IUV7-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_asterisk {
+#spicy-gt-Rtmpc1IUV7-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_indent_1 {
+#spicy-gt-Rtmpc1IUV7-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_indent_2 {
+#spicy-gt-Rtmpc1IUV7-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_indent_3 {
+#spicy-gt-Rtmpc1IUV7-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_indent_4 {
+#spicy-gt-Rtmpc1IUV7-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_indent_5 {
+#spicy-gt-Rtmpc1IUV7-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .katex-display {
+#spicy-gt-Rtmpc1IUV7-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-Rtmpc1IUV7-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_sourcenote {
+#spicy-gt-Rtmpc1IUV7-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_sourcenote {
+#spicy-gt-Rtmpc1IUV7-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-Rtmpc1IUV7-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-Rtmpc1IUV7-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpB8rIK9-1 .gt_spanner_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmpc1IUV7-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_col_heading {
+#spicy-gt-Rtmpc1IUV7-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_table tbody .gt_row {
+#spicy-gt-Rtmpc1IUV7-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_column_spanner {
+#spicy-gt-Rtmpc1IUV7-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-Rtmpc1IUV7-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1300,12 +1299,12 @@ interval (or <code>pd</code>):</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-RtmpB8rIK9-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-Rtmpc1IUV7-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-RtmpB8rIK9-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-Rtmpc1IUV7-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 

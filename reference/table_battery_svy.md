@@ -472,7 +472,7 @@ table_battery_svy(
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
   `"annals"`, `"apa"`, `"aer"`), a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  object, or `NULL` (the default). A style only changes DEFAULTS – any
+  object, or `NULL` (the default). A style only changes DEFAULTS: any
   argument you pass explicitly wins over it. Set
   `options(spicy.style = )` for document-wide scope. A theme covers
   numeric formatting, the word that opens the note and the abbreviations

@@ -8,7 +8,7 @@ return their `output = "flextable"` tables with a lightweight
 flextable verb already works on the tagged object; this method returns
 the clean underlying
 [`flextable::flextable()`](https://davidgohel.github.io/flextable/reference/flextable.html)
-– the note is already part of its footer – for workflows that want the
+(the note is already part of its footer) for workflows that want the
 untagged object (e.g. custom knit hooks,
 [`flextable::save_as_docx()`](https://davidgohel.github.io/flextable/reference/save_as_docx.html)
 pipelines, or composition with other flextable tooling), mirroring

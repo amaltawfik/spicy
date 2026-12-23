@@ -71,7 +71,7 @@ estimates) are dropped. Columns:
 `glance()` returns one row per `(model_id, outcome)` with model-level
 statistics. Columns:
 `model_id, outcome, nobs, weighted_nobs, r.squared, adj.r.squared, omega2, sigma, rmse, f2, AIC, AICc, BIC, deviance, df.residual`
-(numeric – Satterthwaite-safe),
+(numeric, Satterthwaite-safe),
 `logLik, concordance, std.error.concordance`. `logLik` is the value of
 [`stats::logLik()`](https://rdrr.io/r/stats/logLik.html), the number of
 the `log_lik` row of

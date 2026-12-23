@@ -226,7 +226,7 @@ table reports the slope of <code>by</code> and its CI from <code>lm(y ~ by, ...)
 is preserved as declared; the <strong>first level</strong> is the reference for
 the displayed contrast (R's default treatment-contrast convention).
 An ordered factor is refit as an unordered factor with the same
-level order, so the model uses treatment contrasts – not the
+level order, so the model uses treatment contrasts, not the
 polynomial contrasts (<code>contr.poly</code>) <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code> would apply by default.
 The ordering only determines the display order and the reference
 level; per-level means, the displayed difference, and its CI are
@@ -287,13 +287,12 @@ and adjustment).</p>
 and the reported estimate / SE / p-value / CI on <code>by</code> are
 covariate-adjusted via the focal coefficient. For categorical <code>by</code>,
 the displayed <code>emmean</code> is the covariate-adjusted estimated marginal
-mean – see <code>adjustment</code> for the choice of estimand
-(G-computation by default vs. equal-weight averaging). The omnibus
-test of <code>by</code> is the Wald <em>F</em> restricted to the focal coefficients
-(computed via <code>sandwich</code> / <code>clubSandwich</code> for HC* / CR* mode), so
-adding covariates does not contaminate the omnibus statistic with
-covariate contributions. Effect sizes adapt automatically – see
-<code>effect_size</code>.</p>
+mean. See <code>adjustment</code> for the choice of estimand (G-computation by
+default vs. equal-weight averaging). The omnibus test of <code>by</code> is the
+Wald <em>F</em> restricted to the focal coefficients (computed via <code>sandwich</code> /
+<code>clubSandwich</code> for HC* / CR* mode), so adding covariates does not
+contaminate the omnibus statistic with covariate contributions. Effect
+sizes adapt automatically (see <code>effect_size</code>).</p>
 <p>v1 supports additive covariates only. Formula syntax with
 interactions or transforms (<code>covariates = ~ age * sex</code>,
 <code>covariates = ~ I(age^2)</code>) is reserved for a future release; passing
@@ -312,8 +311,8 @@ it is ignored with a warning, class <code>spicy_ignored_arg</code>). One of:</p>
 observed sample. For each focal level of <code>by</code>, the model
 predicts at every observation with <code>by</code> set to that level
 (covariates kept at their observed values), and the
-predictions are averaged. Population-weighted by construction
-– the empirical joint distribution of covariates is the
+predictions are averaged. Population-weighted by construction:
+the empirical joint distribution of covariates is the
 reference. Under <code>weights</code>, the averaging uses the case
 weights (the Stata <code>margins</code> convention after a weighted
 regression; equivalent to
@@ -326,7 +325,7 @@ SPSS UNIANOVA EMMEANS / SAS LSMEANS conventions): synthetic
 grid of factor-covariate level combinations x numeric
 covariates fixed at their sample mean, with each grid cell
 weighted equally. Treats the design as if covariates were
-balanced – the "marginal mean assuming a balanced design"
+balanced: the "marginal mean assuming a balanced design"
 estimand. Best when the goal is to report a covariate-purified
 comparison independent of the empirical covariate distribution.</p></li>
 </ul><p>Both methods reduce to the same linear-contrast formula
@@ -338,7 +337,7 @@ two estimands diverge when a factor, character, or logical
 covariate has non-uniform observed proportions: those are
 levels to balance, and <code>"balanced"</code> weights them equally
 (a logical is a two-level factor to <code><a href="https://rdrr.io/r/stats/lm.html" class="external-link">lm()</a></code>, balanced
-FALSE/TRUE – the <code>emmeans</code> convention).</p></dd>
+FALSE/TRUE, the <code>emmeans</code> convention).</p></dd>
 
 
 <dt id="arg-exclude">exclude<a class="anchor" aria-label="anchor" href="#arg-exclude"></a></dt>
@@ -540,15 +539,15 @@ affected by <code>vcov</code>.</p>
 <p><strong>Under covariate adjustment</strong> (<code>covariates</code> non-empty):</p><ul><li><p><code>"f2"</code> and <code>"omega2"</code> become the <strong>partial</strong> <em>\(f^2\)</em> / partial <em>\(\omega^2\)</em>,
 derived from the partial <em>F</em> of <code>by</code> (the Type-II test of <code>by</code>
 after all covariates, equal to <code><a href="https://rdrr.io/r/stats/add1.html" class="external-link">stats::drop1()</a></code> in this
-additive setting) –
-the correctly-defined effect size when the model is adjusted.
-For numeric <code>by</code>, partial <em>\(f^2\)</em> equals the squared partial
-correlation of <code>by</code> with the outcome, divided by <code>(1 - r^2_partial)</code>.</p></li>
+additive setting), the correctly-defined effect size when the model
+is adjusted. For numeric <code>by</code>, partial <em>\(f^2\)</em> equals the
+squared partial correlation of <code>by</code> with the outcome, divided by
+<code>(1 - r^2_partial)</code>.</p></li>
 <li><p><code>"cohens_d"</code> and <code>"hedges_g"</code> raise a <code>spicy_unsupported</code> error:
 Cohen's <em>d</em> and Hedges's <em>g</em> have no canonical extension to adjusted
 models
 (the pooled SD is undefined under adjustment). Use <code>"f2"</code> or
-<code>"omega2"</code> instead – both generalize via partial <em>F</em>.</p></li>
+<code>"omega2"</code> instead: both generalize via partial <em>F</em>.</p></li>
 </ul></dd>
 
 
@@ -889,7 +888,7 @@ ordinary values. See the "Declared missing values" section of
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
 <code><a href="spicy_style.html">spicy_style()</a></code> object, or <code>NULL</code> (the default). A style only
-changes DEFAULTS – any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set <code>options(spicy.style = )</code> for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -912,13 +911,13 @@ display the table).</p></li>
 <a href="as.data.frame.spicy_continuous_lm_table.html">as.data.frame()</a> of the
 default object returns: one row per outcome, the key columns
 <code>variable</code> (the column name of the outcome) and <code>label</code> (the label
-displayed), then one column per displayed column – the means
-(<code>"M (Female)"</code>, joining the symbol printed above the levels to the
-level printed under it; categorical <code>by</code>) or the slope (numeric
-<code>by</code>), the contrast
-and its interval bounds, the test statistic, <code>p</code>, the fit
-statistic, the effect size (with <code>es_ci_lower</code> / <code>es_ci_upper</code>
-beside it when <code>effect_size_ci = TRUE</code>), <code>n</code>, and <code>Weighted n</code>.</p></li>
+displayed), then one column per displayed column. These are the
+means (<code>"M (Female)"</code>, joining the symbol printed above the levels
+to the level printed under it; categorical <code>by</code>) or the slope
+(numeric <code>by</code>), the contrast and its interval bounds, the test
+statistic, <code>p</code>, the fit statistic, the effect size (with
+<code>es_ci_lower</code> / <code>es_ci_upper</code> beside it when
+<code>effect_size_ci = TRUE</code>), <code>n</code>, and <code>Weighted n</code>.</p></li>
 <li><p><code>"long"</code>: one block per outcome, one row per level of <code>by</code>
 (one row, <code>estimate_type</code> <code>"slope"</code> and <code>level</code> <code>NA</code>, with a
 numeric <code>by</code>), with every estimate: identification (<code>variable</code>,
@@ -1053,7 +1052,7 @@ converted from the noncentrality parameter using
 adjustment (partial effect sizes), the bounds use the partial
 transforms instead: partial <code>f^2 = ncp / df2</code>, and for partial
 <code>omega^2</code> the inversion runs at the <em>F</em>-value equivalent of the
-omega squared point estimate with bounds <code>ncp / (ncp + df2)</code> –
+omega squared point estimate with bounds <code>ncp / (ncp + df2)</code>,
 the <code><a href="https://easystats.github.io/effectsize/reference/eta_squared.html" class="external-link">effectsize::omega_squared()</a></code> <code>partial = TRUE</code> convention,
 which is narrower than the partial eta squared CI because
 omega squared shrinks the point estimate.</p></li>
@@ -1095,7 +1094,7 @@ produces fractional
 Satterthwaite degrees of freedom (in <code>df</code> beside a <em>t</em>, in
 <code>df.residual</code> beside an <em>F</em>), which the displayed <code>t(df)</code> /
 <code>F(df1, df2)</code> header renders to one decimal. <code>"CR1"</code>
-applies the G/(G-1) correction only – Stata's <code>, vce(cluster id)</code>
+applies the G/(G-1) correction only. Stata's <code>, vce(cluster id)</code>
 uses the larger G(N-1)/((G-1)(N-p)) factor with t(G-1) inference
 (clubSandwich's <code>"CR1S"</code>; exposed for <code>lm</code> fits in
 <code><a href="table_regression.html">table_regression()</a></code>, not here), so <code>"CR1"</code> does not
@@ -1213,12 +1212,12 @@ declaration only with <code>user_na = TRUE</code>: its default turns the
 declared codes into <code>NA</code> on import.</p>
 <p>spicy honors the declaration by default (<code>user_na = TRUE</code>):
 declared missing values are excluded from every statistic exactly
-like <code>NA</code> – valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions –
-but they are not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed
-declared value as its own row of the Missing block, with its value
-label; <code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and
-<code><a href="table_continuous.html">table_continuous()</a></code> disclose the exclusion in the table note
+like <code>NA</code> (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed declared value
+as its own row of the Missing block, with its value label;
+<code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and <code><a href="table_continuous.html">table_continuous()</a></code>
+disclose the exclusion in the table note
 (<code>Declared missing values removed: 2 for x.</code>); <code><a href="varlist.html">varlist()</a></code> counts
 them as missing in <code>N_valid</code> / <code>NAs</code> / <code>N_distinct</code> while still
 listing the declared codes in <code>Values</code>; <code><a href="code_book.html">code_book()</a></code> counts them in

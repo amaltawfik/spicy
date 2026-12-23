@@ -23,7 +23,7 @@ each variable and group; see Value), or publication-ready tables
 This is the descriptive companion to table_continuous_lm(). The
 two functions share their layout, alignment, and reporting precision
 so descriptive and model-based analyses of the same data look
-uniform side by side – with one exception, documented under
+uniform side by side, with one exception, documented under
 align: only table_continuous() carries align into the excel
 output. Use table_continuous_lm() when you need
 robust SE, weighted contrasts, fitted means, or covariate
@@ -45,7 +45,7 @@ each variable and group; see Value), or publication-ready tables
 This is the descriptive companion to table_continuous_lm(). The
 two functions share their layout, alignment, and reporting precision
 so descriptive and model-based analyses of the same data look
-uniform side by side – with one exception, documented under
+uniform side by side, with one exception, documented under
 align: only table_continuous() carries align into the excel
 output. Use table_continuous_lm() when you need
 robust SE, weighted contrasts, fitted means, or covariate
@@ -139,7 +139,7 @@ each variable and group; see <em>Value</em>), or publication-ready tables
 <p>This is the descriptive companion to <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>. The
 two functions share their layout, alignment, and reporting precision
 so descriptive and model-based analyses of the same data look
-uniform side by side – with one exception, documented under
+uniform side by side, with one exception, documented under
 <code>align</code>: only <code>table_continuous()</code> carries <code>align</code> into the <code>excel</code>
 output. Use <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> when you need
 robust SE, weighted contrasts, fitted means, or covariate
@@ -258,9 +258,9 @@ summaries and counted in the same note, <code>by</code> after the variables
 ("Missing values removed: 3 for age, 2 for sex."): a missing <code>by</code> takes
 the row out of the whole table, a missing value only out of its own
 variable's statistics. If <code>FALSE</code>, rows with <code>NA</code> in <code>by</code> form a
-dedicated <code>"(Missing)"</code> group – the field convention for
+dedicated <code>"(Missing)"</code> group, the field convention for
 descriptive tables (gtsummary's "Unknown" row; see the
-Epidemiologist R Handbook, Descriptive tables) – while the
+Epidemiologist R Handbook, Descriptive tables), while the
 group-comparison test and effect size are still computed on the
 observed groups only (show the missing, test the observed,
 matching <code><a href="table_categorical.html">table_categorical()</a></code>); a level of <code>by</code> displayed with the
@@ -275,8 +275,8 @@ character column name, or a numeric vector of length <code>nrow(data)</code>.
 Weights must be non-negative and finite; rows with <code>NA</code> or zero
 weight leave every statistic (including <code>Min</code> / <code>Max</code>) and <code>NA</code>
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention – see the <strong>Weights</strong>
-section. The weighted table names its weights in the note
+follow the frequency-expansion convention (see the <strong>Weights</strong>
+section). The weighted table names its weights in the note
 ("Statistics weighted by ..."). Group tests and effect sizes are
 not computed under weights: use <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> for
 weighted comparisons.</p></dd>
@@ -285,7 +285,7 @@ weighted comparisons.</p></dd>
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, weights are first normalized so
 that they sum to the number of observations used for each
-variable – the same <code>rescale</code> grammar as <code><a href="table_categorical.html">table_categorical()</a></code>.
+variable, the same <code>rescale</code> grammar as <code><a href="table_categorical.html">table_categorical()</a></code>.
 This is the
 sampling-weights reading: results become invariant to the scale
 of the weights, and the weighted SD then equals Stata's
@@ -368,7 +368,7 @@ per-variable form, and the test that follows a median.</p></dd>
 <dd><p>Effect-size measure to include in the rendered
 outputs. One of:</p><ul><li><p><code>"none"</code> (default): no effect-size column.</p></li>
 <li><p><code>"auto"</code>: auto-select the canonical measure for the chosen
-<code>test</code> and group count – Hedges's <em>g</em> (parametric, 2 groups),
+<code>test</code> and group count: Hedges's <em>g</em> (parametric, 2 groups),
 eta squared (parametric, 3+ groups), rank-biserial <em>r</em>
 (nonparametric, 2 groups), epsilon squared (nonparametric, 3+
 groups).</p></li>
@@ -542,7 +542,7 @@ pastes as text next to an unpadded number).</p></li>
 </ul><p><code>"center"</code> and <code>"right"</code> reach the <code>excel</code> output too. <code>"decimal"</code>
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead – counts and
+workbook keeps the engine's own convention instead: counts and
 the <em>p</em>-value right-aligned, the other numeric columns centered.
 Same default and same three values as <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>,
 whose <code>excel</code> output still uses that convention at every <code>align</code>.</p></dd>
@@ -732,7 +732,7 @@ See the "Declared missing values" section of <code><a href="freq.html">freq()</a
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
 <code><a href="spicy_style.html">spicy_style()</a></code> object, or <code>NULL</code> (the default). A style only
-changes DEFAULTS – any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set <code>options(spicy.style = )</code> for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -777,20 +777,20 @@ the group of missing <code>by</code> values) when <code>by</code> is used, <code
 <code>med_ci_lower</code>, <code>med_ci_upper</code>, <code>n</code>, <code>weighted_n</code>. Every
 statistic is computed whatever <code>show_columns</code> displays. When
 <code>by</code> is used, the comparison columns follow (populated on the
-first row of each variable block only):</p><ul><li><p><code>test_type</code> – test identifier (e.g., <code>"welch_t"</code>,
+first row of each variable block only):</p><ul><li><p><code>test_type</code>: test identifier (e.g., <code>"welch_t"</code>,
 <code>"welch_anova"</code>, <code>"student_t"</code>, <code>"anova"</code>, <code>"wilcoxon"</code>,
 <code>"kruskal"</code>), with <code>statistic</code>, <code>df</code> and <code>df.residual</code> (the
 degrees of freedom of a t statistic in <code>df</code>, those of an F
 statistic in <code>df</code> and <code>df.residual</code>, as <code><a href="https://generics.r-lib.org/reference/glance.html" class="external-link">broom::glance()</a></code>
 names them), when the test ran (for <code>p_value</code>, <code>statistic</code> or
 an effect size).</p></li>
-<li><p><code>p.value</code> – with the <em>p</em>-value only, and <code>p_unadjusted</code>
+<li><p><code>p.value</code>: with the <em>p</em>-value only, and <code>p_unadjusted</code>
 under <code>p_adjust</code>.</p></li>
-<li><p><code>es_type</code> – effect-size identifier (<code>"hedges_g"</code>,
+<li><p><code>es_type</code>: effect-size identifier (<code>"hedges_g"</code>,
 <code>"eta2"</code>, <code>"r_rb"</code>, or <code>"epsilon2"</code>), <code>es_value</code>,
-<code>es_ci_lower</code>, <code>es_ci_upper</code> – the effect size and its
-interval.</p></li>
-<li><p><code>smd_type</code>, <code>smd_value</code> – the standardized mean
+<code>es_ci_lower</code>, <code>es_ci_upper</code> (the effect size and its
+interval).</p></li>
+<li><p><code>smd_type</code>, <code>smd_value</code>: the standardized mean
 difference; <code>smd_type</code> names the kernel the value came from:
 <code>"continuous"</code> here.</p></li>
 </ul><p>The effect-size and SMD columns are there whether or not they were
@@ -868,19 +868,19 @@ The formulas, with \(W = \sum w_i\):</p><ul><li><p>mean: \(\sum w_i x_i / W\);</
 <li><p><code>n</code> counts the rows used; <code>"weighted_n"</code> reports \(W\).</p></li>
 </ul><p>These are the conventions of <code><a href="https://rdrr.io/pkg/Hmisc/man/wtd.stats.html" class="external-link">Hmisc::wtd.mean()</a></code> / <code>wtd.var()</code> /
 <code>wtd.quantile()</code> (defaults), <code><a href="https://rdrr.io/pkg/matrixStats/man/weightedVar.html" class="external-link">matrixStats::weightedSd()</a></code>, and
-<code>DescTools::Quantile()</code>, and – for integer weights – of Stata's
+<code>DescTools::Quantile()</code>, and, for integer weights, of Stata's
 <code>[fweight]</code> and SPSS's <code>WEIGHT BY</code>. With <code>rescale = TRUE</code> the
 weights are normalized to sum to the number of observations first,
 which makes every result invariant to the scale of the weights and
-makes the SD equal Stata's <code>[aweight]</code> / <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svyvar()</a></code> value
-– the reading appropriate for sampling weights. Weighted-quantile
+makes the SD equal Stata's <code>[aweight]</code> / <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svyvar()</a></code> value,
+the reading appropriate for sampling weights. Weighted-quantile
 conventions genuinely differ across software (Stata interpolates
 nowhere, SAS refuses analytic-weighted quantiles, the survey
 package offers twelve rules); spicy states its rule here rather
 than leaving it implicit.</p>
 <p>Two deliberate refusals: the <code>"med_ci"</code> token (an order-statistic
 interval with no weighted version) and, under <code>by</code>, the group tests
-and effect sizes – a <em>t</em>-test printed next to weighted descriptives
+and effect sizes. A <em>t</em>-test printed next to weighted descriptives
 would silently be unweighted. Set <code>p_value = FALSE</code> for weighted
 descriptives by group, or use <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> with
 <code>weights</code> for weighted comparisons. Note that
@@ -888,9 +888,9 @@ descriptives by group, or use <code><a href="table_continuous_lm.html">table_con
 (model-based, precision-weight convention) and is not expected to
 match the descriptive SD here.</p>
 <p>A named list applies a different selection to each variable, with
-<code>.default</code> covering the variables it does not name – the case of a
-table where a skewed variable must be reported as a median while the
-others keep the mean:</p>
+<code>.default</code> covering the variables it does not name, as in the case of
+a table where a skewed variable must be reported as a median while
+the others keep the mean:</p>
 <p></p><div class="sourceCode r"><pre><code><span><span class="va">show_columns</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>  mvpa    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"med_iqr"</span>, <span class="st">"n"</span><span class="op">)</span>,</span>
 <span>  sitting <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"med_iqr"</span>, <span class="st">"n"</span><span class="op">)</span>,</span>
@@ -903,8 +903,8 @@ a column the variable did not ask for is left blank (structurally
 empty, not an en dash, which is reserved for an undefined
 statistic).</p>
 <p>The table tests what it shows. A variable displaying a median
-without a mean takes the rank-based test – Wilcoxon rank-sum for
-two groups, Kruskal-Wallis beyond – and the rank effect size
+without a mean takes the rank-based test (Wilcoxon rank-sum for
+two groups, Kruskal-Wallis beyond) and the rank effect size
 (rank-biserial <em>r</em>, \(\varepsilon^2\)) when <code>effect_size</code> is
 <code>"auto"</code>. The switch is per variable, so a mixed table carries a
 rank test on its median rows and Welch on its mean rows, and the
@@ -914,7 +914,7 @@ naming the ones displayed as medians.</p>
 <p><code>"med_ci"</code> is the exact order-statistic (sign-test) confidence
 interval: the tightest interval \([x_{(k)}, x_{(n-k+1)}]\) whose
 binomial coverage still reaches <code>ci_level</code>. It is distribution-free
-and deterministic – no bootstrap, no seed – and its coverage is at
+and deterministic (no bootstrap, no seed), and its coverage is at
 least nominal, the same convention as SAS <code>PROC UNIVARIATE</code>
 (<code>CIPCTLDF</code>) and <code>DescTools::MedianCI(method = "exact")</code>. Below
 about six observations no interval reaches the requested level; the
@@ -988,15 +988,15 @@ a 4-versus-3 split the SMD is \(-0.51\) and <em>d</em> is \(-0.54\)).</p>
 <p><code>effect_size = "hedges_g"</code>, two columns to the left, is a third
 number: <em>g</em> applies the small-sample correction <em>J</em> on top of <em>d</em>,
 so it <strong>never</strong> equals the SMD. At equal group sizes the ratio
-\(g / \mathrm{SMD}\) is exactly <em>J</em> – 0.80 at <em>n</em> = 3 per group,
-0.96 at <em>n</em> = 10 – approaching 1 only as the sample grows. Read
+\(g / \mathrm{SMD}\) is exactly <em>J</em> (0.80 at <em>n</em> = 3 per group,
+0.96 at <em>n</em> = 10), approaching 1 only as the sample grows. Read
 each for what it is; do not recompute one from the other. (The
 divergence is nameable upstream:
 <code>cobalt::col_w_smd(s.d.denom = "pooled")</code> reproduces this column,
 <code>s.d.denom = "hedges"</code> reproduces <code>hedges_g</code>.)</p>
 <p>Conventions, all deliberate:</p>
 <ul><li><p><strong>Signed</strong>, group 1 minus group 2 in the order the table
-displays the groups – the two groups sit side by side, so a
+displays the groups: the two groups sit side by side, so a
 bare magnitude would make the reader re-derive a direction the
 row already gives. (<code>tableone</code> publishes the magnitude;
 <code>cobalt</code> and <code>arsenal</code> sign it the other way, guessing the
@@ -1019,8 +1019,8 @@ behave.</p></li>
 nothing else off. The balance-table idiom is
 <code>smd = TRUE, p_value = FALSE</code>; you have to write both.</p></li>
 </ul><p>Under <code>weights</code>, the means and variances are the weighted ones the
-<code>M</code> and <code>SD</code> columns already display – the frequency convention
-of the <em>Weights</em> section, from the same producer, so the column
+<code>M</code> and <code>SD</code> columns already display (the frequency convention
+of the <em>Weights</em> section), from the same producer, so the column
 cannot contradict its neighbors. One consequence follows and is
 intended: a frequency weight is a number of copies, so the
 weighted SMD is <strong>not invariant to the scale of the weights</strong>
@@ -1032,7 +1032,7 @@ gives the same column from the design's means and variances.</p>
 <p>A cell is an en-dash when the diagnostic applies but cannot be
 estimated: both groups constant at different values (an infinite
 standardized distance, disclosed by a warning), or a group with
-too little data to have a variance (silent – the <code>SD</code> cell beside
+too little data to have a variance (silent: the <code>SD</code> cell beside
 it already says so). Two groups constant at the <em>same</em> value are
 perfectly balanced and print <code>0.00</code>.</p>
     </div>
@@ -1063,12 +1063,12 @@ declaration only with <code>user_na = TRUE</code>: its default turns the
 declared codes into <code>NA</code> on import.</p>
 <p>spicy honors the declaration by default (<code>user_na = TRUE</code>):
 declared missing values are excluded from every statistic exactly
-like <code>NA</code> – valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions –
-but they are not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed
-declared value as its own row of the Missing block, with its value
-label; <code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and
-<code>table_continuous()</code> disclose the exclusion in the table note
+like <code>NA</code> (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed declared value
+as its own row of the Missing block, with its value label;
+<code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and <code>table_continuous()</code>
+disclose the exclusion in the table note
 (<code>Declared missing values removed: 2 for x.</code>); <code><a href="varlist.html">varlist()</a></code> counts
 them as missing in <code>N_valid</code> / <code>NAs</code> / <code>N_distinct</code> while still
 listing the declared codes in <code>Values</code>; <code><a href="code_book.html">code_book()</a></code> counts them in
@@ -1138,11 +1138,10 @@ Medicine</em>, 4(10), e297. <a href="https://doi.org/10.1371/journal.pmed.004029
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
-    <div class="dont-index"><p><code><a href="table_outcome.html">table_outcome()</a></code> for the transposed shape – ONE
-continuous outcome across the levels of SEVERAL groupings, one
-block of rows per grouping. Several outcomes across one grouping
-is this function; one outcome across one or more groupings is
-that one;
+    <div class="dont-index"><p><code><a href="table_outcome.html">table_outcome()</a></code> for the transposed shape: ONE continuous
+outcome across the levels of SEVERAL groupings, one block of rows
+per grouping. Several outcomes across one grouping is this
+function; one outcome across one or more groupings is that one;
 <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> for the model-based companion
 (heteroskedasticity-consistent SE, cluster-robust SE, weighted
 contrasts, fitted means);

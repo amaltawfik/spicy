@@ -436,9 +436,9 @@ keeps the `na_values` / `na_range` declaration only with
 import.
 
 spicy honors the declaration by default (`user_na = TRUE`): declared
-missing values are excluded from every statistic exactly like `NA` –
-valid percentages, means, chi-squared tests, association measures,
-row-wise summaries, and group definitions – but they are not erased from
+missing values are excluded from every statistic exactly like `NA`
+(valid percentages, means, chi-squared tests, association measures,
+row-wise summaries, and group definitions), but they are not erased from
 display.
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) lists
 each observed declared value as its own row of the Missing block, with

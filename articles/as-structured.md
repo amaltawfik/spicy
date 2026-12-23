@@ -9,7 +9,7 @@ library(spicy)
 returns a *display* representation: a character table with `(ref.)`
 annotations, en-dashes, bracketed `[LL, UL]` intervals, and
 APA-formatted p-values. That is the right thing to print and the right
-thing to publish – and the wrong thing to compute on. The companion
+thing to publish, and the wrong thing to compute on. The companion
 accessor
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
 returns the *typed* view underneath: a fully numeric body, confidence
@@ -17,7 +17,7 @@ intervals pre-split into their own columns, `NA` where a cell is
 structurally empty, plus the metadata a renderer needs to reconstruct
 the display. For regression tables it is the very contract spicy’s own
 output engines (Excel, gt, tinytable, flextable, clipboard) consume
-internally – nothing about it is second-class – and the descriptive
+internally (nothing about it is second-class), and the descriptive
 tables
 ([`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
@@ -35,19 +35,18 @@ the others.
 
 Two sibling tools serve different needs, and choosing well saves work.
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html)
-returns the *statistical* long form – one row per term and estimate type
+returns the *statistical* long form: one row per term and estimate type
 per model, with `estimate`, `std.error`, `conf.low`, `p.value`. A
 default table carries a single estimate type, so that is one row per
 coefficient; requesting standardized betas or AMEs adds a row per term
 for each. It is the right input for meta-analysis, further computation
 on estimates, or ggplot.
 [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
-returns the *display geometry* – rows and columns exactly as the
-rendered table lays them out, factor headers and fit statistics included
-– and is the right input for filtering what a reader will see,
-post-processing numbers in table shape, or rendering the table with an
-engine spicy does not ship. This article covers the second tool. The
-shared mechanics of
+returns the *display geometry* (rows and columns exactly as the rendered
+table lays them out, factor headers and fit statistics included) and is
+the right input for filtering what a reader will see, post-processing
+numbers in table shape, or rendering the table with an engine spicy does
+not ship. This article covers the second tool. The shared mechanics of
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 are in [*Publication-ready regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md);
@@ -134,10 +133,10 @@ s$body
 
 Read it against the printed table and the structure becomes obvious:
 factor header rows (`sex:`, `smoking:`) and reference rows carry `NA`
-across the statistics – structurally empty, not missing data – and the
+across the statistics (structurally empty, not missing data), and the
 fit-statistics rows (`n`, `R²`, …) put their value in the first numeric
 column. What each row *is* travels with the row itself, in four
-dot-prefixed identity columns at the end of `body` – never in positions
+dot-prefixed identity columns at the end of `body`, never in positions
 you would have to track:
 
 ``` r
@@ -163,7 +162,7 @@ term, the outcome category of a multinomial model or the equation of a
 Heckman model), `.row_role` one of `"coef"`, `"factor_header"`,
 `"level"`, `"reference"`, `"fit_stat"`, `"outcome"`, `"vc"`, and
 `.indent` the display indent depth. A row is addressable by
-`(.variable, .level)` rather than by its position – and because identity
+`(.variable, .level)` rather than by its position, and because identity
 is data, not indices, it survives whatever you do to the body: subset
 it, reorder it, stack two tables with
 [`rbind()`](https://rdrr.io/r/base/cbind.html), and every row still says
@@ -181,11 +180,11 @@ which(s$body$.row_role == "reference")
 ```
 
 `col_meta` describes each column: which token produced it, which model
-it belongs to, its display precision, and – for p-value columns – the
-APA style and below-threshold rule, plus per-row `fit_stat_overrides`
-where a fit-statistic row departs from the column’s precision (put to
-work in the renderer below). `format_spec` carries the global defaults
-(decimal mark, digits, CI level):
+it belongs to, its display precision, and, for p-value columns, the APA
+style and below-threshold rule, plus per-row `fit_stat_overrides` where
+a fit-statistic row departs from the column’s precision (put to work in
+the renderer below). `format_spec` carries the global defaults (decimal
+mark, digits, CI level):
 
 ``` r
 
@@ -297,7 +296,7 @@ interval label (here, columns 4 and 5 under `95% CI`), and
 `outcome_labels_by_col`, which labels the Outcome row of a table that
 has one: models of different outcomes headed “Model 1”, “Model 2”, …, or
 an explicit `outcome_labels` (empty here). `version` names the contract
-the object carries – see *The contract* below. The complete schema,
+the object carries (see *The contract* below). The complete schema,
 component by component, is in
 [`?as_structured`](https://amaltawfik.github.io/spicy/reference/as_structured.md).
 
@@ -331,8 +330,8 @@ s$body[coef_rows, c("Variable", "B", "95% CI: LL", "95% CI: UL")]
 #> 8         Yes -1.71871310 -3.89164426  0.4542181
 ```
 
-Aggregation is just as direct – the mean absolute coefficient, the range
-of CI widths:
+Aggregation is just as direct. Here are the mean absolute coefficient
+and the range of CI widths:
 
 ``` r
 
@@ -348,7 +347,7 @@ With several models, columns are prefixed by the model label (and the
 interval columns compact away by default, which is why each model shows
 `B` / `SE` / `p`). Two more components become useful. `spanners` maps
 each model label to its column indices in `body`; `cell_status` says,
-cell by cell, which ones carry the reference en-dash – only the models
+cell by cell, which ones carry the reference en-dash: only the models
 that actually contain the factor do. To see it discriminate, the
 `Minimal` model below omits `smoking`:
 
@@ -387,7 +386,7 @@ vapply(s2$cell_status, function(x) x[ref[2]], character(1))
 Rows 4 and 7 are the two reference rows (`Female (ref.)`, `No (ref.)`).
 All three models contain `sex`, so every column of row 4 is marked
 `"reference"`; only `Base` and `Extended` contain `smoking`, so on row 7
-the `Minimal` columns are unmarked – a renderer draws the reference
+the `Minimal` columns are unmarked. A renderer draws the reference
 en-dash where the status says `"reference"` and leaves the rest blank.
 
 Model-wise extraction follows from the spanner map:
@@ -419,8 +418,8 @@ never has to reconstruct them from the printed table.
 
 The event counts requested with `show_columns = "n_events"` print as
 `events/total`. The body keeps the numerator as a number, and the
-column’s `display_cells` carries the string of each cell – `NA` where
-the number formats normally, as on the fit-statistics rows in that same
+column’s `display_cells` carries the string of each cell, `NA` where the
+number formats normally, as on the fit-statistics rows in that same
 column:
 
 ``` r
@@ -439,7 +438,7 @@ sc$col_meta[["Events/total"]]$display_cells
 ```
 
 Read the two together on the reference row: the level has 437 events out
-of 620, and it keeps them – the en-dash of a reference row means “no
+of 620, and it keeps them. The en-dash of a reference row means “no
 estimate by design”, which says nothing about a count. A renderer that
 ignores `display_cells` prints a numerator under a header promising a
 ratio.
@@ -471,7 +470,7 @@ A third case is a cell that has no number to show at all, and
 `cell_status` distinguishes the two reasons. `"reference"` is the
 reference level of a factor, in that estimate block and that model.
 `"undefined"` is a statistic that applies to the row but is not
-computable – the standard error of a variance component, or one a
+computable: the standard error of a variance component, or one a
 `re_columns` selection left out. Both display as an en-dash. A cell with
 no status whose value is `NA` is simply absent, and displays blank.
 
@@ -498,7 +497,7 @@ Everything above extends beyond regression. The same accessor reads
 [`table_outcome()`](https://amaltawfik.github.io/spicy/reference/table_outcome.md),
 [`table_multiresponse()`](https://amaltawfik.github.io/spicy/reference/table_multiresponse.md),
 [`table_battery()`](https://amaltawfik.github.io/spicy/reference/table_battery.md)
-and the survey twins, and returns the same schema – the same identity
+and the survey twins, and returns the same schema: the same identity
 columns, the same `cell_status`, the same `display_cells` mechanism for
 composite cells. A consumer written for one table reads the others.
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md)
@@ -546,8 +545,8 @@ sc$col_meta[["Total n"]]$total
 ```
 
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
-puts one row per variable, or one row per level of `by` — the level
-lives in `.level`, with role `"group"`. The `col_meta` tokens cover the
+puts one row per variable, or one row per level of `by`. The level lives
+in `.level`, with role `"group"`. The `col_meta` tokens cover the
 `show_columns` vocabulary and add one per group-comparison column:
 `"statistic"`, `"p"`, `"es"`, `"smd"`. Those four are not `show_columns`
 values and cannot be, because every token of that vocabulary is a
@@ -571,8 +570,8 @@ vapply(scn$col_meta, `[[`, character(1), "token")
 ```
 
 Cells the console builds from more than one number keep their numeric
-anchor in `body` and their printed string in `display_cells` — the
-effect size and its interval, a compact `Mdn [Q1, Q3]`, a test gloss:
+anchor in `body` and their printed string in `display_cells` (the effect
+size and its interval, a compact `Mdn [Q1, Q3]`, a test gloss):
 
 ``` r
 
@@ -636,8 +635,8 @@ so$body[, c("Variable", ".variable", ".level", ".row_role", ".indent")]
 
 The statistics of the BLOCK sit on its header row and the statistics of
 the OUTCOME on the level rows, so a cell that is blank on one of them is
-an absence, not an undefined value – `cell_status` stays empty there,
-and is reserved for what the table itself marks:
+an absence, not an undefined value. `cell_status` stays empty there, and
+is reserved for what the table itself marks:
 
 ``` r
 
@@ -658,8 +657,8 @@ so$body[, c("Variable", "M", "p")]
 The structured view carries everything a renderer needs. A compact
 [`knitr::kable()`](https://rdrr.io/pkg/knitr/man/kable.html) rendering
 takes a few lines: each column formats at its `col_meta` precision, and
-the `fit_stat_overrides` seen earlier supply the per-row exceptions –
-that is what renders the `n` row as `1175` rather than `1175.00`:
+the `fit_stat_overrides` seen earlier supply the per-row exceptions.
+That is what renders the `n` row as `1175` rather than `1175.00`:
 
 ``` r
 
@@ -708,9 +707,9 @@ render_kable(tbl)
 | R²            |  0.02 |      |            |            |       |
 | Adj. R²       |  0.02 |      |            |            |       |
 
-Anything more ambitious – a
+Anything more ambitious (a
 [`DT::datatable()`](https://rdrr.io/pkg/DT/man/datatable.html) with
-significant rows highlighted, a LaTeX booktabs layout, an HTML widget –
+significant rows highlighted, a LaTeX booktabs layout, an HTML widget)
 follows the same pattern: `body` for the cells, `col_meta` for
 per-column formatting, `.row_role` / `.indent` for styling regions,
 `cell_status` for the cells no number expresses, and `format_spec` for
@@ -738,20 +737,20 @@ Three properties make the structured view safe to build on:
   [`?spicy`](https://amaltawfik.github.io/spicy/reference/spicy-package.md),
   section *API stability*). The rule the contract actually keeps in the
   `0.y` series is this: nothing ever changes *silently*. Components are
-  added by default; when one must be removed or reshaped – as version 3
+  added by default; when one must be removed or reshaped (as version 3
   did with the row-index vectors, and version 4 with the `v_digits` key
-  of a categorical table – the removal is announced under *Breaking
+  of a categorical table), the removal is announced under *Breaking
   changes* in `NEWS.md` with its replacement named, and the version
   guard below turns any version mismatch into an error instead of a
   wrong table.
 - **Version guard.** `version` names the contract an object carries; it
-  is `4` here. A table built by a spicy that speaks a different contract
-  – older or newer – is refused rather than mis-read, with the
+  is `5` here. A table built by a spicy that speaks a different
+  contract, older or newer, is refused rather than mis-read, with the
   correspondence between the two named in the error. Objects from before
   the structured view existed are refused outright.
 
-For the statistical long form – estimates with standard errors and
-unformatted p-values, one row per term and estimate type across models –
+For the statistical long form (estimates with standard errors and
+unformatted p-values, one row per term and estimate type across models),
 reach for
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) on the
 same object; for one-line model summaries,

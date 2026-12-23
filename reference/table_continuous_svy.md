@@ -138,8 +138,8 @@ table_continuous_svy(
   summarized variable are always removed. The note lists both, `by`
   last: a missing `by` takes the observation out of the whole table, a
   missing value only out of its own variable. With `FALSE` they form a
-  `(Missing)` domain of their own – an ordinary subpopulation, with its
-  own degrees of freedom – which is excluded from the group comparison.
+  `(Missing)` domain of their own, an ordinary subpopulation with its
+  own degrees of freedom, which is excluded from the group comparison.
   Ignored (with a warning) when `by` is not used.
 
 - deff:
@@ -365,7 +365,7 @@ table_continuous_svy(
   `"center"` and `"right"` reach the `excel` output too. `"decimal"`
   does not: Excel cells are written unpadded, because cell-string
   padding does not align decimals under a proportional font, so the
-  workbook keeps the engine's own convention instead – counts and the
+  workbook keeps the engine's own convention instead: counts and the
   *p*-value right-aligned, the other numeric columns centered. Same
   default and same three values as
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
@@ -555,7 +555,7 @@ table_continuous_svy(
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
   `"annals"`, `"apa"`, `"aer"`), a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  object, or `NULL` (the default). A style only changes DEFAULTS – any
+  object, or `NULL` (the default). A style only changes DEFAULTS: any
   argument you pass explicitly wins over it. Set
   `options(spicy.style = )` for document-wide scope. A theme covers
   numeric formatting, the word that opens the note and the abbreviations
@@ -612,12 +612,11 @@ also keeps the title it prints in `attr(x, "title")`.
 
 A data frame with a column of weights is
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
-(`weights = `). A survey design object – strata, clusters, finite
-population correction, calibration, replicate weights – is this
-function. Passing one to the other errors with the name of the right
-one; there is no silent coercion, because the design-based standard
-errors, degrees of freedom and tests cannot be recovered from the
-weights alone.
+(`weights = `). A survey design object (strata, clusters, finite
+population correction, calibration, replicate weights) is this function.
+Passing one to the other errors with the name of the right one; there is
+no silent coercion, because the design-based standard errors, degrees of
+freedom and tests cannot be recovered from the weights alone.
 
 ## Two conventions, one bridge
 
@@ -650,9 +649,9 @@ move when the weights are rescaled.
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 with two additions and one removal:
 
-- `"se"` – the design-based standard error of the mean;
+- `"se"`: the design-based standard error of the mean;
 
-- `"deff"` – the design effect (requires `deff = TRUE`);
+- `"deff"`: the design effect (requires `deff = TRUE`);
 
 - `"med_ci"` is refused. The exact interval of the sibling inverts a
   binomial sign test on independent observations, which a clustered or
@@ -669,7 +668,7 @@ quantile of the *population*. `qrule = "spicy"` switches to the type-7
 interpolation
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 uses, for a reader who needs the two tables to agree cell for cell; any
-other value – including a function – is handed to
+other value (including a function) is handed to
 [`survey::svyquantile()`](https://rdrr.io/pkg/survey/man/svyquantile.html)
 untouched. The note always says which rule produced the numbers.
 
@@ -704,7 +703,7 @@ on [`survey::svyglm()`](https://rdrr.io/pkg/survey/man/svyglm.html) with
 three or more, or
 [`survey::svyranktest()`](https://rdrr.io/pkg/survey/man/svyranktest.html)
 under `test = "nonparametric"`. Under a design the Welch / Student
-distinction does not exist – the variance is the design's – so
+distinction does not exist (the variance is the design's), so
 `test = "student"` warns and behaves like `"welch"`. A variable with no
 variance, or whose domains are each constant on their own value (a
 residual variance of zero), has no comparison, with a warning (class
@@ -760,8 +759,8 @@ undefined and a warning says why. The value is rounded with
 This function is **stabilizing** in the sense
 [`?spicy`](https://amaltawfik.github.io/spicy/reference/spicy-package.md)
 defines: the names of its design-specific arguments may still be
-tightened before 1.0 – with a `NEWS.md` entry – but the behavior does
-not change silently. It was experimental through 0.13; the shape of the
+tightened before 1.0, with a `NEWS.md` entry, but the behavior does not
+change silently. It was experimental through 0.13; the shape of the
 table has held across the cycle, so it now moves on the parent family's
 clock rather than its own. The numbers themselves are survey's and do
 not move with it.

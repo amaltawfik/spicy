@@ -212,8 +212,8 @@ removes them, and the missing values of each summarized variable are
 always removed. The note lists both, <code>by</code> last: a missing <code>by</code> takes
 the observation out of the whole table, a missing value only out of
 its own variable. With <code>FALSE</code> they form a <code>(Missing)</code> domain of
-their own – an ordinary subpopulation, with its own degrees of
-freedom – which is excluded from the group comparison. Ignored
+their own, an ordinary subpopulation with its own degrees of
+freedom, which is excluded from the group comparison. Ignored
 (with a warning) when <code>by</code> is not used.</p></dd>
 
 
@@ -423,7 +423,7 @@ pastes as text next to an unpadded number).</p></li>
 </ul><p><code>"center"</code> and <code>"right"</code> reach the <code>excel</code> output too. <code>"decimal"</code>
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead – counts and
+workbook keeps the engine's own convention instead: counts and
 the <em>p</em>-value right-aligned, the other numeric columns centered.
 Same default and same three values as <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>,
 whose <code>excel</code> output still uses that convention at every <code>align</code>.</p></dd>
@@ -604,7 +604,7 @@ See the "Declared missing values" section of <code><a href="freq.html">freq()</a
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
 <code><a href="spicy_style.html">spicy_style()</a></code> object, or <code>NULL</code> (the default). A style only
-changes DEFAULTS – any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set <code>options(spicy.style = )</code> for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -650,8 +650,8 @@ also keeps the title it prints in <code>attr(x, "title")</code>.</p>
     <div class="section level2">
     <h2 id="which-function-do-i-need-">Which function do I need?<a class="anchor" aria-label="anchor" href="#which-function-do-i-need-"></a></h2>
     <p>A data frame with a column of weights is <code><a href="table_continuous.html">table_continuous()</a></code>
-(<code>weights = </code>). A survey design object – strata, clusters, finite
-population correction, calibration, replicate weights – is this
+(<code>weights = </code>). A survey design object (strata, clusters, finite
+population correction, calibration, replicate weights) is this
 function. Passing one to the other errors with the name of the
 right one; there is no silent coercion, because the design-based
 standard errors, degrees of freedom and tests cannot be recovered
@@ -680,8 +680,8 @@ not move when the weights are rescaled.</p>
     <div class="section level2">
     <h2 id="choosing-the-statistics">Choosing the statistics<a class="anchor" aria-label="anchor" href="#choosing-the-statistics"></a></h2>
     <p><code>show_columns</code> takes the tokens of <code><a href="table_continuous.html">table_continuous()</a></code> with two
-additions and one removal:</p><ul><li><p><code>"se"</code> – the design-based standard error of the mean;</p></li>
-<li><p><code>"deff"</code> – the design effect (requires <code>deff = TRUE</code>);</p></li>
+additions and one removal:</p><ul><li><p><code>"se"</code>: the design-based standard error of the mean;</p></li>
+<li><p><code>"deff"</code>: the design effect (requires <code>deff = TRUE</code>);</p></li>
 <li><p><code>"med_ci"</code> is refused. The exact interval of the sibling inverts a
 binomial sign test on independent observations, which a clustered
 or stratified sample is not.</p></li>
@@ -695,8 +695,8 @@ last.</p>
     <p><code>qrule = "math"</code> is the default and estimates <code>inf{x : F(x) &gt;= p}</code>,
 the quantile of the <em>population</em>. <code>qrule = "spicy"</code> switches to the
 type-7 interpolation <code><a href="table_continuous.html">table_continuous()</a></code> uses, for a reader who
-needs the two tables to agree cell for cell; any other value –
-including a function – is handed to <code><a href="https://rdrr.io/pkg/survey/man/svyquantile.html" class="external-link">survey::svyquantile()</a></code>
+needs the two tables to agree cell for cell; any other value
+(including a function) is handed to <code><a href="https://rdrr.io/pkg/survey/man/svyquantile.html" class="external-link">survey::svyquantile()</a></code>
 untouched. The note always says which rule produced the numbers.</p>
     </div>
     <div class="section level2">
@@ -723,8 +723,8 @@ with the number of times survey raised it.</p>
 pairwise ones: <code><a href="https://rdrr.io/pkg/survey/man/svyttest.html" class="external-link">survey::svyttest()</a></code> with two observed groups,
 <code><a href="https://rdrr.io/pkg/survey/man/regTermTest.html" class="external-link">survey::regTermTest()</a></code> on <code><a href="https://rdrr.io/pkg/survey/man/svyglm.html" class="external-link">survey::svyglm()</a></code> with three or more,
 or <code><a href="https://rdrr.io/pkg/survey/man/svyranktest.html" class="external-link">survey::svyranktest()</a></code> under <code>test = "nonparametric"</code>. Under a
-design the Welch / Student distinction does not exist – the
-variance is the design's – so <code>test = "student"</code> warns and behaves
+design the Welch / Student distinction does not exist (the
+variance is the design's), so <code>test = "student"</code> warns and behaves
 like <code>"welch"</code>. A variable with no variance, or whose domains are each
 constant on their own value (a residual variance of zero), has no
 comparison, with a warning (class <code>spicy_undefined_stat</code>), where survey
@@ -770,7 +770,7 @@ and a warning says why. The value is rounded with
     <h2 id="stability">Stability<a class="anchor" aria-label="anchor" href="#stability"></a></h2>
     <p>This function is <strong>stabilizing</strong> in the sense <code><a href="spicy-package.html">?spicy</a></code> defines: the
 names of its design-specific arguments may still be tightened
-before 1.0 – with a <code>NEWS.md</code> entry – but the behavior does not
+before 1.0, with a <code>NEWS.md</code> entry, but the behavior does not
 change silently. It was experimental through 0.13; the shape of the
 table has held across the cycle, so it now moves on the parent
 family's clock rather than its own. The numbers themselves are

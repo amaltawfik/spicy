@@ -1,7 +1,7 @@
 # Table labels and their language
 
-Every string a reader of a spicy table sees – column headers, row
-labels, titles, table footnotes – is held under a stable key, and
+Every string a reader of a spicy table sees (column headers, row labels,
+titles, table footnotes) is held under a stable key, and
 `spicy_labels()` returns those keys with the label each one currently
 resolves to. It is the companion of the two options that move them.
 
@@ -26,7 +26,7 @@ A named character vector, one element per key, in registry order.
 ## Global options
 
 - **`options(spicy.language = "fr")`** The language of the table, for
-  the whole document – its labels and the typography its numbers are
+  the whole document: its labels and the typography its numbers are
   written in. Two sets ship: `"en"` (the default) and `"fr"`. The
   language of a report is a property of the report, so this is set once
   in a setup chunk rather than passed to each table. A table keeps the
@@ -74,7 +74,7 @@ warnings and messages stay English: they are read by developers and
 quoted in bug reports.
 
 One exception, and it follows from the same rule. A column named after a
-LEVEL of `by` takes that level's own spelling – which is why `"Yes %"`
+LEVEL of `by` takes that level's own spelling, which is why `"Yes %"`
 stays `"Yes %"`: your data is never translated. spicy's own missing
 category is such a level, so it is the one name that does move:
 `table_categorical(by = )` on a variable with missing values gives
@@ -94,7 +94,7 @@ interinstitutionnel*;
 quotes them. `"en"` brings no locale, and nothing changes for anyone who
 sets no language.
 
-The locale rides the style layer, so it reaches the reporting families –
+The locale rides the style layer, so it reaches the reporting families:
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
 [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md),
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md),
@@ -104,15 +104,15 @@ and the survey twins. The language reaches every table, the exploration
 pair included:
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) and
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
-have no style layer, so it sets the DEFAULT of their `decimal_mark` –
-the one typographic lever they carry – and an argument you type wins
-over it. Under a comma their p-value keeps its leading zero
-(`p = 0,659`), the form French typography requires.
+have no style layer, so it sets the DEFAULT of their `decimal_mark`, the
+one typographic lever they carry, and an argument you type wins over it.
+Under a comma their p-value keeps its leading zero (`p = 0,659`), the
+form French typography requires.
 
 The locale sits at the BOTTOM of the formatting resolution. A journal
-style outranks it – `style = "jama"` under `"fr"` gives JAMA's p-values
+style outranks it (`style = "jama"` under `"fr"` gives JAMA's p-values
 and the French comma, `style = "lancet"` keeps the journal's midline
-decimal point – and an argument you type outranks both, so
+decimal point), and an argument you type outranks both, so
 `decimal_mark = "."` gives French words with a decimal point (the
 p-value keeps its locale zero;
 [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)

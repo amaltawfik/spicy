@@ -220,10 +220,10 @@ freq(sh, smoking_lbl, labelled_levels = "values")
 
 ### Custom missing values
 
-Raw data files often store nonresponse as an ordinary level – a
-“Refused” or “Don’t know” answer sitting next to the substantive
-categories. `na_val` reclassifies such a value as missing: it moves to
-the Missing block and valid percentages are computed without it.
+Raw data files often store nonresponse as an ordinary level: a “Refused”
+or “Don’t know” answer sitting next to the substantive categories.
+`na_val` reclassifies such a value as missing: it moves to the Missing
+block and valid percentages are computed without it.
 
 ``` r
 
@@ -269,13 +269,13 @@ freq(sh, income_raw, na_val = "Refused")
 ### Declared missing values
 
 Survey files imported with haven often declare codes as missing at the
-source – `8 = Refused`, `9 = Don't know` – through
-`na_values`/`na_range` (SPSS-style) or tagged NAs (Stata-style). The two
-behave differently in R. SPSS-style codes are *not* `NA`, so most
-packages silently treat them as valid answers. Stata-style tagged NAs
-are genuine `NA`s, but most packages collapse them into a single
-undifferentiated `NA` count. spicy honors both declarations by default:
-the codes are excluded from valid percentages and statistics, and
+source (`8 = Refused`, `9 = Don't know`) through `na_values`/`na_range`
+(SPSS-style) or tagged NAs (Stata-style). The two behave differently in
+R. SPSS-style codes are *not* `NA`, so most packages silently treat them
+as valid answers. Stata-style tagged NAs are genuine `NA`s, but most
+packages collapse them into a single undifferentiated `NA` count. spicy
+honors both declarations by default: the codes are excluded from valid
+percentages and statistics, and
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) shows
 them as labelled rows of its Missing block instead of erasing them.
 
@@ -664,7 +664,7 @@ cross_tab(sochealth, smoking, education, weights = weight, rescale = TRUE)
 The chi-squared test relies on an asymptotic approximation that degrades
 when expected cell counts are small.
 [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)
-checks Cochran’s rule and warns when a table is too sparse – as in this
+checks Cochran’s rule and warns when a table is too sparse, as in this
 student subsample:
 
 ``` r

@@ -167,7 +167,7 @@ table_outcome(
   non-negative and finite; rows with `NA` or zero weight leave every
   statistic (including `Min` / `Max`) and `NA` weights are disclosed in
   the table note. The weighted formulas follow the frequency-expansion
-  convention – see the **Weights** section. The weighted table names its
+  convention (see the **Weights** section). The weighted table names its
   weights in the note ("Statistics weighted by ..."). Group tests and
   effect sizes are not computed under weights: use
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md)
@@ -176,7 +176,7 @@ table_outcome(
 - rescale:
 
   Logical. If `TRUE`, weights are first normalized so that they sum to
-  the number of observations used for each variable – the same `rescale`
+  the number of observations used for each variable, the same `rescale`
   grammar as
   [`table_categorical()`](https://amaltawfik.github.io/spicy/reference/table_categorical.md).
   This is the sampling-weights reading: results become invariant to the
@@ -324,7 +324,7 @@ table_outcome(
   `"center"` and `"right"` reach the `excel` output too. `"decimal"`
   does not: Excel cells are written unpadded, because cell-string
   padding does not align decimals under a proportional font, so the
-  workbook keeps the engine's own convention instead – counts and the
+  workbook keeps the engine's own convention instead: counts and the
   *p*-value right-aligned, the other numeric columns centered. Same
   default and same three values as
   [`table_continuous_lm()`](https://amaltawfik.github.io/spicy/reference/table_continuous_lm.md),
@@ -519,7 +519,7 @@ table_outcome(
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
   `"annals"`, `"apa"`, `"aer"`), a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  object, or `NULL` (the default). A style only changes DEFAULTS – any
+  object, or `NULL` (the default). A style only changes DEFAULTS: any
   argument you pass explicitly wins over it. Set
   `options(spicy.style = )` for document-wide scope. A theme covers
   numeric formatting, the word that opens the note and the abbreviations
@@ -581,8 +581,8 @@ is nothing to say). The default object also keeps the title it prints in
 Several continuous variables across *one* grouping is
 [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md)
 (`select = `, `by = `). One continuous variable across one or several
-groupings is this function. A single `select` is legitimate here – it is
-the natural way in when you know more groupings are coming – but with
+groupings is this function. A single `select` is legitimate here (it is
+the natural way in when you know more groupings are coming), but with
 several outcomes and one grouping, the sibling is the table you want.
 
 ## Choosing the statistics
@@ -600,8 +600,8 @@ per-variable list would name nothing.
 
 `weights` applies the frequency-expansion convention of the family: all
 weights 1 reproduces the unweighted table, and integer weights reproduce
-the STATISTICS of the data duplicated that many times – `n` stays the
-raw count of rows that carried the weights. Rows with a missing or zero
+the STATISTICS of the data duplicated that many times. `n` stays the raw
+count of rows that carried the weights. Rows with a missing or zero
 weight leave the analytic sample; the note counts the missing ones.
 
 `rescale` is the switch between the two readings of a weight: the
@@ -612,7 +612,7 @@ section of
 for the choice in full.
 
 `rescale = TRUE` normalizes the weights over the outcome's whole
-surviving sample, once, never per level – a per-level rescale would
+surviving sample, once, never per level: a per-level rescale would
 destroy the relative weights across levels, which is the entire
 information a sampling weight carries into this table. The means are
 unchanged by it; the standard deviations move, because their denominator
@@ -655,8 +655,8 @@ stays the whole analytic sample.
 
 `overall = TRUE` puts the marginal summary of the whole analytic sample
 on the first row. Under the default `drop_na = FALSE` the levels of
-every block partition that sample – the `(Missing)` display level
-included – so each block's counts add up to the `Overall` count exactly,
+every block partition that sample (the `(Missing)` display level
+included), so each block's counts add up to the `Overall` count exactly,
 which is what makes it a usable denominator.
 
 The row reads **Overall**, not *Total*, and the distinction is
@@ -677,8 +677,8 @@ The canonical form is `select = where(is.factor)`, or an explicit
 enumeration. Negation (`select = -c(x, y)`) is not recommended: it
 sweeps in every remaining column, and a numeric one becomes a block with
 one LEVEL per distinct value, in ascending order. A variable producing
-more than 20 levels raises a warning for that reason – an arbitrary
-threshold, but a sixty-row block where a reader expects a handful of
+more than 20 levels raises a warning for that reason. The threshold is
+arbitrary, but a sixty-row block where a reader expects a handful of
 categories is not a table.
 
 A `haven_labelled` column used as `select` names its levels by their

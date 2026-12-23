@@ -109,8 +109,8 @@ table_continuous_lm(
     order is preserved as declared; the **first level** is the reference
     for the displayed contrast (R's default treatment-contrast
     convention). An ordered factor is refit as an unordered factor with
-    the same level order, so the model uses treatment contrasts – not
-    the polynomial contrasts (`contr.poly`)
+    the same level order, so the model uses treatment contrasts, not the
+    polynomial contrasts (`contr.poly`)
     [`lm()`](https://rdrr.io/r/stats/lm.html) would apply by default.
     The ordering only determines the display order and the reference
     level; per-level means, the displayed difference, and its CI are
@@ -183,13 +183,13 @@ table_continuous_lm(
   `lm(y ~ by + cov1 + cov2 + ...)` and the reported estimate / SE /
   p-value / CI on `by` are covariate-adjusted via the focal coefficient.
   For categorical `by`, the displayed `emmean` is the covariate-adjusted
-  estimated marginal mean – see `adjustment` for the choice of estimand
+  estimated marginal mean. See `adjustment` for the choice of estimand
   (G-computation by default vs. equal-weight averaging). The omnibus
   test of `by` is the Wald *F* restricted to the focal coefficients
   (computed via `sandwich` / `clubSandwich` for HC\* / CR\* mode), so
   adding covariates does not contaminate the omnibus statistic with
-  covariate contributions. Effect sizes adapt automatically – see
-  `effect_size`.
+  covariate contributions. Effect sizes adapt automatically (see
+  `effect_size`).
 
   v1 supports additive covariates only. Formula syntax with interactions
   or transforms (`covariates = ~ age * sex`, `covariates = ~ I(age^2)`)
@@ -212,7 +212,7 @@ table_continuous_lm(
     G-computation on the observed sample. For each focal level of `by`,
     the model predicts at every observation with `by` set to that level
     (covariates kept at their observed values), and the predictions are
-    averaged. Population-weighted by construction – the empirical joint
+    averaged. Population-weighted by construction: the empirical joint
     distribution of covariates is the reference. Under `weights`, the
     averaging uses the case weights (the Stata `margins` convention
     after a weighted regression; equivalent to
@@ -225,7 +225,7 @@ table_continuous_lm(
     default and the SPSS UNIANOVA EMMEANS / SAS LSMEANS conventions):
     synthetic grid of factor-covariate level combinations x numeric
     covariates fixed at their sample mean, with each grid cell weighted
-    equally. Treats the design as if covariates were balanced – the
+    equally. Treats the design as if covariates were balanced: the
     "marginal mean assuming a balanced design" estimand. Best when the
     goal is to report a covariate-purified comparison independent of the
     empirical covariate distribution.
@@ -238,7 +238,7 @@ table_continuous_lm(
   factor, character, or logical covariate has non-uniform observed
   proportions: those are levels to balance, and `"balanced"` weights
   them equally (a logical is a two-level factor to
-  [`lm()`](https://rdrr.io/r/stats/lm.html), balanced FALSE/TRUE – the
+  [`lm()`](https://rdrr.io/r/stats/lm.html), balanced FALSE/TRUE, the
   `emmeans` convention).
 
 - exclude:
@@ -495,7 +495,7 @@ table_continuous_lm(
     *\\\omega^2\\*, derived from the partial *F* of `by` (the Type-II
     test of `by` after all covariates, equal to
     [`stats::drop1()`](https://rdrr.io/r/stats/add1.html) in this
-    additive setting) – the correctly-defined effect size when the model
+    additive setting), the correctly-defined effect size when the model
     is adjusted. For numeric `by`, partial *\\f^2\\* equals the squared
     partial correlation of `by` with the outcome, divided by
     `(1 - r^2_partial)`.
@@ -503,7 +503,7 @@ table_continuous_lm(
   - `"cohens_d"` and `"hedges_g"` raise a `spicy_unsupported` error:
     Cohen's *d* and Hedges's *g* have no canonical extension to adjusted
     models (the pooled SD is undefined under adjustment). Use `"f2"` or
-    `"omega2"` instead – both generalize via partial *F*.
+    `"omega2"` instead: both generalize via partial *F*.
 
 - effect_size_ci:
 
@@ -877,7 +877,7 @@ table_continuous_lm(
   A journal style: a theme name (`"jama"`, `"nejm"`, `"lancet"`,
   `"annals"`, `"apa"`, `"aer"`), a
   [`spicy_style()`](https://amaltawfik.github.io/spicy/reference/spicy_style.md)
-  object, or `NULL` (the default). A style only changes DEFAULTS – any
+  object, or `NULL` (the default). A style only changes DEFAULTS: any
   argument you pass explicitly wins over it. Set
   `options(spicy.style = )` for document-wide scope. A theme covers
   numeric formatting, the word that opens the note and the abbreviations
@@ -903,7 +903,7 @@ Depends on `output`:
   [as.data.frame()](https://amaltawfik.github.io/spicy/reference/as.data.frame.spicy_continuous_lm_table.md)
   of the default object returns: one row per outcome, the key columns
   `variable` (the column name of the outcome) and `label` (the label
-  displayed), then one column per displayed column – the means
+  displayed), then one column per displayed column. These are the means
   (`"M (Female)"`, joining the symbol printed above the levels to the
   level printed under it; categorical `by`) or the slope (numeric `by`),
   the contrast and its interval bounds, the test statistic, `p`, the fit
@@ -1057,7 +1057,7 @@ software (Stata `esize` / `estat esize`, SAS `PROC TTEST` and
   size). Under covariate adjustment (partial effect sizes), the bounds
   use the partial transforms instead: partial `f^2 = ncp / df2`, and for
   partial `omega^2` the inversion runs at the *F*-value equivalent of
-  the omega squared point estimate with bounds `ncp / (ncp + df2)` – the
+  the omega squared point estimate with bounds `ncp / (ncp + df2)`, the
   [`effectsize::omega_squared()`](https://easystats.github.io/effectsize/reference/eta_squared.html)
   `partial = TRUE` convention, which is narrower than the partial eta
   squared CI because omega squared shrinks the point estimate.
@@ -1108,7 +1108,7 @@ level even with few clusters (Pustejovsky and Tipton 2018); it generally
 produces fractional Satterthwaite degrees of freedom (in `df` beside a
 *t*, in `df.residual` beside an *F*), which the displayed `t(df)` /
 `F(df1, df2)` header renders to one decimal. `"CR1"` applies the G/(G-1)
-correction only – Stata's `, vce(cluster id)` uses the larger
+correction only. Stata's `, vce(cluster id)` uses the larger
 G(N-1)/((G-1)(N-p)) factor with t(G-1) inference (clubSandwich's
 `"CR1S"`; exposed for `lm` fits in
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md),
@@ -1237,9 +1237,9 @@ keeps the `na_values` / `na_range` declaration only with
 import.
 
 spicy honors the declaration by default (`user_na = TRUE`): declared
-missing values are excluded from every statistic exactly like `NA` –
-valid percentages, means, chi-squared tests, association measures,
-row-wise summaries, and group definitions – but they are not erased from
+missing values are excluded from every statistic exactly like `NA`
+(valid percentages, means, chi-squared tests, association measures,
+row-wise summaries, and group definitions), but they are not erased from
 display.
 [`freq()`](https://amaltawfik.github.io/spicy/reference/freq.md) lists
 each observed declared value as its own row of the Missing block, with

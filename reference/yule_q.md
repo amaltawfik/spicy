@@ -25,8 +25,8 @@ yule_q(x, detail = FALSE, conf_level = 0.95, digits = 3L)
 
   A single number strictly between 0 and 1 giving the confidence level
   (default `0.95`). Only used when `detail = TRUE`. Set to `NULL` to
-  omit the confidence interval. Any other value – including percentages
-  such as `95` – raises a classed error (`spicy_invalid_input`).
+  omit the confidence interval. Any other value (including percentages
+  such as `95`) raises a classed error (`spicy_invalid_input`).
 
 - digits:
 
@@ -50,7 +50,7 @@ tables. The asymptotic standard error is \\SE = 0.5 (1 - Q^2)
 Edge cases: when `ad + bc = 0`, Q itself is undefined and the function
 returns `NA` with a `spicy_undefined_stat` warning. When any cell is
 zero (and `ad + bc > 0`), Q is well-defined but the SE formula divides
-by zero – the point estimate is returned, and `se`, `ci_lower`,
+by zero: the point estimate is returned, and `se`, `ci_lower`,
 `ci_upper`, and `p_value` are all `NA`.
 
 Standard error formulas follow the DescTools implementations (Signorell

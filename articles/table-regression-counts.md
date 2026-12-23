@@ -6,7 +6,7 @@ library(spicy)
 library(pscl)     # zeroinfl(), hurdle()
 ```
 
-This article covers **count regression** — models for a non-negative
+This article covers **count regression**: models for a non-negative
 integer outcome such as number of publications, doctor visits, or
 species counts. The companion article [*Publication-ready regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression.md)
@@ -23,24 +23,24 @@ renders as its own labeled block.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 supports the full count-model escalation:
 
-- **`stats::glm(family = poisson())`** — the Poisson baseline;
-- **[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html)** —
+- **`stats::glm(family = poisson())`**: the Poisson baseline;
+- **[`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html)**:
   negative binomial, for overdispersion;
 - **[`pscl::zeroinfl()`](https://rdrr.io/pkg/pscl/man/zeroinfl.html)**
-  and **[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html)** —
+  and **[`pscl::hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html)**:
   the two-part models (Zeileis, Kleiber & Jackman 2008);
-- **[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)**
-  — all of the above with random effects.
+- **[`glmmTMB::glmmTMB()`](https://rdrr.io/pkg/glmmTMB/man/glmmTMB.html)**:
+  all of the above with random effects.
 
 The running example is
 [`pscl::bioChemists`](https://rdrr.io/pkg/pscl/man/bioChemists.html)
 (Long 1990): the number of articles published by 915 biochemistry PhD
 students in the last three years of their doctorate, with gender,
 marital status, children under six, and the mentor’s article count as
-predictors. Thirty percent of the students published nothing — a
-striking share that on its own proves nothing: whether those zeros are
-*excess* is a question about a fitted count model, not about the raw
-percentage (Long 1997). The model-comparison section below answers it.
+predictors. Thirty percent of the students published nothing, a striking
+share that on its own proves nothing: whether those zeros are *excess*
+is a question about a fitted count model, not about the raw percentage
+(Long 1997). The model-comparison section below answers it.
 
 ``` r
 
@@ -53,11 +53,11 @@ mean(bioChemists$art == 0)
 
 A Poisson regression models the *rate* of events through a log link, so
 `exponentiate = TRUE` turns each coefficient into an **incidence rate
-ratio** (IRR) — a multiplicative effect on the expected count. Real
-count data usually violate the Poisson assumption in one or both of two
-ways: the conditional variance exceeds the conditional mean
-(**overdispersion** — the negative binomial’s job), and there are more
-zeros than the count process predicts (**excess zeros** — the job of the
+ratio** (IRR), a multiplicative effect on the expected count. Real count
+data usually violate the Poisson assumption in one or both of two ways:
+the conditional variance exceeds the conditional mean
+(**overdispersion**, the negative binomial’s job), and there are more
+zeros than the count process predicts (**excess zeros**, the job of the
 zero-inflated and hurdle models, which add a second, binary submodel for
 the zeros). The two are entangled: unmodeled dispersion surfaces as
 apparent excess zeros, so the model comparison at the end of this
@@ -104,19 +104,19 @@ nothing, 1.41 articles.
 
 One remark for rate data: the observation window here is a fixed three
 years for everyone, so no exposure adjustment is needed. With unequal
-exposure — person-years, plot area, time at risk — add
+exposure (person-years, plot area, time at risk), add
 `offset(log(exposure))` to the formula as usual; the offset is absorbed
 silently (no spurious coefficient row). The model then targets the rate
-per unit of exposure — articles per person-year, counts per hectare —
-and the exponentiated coefficients are still rate ratios, read exactly
-as before.
+per unit of exposure (articles per person-year, counts per hectare), and
+the exponentiated coefficients are still rate ratios, read exactly as
+before.
 
 ## Overdispersion: the negative binomial
 
 Poisson regression assumes the **conditional** variance equals the
 conditional mean. A raw comparison of the marginal moments does not by
-itself establish otherwise — covariates alone push the marginal variance
-above the marginal mean — so the check belongs to the fitted model: the
+itself establish otherwise (covariates alone push the marginal variance
+above the marginal mean), so the check belongs to the fitted model: the
 Pearson dispersion statistic of the Poisson fit is 1.82, where
 equidispersion would give roughly 1.
 
@@ -133,7 +133,7 @@ A Poisson model answers such overdispersion by **understating the
 standard errors**.
 [`MASS::glm.nb()`](https://rdrr.io/pkg/MASS/man/glm.nb.html) fits the
 NB2 model, adding a dispersion parameter \\\theta\\ with \\V(Y \mid x) =
-\mu + \mu^2/\theta\\ — smaller \\\theta\\ means stronger overdispersion,
+\mu + \mu^2/\theta\\. Smaller \\\theta\\ means stronger overdispersion,
 and the Poisson is the limiting case as \\\theta\\ grows without bound:
 
 ``` r
@@ -165,7 +165,7 @@ table_regression(fit_nb, exponentiate = TRUE,
 
 The dispersion estimate sits in the table itself: the opt-in
 `θ (dispersion)` row shows \\\hat\theta\\ = 2.26, and `α (= 1/θ)` its
-reciprocal 0.44 — the parameterization Stata’s `nbreg` reports, so
+reciprocal 0.44, the parameterization Stata’s `nbreg` reports, so
 readers of either tradition find their number.
 [`glmmTMB::nbinom2`](https://rdrr.io/pkg/glmmTMB/man/nbinom2.html), used
 in the mixed-model section below, is the same NB2 parameterization.
@@ -188,7 +188,7 @@ LR = 180.3; even halved, the p-value is far below any conventional
 threshold.
 
 The IRRs barely move, but the inference does: the evidence for marriage
-weakens (p = .013 under Poisson, p = .072 here) — the Poisson
+weakens (p = .013 under Poisson, p = .072 here). The Poisson
 significance was an artifact of ignored overdispersion. AIC falls from
 3312.3 to 3134.1, and that comparison returns below.
 
@@ -207,26 +207,26 @@ difference matters for interpretation:
   ([`hurdle()`](https://rdrr.io/pkg/pscl/man/hurdle.html); Mullahy 1986)
   says all zeros have a single source, the hurdle: first you publish at
   all or you do not; a truncated count process then decides how many.
-  Its zero component models the probability of a **nonzero count** — the
+  Its zero component models the probability of a **nonzero count**, the
   *opposite direction*.
 
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 renders the count coefficients first and the zero component as a labeled
 block, with a footer line stating exactly what the block models. Under
 `exponentiate = TRUE` the exponentiation is **per block**: count
-coefficients become IRRs for the underlying count process — for
+coefficients become IRRs for the underlying count process (for
 `zeroinfl`, the rate among units not in the structural-zero class; for
-`hurdle`, the latent untruncated rate — not multiplicative effects on
+`hurdle`, the latent untruncated rate), not multiplicative effects on
 the overall expected count E(Y); the zero component’s logit coefficients
 become odds ratios. (For a single number on the E(Y) scale, see the
 combined AME below.)
 
-In the two-part formula the segment after `|` specifies the zero model —
+In the two-part formula the segment after `|` specifies the zero model,
 restricted here to `ment` alone, a deliberate restriction of the full
 zero equation (Zeileis et al. 2008). What each side means differs by
 model, exactly as in the bullets above. In the `zeroinfl` fit, the four
 covariates drive the count rate among units *outside* the
-structural-zero class — a class that still produces sampling zeros —
+structural-zero class (a class that still produces sampling zeros),
 while the mentor’s productivity alone governs membership in the
 never-publishing class (the inflation equation). In the `hurdle` fit,
 the same right-hand side drives the truncated count rate *among those
@@ -292,12 +292,12 @@ table_regression(fit_hur, exponentiate = TRUE)
 #> Note. Poisson hurdle regression. Coefficients exponentiated and displayed as IRR; SE on the IRR scale (delta method); CI bounds exponentiated (asymmetric). The (Intercept) row estimates the baseline rate. Std. errors: classical (Fisher information). Zero hurdle, Pr(y > 0) component: log-odds of a nonzero count. Coefficients exponentiated and displayed as odds ratios. The (Intercept) row estimates the baseline odds. IRR = incidence rate ratio; CI = confidence interval; AIC = Akaike information criterion.
 ```
 
-Compare the `ment` row in the two zero blocks — the same predictor, the
-same substantive finding, and *opposite-looking* odds ratios:
+Compare the `ment` row in the two zero blocks, with the same predictor,
+the same substantive finding, and *opposite-looking* odds ratios:
 
-- Zero-inflation block: OR 0.88 — each mentor publication **lowers the
+- Zero-inflation block: OR 0.88. Each mentor publication **lowers the
   odds of being a structural zero**.
-- Zero hurdle, Pr(y \> 0) block: OR 1.08 — each mentor publication
+- Zero hurdle, Pr(y \> 0) block: OR 1.08. Each mentor publication
   **raises the odds of publishing at all**.
 
 Both blocks say the same thing: a productive mentor makes an observed
@@ -307,19 +307,19 @@ it.
 
 As for choosing between the two: AIC leans toward the zero-inflated
 variant here (3225.5 vs 3233.8; the two models have the same number of
-parameters, so this is a pure likelihood comparison) — though both
+parameters, so this is a pure likelihood comparison), though both
 Poisson two-part models still trail the plain negative binomial of the
 previous section, a comparison the next section takes up. The real
 choice is substantive, not statistical: no information criterion can
 tell you whether the zeros are structural or sampling zeros.
 Zero-inflation fits when some units plausibly *can never* experience the
 event (a latent never-publisher class); a hurdle fits when no one is
-immune — all zeros arise from a single all-or-nothing first stage, one
+immune: all zeros arise from a single all-or-nothing first stage, one
 process, with its own covariates, deciding whether anything is published
 at all. One mechanical difference also separates them: zero inflation
 can only *add* zeros to the count process, whereas the hurdle frees the
-zero probability in either direction — it alone can accommodate *fewer*
-zeros than the count process implies (Cameron & Trivedi 2013).
+zero probability in either direction, and it alone can accommodate
+*fewer* zeros than the count process implies (Cameron & Trivedi 2013).
 
 Zero-component coefficients test substantive hypotheses: they take
 significance stars, and `p_adjust` corrections treat them as part of the
@@ -343,12 +343,12 @@ c(observed = mean(bioChemists$art == 0),
 ```
 
 The Poisson underpredicts the zeros badly (0.21 against 0.30 observed),
-but the negative binomial reproduces them almost exactly (0.30) —
+but the negative binomial reproduces them almost exactly (0.30),
 *without any zero component at all*. The apparent excess of zeros was
 overdispersion. This is the point Long (1997) and Cameron & Trivedi
 (2013) make, and the AIC row now confirms it. (The once-standard Vuong
 test is not used here: it is no longer recommended for testing
-zero-inflation — Wilson 2015 — so information criteria and substantive
+zero-inflation (Wilson 2015), so information criteria and substantive
 reasoning carry the comparison.)
 
 ``` r
@@ -395,12 +395,12 @@ adds only a modest further gain (3134.1 → 3122.5). The hurdle (AIC
 3233.8) sits with the ZIP, and the previous section argued that choosing
 between those two is substantive, not fit-based. The zero block simply
 stays empty in the columns of models that have none, and substantively
-the IRRs agree across all four — what changes is the inference and the
+the IRRs agree across all four. What changes is the inference and the
 account of the zeros.
 
 A last comparison shape worth knowing: a *univariable screen* of
-candidate predictors — one Poisson IRR per candidate, set against the
-multivariable model — is one call away with
+candidate predictors (one Poisson IRR per candidate, set against the
+multivariable model) is one call away with
 `table_regression_uv(..., family = poisson(), exponentiate = TRUE)`
 (`family` switches the engine to Poisson; `exponentiate` is still needed
 to display IRRs rather than log-scale coefficients); the layout is
@@ -446,7 +446,7 @@ table_regression(fit_zip, show_columns = c("b", "ame", "p"))
 
 Averaged over the sample’s covariate values, women are expected to
 publish 0.36 fewer articles over the three years than comparable men
-(AME −0.36) — one number combining both components; the zero-component
+(AME −0.36), one number combining both components; the zero-component
 rows carry no AME of their own because the combined effect already
 includes them.
 
@@ -519,9 +519,9 @@ most in the data, to four, a value no student has. Their part of the
 average is an extrapolation of the model, outside the support of the
 data within which Gelman and Pardoe (2007, p. 32) keep such comparisons.
 
-For the remaining standard interpretive devices — predicted counts, or
+For the remaining standard interpretive devices (predicted counts, or
 the probability of specific counts such as Pr(Y = 0), at substantively
-chosen covariate values — go back to the fitted model:
+chosen covariate values), go back to the fitted model:
 `predict(fit_zip, newdata = ..., type = "prob")`, or
 [`marginaleffects::predictions()`](https://rdrr.io/pkg/marginaleffects/man/predictions.html)
 with `datagrid()`.
@@ -529,7 +529,7 @@ with `datagrid()`.
 ## Cluster-robust variance
 
 Students cluster in labs, cohorts, mentor groups. `vcov = "CR1"` covers
-**both components with one estimator** —
+**both components with one estimator**,
 [`sandwich::vcovCL()`](https://zeileis.codeberg.page/sandwich/reference/vcovCL.html)
 on the full score matrix, so the count and zero rows shift together. It
 is the one cluster estimator `vcovCL()` computes here, the CR0 sandwich
@@ -602,18 +602,18 @@ alone is negative binomial keeps `"CR1"` with the default
 
 When counts are also grouped, `glmmTMB` (Brooks et al. 2017) combines
 everything above with random effects: the zero-inflation block, the
-random-effects block, and per-block exponentiation appear in one table —
-here salamander counts in mined and unmined streams (Price et al. 2016).
-One scope note: the clustering lives in the random-effects structure
-itself, as the `(1 | site)` term below does, and the standard errors are
-model-based by default. `vcov = "CR0"` replaces them with cluster-robust
-ones from glmmTMB’s own sandwich (glmmTMB \>= 1.1.15), clustered by
-default on the top-level grouping factor (here `site`), for the count
-and zero-inflation blocks alike; `vcov = "CR1"` scales that sandwich by
-G/(G − 1) for G clusters. `"CR2"`, `"CR3"` and `HC*` are refused: the
-sandwich has one score per cluster, and `clubSandwich` has no working
-`glmmTMB` backend. The same convention is documented in the companion
-[*Mixed-effects regression
+random-effects block, and per-block exponentiation appear in one table.
+The example uses salamander counts in mined and unmined streams (Price
+et al. 2016). One scope note: the clustering lives in the random-effects
+structure itself, as the `(1 | site)` term below does, and the standard
+errors are model-based by default. `vcov = "CR0"` replaces them with
+cluster-robust ones from glmmTMB’s own sandwich (glmmTMB \>= 1.1.15),
+clustered by default on the top-level grouping factor (here `site`), for
+the count and zero-inflation blocks alike; `vcov = "CR1"` scales that
+sandwich by G/(G − 1) for G clusters. `"CR2"`, `"CR3"` and `HC*` are
+refused: the sandwich has one score per cluster, and `clubSandwich` has
+no working `glmmTMB` backend. The same convention is documented in the
+companion [*Mixed-effects regression
 tables*](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md)
 article:
 
@@ -646,8 +646,8 @@ table_regression(fit_mix, exponentiate = TRUE)
 #>  n                    │  644                               
 #>  Groups (site)        │   23                               
 #>  θ (dispersion)       │    0.97                            
-#>  R² (marginal)        │    0.32                            
-#>  R² (conditional)     │    0.40                            
+#>  R² (marginal)        │    0.26                            
+#>  R² (conditional)     │    0.32                            
 #>  AIC                  │ 1741.4                             
 #>  BIC                  │ 1768.2                             
 #> 
@@ -660,8 +660,8 @@ are also far less likely to be structural zeros in the first place (OR
 0.10). Because the two components compound, the overall abundance gap is
 larger than either alone. The model-implied expected count E(Y) is the
 count rate times the probability of *not* being a structural zero, so
-the two pieces multiply — and because the count model is log-linear and
-the zero model has no random effect, the site intercept cancels and the
+the two pieces multiply. Because the count model is log-linear and the
+zero model has no random effect, the site intercept cancels and the
 ratio holds at any given site:
 
 ``` r
@@ -673,7 +673,7 @@ unname(exp(fe$cond["minedno"]) *         # count-rate ratio (IRR 4.34)
 #> [1] 8.696186
 ```
 
-The expected count is about 8.7 times higher in unmined streams — one
+The expected count is about 8.7 times higher in unmined streams, one
 coherent ecological story told in two parts. The random-effects block
 and its conventions are covered in the companion article [*Mixed-effects
 regression
@@ -682,12 +682,12 @@ tables*](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md).
 ## Counts with high-dimensional fixed effects: `fixest`
 
 Econometric count models often absorb thousands of group intercepts
-rather than model them as random effects — the Poisson
+rather than model them as random effects. The Poisson
 pseudo-maximum-likelihood (PPML) gravity model of trade economics is the
 canonical case (Santos Silva & Tenreyro 2006).
 [`fixest::fepois()`](https://lrberge.github.io/fixest/reference/feglm.html)
 fits it, and the table discloses the absorbed structure as a default-on
-**Fixed effects:** block — one Yes/No row per factor — with fixest’s
+**Fixed effects:** block (one Yes/No row per factor) with fixest’s
 McFadden pseudo-R² among the fit statistics:
 
 ``` r
@@ -723,7 +723,7 @@ coefficients are consistent whenever the conditional mean is correctly
 specified, even though the outcome is no count (Santos Silva & Tenreyro
 2006). The price of that bargain is the variance: the Poisson assumption
 \\V(Y \mid x) = \mu\\ is exactly what QMLE gives up, and on trade data
-it is violated by orders of magnitude — which is why the model-based
+it is violated by orders of magnitude, which is why the model-based
 interval above collapses to a degenerate \[0.22, 0.22\]. Those standard
 errors are not usable; PPML inference must be heteroskedasticity-robust
 and, in gravity practice, clustered.
@@ -757,27 +757,27 @@ Same coefficient, honest interval: \[0.18, 0.28\] under clustering by
 origin, in place of the degenerate model-based one.
 
 Second, ignore the AIC’s magnitude. The Poisson log-likelihood is
-evaluated at the raw outcome values — trade flows in the millions and
-billions of Euros enter through the \\y \log \mu\\ and \\\log y!\\ terms
-— so the astronomical AIC is a scale artifact, not evidence about fit:
-refitting with the outcome rounded to whole Euros (a genuine count of
-the same magnitude) reproduces it exactly, while dividing the outcome by
-a million shrinks it by orders of magnitude without changing the
+evaluated at the raw outcome values (trade flows in the millions and
+billions of Euros enter through the \\y \log \mu\\ and \\\log y!\\
+terms), so the astronomical AIC is a scale artifact, not evidence about
+fit: refitting with the outcome rounded to whole Euros (a genuine count
+of the same magnitude) reproduces it exactly, while dividing the outcome
+by a million shrinks it by orders of magnitude without changing the
 distance coefficient at all. It remains comparable only across
 specifications of the *same* outcome. The McFadden pseudo-R² is a ratio
 of log-likelihoods on the same data, so the scale-driven terms largely
 cancel and it stays readable.
 
 Third, `fixest`’s absorbed factors are *fixed* effects in the
-econometric sense — compare the `glmmTMB` section above, where the
+econometric sense. Compare the `glmmTMB` section above, where the
 grouping structure is modeled as random effects with variance components
 instead; `fenegbin()` runs the same layout for the negative binomial.
 
 ## Output formats
 
-Everything above used the default console output. The same structure —
-zero block included, as the last coefficient rows just above the fit
-statistics below — carries to a raw data frame, a long broom-style
+Everything above used the default console output. The same structure
+(zero block included, as the last coefficient rows just above the fit
+statistics below) carries to a raw data frame, a long broom-style
 tibble, and the rich `gt`, `flextable`, `tinytable`, Excel, or Word
 targets:
 

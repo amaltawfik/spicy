@@ -26,7 +26,7 @@ models*](https://amaltawfik.github.io/spicy/articles/table-regression-supported-
 subjects, patients within clinics, residents within neighborhoods:
 observations within a cluster are correlated, and an ordinary GLM that
 assumes independence gets its coefficients roughly right but their
-*variances* wrong – the casualty is every standard error, confidence
+*variances* wrong. The casualty is every standard error, confidence
 interval, and p-value in the table (Hubbard et al., 2010). Whenever the
 data are clustered and the within-cluster association is non-negligible,
 *some* cluster-aware model is required. That much a statistic can tell
@@ -48,14 +48,14 @@ they took up smoking. No index computed from the data arbitrates between
 those two targets. As Fitzmaurice, Laird and Ware (2011, p. 342) put it,
 the choice “cannot be made through any automatic procedure. Rather, the
 choice must be made on subject-matter grounds.” State the scientific
-question, and the estimand – hence the model family – follows (Hubbard
-et al., 2010). Fitzmaurice and colleagues’ own shorthand for the
-contrast: a physician weighing a treatment for the patient in front of
-them wants the subject-specific effect; a public-health researcher
-weighing the same treatment for a population wants the
-population-averaged one. And when both questions matter, “there is no
-contradiction in reporting estimates of both” (Fitzmaurice et al., 2011,
-Ch. 16) – which is precisely what a side-by-side table does.
+question, and the estimand, hence the model family, follows (Hubbard et
+al., 2010). Fitzmaurice and colleagues’ own shorthand for the contrast:
+a physician weighing a treatment for the patient in front of them wants
+the subject-specific effect; a public-health researcher weighing the
+same treatment for a population wants the population-averaged one. And
+when both questions matter, “there is no contradiction in reporting
+estimates of both” (Fitzmaurice et al., 2011, Ch. 16), which is
+precisely what a side-by-side table does.
 
 For a linear model the two coincide, so the stakes are low. On a logit
 link they do not: with a random-intercept variance \\\sigma^2\\, the
@@ -66,41 +66,41 @@ population-averaged coefficient is attenuated by approximately
 from 1. The magnitudes are worth knowing: at \\\sigma^2 = 3.5\\ the
 subject-specific coefficient is about 1.5 times the marginal one, at
 \\\sigma^2 = 9\\ about twice (Fitzmaurice et al., 2011). The log link is
-the notable exception – with a random intercept, every coefficient
-except the intercept coincides, so conditional and marginal rate ratios
-are directly comparable. Neither estimand is “biased”: they answer
-different questions. The side-by-side table in the [mixed-effects
+the notable exception: with a random intercept, every coefficient except
+the intercept coincides, so conditional and marginal rate ratios are
+directly comparable. Neither estimand is “biased”: they answer different
+questions. The side-by-side table in the [mixed-effects
 article](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md)
 shows the gap on real data.
 
 **What GEE buys.** When the marginal question is the right one, GEE has
 three properties that likelihood-based alternatives cannot match. First,
 it needs no distributional assumptions: for discrete longitudinal data
-there is no convenient analog of the multivariate normal – a full joint
-distribution for ten binary repeated measures involves over a thousand
-association parameters (Fitzmaurice et al., 2011) – and GEE sidesteps
-the problem by modeling only the mean, the variance function, and the
-pairwise association – while remaining, in many longitudinal designs,
-nearly as efficient as maximum likelihood (Fitzmaurice et al., 2011).
-Second, the coefficient estimates are consistent even when the assumed
-within-cluster correlation structure is wrong (Liang & Zeger, 1986).
-Third, the standard errors come from a cluster-robust sandwich estimator
-*by construction* – robustness is not an option bolted on after the
-fact, it is the method. A mixed model, by contrast, leans on an assumed
-random-effects distribution that the data cannot verify (Hubbard et al.,
-2010).
+there is no convenient analog of the multivariate normal, since a full
+joint distribution for ten binary repeated measures involves over a
+thousand association parameters (Fitzmaurice et al., 2011). GEE
+sidesteps the problem by modeling only the mean, the variance function,
+and the pairwise association, while remaining, in many longitudinal
+designs, nearly as efficient as maximum likelihood (Fitzmaurice et al.,
+2011). Second, the coefficient estimates are consistent even when the
+assumed within-cluster correlation structure is wrong (Liang & Zeger,
+1986). Third, the standard errors come from a cluster-robust sandwich
+estimator *by construction*. Robustness is not an option bolted on after
+the fact, it is the method. A mixed model, by contrast, leans on an
+assumed random-effects distribution that the data cannot verify (Hubbard
+et al., 2010).
 
-**What GEE costs – the criteria that argue against it.** Three
-conditions are worth checking before committing. *Efficiency*: with a
-badly misspecified working correlation, coefficient estimation can lose
-substantial efficiency relative to the correct structure (Pan, 2001) –
-the QIC section below is the remedy. *Missing data*: GEE estimates are
+**What GEE costs: the criteria that argue against it.** Three conditions
+are worth checking before committing. *Efficiency*: with a badly
+misspecified working correlation, coefficient estimation can lose
+substantial efficiency relative to the correct structure (Pan, 2001).
+The QIC section below is the remedy. *Missing data*: GEE estimates are
 consistent only when missingness is completely at random (MCAR, in
 Rubin’s 1976 sense; Halekoh, Højsgaard & Yan, 2006; Fitzmaurice et al.,
 2011); when dropout depends on the observed history (MAR), the remedies
 are inverse-probability-weighted GEE or a likelihood-based mixed model.
-*Clusters*: the sandwich is asymptotic in the number of clusters – see
-the jackknife section below for the small-\\K\\ remedy. Finally,
+*Clusters*: the sandwich is asymptotic in the number of clusters (see
+the jackknife section below for the small-\\K\\ remedy). Finally,
 marginal models assume the current response depends only on current
 covariates; a time-varying covariate that responds to earlier outcomes
 (exercise adjusted after a bad glucose reading) violates that assumption
@@ -148,13 +148,13 @@ Three things to read off this table:
 - **The fit statistics** describe the sample the way the GEE literature
   (and Stata’s `xtgee` header) does: the number of observations, the
   number of clusters (`Groups (Pig)`), and the largest cluster. These
-  are the clusters the sandwich variance is actually computed over – see
-  the section on unsorted data below.
+  are the clusters the sandwich variance is actually computed over (see
+  the section on unsorted data below).
 - **The footer** carries two disclosures.
   `Std. errors: robust sandwich (GEE), clusters by Pig` names the
   inference: the fit’s own sandwich estimator, clustered on its `id =`
   variable. `GEE working correlation: exchangeable (alpha = ...)` names
-  the working correlation structure with its estimated parameter – two
+  the working correlation structure with its estimated parameter. Two
   GEE fits with the same formula but different structures are different
   models, so the structure is model-defining and always disclosed.
 
@@ -164,7 +164,7 @@ The working correlation encodes how observations within a cluster are
 assumed to correlate: `"independence"` (none), `"exchangeable"` (all
 pairs equally), `"ar1"` (decaying with distance), or `"unstructured"`.
 Point estimates are consistent under any of them; the choice affects
-efficiency. Because GEE has no likelihood, AIC is undefined – the
+efficiency. Because GEE has no likelihood, AIC is undefined. The
 comparison tool is Pan’s (2001) quasi-likelihood information criterion,
 available as opt-in fit statistics:
 
@@ -220,17 +220,17 @@ table_regression(
 
 The division of labor between the two criteria is Pan’s (2001): pick the
 working correlation by the smallest **QIC**; use **QICu** only for
-comparing *mean models* (covariate sets) under a fixed structure – it
-cannot select the correlation. Read the rule against the table honestly:
-here QIC rejects AR(1) decisively but scores independence and
-exchangeable a tenth of a point apart – a meaningless margin. A near-tie
+comparing *mean models* (covariate sets) under a fixed structure, since
+it cannot select the correlation. Read the rule against the table
+honestly: here QIC rejects AR(1) decisively but scores independence and
+exchangeable a tenth of a point apart, a meaningless margin. A near-tie
 means the data cannot distinguish the structures, and the choice falls
 back on substantive grounds (repeated weight measurements of the same
 pig are exchangeable-shaped); the rule earns its keep on the decisions
 it *can* make, like ruling out AR(1) here. The stake is efficiency, not
 consistency: all three columns estimate the same population quantity and
 converge to it under any structure, but in a finite sample the weighting
-differs – compare the `Cu` rows under AR(1) with the other two columns –
+differs (compare the `Cu` rows under AR(1) with the other two columns),
 and a badly chosen structure can cost a substantial share of the
 precision the data could deliver (Pan, 2001). The footer discloses each
 model’s structure on its own line.
@@ -245,7 +245,7 @@ cost for a number it does not display.
 `geepack` defines clusters as **consecutive runs** of identical `id =`
 values. If the data are not sorted by `id`, a subject whose rows are
 scattered becomes many small “clusters”, and the sandwich variance is
-computed over those fragments – a classic and silent GEE pitfall:
+computed over those fragments, a classic and silent GEE pitfall:
 
 ``` r
 
@@ -271,13 +271,13 @@ table_regression(fit_shuffled, show_fit_stats = c("nobs", "n_groups", "max_clust
 ```
 
 The table reports well over a hundred clusters for what the analyst
-knows to be 30 subjects – because that is what the model actually used.
+knows to be 30 subjects, because that is what the model actually used.
 [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
 deliberately reads the cluster structure from the fit (`geese$clusz`,
 what [`summary()`](https://rdrr.io/r/base/summary.html) reports as
 *Number of clusters*) rather than counting unique `id` values, so the
 table *diagnoses* the mistake instead of papering over it. The remedy is
-to sort by `id` before fitting – and, when series are incomplete or
+to sort by `id` before fitting and, when series are incomplete or
 unequally spaced, to pass geeglm’s `waves =` argument so that
 time-dependent structures such as `"ar1"` know each observation’s
 position (Halekoh et al., 2006). Incomplete series also raise the
@@ -306,7 +306,7 @@ table_regression(fit_sorted, show_fit_stats = c("nobs", "n_groups", "max_cluster
 ## Few clusters: the jackknife variants
 
 The sandwich estimator is asymptotic in the number of clusters: with few
-clusters it is biased *downward* – the nominal standard errors are too
+clusters it is biased *downward*: the nominal standard errors are too
 small, and the estimator itself becomes unstable (Fitzmaurice et al.,
 2011). At 30 clusters or fewer (the threshold the geepack authors cite,
 following Paik, 1988) the jackknife variance estimators are the
@@ -354,7 +354,7 @@ recomputation.
 The `respiratory` trial (111 patients, four visits) illustrates the full
 workflow for a binary outcome. `exponentiate = TRUE` displays
 population-averaged odds ratios, and the opt-in `"n_events"` column adds
-events/total per group – computed on the estimation sample:
+events/total per group, computed on the estimation sample:
 
 ``` r
 
@@ -397,8 +397,8 @@ table_regression(
 
 This odds ratio is marginal: it compares the odds of a positive outcome
 between the treated and untreated *populations*. The subject-specific
-odds ratio from the matching mixed model is larger – the attenuation of
-the first section – and the [mixed-effects
+odds ratio from the matching mixed model is larger (the attenuation of
+the first section), and the [mixed-effects
 article](https://amaltawfik.github.io/spicy/articles/table-regression-mixed.md)
 shows the two side by side. The `(Intercept)` row is not an odds ratio:
 the note names it the baseline odds, here those of a placebo patient

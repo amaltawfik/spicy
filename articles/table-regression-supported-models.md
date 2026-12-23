@@ -524,7 +524,10 @@ The last line of the error gives the way out. `fallback = "broom"` or
 `fallback = "parameters"` builds the rows from what
 [`broom::tidy()`](https://generics.r-lib.org/reference/tidy.html) or
 [`parameters::model_parameters()`](https://easystats.github.io/parameters/reference/model_parameters.html)
-returns for the fit, when one of them reads its class:
+returns for the fit, when one of them reads its class. When a single
+tidier gives the numbers of the model’s
+[`summary()`](https://rdrr.io/r/base/summary.html), the error names that
+one:
 
 ``` r
 

@@ -117,7 +117,7 @@ per (variable x group) with <code>by</code>. Columns: <code>variable</code>, <co
 <code>"group"</code>, or <code>"missing"</code> for the group of missing <code>by</code> values; <code>NA</code>
 without <code>by</code>),
 <code>estimate</code> (the mean), <code>std.error</code> (the design-based standard error,
-from <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svymean()</a></code> and never recomputed from <code>sd / sqrt(n)</code> –
+from <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svymean()</a></code> and never recomputed from <code>sd / sqrt(n)</code>:
 under a design those are different quantities), <code>conf.low</code>,
 <code>conf.high</code>, <code>df</code> (the degrees of freedom the interval used), <code>n</code>
 (observed), <code>weighted_n</code> (the sum of the sampling weights), <code>median</code>,
@@ -126,7 +126,7 @@ under a design those are different quantities), <code>conf.low</code>,
 <code>variable</code>, <code>label</code>, <code>n_groups</code>, <code>test_type</code>, <code>statistic</code>, <code>df</code>,
 <code>df.residual</code>, <code>p.value</code>, <code>degf</code> (the design's own), <code>nobs</code>,
 <code>weighted_nobs</code>. One row per variable even without <code>by</code>, where the
-comparison columns are <code>NA</code> – a fixed schema a pipeline can index
+comparison columns are <code>NA</code>: a fixed schema a pipeline can index
 into by NAME.</p>
     </div>
 

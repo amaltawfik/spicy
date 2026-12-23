@@ -24,9 +24,9 @@
 <link href="../deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="../deps/headroom-0.11.0/headroom.min.js"></script><script src="../deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="../deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="../deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="../deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="../deps/search-1.0.0/fuse.min.js"></script><script src="../deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="../pkgdown.js"></script><link href="../extra.css" rel="stylesheet">
 <meta property="og:title" content="Continuous summary tables">
-<meta name="description" content="Build continuous summary tables in R with table_continuous(), including grouped descriptives, group-comparison tests, effect sizes, and export to console, gt, tinytable, flextable, Excel, or Word — APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
+<meta name="description" content="Build continuous summary tables in R with table_continuous(), including grouped descriptives, group-comparison tests, effect sizes, and export to console, gt, tinytable, flextable, Excel, or Word. APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
 ">
-<meta property="og:description" content="Build continuous summary tables in R with table_continuous(), including grouped descriptives, group-comparison tests, effect sizes, and export to console, gt, tinytable, flextable, Excel, or Word — APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
+<meta property="og:description" content="Build continuous summary tables in R with table_continuous(), including grouped descriptives, group-comparison tests, effect sizes, and export to console, gt, tinytable, flextable, Excel, or Word. APA formatting by default, named journal styles (JAMA, NEJM, The Lancet, ...) by argument.
 ">
 <meta property="og:image" content="https://amaltawfik.github.io/spicy/logo.svg">
 </head>
@@ -128,7 +128,7 @@ group-comparison tests, test statistics, and effect sizes. Formatting
 follows APA conventions by default; <code>style = "jama"</code> (or
 <code>"nejm"</code>, <code>"lancet"</code>, <code>"annals"</code>,
 <code>"aer"</code>) switches the whole table to that journal’s published
-rules — the <em>House styles</em> section of <a href="summary-tables-reporting.html"><em>Summary tables for
+rules. The <em>House styles</em> section of <a href="summary-tables-reporting.html"><em>Summary tables for
 reporting</em></a> shows each style and the guideline sentence behind
 every rule.</p>
 <div class="section level2">
@@ -488,7 +488,7 @@ time:</p>
 <span><span class="co">#&gt;                  <span style="color: #9E9E9E;">│</span> Male          </span></span>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200: Female (n = 620), Male (n = 580). Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.</span></span></span></code></pre></div>
-<p>The two arguments are independent — turning the SMD on turns nothing
+<p>The two arguments are independent: turning the SMD on turns nothing
 else off, so you have to write both. The rule of thumb the table note
 quotes is |SMD| &gt; 0.1; spicy prints the number and never highlights
 it.</p>
@@ -547,7 +547,7 @@ grows. Reading one for the other costs 20% on a small trial.</li>
 </ul>
 <p>Read each for what it is: the SMD is a balance diagnostic, <em>g</em>
 is an effect size. It also follows that the SMD carries <strong>no
-confidence interval and no <em>p</em>-value</strong> — attaching one
+confidence interval and no <em>p</em>-value</strong>: attaching one
 would put back the test reasoning the balance literature asks the reader
 to drop.</p>
 </div>
@@ -725,7 +725,7 @@ still cover the observed groups only, matching
 </h2>
 <p>Survey data usually comes with case weights, and
 <code>sochealth</code> carries one. Passing it weights every displayed
-statistic — mean, SD, quantiles, extremes, and the CI of the mean — and
+statistic (mean, SD, quantiles, extremes, and the CI of the mean) and
 the table says so in its note:</p>
 <div class="sourceCode" id="cb18"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/table_continuous.html">table_continuous</a></span><span class="op">(</span></span>
@@ -747,10 +747,10 @@ the table says so in its note:</p>
 <p>Two conventions coexist for weighted statistics, and spicy makes the
 choice explicit instead of silent. Without <code>rescale</code>, weights
 are taken as <em>frequencies</em>: integer weights reproduce, exactly,
-the statistics of the data with each row repeated <code>w</code> times —
+the statistics of the data with each row repeated <code>w</code> times,
 the reading of SPSS’s <code>WEIGHT BY</code> and Stata’s
 <code>fweight</code>. With <code>rescale = TRUE</code>, weights are
-first normalized to sum to the number of observations — the
+first normalized to sum to the number of observations: the
 <em>sampling-weights</em> reading, invariant to the scale of the
 weights, whose SD matches Stata’s <code>aweight</code> and
 <code><a href="https://rdrr.io/pkg/survey/man/surveysummary.html" class="external-link">survey::svyvar()</a></code>. For a survey weight like this one,
@@ -760,9 +760,9 @@ column differ. The exact formulas and the cross-software correspondence
 are in the Weights section of <code><a href="../reference/table_continuous.html">?table_continuous</a></code>.</p>
 <p>Two things are deliberately refused under weights rather than
 silently wrong: the median confidence interval (an order-statistic
-interval with no weighted version), and the group tests and effect sizes
-— a <em>t</em>-test printed next to weighted descriptives would itself
-be unweighted. For weighted group comparisons,
+interval with no weighted version), and the group tests and effect
+sizes. A <em>t</em>-test printed next to weighted descriptives would
+itself be unweighted. For weighted group comparisons,
 <code><a href="../reference/table_continuous_lm.html">table_continuous_lm()</a></code> takes the same <code>weights</code>
 argument and fits them properly:</p>
 <div class="sourceCode" id="cb19"><pre class="downlit sourceCode r">
@@ -803,8 +803,8 @@ weights:</p>
 <span><span class="co">#&gt; </span></span>
 <span><span class="co">#&gt; <span style="color: #9E9E9E;">Note. N = 1200 (unweighted): Female (n = 620), Male (n = 580). Statistics weighted by weight. Missing values removed: 12 for bmi. SMD direction: Female − Male. The usual imbalance threshold is |SMD| &gt; 0.1. CI = confidence interval of the mean; LL = lower limit; UL = upper limit; SMD = standardized mean difference.</span></span></span></code></pre></div>
 <p>It is a descriptive balance diagnostic with no <em>p</em> and no
-interval — which is precisely why the balance literature substitutes it
-for the test — and it is computed from the same weighted means and
+interval, which is precisely why the balance literature substitutes it
+for the test, and it is computed from the same weighted means and
 variances the M and SD columns display, so it cannot be unweighted
 inference sitting next to weighted descriptives. One consequence of that
 shared producer: without <code>rescale</code>, the weighted SMD inherits
@@ -1094,23 +1094,23 @@ APA-style borders and column spanners:</p>
 <span>  by <span class="op">=</span> <span class="va">education</span>,</span>
 <span>  output <span class="op">=</span> <span class="st">"gt"</span></span>
 <span><span class="op">)</span></span></code></pre></div>
-<div id="spicy-gt-Rtmp21PsOu-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
-  <style>#spicy-gt-Rtmp21PsOu-1 table {
+<div id="spicy-gt-RtmpsQbcCW-1" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+  <style>#spicy-gt-RtmpsQbcCW-1 table {
   font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
-#spicy-gt-Rtmp21PsOu-1 thead, #spicy-gt-Rtmp21PsOu-1 tbody, #spicy-gt-Rtmp21PsOu-1 tfoot, #spicy-gt-Rtmp21PsOu-1 tr, #spicy-gt-Rtmp21PsOu-1 td, #spicy-gt-Rtmp21PsOu-1 th {
+#spicy-gt-RtmpsQbcCW-1 thead, #spicy-gt-RtmpsQbcCW-1 tbody, #spicy-gt-RtmpsQbcCW-1 tfoot, #spicy-gt-RtmpsQbcCW-1 tr, #spicy-gt-RtmpsQbcCW-1 td, #spicy-gt-RtmpsQbcCW-1 th {
   border-style: none;
 }
 
-#spicy-gt-Rtmp21PsOu-1 p {
+#spicy-gt-RtmpsQbcCW-1 p {
   margin: 0;
   padding: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_table {
+#spicy-gt-RtmpsQbcCW-1 .gt_table {
   display: table;
   border-collapse: collapse;
   line-height: normal;
@@ -1136,12 +1136,12 @@ APA-style borders and column spanners:</p>
   border-left-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_caption {
+#spicy-gt-RtmpsQbcCW-1 .gt_caption {
   padding-top: 4px;
   padding-bottom: 4px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_title {
+#spicy-gt-RtmpsQbcCW-1 .gt_title {
   color: #333333;
   font-size: 100%;
   font-weight: initial;
@@ -1153,7 +1153,7 @@ APA-style borders and column spanners:</p>
   border-bottom-width: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_subtitle {
+#spicy-gt-RtmpsQbcCW-1 .gt_subtitle {
   color: #333333;
   font-size: 85%;
   font-weight: initial;
@@ -1165,7 +1165,7 @@ APA-style borders and column spanners:</p>
   border-top-width: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_heading {
+#spicy-gt-RtmpsQbcCW-1 .gt_heading {
   background-color: #FFFFFF;
   text-align: center;
   border-bottom-color: #FFFFFF;
@@ -1177,13 +1177,13 @@ APA-style borders and column spanners:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_bottom_border {
+#spicy-gt-RtmpsQbcCW-1 .gt_bottom_border {
   border-bottom-style: solid;
   border-bottom-width: 2px;
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_col_headings {
+#spicy-gt-RtmpsQbcCW-1 .gt_col_headings {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1198,7 +1198,7 @@ APA-style borders and column spanners:</p>
   border-right-color: rgba(255, 255, 255, 0);
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_col_heading {
+#spicy-gt-RtmpsQbcCW-1 .gt_col_heading {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1218,7 +1218,7 @@ APA-style borders and column spanners:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_column_spanner_outer {
+#spicy-gt-RtmpsQbcCW-1 .gt_column_spanner_outer {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1230,15 +1230,15 @@ APA-style borders and column spanners:</p>
   padding-right: 4px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpsQbcCW-1 .gt_column_spanner_outer:first-child {
   padding-left: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_column_spanner_outer:last-child {
+#spicy-gt-RtmpsQbcCW-1 .gt_column_spanner_outer:last-child {
   padding-right: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_column_spanner {
+#spicy-gt-RtmpsQbcCW-1 .gt_column_spanner {
   border-bottom-style: solid;
   border-bottom-width: 0px;
   border-bottom-color: #D3D3D3;
@@ -1250,11 +1250,11 @@ APA-style borders and column spanners:</p>
   width: 100%;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_spanner_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_spanner_row {
   border-bottom-style: hidden;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_group_heading {
+#spicy-gt-RtmpsQbcCW-1 .gt_group_heading {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1280,7 +1280,7 @@ APA-style borders and column spanners:</p>
   text-align: left;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_empty_group_heading {
+#spicy-gt-RtmpsQbcCW-1 .gt_empty_group_heading {
   padding: 0.5px;
   color: #333333;
   background-color: #FFFFFF;
@@ -1295,15 +1295,15 @@ APA-style borders and column spanners:</p>
   vertical-align: middle;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_from_md > :first-child {
+#spicy-gt-RtmpsQbcCW-1 .gt_from_md > :first-child {
   margin-top: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_from_md > :last-child {
+#spicy-gt-RtmpsQbcCW-1 .gt_from_md > :last-child {
   margin-bottom: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1322,7 +1322,7 @@ APA-style borders and column spanners:</p>
   overflow-x: hidden;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_stub {
+#spicy-gt-RtmpsQbcCW-1 .gt_stub {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1335,7 +1335,7 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_stub_row_group {
+#spicy-gt-RtmpsQbcCW-1 .gt_stub_row_group {
   color: #333333;
   background-color: #FFFFFF;
   font-size: 100%;
@@ -1349,15 +1349,15 @@ APA-style borders and column spanners:</p>
   vertical-align: top;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_row_group_first td {
+#spicy-gt-RtmpsQbcCW-1 .gt_row_group_first td {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_row_group_first th {
+#spicy-gt-RtmpsQbcCW-1 .gt_row_group_first th {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_summary_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1367,16 +1367,16 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_first_summary_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_first_summary_row {
   border-top-style: solid;
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_first_summary_row.thick {
+#spicy-gt-RtmpsQbcCW-1 .gt_first_summary_row.thick {
   border-top-width: 2px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_last_summary_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_last_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1386,7 +1386,7 @@ APA-style borders and column spanners:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_grand_summary_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_grand_summary_row {
   color: #333333;
   background-color: #FFFFFF;
   text-transform: inherit;
@@ -1396,7 +1396,7 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_first_grand_summary_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_first_grand_summary_row {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1406,7 +1406,7 @@ APA-style borders and column spanners:</p>
   border-top-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_last_grand_summary_row_top {
+#spicy-gt-RtmpsQbcCW-1 .gt_last_grand_summary_row_top {
   padding-top: 8px;
   padding-bottom: 8px;
   padding-left: 5px;
@@ -1416,11 +1416,11 @@ APA-style borders and column spanners:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_striped {
+#spicy-gt-RtmpsQbcCW-1 .gt_striped {
   background-color: rgba(128, 128, 128, 0.05);
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_table_body {
+#spicy-gt-RtmpsQbcCW-1 .gt_table_body {
   border-top-style: solid;
   border-top-width: 0px;
   border-top-color: #D3D3D3;
@@ -1429,7 +1429,7 @@ APA-style borders and column spanners:</p>
   border-bottom-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_footnotes {
+#spicy-gt-RtmpsQbcCW-1 .gt_footnotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1443,7 +1443,7 @@ APA-style borders and column spanners:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_footnote {
+#spicy-gt-RtmpsQbcCW-1 .gt_footnote {
   margin: 0px;
   font-size: 90%;
   padding-top: 4px;
@@ -1452,7 +1452,7 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_sourcenotes {
+#spicy-gt-RtmpsQbcCW-1 .gt_sourcenotes {
   color: #333333;
   background-color: #FFFFFF;
   border-bottom-style: none;
@@ -1466,7 +1466,7 @@ APA-style borders and column spanners:</p>
   border-right-color: #D3D3D3;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_sourcenote {
+#spicy-gt-RtmpsQbcCW-1 .gt_sourcenote {
   font-size: 90%;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -1474,112 +1474,112 @@ APA-style borders and column spanners:</p>
   padding-right: 5px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_left {
+#spicy-gt-RtmpsQbcCW-1 .gt_left {
   text-align: left;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_center {
+#spicy-gt-RtmpsQbcCW-1 .gt_center {
   text-align: center;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_right {
+#spicy-gt-RtmpsQbcCW-1 .gt_right {
   text-align: right;
   font-variant-numeric: tabular-nums;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_font_normal {
+#spicy-gt-RtmpsQbcCW-1 .gt_font_normal {
   font-weight: normal;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_font_bold {
+#spicy-gt-RtmpsQbcCW-1 .gt_font_bold {
   font-weight: bold;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_font_italic {
+#spicy-gt-RtmpsQbcCW-1 .gt_font_italic {
   font-style: italic;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_super {
+#spicy-gt-RtmpsQbcCW-1 .gt_super {
   font-size: 65%;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_footnote_marks {
+#spicy-gt-RtmpsQbcCW-1 .gt_footnote_marks {
   font-size: 75%;
   vertical-align: 0.4em;
   position: initial;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_asterisk {
+#spicy-gt-RtmpsQbcCW-1 .gt_asterisk {
   font-size: 100%;
   vertical-align: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_indent_1 {
+#spicy-gt-RtmpsQbcCW-1 .gt_indent_1 {
   text-indent: 5px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_indent_2 {
+#spicy-gt-RtmpsQbcCW-1 .gt_indent_2 {
   text-indent: 10px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_indent_3 {
+#spicy-gt-RtmpsQbcCW-1 .gt_indent_3 {
   text-indent: 15px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_indent_4 {
+#spicy-gt-RtmpsQbcCW-1 .gt_indent_4 {
   text-indent: 20px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_indent_5 {
+#spicy-gt-RtmpsQbcCW-1 .gt_indent_5 {
   text-indent: 25px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .katex-display {
+#spicy-gt-RtmpsQbcCW-1 .katex-display {
   display: inline-flex !important;
   margin-bottom: 0.75em !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+#spicy-gt-RtmpsQbcCW-1 div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
   height: 0px !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_sourcenote {
+#spicy-gt-RtmpsQbcCW-1 .gt_sourcenote {
   width: 1px;
   line-height: 1.25;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_sourcenote {
+#spicy-gt-RtmpsQbcCW-1 .gt_sourcenote {
   padding-top: 0;
   padding-bottom: 0;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_sourcenotes:first-child .gt_sourcenote {
+#spicy-gt-RtmpsQbcCW-1 .gt_sourcenotes:first-child .gt_sourcenote {
   padding-top: 0.5rem;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_sourcenotes:last-child .gt_sourcenote {
+#spicy-gt-RtmpsQbcCW-1 .gt_sourcenotes:last-child .gt_sourcenote {
   padding-bottom: 0.2rem;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_col_headings.gt_spanner_row, #spicy-gt-Rtmp21PsOu-1 .gt_spanner_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_col_headings.gt_spanner_row, #spicy-gt-RtmpsQbcCW-1 .gt_spanner_row {
   border-bottom-style: none !important;
   border-bottom-width: 0px !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_col_heading {
+#spicy-gt-RtmpsQbcCW-1 .gt_col_heading {
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_table tbody .gt_row {
+#spicy-gt-RtmpsQbcCW-1 .gt_table tbody .gt_row {
   border-top-width: 0px !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_column_spanner {
+#spicy-gt-RtmpsQbcCW-1 .gt_column_spanner {
   border-bottom-width: 0px !important;
   border-bottom-color: transparent !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 th[id^="model_span_"] > .gt_column_spanner {
+#spicy-gt-RtmpsQbcCW-1 th[id^="model_span_"] > .gt_column_spanner {
   display: block !important;
   width: auto !important;
   margin-left: calc(0.5em - 4px);
@@ -1588,12 +1588,12 @@ APA-style borders and column spanners:</p>
   border-bottom: 1px solid #333333 !important;
 }
 
-#spicy-gt-Rtmp21PsOu-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
+#spicy-gt-RtmpsQbcCW-1 th[id^="model_span_"]:last-child > .gt_column_spanner {
   margin-right: 0.5em;
   padding-left: 4px;
 }
 
-#spicy-gt-Rtmp21PsOu-1 .gt_column_spanner_outer:first-child {
+#spicy-gt-RtmpsQbcCW-1 .gt_column_spanner_outer:first-child {
   padding-left: 5px !important;
 }
 
@@ -1810,24 +1810,24 @@ documents:</p>
     <script src="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.js"></script><script>
       // The table is complete without scripts. Only adapt rules to live theme changes.
       if (window.TinyTableRules) {
-        window.TinyTableRules.tables.add("tinytable_hd7o0vb5e5p3jc0asd78");
+        window.TinyTableRules.tables.add("tinytable_vf5zlsls2u7vgcz0pbis");
         window.addEventListener("load", window.TinyTableRules.watch, { once: true });
       }
     </script><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/vincentarelbundock/tinytable@e1962c53e1a4580d52476ab6b6c5336504022eec/inst/assets/tinytable.css">
 <style>
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_1, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_2, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tt-s3, #tinytable_hd7o0vb5e5p3jc0asd78 th.tt-s3 { position: relative; text-align: center }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_4, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_5, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_5 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_6, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tt-s7, #tinytable_hd7o0vb5e5p3jc0asd78 th.tt-s7 { position: relative; text-align: left }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_8, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
-    #tinytable_hd7o0vb5e5p3jc0asd78 td.tinytable_css_9, #tinytable_hd7o0vb5e5p3jc0asd78 th.tinytable_css_9 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_1, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_1 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_2, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_2 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tt-s3, #tinytable_vf5zlsls2u7vgcz0pbis th.tt-s3 { position: relative; text-align: center }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_4, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_4 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_5, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_5 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: center }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_6, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_6 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.03em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tt-s7, #tinytable_vf5zlsls2u7vgcz0pbis th.tt-s7 { position: relative; text-align: left }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_8, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_8 {  position: relative; --border-bottom: 1; --border-left: 0; --border-right: 0; --border-top: 0; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.06em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.1em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
+    #tinytable_vf5zlsls2u7vgcz0pbis td.tinytable_css_9, #tinytable_vf5zlsls2u7vgcz0pbis th.tinytable_css_9 {  position: relative; --border-bottom: 0; --border-left: 0; --border-right: 0; --border-top: 1; --line-color-bottom: var(--tt-line-color); --line-color-left: var(--tt-line-color); --line-color-right: var(--tt-line-color); --line-color-top: var(--tt-line-color); --line-width-bottom: 0.1em; --line-width-left: 0.1em; --line-width-right: 0.1em; --line-width-top: 0.06em; --line-type-bottom: solid; --line-type-left: solid; --line-type-right: solid; --line-type-top: solid; --trim-bottom-left: 0%; --trim-bottom-right: 0%; --trim-left-bottom: 0%; --trim-left-top: 0%; --trim-right-bottom: 0%; --trim-right-top: 0%; --trim-top-left: 0%; --trim-top-right: 0%; ; text-align: left }
     </style>
-<style>.reveal #tinytable_hd7o0vb5e5p3jc0asd78 { font-size: 16px; }</style>
+<style>.reveal #tinytable_vf5zlsls2u7vgcz0pbis { font-size: 16px; }</style>
 <div class="container" style="overflow-x: auto; max-width: 100%;">
-      <table class="table tinytable" id="tinytable_hd7o0vb5e5p3jc0asd78" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
+      <table class="table tinytable" id="tinytable_vf5zlsls2u7vgcz0pbis" style="width: auto; margin-left: auto; margin-right: auto;" data-quarto-disable-processing="true">
 <caption>Descriptive statistics by education</caption>
         <thead>
 <tr>

@@ -143,8 +143,8 @@ If <code>regex = TRUE</code>, provide a regular expression pattern (character st
 
 <dt id="arg-min-valid">min_valid<a class="anchor" aria-label="anchor" href="#arg-min-valid"></a></dt>
 <dd><p>Minimum number of valid (non-<code>NA</code>) values required
-per row. Accepts:</p><ul><li><p><code>NULL</code> (the default) – every selected column must be valid.</p></li>
-<li><p>a proportion in <code>(0, 1)</code> – <code>round(ncol(x) * min_valid)</code> valid
+per row. Accepts:</p><ul><li><p><code>NULL</code> (the default): every selected column must be valid.</p></li>
+<li><p>a proportion in <code>(0, 1)</code>: <code>round(ncol(x) * min_valid)</code> valid
 columns required (e.g. <code>min_valid = 0.5</code> requires at least
 half of the selected columns to be non-<code>NA</code>).</p></li>
 <li><p>a non-negative integer count up to the number of selected
@@ -175,7 +175,7 @@ If <code>TRUE</code>, prints a message about non-numeric columns excluded.</p></
 
 <dt id="arg-user-na">user_na<a class="anchor" aria-label="anchor" href="#arg-user-na"></a></dt>
 <dd><p>Logical. If <code>TRUE</code> (the default), declared missing
-values count as missing – both in the computed summary and in the
+values count as missing, both in the computed summary and in the
 <code>min_valid</code> valid-count gate. If <code>FALSE</code>, the declared codes are
 treated as ordinary numbers. See the "Declared missing values"
 section of <code><a href="freq.html">freq()</a></code>.</p></dd>
@@ -201,12 +201,12 @@ declaration only with <code>user_na = TRUE</code>: its default turns the
 declared codes into <code>NA</code> on import.</p>
 <p>spicy honors the declaration by default (<code>user_na = TRUE</code>):
 declared missing values are excluded from every statistic exactly
-like <code>NA</code> – valid percentages, means, chi-squared tests,
-association measures, row-wise summaries, and group definitions –
-but they are not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed
-declared value as its own row of the Missing block, with its value
-label; <code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and
-<code><a href="table_continuous.html">table_continuous()</a></code> disclose the exclusion in the table note
+like <code>NA</code> (valid percentages, means, chi-squared tests, association
+measures, row-wise summaries, and group definitions), but they are
+not erased from display. <code><a href="freq.html">freq()</a></code> lists each observed declared value
+as its own row of the Missing block, with its value label;
+<code><a href="cross_tab.html">cross_tab()</a></code>, <code><a href="table_categorical.html">table_categorical()</a></code>, and <code><a href="table_continuous.html">table_continuous()</a></code>
+disclose the exclusion in the table note
 (<code>Declared missing values removed: 2 for x.</code>); <code><a href="varlist.html">varlist()</a></code> counts
 them as missing in <code>N_valid</code> / <code>NAs</code> / <code>N_distinct</code> while still
 listing the declared codes in <code>Values</code>; <code><a href="code_book.html">code_book()</a></code> counts them in

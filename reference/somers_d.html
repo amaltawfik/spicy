@@ -119,7 +119,7 @@ including confidence interval and p-value.</p></dd>
 <dd><p>A single number strictly between 0 and 1 giving
 the confidence level (default <code>0.95</code>). Only used when
 <code>detail = TRUE</code>. Set to <code>NULL</code> to omit the confidence interval.
-Any other value – including percentages such as <code>95</code> – raises
+Any other value (including percentages such as <code>95</code>) raises
 a classed error (<code>spicy_invalid_input</code>).</p></dd>
 
 
@@ -148,7 +148,7 @@ decimals. It is computed via the equivalent closed form
 \(2(C - D)\) divided by the sum of the two asymmetric
 denominators, so a table with exactly as many concordant as
 discordant pairs (e.g. an independence pattern) yields the
-well-defined value 0 – the harmonic-mean form is 0/0 there –
+well-defined value 0 (the harmonic-mean form is 0/0 there),
 as printed by SPSS / PSPP. The symmetric estimate
 is <code>NA</code> only when one of the asymmetric directions is itself
 undefined (with the same <code>spicy_undefined_stat</code> warning). No

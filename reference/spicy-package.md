@@ -126,7 +126,7 @@ clock rather than the parent family's):
   since 0.15.0
 
 **Internal API** (not part of the public surface; can change without
-notice – avoid calling directly from downstream code):
+notice, so avoid calling directly from downstream code):
 
 - ASCII rendering primitive:
   [`spicy_print_table()`](https://amaltawfik.github.io/spicy/reference/spicy_print_table.md)
@@ -265,8 +265,8 @@ covariate-adjustment metadata) is not a breaking change. Numeric columns
 keep the types downstream broom-consumers expect: test degrees of
 freedom that are integer by construction (chi-squared, factor-comparison
 F tests) stay integer, while every degrees-of-freedom column that can be
-fractional – `df.residual`, the regression method's per-coefficient
-`df`, and Welch-corrected test `df` – is numeric double, so
+fractional (`df.residual`, the regression method's per-coefficient `df`,
+and Welch-corrected test `df`) is numeric double, so
 Satterthwaite-corrected degrees of freedom from cluster-robust variance
 modes are preserved verbatim (matching `lmerTest::glance()` and the
 `afex` output convention).
@@ -306,14 +306,14 @@ parent class plus a leaf class describing the specific cause:
 
   Catch-all parent for every error raised by spicy. Leaves:
 
-  - `spicy_invalid_input` – bad argument value or type.
+  - `spicy_invalid_input`: bad argument value or type.
 
-  - `spicy_invalid_data` – bad data shape or content (not a data.frame,
+  - `spicy_invalid_data`: bad data shape or content (not a data.frame,
     data or a design with no rows, length mismatch,
     [`bit64::integer64`](https://bit64.r-lib.org/reference/bit64-package.html)
     columns, degenerate grouping).
 
-  - `spicy_wrong_regime` – signaled together with `spicy_invalid_data`
+  - `spicy_wrong_regime`: signaled together with `spicy_invalid_data`
     when a function receives the wrong kind of data for its regime: a
     survey design handed to a plain table or to a row-wise function such
     as
@@ -322,35 +322,35 @@ parent class plus a leaf class describing the specific cause:
     function to use instead, or says how to work on the data of the
     design.
 
-  - `spicy_missing_pkg` – a Suggests dependency is required by the
+  - `spicy_missing_pkg`: a Suggests dependency is required by the
     requested operation but not installed.
 
-  - `spicy_outdated_pkg` – that dependency is installed in a version
+  - `spicy_outdated_pkg`: that dependency is installed in a version
     older than the one spicy requires; the message names both. Signaled
     together with `spicy_missing_pkg`.
 
-  - `spicy_missing_quarto` –
+  - `spicy_missing_quarto`:
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
     was asked for a PDF, and Quarto 1.7 or later, which compiles it, was
     not found.
 
-  - `spicy_typst_failed` – Typst could not compile the PDF of
+  - `spicy_typst_failed`: Typst could not compile the PDF of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md);
     the condition carries its messages in `stderr`.
 
-  - `spicy_missing_column` – a referenced column is not in `data`; the
+  - `spicy_missing_column`: a referenced column is not in `data`; the
     message names it. Signaled together with `spicy_invalid_input`.
 
-  - `spicy_unsupported` – the operation is not applicable to this input
+  - `spicy_unsupported`: the operation is not applicable to this input
     (e.g., Phi requested on a non-2x2 table).
 
-  - `spicy_not_implemented` – signaled together with `spicy_unsupported`
+  - `spicy_not_implemented`: signaled together with `spicy_unsupported`
     when the request is well formed but spicy does not compute it (e.g.,
     weighted group tests in
     [`table_continuous()`](https://amaltawfik.github.io/spicy/reference/table_continuous.md));
     the message names an alternative.
 
-  - `spicy_empty_table` –
+  - `spicy_empty_table`:
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
     has no row to show for a model: it has no coefficient, every
     requested row block is switched off, or no coefficient row is left
@@ -360,7 +360,7 @@ parent class plus a leaf class describing the specific cause:
     [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
     received a table without rows.
 
-  - `spicy_stack_mismatch` –
+  - `spicy_stack_mismatch`:
     [`table_stack()`](https://amaltawfik.github.io/spicy/reference/table_stack.md)
     received tables built in different languages, with different decimal
     marks or alignments, or under styles that format a cell differently.
@@ -368,103 +368,101 @@ parent class plus a leaf class describing the specific cause:
 
   - `spicy_p_adjust_tables_method`, `spicy_p_adjust_tables_names`,
     `spicy_p_adjust_tables_too_few`, `spicy_p_adjust_tables_not_table`,
-    `spicy_p_adjust_tables_has_p_adjust`, `spicy_p_adjust_tables_no_p` –
+    `spicy_p_adjust_tables_has_p_adjust`, `spicy_p_adjust_tables_no_p`:
     [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
     received a `method` that adjusts nothing, an unnamed or twice-named
     table, a single table, an argument that is no call to a table
     function of spicy, a call that sets `p_adjust`, or a table that
     shows no p-value. Signaled together with `spicy_invalid_input`.
 
-  - `spicy_p_adjust_tables_failed` – a call of
+  - `spicy_p_adjust_tables_failed`: a call of
     [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
     failed; its error is the parent.
 
-  - `spicy_p_adjust_tables_mismatch` – the raw p-values of a table of
+  - `spicy_p_adjust_tables_mismatch`: the raw p-values of a table of
     [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
     differ between the two evaluations of its call.
 
-  - `spicy_p_adjust_tables_nested` –
+  - `spicy_p_adjust_tables_nested`:
     [`p_adjust_tables()`](https://amaltawfik.github.io/spicy/reference/p_adjust_tables.md)
     was called while another call of it was building its tables.
 
-  - `spicy_unsupported_class` – the model class has no regression-frame
+  - `spicy_unsupported_class`: the model class has no regression-frame
     method, so
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
     cannot render it.
 
-  - `spicy_unsupported_vcov` – the requested `vcov` mode is not
-    available for this model class.
+  - `spicy_unsupported_vcov`: the requested `vcov` mode is not available
+    for this model class.
 
-  - `spicy_unsupported_standardized` – the requested `standardized` mode
+  - `spicy_unsupported_standardized`: the requested `standardized` mode
     is not available for this model class.
 
-  - `spicy_invalid_frame` – an object failed the structural validation
-    of the internal regression-frame contract behind
+  - `spicy_invalid_frame`: an object failed the structural validation of
+    the internal regression-frame contract behind
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md).
 
-  - `spicy_structured_version` –
+  - `spicy_structured_version`:
     [`as_structured()`](https://amaltawfik.github.io/spicy/reference/as_structured.md)
     received a table built under an older version of the typed contract;
     rebuild the table with the current spicy.
 
-  - `spicy_resampling_failed` – bootstrap / jackknife resampling
-    produced too few valid replicates to estimate the requested
-    statistic.
+  - `spicy_resampling_failed`: bootstrap / jackknife resampling produced
+    too few valid replicates to estimate the requested statistic.
 
-  - `spicy_defunct` – an argument, or a value of an argument, removed or
+  - `spicy_defunct`: an argument, or a value of an argument, removed or
     renamed in a pre-1.0 hard break (e.g., `v_digits`,
     `effect_size = "eta_sq"`); the message names the replacement.
     Signaled together with `spicy_invalid_input` so generic input
     handlers still catch it.
 
-  - `spicy_bad_authors` – the `authors` argument of
+  - `spicy_bad_authors`: the `authors` argument of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
     has none of its accepted shapes. Signaled together with
     `spicy_invalid_input`.
 
-  - `spicy_bad_groups` – the `groups` argument of
+  - `spicy_bad_groups`: the `groups` argument of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
     is not a named list, names a group twice, with an empty name or with
     the name of the heading of the variables in no group, holds a group
     that selects no variable, or places a variable in two groups.
     Signaled together with `spicy_invalid_input`.
 
-  - `spicy_id_missing` – a column of the `id` of
+  - `spicy_id_missing`: a column of the `id` of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md)
     is missing, or declared missing, on some rows; the message names
     them. Signaled together with `spicy_invalid_data`.
 
-  - `spicy_id_duplicated` – two rows share the value of the `id` of
+  - `spicy_id_duplicated`: two rows share the value of the `id` of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md);
     the message gives the first values repeated. Signaled together with
     `spicy_invalid_data`.
 
-  - `spicy_invalid_sheet_name` – `excel_sheet` is not a sheet name Excel
+  - `spicy_invalid_sheet_name`: `excel_sheet` is not a sheet name Excel
     accepts (empty, longer than 31 characters, holding one of
     `[ ] : * ? /`, a backslash or a control character such as a tab,
     starting or ending with an apostrophe, or `"History"`). Signaled
     together with `spicy_invalid_input`.
 
-  - `spicy_file_locked` – the file at `excel_path`, `word_path` or
-    `file` cannot be written: it is open in another program, or
-    read-only.
+  - `spicy_file_locked`: the file at `excel_path`, `word_path` or `file`
+    cannot be written: it is open in another program, or read-only.
 
-  - `spicy_invalid_file` – `file` is not a path the table functions
-    write (its extension is not `.html`, `.tex`, `.typ` or `.md`, its
+  - `spicy_invalid_file`: `file` is not a path the table functions write
+    (its extension is not `.html`, `.tex`, `.typ` or `.md`, its
     directory does not exist), or it is given with an `output` other
     than `"default"` or `"tinytable"`. Signaled together with
     `spicy_invalid_input`.
 
-  - `spicy_label_collision` – a label a summary table adds (the row or
+  - `spicy_label_collision`: a label a summary table adds (the row or
     column of missing values, the margin, a base row, the `Overall` row)
     would be displayed beside a level, a value or a label of yours that
     reads the same. Signaled together with `spicy_invalid_input`; the
     message gives the two ways out.
 
-  - `spicy_internal` – an internal precondition failed; this is a bug in
+  - `spicy_internal`: an internal precondition failed; this is a bug in
     spicy, please report it.
 
-  - `spicy_internal_invariant` – an internal consistency check on a
+  - `spicy_internal_invariant`: an internal consistency check on a
     spicy-built object failed and the result cannot be trusted (see the
     warning leaf of the same name for the renderable case).
 
@@ -472,11 +470,11 @@ parent class plus a leaf class describing the specific cause:
 
   Catch-all parent for every warning. Leaves:
 
-  - `spicy_undefined_stat` – the requested statistic is undefined for
+  - `spicy_undefined_stat`: the requested statistic is undefined for
     this input; result is `NA` (e.g., Tau-b on a table with all-zero
     marginals).
 
-  - `spicy_negative_weights_no_test` – signaled together with
+  - `spicy_negative_weights_no_test`: signaled together with
     `spicy_undefined_stat` when
     [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
     [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
@@ -486,7 +484,7 @@ parent class plus a leaf class describing the specific cause:
     negatively weighted rows; the estimates are still reported and the
     table note says so.
 
-  - `spicy_negative_weights_no_ci` – signaled together with
+  - `spicy_negative_weights_no_ci`: signaled together with
     `spicy_undefined_stat` when
     [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
     withholds the percentage intervals of a domain whose weights change
@@ -495,7 +493,7 @@ parent class plus a leaf class describing the specific cause:
     percentages are still reported, the table note says so, and the
     warning names the methods that accept negative weights.
 
-  - `spicy_svy_estimation_failed` – signaled together with
+  - `spicy_svy_estimation_failed`: signaled together with
     `spicy_undefined_stat` when survey stops on estimates of
     [`table_continuous_svy()`](https://amaltawfik.github.io/spicy/reference/table_continuous_svy.md),
     [`table_categorical_svy()`](https://amaltawfik.github.io/spicy/reference/table_categorical_svy.md)
@@ -509,20 +507,20 @@ parent class plus a leaf class describing the specific cause:
     condition carries them in `survey_message` (a character vector) and
     `fn` (a list of the same length).
 
-  - `spicy_dropped_na` – `NA` observations were silently excluded from
+  - `spicy_dropped_na`: `NA` observations were silently excluded from
     the computation (e.g., `NA` weights).
 
-  - `spicy_ignored_arg` – an argument the call typed has no effect in
-    its context (e.g., `correct = TRUE` on a non-2x2 table, `excel_path`
+  - `spicy_ignored_arg`: an argument the call typed has no effect in its
+    context (e.g., `correct = TRUE` on a non-2x2 table, `excel_path`
     without `output = "excel"`); the warning names that argument and no
     other.
 
-  - `spicy_unknown_name` – an argument named by variable (`labels`,
+  - `spicy_unknown_name`: an argument named by variable (`labels`,
     `note_labels`, a named `digits`, the named list of `show_columns`)
     holds a name that matches nothing in the table; the warning names
     the argument and the name, and the table is built without it.
 
-  - `spicy_no_selection` – a selection or a filter matched nothing, and
+  - `spicy_no_selection`: a selection or a filter matched nothing, and
     an empty result is returned rather than an error (the row-wise
     summaries,
     [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md),
@@ -532,54 +530,54 @@ parent class plus a leaf class describing the specific cause:
     table functions an empty column selection is an error
     (`spicy_invalid_input`).
 
-  - `spicy_no_match` – a `keep` or `drop` pattern of
+  - `spicy_no_match`: a `keep` or `drop` pattern of
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md)
     matched no coefficient term.
 
-  - `spicy_fallback` – the requested computation failed; a simpler
+  - `spicy_fallback`: the requested computation failed; a simpler
     estimator was used instead.
 
-  - `spicy_caveat` – the computation succeeded but its interpretation
+  - `spicy_caveat`: the computation succeeded but its interpretation
     carries a non-trivial methodological caveat (e.g., standardized
     coefficients on non-additive terms).
 
-  - `spicy_bayes_diagnostics` – signaled together with `spicy_caveat`
+  - `spicy_bayes_diagnostics`: signaled together with `spicy_caveat`
     when a Bayesian fit's sampler or predictive-accuracy diagnostics
     miss their targets (R-hat, ESS, divergences, E-BFMI, Pareto k,
     p_waic).
 
-  - `spicy_nonconvergence` – signaled together with `spicy_caveat` when
+  - `spicy_nonconvergence`: signaled together with `spicy_caveat` when
     the fitted object records that its optimizer did not converge, for
     any class whose object keeps such a verdict. The table still shows
     the numbers the model object holds, and a footer note says what they
     are worth.
 
-  - `spicy_ignored_subset` – signaled together with `spicy_caveat` when
+  - `spicy_ignored_subset`: signaled together with `spicy_caveat` when
     the fitting function ignored the `subset` of the call (logistf, and
     the two-step fits of sampleSelection): the table shows the fit on
     every row.
 
-  - `spicy_ame_re_precision` – the marginal AME of a mixed model
+  - `spicy_ame_re_precision`: the marginal AME of a mixed model
     (`ame_re` of
     [`table_regression()`](https://amaltawfik.github.io/spicy/reference/table_regression.md))
     reached its largest number of quadrature nodes short of the
     precision sought: random effects too dispersed on the link scale.
 
-  - `spicy_model_choice` – a defaulted modeling choice was made on the
+  - `spicy_model_choice`: a defaulted modeling choice was made on the
     user's behalf and is disclosed (e.g., the linear probability model
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
     fits to a binary outcome under the default `method`).
 
-  - `spicy_passthrough` – a third-party warning captured during an
+  - `spicy_passthrough`: a third-party warning captured during an
     operation (e.g., the clipboard copy) and re-emitted under the spicy
     taxonomy.
 
-  - `spicy_typst_warning` – Typst warned while compiling the PDF of
+  - `spicy_typst_warning`: Typst warned while compiling the PDF of
     [`code_book()`](https://amaltawfik.github.io/spicy/reference/code_book.md),
     which it still wrote; the condition carries its messages in
     `stderr`. Signaled together with `spicy_passthrough`.
 
-  - `spicy_fit_warning` – a warning of the fitting function
+  - `spicy_fit_warning`: a warning of the fitting function
     ([`lm()`](https://rdrr.io/r/stats/lm.html),
     [`glm()`](https://rdrr.io/r/stats/glm.html), `coxph()`) raised while
     [`table_regression_uv()`](https://amaltawfik.github.io/spicy/reference/table_regression_uv.md)
@@ -589,21 +587,21 @@ parent class plus a leaf class describing the specific cause:
     it; its message starts with the fitting function's own. Signaled
     together with `spicy_passthrough`.
 
-  - `spicy_summary_failed` –
+  - `spicy_summary_failed`:
     [`varlist()`](https://amaltawfik.github.io/spicy/reference/varlist.md)
     could not summarize one column; the rest of the table is fine.
 
-  - `spicy_renamed_sheet` – `excel_append = TRUE` added the table to a
+  - `spicy_renamed_sheet`: `excel_append = TRUE` added the table to a
     workbook that already has a sheet of the `excel_sheet` typed, and
     wrote it on a sheet of that name followed by `" (2)"`, `" (3)"`,
     ...; the condition carries the name written in `sheet`.
 
-  - `spicy_renamed_column` – a user data column or factor level collided
+  - `spicy_renamed_column`: a user data column or factor level collided
     with a spicy-internal name and was auto-renamed to preserve the data
     (emitted by
     [`cross_tab()`](https://amaltawfik.github.io/spicy/reference/cross_tab.md)).
 
-  - `spicy_internal_invariant` – an internal consistency check on a
+  - `spicy_internal_invariant`: an internal consistency check on a
     spicy-built object failed but the output still renders, so the user
     sees both the table and the diagnostic.
 
@@ -612,8 +610,8 @@ parent class plus a leaf class describing the specific cause:
   Parent for informational messages (emitted via
   [`rlang::inform()`](https://rlang.r-lib.org/reference/abort.html);
   muffle with `withCallingHandlers(spicy_info = ...)`). Leaf:
-  `spicy_silent_reference` – reference levels are displayed nowhere
-  under `reference_style = "none"` with `factor_layout = "flat"`. The
+  `spicy_silent_reference`: reference levels are displayed nowhere under
+  `reference_style = "none"` with `factor_layout = "flat"`. The
   once-per-session hint on ordered-factor polynomial contrasts carries
   its own class, `spicy_polynomial_contrasts_info`, and so does the one
   that suggests lmerTest for a plain

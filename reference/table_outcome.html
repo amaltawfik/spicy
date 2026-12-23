@@ -245,8 +245,8 @@ character column name, or a numeric vector of length <code>nrow(data)</code>.
 Weights must be non-negative and finite; rows with <code>NA</code> or zero
 weight leave every statistic (including <code>Min</code> / <code>Max</code>) and <code>NA</code>
 weights are disclosed in the table note. The weighted formulas
-follow the frequency-expansion convention – see the <strong>Weights</strong>
-section. The weighted table names its weights in the note
+follow the frequency-expansion convention (see the <strong>Weights</strong>
+section). The weighted table names its weights in the note
 ("Statistics weighted by ..."). Group tests and effect sizes are
 not computed under weights: use <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code> for
 weighted comparisons.</p></dd>
@@ -255,7 +255,7 @@ weighted comparisons.</p></dd>
 <dt id="arg-rescale">rescale<a class="anchor" aria-label="anchor" href="#arg-rescale"></a></dt>
 <dd><p>Logical. If <code>TRUE</code>, weights are first normalized so
 that they sum to the number of observations used for each
-variable – the same <code>rescale</code> grammar as <code><a href="table_categorical.html">table_categorical()</a></code>.
+variable, the same <code>rescale</code> grammar as <code><a href="table_categorical.html">table_categorical()</a></code>.
 This is the
 sampling-weights reading: results become invariant to the scale
 of the weights, and the weighted SD then equals Stata's
@@ -394,7 +394,7 @@ pastes as text next to an unpadded number).</p></li>
 </ul><p><code>"center"</code> and <code>"right"</code> reach the <code>excel</code> output too. <code>"decimal"</code>
 does not: Excel cells are written unpadded, because cell-string
 padding does not align decimals under a proportional font, so the
-workbook keeps the engine's own convention instead – counts and
+workbook keeps the engine's own convention instead: counts and
 the <em>p</em>-value right-aligned, the other numeric columns centered.
 Same default and same three values as <code><a href="table_continuous_lm.html">table_continuous_lm()</a></code>,
 whose <code>excel</code> output still uses that convention at every <code>align</code>.</p></dd>
@@ -581,7 +581,7 @@ of <code><a href="freq.html">freq()</a></code>.</p></dd>
 <dd><p>A journal style: a theme name (<code>"jama"</code>, <code>"nejm"</code>,
 <code>"lancet"</code>, <code>"annals"</code>, <code>"apa"</code>, <code>"aer"</code>), a
 <code><a href="spicy_style.html">spicy_style()</a></code> object, or <code>NULL</code> (the default). A style only
-changes DEFAULTS – any argument you pass explicitly wins over it.
+changes DEFAULTS: any argument you pass explicitly wins over it.
 Set <code>options(spicy.style = )</code> for document-wide scope. A theme
 covers numeric formatting, the word that opens the note and the
 abbreviations the note defines, not full editorial conformity;
@@ -633,8 +633,8 @@ is nothing to say). The default object also keeps the title it prints in
     <p>Several continuous variables across <em>one</em> grouping is
 <code><a href="table_continuous.html">table_continuous()</a></code> (<code>select = </code>, <code>by = </code>). One continuous variable
 across one or several groupings is this function. A single <code>select</code> is
-legitimate here – it is the natural way in when you know more
-groupings are coming – but with several outcomes and one grouping,
+legitimate here (it is the natural way in when you know more
+groupings are coming), but with several outcomes and one grouping,
 the sibling is the table you want.</p>
     </div>
     <div class="section level2">
@@ -650,7 +650,7 @@ would name nothing.</p>
     <h2 id="weights">Weights<a class="anchor" aria-label="anchor" href="#weights"></a></h2>
     <p><code>weights</code> applies the frequency-expansion convention of the family:
 all weights 1 reproduces the unweighted table, and integer weights
-reproduce the STATISTICS of the data duplicated that many times –
+reproduce the STATISTICS of the data duplicated that many times.
 <code>n</code> stays the raw count of rows that carried the weights. Rows
 with a missing or zero weight leave the analytic sample; the note
 counts the missing ones.</p>
@@ -659,7 +659,7 @@ frequency reading above, and the sampling-weight reading, where the
 weights are normalized to sum to the sample size. See the Weights
 section of <code><a href="table_continuous.html">table_continuous()</a></code> for the choice in full.</p>
 <p><code>rescale = TRUE</code> normalizes the weights over the outcome's whole
-surviving sample, once, never per level – a per-level rescale
+surviving sample, once, never per level: a per-level rescale
 would destroy the relative weights across levels, which is the
 entire information a sampling weight carries into this table. The
 means are unchanged by it; the standard deviations move, because
@@ -698,8 +698,8 @@ for X in G.", X the label of the outcome and G the level). The
     <h2 id="the-overall-row">The <code>Overall</code> row<a class="anchor" aria-label="anchor" href="#the-overall-row"></a></h2>
     <p><code>overall = TRUE</code> puts the marginal summary of the whole analytic
 sample on the first row. Under the default <code>drop_na = FALSE</code> the
-levels of every block partition that sample – the <code>(Missing)</code>
-display level included – so each block's counts add up to the
+levels of every block partition that sample (the <code>(Missing)</code>
+display level included), so each block's counts add up to the
 <code>Overall</code> count exactly, which is what makes it a usable
 denominator.</p>
 <p>The row reads <strong>Overall</strong>, not <em>Total</em>, and the distinction is
@@ -719,7 +719,7 @@ enumeration. Negation (<code>select = -c(x, y)</code>) is not recommended: it
 sweeps in every remaining column, and a numeric one becomes a block
 with one LEVEL per distinct value, in ascending order. A
 variable producing more than 20 levels raises a warning for that
-reason – an arbitrary threshold, but a sixty-row block where a
+reason. The threshold is arbitrary, but a sixty-row block where a
 reader expects a handful of categories is not a table.</p>
 <p>A <code>haven_labelled</code> column used as <code>select</code> names its levels by their
 value labels (<code>"[1] Women"</code>), in the order of its <code>labels</code> attribute
