@@ -267,8 +267,8 @@
   structure(spicy_str(key), spicy_default_sheet = TRUE)
 }
 
-# A sheet name Excel accepts: 1 to 31 characters, none of `[ ] : * ? / \`,
-# no control character, no apostrophe at either end, not "History" (Excel
+# A sheet name Excel accepts: 1 to 31 characters, not all blank, none of
+# `[ ] : * ? / \`, no control character, no apostrophe at either end, not "History" (Excel
 # keeps that name for the change history of a shared workbook). A tab or
 # a line break is written by openxlsx2 as a space, so "tab\there" would
 # land on a sheet "tab here" that `.excel_free_sheet()` does not see as
@@ -294,6 +294,8 @@
   n <- nchar(excel_sheet)
   problem <- if (n == 0L) {
     "it is empty"
+  } else if (!grepl("[^[:space:]\u00A0]", excel_sheet)) {
+    "it is blank"
   } else if (n > 31L) {
     sprintf("it has %d characters", n)
   } else if (grepl("[\\[\\]:*?/\\\\]", excel_sheet, perl = TRUE)) {
@@ -315,7 +317,7 @@
         ),
         "x" = paste0("Got ", .quote_val(excel_sheet), "."),
         "i" = paste(
-          "A sheet name has 1 to 31 characters, none of `[ ] : * ? / \\`",
+          "A sheet name has 1 to 31 characters, not all blank, none of `[ ] : * ? / \\`",
           "and no control character, does not start or end with an",
           "apostrophe and is not \"History\"."
         )

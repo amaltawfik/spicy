@@ -667,6 +667,8 @@ test_that("a sheet name Excel does not accept is an error, appended or not", {
   p <- file.path(dir, "t.xlsx")
   bad <- c(
     "",
+    "   ",
+    "\u00A0",
     strrep("a", 32),
     "a/b",
     "a\\b",

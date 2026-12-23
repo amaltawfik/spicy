@@ -1507,8 +1507,8 @@
 #'   a directory that exists. Defaults to `NULL`. A file already at that
 #'   path is replaced, unless `excel_append = TRUE`.
 #' @param excel_sheet Sheet name for Excel export. `NULL` (the
-#'   default) uses `"Categorical"`. A name Excel does not accept (empty,
-#'   longer than 31 characters, holding one of \code{[ ] : * ? /}, a
+#'   default) uses `"Categorical"`. A name Excel does not accept (empty or
+#'   blank, longer than 31 characters, holding one of \code{[ ] : * ? /}, a
 #'   backslash or a control character such as a tab, starting or ending
 #'   with an apostrophe, or `"History"`) is an error.
 #' @param excel_append Logical. `FALSE` (the default) writes a new

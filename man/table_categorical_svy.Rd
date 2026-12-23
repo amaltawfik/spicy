@@ -311,8 +311,8 @@ a directory that exists. Defaults to \code{NULL}. A file already at that
 path is replaced, unless \code{excel_append = TRUE}.}
 
 \item{excel_sheet}{Sheet name for Excel export. \code{NULL} (the
-default) uses \code{"Categorical"}. A name Excel does not accept (empty,
-longer than 31 characters, holding one of \code{[ ] : * ? /}, a
+default) uses \code{"Categorical"}. A name Excel does not accept (empty or
+blank, longer than 31 characters, holding one of \code{[ ] : * ? /}, a
 backslash or a control character such as a tab, starting or ending
 with an apostrophe, or \code{"History"}) is an error.}
 
