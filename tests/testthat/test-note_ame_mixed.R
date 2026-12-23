@@ -274,3 +274,55 @@ test_that("the AME beside the coefficient of a transformed predictor names its u
 test_that("a frame without the position of its levels shows no transform", {
   expect_false(.ame_beside_transform(NULL))
 })
+
+test_that("the AME of a variable of one term sits on the row of that term", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("lme4")
+  d <- lme4::sleepstudy
+  d$slow <- as.integer(d$Reaction > 300)
+  ame_of <- function(fit) {
+    out <- broom::tidy(table_regression(fit, show_columns = c("b", "ame")))
+    out[out$estimate_type %in% "ame", ]
+  }
+  for (term in c("log(Days + 1)", "sqrt(Days + 2)", "I(Days^2)")) {
+    f <- stats::reformulate(term, "Reaction")
+    fits <- list(
+      lm(f, data = d),
+      glm(stats::update(f, slow ~ .), data = d, family = binomial),
+      lme4::lmer(stats::update(f, . ~ . + (1 | Subject)), data = d)
+    )
+    for (fit in fits) {
+      ame <- ame_of(fit)
+      ref <- if (inherits(fit, "merMod")) {
+        marginaleffects::avg_slopes(fit, re.form = NA)
+      } else {
+        marginaleffects::avg_slopes(fit)
+      }
+      expect_equal(ame$term, term)
+      expect_equal(ame$estimate, ref$estimate, tolerance = 1e-5)
+      expect_equal(ame$std.error, ref$std.error, tolerance = 1e-3)
+    }
+  }
+  # Several terms, or a term of two variables: the variable keeps its row.
+  d$z <- d$Days + as.integer(d$Subject)
+  expect_true("Days" %in% ame_of(lm(Reaction ~ log(Days + 1) * z, d))$term)
+  expect_true("Days" %in% ame_of(lm(Reaction ~ Days + I(Days^2), d))$term)
+  expect_setequal(ame_of(lm(Reaction ~ I(Days * z), d))$term, c("Days", "z"))
+})
+
+test_that("the AME of a multinom term sits on the row of each outcome", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  skip_if_not_installed("nnet")
+  fit <- nnet::multinom(
+    factor(gear) ~ log(wt + 1),
+    data = mtcars,
+    trace = FALSE,
+    maxit = 500
+  )
+  out <- broom::tidy(table_regression(fit, show_columns = c("b", "ame")))
+  expect_false(any(grepl("wt$", out$term)))
+  ame <- out$term[out$estimate_type %in% "ame"]
+  expect_true(all(grepl("log(wt + 1)", ame, fixed = TRUE)))
+})

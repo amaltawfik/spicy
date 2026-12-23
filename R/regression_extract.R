@@ -395,6 +395,12 @@ extract_lm_phase1 <- function(
     )
     ame_satt_used <- isTRUE(attr(ame_rows, "ame_satterthwaite"))
     if (nrow(ame_rows) > 0L) {
+      own <- is.na(ame_rows$factor_term)
+      ame_rows$term[own] <- .ame_coef_terms(
+        ame_rows$term[own],
+        fit,
+        coefs_long
+      )
       coefs_long <- rbind(coefs_long, ame_rows)
     }
   }

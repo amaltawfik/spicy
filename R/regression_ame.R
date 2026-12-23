@@ -3425,6 +3425,10 @@ extract_ame_glm <- function(
       )
     }
   }
+  own <- which(is.na(ame_rows$factor_level_pos))
+  on_row <- .ame_coef_terms(ame_rows$term[own], fit, coefs)
+  hit <- on_row != ame_rows$term[own]
+  ame_rows[own[hit], c("term", "label", "parent_var")] <- on_row[hit]
   # Read before the rows are bound: the frame passes it to the note.
   contrast_df <- isTRUE(attr(ame_rows, "ame_contrast_df"))
   # A perfectly-collinear (aliased) predictor has an NA coefficient and an
@@ -3549,6 +3553,34 @@ extract_ame_glm <- function(
     attr(out, "ame_contrast_df") <- TRUE
   }
   out
+}
+
+
+# The term each numeric AME of `ame_terms` is shown on. A variable that
+# enters the model through one term, of one coefficient and of no other
+# variable, `log(x + 1)` or `I(x^2)`, takes the row of that coefficient.
+# Any other keeps its name. The coefficients of a multinom fit are named
+# after their outcome, "b: log(x + 1)".
+.ame_coef_terms <- function(ame_terms, fit, coefs) {
+  labs <- tryCatch(
+    attr(stats::terms(fit), "term.labels"),
+    error = function(e) NULL
+  )
+  vars <- lapply(labs, .ame_row_vars)
+  rows <- coefs$term
+  if (!is.null(coefs$outcome_level)) {
+    rows <- c(rows, sub("^.*?: ", "", rows[!is.na(coefs$outcome_level)]))
+  }
+  vapply(
+    ame_terms,
+    function(v) {
+      i <- which(vapply(vars, function(x) v %in% x, logical(1)))
+      one <- length(i) == 1L && length(vars[[i]]) == 1L && labs[[i]] %in% rows
+      if (one && !v %in% rows) labs[[i]] else v
+    },
+    character(1),
+    USE.NAMES = FALSE
+  )
 }
 
 

@@ -947,7 +947,7 @@ build_ame_quantity_footer_block_from_frames <- function(
 # Whether an AME of the coefficient rows `cf` stands on the row of the
 # coefficient of a transformed predictor: `log(x)`, `scale(x)`, `I(x / 10)`.
 # The coefficient is per unit of the transform, the AME per unit of `x`. A
-# term whose AME has its own row (`x` under `log(x + 1)`, the header of a
+# term whose AME has its own row (`x` under `log(x + 1) * z`, the header of a
 # `poly()`) shows no second number to read it against. A multinom term
 # starts with its outcome, "b: log(x)".
 .ame_beside_transform <- function(cf) {
