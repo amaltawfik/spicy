@@ -886,19 +886,6 @@ resolve_cluster <- function(
   .check_cluster_formula(cluster, arg_label, call)
   if (inherits(cluster, "formula")) {
     vars <- all.vars(cluster)
-    if (length(vars) == 0L) {
-      spicy_abort(
-        c(
-          sprintf(
-            "`%s` formula must reference at least one variable.",
-            arg_label
-          ),
-          "i" = "Example: `cluster = ~region`."
-        ),
-        class = "spicy_invalid_input",
-        call = call
-      )
-    }
     src <- cluster_lookup_data(fit, vars)
     if (length(src$missing)) {
       spicy_abort(

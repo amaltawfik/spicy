@@ -407,10 +407,6 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 # has no deviance. An mgcv GAM carries it for the
 # same families, nb() and tw() included (`.gam_pseudo_r2()`).
 .glm_carries_r2_deviance <- function(m) {
-  # A fixest GLM: the continuous families alone.
-  if (inherits(m, "fixest")) {
-    return(.glm_is_continuous(m))
-  }
   if (
     !inherits(m, "glm") ||
       inherits(m, c("lrm", "geeglm", "stanreg", "brmsfit", "glmrob")) ||

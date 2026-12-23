@@ -2043,18 +2043,16 @@ validate_regression_frame <- function(frame) {
   }
 }
 
-# The offset of the conditional part of a mixed fit, one value a fitted row,
-# NULL without one. The model frame of a glmmTMB fit given `offset =` holds
+# The offset of the conditional part of a glmmTMB or lme4 fit, one value a
+# fitted row, NULL without one. The model frame of a glmmTMB fit given `offset =` holds
 # it twice, as an offset() term and as "(offset)", so model.offset() would
 # double it: the vector glmmTMB fitted with is read instead.
 .fit_cond_offset <- function(fit) {
   off <- tryCatch(
     if (inherits(fit, "glmmTMB")) {
       fit$obj$env$data$offset
-    } else if (inherits(fit, "merMod")) {
-      lme4::getME(fit, "offset")
     } else {
-      stats::model.offset(stats::model.frame(fit))
+      lme4::getME(fit, "offset")
     },
     error = function(e) NULL
   )

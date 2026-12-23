@@ -6724,7 +6724,18 @@ table_regression <- function(
 
 .reg_warn_ic_not_comparable <- function(models, frames, show_fit_stats) {
   ic <- intersect(show_fit_stats, .REG_IC_TOKENS)
-  if (length(models) < 2L || length(ic) == 0L) {
+  if (length(ic) == 0L) {
+    return(invisible(NULL))
+  }
+  # The models whose cell is not empty: the others are compared to nothing.
+  has <- vapply(
+    frames,
+    function(fr) length(.reg_tokens_without_rows(list(fr), ic)) < length(ic),
+    logical(1)
+  )
+  models <- models[has]
+  frames <- frames[has]
+  if (length(models) < 2L) {
     return(invisible(NULL))
   }
   # A model read by its tidier has the count of its frame: its class may

@@ -806,3 +806,58 @@ test_that("the outcome is read from the formula, else from insight", {
   tb <- table_regression(.fake_fit(), fallback = "broom")
   expect_identical(attr(tb, "title"), "Regression: y")
 })
+
+test_that("the criteria of two fallback models on different rows raise the caveat", {
+  skip_on_cran()
+  .local_fake_methods()
+  # logLik() gives the AIC of the frame.
+  .local_fake_method("logLik", "stats", function(object, ...) {
+    structure(-10, df = 2, nobs = object$n, class = "logLik")
+  })
+  two <- function(n) list(.fake_fit(), .fake_fit(n = n))
+  expect_warning(
+    table_regression(
+      two(25),
+      fallback = "broom",
+      show_columns = "none",
+      show_fit_stats = c("nobs", "aic")
+    ),
+    "different numbers of observations (n = 20, 25)",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+  expect_no_warning(
+    table_regression(
+      two(20),
+      fallback = "broom",
+      show_columns = "none",
+      show_fit_stats = c("nobs", "aic")
+    ),
+    class = "spicy_caveat"
+  )
+})
+
+test_that("a model without a criterion is not compared on it", {
+  skip_on_cran()
+  .local_fake_methods()
+  # No logLik() method: the AIC of the second column is empty.
+  expect_no_warning(
+    table_regression(
+      list(lm(mpg ~ wt, data = mtcars), .fake_fit()),
+      fallback = "broom",
+      show_columns = "none",
+      show_fit_stats = c("nobs", "aic")
+    ),
+    class = "spicy_caveat"
+  )
+  expect_warning(
+    table_regression(
+      list(lm(mpg ~ wt, data = mtcars), lm(mpg ~ wt, data = mtcars[1:20, ])),
+      show_columns = "none",
+      show_fit_stats = c("nobs", "aic")
+    ),
+    "different numbers of observations (n = 32, 20)",
+    fixed = TRUE,
+    class = "spicy_caveat"
+  )
+})
