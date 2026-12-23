@@ -623,18 +623,10 @@ output_tinytable <- function(rendered) {
   }
   # The header rows of a stacked table: the label of a span (an interval,
   # a column group) merged over its columns and centered, as in the
-  # header of the table. The markdown grid, whose writer breaks the
-  # borders of a row of merged cells (tinytable 0.19.0), keeps it in its
-  # first cell, flush left.
+  # header of the table. The markdown grid keeps it in its first cell,
+  # flush left (`.spicy_tt_merge()`).
   for (hs in attr(rendered, "header_spans") %||% list()) {
-    tt <- tinytable::style_tt(
-      tt,
-      i = hs$row,
-      j = hs$cols[[1L]],
-      colspan = length(hs$cols),
-      align = "c",
-      output = c("html", "latex", "typst")
-    )
+    tt <- .spicy_tt_merge(tt, hs$row, hs$cols)
     tt <- tinytable::style_tt(
       tt,
       i = hs$row,
@@ -644,31 +636,16 @@ output_tinytable <- function(rendered) {
     )
   }
   # The Outcome row: each label merged over the columns of its model,
-  # centered, as the console prints it. Not in the markdown grid, whose
-  # writer breaks the borders of a row of two merged cells (tinytable
-  # 0.19.0): there the label stays in the first column of its model.
+  # centered, as the console prints it. In the markdown grid, the label
+  # stays in the first column of its model (`.spicy_tt_merge()`).
   for (sp in .reg_outcome_spans(rendered)) {
-    tt <- tinytable::style_tt(
-      tt,
-      i = sp$row,
-      j = sp$cols[[1L]],
-      colspan = length(sp$cols),
-      align = "c",
-      output = c("html", "latex", "typst")
-    )
+    tt <- .spicy_tt_merge(tt, sp$row, sp$cols)
   }
   # fit_stats_layout = "merged": each fit value merged over the columns
   # of its model, centered. The markdown grid keeps it in the first
-  # column of the model, for the reason given for the Outcome row.
+  # column of the model.
   for (sp in fit_specs) {
-    tt <- tinytable::style_tt(
-      tt,
-      i = sp$row,
-      j = sp$cols[[1L]],
-      colspan = length(sp$cols),
-      align = "c",
-      output = c("html", "latex", "typst")
-    )
+    tt <- .spicy_tt_merge(tt, sp$row, sp$cols)
   }
   # Header rows: Variable column left, the rest centered.
   tt <- tinytable::style_tt(tt, i = 0L, j = 1L, align = "l")
@@ -794,14 +771,29 @@ output_tinytable <- function(rendered) {
   # "tinytable's `group_tt(j = list)`..." comment above.
   # The letters that mark significance, in superscript in the legend of
   # the note as in the cells.
+  # (Word: in the note, before tinytable writes its XML.)
   letters <- .cell_letter_marks(struct)
+  tt@lazy_prepare <- c(
+    tt@lazy_prepare,
+    list(structure(
+      function(x) {
+        x@notes <- .spicy_map_notes(x@notes, function(n) {
+          .cell_legend_sup(n, letters, "docx")
+        })
+        x
+      },
+      output = "docx"
+    ))
+  )
   tt <- tinytable::style_tt(tt, finalize = function(x) {
     # U+200B (zero-width space); intToUtf8() keeps this source ASCII.
     zwsp <- intToUtf8(0x200B)
     if (grepl(zwsp, x@table_string, fixed = TRUE)) {
       x@table_string <- gsub(zwsp, "", x@table_string, fixed = TRUE)
     }
-    x@table_string <- .cell_legend_sup(x@table_string, letters, x@output)
+    if (!identical(x@output, "docx")) {
+      x@table_string <- .cell_legend_sup(x@table_string, letters, x@output)
+    }
     x
   })
 

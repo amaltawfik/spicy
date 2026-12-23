@@ -50,22 +50,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [level], [low], [mid], [high], [Total]),
-          ([n], [], [10], [10], [16], [36]),
-          ([%], [], [38.5], [37.0], [59.3], [45.0]),
-          ([n], [], [16], [17], [11], [44]),
-          ([%], [], [61.5], [63.0], [40.7], [55.0]),
-          ([n], [], [26], [27], [27], [80]),
-          ([%], [], [100.0], [100.0], [100.0], [100.0]),
-          ([p], [.186], [], [], [], []),
-          ([V], [.20], [], [], [], []),
+          ([Variable], [], [low], [mid], [high], [Total],),
+          ([n], [], [10], [10], [16], [36],),
+          ([%], [], [38.5], [37.0], [59.3], [45.0],),
+          ([n], [], [16], [17], [11], [44],),
+          ([%], [], [61.5], [63.0], [40.7], [55.0],),
+          ([n], [], [26], [27], [27], [80],),
+          ([%], [], [100.0], [100.0], [100.0], [100.0],),
+          ([p], [.186], [], [], [], [],),
+          ([V], [.20], [], [], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width

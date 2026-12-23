@@ -118,49 +118,21 @@ test_that("export_continuous_lm_table tinytable falls back to per-column default
   # The class check alone does not prove the default-alignment else-arm
   # actually placed each column. Render to HTML (a deterministic text
   # output -- no getOption("width")/locale/quote-style dependence) and
-  # recover the resolved per-column body alignment from the emitted CSS.
-  # tinytable assigns each styled cell a random css_id, so we map every
-  # body cell (row index i >= 1) at column j to its css_id, then read the
-  # text-align off that id's CSS rule.
+  # read the `text-align` of the style of every body cell of a column.
   html <- tinytable::save_tt(tt, output = "html")
+  classes <- tt_html_classes(html)
 
   body_align <- function(html, j) {
-    block_re <- r"{positions:\s*\[(.*?)\],\s*css_id:\s*'([^']+)'}"
-    blocks <- regmatches(html, gregexpr(block_re, html, perl = TRUE))[[1]]
-    pair_re <- r"{i:\s*'([0-9-]+)'\s*,\s*j:\s*([0-9]+)}"
-    hit_ids <- character(0)
-    for (b in blocks) {
-      css_id <- regmatches(
-        b,
-        regexec(r"{css_id:\s*'([^']+)'}", b, perl = TRUE)
-      )[[1]][2]
-      pairs <- regmatches(b, gregexpr(pair_re, b, perl = TRUE))[[1]]
-      for (p in pairs) {
-        pm <- regmatches(p, regexec(pair_re, p, perl = TRUE))[[1]]
-        ii <- as.integer(pm[2])
-        jj <- as.integer(pm[3])
-        if (!is.na(ii) && ii >= 1L && jj == j) {
-          hit_ids <- c(hit_ids, css_id)
-        }
-      }
-    }
-    aligns <- character(0)
-    for (id in unique(hit_ids)) {
-      rule <- regmatches(
-        html,
-        regexpr(paste0(r"{\.}", id, r"{[^{]*\{[^}]*\}}"), html, perl = TRUE)
-      )
-      if (length(rule) && grepl("text-align", rule)) {
-        aligns <- c(
-          aligns,
-          regmatches(
-            rule,
-            regexec(r"{text-align:\s*([a-z]+)}", rule, perl = TRUE)
-          )[[1]][2]
-        )
-      }
-    }
-    unique(aligns)
+    ids <- classes[paste(1:2, j)]
+    rules <- vapply(
+      unique(ids),
+      function(id) {
+        regmatches(html, regexpr(paste0("[.]", id, " \\{[^}]*\\}"), html))
+      },
+      character(1),
+      USE.NAMES = FALSE
+    )
+    unique(sub(".*text-align: *([a-z]+).*", "\\1", rules))
   }
 
   # Column order: 1 Variable, 2 M (A), 3 p, 4 n, 5 Weighted n.

@@ -1082,19 +1082,15 @@ test_that("Typst spans a variable's label over the columns of its groups", {
   )
   expect_match(typ, "\n[none], [", fixed = TRUE)
   expect_length(gregexpr("table.cell(colspan: 7)", typ, fixed = TRUE)[[1L]], 1L)
-  # The natural widths leave the label out of the first column, before
-  # they are measured, and nothing gives it room: it sizes no column.
-  blank <- "if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }"
-  expect_match(typ, blank, fixed = TRUE)
-  expect_lt(
-    as.integer(regexpr(blank, typ, fixed = TRUE)),
-    as.integer(regexpr("let tinytable-naturals", typ, fixed = TRUE))
-  )
+  # The natural widths leave the label out of the first column, its row
+  # kept, and nothing gives it room: it sizes no column.
+  expect_match(typ, "\n    ([Variable], [], [", fixed = TRUE)
+  expect_no_match(typ, "tinytable-spans", fixed = TRUE)
   # The levels keep their indent; the spanning label carries none.
   lv <- as_structured(table_categorical(d, c(parents, none), by = grp))
   expect_identical(.pt_typst_indent_rows(typ), which(lv$body$.indent > 0L) + 1L)
   # The other outputs keep their cells, and a one-way table its rows.
-  expect_no_match(.pt_html(tt), "colspan='7'", fixed = TRUE)
+  expect_length(tt_html_spans(.pt_html(tt)), 0L)
   expect_no_match(.pt_latex(tt), "c=7", fixed = TRUE)
   expect_no_match(
     .pt_typst(table_categorical(d, parents, output = "tinytable")),
@@ -1118,7 +1114,7 @@ test_that("Typst spans a variable's label over the columns of its groups", {
     paste0("\ntable\\.cell\\(colspan: 8\\)\\[", long, "\\], \\[[^]]*\\],\n")
   )
   # Strings without the measure, tables without a span: left as they are.
-  expect_identical(spicy:::.spicy_tt_typst_colspans("x", NULL), "x")
+  expect_identical(spicy:::.spicy_tt_typst_cells("x", "a", data.frame()), "x")
   expect_null(spicy:::.spicy_tt_colspan_cells(NULL))
   expect_null(spicy:::.spicy_tt_colspan_cells(
     data.frame(i = c(0, NA), j = 1, colspan = 2)
@@ -1511,10 +1507,10 @@ test_that("Typst and LaTeX print a negative statistic with the minus sign", {
   # The difference heads its own column, at the bottom of the header.
   expect_match(
     typ,
-    paste0("\n    ([\u0394], [", minus, "0.08]),"),
+    paste0("\n    ([\u0394], [", minus, "0.08],),"),
     fixed = TRUE
   )
-  expect_match(typ, paste0("\n    ([LL], [", minus, "0.61]),"), fixed = TRUE)
+  expect_match(typ, paste0("\n    ([LL], [", minus, "0.61],),"), fixed = TRUE)
   cells <- c(
     .pt_typst_lines(typ, "cell content after", "footer after"),
     .pt_typst_lines(typ, "tinytable-coldata = (", "#context layout(")

@@ -15,14 +15,16 @@
   # A column spanner (`group_tt(j = )`) is merged across its columns by
   # styles tinytable registers itself, which the appearance wipe below
   # took with it. HTML and Typst build the merged cell structurally and
-  # lost nothing; LaTeX merges only through the `colspan` style, so every
-  # spicy spanner ("95% CI" over LL / UL, a group over its n and %) sat
-  # over its first column alone. Those styles are kept, for LaTeX only.
+  # lost nothing; LaTeX and Word merge only through the `colspan` style, so
+  # every spicy spanner ("95% CI" over LL / UL, a group over its n and %)
+  # sat over its first column alone. Those styles are kept, for these two.
   spans <- Filter(
     function(e) isTRUE(attr(e, "tt_group_j")) && !is.null(e[["colspan"]]),
     x@lazy_style
   )
-  x@lazy_style <- lapply(spans, function(e) structure(e, output = "latex"))
+  x@lazy_style <- lapply(spans, function(e) {
+    structure(e, output = c("latex", "docx"))
+  })
   # The lead-in of the note: decided by the style in force in THIS call,
   # where the note was built (`.note_lead_keys()`, R/i18n.R), and handed
   # to the preparation and finalizing steps below, which run when the
@@ -34,12 +36,13 @@
   # note (`.apply_minus_sign()`), for the outputs each step names.
   sign <- .style_minus_sign()
   minus <- function(n) .apply_minus_sign(n, sign, "note", decimal_mark)
-  # The two preparation steps spicy registers itself: the note of the
-  # markdown output, set before tinytable lays it out
-  # (`.spicy_tt_note_markdown()`), and the fit of a LaTeX table to the
-  # text block (`.spicy_tt_latex_fit`).
+  # The preparation steps spicy registers itself: the note of the markdown
+  # output and that of the Word output, set before tinytable lays them out
+  # (`.spicy_tt_note_markdown()`, `.spicy_tt_note_docx()`), and the fit of a
+  # LaTeX table to the text block (`.spicy_tt_latex_fit`).
   x@lazy_prepare <- list(
     .spicy_tt_note_markdown(lead, minus),
+    .spicy_tt_note_docx(lead, minus),
     .spicy_tt_latex_fit
   )
   if (identical(sign, "typographic")) {
@@ -80,8 +83,13 @@
     if (identical(tbl@output, "typst")) {
       s <- sub("\\s*column-gutter: 5pt,", "", tbl@table_string)
       groups <- tryCatch(tbl@group_data_j, error = function(e) NULL)
-      spans <- .spicy_tt_colspan_cells(tbl@style)
-      s <- .spicy_tt_typst_layout(s, groups, spans, stub)
+      s <- .spicy_tt_typst_cells(
+        s,
+        tbl@names,
+        tbl@data_body,
+        .spicy_tt_colspan_cells(tbl@style)
+      )
+      s <- .spicy_tt_typst_layout(s, groups, stub)
       tbl@table_string <- .spicy_tt_note_typst(s, notes, lead, minus, scale)
     } else if (identical(tbl@output, "html")) {
       tbl@table_string <- .spicy_tt_html_frame(
@@ -96,6 +104,17 @@
         minus,
         scale
       )
+    } else if (identical(tbl@output, "docx")) {
+      s <- .spicy_tt_note_docx_size(tbl@table_string, scale)
+      if (length(tbl@width) == 0L) {
+        s <- .spicy_tt_docx_grid(
+          s,
+          tbl@names,
+          tbl@data_body,
+          .spicy_tt_colspan_cells(tbl@style)
+        )
+      }
+      tbl@table_string <- s
     }
     tbl
   })
@@ -120,9 +139,9 @@
 #   (`.spicy_tt_typst_indent_rule()`), so the empty cells of the measure
 #   weigh nothing.
 # * A cell that spans columns (the label of a group row) is left out of
-#   the measure (`.spicy_tt_typst_colspans()`), and each column-group
-#   label is measured over the columns it spans, which are widened until
-#   it fits (`.spicy_tt_typst_spans()`).
+#   the measure (`.spicy_tt_typst_cells()`), and each column-group label
+#   is measured over the columns it spans, which are widened until it
+#   fits (`.spicy_tt_typst_spans()`).
 # * A table wider than the space shrinks by the role of its columns, the
 #   labels first and by whole lines. Past the floors, the header rows are
 #   hyphenated and no column of numbers goes under the width of its
@@ -137,9 +156,8 @@
 # Each is a substitution on a line of tinytable's template; on another
 # template it matches nothing and the table is left as it came. `stub`
 # is the number of label columns that open the table.
-.spicy_tt_typst_layout <- function(s, groups = NULL, spans = NULL, stub = 1L) {
+.spicy_tt_typst_layout <- function(s, groups = NULL, stub = 1L) {
   s <- .spicy_tt_typst_indent_rule(s)
-  s <- .spicy_tt_typst_colspans(s, spans)
   s <- .spicy_tt_typst_measure(s, groups)
   s <- .spicy_tt_typst_spans(s, groups)
   s <- .spicy_tt_typst_shrink(s, stub)
@@ -164,6 +182,53 @@
   "    let tinytable-total = ",
   "calc.min(tinytable-naturals.sum(), size.width)"
 )
+
+# The cells tinytable measures its columns on (`tinytable-coldata`, one
+# array of cells per column), written again from the cells of the built
+# table: its column names `names`, then its `body`, both as Typst prints
+# them. The measure places each cell at its row, where the `show
+# table.cell` rule finds its style, so every cell has to be there, and
+# bare. tinytable 0.20.0 leaves out the cells that span columns and those
+# they cover, which moves the cells under them up a row, pads the indented
+# ones itself, and widens the columns under a cell wider than them. A cell
+# that spans columns (`cells`, `.spicy_tt_colspan_cells()`) is the label
+# of a group row, a section head, which never sizes the columns
+# (`.spicy_tt_span_label()`): longer than the columns it spans, it wraps
+# inside them. It is empty here and weighs nothing; the cells it covers
+# are blank in a spicy table. What tinytable writes between its cells and
+# the line of the total width goes, so the source is the same with every
+# version.
+.spicy_tt_typst_cells <- function(s, names, body, cells = NULL) {
+  open <- "  #let tinytable-coldata = ("
+  from <- regexpr(open, s, fixed = TRUE)
+  to <- regexpr(.spicy_tt_typst_total, s, fixed = TRUE)
+  if (
+    from < 0L ||
+      to < from ||
+      !grepl(.spicy_tt_typst_naturals, s, fixed = TRUE)
+  ) {
+    return(s)
+  }
+  grid <- rbind(names, as.matrix(body))
+  grid[] <- paste0("[", grid, "]")
+  if (is.data.frame(cells)) {
+    grid[cbind(cells$i + 1L, cells$j)] <- "[]"
+  }
+  code <- c(
+    open,
+    sprintf("    (%s,),", apply(grid, 2L, paste, collapse = ", ")),
+    "  )",
+    "",
+    "  #context layout(size => {",
+    .spicy_tt_typst_naturals,
+    ""
+  )
+  paste0(
+    substr(s, 1L, from - 1L),
+    paste(code, collapse = "\n"),
+    substring(s, to)
+  )
+}
 
 # tinytable's `show table.cell` rule pads a cell with an `indent` style
 # even when it is empty. The measure places each column in a table whose
@@ -566,44 +631,6 @@
   format(round(0.9 * scale, 4), scientific = FALSE)
 }
 
-# The cells of `tinytable-coldata` that span columns, out of the measure
-# of the natural widths. tinytable measures such a cell as an entry of
-# its first column: the label of a group row, which spans the columns
-# of the groups (`.spicy_tt_span_label()`), kept the first column as
-# wide as itself. A group label is a section head, which never sizes
-# the columns: longer than the columns it spans, it wraps inside them.
-# `cells` are those of the built table's styles
-# (`.spicy_tt_colspan_cells()`), each found by its position: its column,
-# and its body row, the row counted from the column names that open each
-# column of the measure. Emptied, it weighs nothing. The cells it covers
-# stay in the measure: blank in a spicy table, which spans no other row.
-.spicy_tt_typst_colspans <- function(s, cells) {
-  anchor <- "    let tinytable-naturals = tinytable-coldata.map("
-  if (
-    !is.data.frame(cells) ||
-      nrow(cells) == 0L ||
-      !grepl(anchor, s, fixed = TRUE)
-  ) {
-    return(s)
-  }
-  at <- sprintf("(%d, %d)", as.integer(cells$j) - 1L, as.integer(cells$i))
-  code <- c(
-    "    // spicy: a cell that spans columns is measured with none of them",
-    paste0(
-      "    let tinytable-coldata = tinytable-coldata.enumerate().map(",
-      "((spicy_x, spicy_col)) => spicy_col.enumerate().map(",
-      "((spicy_k, spicy_cell)) => {"
-    ),
-    sprintf(
-      "      if (spicy_x, spicy_k) in (%s,) { [] } else { spicy_cell }",
-      paste(at, collapse = ", ")
-    ),
-    "    }))",
-    ""
-  )
-  sub(anchor, paste0(paste(code, collapse = "\n"), anchor), s, fixed = TRUE)
-}
-
 # The body cells of a built tinytable that span columns, from its
 # styles (`style_tt(colspan = )`, its `style` slot when it is
 # finalized): their body row `i` and their first column `j`. `NULL`
@@ -665,9 +692,9 @@
 # the stub and the columns of the groups (their counts, percentages and
 # intervals). A row whose cells under the label are not all blank -- a
 # variable with no data, whose row carries the mark of each group --
-# keeps its cells. The span is set for Typst only, the other outputs
+# keeps its cells. The span is set for Typst and Word, the other outputs
 # keep their cells, and the natural widths Typst measures leave the
-# label out (`.spicy_tt_typst_colspans()`). The spanning cell carries no
+# label out (`.spicy_tt_typst_cells()`). The spanning cell carries no
 # indent; the level rows keep theirs (`.spicy_tt_level_indent()`).
 .spicy_tt_span_label <- function(x, rows, k) {
   if (length(rows) == 0L || k < 2L) {
@@ -680,13 +707,33 @@
   if (length(rows) == 0L) {
     return(x)
   }
-  # Typst only, tagged as `.spicy_tt_bare()` tags the LaTeX spans: every
-  # tinytable this package runs on honors the tag, while the `output`
-  # argument of `style_tt()` dates from tinytable 0.17.0.
   x <- tinytable::style_tt(x, i = rows, j = 1, colspan = k)
-  last <- length(x@lazy_style)
-  attr(x@lazy_style[[last]], "output") <- "typst"
+  .spicy_tt_only(x, c("typst", "docx"))
+}
+
+# Keep the last `style_tt()` of `x` for the formats `output`, tagged as
+# `.spicy_tt_bare()` tags the column spanners. Not through the `output`
+# argument of `style_tt()`, which refuses "docx" before tinytable 0.20.0,
+# the first version to write a Word table itself: every version honors
+# the tag, and a format it does not know is never asked for.
+.spicy_tt_only <- function(x, output) {
+  attr(x@lazy_style[[length(x@lazy_style)]], "output") <- output
   x
+}
+
+# The cell at (`row`, first of `cols`) merged over the columns `cols` and
+# centered, in every output but the markdown grid, whose writer breaks
+# the borders of a row of two merged cells (tinytable 0.19.0): there it
+# stays in its column.
+.spicy_tt_merge <- function(x, row, cols) {
+  x <- tinytable::style_tt(
+    x,
+    i = row,
+    j = cols[[1L]],
+    colspan = length(cols),
+    align = "c"
+  )
+  .spicy_tt_only(x, c("html", "latex", "typst", "docx"))
 }
 
 # The minus sign (U+2212) for the hyphen-minus of a negative number, in
@@ -787,8 +834,8 @@
   })
 }
 
-# TRUE inside a knit to Word: tinytable writes its markdown grid there,
-# which pandoc turns into a Word table, a printed table.
+# TRUE inside a knit to Word: before 0.20.0, tinytable writes its markdown
+# grid there, which pandoc turns into a Word table, a printed table.
 .spicy_knit_docx <- function() {
   isTRUE(getOption("knitr.in.progress")) &&
     requireNamespace("knitr", quietly = TRUE) &&
@@ -813,7 +860,7 @@
 # The preparation step that sets the minus sign in the cells tinytable
 # is about to write (`.spicy_minus_sign()`), after the `stub` label
 # columns: the labels keep the text the user typed, as the headers do.
-# Typst, LaTeX and HTML; markdown only inside a knit to Word
+# Typst, LaTeX, HTML and Word; markdown only inside a knit to Word
 # (`.spicy_knit_docx()`), the markdown printed or saved as text keeping
 # the hyphen. The cells come escaped: the Typst hyphen is `\-`, LaTeX
 # and HTML leave it as it is. So the table and the natural widths Typst
@@ -838,7 +885,7 @@
       }
       tbl
     },
-    output = c("typst", "latex", "html", "markdown")
+    output = c("typst", "latex", "html", "docx", "markdown")
   )
 }
 
@@ -1068,8 +1115,9 @@
 }
 
 # Markdown: tinytable wraps the note into the last rows of its grid table
-# (the console print of a tinytable, and the table of a Quarto or R
-# Markdown Word document, which pandoc reads as markdown). A grid cell
+# (the console print of a tinytable, and before 0.20.0 the table of a
+# Quarto or R Markdown Word document, which pandoc reads as markdown). A
+# grid cell
 # holds no line break: the newline of a note of several lines was written
 # into the grid as it was, broke the row that closes it, and pandoc left
 # the note out of the Word document. So each line of the note
@@ -1122,6 +1170,108 @@
     },
     output = "markdown"
   )
+}
+
+# The note of a Word table (tinytable 0.20.0 and later, which writes the
+# table itself; before, a knit to Word reads the markdown grid). tinytable
+# reads the note as text with its `$...$` as math; it goes in marked as
+# tinytable marks the text of an escaped cell, between \016 and \017, and
+# prints as typed. The lead-in is set in italics and the raw segments
+# (`I()`) are read as markdown, both between \005 and \006, the marks of
+# `format_tt(markdown = TRUE)`. Each line is a paragraph of its own, as in
+# the markdown grid (`.spicy_split_note_lines()`). These marks are control
+# characters, which tinytable removes from the text it writes. They are
+# internal to it: were they to change, the lead-in would print its
+# asterisks, which test-tinytable_word.R checks.
+.spicy_tt_note_docx <- function(lead, minus = identity) {
+  structure(
+    function(tbl) {
+      tbl@notes <- .spicy_map_notes(
+        .spicy_split_note_lines(tbl@notes),
+        function(n) {
+          n <- .note_markup(
+            minus(n),
+            function(s) paste0("\016", s, "\017"),
+            function(p) paste0("\005*", p, "*\006"),
+            lead,
+            keep = TRUE
+          )
+          n <- gsub(.NOTE_RAW_OPEN, "\005", n, fixed = TRUE)
+          gsub(.NOTE_RAW_CLOSE, "\006", n, fixed = TRUE)
+        }
+      )
+      tbl
+    },
+    output = "docx"
+  )
+}
+
+# The size of the note of a Word table, 0.9 of the body as in the other
+# outputs: the paragraphs after the table, each run given the size in half
+# points, on the 11pt tinytable takes for one em. A note styled itself
+# (`style_tt(i = "notes", fontsize = )`) has a size already and keeps it.
+.spicy_tt_note_docx_size <- function(s, scale = 1) {
+  end <- max(gregexpr("</w:tbl>", s, fixed = TRUE)[[1L]])
+  if (end < 0L || !isTRUE(.spicy_note_style()$resize)) {
+    return(s)
+  }
+  note <- substring(s, end)
+  if (grepl("<w:sz ", note, fixed = TRUE)) {
+    return(s)
+  }
+  size <- sprintf("<w:sz w:val=\"%d\"/>", max(2, round(2 * 11 * 0.9 * scale)))
+  note <- gsub("<w:r><w:t", "<w:r><w:rPr></w:rPr><w:t", note, fixed = TRUE)
+  # In the order of the schema: the size after the slant, before an
+  # underline and a superscript.
+  note <- gsub(
+    "(<w:rPr>(?:(?!<w:u |<w:vertAlign|</w:rPr>).)*)",
+    paste0("\\1", size),
+    note,
+    perl = TRUE
+  )
+  paste0(substr(s, 1L, end - 1L), note)
+}
+
+# The grid of a Word table with no width set. Word fits the columns to
+# their text, except in a table inside another, where it keeps the widths
+# of the grid: Quarto sets a table with a label and a caption so, and
+# tinytable gives every column the same width there, under which
+# "Variable" broke. The same total, 6.5 inches in twentieths of a point,
+# is shared by the text of the columns: each has its longest word, a
+# number being one, and the texts longer than that take the rest, or
+# every column grows in proportion when all fit. A character counts for
+# 6.5pt (a digit takes 6.1pt in 12pt Calibri), a cell for its two margins
+# of 5.4pt, the labels for one indent more. The cells that span columns
+# (`cells`) are left out.
+.spicy_tt_docx_grid <- function(s, names, body, cells = NULL) {
+  text <- rbind(names, as.matrix(body))
+  if (is.data.frame(cells)) {
+    text[cbind(cells$i + 1L, cells$j)] <- ""
+  }
+  text[] <- gsub("[\001-\037]", "", text)
+  indent <- 220 * (seq_len(ncol(text)) == 1L)
+  size <- function(x) 216 + indent + 130 * apply(x, 2L, max)
+  word <- vapply(
+    strsplit(text, " ", fixed = TRUE),
+    function(w) max(nchar(w), 0L),
+    integer(1)
+  )
+  least <- size(array(word, dim(text)))
+  width <- size(array(nchar(text), dim(text)))
+  room <- 9360 - sum(least)
+  if (sum(width) > 9360 && room > 0) {
+    width <- least + room * (width - least) / sum(width - least)
+  } else {
+    width <- if (room > 0) width else least
+    width <- width * 9360 / sum(width)
+  }
+  at <- gregexpr("<w:gridCol w:w=\"[0-9]+\"/>", s)
+  if (length(at[[1L]]) == length(width)) {
+    regmatches(s, at) <- list(
+      sprintf("<w:gridCol w:w=\"%d\"/>", as.integer(round(width)))
+    )
+  }
+  s
 }
 
 # The indented cells of a markdown grid in a document. tinytable writes
@@ -1348,18 +1498,17 @@
 # than the text at a 992px window. The frame scrolls and keeps to the
 # width of its parent. In a reveal.js slide, the table took the 40px of
 # the slide's text: it takes the 16px of a gt table. `id` is the id of
-# the tinytable (`tbl@id`).
+# the tinytable (`tbl@id`). The rule is a style element of its own:
+# tinytable 0.20.0 dropped the comment that marked the place in its sheet.
 .spicy_tt_html_frame <- function(s, id) {
-  s <- sub(
-    "<div class=\"container\">",
-    "<div class=\"container\" style=\"overflow-x: auto; max-width: 100%;\">",
-    s,
-    fixed = TRUE
-  )
-  mark <- "/* tinytable css entries after */"
   sub(
-    mark,
-    paste0(mark, "\n    .reveal #tinytable_", id, " { font-size: 16px; }"),
+    "<div class=\"container\">",
+    paste0(
+      "<style>.reveal #tinytable_",
+      id,
+      " { font-size: 16px; }</style>\n    ",
+      "<div class=\"container\" style=\"overflow-x: auto; max-width: 100%;\">"
+    ),
     s,
     fixed = TRUE
   )

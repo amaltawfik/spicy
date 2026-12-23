@@ -162,8 +162,7 @@ test_that("add_rows: the rich engines print the cells", {
   )
   expect_identical(tm@data[4L, 2L], "Yes")
   html <- tinytable::save_tt(tm, output = "html")
-  expect_match(html, "spanCell(4, 2, 1, 3)", fixed = TRUE)
-  expect_match(html, "spanCell(4, 5, 1, 3)", fixed = TRUE)
+  expect_true(all(c("4 2 3", "4 5 3") %in% tt_html_spans(html)))
 })
 
 test_that("add_rows: Excel writes text as text and numbers as numbers", {

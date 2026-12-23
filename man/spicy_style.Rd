@@ -155,7 +155,7 @@ No theme sets it.}
 \item{minus_sign}{The sign of a negative number in the outputs that are
 printed: \code{output = "flextable"} and \code{"word"} (a flextable knitted into
 Word too), \code{output = "gt"} in HTML, Word, RTF and LaTeX, the HTML, Typst
-and LaTeX of \code{output = "tinytable"} (and its markdown inside a knit to
+and LaTeX of \code{output = "tinytable"} (and its table in a knit to
 Word), and the PDF of \code{\link[=code_book]{code_book()}}, which reads the lever from
 \code{options(spicy.style)}. \code{"typographic"} (the default) sets the minus
 sign (Unicode U+2212, as wide as the plus sign) in place of the
@@ -171,10 +171,9 @@ back keep the hyphen-minus -- the data frame, the console,
 spreadsheet or a parser reads a minus sign as text, not as part of a
 number. A printed table pasted into a spreadsheet therefore gives
 text; build it with \code{minus_sign = "ascii"} for that use. No theme
-sets it. \code{tinytable::save_tt(x, "table.docx")} writes the table
-through markdown and keeps the hyphen-minus: for a Word file, use
-\code{output = "word"} (or \code{"flextable"}), or knit the table in a Word
-document.}
+sets it. Before tinytable 0.20.0, \code{tinytable::save_tt(x, "table.docx")} writes the table through markdown and keeps the
+hyphen-minus: for a Word file, use \code{output = "word"} (or
+\code{"flextable"}), or knit the table in a Word document.}
 
 \item{big_mark}{The thousands separator. \code{NULL} (the
 default) writes none: "7846". A single character groups the digits

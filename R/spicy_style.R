@@ -567,7 +567,7 @@
 #' @param minus_sign The sign of a negative number in the outputs that are
 #'   printed: `output = "flextable"` and `"word"` (a flextable knitted into
 #'   Word too), `output = "gt"` in HTML, Word, RTF and LaTeX, the HTML, Typst
-#'   and LaTeX of `output = "tinytable"` (and its markdown inside a knit to
+#'   and LaTeX of `output = "tinytable"` (and its table in a knit to
 #'   Word), and the PDF of [code_book()], which reads the lever from
 #'   `options(spicy.style)`. `"typographic"` (the default) sets the minus
 #'   sign (Unicode U+2212, as wide as the plus sign) in place of the
@@ -583,10 +583,10 @@
 #'   spreadsheet or a parser reads a minus sign as text, not as part of a
 #'   number. A printed table pasted into a spreadsheet therefore gives
 #'   text; build it with `minus_sign = "ascii"` for that use. No theme
-#'   sets it. `tinytable::save_tt(x, "table.docx")` writes the table
-#'   through markdown and keeps the hyphen-minus: for a Word file, use
-#'   `output = "word"` (or `"flextable"`), or knit the table in a Word
-#'   document.
+#'   sets it. Before tinytable 0.20.0, `tinytable::save_tt(x,
+#'   "table.docx")` writes the table through markdown and keeps the
+#'   hyphen-minus: for a Word file, use `output = "word"` (or
+#'   `"flextable"`), or knit the table in a Word document.
 #' @param big_mark The thousands separator. `NULL` (the
 #'   default) writes none: "7846". A single character groups the digits
 #'   of the integer part by three: `","` for APA ("7,846"), `"\u202f"` for

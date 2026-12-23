@@ -552,7 +552,8 @@ test_that("a file an inner table writes is written once, with its own note", {
   expect_identical(user$keep$n, 2L)
   html <- paste(readLines(user$ht, warn = FALSE), collapse = " ")
   expect_match(html, "Adjusted for 2 tests (Holm method).", fixed = TRUE)
-  expect_no_match(html, "across", fixed = TRUE)
+  # In the text of the table: the script of its page has the word too.
+  expect_no_match(sub(".*<table", "", html), "across", fixed = TRUE)
 })
 
 test_that("every table function sets its level first", {

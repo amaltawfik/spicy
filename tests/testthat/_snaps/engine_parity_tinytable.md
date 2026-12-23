@@ -51,22 +51,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [x], [non], [oui]),
-          ([n], [], [10], [10]),
-          ([%], [], [50,0], [50,0]),
-          ([n], [], [13], [#hide[1];7]),
-          ([%], [], [65,0], [35,0]),
-          ([n], [], [23], [17]),
-          ([%], [], [57,5], [42,5]),
-          ([p], [0,337], [], []),
-          ([φ], [0,15], [], []),
+          ([Variable], [], [non], [oui],),
+          ([n], [], [10], [10],),
+          ([%], [], [50,0], [50,0],),
+          ([n], [], [13], [#hide[1];7],),
+          ([%], [], [65,0], [35,0],),
+          ([n], [], [23], [17],),
+          ([%], [], [57,5], [42,5],),
+          ([p], [0,337], [], [],),
+          ([φ], [0,15], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -314,14 +310,14 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [y]),
-          ([A], [53,46]),
-          ([B], [48,80]),
-          ([C], [44,73]),
-          ([p], [0,216]),
-          ([R²], [0,11]),
-          ([ω²], [0,04]),
-          ([n], [30]),
+          ([Variable], [y],),
+          ([A], [53,46],),
+          ([B], [48,80],),
+          ([C], [44,73],),
+          ([p], [0,216],),
+          ([R²], [0,11],),
+          ([ω²], [0,04],),
+          ([n], [30],),
         )
       
         #context layout(size => {
@@ -570,22 +566,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [parents], [At least one parent holds a university degree], [None]),
-          ([n], [], [14], [#hide[1];6]),
-          ([%], [], [70.0], [30.0]),
-          ([n], [], [10], [10]),
-          ([%], [], [50.0], [50.0]),
-          ([n], [], [24], [16]),
-          ([%], [], [60.0], [40.0]),
-          ([p], [.197], [], []),
-          ([φ], [.20], [], []),
+          ([Variable], [], [At least one parent holds a university degree], [None],),
+          ([n], [], [14], [#hide[1];6],),
+          ([%], [], [70.0], [30.0],),
+          ([n], [], [10], [10],),
+          ([%], [], [50.0], [50.0],),
+          ([n], [], [24], [16],),
+          ([%], [], [60.0], [40.0],),
+          ([p], [.197], [], [],),
+          ([φ], [.20], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -834,22 +826,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [Parents holding a university degree], [At least one], [None]),
-          ([n], [], [14], [#hide[1];6]),
-          ([%], [], [70.0], [30.0]),
-          ([n], [], [10], [10]),
-          ([%], [], [50.0], [50.0]),
-          ([n], [], [24], [16]),
-          ([%], [], [60.0], [40.0]),
-          ([p], [.197], [], []),
-          ([φ], [.20], [], []),
+          ([Variable], [], [At least one], [None],),
+          ([n], [], [14], [#hide[1];6],),
+          ([%], [], [70.0], [30.0],),
+          ([n], [], [10], [10],),
+          ([%], [], [50.0], [50.0],),
+          ([n], [], [24], [16],),
+          ([%], [], [60.0], [40.0],),
+          ([p], [.197], [], [],),
+          ([φ], [.20], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -1097,11 +1085,11 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [y]),
-          ([A], [55.40]),
-          ([B], [48.30]),
-          ([Δ], [−7.10]),
-          ([p], [.237]),
+          ([Variable], [y],),
+          ([A], [55.40],),
+          ([B], [48.30],),
+          ([Δ], [−7.10],),
+          ([p], [.237],),
         )
       
         #context layout(size => {
@@ -1349,15 +1337,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [Well\-being score (WHO\-5 index)], [Perceived stress, PSS\-10 score]),
-          ([Never smoker], [58.05], [19.38]),
-          ([Current smoker], [65.96], [16.13]),
-          ([Δ], [#hide[−];7.91], [−3.26]),
-          ([LL], [#hide[−];2.38], [−5.45]),
-          ([UL], [13.44], [−1.06]),
-          ([p], [.006], [.004]),
-          ([R²], [0.09], [0.10]),
-          ([n], [80], [80]),
+          ([Variable], [Well\-being score (WHO\-5 index)], [Perceived stress, PSS\-10 score],),
+          ([Never smoker], [58.05], [19.38],),
+          ([Current smoker], [65.96], [16.13],),
+          ([Δ], [#hide[−];7.91], [−3.26],),
+          ([LL], [#hide[−];2.38], [−5.45],),
+          ([UL], [13.44], [−1.06],),
+          ([p], [.006], [.004],),
+          ([R²], [0.09], [0.10],),
+          ([n], [80], [80],),
         )
       
         #context layout(size => {
@@ -1608,22 +1596,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [x], [hi], [lo], [mid]),
-          ([n], [], [6], [8], [6]),
-          ([%], [], [30.0], [40.0], [30.0]),
-          ([n], [], [8], [3], [9]),
-          ([%], [], [40.0], [15.0], [45.0]),
-          ([n], [], [14], [11], [15]),
-          ([%], [], [35.0], [27.5], [37.5]),
-          ([p], [.206], [], [], []),
-          ([V], [.28], [], [], []),
+          ([Variable], [], [hi], [lo], [mid],),
+          ([n], [], [6], [8], [6],),
+          ([%], [], [30.0], [40.0], [30.0],),
+          ([n], [], [8], [3], [9],),
+          ([%], [], [40.0], [15.0], [45.0],),
+          ([n], [], [14], [11], [15],),
+          ([%], [], [35.0], [27.5], [37.5],),
+          ([p], [.206], [], [], [],),
+          ([V], [.28], [], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -1872,20 +1856,16 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [x], [no], [yes], [(Missing)], [Total]),
-          ([n], [], [#hide[1];6], [#hide[1];8], [#hide[1];1], [15]),
-          ([%], [], [#hide[1];42.9], [#hide[1];57.1], [], [100.0]),
-          ([n], [], [#hide[1];5], [#hide[1];8], [#hide[1];2], [15]),
-          ([%], [], [#hide[1];38.5], [#hide[1];61.5], [], [100.0]),
-          ([n], [], [11], [16], [#hide[1];3], [30]),
-          ([%], [], [#hide[1];40.7], [#hide[1];59.3], [], [100.0]),
+          ([Variable], [], [no], [yes], [(Missing)], [Total],),
+          ([n], [], [#hide[1];6], [#hide[1];8], [#hide[1];1], [15],),
+          ([%], [], [#hide[1];42.9], [#hide[1];57.1], [], [100.0],),
+          ([n], [], [#hide[1];5], [#hide[1];8], [#hide[1];2], [15],),
+          ([%], [], [#hide[1];38.5], [#hide[1];61.5], [], [100.0],),
+          ([n], [], [11], [16], [#hide[1];3], [30],),
+          ([%], [], [#hide[1];40.7], [#hide[1];59.3], [], [100.0],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -2136,12 +2116,12 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [y], []),
-          ([Group], [A], [B]),
-          ([M], [55.00], [44.58]),
-          ([SD], [8.73], [8.47]),
-          ([n], [12], [12]),
-          ([p], [.007], []),
+          ([Variable], [y], [],),
+          ([Group], [A], [B],),
+          ([M], [55.00], [44.58],),
+          ([SD], [8.73], [8.47],),
+          ([n], [12], [12],),
+          ([p], [.007], [],),
         )
       
         #context layout(size => {
@@ -2362,11 +2342,11 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [y], []),
-          ([Group], [A], [B]),
-          ([M], [56.00], [48.22]),
-          ([SD], [#hide[1];9.25], [17.30]),
-          ([n], [6], [9]),
+          ([Variable], [y], [],),
+          ([Group], [A], [B],),
+          ([M], [56.00], [48.22],),
+          ([SD], [#hide[1];9.25], [17.30],),
+          ([n], [6], [9],),
         )
       
         #context layout(size => {
@@ -2586,11 +2566,11 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [y], [], []),
-          ([Group], [A], [B], [(Missing)]),
-          ([M], [55.33], [48.22], [52.50]),
-          ([SD], [#hide[1];8.92], [17.30], [#hide[1];4.95]),
-          ([n], [9], [9], [2]),
+          ([Variable], [y], [], [],),
+          ([Group], [A], [B], [(Missing)],),
+          ([M], [55.33], [48.22], [52.50],),
+          ([SD], [#hide[1];8.92], [17.30], [#hide[1];4.95],),
+          ([n], [9], [9], [2],),
         )
       
         #context layout(size => {
@@ -2813,12 +2793,12 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [(Intercept)], [x], [g:], [a (ref.)], [b], [n], [R²], [Adj. R²]),
-          ([B], [−0.29#hide[\*\*\*];], [#hide[−];0.71\*\*\*], [], [#hide[−];–#hide[.29\*\*\*];], [#hide[−];0.34#hide[\*\*\*];], [50#hide[.29\*\*\*];], [#hide[−];0.29#hide[\*\*\*];], [#hide[−];0.26#hide[\*\*\*];]),
-          ([SE], [0.22], [0.17], [], [–#hide[.10];], [0.30], [], [], []),
-          ([LL], [−0.72], [#hide[−];0.38], [], [#hide[−];–#hide[.22];], [−0.25], [], [], []),
-          ([UL], [0.15], [1.04], [], [–#hide[.04];], [0.94], [], [], []),
-          ([p], [#hide[\<];.190], [\<.001], [], [–#hide[.000];], [#hide[\<];.254], [], [], []),
+          ([Variable], [(Intercept)], [x], [g:], [a (ref.)], [b], [n], [R²], [Adj. R²],),
+          ([B], [−0.29#hide[\*\*\*];], [#hide[−];0.71\*\*\*], [], [#hide[−];–#hide[.29\*\*\*];], [#hide[−];0.34#hide[\*\*\*];], [50#hide[.29\*\*\*];], [#hide[−];0.29#hide[\*\*\*];], [#hide[−];0.26#hide[\*\*\*];],),
+          ([SE], [0.22], [0.17], [], [–#hide[.10];], [0.30], [], [], [],),
+          ([LL], [−0.72], [#hide[−];0.38], [], [#hide[−];–#hide[.22];], [−0.25], [], [], [],),
+          ([UL], [0.15], [1.04], [], [–#hide[.04];], [0.94], [], [], [],),
+          ([p], [#hide[\<];.190], [\<.001], [], [–#hide[.000];], [#hide[\<];.254], [], [], [],),
         )
       
         #context layout(size => {
@@ -3078,11 +3058,11 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [Body mass index computed from self\-reported height and weight], []),
-          ([Group], [Female], [Male]),
-          ([M], [26.15], [25.19]),
-          ([SD], [4.12], [2.60]),
-          ([n], [8], [9]),
+          ([Variable], [Body mass index computed from self\-reported height and weight], [],),
+          ([Group], [Female], [Male],),
+          ([M], [26.15], [25.19],),
+          ([SD], [4.12], [2.60],),
+          ([n], [8], [9],),
         )
       
         #context layout(size => {
@@ -3303,16 +3283,16 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [x], [], [y], []),
-          ([Group], [A], [B], [A], [B]),
-          ([M], [170#hide[.06];], [174#hide[.06];], [#hide[1];23.06], [#hide[1];22.28]),
-          ([SD], [5#hide[.43];], [8#hide[.43];], [2.53], [2.48]),
-          ([Min], [160#hide[.56];], [162#hide[.56];], [#hide[1];19.56], [#hide[1];18.97]),
-          ([Max], [178#hide[.72];], [184#hide[.72];], [#hide[1];26.92], [#hide[1];26.73]),
-          ([LL], [166#hide[.21];], [169#hide[.21];], [#hide[1];21.24], [#hide[1];20.51]),
-          ([UL], [174#hide[.05];], [180#hide[.05];], [#hide[1];24.87], [#hide[1];24.05]),
-          ([n], [10], [10], [10], [10]),
-          ([p], [.116], [], [.496], []),
+          ([Variable], [x], [], [y], [],),
+          ([Group], [A], [B], [A], [B],),
+          ([M], [170#hide[.06];], [174#hide[.06];], [#hide[1];23.06], [#hide[1];22.28],),
+          ([SD], [5#hide[.43];], [8#hide[.43];], [2.53], [2.48],),
+          ([Min], [160#hide[.56];], [162#hide[.56];], [#hide[1];19.56], [#hide[1];18.97],),
+          ([Max], [178#hide[.72];], [184#hide[.72];], [#hide[1];26.92], [#hide[1];26.73],),
+          ([LL], [166#hide[.21];], [169#hide[.21];], [#hide[1];21.24], [#hide[1];20.51],),
+          ([UL], [174#hide[.05];], [180#hide[.05];], [#hide[1];24.87], [#hide[1];24.05],),
+          ([n], [10], [10], [10], [10],),
+          ([p], [.116], [], [.496], [],),
         )
       
         #context layout(size => {
@@ -3564,15 +3544,15 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [y]),
-          ([A], [4.83]),
-          ([B], [4.75]),
-          ([Δ], [−0.08]),
-          ([LL], [−0.61]),
-          ([UL], [0.46]),
-          ([p], [.766]),
-          ([R²], [0.00]),
-          ([n], [40]),
+          ([Variable], [y],),
+          ([A], [4.83],),
+          ([B], [4.75],),
+          ([Δ], [−0.08],),
+          ([LL], [−0.61],),
+          ([UL], [0.46],),
+          ([p], [.766],),
+          ([R²], [0.00],),
+          ([n], [40],),
         )
       
         #context layout(size => {

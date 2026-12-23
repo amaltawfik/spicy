@@ -51,13 +51,13 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [Organiser la conciliation entre travail, études et vie privée], [Acquérir des méthodes de travail et d'apprentissage], [Se préparer à endosser le rôle d'étudiant·e], [Connaître HESAV, son fonctionnement et ses ressources], [Développer un regard critique sur sa propre pratique], [Se familiariser avec les savoirs théoriques infirmiers], [Améliorer l'expression écrite et la prise de parole], [Chercher de la documentation et citer ses sources], [Clarifier son projet professionnel et sa motivation]),
-          ([À renforcer], [57], [48], [43], [43], [43], [39], [35], [26], [17]),
-          ([À maintenir tel quel], [35], [43], [43], [35], [52], [48], [52], [65], [70]),
-          ([À réduire], [0], [4], [0], [9], [0], [4], [9], [4], [9]),
-          ([À retirer], [0], [0], [0], [0], [0], [0], [0], [0], [0]),
-          ([Pas d'avis], [#hide[1];9], [#hide[1];4], [13], [13], [#hide[1];4], [#hide[1];9], [#hide[1];4], [#hide[1];4], [#hide[1];4]),
-          ([n], [23], [23], [23], [23], [23], [23], [23], [23], [23]),
+          ([Variable], [Organiser la conciliation entre travail, études et vie privée], [Acquérir des méthodes de travail et d'apprentissage], [Se préparer à endosser le rôle d'étudiant·e], [Connaître HESAV, son fonctionnement et ses ressources], [Développer un regard critique sur sa propre pratique], [Se familiariser avec les savoirs théoriques infirmiers], [Améliorer l'expression écrite et la prise de parole], [Chercher de la documentation et citer ses sources], [Clarifier son projet professionnel et sa motivation],),
+          ([À renforcer], [57], [48], [43], [43], [43], [39], [35], [26], [17],),
+          ([À maintenir tel quel], [35], [43], [43], [35], [52], [48], [52], [65], [70],),
+          ([À réduire], [0], [4], [0], [9], [0], [4], [9], [4], [9],),
+          ([À retirer], [0], [0], [0], [0], [0], [0], [0], [0], [0],),
+          ([Pas d'avis], [#hide[1];9], [#hide[1];4], [13], [13], [#hide[1];4], [#hide[1];9], [#hide[1];4], [#hide[1];4], [#hide[1];4],),
+          ([n], [23], [23], [23], [23], [23], [23], [23], [23], [23],),
         )
       
         #context layout(size => {
@@ -286,13 +286,13 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [Organiser la conciliation entre travail, études et vie privée], [Acquérir des méthodes de travail et d'apprentissage], [Se préparer à endosser le rôle d'étudiant·e], [Connaître HESAV, son fonctionnement et ses ressources], [Développer un regard critique sur sa propre pratique], [Se familiariser avec les savoirs théoriques infirmiers], [Améliorer l'expression écrite et la prise de parole], [Chercher de la documentation et citer ses sources], [Clarifier son projet professionnel et sa motivation]),
-          ([À renforcer], [57], [48], [43], [43], [43], [39], [35], [26], [17]),
-          ([À maintenir tel quel], [35], [43], [43], [35], [52], [48], [52], [65], [70]),
-          ([À réduire], [0], [4], [0], [9], [0], [4], [9], [4], [9]),
-          ([À retirer], [0], [0], [0], [0], [0], [0], [0], [0], [0]),
-          ([Pas d'avis], [#hide[1];9], [#hide[1];4], [13], [13], [#hide[1];4], [#hide[1];9], [#hide[1];4], [#hide[1];4], [#hide[1];4]),
-          ([n], [23], [23], [23], [23], [23], [23], [23], [23], [23]),
+          ([Variable], [Organiser la conciliation entre travail, études et vie privée], [Acquérir des méthodes de travail et d'apprentissage], [Se préparer à endosser le rôle d'étudiant·e], [Connaître HESAV, son fonctionnement et ses ressources], [Développer un regard critique sur sa propre pratique], [Se familiariser avec les savoirs théoriques infirmiers], [Améliorer l'expression écrite et la prise de parole], [Chercher de la documentation et citer ses sources], [Clarifier son projet professionnel et sa motivation],),
+          ([À renforcer], [57], [48], [43], [43], [43], [39], [35], [26], [17],),
+          ([À maintenir tel quel], [35], [43], [43], [35], [52], [48], [52], [65], [70],),
+          ([À réduire], [0], [4], [0], [9], [0], [4], [9], [4], [9],),
+          ([À retirer], [0], [0], [0], [0], [0], [0], [0], [0], [0],),
+          ([Pas d'avis], [#hide[1];9], [#hide[1];4], [13], [13], [#hide[1];4], [#hide[1];9], [#hide[1];4], [#hide[1];4], [#hide[1];4],),
+          ([n], [23], [23], [23], [23], [23], [23], [23], [23], [23],),
         )
       
         #context layout(size => {
@@ -521,22 +521,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [smoking], [No], [Yes], [(Missing)], [education], [Lower secondary], [Upper secondary], [Tertiary]),
-          ([n], [], [475], [131], [#hide[1];14], [], [134], [290], [196]),
-          ([%], [], [78.4], [21.6], [], [], [21.6], [46.8], [31.6]),
-          ([n], [], [451], [118], [#hide[1];11], [], [127], [249], [204]),
-          ([%], [], [79.3], [20.7], [], [], [21.9], [42.9], [35.2]),
-          ([n], [], [926], [249], [#hide[2];25], [], [261], [539], [400]),
-          ([%], [], [78.8], [21.2], [], [], [21.8], [44.9], [33.3]),
-          ([p], [.713], [], [], [], [.344], [], [], []),
-          ([Effect size], [.01], [], [], [], [.04], [], [], []),
+          ([Variable], [], [No], [Yes], [(Missing)], [], [Lower secondary], [Upper secondary], [Tertiary],),
+          ([n], [], [475], [131], [#hide[1];14], [], [134], [290], [196],),
+          ([%], [], [78.4], [21.6], [], [], [21.6], [46.8], [31.6],),
+          ([n], [], [451], [118], [#hide[1];11], [], [127], [249], [204],),
+          ([%], [], [79.3], [20.7], [], [], [21.9], [42.9], [35.2],),
+          ([n], [], [926], [249], [#hide[2];25], [], [261], [539], [400],),
+          ([%], [], [78.8], [21.2], [], [], [21.8], [44.9], [33.3],),
+          ([p], [.713], [], [], [], [.344], [], [], [],),
+          ([Effect size], [.01], [], [], [], [.04], [], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((0, 1), (0, 5),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -790,9 +786,9 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [info\_doctor], [info\_pharmacist], [info\_internet], [info\_family], [info\_media], [(No item chosen)], [Base]),
-          ([n], [#hide[1];721], [#hide[1];256], [#hide[1];523], [#hide[1];360], [#hide[1];141], [#hide[11];67], [1164]),
-          ([%], [61.9], [22.0], [44.9], [30.9], [12.1], [#hide[1];5.8], []),
+          ([Variable], [info\_doctor], [info\_pharmacist], [info\_internet], [info\_family], [info\_media], [(No item chosen)], [Base],),
+          ([n], [#hide[1];721], [#hide[1];256], [#hide[1];523], [#hide[1];360], [#hide[1];141], [#hide[11];67], [1164],),
+          ([%], [61.9], [22.0], [44.9], [30.9], [12.1], [#hide[1];5.8], [],),
         )
       
         #context layout(size => {
@@ -1019,22 +1015,18 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [Outcome], [(Intercept)], [age], [sex:], [Female (ref.)], [Male], [education:], [.L], [.Q], [n], [R²], [Adj. R²]),
-          ([B], [wellbeing\_score], [#hide[12];64.63], [#hide[12−];0.03], [], [#hide[12−];–#hide[.22];], [#hide[12−];3.65], [], [#hide[12];13.80], [#hide[12];−1.71], [1200#hide[.22];], [#hide[12−];0.22], [#hide[12−];0.22]),
-          ([LL], [], [61.78], [−0.03], [], [#hide[−];–#hide[.08];], [#hide[−];2.09], [], [12.28], [−3.00], [], [], []),
-          ([UL], [], [67.49], [#hide[−];0.08], [], [#hide[−];–#hide[.42];], [#hide[−];5.22], [], [15.32], [−0.41], [], [], []),
-          ([p], [], [\<.001], [#hide[\<];.343], [], [–#hide[.001];], [\<.001], [], [\<.001], [#hide[\<];.010], [], [], []),
-          ([B], [bmi], [#hide[11];23.96], [#hide[11−];0.04], [], [#hide[11−];–#hide[.16];], [#hide[11−];0.58], [], [#hide[11];−2.67], [#hide[11−];0.14], [1188#hide[.16];], [#hide[11−];0.16], [#hide[11−];0.16]),
-          ([LL], [], [23.25], [#hide[−];0.03], [], [#hide[−];–#hide[.05];], [#hide[−];0.19], [], [−3.05], [−0.19], [], [], []),
-          ([UL], [], [24.67], [#hide[−];0.05], [], [#hide[−];–#hide[.07];], [#hide[−];0.97], [], [−2.29], [#hide[−];0.46], [], [], []),
-          ([p], [], [\<.001], [\<.001], [], [–#hide[.001];], [#hide[\<];.004], [], [\<.001], [#hide[\<];.404], [], [], []),
+          ([Variable], [Outcome], [(Intercept)], [age], [sex:], [Female (ref.)], [Male], [education:], [.L], [.Q], [n], [R²], [Adj. R²],),
+          ([B], [], [#hide[12];64.63], [#hide[12−];0.03], [], [#hide[12−];–#hide[.22];], [#hide[12−];3.65], [], [#hide[12];13.80], [#hide[12];−1.71], [1200#hide[.22];], [#hide[12−];0.22], [#hide[12−];0.22],),
+          ([LL], [], [61.78], [−0.03], [], [#hide[−];–#hide[.08];], [#hide[−];2.09], [], [12.28], [−3.00], [], [], [],),
+          ([UL], [], [67.49], [#hide[−];0.08], [], [#hide[−];–#hide[.42];], [#hide[−];5.22], [], [15.32], [−0.41], [], [], [],),
+          ([p], [], [\<.001], [#hide[\<];.343], [], [–#hide[.001];], [\<.001], [], [\<.001], [#hide[\<];.010], [], [], [],),
+          ([B], [], [#hide[11];23.96], [#hide[11−];0.04], [], [#hide[11−];–#hide[.16];], [#hide[11−];0.58], [], [#hide[11];−2.67], [#hide[11−];0.14], [1188#hide[.16];], [#hide[11−];0.16], [#hide[11−];0.16],),
+          ([LL], [], [23.25], [#hide[−];0.03], [], [#hide[−];–#hide[.05];], [#hide[−];0.19], [], [−3.05], [−0.19], [], [], [],),
+          ([UL], [], [24.67], [#hide[−];0.05], [], [#hide[−];–#hide[.07];], [#hide[−];0.97], [], [−2.29], [#hide[−];0.46], [], [], [],),
+          ([p], [], [\<.001], [\<.001], [], [–#hide[.001];], [#hide[\<];.004], [], [\<.001], [#hide[\<];.404], [], [], [],),
         )
       
         #context layout(size => {
-          // spicy: a cell that spans columns is measured with none of them
-          let tinytable-coldata = tinytable-coldata.enumerate().map(((spicy_x, spicy_col)) => spicy_col.enumerate().map(((spicy_k, spicy_cell)) => {
-            if (spicy_x, spicy_k) in ((1, 1), (5, 1),) { [] } else { spicy_cell }
-          }))
           // spicy: each column measured at its place in a table
           let spicy_n = tinytable-coldata.len()
           let spicy_inset = measure(table(columns: 1, stroke: none, table.cell(x: 0, y: 0, []))).width
@@ -1292,16 +1284,16 @@
       
         // tinytable align-figure before
         #let tinytable-coldata = (
-          ([Variable], [age], [], [], [], [wellbeing\_score], [], [], []),
-          ([Group], [Employed], [Student], [Unemployed], [Inactive], [Employed], [Student], [Unemployed], [Inactive]),
-          ([M], [49.62], [47.35], [48.68], [50.11], [69.42], [70.42], [65.78], [69.72]),
-          ([SD], [14.74], [13.96], [14.90], [15.02], [15.07], [16.16], [17.17], [15.64]),
-          ([Min], [25.00], [25.00], [25.00], [25.00], [19.60], [18.70], [23.20], [21.10]),
-          ([Max], [#hide[1];75.00], [#hide[1];75.00], [#hide[1];75.00], [#hide[1];75.00], [100.00], [100.00], [100.00], [100.00]),
-          ([LL], [48.57], [45.04], [46.45], [47.40], [68.35], [67.75], [63.21], [66.90]),
-          ([UL], [50.67], [49.66], [50.91], [52.81], [70.49], [73.09], [68.35], [72.54]),
-          ([n], [762], [143], [174], [121], [762], [143], [174], [121]),
-          ([p], [.290], [], [], [], [.049], [], [], []),
+          ([Variable], [age], [], [], [], [wellbeing\_score], [], [], [],),
+          ([Group], [Employed], [Student], [Unemployed], [Inactive], [Employed], [Student], [Unemployed], [Inactive],),
+          ([M], [49.62], [47.35], [48.68], [50.11], [69.42], [70.42], [65.78], [69.72],),
+          ([SD], [14.74], [13.96], [14.90], [15.02], [15.07], [16.16], [17.17], [15.64],),
+          ([Min], [25.00], [25.00], [25.00], [25.00], [19.60], [18.70], [23.20], [21.10],),
+          ([Max], [#hide[1];75.00], [#hide[1];75.00], [#hide[1];75.00], [#hide[1];75.00], [100.00], [100.00], [100.00], [100.00],),
+          ([LL], [48.57], [45.04], [46.45], [47.40], [68.35], [67.75], [63.21], [66.90],),
+          ([UL], [50.67], [49.66], [50.91], [52.81], [70.49], [73.09], [68.35], [72.54],),
+          ([n], [762], [143], [174], [121], [762], [143], [174], [121],),
+          ([p], [.290], [], [], [], [.049], [], [], [],),
         )
       
         #context layout(size => {

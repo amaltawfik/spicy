@@ -11,9 +11,13 @@
   lm(wellbeing_score ~ body_mass_ix + sex + age, data = d)
 }
 # The markdown a knit to Word gives for `tt`: the reference of a `.md`
-# file.
+# file. tinytable 0.20.0 writes a Word table there, unless asked for
+# markdown.
 .tf_knit_md <- function(tt) {
-  withr::local_options(knitr.in.progress = TRUE)
+  withr::local_options(
+    knitr.in.progress = TRUE,
+    tinytable_print_output = "markdown"
+  )
   knitr::opts_knit$set(rmarkdown.pandoc.to = "docx")
   on.exit(knitr::opts_knit$set(rmarkdown.pandoc.to = NULL), add = TRUE)
   paste(as.character(knitr::knit_print(tt)), collapse = "\n")

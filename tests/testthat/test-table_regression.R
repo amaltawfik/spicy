@@ -2075,15 +2075,8 @@ test_that("tinytable and Word merge the Outcome row over each model", {
     )
     html <- tinytable::save_tt(tt, output = "html")
     for (k in 1:2) {
-      expect_match(
-        html,
-        sprintf(
-          "spanCell(%d, %d, 1, %d)",
-          case$rows[[k]],
-          case$cols[[k]],
-          case$n
-        ),
-        fixed = TRUE
+      expect_true(
+        paste(case$rows[[k]], case$cols[[k]], case$n) %in% tt_html_spans(html)
       )
     }
     typst <- tinytable::save_tt(tt, output = "typst")
@@ -2192,10 +2185,8 @@ test_that("flextable and tinytable merge the Outcome row of a single model", {
     perl = TRUE
   )
   tt <- table_regression(m, outcome_labels = "BMI", output = "tinytable")
-  expect_match(
-    tinytable::save_tt(tt, output = "html"),
-    "spanCell(1, 2, 1, 5)",
-    fixed = TRUE
+  expect_true(
+    "1 2 5" %in% tt_html_spans(tinytable::save_tt(tt, output = "html"))
   )
 })
 

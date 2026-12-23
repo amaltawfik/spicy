@@ -1654,8 +1654,9 @@
 #'   selection model beside a model of another class gives its label to
 #'   its outcome group; its selection group shows the selection variable,
 #'   named as any outcome by `labels`.
-#'   The console, flextable, Word, Excel and tinytable (HTML, LaTeX, Typst)
-#'   print each label across the columns of its model. gt, which merges
+#'   The console, flextable, Word, Excel and tinytable (HTML, LaTeX,
+#'   Typst, and Word from tinytable 0.20.0) print each label across the
+#'   columns of its model. gt, which merges
 #'   no cells of the body, moves the row into the header: each label
 #'   spans the columns of its model, under the model's name. A stacked gt
 #'   table and the markdown grid of tinytable keep the label in the first

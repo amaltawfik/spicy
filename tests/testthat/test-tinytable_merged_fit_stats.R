@@ -34,27 +34,13 @@ test_that("HTML: each fit value spans the columns of its model, centered", {
   ms <- .mf_models()
   fit_rows <- .mf_fit_rows(ms)
   html <- tinytable::save_tt(.mf_tt(ms), output = "html")
-  # tinytable spans an HTML cell with spanCell(row, col, rowspan, colspan).
-  spans <- regmatches(
-    html,
-    gregexpr("spanCell\\(([0-9]+), ([0-9]+), 1, ([0-9]+)\\)", html)
-  )[[1L]]
-  nums <- do.call(
-    rbind,
-    lapply(regmatches(spans, gregexpr("[0-9]+", spans)), as.integer)
-  )
-  fit <- nums[nums[, 1L] %in% fit_rows, , drop = FALSE]
   expect_setequal(
-    paste(fit[, 1L], fit[, 2L]),
-    paste(rep(fit_rows, 2L), rep(c(2L, 5L), each = length(fit_rows)))
+    tt_html_spans(html),
+    paste(rep(fit_rows, 2L), rep(c(2L, 5L), each = length(fit_rows)), 3L)
   )
-  expect_true(all(fit[, 4L] == 3L))
   # first_col: no fit row is spanned.
   html_first <- tinytable::save_tt(.mf_tt(ms, "first_col"), output = "html")
-  expect_no_match(
-    html_first,
-    sprintf("spanCell\\(%d, 2, 1, 3\\)", fit_rows[[1L]])
-  )
+  expect_length(tt_html_spans(html_first), 0L)
   # Centered: the merged cells carry the center alignment (LaTeX rows
   # count the two header rows; row 1 is the Model spanner).
   latex <- tinytable::save_tt(.mf_tt(ms), output = "latex")
@@ -75,9 +61,7 @@ test_that("one model: the fit value spans every column after the label", {
   fit_rows <- .mf_fit_rows(m)
   # One model shows B, SE, LL, UL and p: five columns after the label.
   html <- tinytable::save_tt(.mf_tt(m), output = "html")
-  for (r in fit_rows) {
-    expect_match(html, sprintf("spanCell(%d, 2, 1, 5)", r), fixed = TRUE)
-  }
+  expect_setequal(tt_html_spans(html), paste(fit_rows, 2L, 5L))
   typ <- tinytable::save_tt(.mf_tt(m), output = "typst")
   # n is padded to the width of R2 ("0.75"), with which it aligns: the
   # padding as a phantom of the characters of R2 (R/cells_rich.R).
@@ -170,12 +154,9 @@ test_that("a stacked table merges the fit rows of its merged panels only", {
     table_stack(A = t_merged, B = t_first, output = "tinytable"),
     output = "html"
   )
-  for (r in rows_a) {
-    expect_match(html, sprintf("spanCell(%d, 2, 1, ", r), fixed = TRUE)
-  }
-  for (r in rows_b) {
-    expect_no_match(html, sprintf("spanCell(%d, 2, 1, ", r), fixed = TRUE)
-  }
+  at <- sub(" [0-9]+$", "", tt_html_spans(html))
+  expect_true(all(paste(rows_a, 2L) %in% at))
+  expect_false(any(paste(rows_b, 2L) %in% at))
 })
 
 # Where a padded cell puts its decimal mark: the mark itself, or the

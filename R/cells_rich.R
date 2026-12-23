@@ -498,6 +498,9 @@
       c("<span style=\"visibility:hidden\" aria-hidden=\"true\">", "</span>"),
       c("<sup>", "</sup>")
     ),
+    # Word (tinytable 0.20.0): the cell is escaped between \016 and \017,
+    # which the superscript, tinytable's \001 and \002, interrupts.
+    docx = .cell_marks_flat(x, sup = c("\017\001", "\002\016")),
     .cell_marks_flat(
       x,
       sup = if (pandoc) c("^", "^") else c("", ""),
@@ -512,8 +515,8 @@
 # in the markup of the output it is built for (`.cell_marks_tt()`), on
 # the cells as tinytable is about to write them: escaped, the minus sign
 # set. Markdown, the console print of a tinytable and the grid pandoc
-# reads in a knit to Word, takes figure spaces, and the superscript of
-# pandoc (`^a^`) in that knit.
+# reads in a knit to Word before tinytable 0.20.0, takes figure spaces,
+# and the superscript of pandoc (`^a^`) in that knit.
 .spicy_tt_cell_marks <- function(tbl) {
   for (j in seq_along(tbl@data_body)) {
     cells <- tbl@data_body[[j]]
@@ -559,6 +562,7 @@
     typst = "#super[\\1];",
     latex = "\\\\textsuperscript{\\1}",
     html = "<sup>\\1</sup>",
+    docx = "\017\001\\1\002\016",
     return(s)
   )
   gsub(pat, rep, s, perl = TRUE)
