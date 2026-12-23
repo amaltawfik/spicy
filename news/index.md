@@ -810,7 +810,8 @@ output may still change.
   `"partial_chi2"` of a `logistf()` fit is the penalized
   likelihood-ratio test of each term. `logistf()` and `flac()` fits have
   an AME. A `subset` in the call, which logistf ignores, raises a
-  warning.
+  warning. `flic()` with an offset and `logistf(flic = TRUE)` with
+  weights are refused, since logistf computes their intercept wrongly.
 
 - The title and note of a [`glm()`](https://rdrr.io/r/stats/glm.html)
   fitted with `method = brglm2::brglmFit` name its bias reduction, and

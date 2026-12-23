@@ -1567,12 +1567,15 @@ when every row is Wald. <code>ci_level</code> must equal the level of the fit
 (<code>1 - alpha</code>). The standard errors are those of the fit: the inverse
 Fisher information of the data augmented by Firth's pseudo-observations
 (Puhr et al. 2017, section 2), and of the augmented data of a <code>flac()</code>
-fit. The slopes of a <code>flic()</code> fit are those of the Firth fit,
-row for row. Its intercept has the standard error of the information
+fit. The slopes of a <code>flic()</code> fit, or of <code>logistf(flic = TRUE)</code>, are
+those of the Firth fit, row for row. Its intercept has the standard error of the information
 at the corrected predictions (Puhr et al. 2017, section 2) and is
 tested by Wald on it: its standard error and p-value differ from those
 <code><a href="https://rdrr.io/r/base/summary.html" class="external-link">summary()</a></code> of the fit prints. A <code>flic()</code> fit has no AME, since the
 covariance of its intercept with the slopes is not known (section 5).
+It is refused when its mean predicted probability is not the proportion
+observed, as with <code>flic()</code> and an offset, or with
+<code>logistf(flic = TRUE)</code> and case weights (logistf 1.26.1).
 <code>"partial_chi2"</code>
 is the penalized likelihood-ratio test of each term
 (<code><a href="https://rdrr.io/pkg/logistf/man/logistftest.html" class="external-link">logistf::logistftest()</a></code>, as <code><a href="https://rdrr.io/r/stats/add1.html" class="external-link">drop1()</a></code>): Type II tests a term in the
