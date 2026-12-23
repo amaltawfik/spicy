@@ -70,9 +70,10 @@ expect_step_blank <- function(res, var = "x") {
   )
 }
 
-expect_slope_kept <- function(res, fit, var = "x", tol = 1e-7) {
+# `row`: the term the AME of `var` is shown on.
+expect_slope_kept <- function(res, fit, var = "x", tol = 1e-7, row = var) {
   me <- suppressWarnings(marginaleffects::avg_slopes(fit, variables = var))
-  got <- res$ame[res$ame$term == var, , drop = FALSE]
+  got <- res$ame[res$ame$term == row, , drop = FALSE]
   expect_equal(got$estimate, me$estimate, tolerance = tol)
   expect_equal(got$se, me$std.error, tolerance = 1e-5)
   expect_identical(res$n_warn, 0L)
@@ -128,13 +129,14 @@ test_that("a continuous prediction keeps the slope of avg_slopes()", {
     y ~ x + pmax(x - 5, 0) + z,
     y ~ poly(x, 2) + z,
     y ~ splines::ns(x, 3) + z,
-    y ~ log(x + 1) + z,
     y ~ x * z
   )
   for (f in forms) {
     fit <- lm(f, data = d)
     expect_slope_kept(step_tab(fit), fit)
   }
+  fit <- lm(y ~ log(x + 1) + z, data = d)
+  expect_slope_kept(step_tab(fit), fit, row = "log(x + 1)")
   # A threshold beyond the observed values: no jump on the data.
   fit <- lm(y ~ x + ifelse(x > 20, 0, z), data = d)
   expect_slope_kept(step_tab(fit), fit)
