@@ -921,3 +921,71 @@ test_that("sigma of lm_robust and iv_robust is lm()'s and ivreg()'s residual SE"
     list(residuals = 1:3, weighted = TRUE, df.residual = 2)
   )))
 })
+
+# ---- An observation of leverage 1 -----------------------------------------
+
+test_that("an estimatr fit with an observation of leverage 1 says so", {
+  skip_on_cran()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("estimatr", "2.1.0")
+  d <- MASS::birthwt
+  d$solo <- as.numeric(rownames(d) == "89")
+  quiet_fit <- function(...) {
+    withCallingHandlers(
+      estimatr::lm_robust(..., data = d),
+      warning = function(w) {
+        if (grepl("leverage", conditionMessage(w))) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
+  }
+  said <- function(fit) {
+    msgs <- character()
+    withCallingHandlers(
+      table_regression(fit, output = "data.frame"),
+      warning = function(w) {
+        if (!inherits(w, "deprecatedWarning")) {
+          msgs <<- c(msgs, conditionMessage(w))
+        }
+        invokeRestart("muffleWarning")
+      }
+    )
+    msgs
+  }
+  for (type in c("HC2", "HC3")) {
+    fit <- quiet_fit(bwt ~ lwt + solo, se_type = type)
+    msg <- said(fit)
+    expect_length(msg, 1L)
+    expect_match(
+      msg,
+      paste(type, "standard error of `solo` is not defined and shows a dash"),
+      fixed = TRUE
+    )
+    expect_match(
+      msg,
+      "1 observation (row 89) has a leverage of 1",
+      fixed = TRUE
+    )
+    # Without that term, no standard error is lost.
+    expect_length(said(quiet_fit(bwt ~ lwt, se_type = type)), 0L)
+  }
+  # The words of an lm under the same estimator.
+  for (type in c("HC0", "HC1")) {
+    msg <- said(quiet_fit(bwt ~ lwt + solo, se_type = type))
+    expect_length(msg, 1L)
+    expect_match(msg, "is too small", fixed = TRUE)
+    lm_msg <- tryCatch(
+      table_regression(lm(bwt ~ lwt + solo, data = d), vcov = type),
+      spicy_caveat = conditionMessage
+    )
+    expect_identical(msg, lm_msg)
+  }
+  expect_length(said(quiet_fit(bwt ~ lwt + solo, se_type = "classical")), 0L)
+  # The effect of an absorbed factor is not shown, nor its standard error.
+  d$g <- factor(ifelse(d$solo == 1, "solo", d$race))
+  for (type in c("HC1", "HC3")) {
+    fit <- quiet_fit(bwt ~ lwt, fixed_effects = ~g, se_type = type)
+    expect_length(said(fit), 0L)
+  }
+})

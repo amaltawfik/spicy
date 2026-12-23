@@ -148,6 +148,23 @@
   )
 }
 
+# HC0 or HC1 with observations of leverage 1 (`one`).
+.warn_leverage_one_small <- function(one, type) {
+  spicy_warn(
+    c(
+      .leverage_one_msg(one, "and a residual of 0 whatever the data"),
+      "i" = sprintf(
+        paste0(
+          "The %s standard error of a term that only one observation ",
+          "defines, such as its dummy, is too small."
+        ),
+        type
+      )
+    ),
+    class = "spicy_caveat"
+  )
+}
+
 # An HC variance that is not finite. HC2 to HC5 divide the residual of
 # each observation by a power of 1 - h, its leverage h: an observation of
 # leverage 1 (a term that only it defines, a dummy of one row) gives 0 / 0,
@@ -721,19 +738,7 @@ compute_model_vcov <- function(
     # observation of leverage 1 is 0 whatever the data.
     one <- if (length(held)) .leverage_one(fit)
     if (length(one) > 0L) {
-      spicy_warn(
-        c(
-          .leverage_one_msg(one, "and a residual of 0 whatever the data"),
-          "i" = sprintf(
-            paste0(
-              "The %s standard error of a term that only one observation ",
-              "defines, such as its dummy, is too small."
-            ),
-            type
-          )
-        ),
-        class = "spicy_caveat"
-      )
+      .warn_leverage_one_small(one, type)
       held <- list()
     }
     for (w in held) {

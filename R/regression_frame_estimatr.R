@@ -99,6 +99,7 @@ as_regression_frame.iv_robust <- function(
   is_iv
 ) {
   coefs <- .estimatr_coefs(fit, ci_level = ci_level)
+  .estimatr_leverage_warning(fit)
   # AME rows when requested (finding M2): response-scale avg_slopes(); a
   # robust vcov is recomputed inside and honored.
   coefs <- .attach_ame_to_frame_coefs(
@@ -119,6 +120,49 @@ as_regression_frame.iv_robust <- function(
     is_iv = is_iv
   )
   new_regression_frame(coefs, info, fit)
+}
+
+
+# The standard errors an observation of leverage 1 spoils in an estimatr
+# fit, said in the words of an lm under `vcov = "HC*"` (R/vcov.R). HC0
+# and HC1 give one that is too small, HC2 and HC3 none. estimatr warns
+# under HC2 and HC3 when the model is fitted (2.1.0), and never under HC0
+# and HC1. The leverages are read with hatvalues(), which has a method for
+# these fits from estimatr 2.1.0: before it, HC0 and HC1 stay silent. An
+# absorbed fixed effect shows no standard error to warn about.
+.estimatr_leverage_warning <- function(fit) {
+  type <- fit$se_type
+  if (type %in% c("HC0", "HC1") && !isTRUE(fit$fes)) {
+    one <- .leverage_one(fit)
+    if (length(one) > 0L) .warn_leverage_one_small(one, type)
+  } else if (type %in% c("HC2", "HC3")) {
+    lost <- !is.na(stats::coef(fit)) & !is.finite(fit$std.error)
+    if (!any(lost)) {
+      return(invisible())
+    }
+    one <- .leverage_one(fit)
+    spicy_warn(
+      c(
+        sprintf(
+          "The %s standard error of %s is not defined and shows a dash.",
+          type,
+          paste0("`", names(stats::coef(fit))[lost], "`", collapse = ", ")
+        ),
+        "x" = if (length(one) > 0L) {
+          .leverage_one_msg(
+            one,
+            sprintf(": %s divides the residuals by a power of 1 - h", type)
+          )
+        },
+        "i" = paste0(
+          "Refit without the term that fits an observation exactly, or ",
+          "with `se_type = \"classical\"`."
+        )
+      ),
+      class = "spicy_caveat"
+    )
+  }
+  invisible()
 }
 
 
