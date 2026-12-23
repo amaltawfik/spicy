@@ -1025,12 +1025,13 @@ table_regression(
   model of another class gives its label to its outcome group; its
   selection group shows the selection variable, named as any outcome by
   `labels`. The console, flextable, Word, Excel and tinytable (HTML,
-  LaTeX, Typst) print each label across the columns of its model. gt,
-  which merges no cells of the body, moves the row into the header: each
-  label spans the columns of its model, under the model's name. A
-  stacked gt table and the markdown grid of tinytable keep the label in
-  the first column of the model, so a long label widens that column. For
-  a single multinomial model, the labels of the category spanners; see
+  LaTeX, Typst, and Word from tinytable 0.20.0) print each label across
+  the columns of its model. gt, which merges no cells of the body, moves
+  the row into the header: each label spans the columns of its model,
+  under the model's name. A stacked gt table and the markdown grid of
+  tinytable keep the label in the first column of the model, so a long
+  label widens that column. For a single multinomial model, the labels
+  of the category spanners; see
   [table_regression_categorical](https://amaltawfik.github.io/spicy/reference/table_regression_categorical.md).
   For a single sample-selection model, the labels of its two equation
   groups, in their order (outcome, selection).

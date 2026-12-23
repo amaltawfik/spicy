@@ -1072,6 +1072,11 @@ output may still change.
   its labels and its note as typed, where Pandoc read them as markdown,
   and keeps the indent of its factor levels.
 
+- tinytable 0.20.0 writes Word tables itself, in a knit to Word and with
+  `tinytable::save_tt(x, "table.docx")`. A spicy table keeps in them the
+  minus sign, the superscripts, the headers centered over their columns,
+  and the smaller note with its italic “Note.”.
+
 - gt tables keep their layout in a Quarto HTML document, a revealjs
   deck, and an R Markdown `html_document`, and under
   [`gt::gtsave()`](https://gt.rstudio.com/reference/gtsave.html) and
