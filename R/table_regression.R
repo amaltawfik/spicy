@@ -1257,7 +1257,11 @@
 #'   standard errors need the Hessian of a `glmer()` fit, which `lme4`
 #'   stores only below 10,000 observations: beyond, it is computed again,
 #'   at about the cost of a second fit, unless the model is fitted with
-#'   `control = glmerControl(calc.derivs = TRUE)`. The table note names
+#'   `control = glmerControl(calc.derivs = TRUE)`. Without that control,
+#'   from 10,000 observations on, the standard errors of the coefficients,
+#'   of the conditional AME and of the AME at zero of a `glmer()` fit come
+#'   from an approximation that takes the variance parameters as known, and
+#'   they can be a few percent smaller. The table note names
 #'   the quantity. Ignored, with a warning, when no AME
 #'   column is shown or no model has random effects.
 #' @param partial_type The hypothesis of the term-level tests and of the

@@ -386,7 +386,11 @@ p. 1054, give its closed forms under the log and probit links). Its
 standard errors need the Hessian of a \code{glmer()} fit, which \code{lme4}
 stores only below 10,000 observations: beyond, it is computed again,
 at about the cost of a second fit, unless the model is fitted with
-\code{control = glmerControl(calc.derivs = TRUE)}. The table note names
+\code{control = glmerControl(calc.derivs = TRUE)}. Without that control,
+from 10,000 observations on, the standard errors of the coefficients,
+of the conditional AME and of the AME at zero of a \code{glmer()} fit come
+from an approximation that takes the variance parameters as known, and
+they can be a few percent smaller. The table note names
 the quantity. Ignored, with a warning, when no AME
 column is shown or no model has random effects.}
 
