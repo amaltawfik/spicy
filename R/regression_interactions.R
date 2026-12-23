@@ -15,12 +15,6 @@
 # The parts of each interaction coefficient of `fit` (its main equation).
 # See `.reg_interaction_parts_of()`.
 .reg_interaction_parts <- function(fit) {
-  # A brms fit renames its coefficients (spaces and other characters
-  # dropped) and could not be checked: its interaction rows keep their
-  # names.
-  if (inherits(fit, "brmsfit")) {
-    return(list())
-  }
   tt <- tryCatch(.spicy_get_terms(fit), error = function(e) NULL)
   cf <- tryCatch(.reg_coef_keys_of(fit), error = function(e) NULL)
   c(
@@ -202,6 +196,13 @@
         collapse = ":"
       )
     })
+    if (inherits(fit, "brmsfit")) {
+      nm <- .brms_coef_names(nm)
+      cols <- lapply(cols, function(c) {
+        c$key <- .brms_coef_names(c$key)
+        c
+      })
+    }
     made <- c(made, nm)
     # The rank of a column by the levels it crosses, the first variable
     # varying fastest, read off this model's levels. A model that lost a
@@ -230,6 +231,20 @@
   }
   # A name two columns would take tells neither apart.
   out[!names(out) %in% made[duplicated(made)]]
+}
+
+# The names brms gives the columns model.matrix() names `x`: it drops the
+# spaces, brackets, quotes, commas and question marks and spells the signs
+# out ("doselow dose" gives "doselowdose", "dose2+" gives "dose2P"). brms
+# stops on a fit in which two columns would then share a name.
+.brms_coef_names <- function(x) {
+  x <- gsub("[] ()[,\"'?]", "", x)
+  signs <- c("+", "-", "*", "/", "^", "=", "$")
+  spelled <- c("P", "M", "MU", "D", "E", "EQ", "USD")
+  for (i in seq_along(signs)) {
+    x <- gsub(signs[[i]], spelled[[i]], x, fixed = TRUE)
+  }
+  x
 }
 
 # The levels of the factors of an rms fit, read off the fit: rms keeps

@@ -50,6 +50,11 @@ tableau prennent leur libellé. Vérifié par exécution sur le code publié
 7. **Laissés avec leurs noms bruts** : les interactions d'un ajustement
    brms, d'un terme `i()` de fixest, de `rcs()` de rms et des modèles de
    sélection. L'aide le dit.
+   Mise à jour du 2026-12-23 : les interactions d'un ajustement brms
+   prennent les libellés de `lm()`. brms 2.24.1 tire les noms de ses
+   coefficients de `model.matrix()` par une suite fixe de remplacements
+   et refuse un modèle où deux noms se confondraient (vérifié sur un
+   ajustement `y ~ x * dose + dose * sex`).
 
 ## Écarté
 

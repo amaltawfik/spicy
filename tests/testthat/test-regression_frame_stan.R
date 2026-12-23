@@ -78,6 +78,37 @@
   })
 }
 
+# Interactions, with levels whose spelling brms changes in its coefficient
+# names ("low dose" gives `doselowdose`, "2+" gives `dose2P`).
+.fit_brms_interaction <- function() {
+  .skip_unless_local_stan()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("posterior")
+  .stan_cached_fit("brms_interaction", .STAN_CACHE_PKGS_BRMS, function() {
+    set.seed(5)
+    d <- expand.grid(
+      dose = factor(
+        c("none", "low dose", "2+"),
+        levels = c("none", "low dose", "2+")
+      ),
+      sex = factor(c("Female", "Male")),
+      rep = 1:15
+    )
+    d$x <- stats::rnorm(nrow(d))
+    d$y <- d$x + as.integer(d$dose) * (d$sex == "Male") + stats::rnorm(nrow(d))
+    brms::brm(
+      y ~ x * dose + dose * sex,
+      data = d,
+      chains = 1,
+      iter = 400,
+      seed = 5,
+      refresh = 0,
+      silent = 2,
+      backend = "rstan"
+    )
+  })
+}
+
 .fit_brms_logit <- function() {
   .skip_unless_local_stan()
   skip_if_not_installed("brms")
@@ -681,4 +712,45 @@ test_that("a low E-BFMI is flagged with the value that failed the guard", {
     spicy:::.stan_convergence_text(clean, "."),
     fixed = TRUE
   ))
+})
+
+test_that("the interactions of a brms fit are labelled as those of lm()", {
+  skip_on_cran()
+  fit <- .fit_brms_interaction()
+  ols <- lm(y ~ x * dose + dose * sex, data = fit$data)
+  # The row labels as printed, from the first interaction on.
+  shown <- function(m, ...) {
+    if (inherits(m, "brmsfit")) {
+      expect_warning(
+        tab <- table_regression(m, ...),
+        class = "spicy_bayes_diagnostics"
+      )
+    } else {
+      tab <- table_regression(m, ...)
+    }
+    lines <- grep("\u00d7", capture.output(print(tab)), value = TRUE)
+    trimws(sub("\u2502.*$", "", lines))
+  }
+  expect_identical(
+    shown(fit),
+    c(
+      "x \u00d7 dose:",
+      "x \u00d7 low dose",
+      "x \u00d7 2+",
+      "dose \u00d7 sex:",
+      "low dose \u00d7 Male",
+      "2+ \u00d7 Male"
+    )
+  )
+  expect_identical(shown(fit), shown(ols))
+  # A label given to the level's own row names it in the interaction too.
+  given <- shown(fit, labels = c(dose2P = "high dose"))
+  expect_identical(
+    given[c(3L, 6L)],
+    c("x \u00d7 high dose", "high dose \u00d7 Male")
+  )
+  expect_identical(
+    given,
+    shown(ols, labels = c("dose2+" = "high dose"))
+  )
 })

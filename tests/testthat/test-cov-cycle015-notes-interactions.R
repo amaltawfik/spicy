@@ -85,11 +85,57 @@ test_that("a coding spicy cannot rebuild leaves the interaction undecomposed", {
   expect_identical(spicy:::.reg_interaction_parts(fit), list())
 })
 
-test_that("a brms fit keeps the names of its interaction rows", {
+test_that("the interactions of a brms fit are read under the names brms gives", {
   skip_on_cran()
+  # A stand-in for a brms fit: its formula, its data, no Stan model. The
+  # names are those brms 2.24.1 gives the coefficients of this model
+  # (the fixture of test-regression_frame_stan.R).
+  d <- expand.grid(
+    dose = factor(
+      c("none", "low dose", "2+"),
+      levels = c("none", "low dose", "2+")
+    ),
+    sex = factor(c("Female", "Male")),
+    x = c(1, 3, 4)
+  )
+  d$y <- seq_len(nrow(d))
+  f <- y ~ x * dose + dose * sex
+  fit <- structure(
+    list(
+      formula = structure(list(formula = f), class = "brmsformula"),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  local_mocked_bindings(
+    .reg_coef_keys_of = function(fit) {
+      c(
+        "(Intercept)",
+        "x",
+        "doselowdose",
+        "dose2P",
+        "sexMale",
+        "x:doselowdose",
+        "x:dose2P",
+        "doselowdose:sexMale",
+        "dose2P:sexMale"
+      )
+    }
+  )
+  parts <- spicy:::.reg_interaction_parts(fit)
   expect_identical(
-    spicy:::.reg_interaction_parts(structure(list(), class = "brmsfit")),
-    list()
+    names(parts),
+    c("x:doselowdose", "x:dose2P", "doselowdose:sexMale", "dose2P:sexMale")
+  )
+  first <- parts[["doselowdose:sexMale"]]
+  expect_identical(first$term, "dose:sex")
+  expect_identical(first$parts[[1L]]$level, "low dose")
+  expect_identical(first$parts[[1L]]$key, "doselowdose")
+  expect_identical(first$parts[[2L]]$level, "Male")
+  # Every character brms renames.
+  expect_identical(
+    spicy:::.brms_coef_names("a b(c)[d],\"e'f?+-*/^=$:g"),
+    "abcdefPMMUDEEQUSD:g"
   )
 })
 
