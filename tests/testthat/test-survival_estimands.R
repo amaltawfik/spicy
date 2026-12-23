@@ -723,7 +723,7 @@ test_that("the shown horizon takes the decimal mark, the column key the point", 
     )
   }
   keys <- c("dRMST (365.25)", "dRisk (182.5)")
-  shown <- c("dRMST (365,25)", "dRisk (182,5)")
+  shown <- c("dRMST (365,25)", "dRisque (182,5)")
   en <- run("en", ".")
   fr <- run("fr", ",")
   # The console header, and the English default unchanged.

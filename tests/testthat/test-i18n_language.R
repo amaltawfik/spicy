@@ -1394,7 +1394,7 @@ test_that("the survival estimand note joins its glosses in the language", {
     paste0(
       nb("dRMST = diff\u00E9rence de temps de survie moyen restreint sur "),
       nb(
-        "[0\u00A0; 365]\u00A0; dRisk = diff\u00E9rence d'incidence cumul\u00E9e "
+        "[0\u00A0; 365]\u00A0; dRisque = diff\u00E9rence d'incidence cumul\u00E9e "
       ),
       "\u00E0 200\u00A0; ajust\u00E9e par g-computation \u00E0 partir du ",
       "mod\u00E8le estim\u00E9, erreurs standards par bootstrap non ",

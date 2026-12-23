@@ -260,7 +260,7 @@ note_uv_varying_n	corrected	2026-10-24	Chaque modèle univariable est estimé su
 note_type_models	reviewed	2026-10-17	Modèles de %s.	
 note_type_models_sep	reviewed	2026-10-17	<NBSP>; 	
 note_estimand_rmst	reviewed	2026-10-17	dRMST = différence de temps de survie moyen restreint sur [0, %s]	
-note_estimand_risk_diff	reviewed	2026-10-17	dRisk = différence d'incidence cumulée à %s	
+note_estimand_risk_diff	corrected	2026-12-23	dRisque<NBSP>=<NBSP>différence d'incidence cumulée à %s	
 note_estimand_skipped_terms	reviewed	2026-10-17	 Les termes transformés (%s) n'ont pas de ligne d'effet absolu<NBSP>: le contraste est défini par variable brute<NBSP>; remettez la variable à l'échelle dans les données plutôt que dans la formule.	
 note_beta_refit	reviewed	2026-10-17	"refit"<NBSP>: variable dépendante et prédicteurs numériques centrés-réduits, indicatrices des facteurs en 0/1	
 note_beta_posthoc	reviewed	2026-10-17	"posthoc"<NBSP>: B × ET(X)/ET(Y) pour les prédicteurs numériques, B/ET(Y) pour les indicatrices des facteurs	
@@ -474,3 +474,12 @@ note_sample_size	reviewed	2026-10-28	N = %s.
 note_sample_size_group_item	reviewed	2026-10-28	%s (n = %s)	
 abbrev_omega2	corrected	2026-10-28	oméga-carré	
 note_p_adjusted_desc	reviewed	2026-10-28	Ajustées pour %s tests (méthode de %s).	
+header_risk_diff	corrected	2026-12-23	dRisque (%s)	
+header_risk_diff_no_horizon	corrected	2026-12-23	dRisque	
+note_p_adjusted_risk_diff	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées pour %s tests (méthode de %s).	
+note_p_adjusted_risk_diff_one	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées pour 1 test (méthode de %s).	
+note_p_adjusted_risk_diff_per_model	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées dans chaque modèle pour %s tests (méthode de %s).	
+note_p_adjusted_risk_diff_per_model_one	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées dans chaque modèle pour 1 test (méthode de %s).	
+note_p_adjusted_risk_diff_per_model_unequal	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées dans chaque modèle (méthode de %s), pour %s tests respectivement.	
+note_p_adjusted_risk_diff_per_named_model	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées dans chaque modèle pour %s tests (%s, méthode de %s).	
+note_p_adjusted_risk_diff_family	corrected	2026-12-23	Valeurs<NBSP>p des dRisque ajustées pour %s sur %s (méthode de %s).	

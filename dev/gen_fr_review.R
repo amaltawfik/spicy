@@ -525,8 +525,6 @@ if (!setequal(REG$key, names(EN)) || anyDuplicated(REG$key)) {
     "header_mcse",
     "header_rmst",
     "header_rmst_no_horizon",
-    "header_risk_diff",
-    "header_risk_diff_no_horizon",
     "header_ame",
     "header_ci_label_hdi",
     "header_n_lower"
