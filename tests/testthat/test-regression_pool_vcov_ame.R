@@ -97,8 +97,23 @@ test_that("a cluster-robust variance reads the clusters of each data set", {
   )
 })
 
+test_that("variables of unequal length around a fit are not its data", {
+  skip_on_cran()
+  around <- function(n_cluster) {
+    y <- stats::rnorm(20)
+    x <- stats::rnorm(20)
+    g <- rep_len(1:4, n_cluster)
+    .cluster_data_with(stats::lm(y ~ x), "g")
+  }
+  expect_named(around(20), c("y", "x", "g"))
+  expect_null(around(24))
+})
+
 test_that("the average marginal effects are pooled", {
   skip_pool("marginaleffects", "MASS", "broom")
+  # The engine gives its notice about the data once per session: this test
+  # asks for it again, whichever test ran before.
+  withr::local_options(marginaleffects_modeldata_from_environment = TRUE)
   sets <- pool_sets()
   calls <- pool_calls()
   calls$interaction <- quote(glm(z ~ log(w) * g + x, family = binomial))
