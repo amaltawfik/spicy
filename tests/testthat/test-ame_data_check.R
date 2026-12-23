@@ -426,3 +426,73 @@ test_that("a polr with an empty factor level says which level to drop", {
   expect_match(m, "levels without observations (`g`: \"zz\")", fixed = TRUE)
   expect_match(m, "`droplevels()` before fitting", fixed = TRUE)
 })
+
+test_that("a matrix response kept outside the data has its AME", {
+  # The same fits with the response in the data, which had their AME.
+  skip_on_cran()
+  skip_if_no_adc()
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("nnet")
+  skip_if_not_installed("marginaleffects", "1.0.0")
+  d <- MASS::birthwt
+  d$race <- factor(d$race)
+  d$ones <- d$low + 1L
+  d$zeros <- d$smoke + 1L
+  visits <- factor(pmin(d$ftv, 2))
+  Y <- unname(stats::model.matrix(~ 0 + visits))
+  colnames(Y) <- c("none", "one", "more")
+  trials <- cbind(d$ones, d$zeros)
+  ame <- function(fit) {
+    out <- table_regression(
+      fit,
+      show_columns = c("b", "ame"),
+      output = "long"
+    )
+    out <- out[out$estimate_type %in% "ame", ]
+    out[c("estimate", "std.error")]
+  }
+  # The engine's one-off notice that the data come from the model frame.
+  quiet <- function(expr) {
+    withCallingHandlers(expr, warning = function(w) {
+      if (grepl("training data could not be", conditionMessage(w))) {
+        invokeRestart("muffleWarning")
+      }
+    })
+  }
+  same <- function(outside, inside) {
+    expect_no_warning(a <- quiet(ame(outside)))
+    b <- ame(inside)
+    expect_gt(nrow(b), 0L)
+    expect_equal(a$estimate, b$estimate, tolerance = 1e-6)
+    expect_equal(a$std.error, b$std.error, tolerance = 1e-3)
+  }
+
+  d$visits <- visits
+  d$visits <- factor(d$visits, labels = c("none", "one", "more"))
+  same(
+    nnet::multinom(Y ~ lwt + race, data = d, trace = FALSE),
+    nnet::multinom(visits ~ lwt + race, data = d, trace = FALSE)
+  )
+  same(
+    glm(trials ~ lwt + race, data = d, family = binomial),
+    glm(cbind(ones, zeros) ~ lwt + race, data = d, family = binomial)
+  )
+  skip_if_not_installed("lme4")
+  same(
+    lme4::glmer(trials ~ age + (1 | race), data = d, family = binomial),
+    lme4::glmer(
+      cbind(ones, zeros) ~ age + (1 | race),
+      data = d,
+      family = binomial
+    )
+  )
+  skip_if_not_installed("glmmTMB")
+  same(
+    glmmTMB::glmmTMB(trials ~ age + (1 | race), data = d, family = binomial),
+    glmmTMB::glmmTMB(
+      cbind(ones, zeros) ~ age + (1 | race),
+      data = d,
+      family = binomial
+    )
+  )
+})

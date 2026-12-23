@@ -78,6 +78,33 @@
   }
 }
 
+# The data of a multinom, glm, glmer or glmmTMB fit without its response,
+# when the response is one matrix column of them: `Y ~ x` with `Y` kept outside
+# the data, which insight then reads in the model frame. As the first
+# column it gave the long predictions of marginaleffects k rows per
+# observation, and the AME failed. No prediction reads the response.
+# NULL otherwise, and before marginaleffects 1.0.0 (set_modeldata()).
+.ame_without_matrix_response <- function(model, newdata = NULL) {
+  # The fit in the envelope of a marginal AME (.ame_re_envelope()).
+  fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
+  frame <- if (inherits(fit, "merMod")) {
+    fit@frame
+  } else if (inherits(fit, c("glm", "glmmTMB"))) {
+    fit[["model"]] %||% fit[["frame"]]
+  }
+  matrix_y <- inherits(fit, "multinom") || is.matrix(frame[[1L]])
+  if (!matrix_y || utils::packageVersion("marginaleffects") < "1.0.0") {
+    return(NULL)
+  }
+  data <- newdata %||% .ame_model_data(fit)
+  y <- insight::find_response(fit)
+  if (length(y) != 1L || !is.data.frame(data) || !is.matrix(data[[y]])) {
+    return(NULL)
+  }
+  data[[y]] <- NULL
+  data
+}
+
 # The AME table of `model`, in marginaleffects' shape: avg_slopes() under
 # "slope". Otherwise avg_comparisons() over the same variables, the
 # continuous ones (those avg_slopes() differentiates, "dY/dX") moved by
@@ -101,6 +128,11 @@
     }
   }
   args <- list(...)
+  bare <- .ame_without_matrix_response(model, args$newdata)
+  if (!is.null(bare)) {
+    model <- marginaleffects::set_modeldata(model, bare)
+    args["newdata"] <- list(if (!is.null(args$newdata)) bare)
+  }
   # marginaleffects rebuilds its call from the expressions it is given
   # and evaluates them in its caller, so each argument is bound to its
   # own name where the call runs.
