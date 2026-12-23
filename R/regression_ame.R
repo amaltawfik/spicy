@@ -2493,16 +2493,21 @@ extract_ame_glm <- function(
 # from which a variable that enters only through a transformation
 # (`I(tax / cpi)`) cannot be read back. The rows are those of the model
 # frame the fit stored (or of its fitted values), matched by name, so
-# that a `subset` is never applied again. NULL when the call has no
-# data, the formula was written in the workspace (insight looks there),
-# or the object found does not hold the rows of the fit.
+# that a `subset` is never applied again. A call without `data`, as
+# `with()` makes on imputed data sets, has the variables around its
+# formula for data (.cluster_data_with()). NULL when the formula was
+# written in the workspace (insight looks there), or when the data found
+# do not hold the rows of the fit.
 .ame_formula_env_data <- function(fit) {
   env <- .ame_formula_env(fit)
   cl <- tryCatch(stats::getCall(fit), error = function(e) NULL)
-  if (!is.environment(env) || identical(env, globalenv()) || is.null(cl$data)) {
+  if (!is.environment(env) || identical(env, globalenv()) || is.null(cl)) {
     return(NULL)
   }
-  d <- tryCatch(eval(cl$data, env), error = function(e) NULL)
+  d <- tryCatch(
+    if (is.null(cl$data)) .cluster_data_with(fit, NULL) else eval(cl$data, env),
+    error = function(e) NULL
+  )
   rn <- if (is.list(fit) && is.data.frame(fit$model)) {
     rownames(fit$model)
   } else {

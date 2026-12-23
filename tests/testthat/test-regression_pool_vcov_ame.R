@@ -173,3 +173,48 @@ test_that("the AME of the outcome levels are pooled one by one", {
   expect_equal(sort(rows$estimate), sort(ref$estimate), tolerance = 1e-6)
   expect_equal(sort(rows$std.error), sort(ref$std.error), tolerance = 1e-4)
 })
+
+test_that("the AME of a transformed predictor are pooled, on the row of its term", {
+  skip_pool("marginaleffects")
+  # with() leaves no `data` in the call of the fits: x cannot be read back
+  # from a model frame that holds I(x^2) or cbind(x, w).
+  sets <- pool_sets(3L)
+  calls <- list(
+    quote(lm(y ~ log(w) + x)),
+    quote(lm(y ~ I(x^2) + g)),
+    quote(lm(y ~ cbind(x, w))),
+    quote(glm(z ~ log(w) + g, family = binomial)),
+    quote(glm(z ~ I(x^2) + w, family = binomial))
+  )
+  on <- list(
+    c(w = "log(w)", x = "x"),
+    c(x = "I(x^2)"),
+    c(x = "cbind(x, w)x", w = "cbind(x, w)w"),
+    c(w = "log(w)"),
+    c(x = "I(x^2)", w = "w")
+  )
+  for (i in seq_along(calls)) {
+    fits <- pool_fits(calls[[i]], sets)
+    expect_no_warning(
+      tab <- table_regression(fits, show_columns = c("b", "ame", "ame_se"))
+    )
+    td <- as.data.frame(broom::tidy(tab))
+    rows <- td[td$estimate_type == "ame", ]
+    rows <- rows[match(on[[i]], rows$term), ]
+    expect_false(anyNA(rows$estimate), info = deparse(calls[[i]]))
+    # Each model fitted again with its data, for the engine to read them.
+    by_fit <- lapply(sets, function(d) {
+      cl <- calls[[i]]
+      cl$data <- d
+      a <- as.data.frame(marginaleffects::avg_slopes(eval(cl), newdata = d))
+      a[match(names(on[[i]]), a$term), ]
+    })
+    k <- length(on[[i]])
+    get <- function(col) {
+      matrix(unlist(lapply(by_fit, `[[`, col)), ncol = k, byrow = TRUE)
+    }
+    ref <- rubin(get("estimate"), get("std.error"), Inf)
+    expect_equal(rows$estimate, ref$estimate, tolerance = 1e-6)
+    expect_equal(rows$std.error, ref$std.error, tolerance = 1e-4)
+  }
+})
