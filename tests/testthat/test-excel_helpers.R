@@ -1125,3 +1125,39 @@ test_that("excel_append keeps the sheets already in the workbook", {
     "SUM(A1:A3)"
   )
 })
+
+test_that("a sheet name is counted as Excel counts it, an emoji for two", {
+  skip_on_cran()
+  skip_if_not_installed("openxlsx2")
+  dir <- withr::local_tempdir()
+  p <- file.path(dir, "t.xlsx")
+  emoji <- "\U0001F600"
+  # 31 characters, 32 UTF-16 units: Excel 16 does not open the workbook.
+  for (s in paste0(c(emoji, ""), strrep("b", 30), c("", emoji))) {
+    expect_error(
+      .xa_cont(excel_path = p, excel_sheet = s),
+      "it has 32 characters as Excel counts them, an emoji for two",
+      class = "spicy_invalid_sheet_name",
+      fixed = TRUE
+    )
+  }
+  expect_false(file.exists(p))
+  # 30 characters, 31 units: Excel opens it. The numbered copy of an
+  # appended sheet stays within 31 units too: 25 characters, 27 units.
+  full <- paste0(emoji, emoji, strrep("c", 27))
+  .xa_cont(excel_path = p, excel_sheet = full)
+  expect_warning(
+    .xa_cont(excel_path = p, excel_sheet = full, excel_append = TRUE),
+    class = "spicy_renamed_sheet"
+  )
+  expect_identical(
+    .xa_sheets(p),
+    c(full, paste0(emoji, emoji, strrep("c", 23), " (2)"))
+  )
+  # An emoji the cut would split is dropped whole.
+  split <- paste0(strrep("d", 26), emoji, "ddd")
+  expect_identical(
+    spicy:::.excel_free_sheet(split, split),
+    paste0(strrep("d", 26), " (2)")
+  )
+})

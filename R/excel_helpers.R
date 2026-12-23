@@ -267,6 +267,13 @@
   structure(spicy_str(key), spicy_default_sheet = TRUE)
 }
 
+# The UTF-16 units of each character of a sheet name. Excel counts these
+# against its limit of 31: an emoji takes two, and Excel does not open a
+# workbook with a sheet name of 32 units.
+.excel_char_units <- function(name) {
+  1L + (utf8ToInt(enc2utf8(name)) > 0xFFFFL)
+}
+
 # A sheet name Excel accepts: 1 to 31 characters, not all blank, none of
 # `[ ] : * ? / \`, no control character, no apostrophe at either end, not "History" (Excel
 # keeps that name for the change history of a shared workbook). A tab or
@@ -292,12 +299,18 @@
     )
   }
   n <- nchar(excel_sheet)
+  units <- sum(.excel_char_units(excel_sheet))
   problem <- if (n == 0L) {
     "it is empty"
   } else if (!grepl("[^[:space:]\u00A0]", excel_sheet)) {
     "it is blank"
   } else if (n > 31L) {
     sprintf("it has %d characters", n)
+  } else if (units > 31L) {
+    sprintf(
+      "it has %d characters as Excel counts them, an emoji for two",
+      units
+    )
   } else if (grepl("[\\[\\]:*?/\\\\]", excel_sheet, perl = TRUE)) {
     "it holds one of the characters `[ ] : * ? / \\`"
   } else if (grepl("[[:cntrl:]]", excel_sheet)) {
@@ -381,10 +394,12 @@
   if (!tolower(name) %in% taken) {
     return(name)
   }
+  units <- cumsum(.excel_char_units(name))
   k <- 2L
   repeat {
     suffix <- sprintf(" (%d)", k)
-    base <- trimws(substr(name, 1L, 31L - nchar(suffix)), which = "right")
+    kept <- sum(units <= 31L - nchar(suffix))
+    base <- trimws(substr(name, 1L, kept), which = "right")
     candidate <- paste0(base, suffix)
     if (!tolower(candidate) %in% taken) {
       return(candidate)

@@ -338,7 +338,8 @@ message names them. Signaled together with
 the \code{id} of \code{\link[=code_book]{code_book()}}; the message gives the first values
 repeated. Signaled together with \code{spicy_invalid_data}.
 \item \code{spicy_invalid_sheet_name}: \code{excel_sheet} is not a
-sheet name Excel accepts (empty or blank, longer than 31 characters,
+sheet name Excel accepts (empty or blank, longer than 31 characters
+as Excel counts them, an emoji for two,
 holding one of \code{[ ] : * ? /}, a backslash or a control
 character such as a tab, starting or ending with an
 apostrophe, or \code{"History"}). Signaled together with
