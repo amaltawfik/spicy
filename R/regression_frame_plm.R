@@ -763,12 +763,13 @@ as_regression_frame.plm <- function(
       spicy_abort(
         c(
           sprintf(
-            "`%s` names more than one variable: two-way clustering is not available for a panel model (`plm`).",
+            "`%s` names more than one variable: a panel model (`plm`) takes one.",
             arg_label
           ),
           "i" = paste0(
-            "Cluster on one variable: the individual index, the time ",
-            "index, or a variable the individuals are nested in."
+            "Cluster on the individual index, the time index, or a ",
+            "variable the individuals are nested in. Two-way clustering ",
+            "is not computed here."
           )
         ),
         class = "spicy_invalid_input",

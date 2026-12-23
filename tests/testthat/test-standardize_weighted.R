@@ -504,9 +504,9 @@ test_that("glmmTMB cbind() with weights: the product, as rows repeated", {
   )
 })
 
-test_that("the weights of a Bayesian fit are never trials", {
+test_that("the weights of a Bayesian fit without trials are not trials", {
   skip_on_cran()
-  fake <- function(cl) structure(list(), class = cl)
-  expect_false(.reg_trials_weights(fake(c("stanreg", "glm", "lm")), 1:3))
-  expect_false(.reg_trials_weights(fake("brmsfit"), 1:3))
+  # Its trials: test-bayes_trials.R.
+  fit <- structure(list(), class = c("stanreg", "glm", "lm"))
+  expect_false(.reg_trials_weights(fit, 1:3))
 })

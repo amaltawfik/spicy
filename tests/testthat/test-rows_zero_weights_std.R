@@ -483,7 +483,7 @@ test_that("brmsfit: the betas take their SDs on the rows of positive weight", {
   expect_equal(sf[2:3], c(.zws_sd(d$wt, d$w), .zws_sd(d$hp, d$w)))
 })
 
-test_that("Bayesian binomial fits with integer weights: the general rule", {
+test_that("Bayesian grouped fits with weights: the SDs of the weighted trials", {
   skip_on_cran()
   .skip_unless_local_stan()
   skip_if_not_installed("rstanarm")
@@ -495,7 +495,8 @@ test_that("Bayesian binomial fits with integer weights: the general rule", {
     k = c(1, 2, 3, 1, 2, 3, 1, 2, 3, 1)
   )
   g$f <- g$n - g$s
-  # The weights weight the likelihood; the trials are in the response.
+  # The weights weight the likelihood, and multiply the trials of the
+  # response.
   sr <- .stan_cached_fit(
     "stanreg_binomial_weights",
     .STAN_CACHE_PKGS_RSTANARM,
@@ -531,6 +532,10 @@ test_that("Bayesian binomial fits with integer weights: the general rule", {
   )
   for (fit in list(sr, bf)) {
     sf <- .stan_beta_scale_factors(fit, c("(Intercept)", "x"), "posthoc")
-    expect_equal(unname(sf[2]), .zws_sd(g$x, g$k), tolerance = 1e-12)
+    expect_equal(
+      unname(sf[2]),
+      .zws_sd(g$x, g$k * g$n, trials = TRUE),
+      tolerance = 1e-12
+    )
   }
 })

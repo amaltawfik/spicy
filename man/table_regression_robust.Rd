@@ -212,8 +212,10 @@ after \code{n}, and a Gaussian \code{AER::tobit} fit its scale \code{"sigma"}.
 \item \code{"fixed_effects"}: the \verb{Fixed effects:} block, on by default.
 \item \code{"within_r2"}: the R-squared of the model with the fixed effects
 partialed out, a default for \code{feols} except an IV one, on request
-for \code{estimatr}. GLM-family \code{fixest} fits report McFadden's
-R-squared instead, fixest's \code{pr2}. A Poisson, binomial or negative
+for \code{estimatr}. A \code{fixest} GLM reports the R-squared of the same
+\code{glm()} instead: the deviance R-squared (\code{"r2_deviance"}) for a
+Gaussian, Gamma or inverse Gaussian family, McFadden's for the
+others, fixest's \code{pr2}. A Poisson, binomial or negative
 binomial fit with weights or an offset shows the value of the same
 \code{glm()} or \code{MASS::glm.nb()} model, whose null model keeps the
 weights and the offset: fixest's own null model does not. A fit of

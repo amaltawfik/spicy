@@ -284,7 +284,9 @@ Cribari-Neto 2004), the value \code{summary()} reports.
 \item Residual scale: \code{"sigma"}, \code{"rmse"}. \code{"sigma"} is the lm
 \eqn{\hat{\sigma}}{sigma-hat}, also for \code{estimatr::lm_robust()},
 \code{estimatr::iv_robust()} and \code{ivreg}, where an IV fit takes the
-residuals of its structural equation. For glm and the GLM-like \code{fixest}
+residuals of its structural equation. Under weights, it is the
+residual standard deviation of an observation of weight 1, as in
+\code{summary()}, and it changes with the scale of the weights. For glm and the GLM-like \code{fixest}
 fits, it is the square root of the dispersion (so a gaussian glm
 reads as lm), and 1 when the family fixes it (binomial, Poisson).
 For \code{survreg}, it is the scale \eqn{\sigma}{sigma} of
@@ -401,7 +403,7 @@ factor, and contribute no row otherwise.
 \code{"within_r2"} is the FE-partialed within
 R-squared (a default for \code{feols}, except an IV one; opt-in
 for \code{estimatr};
-GLM-family fixest fits report fixest's McFadden \code{pr2}
+a fixest GLM reports McFadden's or the deviance R-squared
 instead). Both tokens are refused when no model in the table
 absorbs fixed effects, \code{"within_r2"} except beside a panel model.
 \item Panel models (\code{plm}): \code{"within_r2"}, \code{"between_r2"} and
@@ -523,7 +525,7 @@ tokens need
 \item \code{ivreg}. Default: \code{"nobs"}. Available: \code{"nobs"}, \code{"r2"}, \code{"adj_r2"}, \code{"sigma"}.
 \item \code{tobit}. Default: \code{"nobs"}, \code{"sigma"} (Gaussian), \code{"aic"}. Available: \code{"nobs"}, \code{"sigma"}, \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"log_lik"}.
 \item \code{rq}. Default: \code{"nobs"}, \code{"aic"}. Available: \code{"nobs"}, \code{"aic"}, \code{"aicc"}, \code{"log_lik"}.
-\item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (GLM family), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
+\item \code{fixest}. Default: \code{"fixed_effects"} (with fixed effects), \code{"nobs"}, \code{"theta"} (negative binomial), \code{"r2"} (feols, not IV), \code{"within_r2"} (feols with fixed effects, not IV), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"aic"} (not IV). Available: \code{"nobs"}, \code{"r2"} (feols), \code{"adj_r2"} (feols), \code{"pseudo_r2_mcfadden"} (binomial, Poisson, negative binomial), \code{"r2_deviance"} (Gaussian, Gamma), \code{"theta"} (negative binomial), \code{"alpha"} (negative binomial), \code{"fixed_effects"} (with fixed effects), \code{"within_r2"} (feols with fixed effects), \code{"n_groups"} (with fixed effects), \code{"sigma"} (not negative binomial), \code{"aic"}, \code{"aicc"}, \code{"bic"}, \code{"deviance"}, \code{"log_lik"}.
 \item \code{plm}. Default: \code{"fixed_effects"} (within), \code{"nobs"}, \code{"n_groups"}, \code{"r2"} (pooling, fd or between, not IV), \code{"adj_r2"} (pooling, fd or between, not IV), \code{"within_r2"} (within, not IV), \code{"overall_r2"} (random, not IV), \code{"icc"} (random, one-way, not IV). Available: \code{"nobs"}, \code{"r2"} (not random, not IV), \code{"adj_r2"} (pooling, fd or between, not IV), \code{"fixed_effects"} (within), \code{"within_r2"} (within or random or between, not IV), \code{"between_r2"} (within or random or between, unweighted), \code{"overall_r2"} (within or random or between, unweighted), \code{"n_groups"}, \code{"icc"} (random, one-way), \code{"sigma"}.
 }
 

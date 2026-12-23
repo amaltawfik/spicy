@@ -487,6 +487,7 @@ validate_models_input <- function(
   if (is.null(what)) {
     return(invisible(NULL))
   }
+  tidiers <- .subclass_tidiers(fit)
   spicy_abort(
     c(
       if (is.na(what[["head"]])) {
@@ -498,7 +499,8 @@ validate_models_input <- function(
         what[["head"]]
       },
       "i" = what[["is"]],
-      if (!is.na(what[["do"]])) c("i" = what[["do"]])
+      if (!is.na(what[["do"]])) c("i" = what[["do"]]),
+      if (length(tidiers)) c("i" = .fallback_hint(tidiers))
     ),
     class = "spicy_unsupported_class"
   )
@@ -4519,7 +4521,7 @@ validate_class_appropriate_tokens <- function(
       c(
         .token_msg(
           paste0(
-            "{Tokens} in `show_fit_stats` {are} not defined for a `glm` ",
+            "{Tokens} in `show_fit_stats` {are} not defined for a GLM ",
             "or GAM of a continuous family (gaussian, Gamma, inverse ",
             "Gaussian, Tweedie)."
           ),

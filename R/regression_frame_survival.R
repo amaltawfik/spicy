@@ -487,23 +487,13 @@ as_regression_frame.survreg <- function(
     ci_method <- "wald"
   }
 
-  # coxph fit-stats: AIC/BIC/logLik standard; r_squared comes from
-  # summary(fit)$rsq (Cox-Snell pseudo-R2).
   sm <- tryCatch(summary(fit), error = function(e) NULL)
-  rsq_vec <- sm$rsq
   concordance <- sm$concordance
 
   fit_stats <- list(
     r_squared = NA_real_,
     adj_r_squared = NA_real_,
-    pseudo_r2 = if (!is.null(rsq_vec)) {
-      list(
-        coxsnell = unname(rsq_vec["rsq"]),
-        max_coxsnell = unname(rsq_vec["maxrsq"])
-      )
-    } else {
-      NULL
-    },
+    pseudo_r2 = NULL,
     aic = stats::AIC(fit),
     bic = stats::BIC(fit),
     log_lik = as.numeric(stats::logLik(fit)),

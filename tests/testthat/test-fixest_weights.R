@@ -331,3 +331,69 @@ test_that("the remedies named for these fits give the table of a weighted model"
   expect_s3_class(as_regression_frame(f0), "spicy_regression_frame")
   expect_no_match(shown(f0), "Weights:", fixed = TRUE)
 })
+
+test_that("a fixest GLM of a continuous family has the deviance R-squared of the glm", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("MASS")
+  d <- .fxw_data()
+  d$lo <- log(1 + (seq_len(nrow(d)) %% 7) / 50)
+  shown <- function(fit) {
+    unlist(as_regression_frame(fit)$info$fit_stats[c(
+      "pseudo_r2_mcfadden",
+      "r2_deviance"
+    )])
+  }
+  f <- bwt ~ age + lwt
+  for (fam in list(
+    stats::gaussian(),
+    stats::Gamma("log"),
+    stats::inverse.gaussian("log")
+  )) {
+    fit <- fixest::feglm(f, d, family = fam)
+    twin <- stats::glm(f, fam, d)
+    expect_equal(shown(fit), shown(twin), tolerance = 1e-6)
+    expect_true(is.finite(shown(fit)[["r2_deviance"]]))
+    # Weights and an offset: the null model keeps both.
+    fit <- fixest::feglm(f, d, family = fam, weights = ~wf, offset = ~lo)
+    twin <- stats::glm(f, fam, d, weights = wf, offset = lo)
+    expect_equal(shown(fit), shown(twin), tolerance = 1e-6)
+  }
+  # femlm() names its family with a word.
+  expect_equal(
+    shown(fixest::femlm(f, d, family = "gaussian")),
+    shown(stats::glm(f, stats::gaussian(), d)),
+    tolerance = 1e-6
+  )
+  # A lean fit does not keep its fitted values.
+  lean <- fixest::feglm(f, d, family = stats::Gamma("log"), lean = TRUE)
+  expect_true(all(is.na(shown(lean))))
+})
+
+test_that("the default R-squared row of a fixest GLM follows its family", {
+  skip_on_cran()
+  skip_if_not_installed("fixest")
+  skip_if_not_installed("MASS")
+  d <- .fxw_data()
+  gam <- fixest::feglm(bwt ~ age + lwt | race, d, family = stats::Gamma("log"))
+  poi <- fixest::fepois(ftv ~ age + lwt | race, d)
+  rows <- function(...) {
+    out <- capture.output(print(table_regression(...)))
+    regmatches(out, regexpr("R\u00b2 \\([A-Za-z]+\\)", out))
+  }
+  expect_identical(rows(gam), "R\u00b2 (deviance)")
+  expect_identical(rows(poi), "R\u00b2 (McFadden)")
+  expect_identical(
+    rows(list(poi, gam)),
+    c("R\u00b2 (McFadden)", "R\u00b2 (deviance)")
+  )
+  err <- expect_error(
+    table_regression(gam, show_fit_stats = "pseudo_r2_mcfadden"),
+    class = "spicy_invalid_input"
+  )
+  expect_match(conditionMessage(err), "\"r2_deviance\"", fixed = TRUE)
+  expect_error(
+    table_regression(poi, show_fit_stats = "r2_deviance"),
+    class = "spicy_invalid_input"
+  )
+})

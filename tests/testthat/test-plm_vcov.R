@@ -230,7 +230,7 @@ test_that("plm: without cluster, the individuals, and the note says so (D4)", {
     collapse = "\n"
   )
   expect_match(out, "clusters by firm", fixed = TRUE)
-  expect_match(out, "Stata vce(cluster), t(G\u2212", fixed = TRUE)
+  expect_match(out, "(CR1S, t(G\u2212", fixed = TRUE)
 })
 
 test_that("plm: an outer cluster by name, formula or vector of the data (D5)", {
@@ -295,7 +295,7 @@ test_that("plm: a cluster vector of the fit's length is refused with the hint", 
   )
   expect_error(
     table_regression(fd, vcov = "CR1", cluster = ~ firm + year),
-    "two-way clustering",
+    "names more than one variable",
     class = "spicy_invalid_input"
   )
   expect_error(

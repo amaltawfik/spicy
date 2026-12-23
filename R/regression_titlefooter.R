@@ -1720,18 +1720,10 @@ format_vcov_label_from_frame <- function(frame) {
     } else {
       spicy_fmt("note_vcov_cluster_named", cn)
     }
-    if (identical(vt, "CR1S")) {
-      # The Stata-correspondence token names its convention so a
-      # reader can match the table to Stata output. Under `df`, the
-      # note gives the test, not the label.
-      return(spicy_fmt(
-        if (is.null(frame$info$extras$df_set)) {
-          "note_vcov_cr1s"
-        } else {
-          "note_vcov_cr1s_se"
-        },
-        cluster_part
-      ))
+    # CR1S tests on t(G - 1), which its label says. Under `df`, the
+    # sentence on the tests does.
+    if (identical(vt, "CR1S") && is.null(frame$info$extras$df_set)) {
+      return(spicy_fmt("note_vcov_cr1s", cluster_part))
     }
     return(spicy_fmt("note_vcov_cr", vt, cluster_part))
   }

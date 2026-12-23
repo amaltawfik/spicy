@@ -312,16 +312,216 @@ test_that("a supported class ignores fallback, and warns when no model needs it"
   )
 })
 
-test_that("a class refused by name stays refused under fallback", {
+# ---- Subclasses refused without `fallback` --------------------------------
+
+# The coefficient rows of a tidied subclass against the matrix of its
+# summary(): estimate, standard error, p-value, and the interval of the test
+# (`df`, Inf for a z test).
+.expect_tidied_as_summary <- function(fit, fallback, sm, df = Inf, n) {
+  refused <- expect_error(
+    table_regression(fit),
+    class = "spicy_unsupported_class"
+  )
+  expect_match(
+    conditionMessage(refused),
+    sprintf('`fallback = "%s"`', fallback),
+    fixed = TRUE
+  )
+  tab <- table_regression(fit, fallback = fallback)
+  long <- broom::tidy(tab)
+  row <- match(rownames(sm), long$term)
+  expect_false(anyNA(row))
+  long <- long[row, ]
+  expect_equal(long$estimate, unname(sm[, 1L]), tolerance = 1e-8)
+  expect_equal(long$std.error, unname(sm[, 2L]), tolerance = 1e-8)
+  expect_equal(long$p.value, unname(sm[, ncol(sm)]), tolerance = 1e-6)
+  half <- stats::qt(0.975, df) * unname(sm[, 2L])
+  expect_equal(long$conf.low, unname(sm[, 1L]) - half, tolerance = 1e-6)
+  expect_equal(long$conf.high, unname(sm[, 1L]) + half, tolerance = 1e-6)
+  expect_equal(broom::glance(tab)$nobs, n)
+  invisible(tab)
+}
+
+test_that("a conditional logit is built by both tidiers, with its rows as n", {
+  skip_on_cran()
   skip_if_not_installed("survival")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
   # clogit() calls coxph() and strata() by their bare names.
   coxph <- survival::coxph
   strata <- survival::strata
-  cl <- survival::clogit(case ~ spontaneous + strata(stratum), data = infert)
+  fit <- survival::clogit(
+    case ~ spontaneous + induced + strata(stratum),
+    data = infert
+  )
+  sm <- summary(fit)$coefficients[, c("coef", "se(coef)", "Pr(>|z|)")]
+  for (fb in c("broom", "parameters")) {
+    # nobs() of a Cox fit is its 83 events.
+    tab <- .expect_tidied_as_summary(fit, fb, sm, n = nrow(infert))
+    expect_equal(attr(tab, "title"), "Regression: case")
+  }
+  # As for any fit read by its tidier.
   expect_error(
-    suppressWarnings(table_regression(cl, fallback = "broom")),
+    table_regression(fit, fallback = "broom", exponentiate = TRUE),
+    "`exponentiate = TRUE` is not available",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("a coxph with a pspline() term is built by broom only", {
+  skip_on_cran()
+  skip_if_not_installed("survival")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  # The test of a pspline() term calls an internal function of survival by
+  # its bare name.
+  withr::local_package("survival")
+  fit <- survival::coxph(Surv(time, status) ~ pspline(age) + sex, data = lung)
+  long <- broom::tidy(table_regression(fit, fallback = "broom"))
+  sm <- summary(fit)$coefficients
+  expect_equal(
+    long$p.value[match(rownames(sm), long$term)],
+    unname(sm[, "p"]),
+    tolerance = 1e-8
+  )
+  expect_error(
+    table_regression(fit, fallback = "parameters"),
+    '`fallback = "broom"` builds the rows',
+    fixed = TRUE,
     class = "spicy_unsupported_class"
   )
+})
+
+test_that("nonlinear nlme fits are built by parameters", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  d <- as.data.frame(datasets::Loblolly)
+  fit <- nlme::gnls(
+    height ~ SSasymp(age, Asym, R0, lrc),
+    data = d,
+    start = c(Asym = 103, R0 = -8.5, lrc = -3.3)
+  )
+  .expect_tidied_as_summary(
+    fit,
+    "parameters",
+    summary(fit)$tTable,
+    df = nrow(d) - 3,
+    n = nrow(d)
+  )
+})
+
+test_that("a survey instrumental-variable fit is built by parameters", {
+  skip_on_cran()
+  skip_if_not_installed("survey")
+  skip_if_not_installed("AER")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  data(api, package = "survey", envir = environment())
+  des <- survey::svydesign(
+    id = ~dnum,
+    weights = ~pw,
+    fpc = ~fpc,
+    data = apiclus1
+  )
+  fit <- survey::svyivreg(api00 ~ ell + meals | ell + emer, design = des)
+  utils::capture.output(sm <- summary(fit)$coefficients)
+  .expect_tidied_as_summary(
+    fit,
+    "parameters",
+    sm,
+    df = fit$df.residual,
+    n = nrow(stats::model.frame(fit))
+  )
+})
+
+test_that("brglm2 multinomial fits count observations, not categories", {
+  skip_on_cran()
+  skip_if_not_installed("brglm2")
+  skip_if_not_installed("MASS")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  d <- MASS::birthwt
+  d$race <- factor(d$race)
+  fit <- brglm2::brmultinom(race ~ age + lwt, data = d)
+  tab <- table_regression(
+    fit,
+    fallback = "parameters",
+    show_fit_stats = c("nobs", "aic")
+  )
+  expect_equal(broom::glance(tab)$nobs, nrow(d))
+  expect_equal(
+    sort(stats::na.omit(broom::tidy(tab)$estimate)),
+    sort(as.numeric(stats::coef(fit))),
+    tolerance = 1e-8,
+    ignore_attr = TRUE
+  )
+})
+
+test_that("nlrob() shows no likelihood statistic", {
+  skip_on_cran()
+  skip_if_not_installed("robustbase")
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  fit <- robustbase::nlrob(
+    height ~ A + (R0 - A) * exp(-exp(l) * age),
+    data = as.data.frame(datasets::Loblolly),
+    start = list(A = 103, R0 = -8.5, l = -3.3)
+  )
+  .expect_tidied_as_summary(
+    fit,
+    "parameters",
+    summary(fit)$coefficients,
+    df = stats::df.residual(fit),
+    n = 84
+  )
+  # logLik() is inherited from nls, the Gaussian likelihood of least squares.
+  stats <- .fallback_frame(fit, "parameters")$info$fit_stats
+  expect_true(all(is.na(unlist(stats[c("aic", "bic", "log_lik")]))))
+})
+
+test_that("a subclass spicy does not know is built by the tidier asked for", {
+  skip_on_cran()
+  skip_if_not_installed("broom")
+  skip_if_not_installed("parameters")
+  # broom warns once per session that it reads the class as an lm.
+  withr::local_options(rlib_warning_verbosity = "quiet")
+  fit <- stats::lm(mpg ~ wt + hp, data = datasets::mtcars)
+  class(fit) <- c("spicyunchecked", class(fit))
+  sm <- summary(fit)$coefficients
+  for (fb in c("broom", "parameters")) {
+    .expect_tidied_as_summary(fit, fb, sm, df = 29, n = 32)
+  }
+  # Next to a model with a table of its own.
+  both <- table_regression(
+    list(stats::lm(mpg ~ wt, data = datasets::mtcars), fit),
+    fallback = "broom"
+  )
+  expect_match(attr(both, "note"), "Model 2", fixed = TRUE)
+})
+
+test_that("a class whose tidier is wrong stays refused under fallback", {
+  skip_on_cran()
+  # lm.beta::lm.beta(): its tidiers test the standardized coefficient
+  # against the raw standard error. arm::bayesglm(): they profile the
+  # likelihood without the prior.
+  for (cls in list(
+    c("lm.beta", "lm"),
+    c("lmp", "lm"),
+    c("segmented", "lm"),
+    c("bayesglm", "glm", "lm")
+  )) {
+    fit <- structure(list(), class = cls)
+    for (fb in c("broom", "parameters")) {
+      err <- expect_error(
+        table_regression(fit, fallback = fb),
+        class = "spicy_unsupported_class"
+      )
+      expect_no_match(conditionMessage(err), "fallback", fixed = TRUE)
+    }
+  }
 })
 
 test_that("arima read by broom and by parameters: the numbers are the tidier's", {

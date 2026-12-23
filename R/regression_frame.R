@@ -2006,6 +2006,11 @@ validate_regression_frame <- function(frame) {
       return(.nakagawa_na())
     }
   }
+  # performance runs the variances of the fixed and random parts over the
+  # rows as if each had weight 1.
+  if (!is.null(.nakagawa_row_weights(fit))) {
+    return(.nakagawa_r2_weighted(fit, null_model))
+  }
   # `verbose = FALSE`: on a singular fit performance prints its notice
   # with cat(), which suppressMessages() does not catch.
   res <- tryCatch(
@@ -2029,6 +2034,38 @@ validate_regression_frame <- function(frame) {
 }
 
 .nakagawa_na <- function() list(marginal = NA_real_, conditional = NA_real_)
+
+# The R^2 of a weighted fit whose family is read by performance: the
+# distribution variance of insight::get_variance(), which performance
+# takes, and the variances of the fixed and random parts over the weighted
+# rows. For weights that are counts, the value is that of the expanded rows.
+# A glmer family with a scale has no value: its distribution variance is a
+# function of sigma, which changes with the scale of the weights.
+.nakagawa_r2_weighted <- function(fit, null_model = NULL) {
+  if (!inherits(fit, "glmmTMB") && !is.null(.precision_weights(fit))) {
+    return(.nakagawa_na())
+  }
+  vars <- tryCatch(
+    suppressWarnings(suppressMessages(
+      insight::get_variance(fit, null_model = null_model, verbose = FALSE)
+    )),
+    error = function(e) NULL
+  )
+  var_d <- vars$var.residual
+  parts <- if (inherits(fit, "glmmTMB")) {
+    .nakagawa_parts_glmmTMB(fit)
+  } else {
+    .nakagawa_parts_merMod(fit)
+  }
+  if (is.null(parts) || length(var_d) != 1L || !is.finite(var_d)) {
+    return(.nakagawa_na())
+  }
+  total <- parts$var_f + parts$var_g + var_d
+  list(
+    marginal = parts$var_f / total,
+    conditional = (parts$var_f + parts$var_g) / total
+  )
+}
 
 # The R^2 of a fit with rows of weight 0 whose family is read by
 # performance: that of the same model refitted on its model frame without
@@ -2337,15 +2374,70 @@ validate_regression_frame <- function(frame) {
 }
 
 # The weight of each row in the variances of the fixed and random parts:
-# the trials of a binomial fit (.nakagawa_trials()), and 0 for a row of
-# prior weight 0 (`pos` FALSE), which is not an observation. NULL when
-# every row counts once.
+# the trials of a binomial fit (.nakagawa_trials()), the prior weights of
+# another one, and 0 for a row of prior weight 0 (`pos` FALSE), which is
+# not an observation. NULL when every row counts once. The engine says
+# what a prior weight is:
+#   * glmmTMB, and a glmer family without a scale: it multiplies the
+#     log-likelihood of its row. A row counts w times, and the R^2 is that
+#     of the expanded rows.
+#   * lmer, lme, and a glmer family with a scale: a precision, the residual
+#     variance of a row being sigma^2 / w (.precision_weights()). The
+#     weights are scaled to a mean of 1, as for `standardized`.
 .nakagawa_row_weights <- function(fit, pos = NULL) {
-  w <- .nakagawa_trials(fit)
+  w <- .precision_weights(fit)
+  if (!is.null(w)) {
+    return(w / mean(w[w > 0]))
+  }
+  w <- if (!inherits(fit, "lme")) {
+    .nakagawa_trials(fit) %||% .count_weights(fit)
+  }
   if (is.null(pos)) {
     return(w)
   }
   (w %||% 1) * as.numeric(pos)
+}
+
+# The prior weights of a glmer or glmmTMB fit where they multiply the
+# log-likelihood of the row. NULL when every weight is 1.
+.count_weights <- function(fit) {
+  w <- if (inherits(fit, "glmmTMB")) {
+    stats::model.frame(fit)[["(weights)"]]
+  } else {
+    stats::weights(fit)
+  }
+  w <- as.numeric(w)
+  if (length(w) == 0L || all(w == 1)) NULL else w
+}
+
+# The precision weights of a mixed model: the residual variance of row i is
+# sigma^2 / w_i. Those of lmer and of a glmer family with a scale are its
+# `weights`; those of lme are the inverse of the variance function
+# (`weights = varFixed(~ v)` is lmer's `weights = 1 / v`). NULL without
+# weights, or for an engine whose weights are counts.
+.precision_weights <- function(fit) {
+  w <- if (inherits(fit, "lme")) {
+    # `std` is sigma times the variance function, in the order of the rows.
+    if (!is.null(fit$modelStruct$varStruct)) {
+      (stats::sigma(fit) / attr(fit$residuals, "std"))^2
+    }
+  } else if (
+    inherits(fit, "lmerMod") ||
+      (inherits(fit, "glmerMod") && fit@devcomp$dims[["useSc"]] == 1L)
+  ) {
+    stats::weights(fit)
+  }
+  w <- as.numeric(w)
+  if (length(w) == 0L || all(w == 1)) NULL else w
+}
+
+# The residual variance of a mixed model with precision weights, averaged
+# over its rows with these weights: sum(w sigma^2 / w) / sum(w), which is
+# sigma^2 over the mean weight. sigma^2 alone is the variance of a row of
+# weight 1, and it changes with the scale of the weights.
+.mean_residual_variance <- function(sigma2, fit) {
+  w <- .precision_weights(fit)
+  if (is.null(w)) sigma2 else sigma2 / mean(w[w > 0])
 }
 
 # The variance of `x` over the expanded rows: each value counted `w`
@@ -2395,7 +2487,28 @@ validate_regression_frame <- function(frame) {
     # the entry of its frame (.refuse_glmer_zero_weights()).
     return(NULL) # nocov -- a guard for a later caller
   }
+  parts <- .nakagawa_parts_merMod(fit, pos)
+  if (is.null(parts)) {
+    return(NULL)
+  }
 
+  fam <- stats::family(fit)
+  null <- .nakagawa_null_params(fit, fam)
+  list(
+    var_f = parts$var_f,
+    var_g = parts$var_g,
+    family = fam$family,
+    link = fam$link,
+    sigma = sqrt(.mean_residual_variance(stats::sigma(fit)^2, fit)),
+    intercept_lp = parts$intercept_lp,
+    null_intercept = null$intercept,
+    null_var_g = null$var_g
+  )
+}
+
+# The variances of the fixed and random parts of a merMod fit, whatever its
+# family, over its weighted rows (.nakagawa_row_weights()).
+.nakagawa_parts_merMod <- function(fit, pos = NULL) {
   # Fixed-effect linear predictor (population-level, re.form = NA).
   fix_lp <- tryCatch(stats::predict(fit, re.form = NA), error = function(e) {
     NULL
@@ -2480,19 +2593,7 @@ validate_regression_frame <- function(frame) {
   if (!is.finite(var_g)) {
     return(NULL) # nocov -- accumulated random-effect variance is finite
   }
-
-  fam <- stats::family(fit)
-  null <- .nakagawa_null_params(fit, fam)
-  list(
-    var_f = var_f,
-    var_g = var_g,
-    family = fam$family,
-    link = fam$link,
-    sigma = stats::sigma(fit),
-    intercept_lp = mean(fix_lp),
-    null_intercept = null$intercept,
-    null_var_g = null$var_g
-  )
+  list(var_f = var_f, var_g = var_g, intercept_lp = mean(fix_lp))
 }
 
 # Refit the null model (random structure intact, fixed effects ~ 1, no
@@ -2681,7 +2782,8 @@ validate_regression_frame <- function(frame) {
   if (is.null(fix_lp) || !any(is.finite(fix_lp))) {
     return(NULL) # nocov -- predict(level=0) is finite for a converged lme
   }
-  var_f <- as.numeric(stats::var(fix_lp))
+  w <- .nakagawa_row_weights(fit)
+  var_f <- .nakagawa_wvar(fix_lp, w)
   if (!is.finite(var_f)) {
     return(NULL) # nocov -- variance of a finite linear predictor is finite
   }
@@ -2692,7 +2794,7 @@ validate_regression_frame <- function(frame) {
     return(NULL) # nocov -- reStruct-derived covariance matrices are recoverable for a fitted lme
   }
   var_g <- tryCatch(
-    .lme_re_variance_contribution(fit, vc),
+    .lme_re_variance_contribution(fit, vc, w),
     error = function(e) NA_real_
   )
   if (!is.finite(var_g)) {
@@ -2704,7 +2806,7 @@ validate_regression_frame <- function(frame) {
     var_g = var_g,
     family = "gaussian",
     link = "identity",
-    sigma = stats::sigma(fit),
+    sigma = sqrt(.mean_residual_variance(stats::sigma(fit)^2, fit)),
     intercept_lp = mean(fix_lp),
     null_intercept = NA_real_,
     null_var_g = NA_real_ # not needed for Gaussian
@@ -2732,7 +2834,7 @@ validate_regression_frame <- function(frame) {
 
 # Random-effect variance contribution for an `lme` fit: sum over
 # grouping factors g of mean_i(z_i W_g z_i^T).
-.lme_re_variance_contribution <- function(fit, vc_list) {
+.lme_re_variance_contribution <- function(fit, vc_list, w = NULL) {
   data <- .nlme_get_data(fit)
   if (is.null(data)) {
     return(NA_real_) # the data of the fit cannot be found
@@ -2750,7 +2852,7 @@ validate_regression_frame <- function(frame) {
     if (nrow(Z) != n) {
       return(NA_real_) # nocov -- Z is built from the same n-row model data
     }
-    total <- total + sum((Z %*% W) * Z) / n
+    total <- total + .nakagawa_wmean_quad(Z, W, w)
   }
   total
 }
@@ -2797,7 +2899,29 @@ validate_regression_frame <- function(frame) {
     # ~1 is the default flat dispersion -- fine. Anything else: bail.
     if (length(all.vars(disp_form)) > 0L) return(NULL)
   }
+  parts <- .nakagawa_parts_glmmTMB(fit, pos)
+  if (is.null(parts)) {
+    return(NULL) # nocov -- each part is defined for a fitted glmmTMB
+  }
 
+  fam <- stats::family(fit)
+  null <- .nakagawa_null_params(fit, fam)
+  list(
+    var_f = parts$var_f,
+    var_g = parts$var_g,
+    family = fam$family,
+    link = fam$link,
+    sigma = tryCatch(stats::sigma(fit), error = function(e) NA_real_),
+    intercept_lp = parts$intercept_lp,
+    null_intercept = null$intercept,
+    null_var_g = null$var_g
+  )
+}
+
+# The variances of the fixed and random parts of the conditional model of a
+# glmmTMB fit, whatever its family, over its weighted rows
+# (.nakagawa_row_weights()).
+.nakagawa_parts_glmmTMB <- function(fit, pos = NULL) {
   # Conditional fixed-effect linear predictor.
   fix_lp <- tryCatch(
     stats::predict(fit, re.form = NA, type = "link"),
@@ -2834,25 +2958,13 @@ validate_regression_frame <- function(frame) {
   if (!is.finite(var_g)) {
     return(NULL) # nocov -- accumulated random-effect variance is finite
   }
-
-  fam <- stats::family(fit)
-  null <- .nakagawa_null_params(fit, fam)
-  list(
-    var_f = var_f,
-    var_g = var_g,
-    family = fam$family,
-    link = fam$link,
-    sigma = tryCatch(stats::sigma(fit), error = function(e) NA_real_),
-    intercept_lp = mean(fix_lp),
-    null_intercept = null$intercept,
-    null_var_g = null$var_g
-  )
+  list(var_f = var_f, var_g = var_g, intercept_lp = mean(fix_lp))
 }
 
 # Per-grouping random-effect variance contribution for glmmTMB. Builds
 # the per-row random-effect model matrix from the random-effect formula
 # (RHS of each (...|group) term in formula(fit, component = "cond")).
-# `w`: the trials of a binomial fit (.nakagawa_trials()), or NULL.
+# `w`: the weights of the rows (.nakagawa_row_weights()), or NULL.
 .glmmTMB_re_variance_contribution <- function(fit, vc_cond, w = NULL) {
   data <- tryCatch(stats::model.frame(fit), error = function(e) NULL)
   if (is.null(data)) {

@@ -789,7 +789,8 @@
     "fixed_effects (with fixed effects), nobs, theta (negative binomial),",
     "r2 (feols, not IV),",
     "within_r2 (feols with fixed effects, not IV),",
-    "pseudo_r2_mcfadden (GLM family), aic (not IV)"
+    "pseudo_r2_mcfadden (binomial, Poisson, negative binomial),",
+    "r2_deviance (Gaussian, Gamma), aic (not IV)"
   ),
   plm = paste(
     "fixed_effects (within), nobs, n_groups,",
@@ -894,7 +895,9 @@
   tobit = "nobs, sigma, aic, aicc, bic, log_lik",
   rq = "nobs, aic, aicc, log_lik",
   fixest = paste(
-    "nobs, r2 (feols), adj_r2 (feols), pseudo_r2_mcfadden (GLM family),",
+    "nobs, r2 (feols), adj_r2 (feols),",
+    "pseudo_r2_mcfadden (binomial, Poisson, negative binomial),",
+    "r2_deviance (Gaussian, Gamma),",
     "theta (negative binomial), alpha (negative binomial),",
     "fixed_effects (with fixed effects),",
     "within_r2 (feols with fixed effects), n_groups (with fixed effects),",
@@ -1093,7 +1096,6 @@
       c("within", "random", "between") &&
       is.null(.plm_weights(fit))
   },
-  "GLM family" = function(fit) !is.null(fit$family),
   "negative binomial" = function(fit) .is_nb2_fit(fit),
   "not negative binomial" = function(fit) !.is_nb2_fit(fit),
   "nb()" = function(fit) .is_nb2_fit(fit),
@@ -1624,7 +1626,9 @@
 #' `mgcv::gamm()` fit, and the `rms::Rq()`, `rms::Gls()` and `rms::psm()`
 #' wrappers. The low-level `mmrm::fit_mmrm()` fit and the other
 #' estimators of plm (`pgmm`, `pvcm`, `pggls`, `pcce`, `pmg`) are
-#' refused by name too.
+#' refused by name too. For some of them `fallback` builds the table from
+#' the output of broom or parameters: see *Classes without a table of
+#' their own* in [table_regression()].
 #'
 #' @section Supported classes:
 #'

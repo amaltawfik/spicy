@@ -208,7 +208,7 @@ test_that("lm_robust under clustered CR2 names its Satterthwaite df", {
       expect_match(note0, t_df, fixed = TRUE)
     } else {
       expect_no_match(note0, "t distribution", fixed = TRUE)
-      expect_match(note0, "(CR1S, Stata vce(cluster), t(G", fixed = TRUE)
+      expect_match(note0, "(CR1S, t(G", fixed = TRUE)
     }
   }
 })
@@ -743,7 +743,7 @@ test_that("se_type = 'stata' with clusters is labeled as vcov = 'CR1S'", {
   expect_identical(se_line(t_est), se_line(t_lm))
   expect_match(
     se_line(t_est),
-    "Std. errors: cluster-robust (CR1S, Stata vce(cluster), t(G",
+    "Std. errors: cluster-robust (CR1S, t(G",
     fixed = TRUE
   )
   # iv_robust beside the CR1S of an ivreg: the same again.
@@ -790,7 +790,7 @@ test_that("se_type = 'stata' with clusters is labeled as vcov = 'CR1S'", {
   )
   expect_match(
     attr(table_regression(fit), "note"),
-    "Erreurs standards\u00a0: robustes aux grappes (CR1S, Stata vce(cluster)",
+    "Erreurs standards\u00a0: robustes aux grappes (CR1S, t(G",
     fixed = TRUE
   )
   # Without clusters, "stata" is HC1, which estimatr records as such.

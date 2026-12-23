@@ -398,7 +398,8 @@ table_regression(fit)
 The last line of the error gives the way out. `fallback = "broom"` or
 `fallback = "parameters"` builds the rows from what `broom::tidy()` or
 `parameters::model_parameters()` returns for the fit, when one of them
-reads its class:
+reads its class. When a single tidier gives the numbers of the model's
+`summary()`, the error names that one:
 
 ```{r fallback}
 fit_ar <- arima(lh, order = c(1, 0, 0))

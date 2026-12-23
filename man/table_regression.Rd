@@ -1450,8 +1450,7 @@ note names the tidier in place of the standard errors, and the fit
 statistics are n, AIC, BIC and the log-likelihood when the fit returns
 them. spicy does not know how these numbers were computed, so a robust
 \code{vcov}, \code{cluster}, the AME columns, \code{standardized}, \code{exponentiate} and
-\code{nested} are refused for such a model. A class that spicy refuses by
-name (see \code{\link[=table_regression_models]{table_regression_models()}}) stays refused.
+\code{nested} are refused for such a model.
 
 A fit whose class sits in front of a supported one, such as
 \code{c("lm.beta", "lm")}, is not read as its parent: the parent's table
@@ -1461,11 +1460,22 @@ spicy has checked that it is the table of the model: \code{mgcv::bam()},
 \code{rsm::rsm()}, \code{forecast::tslm()}, a \code{coxph()} fit with a \code{ridge()} or a
 sparse \code{frailty()} term, a \code{survreg()} fit with a \code{ridge()} term, and
 \code{svyglm()} and \code{svycoxph()} fits on replicate weights. Any other
-subclass is refused (\code{spicy_unsupported_class}), with or without
-\code{fallback}. The message names the class and, when there is one, a
-supported way to fit the model. A class you added to a fit yourself,
-without changing the fit, is removed first:
+subclass is refused (\code{spicy_unsupported_class}). The message names the
+class and, when there is one, a supported way to fit the model. A class
+you added to a fit yourself, without changing the fit, is removed first:
 \code{class(fit) <- setdiff(class(fit), "myclass")}.
+
+\code{fallback} also builds the table of a subclass spicy does not know, and
+of those it refuses by name when a tidier returns the numbers of their
+\code{summary()}. With either value: \code{survival::clogit()},
+\code{brglm2::bracl()}, \code{gnm::gnm()} and \code{survey::svysurvreg()}. With
+\code{"parameters"}: \code{blme::blmer()} and \code{bglmer()}, \code{brglm2::brmultinom()},
+\code{gamlss::gamlss()}, \code{mclogit::mclogit()}, \code{nlme::nlme()} and \code{gnls()},
+\code{robustbase::nlrob()}, \code{scam::scam()} and \code{survey::svyivreg()}. With
+\code{"broom"}: a \code{coxph()} fit with a \code{pspline()} or a non-sparse
+\code{frailty()} term. Every other class refused by name stays refused: its
+message names a supported fit of the same model, or no tidier reads it
+right.
 }
 
 \section{Vocabulary tokens}{
@@ -1888,11 +1898,11 @@ variables). The variables are looked up in
 \code{model.frame(fit)} first, then in the original \code{data}
 argument captured by the fit. \strong{Recommended}: independent
 of the dataset's name. Several variables form one set of
-clusters, their cells: \code{~region + year} is read as
-\code{~region:year}, where \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} and fixest compute a
-two-way variance. No two-way variance is computed here: a
-fixest model fitted with two-way clusters keeps its own, and
-a panel model (plm) takes one cluster variable.
+clusters, their cells. \code{~region + year} is an error: it could
+also mean two-way clustering, as in \code{\link[sandwich:vcovCL]{sandwich::vcovCL()}} and
+fixest, which is not computed here. A fixest model fitted with
+two-way clusters keeps its own variance, and a panel model (plm)
+takes one cluster variable.
 \item \strong{String} -- \code{cluster = "region"}. A single column
 name resolved the same way as the formula. Convenient but
 cannot express interactions.
@@ -2092,12 +2102,11 @@ sum to n, the number of rows of positive weight, and the variance
 takes the denominator n - 1, so the result does not depend on the
 scale of the weights. The integer prior weights of a binomial or
 quasi-binomial fit (\code{glm}, \code{glmer}, \code{glmmTMB}) are numbers of trials,
-as R defines them: the denominator is sum(w) - 1, and a grouped fit
-gives the \eqn{\beta}{beta} of its 0/1 rows. The weights of a
-Bayesian fit weight the likelihood and follow the general rule. Its
-trials (\code{trials()} of brms, a two-column response of rstanarm) are
-not counted: a grouped Bayesian fit gives the \eqn{\beta}{beta} of
-its grouped rows.
+as R defines them, and so are the trials of a grouped Bayesian fit
+(\code{trials()} of brms, a two-column response of rstanarm): the
+denominator is sum(w) - 1, and a grouped fit gives the
+\eqn{\beta}{beta} of its 0/1 rows. The weights of a Bayesian fit
+without trials weight the likelihood and follow the general rule.
 
 \strong{Interactions and transforms.} Under \code{"refit"}, an interaction's
 \eqn{\beta}{beta} is the coefficient of the product of the z-scored
@@ -2232,6 +2241,18 @@ No \code{weights} argument: weights are a property of the fit
 \code{lm(y ~ x, data = df, weights = w)}. All downstream
 computations (vcov, AME, standardization, \code{weighted_nobs})
 extract them automatically.
+
+The fitting function decides what a weight means, and the table keeps
+it. In \code{lm()}, \code{lmer()} and a \code{glm()} with an estimated dispersion
+(Gaussian, Gamma), a weight is a precision: the residual variance of a
+row is \eqn{\sigma^2 / w}{sigma^2 / w}, and the standard errors count
+rows. In a binomial \code{glm()}, it is a number of trials. In a Poisson
+\code{glm()}, \code{MASS::glm.nb()}, \code{polr()}, \code{clm()} and \code{multinom()}, it
+multiplies the log-likelihood of its row, and an integer weight
+gives the estimates and standard errors of that many identical rows.
+Sampling weights have none of these meanings: declare them with
+\code{survey::svydesign()} and fit the model with \code{survey::svyglm()} or
+\code{survey::svycoxph()}.
 }
 
 \section{Internationalization}{

@@ -530,11 +530,11 @@ explains, never whether a component earns its place. Selection belongs
 to the boundary-corrected test and the information criteria; the R²
 pair then describes the model you selected. (Where the numbers come
 from: spicy computes the pair natively from the closed-form
-decomposition for Gaussian, single-trial binomial — logit, probit,
-cloglog — and Poisson log fits, cross-validated against
+decomposition for Gaussian, binomial — logit, probit, cloglog — and
+Poisson log fits, cross-validated without weights against
 `performance::r2_nakagawa()` to 10⁻¹⁰, and delegates the remaining
-families — multi-trial binomial, negative binomial, Gamma,
-zero-inflation — to `performance`, a Suggests dependency: absent, the
+families — negative binomial, Gamma, zero-inflation — to
+`performance`, a Suggests dependency: absent, the
 R² rows render as NA and the rest of the table is unaffected. A beta,
 ordered beta, beta-binomial or Conway-Maxwell binomial fit gets no R²
 rows. The distribution

@@ -124,6 +124,24 @@
   )
 }
 
+# The number of observations of leverage 1 of a fit, 0 for a class without
+# hatvalues(), and the sentence that names them.
+.n_leverage_one <- function(fit) {
+  h <- tryCatch(stats::hatvalues(fit), error = function(e) NULL) # nocov
+  sum(h > 1 - 1e-8, na.rm = TRUE)
+}
+
+.leverage_one_msg <- function(n, rest) {
+  sprintf(
+    "%d observation%s %s a leverage of 1%s%s.",
+    n,
+    if (n == 1L) "" else "s",
+    if (n == 1L) "has" else "have",
+    if (startsWith(rest, ":")) "" else " ",
+    rest
+  )
+}
+
 # An HC variance that is not finite. HC2 to HC5 divide the residual of
 # each observation by a power of 1 - h, its leverage h: an observation of
 # leverage 1 (a term that only it defines, a dummy of one row) gives 0 / 0,
@@ -133,24 +151,23 @@
 # and of `output = "data.frame"`, the note still naming HC3; 0.14.1
 # showed dashes. HC0 and HC1 do not divide by 1 - h and are computed.
 .abort_hc_not_finite <- function(fit, type) {
-  # A class without hatvalues() gets the generic message below.
-  h <- tryCatch(stats::hatvalues(fit), error = function(e) NULL) # nocov
-  # A NULL `h` counts 0. The count only words the message: the refusal
-  # itself follows the non-finite variance.
-  n_one <- sum(h > 1 - 1e-8, na.rm = TRUE)
+  # A class without hatvalues() gets the generic message below. The count
+  # only words the message: the refusal itself follows the non-finite
+  # variance.
+  n_one <- .n_leverage_one(fit)
   spicy_abort(
     c(
       sprintf("`vcov = \"%s\"` could not be computed for this fit.", type),
       "x" = if (n_one > 0L) {
-        sprintf(
-          paste0(
-            "%d observation%s %s a leverage of 1: %s divides the residuals by ",
-            "a power of 1 - h, and the variance is not finite."
-          ),
+        .leverage_one_msg(
           n_one,
-          if (n_one == 1L) "" else "s",
-          if (n_one == 1L) "has" else "have",
-          type
+          sprintf(
+            paste0(
+              ": %s divides the residuals by a power of 1 - h, and the ",
+              "variance is not finite"
+            ),
+            type
+          )
         )
       } else {
         # No class reached HC with a non-finite variance and no leverage
@@ -694,8 +711,27 @@ compute_model_vcov <- function(
     if (!all(is.finite(diag(as.matrix(vc))))) {
       .abort_hc_not_finite(fit, type)
     }
+    # HC0 and HC1 count the squared residuals, and the residual of an
+    # observation of leverage 1 is 0 whatever the data.
+    n_one <- if (length(held)) .n_leverage_one(fit) else 0L
+    if (n_one > 0L) {
+      spicy_warn(
+        c(
+          .leverage_one_msg(n_one, "and a residual of 0 whatever the data"),
+          "i" = sprintf(
+            paste0(
+              "The %s standard error of a term that only one observation ",
+              "defines, such as its dummy, is too small."
+            ),
+            type
+          )
+        ),
+        class = "spicy_caveat"
+      )
+      held <- list()
+    }
     for (w in held) {
-      warning(w)
+      warning(w) # nocov (sandwich warns here for a leverage of 1 only)
     }
     return(vc)
   }
@@ -2056,14 +2092,10 @@ compute_satt_df_per_coef <- function(fit, vc, cluster) {
     } else {
       spicy_fmt("note_vcov_cluster_named", cluster_name)
     }
-    if (identical(vcov_type, "CR1S")) {
-      # The Stata-correspondence token names its convention: the
-      # footer must let a reader match the table to Stata output. Under
-      # `df` (`df_set`), the note gives the test, not the label.
-      return(spicy_fmt(
-        if (df_set) "note_vcov_cr1s_se" else "note_vcov_cr1s",
-        cl
-      ))
+    # CR1S tests on t(G - 1), which its label says. Under `df`
+    # (`df_set`), the sentence on the tests does.
+    if (identical(vcov_type, "CR1S") && !df_set) {
+      return(spicy_fmt("note_vcov_cr1s", cl))
     }
     return(spicy_fmt("note_vcov_cr", estimator %||% vcov_type, cl))
   }

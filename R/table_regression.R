@@ -144,8 +144,7 @@
 #' statistics are n, AIC, BIC and the log-likelihood when the fit returns
 #' them. spicy does not know how these numbers were computed, so a robust
 #' `vcov`, `cluster`, the AME columns, `standardized`, `exponentiate` and
-#' `nested` are refused for such a model. A class that spicy refuses by
-#' name (see [table_regression_models()]) stays refused.
+#' `nested` are refused for such a model.
 #'
 #' A fit whose class sits in front of a supported one, such as
 #' `c("lm.beta", "lm")`, is not read as its parent: the parent's table
@@ -155,11 +154,22 @@
 #' `rsm::rsm()`, `forecast::tslm()`, a `coxph()` fit with a `ridge()` or a
 #' sparse `frailty()` term, a `survreg()` fit with a `ridge()` term, and
 #' `svyglm()` and `svycoxph()` fits on replicate weights. Any other
-#' subclass is refused (`spicy_unsupported_class`), with or without
-#' `fallback`. The message names the class and, when there is one, a
-#' supported way to fit the model. A class you added to a fit yourself,
-#' without changing the fit, is removed first:
+#' subclass is refused (`spicy_unsupported_class`). The message names the
+#' class and, when there is one, a supported way to fit the model. A class
+#' you added to a fit yourself, without changing the fit, is removed first:
 #' `class(fit) <- setdiff(class(fit), "myclass")`.
+#'
+#' `fallback` also builds the table of a subclass spicy does not know, and
+#' of those it refuses by name when a tidier returns the numbers of their
+#' `summary()`. With either value: `survival::clogit()`,
+#' `brglm2::bracl()`, `gnm::gnm()` and `survey::svysurvreg()`. With
+#' `"parameters"`: `blme::blmer()` and `bglmer()`, `brglm2::brmultinom()`,
+#' `gamlss::gamlss()`, `mclogit::mclogit()`, `nlme::nlme()` and `gnls()`,
+#' `robustbase::nlrob()`, `scam::scam()` and `survey::svyivreg()`. With
+#' `"broom"`: a `coxph()` fit with a `pspline()` or a non-sparse
+#' `frailty()` term. Every other class refused by name stays refused: its
+#' message names a supported fit of the same model, or no tidier reads it
+#' right.
 #'
 #' # Vocabulary tokens
 #'
@@ -535,11 +545,11 @@
 #'     `model.frame(fit)` first, then in the original `data`
 #'     argument captured by the fit. **Recommended**: independent
 #'     of the dataset's name. Several variables form one set of
-#'     clusters, their cells: `~region + year` is read as
-#'     `~region:year`, where [sandwich::vcovCL()] and fixest compute a
-#'     two-way variance. No two-way variance is computed here: a
-#'     fixest model fitted with two-way clusters keeps its own, and
-#'     a panel model (plm) takes one cluster variable.
+#'     clusters, their cells. `~region + year` is an error: it could
+#'     also mean two-way clustering, as in [sandwich::vcovCL()] and
+#'     fixest, which is not computed here. A fixest model fitted with
+#'     two-way clusters keeps its own variance, and a panel model (plm)
+#'     takes one cluster variable.
 #'   \item **String** -- `cluster = "region"`. A single column
 #'     name resolved the same way as the formula. Convenient but
 #'     cannot express interactions.
@@ -739,12 +749,11 @@
 #' takes the denominator n - 1, so the result does not depend on the
 #' scale of the weights. The integer prior weights of a binomial or
 #' quasi-binomial fit (`glm`, `glmer`, `glmmTMB`) are numbers of trials,
-#' as R defines them: the denominator is sum(w) - 1, and a grouped fit
-#' gives the \eqn{\beta}{beta} of its 0/1 rows. The weights of a
-#' Bayesian fit weight the likelihood and follow the general rule. Its
-#' trials (`trials()` of brms, a two-column response of rstanarm) are
-#' not counted: a grouped Bayesian fit gives the \eqn{\beta}{beta} of
-#' its grouped rows.
+#' as R defines them, and so are the trials of a grouped Bayesian fit
+#' (`trials()` of brms, a two-column response of rstanarm): the
+#' denominator is sum(w) - 1, and a grouped fit gives the
+#' \eqn{\beta}{beta} of its 0/1 rows. The weights of a Bayesian fit
+#' without trials weight the likelihood and follow the general rule.
 #'
 #' **Interactions and transforms.** Under `"refit"`, an interaction's
 #' \eqn{\beta}{beta} is the coefficient of the product of the z-scored
@@ -879,6 +888,18 @@
 #' `lm(y ~ x, data = df, weights = w)`. All downstream
 #' computations (vcov, AME, standardization, `weighted_nobs`)
 #' extract them automatically.
+#'
+#' The fitting function decides what a weight means, and the table keeps
+#' it. In `lm()`, `lmer()` and a `glm()` with an estimated dispersion
+#' (Gaussian, Gamma), a weight is a precision: the residual variance of a
+#' row is \eqn{\sigma^2 / w}{sigma^2 / w}, and the standard errors count
+#' rows. In a binomial `glm()`, it is a number of trials. In a Poisson
+#' `glm()`, `MASS::glm.nb()`, `polr()`, `clm()` and `multinom()`, it
+#' multiplies the log-likelihood of its row, and an integer weight
+#' gives the estimates and standard errors of that many identical rows.
+#' Sampling weights have none of these meanings: declare them with
+#' `survey::svydesign()` and fit the model with `survey::svyglm()` or
+#' `survey::svycoxph()`.
 #'
 #' # Internationalization
 #'
@@ -2484,6 +2505,7 @@ table_regression <- function(
   # A named vector goes to the models by name (`list(a = m1, b = m2)`).
   exponentiate <- .reg_exponentiate_by_name(exponentiate, names(models))
   validate_add_rows(add_rows, n_models)
+  models <- lapply(models, .as_tidied_fit, fallback = fallback)
   # A model outside the scope of its frame (an ordinal or categorical
   # Bayesian fit, a GAM with several linear predictors) is refused before
   # any argument is resolved against it.
@@ -2939,23 +2961,18 @@ table_regression <- function(
     # fixest: the field convention leads with the absorbed-FE
     # disclosure (etable, modelsummary and esttab all default it on),
     # then n, R2 and the FE-partialled within R2 (feols; both rows
-    # auto-drop as all-NA for feglm / fepois, which carry fixest's
-    # McFadden "pr2" instead) and AIC. The second stage of an IV feols
+    # auto-drop as all-NA for a GLM, which carries the R2 of the same
+    # glm() instead: McFadden's or, for a continuous family, the
+    # deviance one) and AIC. The second stage of an IV feols
     # leaves the two R2 and AIC out, as ivreg and iv_robust do: the
     # 2SLS R-squared is not the classical one, and 2SLS is not a
     # likelihood fit.
-    any_fixest <- any(vapply(models, inherits, logical(1), "fixest"))
+    is_fixest <- vapply(models, inherits, logical(1), "fixest")
+    any_fixest <- any(is_fixest)
     any_fixest_not_iv <- any(vapply(
       models,
       function(m) {
         inherits(m, "fixest") && !.fixest_is_iv_second_stage(m)
-      },
-      logical(1)
-    ))
-    any_fixest_glm <- any(vapply(
-      models,
-      function(m) {
-        inherits(m, "fixest") && !is.null(m$family)
       },
       logical(1)
     ))
@@ -2964,7 +2981,7 @@ table_regression <- function(
         show_fit_stats,
         if (!any_lm_only && !any_glm && !any_mixed && !any_ordinal) "nobs",
         if (any_fixest_not_iv) c("r2", "within_r2"),
-        if (any_fixest_glm) "pseudo_r2_mcfadden",
+        .glm_default_r2_tokens(models[is_fixest]),
         if (any_fixest_not_iv) "aic"
       )
     }

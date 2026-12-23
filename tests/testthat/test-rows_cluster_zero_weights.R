@@ -875,7 +875,7 @@ test_that("a cluster read from two columns is their crossing on the rows of posi
   f0 <- lm(bwt ~ age + lwt, data = d, weights = w)
   f1 <- lm(bwt ~ age + lwt, data = dd, weights = w)
   expect_equal(
-    zw_long(f0, vcov = "CR2", cluster = ~ id + smoke),
+    zw_long(f0, vcov = "CR2", cluster = ~ id:smoke),
     zw_long(f1, vcov = "CR2", cluster = interaction(dd$id, dd$smoke)),
     tolerance = 1e-8
   )

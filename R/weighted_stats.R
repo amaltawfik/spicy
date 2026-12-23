@@ -86,16 +86,44 @@
 # hold the trials. Non-integer binomial weights, and every other family,
 # follow the general rule of .reg_wmoments().
 .reg_trials_weights <- function(fit, w) {
-  # The weights of a Bayesian fit weight the likelihood: brms takes the
-  # trials in trials(), rstanarm in the cbind() response.
+  # The weights of a Bayesian fit weight the likelihood; its trials are
+  # those of .bayes_fit_weights().
   if (inherits(fit, c("brmsfit", "stanreg"))) {
-    return(FALSE)
+    return(
+      !is.null(.bayes_fit_weights(fit)$trials) &&
+        all(is.finite(w)) &&
+        all(w == round(w))
+    )
   }
   fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
   is.character(fam) &&
     fam[1L] %in% c("binomial", "quasibinomial") &&
     all(is.finite(w)) &&
     all(w == round(w))
+}
+
+# The weights of a Bayesian fit, one per row of its design: `lik`, those of
+# the likelihood, `trials`, the numbers of trials of a grouped binomial fit,
+# and `w`, their product; NULL for those it does not have. brms takes the
+# trials in trials(); rstanarm keeps a two-column response, also for a
+# proportion fitted with its trials as `weights`.
+.bayes_fit_weights <- function(fit) {
+  if (inherits(fit, "stanreg")) {
+    lik <- stats::weights(fit)
+    trials <- if (is.matrix(fit$y) && ncol(fit$y) == 2L) rowSums(fit$y)
+  } else {
+    terms <- brms::brmsterms(fit$formula)$adforms
+    lik <- if (!is.null(terms$weights)) brms::standata(fit)$weights
+    trials <- if (!is.null(terms$trials)) brms::standata(fit)$trials
+  }
+  num <- function(x) if (length(x)) as.numeric(x)
+  lik <- num(lik)
+  trials <- num(trials)
+  list(
+    lik = lik,
+    trials = trials,
+    w = if (is.null(trials)) lik else trials * (lik %||% 1)
+  )
 }
 
 # Quantiles, type-7 positions on the cumulative-weight scale -- the

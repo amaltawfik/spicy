@@ -411,15 +411,17 @@ The latent variance does not depend on the trials of a row: a
 binomial \code{cbind()} response, or proportions with the trials as
 \code{weights}, has the ICC of the same model fitted to its expanded 0/1
 rows. For \code{glmmTMB} the ICC is computed for the Gaussian identity
-family only. A model with random slopes has no ICC: its cell is
-empty. With several
+family only. Under precision weights (see the R-squared below), the
+residual variance is the weighted mean of those of the rows. A
+model with random slopes has no ICC: its cell is empty. With several
 grouping factors there is no single ICC, and the note says so.
 \item \code{"r2_marginal"}, \code{"r2_conditional"}: the R-squared of Nakagawa &
 Schielzeth (2013), the variance explained by the fixed effects
-alone and by the fixed and random effects together. Without an
-offset, the values match \code{performance::r2_nakagawa()}. The variance
-of the fixed effects is that of \eqn{X\beta}{X b}, without the
-offset, which has no coefficient. With an offset, the mean of a
+alone and by the fixed and random effects together. Without
+weights or an offset, the values match
+\code{performance::r2_nakagawa()}. The variance of the fixed effects is
+that of \eqn{X\beta}{X b}, without the offset, which has no
+coefficient. With an offset, the mean of a
 count family comes from the intercept-only model fitted without it,
 as for the ICC above, and the values can then differ from those of
 \code{performance::r2_nakagawa()}. A binomial model is measured on
@@ -429,7 +431,17 @@ response, proportions with the trials as \code{weights}, and weighted
 variance \eqn{\pi^2/3}{pi^2/3} of the logit whatever the number of
 trials (Nakagawa, Johnson & Schielzeth 2017, Table 2), where
 \code{performance::r2_nakagawa()} divides it by the mean number of
-trials. Empty for \code{gls}.
+trials. With other prior weights, the variances of the fixed and
+random effects are taken over the weighted rows, where
+\code{performance::r2_nakagawa()} leaves the weights out. In \code{glmmTMB()}
+and a Poisson \code{glmer()}, a weight is a number of rows, and counts
+give the values of the repeated rows. In \code{lmer()}, as in an \code{lme()}
+with a variance function, it is a precision: the residual variance
+is the weighted mean of those of the rows,
+\eqn{\sigma^2_e / \bar{w}}{var_e / mean(w)}, so that the scale of the
+weights changes neither the R-squared nor the ICC. Empty for \code{gls},
+and for a weighted \code{glmer()} of a family with a scale (Gamma,
+inverse Gaussian).
 \item \code{"theta"}, \code{"delta"}, \code{"phi"}: the dispersion of a
 negative-binomial family or the precision of a beta family, a row of
 the default table after the counts when the model estimates it.

@@ -182,6 +182,7 @@ test_that("the random-effect classes of mclogit and mclogit() are refused by nam
     ),
     class = "spicy_unsupported_class"
   )
+  # No tidier gives its interval on the z test of summary().
   expect_no_warning_except_deprecated(expect_error(
     table_regression(mmb, fallback = "broom"),
     class = "spicy_unsupported_class"
@@ -190,6 +191,11 @@ test_that("the random-effect classes of mclogit and mclogit() are refused by nam
   .expect_inherited_refusal(mc, "mclogit")
   err <- expect_error(table_regression(mc), class = "spicy_unsupported_class")
   expect_match(conditionMessage(err), "conditional logit model", fixed = TRUE)
+  expect_match(
+    conditionMessage(err),
+    '`fallback = "parameters"` builds the rows',
+    fixed = TRUE
+  )
   expect_no_match(conditionMessage(err), "multinom", fixed = TRUE)
   .expect_inherited_refusal(fake(c("mmclogit", "mclogit")), "mmclogit")
 })
@@ -432,8 +438,7 @@ test_that("an unchecked subclass is refused by every entry of table_regression()
     quote(table_regression(list(m1, m2))),
     quote(table_regression(list(m1, m2), nested = TRUE)),
     quote(table_regression(m2, show_columns = c("b", "ame"))),
-    quote(table_regression(g, show_columns = c("b", "ame"))),
-    quote(table_regression(g, fallback = "parameters"))
+    quote(table_regression(g, show_columns = c("b", "ame")))
   )) {
     expect_error(
       eval(call),

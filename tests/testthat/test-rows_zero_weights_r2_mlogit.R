@@ -96,14 +96,13 @@ test_that("zero weights: the Nakagawa R2 of the native families is that of the f
     )
   }
   out <- .nz_expect_same(g(d), g(dD), tol = 1e-5)
-  # By hand on the rows of positive weight (Nakagawa et al. 2017, eq. 5.8):
-  # sigma2_f the variance of X b, sigma2_u that of the intercepts, the
-  # distribution variance log(1 + 1 / lambda), lambda = exp(b0 + s2 / 2) of
-  # the null model on the same rows. 0.0957 (performance::r2_nakagawa() on
-  # the fit without these rows: 0.095726, 2026-12-17).
+  # By hand on the rows counted by their weight, a row of weight 0 left out
+  # (Nakagawa et al. 2017, eq. 5.8): sigma2_f the variance of X b, sigma2_u
+  # that of the intercepts, the distribution variance log(1 + 1 / lambda),
+  # lambda = exp(b0 + s2 / 2) of the null model on the same rows. Until
+  # 2026-12-23 each row counted once, as performance does: 0.0957.
   fZ <- g(d)
-  pos <- d$w > 0
-  X <- stats::model.matrix(fZ)[pos, , drop = FALSE]
+  X <- stats::model.matrix(fZ)[rep(seq_len(nrow(d)), d$w), , drop = FALSE]
   s2_f <- stats::var(as.vector(X %*% lme4::fixef(fZ)))
   s2_u <- as.numeric(lme4::VarCorr(fZ)$id)
   f0 <- lme4::glmer(
@@ -120,7 +119,7 @@ test_that("zero weights: the Nakagawa R2 of the native families is that of the f
     (s2_f + s2_u) / total,
     tolerance = 1e-8
   )
-  expect_equal(out$a$info$fit_stats$r2_marginal, 0.0957, tolerance = 1e-3)
+  expect_equal(out$a$info$fit_stats$r2_marginal, 0.0910, tolerance = 1e-3)
 
   # A random slope: the mean of z W z' runs over the same rows.
   t <- function(x) {
@@ -158,18 +157,21 @@ test_that("zero weights: the R2 of a family read by performance comes from the r
     )
   }
   out <- .nz_expect_same(nb(d), nb(dD), tol = 1e-6)
-  # performance called on the fit without these rows: 0.096878 / 0.349656
-  # (2026-12-17); on the fit with them it would give 0.100840 / 0.352510.
-  r <- performance::r2_nakagawa(nb(dD), verbose = FALSE)
+  # performance called on the fit of the rows repeated by their weight. On
+  # the weighted fit it counts each row once: 0.096878 / 0.349656 without
+  # the rows of weight 0, 0.100840 / 0.352510 with them (2026-12-17).
+  long <- d[rep(seq_len(nrow(d)), d$w), ]
+  long$w <- 1
+  r <- performance::r2_nakagawa(nb(long), verbose = FALSE)
   expect_equal(
     out$a$info$fit_stats$r2_marginal,
     as.numeric(r$R2_marginal),
-    tolerance = 1e-6
+    tolerance = 1e-4
   )
   expect_equal(
     out$a$info$fit_stats$r2_conditional,
     as.numeric(r$R2_conditional),
-    tolerance = 1e-6
+    tolerance = 1e-4
   )
   # Gamma, with terms the frame holds as columns of their own.
   ga <- function(x) {

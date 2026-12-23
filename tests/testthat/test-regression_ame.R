@@ -338,6 +338,25 @@ test_that("ame_type without an AME column warns, and a bad value is refused", {
   )
 })
 
+test_that("a matrix column of the data raises no warning of data.table", {
+  skip_on_cran()
+  skip_if_not_installed("marginaleffects")
+  d <- MASS::birthwt[1:40, c("low", "age")]
+  d$resp <- cbind(d$low, 1 - d$low)
+  fit <- stats::glm(resp ~ age, data = d, family = stats::binomial)
+  tab <- expect_no_warning_except_deprecated(
+    table_regression(fit, show_columns = c("b", "ame"))
+  )
+  # The AME of the same response written with cbind().
+  twin <- stats::glm(cbind(low, 1 - low) ~ age, data = d, family = binomial)
+  ame <- function(x) x$estimate[x$estimate_type == "ame"]
+  expect_equal(
+    ame(as_regression_frame(fit, show_columns = "ame")$coefs),
+    ame(as_regression_frame(twin, show_columns = "ame")$coefs),
+    tolerance = 1e-10
+  )
+})
+
 test_that("a glmmTMB cbind() binomial AME is weighted by the trials", {
   skip_if_not_installed("marginaleffects")
   skip_if_not_installed("glmmTMB")

@@ -42,19 +42,17 @@
 # R/vcov.R
 # ============================================================================
 
-test_that(".robust_vcov_label names the Stata convention for CR1S", {
-  # CR1S is the only token whose footer must let a reader match the
-  # table to Stata's `vce(cluster)` output, so it gets its own label
-  # instead of the generic "cluster-robust (<type>)" one.
+test_that(".robust_vcov_label names the test of CR1S", {
+  # CR1S tests on t(G - 1), which its label says.
   expect_identical(
     spicy:::.robust_vcov_label("CR1S", cluster_name = "firm"),
-    "cluster-robust (CR1S, Stata vce(cluster), t(G\u22121)), clusters by firm"
+    "cluster-robust (CR1S, t(G\u22121)), clusters by firm"
   )
   # No cluster NAME (a bare vector was passed): same CR1S wording, the
   # generic clause replaces the "clusters by <var>" one.
   expect_identical(
     spicy:::.robust_vcov_label("CR1S", cluster_name = NA_character_),
-    "cluster-robust (CR1S, Stata vce(cluster), t(G\u22121)), cluster vector supplied"
+    "cluster-robust (CR1S, t(G\u22121)), cluster vector supplied"
   )
   # Contrast: any other CR* token keeps the generic label, so the
   # branch above is genuinely CR1S-specific.

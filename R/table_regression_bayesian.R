@@ -122,7 +122,9 @@
 #' @section Fit statistics:
 #' \itemize{
 #'   \item `"r2_bayes"`: the posterior-median Bayesian R-squared (Gelman et
-#'     al. 2019), shown by default with `n`.
+#'     al. 2019), shown by default with `n`. For a grouped binomial fit it
+#'     is that of the 0/1 trials, not that of the numbers of successes,
+#'     which `rstanarm::bayes_R2()` and `brms::bayes_R2()` return.
 #'   \item `"elpd_loo"` and `"looic"`: the PSIS-LOO expected log
 #'     predictive density and its deviance-scale twin (Vehtari et al.
 #'     2017), on request, a few seconds per model. The note gives the

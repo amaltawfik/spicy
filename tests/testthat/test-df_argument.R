@@ -801,7 +801,7 @@ test_that("the note says the distribution was set by df, in English and French",
   )
   n_cr1s <- note(fl, vcov = "CR1S", cluster = d$cl, df = Inf)
   expect_no_match(n_cr1s, "t(G\u22121)", fixed = TRUE)
-  expect_match(n_cr1s, "CR1S, Stata vce(cluster))", fixed = TRUE)
+  expect_match(n_cr1s, "cluster-robust (CR1S), ", fixed = TRUE)
   # The Satterthwaite sentence of the AME goes with the default test.
   ame <- c("b", "ame", "ame_p")
   expect_match(

@@ -59,6 +59,7 @@ as_regression_frame.polr <- function(
   ...
 ) {
   .check_MASS_available()
+  .refuse_no_model_frame(fit)
   # A fit made without `Hess = TRUE` leaves with the Hessian evaluated on
   # the model frame it keeps: every vcov() below reads that matrix.
   fit <- .polr_with_hessian(fit)
@@ -144,6 +145,7 @@ as_regression_frame.clm <- function(
   ...
 ) {
   .check_ordinal_available()
+  .refuse_no_model_frame(fit)
 
   # Partial-proportional-odds clm fits (nominal = ~ ...) ARE supported: the
   # non-proportional terms render as a labeled "Non-proportional effects" block
@@ -319,6 +321,7 @@ as_regression_frame.clmm <- function(
   ...
 ) {
   .check_ordinal_available()
+  .refuse_no_model_frame(fit)
   # The clm rule reads exp(-B) of a cumulative cloglog as a hazard ratio.
   # Not for a clmm fit on the single-random-intercept path, where the
   # cloglog and loglog links are swapped (.clmm_fitted_link()): there the
@@ -388,6 +391,27 @@ as_regression_frame.clmm <- function(
 
 # ---- polr helpers ---------------------------------------------------------
 
+# An ordinal fit made with `model = FALSE` keeps no model frame. MASS reads
+# the data named in the call again for the standard errors (without `Hess =
+# TRUE`), the null model of the pseudo-R2 of another data set was shown as
+# its own, and the AME rows of a factor carried its name without a level.
+.refuse_no_model_frame <- function(fit) {
+  if (!is.null(fit[["model"]])) {
+    return(invisible(NULL))
+  }
+  spicy_abort(
+    c(
+      sprintf("This `%s` fit keeps no model frame.", class(fit)[1L]),
+      "x" = paste0(
+        "Its table would read the data named in the call again, which may ",
+        "have changed since the fit."
+      ),
+      "i" = "Fit the model with `model = TRUE`, the default."
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
 # A polr fitted without `Hess = TRUE` keeps no Hessian, and vcov() of
 # MASS then refits the model on the data named in the call, read again
 # where vcov() is called. Rows dropped or a variable recoded since the
@@ -412,22 +436,10 @@ as_regression_frame.clmm <- function(
   if (!is.null(fit[["Hessian"]])) {
     return(fit)
   }
-  mf <- fit[["model"]]
-  if (is.null(mf)) {
-    spicy_abort(
-      c(
-        "This `polr` fit keeps neither its Hessian nor its model frame.",
-        "x" = paste0(
-          "MASS would refit the model on the data named in the call, read ",
-          "again: the standard errors are those of the fit only if nothing ",
-          "has changed since."
-        ),
-        "i" = "Fit the model with `Hess = TRUE`."
-      ),
-      class = "spicy_unsupported"
-    )
-  }
-  at <- tryCatch(.polr_at_estimates(fit, mf), error = function(e) e)
+  at <- tryCatch(
+    .polr_at_estimates(fit, fit[["model"]]),
+    error = function(e) e
+  )
   why <- if (inherits(at, "error")) {
     conditionMessage(at)
   } else if (!.polr_same_deviance(at$deviance, fit$deviance)) {

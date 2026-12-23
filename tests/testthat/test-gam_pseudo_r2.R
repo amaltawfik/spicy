@@ -416,5 +416,5 @@ test_that("the refusals of a GAM are those of its glm twin", {
     ),
     class = "spicy_invalid_input"
   )
-  expect_match(conditionMessage(err), "`glm` or GAM", fixed = TRUE)
+  expect_match(conditionMessage(err), "GLM or GAM", fixed = TRUE)
 })

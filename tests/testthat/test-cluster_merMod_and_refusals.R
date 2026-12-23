@@ -636,13 +636,25 @@ test_that("an HC variance that is not finite (leverage of 1) is refused on every
     "2 observations have a leverage of 1",
     fixed = TRUE
   )
-  # The remedies of the message. sandwich warns about the leverage; its
-  # text belongs to sandwich and is not checked.
+  # The remedies of the message, which spicy warns about in place of
+  # sandwich: the residual of the observation counts as 0.
+  warned <- expect_warning(
+    table_regression(fl, vcov = "HC1"),
+    class = "spicy_caveat"
+  )
+  expect_match(
+    conditionMessage(warned),
+    "1 observation has a leverage of 1 and a residual of 0",
+    fixed = TRUE
+  )
   quiet_hat <- function(expr) {
     withCallingHandlers(
       expr,
       warning = function(w) {
-        if (grepl("hat values", conditionMessage(w), fixed = TRUE)) {
+        if (
+          inherits(w, "spicy_caveat") ||
+            grepl("hat values", conditionMessage(w), fixed = TRUE)
+        ) {
           invokeRestart("muffleWarning")
         }
       }

@@ -1925,9 +1925,7 @@
   # have no cluster name to append.
   note_vcov_cr_bare = "cluster-robust (%s)",
   # A t on G-1 degrees of freedom, with the minus sign of `test_n1_chisq`.
-  note_vcov_cr1s = "cluster-robust (CR1S, Stata vce(cluster), t(G\u22121)), %s",
-  # The same under `df`, whose sentence gives the test.
-  note_vcov_cr1s_se = "cluster-robust (CR1S, Stata vce(cluster)), %s",
+  note_vcov_cr1s = "cluster-robust (CR1S, t(G\u22121)), %s",
   note_vcov_bootstrap = "nonparametric bootstrap%s",
   note_vcov_bootstrap_cluster = "cluster bootstrap%s, clusters by %s",
   note_vcov_bootstrap_reps = " (%d replicates)",

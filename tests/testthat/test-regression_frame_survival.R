@@ -199,13 +199,11 @@ test_that("coxph: title_prefix = 'Cox proportional hazards regression'", {
   )
 })
 
-test_that("coxph: concordance + Cox-Snell pseudo-R2 surfaced in extras / fit_stats", {
+test_that("coxph: the concordance is in the extras of the frame", {
   fit <- .fit_coxph_basic()
   fr <- as_regression_frame(fit, model_id = "M1")
   expect_true(is.numeric(fr$info$extras$concordance$c))
   expect_true(fr$info$extras$concordance$c > 0.5)
-  expect_true(is.numeric(fr$info$fit_stats$pseudo_r2$coxsnell))
-  expect_true(fr$info$fit_stats$pseudo_r2$coxsnell > 0)
 })
 
 test_that("coxph: AIC/BIC/logLik match stats:: helpers", {

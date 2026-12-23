@@ -962,3 +962,139 @@ test_that("a nested grouping of numeric columns gives the table of factors", {
     utils::capture.output(print(tab_fac))
   )
 })
+
+# ---- Prior weights -----------------------------------------------------
+
+# 200 rows in 20 groups, with weights related to the predictor, so that the
+# weighted and unweighted variances of the fixed part differ, and the same
+# rows repeated `w` times.
+.nkw_data <- function() {
+  withr::local_seed(1)
+  n <- 200
+  d <- data.frame(id = factor(rep(1:20, each = 10)), x = stats::rnorm(n))
+  u <- stats::rnorm(20, 0, 0.7)[d$id]
+  d$w <- 1 + (abs(d$x) > 1) * 3 + (seq_len(n) %% 2)
+  d$y <- 1 + 0.6 * d$x + u + stats::rnorm(n) / sqrt(d$w)
+  mu <- exp(0.6 + 0.4 * d$x + 0.6 * u)
+  d$count <- stats::rpois(n, mu)
+  d$over <- stats::rnbinom(n, mu = mu, size = 2)
+  d$time <- stats::rgamma(n, 3, 3 / mu)
+  d
+}
+
+.nkw_expand <- function(d) d[rep(seq_len(nrow(d)), d$w), ]
+
+# The two R-squared and the ICC, NA where the frame has none.
+.nkw_stats <- function(fit) {
+  r2 <- unlist(spicy:::.nakagawa_r2(fit))
+  c(r2, icc = as_regression_frame(fit)$info$random_effects$icc)
+}
+
+test_that("counts as weights give the R-squared of the expanded rows (glmmTMB)", {
+  skip_on_cran()
+  skip_if_not_installed("glmmTMB")
+  skip_if_not_installed(
+    "performance",
+    .SPICY_MIN_VERSIONS[["performance"]]
+  )
+  skip_if_not_installed("insight", .SPICY_MIN_VERSIONS[["insight"]])
+  d <- .nkw_data()
+  e <- .nkw_expand(d)
+  cases <- list(
+    list(y ~ x + (1 | id), stats::gaussian()),
+    list(count ~ x + (1 | id), stats::poisson()),
+    # Two families read by performance.
+    list(over ~ x + (1 | id), glmmTMB::nbinom2()),
+    list(time ~ x + (1 | id), stats::Gamma("log"))
+  )
+  for (case in cases) {
+    a <- glmmTMB::glmmTMB(case[[1L]], d, family = case[[2L]], weights = w)
+    b <- glmmTMB::glmmTMB(case[[1L]], e, family = case[[2L]])
+    # Measured gap: 1e-7.
+    expect_equal(.nkw_stats(a), .nkw_stats(b), tolerance = 1e-4)
+  }
+})
+
+test_that("counts as weights give the R-squared of the expanded rows (glmer)", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed(
+    "performance",
+    .SPICY_MIN_VERSIONS[["performance"]]
+  )
+  skip_if_not_installed("insight", .SPICY_MIN_VERSIONS[["insight"]])
+  d <- .nkw_data()
+  e <- .nkw_expand(d)
+  f <- count ~ x + (1 | id)
+  # The square-root link is read by performance.
+  for (fam in list(stats::poisson(), stats::poisson("sqrt"))) {
+    a <- suppressWarnings(lme4::glmer(f, d, family = fam, weights = w))
+    b <- suppressWarnings(lme4::glmer(f, e, family = fam))
+    expect_equal(.nkw_stats(a), .nkw_stats(b), tolerance = 1e-3)
+  }
+  # A Gamma glmer has a scale, which changes with that of the weights.
+  g <- suppressWarnings(lme4::glmer(
+    time ~ x + (1 | id),
+    d,
+    family = stats::Gamma("log"),
+    weights = w
+  ))
+  expect_true(all(is.na(.nkw_stats(g))))
+})
+
+test_that("the R-squared and the ICC of an lmer fit do not depend on the scale of the weights", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  skip_if_not_installed("nlme")
+  d <- .nkw_data()
+  d$w10 <- 10 * d$w
+  d$v <- 3 / d$w
+  f <- y ~ x + (1 | id)
+  fit <- lme4::lmer(f, d, weights = w)
+  ref <- .nkw_stats(fit)
+  expect_equal(
+    .nkw_stats(lme4::lmer(f, d, weights = w10)),
+    ref,
+    tolerance = 1e-4
+  )
+  # nlme's variance function: the same model, the same values.
+  twin <- nlme::lme(
+    y ~ x,
+    d,
+    random = ~ 1 | id,
+    weights = nlme::varFixed(~v)
+  )
+  expect_equal(.nkw_stats(twin), ref, tolerance = 1e-4)
+  # By hand, on the weights scaled to a mean of 1.
+  w <- d$w / mean(d$w)
+  lp <- stats::predict(fit, re.form = NA)
+  var_f <- sum(w * (lp - stats::weighted.mean(lp, w))^2) / (nrow(d) - 1)
+  var_g <- as.numeric(lme4::VarCorr(fit)$id)
+  var_e <- stats::sigma(fit)^2 / mean(d$w)
+  expect_equal(
+    unname(ref),
+    c(
+      var_f / (var_f + var_g + var_e),
+      (var_f + var_g) / (var_f + var_g + var_e),
+      var_g / (var_g + var_e)
+    ),
+    tolerance = 1e-8
+  )
+})
+
+test_that("without variance between groups, the R-squared is that of the weighted lm()", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  d <- .nkw_data()
+  # The residuals of a regression on the groups have no group mean.
+  d$y0 <- 0.6 * d$x + stats::residuals(stats::lm(y ~ x + id, d, weights = w))
+  fit <- suppressMessages(lme4::lmer(y0 ~ x + (1 | id), d, weights = w))
+  skip_if(as.numeric(lme4::VarCorr(fit)$id) > 1e-8)
+  # The two differ by the denominators of the residual variance (n - 2
+  # against n - 1), under 1 %.
+  expect_equal(
+    spicy:::.nakagawa_r2(fit)$marginal,
+    summary(stats::lm(y0 ~ x, d, weights = w))$r.squared,
+    tolerance = 0.01
+  )
+})

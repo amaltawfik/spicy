@@ -49,7 +49,9 @@ regression) \code{selection} fit, the \code{lme} and \code{gam} parts of a
 \code{mgcv::gamm()} fit, and the \code{rms::Rq()}, \code{rms::Gls()} and \code{rms::psm()}
 wrappers. The low-level \code{mmrm::fit_mmrm()} fit and the other
 estimators of plm (\code{pgmm}, \code{pvcm}, \code{pggls}, \code{pcce}, \code{pmg}) are
-refused by name too.
+refused by name too. For some of them \code{fallback} builds the table from
+the output of broom or parameters: see \emph{Classes without a table of
+their own} in \code{\link[=table_regression]{table_regression()}}.
 }
 \section{Supported classes}{
 \tabular{lllllll}{

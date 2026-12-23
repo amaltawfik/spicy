@@ -627,10 +627,11 @@ as_regression_frame.fixest <- function(
 
 
 # Fit-stats for fixest. OLS gets classical R^2 + within R^2 (the FE-
-# partialled variant) via fitstat(); GLM-like gets the McFadden
-# pseudo-R^2 (1 - ll/ll0, .fixest_pr2()), matching the glm / ordinal /
-# multinom default family. A negative binomial also gets its theta and
-# alpha = 1/theta, the rows of MASS::glm.nb().
+# partialled variant) via fitstat(); a GLM-like fit gets the R^2 of the
+# same glm() (.fixest_pr2()): McFadden's for a binomial, Poisson or
+# negative binomial fit, the deviance R^2 for a continuous family. A
+# negative binomial also gets its theta and alpha = 1/theta, the rows of
+# MASS::glm.nb().
 .fixest_fit_stats <- function(fit, is_glm) {
   r2 <- if (!is_glm) {
     tryCatch(
@@ -661,7 +662,8 @@ as_regression_frame.fixest <- function(
       wr2 = NA_real_
     )
   }
-  pr2 <- if (is_glm) .fixest_pr2(fit) else NA_real_
+  continuous <- is_glm && identical(.glm_r2_kind(fit), "continuous")
+  pr2 <- if (is_glm && !continuous) .fixest_pr2(fit) else NA_real_
   sigma_val <- tryCatch(stats::sigma(fit), error = function(e) NA_real_)
   # femlm / fenegbin store the family as a string, feglm / fepois as a
   # glm family object, feols not at all.
@@ -679,6 +681,7 @@ as_regression_frame.fixest <- function(
     r_squared = as.numeric(r2$r2 %||% NA_real_),
     adj_r_squared = as.numeric(r2$ar2 %||% NA_real_),
     pseudo_r2_mcfadden = pr2,
+    r2_deviance = if (continuous) .fixest_r2_deviance(fit) else NA_real_,
     pseudo_r2 = if (!is_glm && !is.null(r2$wr2)) {
       list(within_r2 = as.numeric(r2$wr2))
     } else if (is_glm && is.finite(pr2)) {
@@ -713,8 +716,8 @@ as_regression_frame.fixest <- function(
 # the constant alone, on the response, the weights and the offset of the
 # fit, with the Bernoulli log-likelihood of a binomial fit on its weights.
 # These need the fitted values, which a lean fit does not keep: it has no
-# value, fixest's own being the wrong one. The other families keep
-# fixest's value.
+# value, fixest's own being the wrong one. A quasi family has no value in
+# fixest either.
 .fixest_pr2 <- function(fit) {
   fam <- fit$family
   kind <- if (is.list(fam)) fam$family else fam
@@ -729,18 +732,15 @@ as_regression_frame.fixest <- function(
       error = function(e) NA_real_
     ))
   }
-  mu <- fit$fitted.values
-  w <- if (weighted) fit[["weights"]] else 1
-  off <- if (has_offset) fit[["offset"]] else 0
-  if (is.null(mu) || is.null(w) || is.null(off)) {
+  parts <- .fixest_response_parts(fit)
+  if (is.null(parts)) {
     return(NA_real_)
   }
-  n <- length(mu)
-  y <- mu + stats::residuals(fit, type = "response")
-  w <- rep_len(w, n)
-  off <- rep_len(off, n)
+  mu <- parts$mu
+  y <- parts$y
+  w <- parts$w
   if (identical(kind, "negbin")) {
-    ll0 <- .fixest_negbin_null_loglik(y, off, fit$theta)
+    ll0 <- .fixest_negbin_null_loglik(y, parts$off, fit$theta)
     return(1 - as.numeric(stats::logLik(fit)) / ll0)
   }
   glm_fam <- if (is.list(fam)) {
@@ -750,25 +750,75 @@ as_regression_frame.fixest <- function(
   } else {
     stats::binomial()
   }
-  # Without an offset the constant alone fits the weighted mean, whatever
-  # the link.
-  mu0 <- if (has_offset) {
-    suppressWarnings(stats::glm.fit(
-      matrix(1, n, 1L),
-      y,
-      weights = w,
-      offset = off,
-      family = glm_fam
-    ))$fitted.values
-  } else {
-    rep_len(sum(w * y) / sum(w), n)
-  }
+  mu0 <- .fixest_null_fitted(parts, glm_fam)
   ll <- if (identical(glm_fam$family, "poisson")) {
     function(m) sum(w * (y * log(m) - m - lgamma(y + 1)))
   } else {
     function(m) .bernoulli_loglik(y, w, m)
   }
   1 - ll(mu) / ll(mu0)
+}
+
+# The family of a fixest GLM under the name of the glm() family: femlm()
+# and fenegbin() store a word of their own. NULL for feols().
+.fixest_family_name <- function(fit) {
+  fam <- if (is.list(fit$family)) fit$family$family else fit$family
+  if (is.null(fam)) {
+    return(NULL)
+  }
+  switch(fam, logit = "binomial", negbin = "Negative Binomial()", fam)
+}
+
+# The deviance R-squared of a fixest GLM of a continuous family (Gaussian,
+# Gamma, inverse Gaussian), 1 - D / D0: the value of the same glm().
+# McFadden's, which fixest gives for these families too, is built on the
+# log-likelihood of a density and changes with the unit of y (Cameron &
+# Windmeijer 1997, p. 333).
+.fixest_r2_deviance <- function(fit) {
+  parts <- .fixest_response_parts(fit)
+  if (is.null(parts)) {
+    return(NA_real_)
+  }
+  # femlm() stores its Gaussian family as a string.
+  fam <- if (is.list(fit$family)) fit$family else stats::gaussian()
+  dev <- function(m) sum(fam$dev.resids(parts$y, m, parts$w))
+  .r2_deviance(dev(parts$mu), dev(.fixest_null_fitted(parts, fam)))
+}
+
+# The response, the fitted values, the weights and the offset of a fixest
+# fit, one per row. NULL when the fit does not keep them (`lean = TRUE`).
+.fixest_response_parts <- function(fit) {
+  weighted <- !is.null(fit$call[["weights"]]) || !is.null(fit[["weights"]])
+  has_offset <- !is.null(fit$call[["offset"]]) || !is.null(fit[["offset"]])
+  mu <- fit$fitted.values
+  w <- if (weighted) fit[["weights"]] else 1
+  off <- if (has_offset) fit[["offset"]] else 0
+  if (is.null(mu) || is.null(w) || is.null(off)) {
+    return(NULL)
+  }
+  n <- length(mu)
+  list(
+    y = mu + stats::residuals(fit, type = "response"),
+    mu = mu,
+    w = rep_len(w, n),
+    off = rep_len(off, n)
+  )
+}
+
+# The fitted values of the constant alone: the weighted mean without an
+# offset, whatever the link.
+.fixest_null_fitted <- function(parts, family) {
+  n <- length(parts$y)
+  if (all(parts$off == 0)) {
+    return(rep_len(sum(parts$w * parts$y) / sum(parts$w), n))
+  }
+  suppressWarnings(stats::glm.fit(
+    matrix(1, n, 1L),
+    parts$y,
+    weights = parts$w,
+    offset = parts$off,
+    family = family
+  ))$fitted.values
 }
 
 # The null model of a negative binomial fit with an offset: the constant

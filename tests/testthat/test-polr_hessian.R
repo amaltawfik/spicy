@@ -199,36 +199,27 @@ test_that("a model without predictors is evaluated on its cut-points alone", {
   )
 })
 
-test_that("a polr with neither Hessian nor model frame is refused", {
+test_that("an ordinal fit without its model frame is refused", {
   skip_on_cran()
   skip_if_not_installed("MASS")
   d <- .ph_data()
-  fit <- MASS::polr(Sat ~ Infl + Type + x, data = d, model = FALSE)
-  err <- tryCatch(as_regression_frame(fit), error = function(e) e)
-  expect_s3_class(err, "spicy_unsupported")
-  expect_match(
-    conditionMessage(err),
-    "keeps neither its Hessian nor its model frame",
-    fixed = TRUE
-  )
-  expect_match(conditionMessage(err), "`Hess = TRUE`", fixed = TRUE)
-  expect_s3_class(
-    tryCatch(table_regression(fit), error = function(e) e),
-    "spicy_unsupported"
-  )
-  # With its Hessian the same fit is read as it is.
-  fh <- MASS::polr(
-    Sat ~ Infl + Type + x,
-    data = d,
-    model = FALSE,
-    Hess = TRUE
-  )
-  fr <- as_regression_frame(fh)
-  expect_equal(
-    fr$coefs$std_error[fr$coefs$term == "x"],
-    sqrt(diag(stats::vcov(fh)))[["x"]],
-    tolerance = 1e-10
-  )
+  refused <- function(fit, class) {
+    err <- expect_error(table_regression(fit), class = "spicy_unsupported")
+    expect_match(
+      conditionMessage(err),
+      sprintf("This `%s` fit keeps no model frame.", class),
+      fixed = TRUE
+    )
+    expect_match(conditionMessage(err), "`model = TRUE`", fixed = TRUE)
+    expect_error(as_regression_frame(fit), class = "spicy_unsupported")
+  }
+  f <- Sat ~ Infl + Type + x
+  refused(MASS::polr(f, data = d, model = FALSE), "polr")
+  # With its Hessian too: the null model of its pseudo-R2 was fitted on the
+  # data read again, and its AME rows did not name the level.
+  refused(MASS::polr(f, data = d, model = FALSE, Hess = TRUE), "polr")
+  skip_if_not_installed("ordinal")
+  refused(ordinal::clm(f, data = d, model = FALSE), "clm")
 })
 
 test_that("a model frame that is not the data of the fit is refused", {

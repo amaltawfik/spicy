@@ -115,6 +115,24 @@ effects.
   R2 no longer depends on how the rows group the trials: 0.09 and 0.19
   for `lme4::cbpp`, where it read 0.35 and 0.78.
 
+* The Nakagawa R2 and the ICC of a weighted `lmer()` model, and of an
+  `lme()` model with a variance function, take the residual variance of
+  an average observation. They changed with the scale of the weights:
+  with every weight multiplied by 10, the marginal R2 of the same model
+  went from 0.37 to 0.08. The weights of a Poisson or negative-binomial
+  mixed model count its observations, and a weighted Gamma `glmer()`
+  model shows no R2.
+
+* A Gaussian, Gamma, or inverse Gaussian `feglm()` model shows the
+  deviance R-squared of the same `glm()`, and refuses McFadden's.
+
+* A grouped binomial Bayesian model (`trials()` of brms, a two-column
+  response of rstanarm) gives the standardized coefficients, the AME,
+  and the Bayesian R-squared of its 0/1 rows. The AME of such a brms
+  model was a number of successes, not a probability, and its R-squared
+  counted the differences between the numbers of trials: 0.81 where the
+  0/1 rows give 0.12.
+
 * For `glm.nb()`, the null model of a pseudo-R-squared estimates its own
   theta, which lowers the values. For `polr()`, `clm()`, and
   `multinom()`, it keeps the offset, and the `"equidistant"` or
@@ -336,7 +354,8 @@ effects.
 * The note of an `rlm()` model names its psi function, and the title of
   `rlm(method = "MM")` says "MM-estimator", where it said "M-estimator".
 
-* The note of `standardized = "basic"` no longer names SPSS and Stata.
+* The note of `standardized = "basic"` no longer names SPSS and Stata,
+  nor that of `vcov = "CR1S"` Stata.
 
 * In French, the titles and the note of `table_regression_uv()` say
   "univariée" and "univarié", where they said "univariable".
@@ -446,6 +465,10 @@ effects.
   `polr()` model took two columns as a two-way clustering, which was
   not documented.
 
+* `cluster = ~a + b` is an error. It was read as the cells of the two
+  variables, which `~a:b` says, where the same formula asks sandwich and
+  fixest for a two-way clustering.
+
 ## New features
 
 ### New functions
@@ -525,7 +548,10 @@ output may still change.
 
 * `table_regression()` gains `fallback`, for a model class it has no
   table for: `"broom"` or `"parameters"` builds the rows from
-  `broom::tidy()` or `parameters::model_parameters()`.
+  `broom::tidy()` or `parameters::model_parameters()`. It also builds the
+  classes refused by name whose tidier returns the numbers of their
+  `summary()`, such as `clogit()`, `gamlss()`, `nlme()` and `blmer()`; the
+  error names the value to use.
 
 * `table_regression()` supports Firth logistic regression, fitted by
   `logistf::logistf()`, `flic()`, or `flac()`. P-values and intervals
@@ -1234,8 +1260,15 @@ output may still change.
   data of the call, read again: rows dropped or a variable recoded
   since the fit changed them without a message, by 45 % in one case. A
   model fitted inside a function, read from a file or with an aliased
-  predictor stopped on an R error. One fitted with `model = FALSE` and
-  without `Hess = TRUE` is refused.
+  predictor stopped on an R error.
+
+* A `polr()`, `clm()`, or `clmm()` model fitted with `model = FALSE` is
+  refused: its data would be read again, and the AME rows of a factor
+  did not name their level.
+
+* `vcov = "HC0"` and `"HC1"` warn in spicy's words when an observation
+  has a leverage of 1: the standard error of a term that only it defines
+  is too small.
 
 * The cluster-robust variance of a weighted `multinom()` model counts
   its weights. It ignored them: a standard error read 0.028 where the

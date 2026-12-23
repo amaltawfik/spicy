@@ -765,7 +765,7 @@ as_regression_frame.gls <- function(
   # lme4's order (see .lme_order_blocks).
   vc_df <- .lme_order_blocks(vc_df, labels)
 
-  icc <- .merMod_icc(vc_df) # reuse: same variance-ratio rule
+  icc <- .merMod_icc(vc_df, fit = fit) # reuse: same variance-ratio rule
   null_lrt <- .compute_null_model_lrt(fit)
   list(
     variance_components = vc_df,

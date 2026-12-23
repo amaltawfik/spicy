@@ -151,7 +151,9 @@ Only MCMC fits are read: a fit with \code{algorithm = "meanfield"} or
 
 \itemize{
 \item \code{"r2_bayes"}: the posterior-median Bayesian R-squared (Gelman et
-al. 2019), shown by default with \code{n}.
+al. 2019), shown by default with \code{n}. For a grouped binomial fit it
+is that of the 0/1 trials, not that of the numbers of successes,
+which \code{rstanarm::bayes_R2()} and \code{brms::bayes_R2()} return.
 \item \code{"elpd_loo"} and \code{"looic"}: the PSIS-LOO expected log
 predictive density and its deviance-scale twin (Vehtari et al.
 2017), on request, a few seconds per model. The note gives the

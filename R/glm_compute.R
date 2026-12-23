@@ -309,6 +309,17 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 }
 
 .glm_default_r2_kind <- function(fit) {
+  # fixest: the R^2 its frame carries (R/regression_frame_fixest.R), Tjur's
+  # not among them.
+  if (inherits(fit, "fixest")) {
+    return(switch(
+      .glm_r2_kind(fit),
+      binomial = ,
+      count = "pseudo_r2_mcfadden",
+      continuous = "r2_deviance",
+      character(0)
+    ))
+  }
   # A binary lrm is a logit on a binary outcome, as its glm twin; Tjur's
   # row needs its response (`.lrm_tjur()`).
   if (inherits(fit, "lrm")) {
@@ -348,7 +359,11 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 # it equals McFadden's on the trials. "other" is a family none of these
 # names, with neither measure.
 .glm_r2_kind <- function(fit) {
-  fam <- tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  fam <- if (inherits(fit, "fixest")) {
+    .fixest_family_name(fit)
+  } else {
+    tryCatch(stats::family(fit)$family, error = function(e) NULL)
+  }
   if (!is.character(fam) || length(fam) != 1L) {
     return("other")
   }
@@ -377,7 +392,7 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 .glm_is_continuous <- function(m) {
   # A robust glm (glmrob) has no likelihood at all: its refusal is not
   # about the unit of y.
-  if (!inherits(m, "glm") || inherits(m, c("lrm", "glmrob"))) {
+  if (!inherits(m, c("glm", "fixest")) || inherits(m, c("lrm", "glmrob"))) {
     return(FALSE)
   }
   if (inherits(m, "Glm")) {
@@ -392,6 +407,10 @@ spicy_glm_exp_header <- function(family_name, link_name) {
 # has no deviance. An mgcv GAM carries it for the
 # same families, nb() and tw() included (`.gam_pseudo_r2()`).
 .glm_carries_r2_deviance <- function(m) {
+  # A fixest GLM: the continuous families alone.
+  if (inherits(m, "fixest")) {
+    return(.glm_is_continuous(m))
+  }
   if (
     !inherits(m, "glm") ||
       inherits(m, c("lrm", "geeglm", "stanreg", "brmsfit", "glmrob")) ||

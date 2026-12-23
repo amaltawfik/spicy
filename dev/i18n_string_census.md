@@ -615,7 +615,7 @@ Le plus gros bloc du registre (≈ 110 entrées). Toutes proviennent de
 | `note_vcov_classical_lm` | `classical (OLS)` | — | `:262` | non | câblé (OLS → MCO ? décision fr) |
 | `note_vcov_cluster_vector` | `cluster vector supplied` | — | `:269` | non | câblé |
 | `note_vcov_cluster_named` | `clusters by %s` | 1 trou : nom de colonne | `:271` (+ recopié en dur `:298,304`) | non | câblé — §4.7 |
-| `note_vcov_cr1s` | `cluster-robust (CR1S, Stata vce(cluster), t(G-1)), %s` | 1 trou | `:277` | non | câblé (référence Stata préservée) |
+| `note_vcov_cr1s` | `cluster-robust (CR1S, t(G-1)), %s` | 1 trou | `:277` | non | câblé |
 | `note_vcov_bootstrap` | `nonparametric bootstrap%s` | 1 trou : fragment réplicats | `:296` ; forme nue `table_continuous_lm_print.R:219` | non | câblé |
 | `note_vcov_bootstrap_cluster` | `cluster bootstrap%s, clusters by %s` | 2 trous | `:298` | non | câblé |
 | `note_vcov_jackknife` | `jackknife (leave-one-out)` | — | `:302` | non | câblé |

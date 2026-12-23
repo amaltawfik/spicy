@@ -182,8 +182,10 @@
 #'   \item `"fixed_effects"`: the `Fixed effects:` block, on by default.
 #'   \item `"within_r2"`: the R-squared of the model with the fixed effects
 #'     partialed out, a default for `feols` except an IV one, on request
-#'     for `estimatr`. GLM-family `fixest` fits report McFadden's
-#'     R-squared instead, fixest's `pr2`. A Poisson, binomial or negative
+#'     for `estimatr`. A `fixest` GLM reports the R-squared of the same
+#'     `glm()` instead: the deviance R-squared (`"r2_deviance"`) for a
+#'     Gaussian, Gamma or inverse Gaussian family, McFadden's for the
+#'     others, fixest's `pr2`. A Poisson, binomial or negative
 #'     binomial fit with weights or an offset shows the value of the same
 #'     `glm()` or `MASS::glm.nb()` model, whose null model keeps the
 #'     weights and the offset: fixest's own null model does not. A fit of

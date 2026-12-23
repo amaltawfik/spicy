@@ -746,6 +746,67 @@ extract_arg_column_name <- function(arg_expr) {
 }
 
 
+# A `cluster` formula is one term: a variable, or variables joined by `:`
+# (their cells). `~a + b` is refused: sandwich::vcovCL() and fixest read it
+# as two-way clustering, another variance, which is not computed here.
+.check_cluster_formula <- function(cluster, arg_label, call) {
+  if (!inherits(cluster, "formula")) {
+    return(invisible(NULL))
+  }
+  written <- sprintf(
+    "`%s = %s`",
+    arg_label,
+    paste(deparse(cluster), collapse = " ")
+  )
+  if (length(cluster) == 3L) {
+    spicy_abort(
+      c(
+        sprintf("%s has a left-hand side.", written),
+        "i" = "A `cluster` formula is one-sided: `cluster = ~region`."
+      ),
+      class = "spicy_invalid_input",
+      call = call
+    )
+  }
+  vars <- all.vars(cluster)
+  if (length(vars) < 2L) {
+    return(invisible(NULL))
+  }
+  # A `.` has no terms without data.
+  terms <- tryCatch(
+    attr(stats::terms(cluster), "term.labels"),
+    error = function(e) vars
+  )
+  if (length(terms) == 1L) {
+    return(invisible(NULL))
+  }
+  cells <- paste(
+    vapply(vars, function(v) deparse(as.name(v), backtick = TRUE), ""),
+    collapse = ":"
+  )
+  spicy_abort(
+    c(
+      sprintf(
+        "%s could mean the cells of the variables or two-way clustering.",
+        written
+      ),
+      "i" = sprintf(
+        "For one set of clusters, the cells: `%s = ~%s`.",
+        arg_label,
+        cells
+      ),
+      "i" = paste0(
+        "Two-way clustering is not computed here. A fixest model fitted ",
+        "with two-way clusters keeps its variance when `vcov` is left at ",
+        "its default."
+      )
+    ),
+    class = "spicy_invalid_input",
+    call = call
+  )
+}
+
+
 # Resolve a `cluster` argument to a vector usable by sandwich /
 # clubSandwich. Accepts three forms (documented in @param cluster
 # of `table_regression()`):
@@ -756,6 +817,9 @@ extract_arg_column_name <- function(arg_expr) {
 #   * NULL                -> returned as-is.
 # Returns a vector, NULL, or raises `spicy_invalid_input` when the
 # requested column is missing from `model.frame(fit)`.
+#
+# A formula of several variables means their cells, written `~a:b`: see
+# .check_cluster_formula() for the other operators.
 #
 # Sibling, NOT duplicate: resolve_cluster_argument() (R/lm_helpers.R)
 # serves the descriptive-table functions by tidy-evaluating a quosure
@@ -800,6 +864,7 @@ resolve_cluster <- function(
   if (inherits(fit, "plm")) {
     return(.plm_resolve_cluster(cluster, fit, arg_label, call))
   }
+  .check_cluster_formula(cluster, arg_label, call)
   if (inherits(cluster, "formula")) {
     vars <- all.vars(cluster)
     if (length(vars) == 0L) {

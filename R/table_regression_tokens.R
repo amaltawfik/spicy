@@ -287,7 +287,9 @@
 #'   \item Residual scale: `"sigma"`, `"rmse"`. `"sigma"` is the lm
 #'     \eqn{\hat{\sigma}}{sigma-hat}, also for `estimatr::lm_robust()`,
 #'     `estimatr::iv_robust()` and `ivreg`, where an IV fit takes the
-#'     residuals of its structural equation. For glm and the GLM-like `fixest`
+#'     residuals of its structural equation. Under weights, it is the
+#'     residual standard deviation of an observation of weight 1, as in
+#'     `summary()`, and it changes with the scale of the weights. For glm and the GLM-like `fixest`
 #'     fits, it is the square root of the dispersion (so a gaussian glm
 #'     reads as lm), and 1 when the family fixes it (binomial, Poisson).
 #'     For `survreg`, it is the scale \eqn{\sigma}{sigma} of
@@ -404,7 +406,7 @@
 #'     `"within_r2"` is the FE-partialed within
 #'     R-squared (a default for `feols`, except an IV one; opt-in
 #'     for `estimatr`;
-#'     GLM-family fixest fits report fixest's McFadden `pr2`
+#'     a fixest GLM reports McFadden's or the deviance R-squared
 #'     instead). Both tokens are refused when no model in the table
 #'     absorbs fixed effects, `"within_r2"` except beside a panel model.
 #'   \item Panel models (`plm`): `"within_r2"`, `"between_r2"` and

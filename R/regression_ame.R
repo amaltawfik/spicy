@@ -83,8 +83,9 @@
 # continuous ones (those avg_slopes() differentiates, "dY/dX") moved by
 # their gap and every other one at its default contrast, the one
 # avg_slopes() reports for it. One table, so its Jacobian and its draws
-# serve the robust, ordinal and Bayesian steps that read them.
-.spicy_avg_ame <- function(model, ame_type = "slope", ...) {
+# serve the robust, ordinal and Bayesian steps that read them. `gap_wts`,
+# the weights of the standard deviation under "sd" when they are not `wts`.
+.spicy_avg_ame <- function(model, ame_type = "slope", ..., gap_wts = NULL) {
   # marginaleffects reads the random effects of a glmmTMB fit at the last
   # point TMB evaluated (`parList()` defaults to `last.par`), which
   # sdreport() leaves off the optimum: the AME of a negative binomial
@@ -109,7 +110,16 @@
       list(fun, quote(model)),
       stats::setNames(lapply(names(a), as.name), names(a))
     ))
-    eval(cl, list2env(c(list(model = model), a)))
+    # data.table warns about a matrix column of the data, such as a
+    # cbind() response stored in one: marginaleffects reads no such column.
+    withCallingHandlers(
+      eval(cl, list2env(c(list(model = model), a))),
+      warning = function(w) {
+        if (any(grepl("setDT", deparse(conditionCall(w)), fixed = TRUE))) {
+          invokeRestart("muffleWarning")
+        }
+      }
+    )
   }
   slopes <- run(quote(marginaleffects::avg_slopes))
   if (identical(ame_type, "slope")) {
@@ -124,8 +134,9 @@
   # The fit itself for the trials, out of the envelope of a marginal AME
   # of a mixed fit (.ame_re_envelope()).
   fit <- if (inherits(model, .AME_RE_CLASS)) model$fit else model
-  trials <- is.numeric(args$wts) && .reg_trials_weights(fit, args$wts)
-  variables[cont] <- list(.ame_gap(ame_type, args$wts, trials))
+  w <- gap_wts %||% args$wts
+  trials <- is.numeric(w) && .reg_trials_weights(fit, w)
+  variables[cont] <- list(.ame_gap(ame_type, w, trials))
   run(quote(marginaleffects::avg_comparisons), list(variables = variables))
 }
 
@@ -687,6 +698,8 @@ build_factor_ame_contrast <- function(fit, v, lvl, ref) {
   # in `$omit`.
   w <- if (inherits(fit, "fixest")) {
     fit$weights
+  } else if (inherits(fit, c("stanreg", "brmsfit"))) {
+    .bayes_fit_weights(fit)$w
   } else {
     .glmmTMB_binomial_trials(fit) %||%
       tryCatch(stats::weights(fit), error = function(e) NULL)
@@ -3104,6 +3117,25 @@ extract_ame_glm <- function(
 }
 
 
+# The weights of the AME of a Bayesian fit: its slopes are averaged with
+# its prior weights times its trials, as in every frequentist path (Rd
+# Weights section), equal weights otherwise. The expected response of a
+# brms fit with trials() is a number of successes, n p: its slopes averaged
+# with the likelihood weights, over the mean number of trials
+# (`per_trial`), are those of p averaged over the trials. `gap_wts` weights
+# the standard deviation of a predictor under "sd".
+.bayes_ame_weights <- function(fit) {
+  w <- .spicy_ame_fit_wts(fit)
+  out <- list(wts = w, gap_wts = w, per_trial = 1)
+  bw <- .bayes_fit_weights(fit)
+  if (inherits(fit, "brmsfit") && !is.null(bw$trials)) {
+    lik <- bw$lik %||% rep(1, length(bw$trials))
+    out$wts <- lik
+    out$per_trial <- 1 / .wtd_mean(bw$trials, lik)
+  }
+  out
+}
+
 # Draws-native AME table for stanreg / brmsfit, in the marginaleffects
 # column shape the shared row-builder consumes. avg_slopes() computes
 # the slopes per posterior draw; the summaries then follow the table's
@@ -3120,16 +3152,15 @@ extract_ame_glm <- function(
   hdi = FALSE,
   ame_type = "slope"
 ) {
+  aw <- .bayes_ame_weights(fit)
   s <- tryCatch(
     suppressWarnings(suppressMessages(
       .spicy_avg_ame(
         fit,
         ame_type,
         conf_level = ci_level,
-        # Weighted fit: the AME draws average the unit-level slopes
-        # with the fit's prior weights, matching every frequentist
-        # path (Rd Weights section); equal weights otherwise.
-        wts = .spicy_ame_fit_wts(fit) %||% FALSE
+        wts = aw$wts %||% FALSE,
+        gap_wts = aw$gap_wts
       )
     )),
     error = function(e) {
@@ -3167,12 +3198,12 @@ extract_ame_glm <- function(
     } else {
       NA_character_
     },
-    estimate = as.numeric(base$estimate),
+    estimate = as.numeric(base$estimate) * aw$per_trial,
     std.error = NA_real_,
     statistic = NA_real_,
     p.value = NA_real_,
-    conf.low = as.numeric(base$conf.low),
-    conf.high = as.numeric(base$conf.high),
+    conf.low = as.numeric(base$conf.low) * aw$per_trial,
+    conf.high = as.numeric(base$conf.high) * aw$per_trial,
     stringsAsFactors = FALSE
   )
   if (has_group) {
@@ -3194,7 +3225,7 @@ extract_ame_glm <- function(
       if (has_group) as.character(dr$group) else ""
     )
     for (k in seq_len(nrow(out))) {
-      d <- dr$draw[key_dr == key_out[k]]
+      d <- dr$draw[key_dr == key_out[k]] * aw$per_trial
       if (length(d) < 2L) {
         next
       }

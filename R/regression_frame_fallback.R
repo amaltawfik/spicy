@@ -53,11 +53,71 @@
 }
 
 # The line of the refusal of an unknown class that names the way out.
-.fallback_hint <- function() {
-  paste0(
-    "`fallback = \"broom\"` or `fallback = \"parameters\"` builds the rows ",
-    "from what `broom::tidy()` or `parameters::model_parameters()` returns."
+.fallback_hint <- function(tidiers = names(.FALLBACK_TIDIERS)) {
+  sprintf(
+    "%s builds the rows from what %s returns.",
+    paste0("`fallback = \"", tidiers, "\"`", collapse = " or "),
+    paste0("`", .FALLBACK_TIDIERS[tidiers], "`", collapse = " or ")
   )
+}
+
+# The subclasses refused by name (.inherited_subclass_reason()) that
+# `fallback` can build, and the tidiers that give the estimates, standard
+# errors and p-values of their `summary()` and the interval of that test.
+# Compared on 2026-12-23
+# (dev/decisions/2026-12-23-sous-classes-fallback.md). Not in the list, and
+# refused under `fallback` too: a class that has a supported way to fit the
+# same model, and one that no tidier reads right (lm.beta and lmp: wrong
+# p-values; bayesglm: intervals of the likelihood without the prior;
+# segmented: a breakpoint of 0; a multi-state coxph: standard errors or
+# p-values of another test; a survreg pspline(): its basis; a tobit-5
+# selection: the row of the other equation).
+.FALLBACK_SUBCLASSES <- list(
+  # broom has no tidy() for a mixed model.
+  blmerMod = "parameters",
+  bglmerMod = "parameters",
+  bracl = c("broom", "parameters"),
+  brmultinom = "parameters",
+  clogit = c("broom", "parameters"),
+  # pspline() and non-sparse frailty() terms: parameters tests the
+  # nonlinear part on 1 df.
+  coxph.penal = "broom",
+  # Its rows are prefixed by their parameter (conditional, sigma).
+  gamlss = "parameters",
+  gnls = "parameters",
+  gnm = c("broom", "parameters"),
+  # The intervals of broom are not those of the test, here and for
+  # svyivreg: t for the z of summary(), and the reverse. An mblogit() fit
+  # with random effects gets t intervals from both.
+  mclogit = "parameters",
+  mmclogit = "parameters",
+  nlme = "parameters",
+  nlrob = "parameters",
+  scam = "parameters",
+  svyivreg = "parameters",
+  svysurvreg = c("broom", "parameters")
+)
+
+# The tidiers that can build a fit refused as a subclass: those of the list
+# above for a class refused by name, both for one spicy does not know.
+# NULL for a fit that is not refused as a subclass.
+.subclass_tidiers <- function(fit) {
+  named <- .inherited_subclass_reason(fit)
+  if (!is.null(named)) {
+    return(.FALLBACK_SUBCLASSES[[named[["class"]]]])
+  }
+  if (!is.null(.unverified_subclass(fit))) names(.FALLBACK_TIDIERS)
+}
+
+# Under `fallback`, a subclass its tidier can build, in an object of a class
+# of its own: table_regression() then treats it as any class without a
+# table, and no step reads it as the parent it inherits from.
+# .fallback_frame() takes the fit out.
+.as_tidied_fit <- function(fit, fallback) {
+  if (is.null(fallback) || !isTRUE(fallback %in% .subclass_tidiers(fit))) {
+    return(fit)
+  }
+  structure(list(fit = fit), class = "spicy_tidied_fit")
 }
 
 # The requests a fallback model refuses, before any frame is built: each
@@ -119,6 +179,19 @@
   }
 }
 
+# The number of observations of a fit read by its tidier. nobs() counts the
+# events of a Cox model, and one row per category of a brglm2 categorical
+# fit, whose logLik() holds the number of observations.
+.fallback_nobs <- function(fit) {
+  if (inherits(fit, "coxph")) {
+    fit$n
+  } else if (inherits(fit, "brmultinom")) {
+    attr(stats::logLik(fit), "nobs")
+  } else {
+    stats::nobs(fit)
+  }
+}
+
 # What asks for insight in the frame of a fit read by its tidier: the
 # number of observations or the name of the outcome, when the fit gives
 # neither by itself.
@@ -126,6 +199,9 @@
 
 # The frame of a fit read by its tidier.
 .fallback_frame <- function(fit, fallback, ci_level = 0.95, ...) {
+  if (inherits(fit, "spicy_tidied_fit")) {
+    fit <- fit$fit
+  }
   label <- .FALLBACK_TIDIERS[[fallback]]
   fail <- function(msg) {
     spicy_abort(
@@ -202,7 +278,7 @@
     })
     if (length(x) == 1L && is.finite(x)) x else NA_real_
   }
-  n_obs <- num_or_na(stats::nobs)
+  n_obs <- num_or_na(.fallback_nobs)
   if (is.na(n_obs) && .spicy_optional("insight", .fallback_insight_what)) {
     n_obs <- num_or_na(insight::n_obs)
   }
@@ -212,13 +288,20 @@
   if (is.na(n_obs) || n_obs <= 0) {
     fail("Its number of observations could not be read.")
   }
-  dv <- tryCatch(.fit_dv(fit), error = function(e) NULL)
+  dv <- if (inherits(fit, "clogit")) {
+    # clogit() fits Surv(rep(1, n), case) ~ .: the outcome is `case`.
+    deparse1(rlang::f_lhs(stats::formula(fit))[[3L]])
+  } else {
+    tryCatch(.fit_dv(fit), error = function(e) NULL)
+  }
   if (is.null(dv) && .spicy_optional("insight", .fallback_insight_what)) {
     dv <- tryCatch(insight::find_response(fit), error = function(e) NULL)
   }
   if (!(is.character(dv) && length(dv) == 1L && nzchar(dv))) {
     dv <- NA_character_
   }
+  # An M-estimator has no likelihood: nlrob inherits the Gaussian one of nls.
+  lik <- function(f) if (inherits(fit, "nlrob")) NA_real_ else num_or_na(f)
   info <- list(
     class = class(fit)[1L],
     family = list(family = "unknown", link = "unknown"),
@@ -230,9 +313,9 @@
     random_effects = empty_random_effects(),
     fit_stats = list(
       nobs = n_obs,
-      aic = num_or_na(stats::AIC),
-      bic = num_or_na(stats::BIC),
-      log_lik = num_or_na(stats::logLik)
+      aic = lik(stats::AIC),
+      bic = lik(stats::BIC),
+      log_lik = lik(stats::logLik)
     ),
     vcov_kind = "model",
     vcov_label = spicy_fmt("note_fallback_source", label),

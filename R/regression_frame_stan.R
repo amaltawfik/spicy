@@ -528,13 +528,8 @@ as_regression_frame.brmsfit <- function(
   }
   # A row of prior weight 0 is not an observation: the SDs are taken on
   # the other rows. The weights are those of the fit, row for row with
-  # its design: weights() of a stanreg, and for a brmsfit with a
-  # `weights()` term the weights it passed to Stan (standata()).
-  w <- if (!is_brms) {
-    stats::weights(fit)
-  } else if (!is.null(brms::brmsterms(fit$formula)$adforms$weights)) {
-    brms::standata(fit)$weights
-  }
+  # its design, times its trials.
+  w <- .bayes_fit_weights(fit)$w
   rows <- .positive_weight_rows(as.numeric(w))
   if (!is.null(rows)) {
     if (length(rows) != nrow(mm)) {
@@ -650,6 +645,26 @@ as_regression_frame.brmsfit <- function(
     coefs$df[ame_i] <- NA_real_
   }
   coefs
+}
+
+
+# The draws of the Bayesian R2 of a grouped binomial fit, on its 0/1
+# trials: the variance of the fitted probabilities over the variance plus
+# the mean of p (1 - p), the definition of rstanarm and brms for a 0/1
+# outcome. Their R2 of a grouped fit is that of the numbers of successes,
+# n p, whose variance is also that of n: a model without predictors has
+# one well above 0.
+.bayes_r2_trials <- function(fit, trials) {
+  p <- if (inherits(fit, "brmsfit")) {
+    sweep(brms::posterior_epred(fit), 2L, trials, "/")
+  } else {
+    rstanarm::posterior_epred(fit)
+  }
+  p <- p[, trials > 0, drop = FALSE]
+  n <- trials[trials > 0]
+  mean_p <- as.vector(p %*% n) / sum(n)
+  var_p <- as.vector((p - mean_p)^2 %*% n) / (sum(n) - 1)
+  var_p / (var_p + as.vector((p * (1 - p)) %*% n) / sum(n))
 }
 
 
@@ -1193,7 +1208,13 @@ as_regression_frame.brmsfit <- function(
   r2_bayes <- if (is.null(show_fit_stats) || want("r2_bayes")) {
     tryCatch(
       {
-        dr <- if (identical(class_name, "stanreg")) {
+        trials <- .bayes_fit_weights(fit)$trials
+        dr <- if (
+          !is.null(trials) &&
+            .stan_family(fit)$family %in% c("binomial", "beta_binomial")
+        ) {
+          .bayes_r2_trials(fit, trials)
+        } else if (identical(class_name, "stanreg")) {
           rstanarm::bayes_R2(fit)
         } else {
           as.numeric(brms::bayes_R2(fit, summary = FALSE))

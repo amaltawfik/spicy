@@ -117,8 +117,9 @@ tidy.spicy_regression_table <- function(x, ...) {
   # Drop reference-row placeholders -- they have no estimable values.
   long <- long[!long$is_reference, , drop = FALSE]
   # Drop rows whose primary estimate is NA (singular coefs / partial
-  # rows for intercept-only or singular models).
-  long <- long[!is.na(long$estimate), , drop = FALSE]
+  # rows for intercept-only or singular models). A test without an
+  # estimate stays (the nonlinear part of a pspline() term).
+  long <- long[!is.na(long$estimate) | !is.na(long$p_value), , drop = FALSE]
 
   # Per-category rows (ordinal / multinomial AME) are otherwise
   # INDISTINGUISHABLE in the long frame: four `age` AME rows share the same

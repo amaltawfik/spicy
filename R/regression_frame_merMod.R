@@ -1615,7 +1615,7 @@ inform_lmertest_hint <- function() {
 
   resid_row <- vc_df[vc_df$group == "Residual", , drop = FALSE]
   var_e <- if (nrow(resid_row) == 1L) {
-    resid_row$variance[1L]
+    .mean_residual_variance(resid_row$variance[1L], fit)
   } else {
     # Non-Gaussian: link-scale distribution variance.
     .merMod_link_distribution_variance(fit, var_r)

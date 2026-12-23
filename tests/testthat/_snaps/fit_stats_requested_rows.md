@@ -1700,7 +1700,7 @@
         "pseudo_r2_mcfadden": geeglm
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is not defined for a `glm` or GAM of a continuous family (gaussian, Gamma, inverse Gaussian, Tweedie).
+        Token `"pseudo_r2_mcfadden"` in `show_fit_stats` is not defined for a GLM or GAM of a continuous family (gaussian, Gamma, inverse Gaussian, Tweedie).
         i They are built on the log-likelihood of a density, which changes with the unit of the outcome: the same model gives other values when y is rescaled.
         i Use `"r2_deviance"`, 1 - deviance / null deviance, which does not depend on the unit (for a gaussian `glm` with the identity link, it is the R<U+00B2> of `lm()`).
       Received by 2:
@@ -1797,7 +1797,7 @@
         "pseudo_r2_nagelkerke": geeglm
       ----
       error: spicy_invalid_input, spicy_error
-        Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` is not defined for a `glm` or GAM of a continuous family (gaussian, Gamma, inverse Gaussian, Tweedie).
+        Token `"pseudo_r2_nagelkerke"` in `show_fit_stats` is not defined for a GLM or GAM of a continuous family (gaussian, Gamma, inverse Gaussian, Tweedie).
         i They are built on the log-likelihood of a density, which changes with the unit of the outcome: the same model gives other values when y is rescaled.
         i Use `"r2_deviance"`, 1 - deviance / null deviance, which does not depend on the unit (for a gaussian `glm` with the identity link, it is the R<U+00B2> of `lm()`).
       Received by 2:

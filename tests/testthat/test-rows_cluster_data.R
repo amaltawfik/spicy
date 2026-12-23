@@ -999,7 +999,7 @@ test_that("mlogit: a cluster column of the long data is put on the choice situat
   )
   # Two variables.
   expect_equal(
-    cd_long(fit, vcov = "CR1", cluster = ~ g + h),
+    cd_long(fit, vcov = "CR1", cluster = ~ g:h),
     cd_long(fit, vcov = "CR1", cluster = interaction(fi$g, fi$h, drop = TRUE)),
     tolerance = 1e-10
   )
@@ -1071,7 +1071,7 @@ test_that("mlogit: the index of a panel is read by name, and its columns by situ
   )
   # The index and a column together: `g` is a function of `id`.
   expect_equal(
-    cd_long(fit, vcov = "CR1", cluster = ~ id + g),
+    cd_long(fit, vcov = "CR1", cluster = ~ id:g),
     ref,
     tolerance = 1e-10
   )
