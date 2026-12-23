@@ -978,7 +978,7 @@ test_that("the note of any class follows the language", {
   expect_match(
     .nc_render(tab),
     paste0(
-      "Problème de convergence du modèle : ",
+      "Problème de convergence du modèle\u00A0: ",
       "limite d'itérations atteinte."
     ),
     fixed = TRUE

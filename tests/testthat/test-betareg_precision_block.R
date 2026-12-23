@@ -342,10 +342,10 @@ test_that("the French table names the block and its scale", {
   b2 <- betareg::betareg(share ~ income + persons | persons, data = d)
   withr::local_options(spicy.language = "fr")
   out <- paste(capture.output(print(table_regression(b2))), collapse = "\n")
-  expect_match(out, "Précision :", fixed = TRUE)
+  expect_match(out, "Précision\u00A0:", fixed = TRUE)
   expect_match(
     out,
-    "Composante « Précision » : échelle logarithmique.",
+    "Composante «\u00A0Précision\u00A0»\u00A0: échelle logarithmique.",
     fixed = TRUE
   )
 })

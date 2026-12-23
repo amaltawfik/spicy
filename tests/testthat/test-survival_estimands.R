@@ -1509,7 +1509,7 @@ test_that("the note of a Cox table says the estimands' adjustment", {
     "P-values adjusted for 2 tests in each family (Diff RMST and Diff risk; Holm method).",
     fixed = TRUE
   )
-  expect_match(lab, "Diff RMST = difference", fixed = TRUE)
+  expect_match(lab, "Diff RMST\u00A0=\u00A0difference", fixed = TRUE)
   expect_no_match(lab, "dRMST", fixed = TRUE)
   # The sentence counts the family that was adjusted.
   td <- broom::tidy(tr)

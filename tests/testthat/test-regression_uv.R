@@ -1675,7 +1675,7 @@ test_that("uv titles use the glm family titles and reach the French bridge", {
   )
   expect_identical(
     attr(qp_fr, "title"),
-    "Régression quasi-Poisson univariée (présélection) : carb"
+    "Régression quasi-Poisson univariée (présélection)\u00A0: carb"
   )
 })
 

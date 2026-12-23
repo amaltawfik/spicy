@@ -128,7 +128,7 @@ test_that("the sentence in French", {
   expect_match(
     am_note(fit),
     paste0(
-      "AME d'un modèle mixte : conditionnel aux effets ",
+      "AME d'un modèle mixte\u00A0: conditionnel aux effets ",
       "aléatoires estimés, tenus pour fixes dans les erreurs standards."
     ),
     fixed = TRUE

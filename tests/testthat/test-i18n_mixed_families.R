@@ -15,15 +15,15 @@ test_that("a mixed-family table is worded in French", {
   expect_true(startsWith(
     attr(x, "note"),
     paste0(
-      "Note. Modèle 1 : régression linéaire ; ",
-      "Modèle 2 : régression logistique. "
+      "Note. Modèle 1\u00A0: régression linéaire\u00A0; ",
+      "Modèle 2\u00A0: régression logistique. "
     )
   ))
   # The names of the list name the models.
   y <- suppressWarnings(table_regression(list(A = m_lm, B = m_lg)))
   expect_true(startsWith(
     attr(y, "note"),
-    "Note. A : régression linéaire ; B : "
+    "Note. A\u00A0: régression linéaire\u00A0; B\u00A0: "
   ))
   # English is unchanged.
   withr::local_options(spicy.language = "en")

@@ -169,7 +169,7 @@ test_that("the note in French", {
   fit <- glm(cnt ~ x + offset(log(t)), poisson, d, weights = w)
   expect_match(
     wo_note(fit),
-    "Pondération : w. Décalage (offset) : log(t).",
+    "Pondération\u00A0: w. Décalage (offset)\u00A0: log(t).",
     fixed = TRUE
   )
 })

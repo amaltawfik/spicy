@@ -1020,7 +1020,7 @@ test_that("the p cells of a family table agree across the engines", {
   # The p column, the last one, its spaces taken out.
   p_cells <- function(x) {
     v <- spicy:::.cell_marks_flat(as.character(x[[ncol(x)]]))
-    v <- gsub("[[:space:]   ]", "", v)
+    v <- gsub("[[:space:]\u00A0\u2009\u202F]", "", v)
     v[nzchar(v)]
   }
   built <- lapply(c("tinytable", "gt", "flextable"), function(eng) {

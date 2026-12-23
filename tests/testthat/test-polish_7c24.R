@@ -62,7 +62,7 @@ test_that(".pad_for_decimal_align pads en-dash cells with figure-spaces", {
   # Synthesize a column with: numeric "12.34", numeric "5.67",
   # en-dash placeholder, blank, integer-only "100".
   na_dash <- "–"
-  fig_space <- " "
+  fig_space <- "\u2007"
 
   body_in <- data.frame(
     Variable = c("v1", "v2", "v3", "v4", "v5"),

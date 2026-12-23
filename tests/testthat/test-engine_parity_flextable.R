@@ -51,7 +51,7 @@
             cs <- regmatches(cell, regexpr("colspan=\"[0-9]+\"", cell))
             n <- if (length(cs)) as.integer(gsub("\\D", "", cs)) else 1L
             txt <- gsub("<[^>]*>", "", cell)
-            txt <- gsub("&nbsp;| | ", " ", txt)
+            txt <- gsub("&nbsp;|\u00A0|\u2007", " ", txt)
             paste0("[", trimws(txt), if (n > 1L) paste0(" x", n) else "", "]")
           },
           character(1),

@@ -285,7 +285,7 @@ test_that("the smooth-terms sentence promises no test under a robust variance", 
   out <- fu_print(table_regression(fit, vcov = "CR1", cluster = ~npreg))
   expect_match(
     out,
-    "Termes lissés : degrés de liberté effectifs.",
+    "Termes lissés\u00A0: degrés de liberté effectifs.",
     fixed = TRUE
   )
 })
@@ -317,7 +317,7 @@ test_that("the note says the outcome equation of a binary outcome is a probit", 
     list(spicy.language = "fr"),
     fu_print(table_regression(fit))
   )
-  expect_match(out, "Équation de résultat : probit.", fixed = TRUE)
+  expect_match(out, "Équation de résultat\u00A0: probit.", fixed = TRUE)
 })
 
 # ---- 7. tidy(): a row without a test has no test type and no df ----------
@@ -384,7 +384,7 @@ test_that("the note says the change test of a GAM is approximate", {
   expect_match(
     out,
     paste0(
-      "Test de variation d'un modèle additif : approché, ",
+      "Test de variation d'un modèle additif\u00A0: approché, ",
       "sur la différence des degrés de liberté effectifs."
     ),
     fixed = TRUE
@@ -445,8 +445,8 @@ test_that("a flat selection table names its equations in the table language", {
     list(spicy.language = "fr"),
     fu_rows(table_regression(fits, factor_layout = "flat"))
   )
-  expect_true("sélection : age" %in% rows)
-  expect_true("résultat : exper" %in% rows)
+  expect_true("sélection\u00A0: age" %in% rows)
+  expect_true("résultat\u00A0: exper" %in% rows)
   expect_false("selection: age" %in% rows)
   rows <- fu_rows(table_regression(fits, factor_layout = "flat"))
   expect_true(all(c("selection: age", "outcome: exper") %in% rows))

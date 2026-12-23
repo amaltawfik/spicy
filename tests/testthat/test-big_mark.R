@@ -338,12 +338,12 @@ test_that("estimates, bounds and statistics are grouped, df and p are not", {
   # The same in the narrow no-break space of French typography.
   out_nb <- bm_print(table_regression(
     fit,
-    style = spicy_style(big_mark = " "),
+    style = spicy_style(big_mark = "\u202F"),
     show_columns = sc
   ))
   expect_match(
     out_nb,
-    "5 000.19  [4 999.69, 5 000.69]  19 541.39  4097",
+    "5\u202F000.19  [4\u202F999.69, 5\u202F000.69]  19\u202F541.39  4097",
     fixed = TRUE
   )
   # Without the lever nothing changes.

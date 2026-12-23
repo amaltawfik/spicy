@@ -3,7 +3,7 @@ skip_on_cran()
 # `fit_stats_layout = "note"`: the fit statistics leave the body for one
 # sentence per model at the head of the paragraph of the sample.
 
-note_of <- function(x) gsub(" ", " ", attr(x, "note"), fixed = TRUE)
+note_of <- function(x) gsub("\u00A0", " ", attr(x, "note"), fixed = TRUE)
 
 m1 <- lm(mpg ~ wt + hp, data = mtcars)
 m2 <- suppressWarnings(glm(am ~ wt + hp, data = mtcars, family = binomial))
@@ -87,7 +87,7 @@ test_that("note layout: a decimal comma separates the items with semicolons", {
   )
   # The French item and N keys fall back to the English ones, with the
   # non-breaking spaces of the i18n conventions.
-  expect_match(attr(y, "note"), "N = 32", fixed = TRUE)
+  expect_match(attr(y, "note"), "N\u00A0=\u00A032", fixed = TRUE)
 })
 
 test_that("note layout: nested tests keep their df, with semicolons", {

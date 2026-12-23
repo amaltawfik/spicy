@@ -170,7 +170,7 @@ test_that("the data files and their checksums reach the facts of the PDF", {
       "generated_with"
     )
   )
-  expect_identical(meta$value[[3]], "abc.csv (CSV, 3 B)")
+  expect_identical(meta$value[[3]], "abc.csv (CSV, 3\u00A0B)")
   # Only the checksum is set in the code font.
   expect_identical(meta$code, c(FALSE, FALSE, FALSE, TRUE, FALSE, FALSE))
 })
@@ -370,7 +370,7 @@ test_that("a note typed '### ' is a heading of level 3 in the PDF", {
   withr::local_options(spicy.language = "fr")
   expect_identical(
     notes("### Échantillon : tirage")$text,
-    "Échantillon : tirage"
+    "Échantillon\u00A0: tirage"
   )
   # The template sets the heading at level 3, out of the outline and the
   # bookmarks, in a style of its own.

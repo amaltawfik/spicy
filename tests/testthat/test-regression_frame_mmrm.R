@@ -451,7 +451,7 @@ test_that("the note in French", {
   note <- attr(table_regression(fit), "note")
   expect_match(
     note,
-    "Covariance intra-individuelle (USUBJID) : non structurée, 10 paramètres, REML.",
+    "Covariance intra-individuelle (USUBJID)\u00A0: non structurée, 10 paramètres, REML.",
     fixed = TRUE
   )
   expect_match(note, "Modèle mixte pour mesures répétées.", fixed = TRUE)

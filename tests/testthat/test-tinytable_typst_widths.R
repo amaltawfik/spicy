@@ -64,7 +64,7 @@
 # "tel quel": only "À maintenir tel quel" and "Pas d'avis" can break,
 # each into two lines.
 .tw_battery_nbsp <- function() {
-  nb <- " "
+  nb <- "\u00A0"
   niv <- c(
     paste0("À", nb, "renforcer"),
     paste0("À", nb, "maintenir tel", nb, "quel"),
@@ -706,7 +706,7 @@ test_that("past the floors the numbers keep their width and the table runs right
   expect_true(all(a$w[-1L] >= a$body[-1L] - 0.01))
   expect_lte(sum(a$w), 379.8 + 0.05)
   # A hyphen Typst adds at a break is a soft hyphen in the PDF's text.
-  expect_true(any(endsWith(a$words$text, "­")))
+  expect_true(any(endsWith(a$words$text, "\u00AD")))
   # No two numbers of a row touch.
   row <- a$words[a$words$y == a$words$y[grepl("^118.79$", a$words$text)], ]
   row <- row[order(row$x), ][-1L, ]

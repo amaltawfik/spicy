@@ -741,7 +741,7 @@ test_that("the print keeps the language the codebook was built in", {
   )
   out <- capture.output(print(cb))
   expect_true(any(grepl("Libellé", out, fixed = TRUE)))
-  expect_true(any(grepl("Observations : 6", out, fixed = TRUE)))
+  expect_true(any(grepl("Observations\u00A0: 6", out, fixed = TRUE)))
   expect_null(getOption("spicy.language"))
 })
 
@@ -1269,7 +1269,7 @@ test_that("the codebook says the date it was generated on", {
   fr <- code_book(data.frame(q = 1:3))
   fr$header$date <- as.Date("2026-10-01")
   expect_true(
-    "Généré le : 2026-10-01" %in% capture.output(print(fr))
+    "Généré le\u00A0: 2026-10-01" %in% capture.output(print(fr))
   )
 })
 
@@ -1298,9 +1298,9 @@ test_that("data_files names each file, its format and its size", {
   out <- capture.output(print(cb))
   expect_false(any(grepl(dirname(paths[[1]]), out, fixed = TRUE)))
   rows <- c(
-    "Data file: abc.csv (CSV, 3 B)",
-    "Data file: survey.sav (SPSS, 1.2 MB)",
-    "Data file: notes.bin (10 B)"
+    "Data file: abc.csv (CSV, 3\u00A0B)",
+    "Data file: survey.sav (SPSS, 1.2\u00A0MB)",
+    "Data file: notes.bin (10\u00A0B)"
   )
   expect_identical(out[6:8], rows)
   expect_identical(out[[5]], "Variables: 1")
@@ -1309,7 +1309,7 @@ test_that("data_files names each file, its format and its size", {
   withr::local_options(spicy.language = "fr")
   fr <- code_book(data.frame(q = 1:3), data_files = paths[[2]])
   expect_true(
-    "Fichier de données : survey.sav (SPSS, 1,2 Mo)" %in%
+    "Fichier de données\u00A0: survey.sav (SPSS, 1,2\u00A0Mo)" %in%
       capture.output(print(fr))
   )
   # Without data_files, an empty table and no row.
@@ -1321,17 +1321,17 @@ test_that("data_files names each file, its format and its size", {
 test_that("a file size goes by 1000 bytes, with one decimal past the byte", {
   skip_on_cran()
   size <- function(x, mark = ".") code_book_file_size(x, mark)
-  expect_identical(size(0), "0 B")
-  expect_identical(size(999), "999 B")
-  expect_identical(size(1000), "1.0 kB")
-  expect_identical(size(999949), "999.9 kB")
+  expect_identical(size(0), "0\u00A0B")
+  expect_identical(size(999), "999\u00A0B")
+  expect_identical(size(1000), "1.0\u00A0kB")
+  expect_identical(size(999949), "999.9\u00A0kB")
   # Rounded to 1000.0 kB, it is 1.0 MB.
-  expect_identical(size(999950), "1.0 MB")
-  expect_identical(size(2.5e9, ","), "2,5 GB")
-  expect_identical(size(2e15), "2000.0 TB")
+  expect_identical(size(999950), "1.0\u00A0MB")
+  expect_identical(size(2.5e9, ","), "2,5\u00A0GB")
+  expect_identical(size(2e15), "2000.0\u00A0TB")
   withr::local_options(spicy.language = "fr")
-  expect_identical(size(1234567, ","), "1,2 Mo")
-  expect_identical(size(12), "12 o")
+  expect_identical(size(1234567, ","), "1,2\u00A0Mo")
+  expect_identical(size(12), "12\u00A0o")
 })
 
 test_that("the format of a data file is read off its extension", {
@@ -1501,7 +1501,7 @@ test_that("the data files and their checksums reach the Excel file", {
     info$Field[5:8],
     c("Data file", "SHA-256 checksum", "Data file", "SHA-256 checksum")
   )
-  expect_identical(info$Value[[5]], "abc.csv (CSV, 3 B)")
+  expect_identical(info$Value[[5]], "abc.csv (CSV, 3\u00A0B)")
   expect_identical(
     info$Value[[6]],
     "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
@@ -1572,7 +1572,7 @@ test_that("id names the identifier in the header and the facts", {
   expect_false("identifier" %in% code_book_info(old$header)$key)
   withr::local_options(spicy.language = "fr")
   fr <- code_book(d, id = c(hhid, pid))
-  expect_true("Identifiant : hhid + pid" %in% capture.output(print(fr)))
+  expect_true("Identifiant\u00A0: hhid + pid" %in% capture.output(print(fr)))
 })
 
 test_that("id is checked on x, not on the columns the codebook describes", {

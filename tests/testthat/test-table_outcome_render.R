@@ -25,7 +25,7 @@
 .tor_norm <- function(x) {
   x <- spicy:::.cell_marks_flat(as.character(x))
   x <- gsub("\u2212", "-", x, fixed = TRUE)
-  trimws(gsub("[  ]", " ", x))
+  trimws(gsub("[\u2007\u00A0]", " ", x))
 }
 
 .tor_cells <- function(df) {

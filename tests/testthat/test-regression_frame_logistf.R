@@ -790,7 +790,7 @@ test_that("said by model, the inference sentence opens in lower case", {
   expect_match(note, "Model 2: p-values and 95% CIs:", fixed = TRUE)
   withr::local_options(spicy.language = "fr")
   note <- lf_note(fits, show_columns = c("b", "p"))
-  expect_match(note, "Modèle 1 : valeurs p", fixed = TRUE)
+  expect_match(note, "Modèle 1\u00A0: valeurs\u00A0p", fixed = TRUE)
   # One model: the sentence opens the note's sentence, capitalized.
   withr::local_options(spicy.language = "en")
   expect_match(
