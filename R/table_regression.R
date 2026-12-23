@@ -63,12 +63,15 @@
 #' (`1 - alpha`). The standard errors are those of the fit: the inverse
 #' Fisher information of the data augmented by Firth's pseudo-observations
 #' (Puhr et al. 2017, section 2), and of the augmented data of a `flac()`
-#' fit. The slopes of a `flic()` fit are those of the Firth fit,
-#' row for row. Its intercept has the standard error of the information
+#' fit. The slopes of a `flic()` fit, or of `logistf(flic = TRUE)`, are
+#' those of the Firth fit, row for row. Its intercept has the standard error of the information
 #' at the corrected predictions (Puhr et al. 2017, section 2) and is
 #' tested by Wald on it: its standard error and p-value differ from those
 #' `summary()` of the fit prints. A `flic()` fit has no AME, since the
 #' covariance of its intercept with the slopes is not known (section 5).
+#' It is refused when its mean predicted probability is not the proportion
+#' observed, as with `flic()` and an offset, or with
+#' `logistf(flic = TRUE)` and case weights (logistf 1.26.1).
 #' `"partial_chi2"`
 #' is the penalized likelihood-ratio test of each term
 #' (`logistf::logistftest()`, as `drop1()`): Type II tests a term in the

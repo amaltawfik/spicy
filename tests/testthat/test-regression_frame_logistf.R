@@ -875,3 +875,123 @@ test_that("a survreg pair broken by formula.tools names the cause", {
     class = "spicy_invalid_input"
   )
 })
+
+.lf_offset_data <- function() {
+  set.seed(1)
+  d <- data.frame(x = rnorm(200), off = rnorm(200), w = rep(1:2, 100))
+  d$y <- rbinom(200, 1, plogis(-1 + d$x + d$off))
+  d
+}
+
+# The mean predicted probability less the proportion observed, by hand.
+.lf_flic_gap <- function(fit, d, off = 0, w = 1) {
+  p <- plogis(coef(fit)[[1L]] + coef(fit)[["x"]] * d$x + off)
+  weighted.mean(p, w * rep(1, nrow(d))) -
+    weighted.mean(d$y, w * rep(1, nrow(d)))
+}
+
+test_that("logistf(flic = TRUE) is tabulated as the fit of flic()", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- .lf_offset_data()
+  a <- logistf::flic(logistf::logistf(y ~ x, data = d))
+  b <- logistf::logistf(y ~ x, data = d, flic = TRUE)
+  fa <- as_regression_frame(a)
+  fb <- as_regression_frame(b)
+  num <- c("estimate", "std_error", "p_value", "ci_lower", "ci_upper")
+  expect_equal(fb$coefs[num], fa$coefs[num], tolerance = 1e-6)
+  expect_identical(fb$info$extras$title_prefix, fa$info$extras$title_prefix)
+  expect_identical(fb$info$vcov_label, fa$info$vcov_label)
+  expect_false(fb$info$supports$ame)
+  # The slope keeps the standard error of the Firth fit.
+  firth <- logistf::logistf(y ~ x, data = d)
+  expect_equal(
+    fb$coefs$std_error[fb$coefs$term == "x"],
+    sqrt(diag(firth$var))[[2L]],
+    tolerance = 1e-6
+  )
+  expect_error(
+    table_regression(b, show_columns = c("b", "ame")),
+    "FLIC",
+    class = "spicy_invalid_input"
+  )
+  # Its penalized likelihood-ratio tests are those of the Firth fit.
+  t2 <- function(m) {
+    out <- table_regression(
+      m,
+      show_columns = c("b", "partial_chi2"),
+      output = "long"
+    )
+    out$estimate[out$estimate_type == "partial_chi2"]
+  }
+  expect_equal(t2(b), t2(firth), tolerance = 1e-6)
+})
+
+test_that("a flic() fit that counts its offset twice is refused", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- .lf_offset_data()
+  ref <- logistf::logistf(y ~ x, data = d, offset = off, flic = TRUE)
+  expect_lt(abs(.lf_flic_gap(ref, d, d$off)), 1e-5)
+  expect_s3_class(as_regression_frame(ref), "spicy_regression_frame")
+
+  fit <- logistf::flic(logistf::logistf(y ~ x, data = d, offset = off))
+  # Sentinel on logistf 1.26.1.
+  skip_if(
+    abs(.lf_flic_gap(fit, d, d$off)) < 1e-4,
+    "flic() counts the offset once"
+  )
+  err <- expect_error(table_regression(fit), class = "spicy_unsupported")
+  msg <- conditionMessage(err)
+  expect_match(msg, "counts the offset twice", fixed = TRUE)
+  expect_match(msg, "Fit the model with `logistf(flic = TRUE)`", fixed = TRUE)
+})
+
+test_that("a logistf(flic = TRUE) fit that leaves its weights out is refused", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- .lf_offset_data()
+  ref <- logistf::flic(logistf::logistf(y ~ x, data = d, weights = w))
+  expect_lt(abs(.lf_flic_gap(ref, d, w = d$w)), 1e-5)
+  long <- d[rep(seq_len(nrow(d)), d$w), ]
+  rep_fit <- logistf::flic(logistf::logistf(y ~ x, data = long))
+  num <- c("estimate", "std_error", "p_value", "ci_lower", "ci_upper")
+  expect_equal(
+    as_regression_frame(ref)$coefs[num],
+    as_regression_frame(rep_fit)$coefs[num],
+    tolerance = 1e-6
+  )
+
+  fit <- logistf::logistf(y ~ x, data = d, weights = w, flic = TRUE)
+  skip_if(
+    abs(.lf_flic_gap(fit, d, w = d$w)) < 1e-4,
+    "logistf(flic = TRUE) counts the weights"
+  )
+  err <- expect_error(table_regression(fit), class = "spicy_unsupported")
+  msg <- conditionMessage(err)
+  expect_match(msg, "leaves the case weights out", fixed = TRUE)
+  expect_match(msg, "Use `flic()` on the `logistf()` fit", fixed = TRUE)
+
+  both <- logistf::logistf(
+    y ~ x,
+    data = d,
+    weights = w,
+    offset = off,
+    flic = TRUE
+  )
+  expect_error(
+    table_regression(both),
+    "With an offset and weights",
+    fixed = TRUE,
+    class = "spicy_unsupported"
+  )
+})
+
+test_that("the check of the FLIC intercept reads a factor outcome", {
+  skip_on_cran()
+  skip_if_not_installed("logistf")
+  d <- .lf_offset_data()
+  d$y <- factor(d$y, labels = c("no", "yes"))
+  fit <- logistf::flic(logistf::logistf(y ~ x, data = d))
+  expect_silent(.logistf_check_flic_intercept(fit, .logistf_design(fit)))
+})

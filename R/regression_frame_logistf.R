@@ -37,6 +37,11 @@ as_regression_frame.logistf <- function(
   model_id = "M1",
   ...
 ) {
+  # logistf(flic = TRUE) corrects the intercept as flic() does and keeps
+  # the class "logistf": its rows, title and note are those of a FLIC fit.
+  if (isTRUE(fit$flic)) {
+    class(fit) <- c("flic", class(fit))
+  }
   .logistf_frame(fit, ci_level, show_columns, model_id)
 }
 
@@ -155,6 +160,58 @@ as_regression_frame.flac <- function(
 }
 
 
+# FLIC sets the intercept so that the mean predicted probability is the
+# proportion observed (Puhr et al. 2017, section 2). Two fits of logistf
+# 1.26.1 do not:
+#   * flic() counts an offset twice, added to linear predictors that
+#     contain it;
+#   * logistf(flic = TRUE) leaves the case weights out of the intercept.
+# Each does what the other does not, so a model with both has no FLIC fit.
+# The refusal reads the property: a fit that has it is tabulated.
+.logistf_check_flic_intercept <- function(fit, d) {
+  y <- stats::model.response(d$mf)
+  if (is.factor(y)) {
+    y <- y != levels(y)[1L]
+  }
+  off <- stats::model.offset(d$mf)
+  eta <- drop(d$X %*% stats::coef(fit)) + (off %||% 0)
+  w <- d$w / sum(d$w)
+  observed <- sum(w * as.numeric(y))
+  predicted <- sum(w * stats::plogis(eta))
+  if (abs(observed - predicted) <= 1e-4) {
+    return(invisible(NULL))
+  }
+  weighted <- any(d$w != d$w[1L])
+  spicy_abort(
+    c(
+      "The intercept of this FLIC fit is not the one FLIC defines.",
+      "x" = sprintf(
+        "Its mean predicted probability is %.3f, for %.3f observed.",
+        predicted,
+        observed
+      ),
+      "i" = if (inherits(fit, "logistf")) {
+        "`logistf(flic = TRUE)` leaves the case weights out of the intercept."
+      } else {
+        "`flic()` counts the offset twice."
+      },
+      "i" = if (!is.null(off) && weighted) {
+        paste0(
+          "With an offset and weights, neither `flic()` nor ",
+          "`logistf(flic = TRUE)` gives it: tabulate the `logistf()` fit ",
+          "without the correction."
+        )
+      } else if (inherits(fit, "logistf")) {
+        "Use `flic()` on the `logistf()` fit, which counts the weights."
+      } else {
+        "Fit the model with `logistf(flic = TRUE)`, which counts it once."
+      }
+    ),
+    class = "spicy_unsupported"
+  )
+}
+
+
 # The covariance matrix of the coefficients, named. A flic fit (Puhr et
 # al. 2017, section 2): its slopes are those of the Firth fit, with the
 # covariance of that fit, refitted on the stored design (same weights,
@@ -179,6 +236,7 @@ as_regression_frame.flac <- function(
         class = "spicy_unsupported"
       )
     }
+    .logistf_check_flic_intercept(fit, d)
     p <- as.numeric(fit$predict)
     V0 <- solve(crossprod(d$X, d$X * (d$w * p * (1 - p))))
     fl <- .logistf_design_fit(fit, d$X, firth = TRUE)
