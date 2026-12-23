@@ -3,11 +3,9 @@
 # mlogit fits refused.
 #
 # The R2 of a fit with rows of weight 0 is that of the same model refitted
-# without them. The native families (gaussian, binomial, Poisson) run their
-# variances over the rows of positive weight; the families read by
-# performance are given the fit refitted on those rows, when its estimates
-# are those of the fit; where they are not, the R2 is left out with the
-# cause. The lme4 fits whose estimates count these rows (a gaussian family
+# without them. The variances run over the rows of positive weight. A Gamma
+# glmer is refitted on those rows, when its estimates are those of the fit;
+# where they are not, the R2 is left out with the cause. The lme4 fits whose estimates count these rows (a gaussian family
 # with a link, a negative binomial one, a group left without an
 # observation) are refused before (test-rows_zero_weights_engine.R).
 # Decision records: dev/decisions/2026-12-17-lignes-poids-nuls-r2-mlogit.md,
@@ -29,6 +27,20 @@
   d$bwk <- d$bwt / 1000
   d$expo <- d$age / 10
   d
+}
+
+# A Gamma glmer whose rows weigh 0 or 1, 8 of them 0, each level of `id`
+# keeping an observation.
+.nz_gamma_glmer <- function() {
+  d <- .nz_data()
+  d <- d[d$id != 40, ]
+  d$w <- as.numeric(d$w > 0)
+  suppressMessages(lme4::glmer(
+    bwk ~ age + lwt10 + (1 | id),
+    family = Gamma("log"),
+    data = d,
+    weights = w
+  ))
 }
 
 .nz_drop <- function(d) {
@@ -198,28 +210,22 @@ test_that("zero weights: the R2 of a family read by performance comes from the r
 
 test_that("zero weights: the R2 is left out where the estimates are not those of the refit", {
   skip_on_cran()
-  skip_if_not_installed("glmmTMB")
-  d <- .nz_data()
-  nb <- function(x) {
-    glmmTMB::glmmTMB(
-      ftv ~ age + lwt10 + (1 | id),
-      family = glmmTMB::nbinom2,
-      data = x,
-      weights = w
-    )
-  }
-  m <- nb(d)
+  skip_if_not_installed("lme4")
+  m <- .nz_gamma_glmer()
+  expect_identical(.nz_frame(m)$warn, character(0))
   # The lme4 fits that reached this guard (a Gamma fit with a group left
   # without an observation, a gaussian one with a link) are refused
-  # before it; glmmTMB leaves the rows of weight 0 out. A refit on other
-  # rows stands for a refit whose estimates are not those of the fit.
-  other <- nb(.nz_drop(d)[-(1:20), ])
-  local_mocked_bindings(.nakagawa_refit_on_rows = function(fit, rows) other)
+  # before it. A refit on other rows stands for a refit whose estimates are
+  # not those of the fit.
+  refit <- .nakagawa_refit_on_rows
+  local_mocked_bindings(.nakagawa_refit_on_rows = function(fit, rows) {
+    refit(fit, rows & seq_along(rows) > 20)
+  })
   out <- .nz_frame(m)
   expect_length(out$warn, 1L)
   expect_match(
     out$warn,
-    "12 row(s) have a prior weight of 0, and the estimates of the model change without them",
+    "8 row(s) have a prior weight of 0, and the estimates of the model change without them",
     fixed = TRUE
   )
   expect_true(is.na(out$frame$info$fit_stats$r2_marginal))
@@ -240,14 +246,8 @@ test_that("zero weights: the R2 is left out where the estimates are not those of
 
 test_that("zero weights: the R2 is left out when the refit fails", {
   skip_on_cran()
-  skip_if_not_installed("glmmTMB")
-  d <- .nz_data()
-  m <- glmmTMB::glmmTMB(
-    ftv ~ age + lwt10 + (1 | id),
-    family = glmmTMB::nbinom2,
-    data = d,
-    weights = w
-  )
+  skip_if_not_installed("lme4")
+  m <- .nz_gamma_glmer()
   local_mocked_bindings(.nakagawa_refit_on_rows = function(fit, rows) NULL)
   expect_warning(
     fs <- as_regression_frame(m)$info$fit_stats,

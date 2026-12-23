@@ -458,7 +458,10 @@ test_that("a table of outcomes refuses `fallback`", {
   expect_match(conditionMessage(err), "`fallback` is not available")
   # Without it, the refusal does not send to an argument that is refused.
   err <- expect_error(
-    table_regression_outcomes(outcomes = list(a = fit), exposure = spontaneous),
+    table_regression_outcomes(
+      outcomes = list(a = fit, b = fit),
+      exposure = spontaneous
+    ),
     class = "spicy_unsupported_class"
   )
   expect_match(conditionMessage(err), "clogit", fixed = TRUE)

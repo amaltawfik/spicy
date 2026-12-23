@@ -158,3 +158,28 @@ test_that("the tests of each term are left out for another structure, with a war
     .res_rows(table_regression(.res_tmb("(Days | Subject)"), re_test = "lrt"))
   )
 })
+
+test_that("the R2 of an lme fit is the same under na.exclude and na.omit", {
+  skip_on_cran()
+  skip_if_not_installed("nlme")
+  d <- as.data.frame(nlme::Orthodont)
+  d$w <- rep(c(1, 2, 3, 4), length.out = nrow(d))
+  d$age[c(3, 50)] <- NA
+  d$distance[9] <- NA
+  for (var_fun in list(NULL, nlme::varFixed(~w))) {
+    f <- function(na_fun) {
+      m <- nlme::lme(
+        distance ~ age,
+        random = ~ 1 | Subject,
+        data = d,
+        weights = var_fun,
+        na.action = na_fun
+      )
+      unlist(.nakagawa_r2(m))
+    }
+    omit <- f(na.omit)
+    expect_false(anyNA(omit))
+    # The same fit twice, no refit of another model.
+    expect_equal(f(na.exclude), omit, tolerance = 1e-8)
+  }
+})

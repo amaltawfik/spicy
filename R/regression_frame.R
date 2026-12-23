@@ -1925,19 +1925,19 @@ validate_regression_frame <- function(frame) {
 # With rows of weight 0, the variances run over the other rows of the fit
 # for a glmmTMB model, and for a binomial or Poisson glmer one, whose
 # deviance function is that of the fit without these rows (lme4 2.1.0,
-# difference 0 at the same parameters). lme4 counts these rows for a
-# negative binomial model and keeps the effect of a group left without an
-# observation in a Gamma one: those are refitted. A Gamma fit with other
-# weights than 0 and 1 has no R^2 either way (.nakagawa_var_d()).
+# difference 0 at the same parameters). A Gamma glmer is refitted: lme4
+# keeps the effect of a group left without an observation. With other
+# weights than 0 and 1 it has no R^2 either way (.nakagawa_var_d()). A
+# negative binomial glmer with a weight other than 1 is refused before
+# (.refuse_glmer_zero_weights()).
 .nakagawa_needs_positive_refit <- function(fit, pos) {
   if (is.null(pos) || !inherits(fit, "glmerMod")) {
     return(FALSE)
   }
   fam <- stats::family(fit)
-  startsWith(fam$family, "Negative Binomial(") ||
-    (fam$family == "Gamma" &&
-      fam$link == "log" &&
-      all(stats::weights(fit)[pos] == 1))
+  fam$family == "Gamma" &&
+    fam$link == "log" &&
+    all(stats::weights(fit)[pos] == 1)
 }
 
 # The R^2 of such a fit: that of the same model refitted on its model
@@ -2556,8 +2556,8 @@ validate_regression_frame <- function(frame) {
 }
 
 .nakagawa_parts_lme <- function(fit) {
-  # level = 0: the fixed part.
-  fix_lp <- stats::predict(fit, level = 0)
+  # The rows of the model: predict() pads those na.exclude leaves out.
+  fix_lp <- fit$fitted[, "fixed"]
   w <- .nakagawa_row_weights(fit)
   vc <- .lme_random_covariance_matrices(fit)
   list(
