@@ -279,6 +279,7 @@
       fr | Précision | précision
       fr | Quantiles | quantiles
       fr | R-hat | R-hat
+      fr | R² | R²
       fr | Régression | régression
       fr | Réponses | réponses
       fr | Résultat | résultat

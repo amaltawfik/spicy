@@ -556,6 +556,8 @@
   ...,
   exponentiate,
   show_columns,
+  show_fit_stats,
+  show_re,
   ci_level
 ) {
   m <- length(fits)
@@ -568,6 +570,10 @@
       # The pooled rows are exponentiated by table_regression().
       exponentiate = FALSE,
       show_columns = setdiff(show_columns, .PARTIAL_ES_TOKENS),
+      show_fit_stats = intersect(show_fit_stats, .MI_FIT_STATS),
+      # The standard errors of the random part, which are not pooled, are
+      # not computed.
+      show_re = FALSE,
       ci_level = ci_level
     )
   })
@@ -653,6 +659,9 @@
   }
 }
 
+# One statistic of each data set, NA where the frame has none.
+.scalar_stats <- function(x) vapply(x, .scalar_or_na, numeric(1))
+
 # The value the data sets share, NA when they do not share one.
 .mi_shared <- function(x) {
   x <- as.numeric(unlist(x))
@@ -688,10 +697,29 @@
     extras$thresholds <- .mi_pool_rows(thr, ci_level)
   }
   # A coefficient no data set can estimate: the note of the ordinary table.
-  aliased <- coefs$estimate_type == "B" & !coefs$is_ref & is.na(coefs$estimate)
+  # A mixed model says it of its rows (build_singular_footer_block...()).
+  mixed <- inherits(fits[[1L]], "merMod")
+  aliased <- !mixed &
+    coefs$estimate_type == "B" &
+    !coefs$is_ref &
+    is.na(coefs$estimate)
   if (any(aliased)) {
     extras$has_singular <- TRUE
     extras$singular_terms <- coefs$term[aliased]
+  }
+  singular <- if (mixed) {
+    sum(vapply(frames, function(f) isTRUE(f$info$extras$has_singular), NA))
+  } else {
+    0L
+  }
+  if (singular > 0L) {
+    spicy_warn(
+      c(
+        sprintf("Singular fit in %d of %d imputed data sets.", singular, m),
+        "i" = "The random-effect structure is estimated at or near the boundary there: a variance of 0, or a correlation of \u00B11. Consider simplifying it."
+      ),
+      class = "spicy_caveat"
+    )
   }
   df_com <- c(coefs$df_com, extras$thresholds$df_com)
   extras$mi <- list(
@@ -700,6 +728,14 @@
     # Rows left out for a missing value: said when it is one number.
     n_missing = .mi_shared(lapply(fits, .n_rows_missing)),
     finite_df = any(is.finite(df_com)),
+    singular = singular,
+    # A negative adjusted R-squared somewhere.
+    no_adj_r2 = any(
+      .scalar_stats(pick(function(f) {
+        f$info$fit_stats$adj_r_squared
+      })) <
+        0
+    ),
     nonconvergence = sum(vapply(
       frames,
       function(f) !is.null(f$info$extras$convergence_note),
@@ -707,7 +743,6 @@
     ))
   )
   supports <- first$supports
-  supports$classical_r2 <- FALSE
   supports$nested_lrt <- FALSE
   supports$standardise_refit <- FALSE
   # No term test for a multinomial model, pooled or not.
@@ -720,7 +755,7 @@
     n_obs = min(n),
     n_groups = if (length(groups) == 1L) groups[[1L]],
     weights_kind = first$weights_kind,
-    random_effects = empty_random_effects(),
+    random_effects = .mi_random_effects(frames, fits),
     fit_stats = .mi_fit_stats(frames, n),
     vcov_kind = first$vcov_kind,
     vcov_label = first$vcov_label,
@@ -731,21 +766,96 @@
   )
 }
 
+# The pooled R-squared by the rule of Harel (2009, p. 1113): the mean of
+# the Fisher z of its root, transformed back. NA when a data set has no
+# root, a negative adjusted R-squared. A point estimate: the interval and
+# the test built on it are not valid (van Ginkel 2019).
+.mi_r2 <- function(r2) {
+  if (anyNA(r2) || any(r2 < 0)) {
+    return(NA_real_)
+  }
+  tanh(mean(atanh(sqrt(r2))))^2
+}
+
 # The fit statistics of a pooled model: the counts, blank when they differ
-# from one data set to another (n: the smallest).
+# from one data set to another (n: the smallest), and the R-squared pair.
 .mi_fit_stats <- function(frames, n) {
   stat <- function(nm) lapply(frames, function(f) f$info$fit_stats[[nm]])
   list(
     nobs = min(n),
     weighted_nobs = .mi_shared(stat("weighted_nobs")),
-    n_events = .mi_shared(stat("n_events"))
+    n_events = .mi_shared(stat("n_events")),
+    r_squared = .mi_r2(.scalar_stats(stat("r_squared"))),
+    adj_r_squared = .mi_r2(.scalar_stats(stat("adj_r_squared")))
+  )
+}
+
+# The random part of a pooled model: the mean of the variances, and the
+# correlations of the mean covariances. No rule gives their standard
+# errors, left empty as for a singular fit. The ICC is that of the mean
+# variances.
+.mi_random_effects <- function(frames, fits) {
+  re <- lapply(frames, function(f) f$info$random_effects)
+  vcs <- lapply(re, `[[`, "variance_components")
+  vc <- vcs[[1L]]
+  if (nrow(vc) == 0L) {
+    return(empty_random_effects())
+  }
+  id <- function(v) paste(v$group, v$term, sep = "\r")
+  vcs <- lapply(vcs, function(v) v[match(id(vc), id(v)), ])
+  mean_of <- function(f) {
+    rowMeans(matrix(vapply(vcs, f, numeric(nrow(vc))), ncol = length(vcs)))
+  }
+  vc$variance <- mean_of(function(v) v$variance)
+  vc$sd <- sqrt(vc$variance)
+  # Each correlation row: the rows of its two terms, whose names it joins.
+  for (r in which(vc$is_correlation)) {
+    own <- which(vc$group == vc$group[r] & !vc$is_correlation)
+    two <- expand.grid(i = own, j = own)
+    two <- two[
+      match(vc$term[r], paste(vc$term[two$i], vc$term[two$j], sep = ", ")),
+    ]
+    cov <- vapply(vcs, function(v) v$corr[r] * v$sd[two$i] * v$sd[two$j], 1)
+    vc$corr[r] <- mean(cov) / (vc$sd[two$i] * vc$sd[two$j])
+  }
+  vc[intersect(c("std_error", "ci_lower", "ci_upper"), names(vc))] <- NA_real_
+  # The residual term of the ICC of each fit (`.merMod_icc()`), read from
+  # the ICC the fit would have with a random variance of 1.
+  resid <- mapply(
+    function(v, fit) {
+      v$variance[v$group != "Residual"] <- 1
+      1 / .merMod_icc(v, fit) - 1
+    },
+    vcs,
+    fits
+  )
+  icc <- if (anyNA(resid)) {
+    NA_real_
+  } else {
+    var_r <- vc$variance[vc$group != "Residual"]
+    var_r / (var_r + mean(resid))
+  }
+  list(
+    variance_components = vc,
+    icc = icc,
+    icc_omitted = re[[1L]]$icc_omitted,
+    method = re[[1L]]$method,
+    null_lrt = NULL
   )
 }
 
 # ---- What a pooled model refuses -------------------------------------------
 
 # The fit statistics a pooled model can show.
-.MI_FIT_STATS <- c("nobs", "weighted_nobs", "n_events")
+.MI_FIT_STATS <- c(
+  "nobs",
+  "weighted_nobs",
+  "n_events",
+  "n_groups",
+  "icc",
+  "r2",
+  "adj_r2"
+)
 
 # The arguments and the tokens a model fitted on imputed data refuses, once
 # for the table. A statistic of the ordinary models beside it is not
@@ -854,7 +964,7 @@
 # "Estimates pooled over 5 imputed data sets (Rubin's rules).", then what
 # the reader must know of the data sets: a number of observations that
 # varies, a fit that did not converge.
-build_pooled_footer_block_from_frames <- function(frames) {
+build_pooled_footer_block_from_frames <- function(frames, show_fit_stats) {
   mi <- lapply(frames, function(f) f$info$extras$mi)
   idx <- which(!vapply(mi, is.null, NA))
   if (length(idx) == 0L) {
@@ -863,11 +973,16 @@ build_pooled_footer_block_from_frames <- function(frames) {
   .note_lines_by_model(
     frames,
     idx,
-    vapply(mi[idx], .mi_note, character(1))
+    vapply(
+      mi[idx],
+      .mi_note,
+      character(1),
+      adj_r2 = "adj_r2" %in% show_fit_stats
+    )
   )
 }
 
-.mi_note <- function(x) {
+.mi_note <- function(x, adj_r2) {
   paste(
     c(
       spicy_fmt("note_mi_pooled", x$m),
@@ -880,6 +995,10 @@ build_pooled_footer_block_from_frames <- function(frames) {
       if (x$nonconvergence > 0) {
         spicy_fmt("note_mi_nonconvergence", x$nonconvergence, x$m)
       },
+      if (x$singular > 0) {
+        spicy_fmt("note_mi_singular", x$singular, x$m)
+      },
+      if (adj_r2 && isTRUE(x$no_adj_r2)) spicy_str("note_mi_no_adj_r2"),
       if (isTRUE(x$d1_few)) spicy_str("note_mi_d1_few")
     ),
     collapse = " "

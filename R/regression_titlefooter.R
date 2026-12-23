@@ -580,7 +580,7 @@ build_regression_footer_from_frames <- function(
     # (b) The missing data: the cases the univariable models are fit on,
     # the rows the models removed for a missing value.
     missing = .footer_paragraph(
-      build_pooled_footer_block_from_frames(each_frames),
+      build_pooled_footer_block_from_frames(each_frames, show_fit_stats),
       build_uv_disclosure_footer_block_from_frames(frames),
       build_selection_outcome_n_footer_block_from_frames(frames, decimal_mark),
       build_missing_rows_footer_block_from_frames(frames)

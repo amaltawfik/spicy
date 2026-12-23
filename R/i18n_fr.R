@@ -72,6 +72,8 @@
   note_mi_pooled = "Estimations combin\u00E9es sur %d jeux de donn\u00E9es imput\u00E9s (r\u00E8gles de Rubin).",
   note_mi_n_varies = "Le nombre d'observations varie d'un jeu de donn\u00E9es imput\u00E9 \u00E0 l'autre (%s). Le plus petit est affich\u00E9.",
   note_mi_nonconvergence = "Le mod\u00E8le n'a pas converg\u00E9 dans %d des %d jeux de donn\u00E9es imput\u00E9s.",
+  note_mi_singular = "Ajustement singulier dans %d des %d jeux de donn\u00E9es imput\u00E9s\u00A0: la structure des effets al\u00E9atoires y est \u00E0 la fronti\u00E8re de l'espace des param\u00E8tres ou pr\u00E8s de celle-ci.",
+  note_mi_no_adj_r2 = "R\u00B2 ajust\u00E9 non affich\u00E9\u00A0: il est n\u00E9gatif dans un jeu de donn\u00E9es imput\u00E9, o\u00F9 la r\u00E8gle de combinaison n'est pas d\u00E9finie.",
   note_mi_d1_few = "Statistique F partielle laiss\u00E9e vide\u00A0: trop peu de degr\u00E9s de libert\u00E9 en donn\u00E9es compl\u00E8tes pour le test combin\u00E9.",
   note_weights_fallback = "les poids",
   note_weighted_by = "Statistiques pond\u00E9r\u00E9es par %s.",

@@ -383,7 +383,10 @@
   "negbin",
   "polr",
   "multinom",
-  "coxph"
+  "coxph",
+  "lmerMod",
+  "lmerModLmerTest",
+  "glmerMod"
 )
 
 # The `vcov` values each class accepts, one string per registry class:

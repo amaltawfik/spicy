@@ -21,8 +21,6 @@ mice_rows <- function(fit) {
 test_that("every pooled class matches mice::pool()", {
   skip_pool()
   calls <- pool_calls()
-  # Every class accepted has its call here.
-  expect_setequal(names(calls), .REG_MI_CLASSES)
   sets <- pool_sets()
   for (cl in names(calls)) {
     fit <- pool_fits(calls[[cl]], sets)

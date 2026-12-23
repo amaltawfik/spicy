@@ -1,0 +1,197 @@
+# The fit statistics and the random part of a model fitted on imputed data
+# sets (R/regression_pool.R).
+
+skip_pool <- function(...) {
+  skip_on_cran()
+  for (p in c("mice", ...)) {
+    skip_if_not_installed(p)
+  }
+}
+
+rubin_se <- function(q, se) {
+  sqrt(colMeans(se^2) + (1 + 1 / nrow(q)) * apply(q, 2L, stats::var))
+}
+
+test_that("the R-squared of an lm is pooled by the rule of Harel", {
+  skip_pool("broom")
+  fits <- pool_fits(quote(lm(y ~ x + g)))
+  tab <- table_regression(fits)
+  gl <- generics::glance(tab)
+  expect_equal(
+    gl$r.squared,
+    mice::pool.r.squared(fits)[[1L, "est"]],
+    tolerance = 1e-10
+  )
+  expect_equal(
+    gl$adj.r.squared,
+    mice::pool.r.squared(fits, adjusted = TRUE)[[1L, "est"]],
+    tolerance = 1e-10
+  )
+  # Not the mean, and not that of the first data set.
+  r2 <- vapply(fits$analyses, function(f) summary(f)$r.squared, 1)
+  expect_gt(abs(gl$r.squared - mean(r2)), 1e-6)
+  expect_gt(abs(gl$r.squared - r2[1L]), 1e-6)
+})
+
+test_that("a negative adjusted R-squared leaves the cell out, with its reason", {
+  skip_pool()
+  sets <- pool_sets(3L)
+  sets <- lapply(sets, function(d) transform(d, noise = rev(w)))
+  fits <- pool_fits(quote(lm(y ~ noise)), sets)
+  adj <- vapply(fits$analyses, function(f) summary(f)$adj.r.squared, 1)
+  expect_true(any(adj < 0))
+  for (stats in list(NULL, c("nobs", "r2", "adj_r2"))) {
+    tab <- table_regression(fits, show_fit_stats = stats)
+    expect_equal(is.na(generics::glance(tab)$adj.r.squared), TRUE)
+    expect_false(is.na(generics::glance(tab)$r.squared))
+    expect_match(attr(tab, "note"), "R\u00B2 not shown", fixed = TRUE)
+  }
+  tab <- table_regression(fits, show_fit_stats = "nobs")
+  expect_no_match(attr(tab, "note"), "not shown", fixed = TRUE)
+})
+
+test_that("the fixed effects of a mixed model are pooled, lmerTest or not", {
+  skip_pool("lme4", "lmerTest")
+  # A random part away from the boundary for the logit too.
+  sets <- lapply(pool_sets(), function(d) transform(d, z = as.integer(y > 0)))
+  calls <- list(
+    lmerMod = quote(lme4::lmer(y ~ x + g + (1 | id))),
+    lmerModLmerTest = quote(lmerTest::lmer(y ~ x + g + (1 | id))),
+    glmerMod = quote(lme4::glmer(z ~ x + g + (1 | id), family = binomial))
+  )
+  expect_setequal(c(names(calls), names(pool_calls())), .REG_MI_CLASSES)
+  for (cl in names(calls)) {
+    fits <- pool_fits(calls[[cl]], sets)
+    rows <- pool_rows(table_regression(fits))
+    get <- function(col) {
+      t(vapply(
+        fits$analyses,
+        function(f) coef(summary(f))[, col],
+        numeric(4)
+      ))
+    }
+    q <- get("Estimate")
+    se <- get("Std. Error")
+    expect_equal(rows$estimate, unname(colMeans(q)), tolerance = 1e-10)
+    expect_equal(rows$std.error, unname(rubin_se(q, se)), tolerance = 1e-8)
+    lambda <- 1 - colMeans(se^2) / rows$std.error^2
+    df <- 4 / lambda^2
+    if (cl == "lmerModLmerTest") {
+      nu <- colMeans(get("df"))
+      obs <- (nu + 1) / (nu + 3) * nu * (1 - lambda)
+      df <- df * obs / (df + obs)
+    }
+    expect_equal(rows$df, unname(df), tolerance = 1e-6, info = cl)
+  }
+})
+
+test_that("a mixed model matches mice::pool()", {
+  skip_pool("lme4", "broom.mixed")
+  fits <- pool_fits(quote(lme4::lmer(y ~ x + g + (1 | id))))
+  ref <- mice::pool(fits, dfcom = 200)$pooled
+  rows <- pool_rows(table_regression(fits, df = 200))
+  ref <- ref[match(rows$term, ref$term), ]
+  expect_equal(rows$estimate, ref$estimate, tolerance = 1e-10)
+  expect_equal(rows$std.error, sqrt(ref$t), tolerance = 1e-10)
+  expect_equal(rows$df, ref$df, tolerance = 1e-8)
+})
+
+test_that("the random part is the mean of the variances, and its ICC", {
+  skip_pool("lme4")
+  sets <- pool_sets()
+  fits <- pool_fits(quote(lme4::lmer(y ~ x + g + (1 | id))), sets)
+  tab <- table_regression(fits)
+  td <- as.data.frame(generics::tidy(tab))
+  vc <- td[td$estimate_type == "vc", ]
+  v <- vapply(
+    fits$analyses,
+    function(f) as.data.frame(lme4::VarCorr(f))$vcov,
+    numeric(2)
+  )
+  expect_equal(vc$estimate, sqrt(rowMeans(v)), tolerance = 1e-8)
+  expect_true(all(is.na(vc$std.error)))
+  gl <- generics::glance(tab)
+  expect_equal(gl$icc, rowMeans(v)[1L] / sum(rowMeans(v)), tolerance = 1e-8)
+  expect_true(is.na(gl$AIC))
+  expect_true(is.na(gl$r.squared.marginal))
+  # Without missing information, the ordinary table but the SE of the
+  # random part.
+  same <- table_regression(
+    pool_fits(quote(lme4::lmer(y ~ x + g + (1 | id))), rep(sets[1L], 3L)),
+    show_fit_stats = c("nobs", "n_groups", "icc"),
+    show_columns = c("b", "p")
+  )
+  one <- table_regression(
+    fits$analyses[[1L]],
+    show_fit_stats = c("nobs", "n_groups", "icc"),
+    show_columns = c("b", "p")
+  )
+  expect_equal(as.data.frame(same), as.data.frame(one), ignore_attr = TRUE)
+
+  # The logit link: the ICC on its latent variance.
+  fits <- pool_fits(
+    quote(lme4::glmer(z ~ x + (1 | id), family = binomial)),
+    lapply(sets, function(d) transform(d, z = as.integer(y > 0)))
+  )
+  v <- vapply(fits$analyses, function(f) lme4::VarCorr(f)$id[1L], 1)
+  expect_equal(
+    generics::glance(table_regression(fits))$icc,
+    mean(v) / (mean(v) + pi^2 / 3),
+    tolerance = 1e-6
+  )
+})
+
+test_that("the correlation of random slopes is that of the mean covariance", {
+  skip_pool("lme4")
+  sets <- lapply(pool_sets(3L), function(d) {
+    k <- as.integer(d$id)
+    transform(d, y = y + sin(k) * 2 + x * (cos(k) + sin(k)))
+  })
+  fits <- pool_fits(quote(lme4::lmer(y ~ x + (x | id))), sets)
+  tab <- table_regression(fits)
+  td <- as.data.frame(generics::tidy(tab))
+  vc <- td[td$estimate_type == "vc", ]
+  S <- Reduce(
+    `+`,
+    lapply(fits$analyses, function(f) {
+      matrix(lme4::VarCorr(f)$id, 2L)
+    })
+  ) /
+    3
+  expect_equal(vc$estimate[1:2], sqrt(diag(S)), tolerance = 1e-8)
+  expect_equal(vc$estimate[3L], stats::cov2cor(S)[1L, 2L], tolerance = 1e-8)
+  # No single ICC with a random slope.
+  expect_true(is.na(generics::glance(tab)$icc))
+})
+
+test_that("a mixed model fitted at the boundary in some data sets says so", {
+  skip_pool("lme4")
+  sets <- pool_sets(3L)
+  sets[[2L]]$y <- sets[[2L]]$y - stats::ave(sets[[2L]]$y, sets[[2L]]$id)
+  fits <- suppressMessages(pool_fits(quote(lme4::lmer(y ~ w + (1 | id))), sets))
+  expect_warning(
+    tab <- table_regression(fits),
+    "Singular fit in 1 of 3 imputed data sets",
+    class = "spicy_caveat"
+  )
+  expect_match(attr(tab, "note"), "Singular fit in 1 of the 3", fixed = TRUE)
+})
+
+test_that("the terms of a mixed model are tested by D1", {
+  skip_pool("lme4", "mitml")
+  sets <- pool_sets()
+  full <- pool_fits(quote(lme4::lmer(y ~ x + g + (1 | id), REML = FALSE)), sets)
+  null <- pool_fits(quote(lme4::lmer(y ~ x + (1 | id), REML = FALSE)), sets)
+  ref <- mitml::testModels(full$analyses, null$analyses, method = "D1")$test
+  for (type in c("II", "III")) {
+    tab <- table_regression(
+      full,
+      show_columns = c("b", "partial_f"),
+      partial_type = type
+    )
+    td <- as.data.frame(generics::tidy(tab))
+    got <- td[td$estimate_type == "partial_f" & td$term == "gb", ]
+    expect_equal(got$statistic, ref[[1L, 1L]], tolerance = 1e-8, info = type)
+    expect_equal(got$df.residual, ref[[1L, 3L]], tolerance = 1e-8, info = type)
+  }
+})
