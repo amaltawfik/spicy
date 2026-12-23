@@ -212,6 +212,50 @@ test_that("a factor of a brms fit keeps its header, reference and levels", {
   expect_identical(ref$label, "no dose")
 })
 
+test_that("a character or factor() predictor of a brms fit has a reference", {
+  skip_on_cran()
+  # A stand-in for a brms fit: brms keeps `factor(wave)` as a column of
+  # its data, beside `wave`. The response and the grouping variable are
+  # character too, and are no predictor.
+  d <- data.frame(
+    y = rep(c("no", "yes"), 9),
+    dose = rep(c("none", "low dose", "2+"), 6),
+    wave = rep(c(4, 6, 8), each = 6),
+    id = rep(c("i", "j"), 9)
+  )
+  d[["factor(wave)"]] <- factor(d$wave)
+  fit <- structure(
+    list(
+      formula = structure(
+        list(formula = y ~ dose + factor(wave) + (1 | id)),
+        class = "brmsformula"
+      ),
+      data = d
+    ),
+    class = "brmsfit"
+  )
+  expect_identical(
+    spicy:::.spicy_get_xlevels(fit),
+    list(dose = sort(unique(d$dose)), "factor(wave)" = c("4", "6", "8"))
+  )
+  cf <- c(
+    "(Intercept)",
+    "doselowdose",
+    "dosenone",
+    "factorwave6",
+    "factorwave8"
+  )
+  local_mocked_bindings(
+    .spicy_fixed_coef_names = function(fit) cf
+  )
+  ref <- spicy:::.stan_reference_rows(fit, has_pd = TRUE)
+  expect_identical(ref$parent_var, c("dose", "factor(wave)"))
+  expect_identical(ref$label, c("2+", "4"))
+  meta <- spicy:::detect_factor_term_meta(fit)
+  expect_identical(meta$doselowdose$factor_level, "low dose")
+  expect_identical(meta$factorwave8$factor_term, "factor(wave)")
+})
+
 # ---- labels keyed by an interaction term ---------------------------------
 
 test_that("an interaction the terms cannot decompose is matched by its pieces", {

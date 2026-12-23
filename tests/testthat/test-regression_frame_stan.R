@@ -109,6 +109,34 @@
   })
 }
 
+# A character predictor and a factor() written in the formula.
+.fit_brms_inline_factor <- function() {
+  .skip_unless_local_stan()
+  skip_if_not_installed("brms")
+  skip_if_not_installed("posterior")
+  .stan_cached_fit("brms_inline_factor", .STAN_CACHE_PKGS_BRMS, function() {
+    set.seed(6)
+    d <- expand.grid(
+      dose = c("none", "low dose", "2+"),
+      wave = c(4, 6, 8),
+      rep = 1:10,
+      stringsAsFactors = FALSE
+    )
+    d$x <- stats::rnorm(nrow(d))
+    d$y <- d$x + d$wave / 4 + stats::rnorm(nrow(d))
+    brms::brm(
+      y ~ dose + factor(wave) * x,
+      data = d,
+      chains = 1,
+      iter = 400,
+      seed = 6,
+      refresh = 0,
+      silent = 2,
+      backend = "rstan"
+    )
+  })
+}
+
 .fit_brms_logit <- function() {
   .skip_unless_local_stan()
   skip_if_not_installed("brms")
@@ -771,4 +799,22 @@ test_that("the interactions of a brms fit are labelled as those of lm()", {
     given,
     shown(ols, labels = c("dose2+" = "high dose"))
   )
+})
+
+test_that("a character or factor() predictor of a brms fit is shown as by lm()", {
+  skip_on_cran()
+  fit <- .fit_brms_inline_factor()
+  ols <- lm(y ~ dose + factor(wave) * x, data = fit$data)
+  expect_warning(
+    tab <- table_regression(fit, show_columns = "b"),
+    class = "spicy_bayes_diagnostics"
+  )
+  rows <- function(tab) {
+    out <- capture.output(print(tab))
+    out <- out[seq_len(grep("^ n ", out)[[1L]] - 2L)][-1L]
+    trimws(sub("\u2502.*$", "", out), "right")
+  }
+  expect_true("   2+ (ref.)" %in% rows(tab))
+  expect_true(" factor(wave):" %in% rows(tab))
+  expect_identical(rows(tab), rows(table_regression(ols, show_columns = "b")))
 })

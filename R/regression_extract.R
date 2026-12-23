@@ -1276,10 +1276,18 @@ detect_factor_term_meta <- function(fit) {
           return(NULL)
         }
         rhs_vars <- intersect(all.vars(f[-2L]), names(d))
+        # The predictors as the terms write them: `factor(g)` is a column
+        # of the data brms keeps, as is a character variable.
+        term_vars <- setdiff(
+          rownames(attr(.spicy_get_terms(fit), "factors")),
+          deparse1(f[[2L]])
+        )
         out <- list()
-        for (v in rhs_vars) {
+        for (v in union(rhs_vars, intersect(term_vars, names(d)))) {
           col <- d[[v]]
-          if (is.factor(col)) out[[v]] <- levels(col)
+          if (is.factor(col) || (is.character(col) && v %in% term_vars)) {
+            out[[v]] <- levels(as.factor(col))
+          }
         }
         if (length(out) == 0L) NULL else out
       },
