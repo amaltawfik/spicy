@@ -178,7 +178,8 @@
 #'   passed to `lm(..., weights = ...)`, so coefficients become weighted
 #'   least-squares estimates and \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2}, and the four effect
 #'   sizes are computed from the corresponding weighted sums of squares
-#'   (see the *Weights* section in Details).
+#'   (see the *Weights* section in Details). The note names the column by
+#'   the label `labels` or `note_labels` gives it.
 #' @param vcov Variance estimator used for standard errors, confidence
 #'   intervals, and Wald test statistics. One of:
 #'   - `"classical"` (default): the ordinary OLS/WLS variance from
@@ -1650,10 +1651,11 @@ table_continuous_lm <- function(
   # A name of `labels` or `note_labels` that is no variable of the table
   # warns, and is left out.
   .warn_unknown_label_names(
-    c(numeric_outcomes, by_name, covariates_names),
+    c(numeric_outcomes, by_name, covariates_names, weights_name),
     labels,
     note_labels
   )
+  weights_note <- .weights_note_label(weights_name, data, labels, note_labels)
   outcome_labels <- resolve_variable_labels(data, numeric_outcomes, labels)
   by_label <- resolve_variable_labels(data, by_name, labels)
   # A covariate takes the label `labels` gives it, as an outcome does: the
@@ -1870,7 +1872,7 @@ table_continuous_lm <- function(
         missing_parts,
         spicy_fmt(
           "note_rows_missing_weights",
-          weights_name %||% spicy_str("note_weights_fallback"),
+          weights_note %||% spicy_str("note_weights_fallback"),
           n_na_weights
         )
       )
@@ -1941,7 +1943,7 @@ table_continuous_lm <- function(
       missing_note = missing_parts,
       covariates = covariate_notes,
       weighted_by = if (!is.null(weights_vec)) {
-        weights_name %||% spicy_str("note_weights_fallback")
+        weights_note %||% spicy_str("note_weights_fallback")
       },
       spec = spec,
       outcome_labels = stats::setNames(outcome_notes, numeric_outcomes),

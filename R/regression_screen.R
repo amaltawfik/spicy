@@ -623,8 +623,7 @@
   if (is.null(weights)) {
     return(NULL)
   }
-  shown <- resolve_variable_labels(data, weights, labels)
-  noted <- .note_labels_of(weights, shown, note_labels)
+  noted <- .weights_note_label(weights, data, labels, note_labels)
   if (!identical(noted, weights)) stats::setNames(noted, weights)
 }
 

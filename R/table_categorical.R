@@ -1246,7 +1246,8 @@
 #' @param weights Optional weights. Either `NULL` (the default), a numeric vector
 #'   of length `nrow(data)`, or a single column in `data` supplied as an
 #'   unquoted name or a character string. Rows with an `NA` weight leave
-#'   the table, and the note says how many.
+#'   the table, and the note says how many. The note names the column by
+#'   the label `labels` or `note_labels` gives it.
 #' @param rescale Logical. If `FALSE`, weights are used as-is.
 #'   If `TRUE`, rescales weights so total weighted N matches raw N.
 #'   Passed to `spicy::cross_tab()`. The default reads
@@ -2331,7 +2332,12 @@ table_categorical <- function(
   )
   # A name of `labels` or `note_labels` that is no variable of the table
   # warns, and is left out.
-  .warn_unknown_label_names(c(select_names, by_name), labels, note_labels)
+  .warn_unknown_label_names(
+    c(select_names, by_name, weights_name),
+    labels,
+    note_labels
+  )
+  weights_note <- .weights_note_label(weights_name, data, labels, note_labels)
   # The "by" title names the grouping variable under the same `labels`
   # as the rows (see `resolve_variable_labels()`), as table_continuous()
   # does. Resolved first: `labels` then becomes the rows' labels.
@@ -2504,7 +2510,7 @@ table_categorical <- function(
         parts,
         spicy_fmt(
           "note_rows_missing_weights",
-          weights_name %||% spicy_str("note_weights_fallback"),
+          weights_note %||% spicy_str("note_weights_fallback"),
           n_na_weights
         )
       )
@@ -2591,7 +2597,7 @@ table_categorical <- function(
       if (!is.null(weights_vec)) {
         spicy_fmt(
           "note_weighted_by",
-          weights_name %||% spicy_str("note_weights_fallback")
+          weights_note %||% spicy_str("note_weights_fallback")
         )
       }
     )

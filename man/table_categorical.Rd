@@ -205,7 +205,8 @@ then an error (class \code{spicy_invalid_data}).}
 \item{weights}{Optional weights. Either \code{NULL} (the default), a numeric vector
 of length \code{nrow(data)}, or a single column in \code{data} supplied as an
 unquoted name or a character string. Rows with an \code{NA} weight leave
-the table, and the note says how many.}
+the table, and the note says how many. The note names the column by
+the label \code{labels} or \code{note_labels} gives it.}
 
 \item{rescale}{Logical. If \code{FALSE}, weights are used as-is.
 If \code{TRUE}, rescales weights so total weighted N matches raw N.

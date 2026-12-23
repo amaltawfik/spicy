@@ -141,7 +141,8 @@ block under \code{by}) ends with \code{n}, the base of its percentages.}
 \code{NULL} (the default), a numeric vector of length \code{nrow(data)}, or a
 single column of \code{data}, unquoted or as a string. The counts, the
 percentages, \code{n} and the tests are weighted. Rows with an \code{NA} weight
-leave the table, and the note says how many. Fisher's exact test needs
+leave the table, and the note says how many. The note names the column
+by the label \code{labels} or \code{note_labels} gives it. Fisher's exact test needs
 whole numbers: see \emph{Tests}. For survey weights, the percentages are
 right but the tests are not, which need the design: see
 \code{\link[=table_battery_svy]{table_battery_svy()}}.}

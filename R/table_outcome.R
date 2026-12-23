@@ -1240,10 +1240,11 @@ table_outcome <- function(
   # A name of `labels` or `note_labels` that is no variable of the table
   # warns, and is left out.
   .warn_unknown_label_names(
-    c(outcome_name, select_names),
+    c(outcome_name, select_names, weights_name),
     labels,
     note_labels
   )
+  weights_note <- .weights_note_label(weights_name, data, labels, note_labels)
   all_labels <- resolve_variable_labels(
     data,
     c(outcome_name, select_names),
@@ -1362,7 +1363,7 @@ table_outcome <- function(
     n_outcome_na = n_outcome_na,
     n_user_na = n_user_na,
     select_na_dropped = .label_counts(select_na_dropped, all_notes),
-    weights_name = weights_name,
+    weights_name = weights_note,
     n_na_weights = n_na_weights,
     weighted = !is.null(weights_vec),
     tokens = tokens,

@@ -136,7 +136,8 @@ weight leave every statistic (including \code{Min} / \code{Max}) and \code{NA}
 weights are disclosed in the table note. The weighted formulas
 follow the frequency-expansion convention (see the \strong{Weights}
 section). The weighted table names its weights in the note
-("Statistics weighted by ..."). Group tests and effect sizes are
+("Statistics weighted by ..."), by the label \code{labels} or
+\code{note_labels} gives their column. Group tests and effect sizes are
 not computed under weights: use \code{\link[=table_continuous_lm]{table_continuous_lm()}} for
 weighted comparisons.}
 

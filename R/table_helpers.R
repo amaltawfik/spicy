@@ -238,6 +238,16 @@ resolve_variable_labels <- function(data, cols, labels) {
   out
 }
 
+# Internal: how the note names the weights column, under the same labels
+# as the variables of the table. NULL when the weights are no column.
+.weights_note_label <- function(weights_name, data, labels, note_labels) {
+  if (is.null(weights_name)) {
+    return(NULL)
+  }
+  shown <- resolve_variable_labels(data, weights_name, labels)
+  .note_labels_of(weights_name, shown, note_labels)
+}
+
 # Internal: refuse a note label another variable of the table shows,
 # under the policy of the labels a table generates (ADR
 # dev/decisions/2026-10-20-generated-label-collisions.md): a note naming

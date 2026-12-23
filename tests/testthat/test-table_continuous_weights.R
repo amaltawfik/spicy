@@ -332,3 +332,37 @@ test_that("Weighted n right-aligns with n, as table_continuous_lm does", {
   expect_identical(horiz("E4"), "right")
   expect_identical(horiz("B4"), "center")
 })
+
+test_that("the note of a weighted table names the weights by their label", {
+  d <- data.frame(
+    x = c(1, 2, 3, 4, 5, 7, 9, 6),
+    a = rep(c("yes", "no"), 4),
+    b = rep(c("yes", "no"), each = 4),
+    g = rep(c("u", "v"), c(3, 5)),
+    w = c(1, 2, 1, 2, 1, 2, 1, NA)
+  )
+  attr(d$w, "label") <- "Survey weight"
+  tables <- list(
+    function(...) table_continuous(d, x, weights = w, ...),
+    function(...) table_continuous_lm(d, x, by = g, weights = w, ...),
+    function(...) table_categorical(d, a, weights = w, ...),
+    function(...) table_battery(d, c(a, b), weights = w, ...),
+    function(...) table_outcome(d, x, a, weights = w, p_value = FALSE, ...)
+  )
+  for (tab in tables) {
+    said <- function(...) gsub("\u00A0", " ", attr(tab(...), "note"))
+    expect_match(said(), "weighted by w.", fixed = TRUE)
+    expect_match(
+      said(labels = TRUE),
+      "weighted by Survey weight.",
+      fixed = TRUE
+    )
+    expect_match(said(labels = TRUE), "missing Survey weight", fixed = TRUE)
+    expect_no_warning(given <- said(labels = c(w = "design weight")))
+    expect_match(given, "weighted by design weight.", fixed = TRUE)
+    expect_no_warning(
+      given <- said(labels = TRUE, note_labels = c(w = "the weight"))
+    )
+    expect_match(given, "weighted by the weight.", fixed = TRUE)
+  }
+})

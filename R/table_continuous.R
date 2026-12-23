@@ -88,7 +88,8 @@
 #'   weights are disclosed in the table note. The weighted formulas
 #'   follow the frequency-expansion convention (see the **Weights**
 #'   section). The weighted table names its weights in the note
-#'   ("Statistics weighted by ..."). Group tests and effect sizes are
+#'   ("Statistics weighted by ..."), by the label `labels` or
+#'   `note_labels` gives their column. Group tests and effect sizes are
 #'   not computed under weights: use [table_continuous_lm()] for
 #'   weighted comparisons.
 #' @param rescale Logical. If `TRUE`, weights are first normalized so
@@ -1315,7 +1316,7 @@ table_continuous <- function(
         parts,
         spicy_fmt(
           "note_rows_missing_weights",
-          weights_name %||% spicy_str("note_weights_fallback"),
+          weights_note %||% spicy_str("note_weights_fallback"),
           n_na_weights
         )
       )
@@ -1365,7 +1366,7 @@ table_continuous <- function(
     }
     spicy_fmt(
       "note_weighted_by",
-      weights_name %||% spicy_str("note_weights_fallback")
+      weights_note %||% spicy_str("note_weights_fallback")
     )
   }
 
@@ -1458,10 +1459,11 @@ table_continuous <- function(
   # A name of `labels` or `note_labels` that is no variable of the table
   # warns, and is left out.
   .warn_unknown_label_names(
-    c(numeric_cols, group_col_name),
+    c(numeric_cols, group_col_name, weights_name),
     labels,
     note_labels
   )
+  weights_note <- .weights_note_label(weights_name, data, labels, note_labels)
   var_labels <- resolve_variable_labels(data, numeric_cols, labels)
   by_label <- if (has_group) {
     resolve_variable_labels(data, group_col_name, labels)

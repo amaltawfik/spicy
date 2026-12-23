@@ -218,7 +218,8 @@ outcome: \code{select = everything()} skips it, and naming it in
 passed to \code{lm(..., weights = ...)}, so coefficients become weighted
 least-squares estimates and \eqn{R^2}{R^2}, adjusted \eqn{R^2}{R^2}, and the four effect
 sizes are computed from the corresponding weighted sums of squares
-(see the \emph{Weights} section in Details).}
+(see the \emph{Weights} section in Details). The note names the column by
+the label \code{labels} or \code{note_labels} gives it.}
 
 \item{vcov}{Variance estimator used for standard errors, confidence
 intervals, and Wald test statistics. One of:

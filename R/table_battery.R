@@ -138,7 +138,8 @@
 #'   `NULL` (the default), a numeric vector of length `nrow(data)`, or a
 #'   single column of `data`, unquoted or as a string. The counts, the
 #'   percentages, `n` and the tests are weighted. Rows with an `NA` weight
-#'   leave the table, and the note says how many. Fisher's exact test needs
+#'   leave the table, and the note says how many. The note names the column
+#'   by the label `labels` or `note_labels` gives it. Fisher's exact test needs
 #'   whole numbers: see *Tests*. For survey weights, the percentages are
 #'   right but the tests are not, which need the design: see
 #'   [table_battery_svy()].
@@ -535,10 +536,11 @@ table_battery <- function(
 
   # ---- labels ----------------------------------------------------------------
   .warn_unknown_label_names(
-    c(select_names, if (has_group) by_name),
+    c(select_names, if (has_group) by_name, weights_name),
     labels,
     note_labels
   )
+  weights_note <- .weights_note_label(weights_name, data, labels, note_labels)
   item_labels <- resolve_variable_labels(data, select_names, labels)
   by_label <- if (has_group) resolve_variable_labels(data, by_name, labels)
   item_notes <- .note_labels_of(select_names, item_labels, note_labels)
@@ -739,7 +741,7 @@ table_battery <- function(
       missing_count = count_missing && !(has_group && length(top_arg)),
       left_out = left_out,
       weights_name = if (!is.null(weights_vec)) {
-        weights_name %||% spicy_str("note_weights_fallback")
+        weights_note %||% spicy_str("note_weights_fallback")
       },
       n_na_weights = n_na_weights,
       by_label = by_note,
