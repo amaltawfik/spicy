@@ -297,6 +297,11 @@
 #'     and figures (`0[.]78 (0[.]60-1[.]00)`) and is encoded as
 #'     conformity to the journal's published examples, nothing
 #'     stronger.
+#'   \item "to" (in French, "à") in place of the en dash in a column of
+#'     intervals where a bound is negative, `-6[.]45 to 5[.]30`. **Not a
+#'     written rule either**: the 16 research articles published
+#'     in 2024-2026 with such an interval, checked on 2026-12-23, all
+#'     print it so.
 #'   \item no lead-in word before the note under the table
 #'     (`note_label = ""`). **Not a written rule either**: the model
 #'     tables of the two formatting guidelines open their note on "Data
@@ -324,13 +329,8 @@
 #' randomized trial's baseline table, and the absolute-rather-than-
 #' relative effect rule are content decisions, not number formats.
 #'
-#' One caveat on the en dash. The journal's examples are ratio
-#' measures, whose bounds are positive. On the identity scale a
-#' negative lower bound puts a minus sign next to the dash
-#' (`[-5.17--2.58]`), which reads badly. The journal states no rule
-#' for that case and none is invented here; override the separator
-#' when it arises:
-#' `spicy_style("lancet", ci_sep = " to ")`.
+#' `spicy_style("lancet", ci_sep = " to ")` writes "to" in every
+#' interval.
 #'
 #' ## `"annals"`: Annals of Internal Medicine
 #'
@@ -1238,6 +1238,10 @@ spicy_style <- function(
           "journal's published examples; not a written rule)"
         ),
         paste0(
+          "confidence intervals with a negative bound: \"to\" between bounds ",
+          "(matches the journal's published articles; not a written rule)"
+        ),
+        paste0(
           "table note: no lead-in word (matches the journal's model tables ",
           "and its published tables; not a written rule)"
         ),
@@ -1266,6 +1270,10 @@ spicy_style <- function(
       # 2026-10-20, give the form and leave n, N, p, SD, SE, IQR and CI
       # undefined (dev/journal_styles_sources.md, section 5 ter).
       abbrev_rule = "lancet",
+      # OBSERVED, never stated: "to" beside a negative bound, in the 16
+      # research articles of 2024-2026 with such an interval checked on
+      # 2026-12-23 (PMC10865779, PMC12062190, PMC12784215...).
+      ci_sep_word = TRUE,
       # The mean and the median spelled out, as in the "median (IQR), mean
       # (SD)" of the same model tables (`.style_header()`; the column keys
       # stay "M" and "Mdn").
@@ -1470,6 +1478,9 @@ spicy_style_names <- function() {
   # The headers it spells its own way (`.style_header()`), for the themes
   # that have any.
   prov$headers <- entry$headers
+  # Whether a negative bound takes a word in place of its `ci_sep`
+  # (`.ci_sep_between()`).
+  prov$ci_sep_word <- entry$ci_sep_word
   attr(out, "provenance") <- prov
   out
 }
@@ -1737,6 +1748,11 @@ print.spicy_style <- function(x, ...) {
   if (!is.null(zero_rule)) {
     fmt$zero_rule <- zero_rule
   }
+  # A `ci_sep` the user set stands for every interval.
+  prov <- attr(style, "provenance", exact = TRUE)
+  if (isTRUE(prov$ci_sep_word) && !"ci_sep" %in% prov$overrides) {
+    fmt$ci_sep_word <- TRUE
+  }
   headers <- attr(style, "provenance", exact = TRUE)$headers
   if (!is.null(headers)) {
     fmt$headers <- headers
@@ -1973,6 +1989,9 @@ print.spicy_style <- function(x, ...) {
     # dash, ";") is unambiguous under any mark and stays absolute.
     if (identical(sep, ", ") && identical(default, "; ")) {
       return(default)
+    }
+    if (isTRUE(fmt$ci_sep_word)) {
+      attr(sep, "negative") <- spicy_str("ci_sep_word")
     }
     return(sep)
   }

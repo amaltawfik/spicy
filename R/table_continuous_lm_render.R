@@ -689,7 +689,11 @@ build_wide_display_df_continuous_lm <- function(
           signed_zero = TRUE
         )
         if (nzchar(es_str) && nzchar(es_lo) && nzchar(es_hi)) {
-          sep <- ci_bracket_separator(decimal_mark)
+          sep <- .ci_sep_between(
+            ci_bracket_separator(decimal_mark),
+            es_lo,
+            es_hi
+          )
           br <- .style_ci_brackets()
           es_str <- paste0(es_str, " ", br[[1L]], es_lo, sep, es_hi, br[[2L]])
         }

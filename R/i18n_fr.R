@@ -833,6 +833,7 @@
   # Un intervalle de nombres prend le trait d'union sans espace
   # (Imprimerie nationale) : "280-300".
   punct_range_dash = "-",
+  ci_sep_word = " \u00E0 ",
   note_vcov_jackknife = "jackknife (suppression d'une observation)",
   note_vcov_jackknife_cluster = "jackknife (suppression d'une grappe), grappes d\u00E9finies par %s",
   note_vcov_jackknife_plain = "jackknife",

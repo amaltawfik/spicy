@@ -3351,11 +3351,12 @@ build_structured_body <- function(
   lo <- body[[ll]]
   hi <- body[[ul]]
   out <- rep(NA_character_, nrow(body))
+  sep <- .ci_sep_between(pair$sep, lo, hi)
   for (i in which(!is.na(lo) & !is.na(hi) & !nzchar(status))) {
     out[[i]] <- paste0(
       pair$brackets[[1L]],
       .cell_to_string(lo[[i]], i, meta[[ll]], decimal_mark = decimal_mark),
-      pair$sep,
+      sep,
       .cell_to_string(hi[[i]], i, meta[[ul]], decimal_mark = decimal_mark),
       pair$brackets[[2L]]
     )

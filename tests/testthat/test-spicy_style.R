@@ -369,7 +369,88 @@ test_that("lancet on a real table: dot, floor, en dash", {
   expect_match(txt, "37·23") # midline dot on EVERY number
   expect_false(grepl("37.23", txt, fixed = TRUE))
   expect_match(txt, "<0·0001") # floor with leading zero
-  expect_match(txt, "–") # en dash between the CI bounds
+  expect_match(txt, " to ") # beside a negative bound
+})
+
+test_that("lancet: a column of intervals with a negative bound says to", {
+  fit <- lm(mpg ~ wt + hp, data = mtcars)
+  for (layout in c("joined", "inline", "below")) {
+    tab <- table_regression(
+      fit,
+      show_columns = c("b", "ci"),
+      ci_layout = layout,
+      style = "lancet"
+    )
+    txt <- console(tab)
+    # The interval of the intercept, all positive, as the others.
+    expect_match(txt, "33\u00b796 to 40\u00b750", info = layout)
+    expect_match(txt, "5\u00b717 to [-\u2212]2\u00b758", info = layout)
+    expect_no_match(txt, "\\d\u2013[-\u2212]?\\d", info = layout)
+  }
+  centred <- console(table_regression(
+    fit,
+    show_columns = c("b", "ci"),
+    align = "center",
+    style = "lancet"
+  ))
+  expect_match(centred, "33\u00b796 to 40\u00b750")
+  # Positive bounds keep the en dash.
+  logit <- glm(am ~ wt, data = mtcars, family = binomial)
+  or <- console(table_regression(
+    logit,
+    show_columns = c("b", "ci"),
+    exponentiate = TRUE,
+    style = "lancet"
+  ))
+  expect_match(or, "\\d\u2013\\d")
+  expect_no_match(or, " to ", fixed = TRUE)
+  # A separator the user gives stands for every interval.
+  semi <- console(table_regression(
+    fit,
+    show_columns = c("b", "ci"),
+    style = spicy_style("lancet", ci_sep = "; ")
+  ))
+  expect_match(semi, "5\u00b717; [-\u2212]2\u00b758")
+  # A value in the text, one interval at a time.
+  tab <- quietly(table_regression(
+    fit,
+    show_columns = c("b", "ci"),
+    style = "lancet"
+  ))
+  expect_match(inline(tab, "wt", column = "ci"), "5\u00b717 to [-\u2212]2\u00b758")
+  expect_match(inline(tab, "(Intercept)", column = "ci"), "96\u201340")
+  withr::local_options(spicy.language = "fr")
+  fr <- console(table_regression(
+    fit,
+    show_columns = c("b", "ci"),
+    style = "lancet"
+  ))
+  expect_match(fr, "5\u00b717 \u00e0 [-\u2212]2\u00b758")
+})
+
+test_that("lancet: the interval of an effect size with a negative bound says to", {
+  d <- data.frame(
+    x = c(5.1, 4.9, 6.2, 5.8, 5.0, 5.2, 4.8, 6.1),
+    g = rep(c("a", "b"), 4)
+  )
+  txt <- console(table_continuous(
+    d,
+    x,
+    by = g,
+    effect_size = "hedges_g",
+    effect_size_ci = TRUE,
+    style = "lancet"
+  ))
+  expect_match(txt, "\\[[-\u2212]\\d\u00b7\\d+ to \\d")
+  lm_txt <- console(table_continuous_lm(
+    d,
+    x,
+    by = g,
+    effect_size = "hedges_g",
+    effect_size_ci = TRUE,
+    style = "lancet"
+  ))
+  expect_match(lm_txt, "\\[[-\u2212]\\d\u00b7\\d+ to \\d")
 })
 
 test_that("lancet: the coverage percentage takes the midline dot too", {

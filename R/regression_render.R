@@ -468,6 +468,10 @@ render_regression_table <- function(
       )
     )
   }
+  sep <- ci_bracket_separator(decimal_mark)
+  for (col in intersect(.reg_ci_col_names(col_spec), names(body))) {
+    body[[col]] <- .ci_sep_column(body[[col]], sep)
+  }
 
   body <- .reg_lift_term_cells(
     body,
@@ -2415,7 +2419,7 @@ format_cell_value <- function(
     if (is.na(lo) || is.na(hi)) {
       return(spicy_str("cell_undefined"))
     }
-    ci_sep <- ci_bracket_separator(decimal_mark)
+    ci_sep <- .ci_sep_between(ci_bracket_separator(decimal_mark), lo, hi)
     ci_brackets <- .style_ci_brackets()
     # A bound keeps the sign of a zero: it says which side of zero.
     return(paste0(

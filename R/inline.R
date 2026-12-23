@@ -1737,8 +1737,10 @@ inline <- function(
     .inline_refuse_empty(lo, token, s, formatted, cols, call = call)
     .inline_refuse_empty(hi, token, s, formatted, cols, call = call)
     br <- .style_ci_brackets()
-    sep <- .style_ci_sep(
-      ci_bracket_separator(s$format_spec$decimal_mark)
+    sep <- .ci_sep_between(
+      ci_bracket_separator(s$format_spec$decimal_mark),
+      lo,
+      hi
     )
     return(paste0(br[[1L]], lo, sep, hi, br[[2L]]))
   }

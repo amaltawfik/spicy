@@ -5466,7 +5466,11 @@ table_categorical <- function(
     # hardcode ", ", printing `0,45 [0,31, 0,59]` -- the ambiguity
     # ci_bracket_separator() exists to avoid). A style may still
     # replace it.
-    ci_sep <- .style_ci_sep(ci_bracket_separator(decimal_mark))
+    ci_sep <- .ci_sep_between(
+      ci_bracket_separator(decimal_mark),
+      df[[.CAT_KEY_CI_LL]][has_val],
+      df[[.CAT_KEY_CI_UL]][has_val]
+    )
     br <- .style_ci_brackets()
     df[[measure_col]][has_val] <- paste0(
       df[[measure_col]][has_val],

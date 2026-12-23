@@ -872,6 +872,9 @@
   # templates that carry one (`note_uv_varying_n`,
   # `note_vcov_bootstrap_reps_range`, ...) receive it whole, in one hole.
   punct_range_dash = "\u2013",
+  # In place of the en dash between the bounds of an interval when one is
+  # negative (`spicy_style("lancet")`).
+  ci_sep_word = " to ",
   # One hole: the transformed term labels that got no estimand row.
   # Appended to the sentence above, hence the leading space.
   note_estimand_skipped_terms = " Transformed terms (%s) have no absolute-effect row: the contrast is defined per raw variable; rescale the variable in the data instead of the formula.",

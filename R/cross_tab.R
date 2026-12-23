@@ -1113,7 +1113,11 @@ cross_tab <- function(
                 decimal_mark = decimal_mark,
                 signed_zero = TRUE
               ),
-              ci_bracket_separator(decimal_mark),
+              .ci_sep_between(
+                ci_bracket_separator(decimal_mark),
+                ci_lo,
+                ci_hi
+              ),
               format_number(
                 ci_hi,
                 digits = 2L,

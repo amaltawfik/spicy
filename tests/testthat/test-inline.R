@@ -76,10 +76,9 @@ test_that("a cited cell carries the style levers that have no formal", {
   # defaults: a Lancet p came out at four decimals where the table
   # printed two significant figures, the floor lost its leading zero,
   # and the interval closed with the default comma instead of the
-  # journal's en dash. Asserted against the table's OWN rendered cell
+  # journal's own. Asserted against the table's OWN rendered cell
   # wherever the object carries one, and against the values otherwise.
   dot <- "\u00b7"
-  dash <- "\u2013"
   tl <- .il_quiet(table_regression(.il_fit(), style = "lancet"))
   s <- as_structured(tl)
   age_row <- which(s$body$.variable == "age")
@@ -96,7 +95,7 @@ test_that("a cited cell carries the style levers that have no formal", {
   )
   expect_identical(
     inline(tl, age, column = "ci"),
-    paste0("[-0", dot, "02", dash, "0", dot, "10]")
+    paste0("[-0", dot, "02 to 0", dot, "10]")
   )
 
   # Both interval levers, hand-composed.

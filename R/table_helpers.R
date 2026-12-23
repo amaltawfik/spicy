@@ -1031,6 +1031,25 @@ ci_bracket_separator <- function(decimal_mark) {
   .style_ci_sep(if (identical(decimal_mark, ",")) "; " else ", ")
 }
 
+# Internal: the separator to set between bounds `...` (numbers or formatted
+# strings, one interval or a column of them): the word the style in force
+# gives in place of its en dash when one of them is negative, else `sep`.
+.ci_sep_between <- function(sep, ...) {
+  word <- attr(sep, "negative", exact = TRUE)
+  if (!is.null(word) && any(grepl("^\\s*[-\u2212]", c(...)))) word else sep
+}
+
+# Internal: the formatted intervals `v` of a column under one separator:
+# the word, once a cell has it.
+.ci_sep_column <- function(v, sep) {
+  word <- attr(sep, "negative", exact = TRUE)
+  if (!is.null(word) && any(grepl(word, v, fixed = TRUE))) {
+    num <- grepl("[0-9]", v)
+    v[num] <- sub(sep, word, v[num], fixed = TRUE)
+  }
+  v
+}
+
 # Internal: the coverage percentage of an interval, as it enters both
 # the frozen column key ("95% CI LL") and the header a reader sees
 # ("95% CI"). One producer for the five families that display one.
@@ -1119,7 +1138,12 @@ align_ci_strings <- function(
   close_re <- esc(brackets[[2L]])
   is_ci <- grepl(paste0("^", open_re), values) &
     grepl(paste0(close_re, "\\s*$"), values)
-  sep_re <- esc(sep)
+  word <- attr(sep, "negative", exact = TRUE)
+  sep_re <- if (is.null(word)) {
+    esc(sep)
+  } else {
+    paste0("(?:", esc(sep), "|", esc(word), ")")
+  }
   pattern <- paste0(
     "^",
     open_re,
@@ -1129,7 +1153,7 @@ align_ci_strings <- function(
     close_re,
     "\\s*$"
   )
-  parts <- regmatches(values, regexec(pattern, values))
+  parts <- regmatches(values, regexec(pattern, values, perl = TRUE))
 
   lls <- rep(NA_character_, length(values))
   uls <- rep(NA_character_, length(values))
@@ -1140,6 +1164,8 @@ align_ci_strings <- function(
     }
   }
 
+  # One separator for the column.
+  sep <- .ci_sep_between(sep, lls, uls)
   aligned_lls <- decimal_align_strings(lls, decimal_mark, pad_char)
   aligned_uls <- decimal_align_strings(uls, decimal_mark, pad_char)
 

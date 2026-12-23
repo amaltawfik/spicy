@@ -450,6 +450,11 @@ the intervals printed throughout the journal's own model tables
 and figures (\verb{0[.]78 (0[.]60-1[.]00)}) and is encoded as
 conformity to the journal's published examples, nothing
 stronger.
+\item "to" (in French, "à") in place of the en dash in a column of
+intervals where a bound is negative, \verb{-6[.]45 to 5[.]30}. \strong{Not a
+written rule either}: the 16 research articles published
+in 2024-2026 with such an interval, checked on 2026-12-23, all
+print it so.
 \item no lead-in word before the note under the table
 (\code{note_label = ""}). \strong{Not a written rule either}: the model
 tables of the two formatting guidelines open their note on "Data
@@ -477,13 +482,8 @@ Not encoded: the empty-cell filler, the ban on p-values in a
 randomized trial's baseline table, and the absolute-rather-than-
 relative effect rule are content decisions, not number formats.
 
-One caveat on the en dash. The journal's examples are ratio
-measures, whose bounds are positive. On the identity scale a
-negative lower bound puts a minus sign next to the dash
-(\verb{[-5.17--2.58]}), which reads badly. The journal states no rule
-for that case and none is invented here; override the separator
-when it arises:
-\code{spicy_style("lancet", ci_sep = " to ")}.
+\code{spicy_style("lancet", ci_sep = " to ")} writes "to" in every
+interval.
 }
 
 \subsection{\code{"annals"}: Annals of Internal Medicine}{

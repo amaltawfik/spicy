@@ -3753,7 +3753,7 @@ epsilon_sq_boot_ci <- function(xvec, gvec, n_groups, ci_level, n_boot = 2000L) {
       # European convention: when the decimal mark is ",", switch the
       # list separator inside [LL, UL] to ";" to avoid the ambiguity
       # of "[0,07, 0,30]" where commas serve two roles.
-      ci_sep <- ci_bracket_separator(decimal_mark)
+      ci_sep <- .ci_sep_between(ci_bracket_separator(decimal_mark), lo, hi)
       ci_brackets <- .style_ci_brackets()
       s <- paste0(s, " ", ci_brackets[[1L]], lo, ci_sep, hi, ci_brackets[[2L]])
     }
