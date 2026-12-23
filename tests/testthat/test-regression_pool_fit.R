@@ -195,3 +195,12 @@ test_that("the terms of a mixed model are tested by D1", {
     expect_equal(got$df.residual, ref[[1L, 3L]], tolerance = 1e-8, info = type)
   }
 })
+
+test_that("a model of one coefficient is pooled", {
+  skip_pool()
+  fits <- pool_fits(quote(lm(y ~ 0 + x)), pool_sets())
+  row <- pool_rows(table_regression(fits))
+  p <- mice::pool(fits)$pooled
+  expect_equal(row$estimate, p$estimate, tolerance = 1e-10)
+  expect_equal(row$std.error, sqrt(p$t), tolerance = 1e-10)
+})

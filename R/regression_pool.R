@@ -236,8 +236,8 @@
     }
   }
   coefs <- Map(function(co, x) co[match(ids[[1L]], x), ], coefs, ids)
-  ref <- vapply(coefs, function(co) co$is_ref, logical(nrow(coefs[[1L]])))
-  moved <- which(rowSums(matrix(ref, ncol = length(frames)) != ref[, 1L]) > 0)
+  ref <- do.call(cbind, lapply(coefs, function(co) co$is_ref))
+  moved <- which(rowSums(ref != ref[, 1L]) > 0)
   if (length(moved)) {
     .mi_abort_mismatch(
       sprintf(
