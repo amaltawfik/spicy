@@ -950,3 +950,24 @@ test_that("no warning where the LR test is not attempted", {
     expect_null(spicy:::.compute_null_model_lrt(lm(mpg ~ wt, mtcars)))
   )
 })
+
+test_that("the null model of the LR test is not fitted under show_re = FALSE", {
+  skip_on_cran()
+  skip_if_not_installed("lme4")
+  fit <- lme4::lmer(Reaction ~ Days + (1 | Subject), data = lme4::sleepstudy)
+  fitted <- 0L
+  real <- .null_lrt_merMod
+  local_mocked_bindings(
+    .null_lrt_merMod = function(fit) {
+      fitted <<- fitted + 1L
+      real(fit)
+    }
+  )
+  shown <- table_regression(fit, output = "long")
+  expect_identical(fitted, 1L)
+  hidden <- table_regression(fit, show_re = FALSE, output = "long")
+  expect_identical(fitted, 1L)
+  # The coefficients and the fit statistics are those of the full table.
+  same <- shown[!shown$estimate_type %in% "vc", ]
+  expect_equal(hidden$estimate, same$estimate)
+})

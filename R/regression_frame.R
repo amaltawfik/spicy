@@ -1178,6 +1178,11 @@ validate_regression_frame <- function(frame) {
 
 
 .compute_null_model_lrt <- function(fit) {
+  # The note gives this test beside the random-effect rows only: the null
+  # model is not fitted for a table that hides them.
+  if (.re_rows_hidden()) {
+    return(NULL)
+  }
   res <- tryCatch(
     {
       if (inherits(fit, "glmmTMB")) {
@@ -2036,8 +2041,9 @@ validate_regression_frame <- function(frame) {
 }
 
 # Set by as_regression_frame_validated() for a table built with
-# `show_re = FALSE`, whose random-effect rows are not drawn: the numerical
-# Hessian behind their SE and CI (.merMod_re_sdcor_vcov()) is not
+# `show_re = FALSE`, whose random-effect rows are not drawn: the null model
+# of their LR test (.compute_null_model_lrt()) and the numerical Hessian
+# behind their SE and CI (.merMod_re_sdcor_vcov()) is not
 # computed, and the note of `df` does not count their tests
 # (.df_kept_tests()). NULL outside a table.
 .re_rows_state <- new.env(parent = emptyenv())
